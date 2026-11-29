@@ -1,4 +1,4 @@
-// PLAY-19: the Cauldron (docs/design/play-14-21.md). Block 569, four meals that feed 36 to 50.
+// PLAY-19: the Cauldron (docs/design/play-14-21.md). Block 569, four full meals that feed 85 to 95, and six basic stews of meat and one vegetable.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { BLOCKS_BY_ID, stationOf } from '../src/config/blocks.js';
@@ -45,10 +45,10 @@ check('four meal recipes as designed: 40 s, 2 out, at the cauldron only', () => 
 });
 check('every meal is food and feeds more than any raw food and more than cooked meat', () => {
   const raw = ['apple', 'vegetables', 'potato', 'cabbage', 'lettuce', 'pepper', 'zucchini', 'broccoli', 'raw_meat', 'egg', 'milk'];
-  const feeds = { hunters_stew: 50, forest_broth: 40, mushroom_soup: 36, mushroom_dumplings: 44 };
+  const feeds = { hunters_stew: 95, forest_broth: 90, mushroom_soup: 85, mushroom_dumplings: 90 };
   for (const id of MEALS) {
     const it = ITEMS_BY_ID.get(id);
-    assert.ok(isFood(id)); assert.equal(it.feeds, feeds[id]); assert.ok(it.feeds >= 36 && it.feeds <= 50);
+    assert.ok(isFood(id)); assert.equal(it.feeds, feeds[id]); assert.ok(it.feeds >= 85 && it.feeds <= 95);
     assert.ok(it.feeds > ITEMS_BY_ID.get('cooked_meat').feeds);
     for (const r of raw) assert.ok(it.feeds > ITEMS_BY_ID.get(r).feeds);
   }
@@ -59,6 +59,17 @@ check('every meal takes a dried mushroom or flour, a meat or egg or milk, and a 
     assert.ok(ins.some((i) => i.startsWith('dried_') || i === 'mushroom_flour'), `${id}: mushroom`);
     assert.ok(ins.some((i) => ['raw_meat', 'egg', 'milk'].includes(i)), `${id}: meat, egg or milk`);
     assert.ok(ins.some((i) => ['vegetables', 'potato', 'broccoli', 'zucchini', 'cabbage', 'pepper'].includes(i)), `${id}: vegetable`);
+  }
+});
+check('six basic stews: one meat and one vegetable, 20 s, 1 out, feed 40, Age 2', () => {
+  const STEWS = { carrot_stew: 'vegetables', potato_stew: 'potato', cabbage_stew: 'cabbage', pepper_stew: 'pepper', zucchini_stew: 'zucchini', broccoli_stew: 'broccoli' };
+  for (const [id, veg] of Object.entries(STEWS)) {
+    const r = RECIPES_BY_ID.get(id), it = ITEMS_BY_ID.get(id);
+    assert.equal(r.station, 'cauldron'); assert.deepEqual(r.inputs, { raw_meat: 1, [veg]: 1 });
+    assert.equal(r.output.id, id); assert.equal(r.output.count, 1); assert.equal(r.seconds, 20); assert.equal(r.age, 2);
+    assert.equal(r.name, it.name); assert.ok(isFood(id)); assert.equal(it.feeds, 40);
+    assert.ok(it.feeds > ITEMS_BY_ID.get('cooked_meat').feeds);
+    assert.equal(mouldFor(r), 'bowl');
   }
 });
 check('mouldFor gives a bowl, and the bar shows no mould buttons for it', () => {

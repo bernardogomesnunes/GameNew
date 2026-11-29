@@ -588,7 +588,8 @@ export const ITEMS = [
   { id: 'mushroom_flour', name: 'Mushroom Flour', kind: 'refined', stackTo: STACK_GOODS, color: 0xe9dfcb, glyph: 'sand', madeBy: 'Dried pale mushroom ground at a Stone Mill' },
   // PLAY-18: the one new building item.
   { id: 'mushroom_plaster', name: 'Mushroom Plaster', kind: 'refined', stackTo: STACK_BULK, color: 0xe9dcc2, glyph: 'wall', block: 570, madeBy: 'Mushroom flour, sand and clay, set into a pale wall' },
-  // PLAY-19: the Cauldron and its meals. Meals feed 36 to 50, over Cooked Meat's 28.
+  // PLAY-19: the Cauldron and its meals. Owner, 29 November: the full meals "should fill almost all
+  // energy bar" (85 to 95 of 100), and basic stews of meat and one vegetable feed 40, over Cooked Meat's 28.
   { id: 'cauldron', name: 'Cauldron', kind: 'refined', stackTo: 10, color: 0x2f2f33, glyph: 'bucket', block: 569, madeBy: 'Made by hand from cobblestone and clay. Place it and cook meals of dried mushroom, meat and vegetables' },
   // WIZ-5: the wizard's gifts and the base of his potions (config/wizardQuests.js).
   { id: 'wizard_wand', name: "Wizard's Wand", kind: 'tool', stackTo: STACK_TOOL, color: 0xb48cff, glyph: 'wand', durability: null,
@@ -605,10 +606,16 @@ export const ITEMS = [
     madeBy: 'Given by the wizard for his last quest. Defence 3, +2 wand damage, and a mob that hits you takes 2 back' },
   { id: 'training_target', name: 'Training Target', kind: 'refined', stackTo: 10, color: 0x6f8fd9, glyph: 'target', block: 620,
     madeBy: 'Made at a workbench from planks and string. Hit it with the wand for Magic points; the wizard puts three by his hut' },
-  { id: 'hunters_stew', name: "Hunter's Stew", kind: 'food', stackTo: STACK_FOOD, color: 0x8a5a2a, glyph: 'bowl', feeds: 50, madeBy: 'Meat, carrot, potato and dried pale mushroom, simmered in a Cauldron' },
-  { id: 'forest_broth', name: 'Forest Broth', kind: 'food', stackTo: STACK_FOOD, color: 0x9a7a3a, glyph: 'bowl', feeds: 40, madeBy: 'Meat, broccoli, zucchini and dried lilac mushroom, simmered in a Cauldron' },
-  { id: 'mushroom_soup', name: 'Mushroom Soup', kind: 'food', stackTo: STACK_FOOD, color: 0xb59ac0, glyph: 'bowl', feeds: 36, madeBy: 'Dried lilac mushroom, milk and cabbage, simmered in a Cauldron' },
-  { id: 'mushroom_dumplings', name: 'Mushroom Dumplings', kind: 'food', stackTo: STACK_FOOD, color: 0xe6d3a8, glyph: 'bowl', feeds: 44, madeBy: 'Mushroom flour, egg, dried pale mushroom and pepper, cooked in a Cauldron' },
+  { id: 'hunters_stew', name: "Hunter's Stew", kind: 'food', stackTo: STACK_FOOD, color: 0x8a5a2a, glyph: 'bowl', feeds: 95, madeBy: 'Meat, carrot, potato and dried pale mushroom, simmered in a Cauldron' },
+  { id: 'forest_broth', name: 'Forest Broth', kind: 'food', stackTo: STACK_FOOD, color: 0x9a7a3a, glyph: 'bowl', feeds: 90, madeBy: 'Meat, broccoli, zucchini and dried lilac mushroom, simmered in a Cauldron' },
+  { id: 'mushroom_soup', name: 'Mushroom Soup', kind: 'food', stackTo: STACK_FOOD, color: 0xb59ac0, glyph: 'bowl', feeds: 85, madeBy: 'Dried lilac mushroom, milk and cabbage, simmered in a Cauldron' },
+  { id: 'mushroom_dumplings', name: 'Mushroom Dumplings', kind: 'food', stackTo: STACK_FOOD, color: 0xe6d3a8, glyph: 'bowl', feeds: 90, madeBy: 'Mushroom flour, egg, dried pale mushroom and pepper, cooked in a Cauldron' },
+  { id: 'carrot_stew', name: 'Carrot Stew', kind: 'food', stackTo: STACK_FOOD, color: 0xc06a32, glyph: 'bowl', feeds: 40, madeBy: 'Meat and carrot, simmered in a Cauldron' },
+  { id: 'potato_stew', name: 'Potato Stew', kind: 'food', stackTo: STACK_FOOD, color: 0xb08a56, glyph: 'bowl', feeds: 40, madeBy: 'Meat and potato, simmered in a Cauldron' },
+  { id: 'cabbage_stew', name: 'Cabbage Stew', kind: 'food', stackTo: STACK_FOOD, color: 0x8fb06c, glyph: 'bowl', feeds: 40, madeBy: 'Meat and cabbage, simmered in a Cauldron' },
+  { id: 'pepper_stew', name: 'Pepper Stew', kind: 'food', stackTo: STACK_FOOD, color: 0xb8503a, glyph: 'bowl', feeds: 40, madeBy: 'Meat and pepper, simmered in a Cauldron' },
+  { id: 'zucchini_stew', name: 'Zucchini Stew', kind: 'food', stackTo: STACK_FOOD, color: 0x4f7a3f, glyph: 'bowl', feeds: 40, madeBy: 'Meat and zucchini, simmered in a Cauldron' },
+  { id: 'broccoli_stew', name: 'Broccoli Stew', kind: 'food', stackTo: STACK_FOOD, color: 0x4e7b44, glyph: 'bowl', feeds: 40, madeBy: 'Meat and broccoli, simmered in a Cauldron' },
   // --- end PLAY-14..21 ---
 ];
 

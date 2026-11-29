@@ -438,6 +438,12 @@ ITEM_MODELS.hunters_stew = bowl(0x8a5a2a, [0xb7825c, 0xe8873a]);
 ITEM_MODELS.forest_broth = bowl(0x9a7a3a, [0x3e7b3c, 0xb8a27e]);
 ITEM_MODELS.mushroom_soup = bowl(0xb59ac0, [0x7a5c98]);
 ITEM_MODELS.mushroom_dumplings = bowl(0xd8c39a, [0xe6d3a8, 0xe6d3a8]);
+ITEM_MODELS.carrot_stew = bowl(0xc06a32, [0xb7825c]);
+ITEM_MODELS.potato_stew = bowl(0xb08a56, [0xb7825c]);
+ITEM_MODELS.cabbage_stew = bowl(0x8fb06c, [0xb7825c]);
+ITEM_MODELS.pepper_stew = bowl(0xb8503a, [0xb7825c]);
+ITEM_MODELS.zucchini_stew = bowl(0x4f7a3f, [0xb7825c]);
+ITEM_MODELS.broccoli_stew = bowl(0x4e7b44, [0xb7825c]);
 // --- end PLAY-14..21 ---
 // A jar of fireflies: glass, a cork, and the lights inside.
 ITEM_MODELS.fireflies = [

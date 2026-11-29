@@ -1861,6 +1861,19 @@ RECIPES.push(
     blurb: 'Lilac mushroom, milk and cabbage, creamy and warm.' },
   { id: 'mushroom_dumplings', name: 'Mushroom Dumplings', station: 'cauldron', age: 3, inputs: { mushroom_flour: 1, egg: 1, dried_pale: 1, pepper: 1 }, output: { id: 'mushroom_dumplings', count: 2 }, seconds: 40,
     blurb: 'Flour dumplings with pale mushroom and pepper.' },
+  // Owner, 29 November: "Basic recipes with just meat and one vegetable of choice".
+  { id: 'carrot_stew', name: 'Carrot Stew', station: 'cauldron', age: 2, inputs: { raw_meat: 1, vegetables: 1 }, output: { id: 'carrot_stew', count: 1 }, seconds: 20,
+    blurb: 'A basic stew: meat and carrot.' },
+  { id: 'potato_stew', name: 'Potato Stew', station: 'cauldron', age: 2, inputs: { raw_meat: 1, potato: 1 }, output: { id: 'potato_stew', count: 1 }, seconds: 20,
+    blurb: 'A basic stew: meat and potato.' },
+  { id: 'cabbage_stew', name: 'Cabbage Stew', station: 'cauldron', age: 2, inputs: { raw_meat: 1, cabbage: 1 }, output: { id: 'cabbage_stew', count: 1 }, seconds: 20,
+    blurb: 'A basic stew: meat and cabbage.' },
+  { id: 'pepper_stew', name: 'Pepper Stew', station: 'cauldron', age: 2, inputs: { raw_meat: 1, pepper: 1 }, output: { id: 'pepper_stew', count: 1 }, seconds: 20,
+    blurb: 'A basic stew: meat and pepper.' },
+  { id: 'zucchini_stew', name: 'Zucchini Stew', station: 'cauldron', age: 2, inputs: { raw_meat: 1, zucchini: 1 }, output: { id: 'zucchini_stew', count: 1 }, seconds: 20,
+    blurb: 'A basic stew: meat and zucchini.' },
+  { id: 'broccoli_stew', name: 'Broccoli Stew', station: 'cauldron', age: 2, inputs: { raw_meat: 1, broccoli: 1 }, output: { id: 'broccoli_stew', count: 1 }, seconds: 20,
+    blurb: 'A basic stew: meat and broccoli.' },
 );
 // --- end PLAY-14..21 ---
 
