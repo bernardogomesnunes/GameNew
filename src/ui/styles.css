@@ -919,6 +919,9 @@ body.touch-act-look.touch-walk-right #touch-buttons-left { right: auto; left: 12
 }
 .bag-slot .wear { position: absolute; left: 5px; right: 5px; bottom: 4px; height: 3px; border-radius: 2px; background: rgba(0,0,0,0.45); }
 .bag-slot .wear i { display: block; height: 100%; border-radius: 2px; background: var(--accent); }
+.bag-slot .wear.food.ok i { background: #5aa53a; }
+.bag-slot .wear.food.low i { background: #f1c84b; }
+.bag-slot .wear.food.out i { background: #b84a3a; }
 .bag-slot-wrap { position: relative; }
 /* A filled slot sits in a wrap (for its discard button) and a button doesn't
    stretch to its container on its own — it came out narrower than an empty
