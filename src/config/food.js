@@ -1,4 +1,5 @@
 import { SEASON_DAYS } from '../render/DayCycle.js';
+import { jarOf } from './items.js';
 
 /**
  * How long each food keeps, in game days (FOOD-1; docs/design/food-keeping.md).
@@ -31,8 +32,16 @@ export function cellarDays(fresh) {
   return SEASON_DAYS * (fresh + 1);
 }
 
-/** Game days a food lasts in a place: 'loose' (default), 'jar' or 'cellar'. */
+/**
+ * Game days a food lasts in a place: 'loose' (default), 'jar' or 'cellar'.
+ * A filled jar (`jar_<food>`) is read as its food: loose, it is in a jar (3 times
+ * the loose life). In a cellar it gets the cellar life and no 3x on top (owner,
+ * 29 November). FOOD-7 passes 'cellar' for a holder inside a cellar; nothing
+ * else here changes when it does.
+ */
 export function lifeDays(id, place = 'loose') {
+  const food = jarOf(id);
+  if (food) return place === 'cellar' ? cellarDays(keepDays(food)) : keepDays(food) * JAR_FACTOR;
   const fresh = keepDays(id);
   if (place === 'jar') return fresh * JAR_FACTOR;
   if (place === 'cellar') return cellarDays(fresh);

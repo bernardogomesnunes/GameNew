@@ -1,4 +1,4 @@
-import { ITEMS_BY_ID, stackLimit, isTool, isFood, LEGACY_ITEMS } from '../config/items.js';
+import { ITEMS_BY_ID, stackLimit, isTool, isFood, isJar, LEGACY_ITEMS } from '../config/items.js';
 import { lifeDays } from '../config/food.js';
 
 /** Float slack when a share of life reaches 1 after many small steps. */
@@ -123,7 +123,7 @@ export class Inventory {
     for (const s of this.slots) {
       if (!s) continue;
       // Kept as they are: tools, anything worn, anything one to a slot.
-      if (isTool(s.id) || s.wear || stackLimit(s.id) === 1) tools.push(s);
+      if (isTool(s.id) || isJar(s.id) || s.wear || stackLimit(s.id) === 1) tools.push(s);
       else {
         const pile = piles.get(s.id) ?? { count: 0, spent: 0 };
         pile.count += s.count;
@@ -226,7 +226,7 @@ export class Inventory {
     for (const slot of this.slots) {
       if (!slot) room += limit;
       // Tools never merge into an existing stack — see `add`.
-      else if (!isTool(id) && slot.id === id) room += Math.max(0, limit - slot.count);
+      else if (!isTool(id) && !isJar(id) && slot.id === id) room += Math.max(0, limit - slot.count);
       if (room >= count) return count;
     }
     return room;
@@ -260,8 +260,8 @@ export class Inventory {
     const limit = stackLimit(id);
     let left = count;
 
-    // Tools never merge — each one carries its own wear.
-    if (!isTool(id)) {
+    // Tools never merge — each one carries its own wear. Nor do filled jars: each is one jar.
+    if (!isTool(id) && !isJar(id)) {
       for (const slot of this.slots) {
         if (left <= 0) break;
         if (!slot || slot.id !== id || slot.count >= limit) continue;
@@ -338,7 +338,8 @@ export class Inventory {
       slot.count -= n;
       left -= n;
       spent += n * (slot.used ?? 0);
-      if (slot.count <= 0) this.slots[i] = null;
+      // The last portion of a jar leaves the glass behind in the same slot (FOOD-3).
+      if (slot.count <= 0) this.slots[i] = isJar(id) ? { id: 'jar', count: 1, wear: 0 } : null;
     }
     const taken = count - left;
     if (taken > 0) this.changed();
@@ -362,7 +363,12 @@ export class Inventory {
       const used = (slot.used ?? 0) + days / lifeDays(slot.id, place);
       if (used >= SPENT) {
         bad.push({ id: slot.id, count: slot.count });
-        this.slots[i] = { id: 'rotten_food', count: slot.count, wear: 0 };
+        if (isJar(slot.id)) {
+          // A rotten jar becomes one empty jar; its portions go to this holder as Rotten Food, lost when full.
+          const portions = slot.count;
+          this.slots[i] = { id: 'jar', count: 1, wear: 0 };
+          this.add('rotten_food', portions);
+        } else this.slots[i] = { id: 'rotten_food', count: slot.count, wear: 0 };
       } else slot.used = used;
     }
     if (touched) this.changed();
@@ -397,7 +403,7 @@ export class Inventory {
     if (!a) return false;
     const b = this.slots[to];
 
-    if (b && b.id === a.id && !isTool(a.id)) {
+    if (b && b.id === a.id && !isTool(a.id) && !isJar(a.id)) {
       const limit = stackLimit(a.id);
       const room = limit - b.count;
       if (room <= 0) { this.swap(from, to); return true; }
@@ -432,7 +438,7 @@ export class Inventory {
     if (!other || other === this || !this.inRange(index)) return 0;
     const slot = this.slots[index];
     if (!slot) return 0;
-    const want = Math.min(slot.count, max);
+    const want = isJar(slot.id) ? slot.count : Math.min(slot.count, max); // a jar moves whole
     if (!(want > 0)) return 0;
     const leftover = other.add(slot.id, want, { wear: slot.wear, used: slot.used ?? 0 });
     const moved = want - leftover;
@@ -455,7 +461,7 @@ export class Inventory {
   split(from) {
     if (!this.inRange(from)) return false;
     const slot = this.slots[from];
-    if (this.endless || !slot || slot.count < 2 || isTool(slot.id)) return false;
+    if (this.endless || !slot || slot.count < 2 || isTool(slot.id) || isJar(slot.id)) return false;
     const target = this.firstEmpty();
     if (target === -1) return false;
     const half = Math.floor(slot.count / 2);

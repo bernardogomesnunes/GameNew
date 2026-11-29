@@ -34,7 +34,7 @@ ok('cook_meat blurb says seven times', /Seven times/.test(RECIPES.find((r) => r.
   const veg = ITEMS_BY_ID.get('vegetables');
   ok('vegetables is named Carrots and is food', veg.name === 'Carrots' && isFood('vegetables'));
   ok('the carrot crop produces it', CROPS.some((c) => c.produce === 'vegetables'));
-  const names = FOODS.map((x) => x.id);
+  const names = FOODS.filter((x) => !x.jarOf).map((x) => x.id); // filled jars (FOOD-3) rank beside their food
   ok('soldiers eat fruit before carrots', names.indexOf('apple') < names.indexOf('vegetables'));
   ok('and no coffee beans', !names.includes('coffee_beans'));
   ok('cheapest first (not counting the acorn): a 4 leads, the meals trail in order, the acorn comes last', ITEMS_BY_ID.get(names[0]).feeds === 4 && names.at(-1) === 'acorn' && names.slice(-5, -1).join() === MEALS.join());
