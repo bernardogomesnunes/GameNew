@@ -41,3 +41,9 @@ export function lifeDays(id, place = 'loose') {
 
 /** How often the spoil pass runs, in game days: once per game hour. */
 export const SPOIL_STEP_DAYS = 1 / 24;
+
+/** Amber below half of the life left, red below a fifth (FOOD-2). */
+export const AMBER_LEFT = 0.5;
+export const RED_LEFT = 0.2;
+/** The once-only tip, shown the first time any food is below half its life (FOOD-2). */
+export const FOOD_TIP = 'Food goes bad. Glass jars keep it 3 times longer; a cellar keeps it for a year.';
