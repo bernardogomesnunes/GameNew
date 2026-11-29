@@ -8,6 +8,7 @@ import { FIELD_CROPS, CROPS_BY_KIND, cropOf, RIPE } from '../config/crops.js';
 import { Saplings } from './Saplings.js';
 import { FruitPlants } from './FruitPlants.js'; // FRUIT-3, FRUIT-4
 import { plantOf, FRUIT_PLANTS_BY_KIND } from '../config/fruitPlants.js';
+import { Jars } from './Jars.js'; // FOOD-5
 import { MushyLogs, MUSHY_KINDS, mushyOf, mushyYield } from './MushyLogs.js'; // PLAY-14..21
 import { TurfSpread } from './TurfSpread.js';
 import { penProduce, herdToJSON } from './Ranch.js';
@@ -34,7 +35,7 @@ import { ITEM_FOR_BLOCK, ITEMS_BY_ID, ITEMS, itemName, isTool, isFood, stackLimi
 import { MILESTONES } from '../config/skills.js';
 import { STRUCTURES, STRUCTURES_BY_ID, structuresForAge, hasLevels, producesAt, intervalAt, yieldAt, scaleProduce, forestYield, PRODUCTION_PACE, FOREST_WOODS } from '../config/structures.js';
 import { HandWork } from './HandWork.js'; // WORK-2
-import { AIR, BLOCKS_BY_ID, isFluid, doorPart, stationOf } from '../config/blocks.js';
+import { AIR, BLOCKS_BY_ID, isFluid, doorPart, stationOf, JAR_BLOCK } from '../config/blocks.js';
 import { WEAR_SLOTS, HIT_CAUSES, throughArmour } from '../config/armour.js';
 import { lootFor, LOOT } from './Loot.js';
 import { tradersFor, TRADERS_BY_ID, GOBLIN_SKIN, goodsFor, PURSE, sellPrice, buysFor, orderSlots, wornCoins } from '../config/traders.js';
@@ -170,6 +171,7 @@ export class DuiltGame {
     // only runs while you play (Game adds each day as the clock turns).
     this.saplings = new Saplings();
     this.mushyLogs = new MushyLogs(); // PLAY-15
+    this.jars = new Jars(); // FOOD-5: placed Glass Jars, "x,y,z" -> { food, portions, used }
     this.fruitPlants = new FruitPlants(); // FRUIT-4
     // Bare dirt next to turf grows over in 5 to 50 game days (TurfSpread).
     this.turf = new TurfSpread();
@@ -488,10 +490,17 @@ export class DuiltGame {
     // A sandbox bag already holds one of everything and never runs out —
     // see grantCreativeKit — so there is nothing to collect and no Foraging
     // to record either.
+    // FOOD-5: a broken jar's record goes in every world; in play it gives back the jar with its food.
+    const jarsBroken = changes.filter((c) => c.prev === JAR_BLOCK && c.next !== JAR_BLOCK).map((c) => ({ c, rec: this.jars.take(`${c.x},${c.y},${c.z}`) }));
     if (this.sandbox) return {};
     const gained = {};
+    for (const { rec } of jarsBroken) for (const j of Jars.itemsFor(rec)) {
+      const left = this.inventory.add(j.id, j.count, { used: j.used });
+      if (j.count - left > 0) gained[j.id] = (gained[j.id] ?? 0) + j.count - left;
+      if (left > 0) this.bus?.emit('duilt:bagfull', { itemId: j.id, lost: left });
+    }
     for (const c of changes) {
-      if (c.prev === AIR) continue;
+      if (c.prev === AIR || c.prev === JAR_BLOCK) continue;
       // FRUIT-4: a plant taken away (its pot or base broken) gives its seed
       // back, once, from the record it was sown with; a broken pot is
       // given back by its own item. Nothing else of a plant is carried.
@@ -1640,11 +1649,21 @@ export class DuiltGame {
       c.used = (c.used ?? 0) + dDays / lifeDays(c.item, 'loose');
       if (c.used >= 1 - 1e-9) { note(c.item, c.count, 'carried'); c.item = 'rotten_food'; delete c.used; }
     }
+    // FOOD-5: food in placed jars. A jar that goes bad is emptied; its glass stays.
+    for (const bad of this.jars.age(dDays, (key) => this.jarPlace(key))) note(bad.id, bad.count, 'jar');
     this.tellFoodTip();
     if (!gone.size) return;
     const names = [...gone].map(([id, n]) => `${n} ${itemName(id)}`);
     const shown = names.slice(0, 3).join(', ') + (names.length > 3 ? ` and ${names.length - 3} more` : '');
     this.bus?.emit('toast', { kind: 'xp', title: 'Went bad', body: `${shown} (${[...where].join(', ')})` });
+  }
+
+  /**
+   * Where a placed jar keeps its food: 'jar' (3 times the loose life), or 'cellar' when it stands
+   * in one (100 to 200 days, no 3x on top; `cellarOf`, FOOD-7).
+   */
+  jarPlace(key) {
+    return this.cellarOf(key) ? 'cellar' : 'jar';
   }
 
   /** FOOD-2: once per world, the first time any food has less than half its life left. */
@@ -1715,6 +1734,7 @@ export class DuiltGame {
       this.kilnOvens.prune((key) => this.spotStands(key, 'kiln_oven'));
       this.dehydrators.prune((key) => this.spotStands(key, 'dehydrator')); // PLAY-16
       this.cauldrons.prune((key) => this.spotStands(key, 'cauldron')); // PLAY-19
+      this.jars.prune((key) => this.jarStands(key)); // FOOD-5
       this.handWork.prune((id) => this.structures.list().some((x) => x.id === id)); // WORK-2
       this.checkWizard(); // WIZ-2
       if (this.magic.active && this.magic.current()?.kind === 'targets') this.placeTargets(); // WAND-2
@@ -3021,6 +3041,14 @@ export class DuiltGame {
   }
 
   /** Whether the station a spot belongs to still stands. */
+  /** FOOD-5: whether the jar recorded at `key` still stands. A chunk that is not loaded is assumed to. */
+  jarStands(key) {
+    const [x, y, z] = key.split(',').map(Number);
+    if (![x, y, z].every(Number.isFinite)) return false;
+    if (this.world.endless && !this.world.hasChunk(x >> 4, z >> 4)) return true;
+    return this.world.getBlock(x, y, z) === JAR_BLOCK;
+  }
+
   spotStands(key, station) {
     if (key.startsWith('s:')) {
       const s = this.structures.list().find((v) => String(v.id) === key.slice(2));
@@ -3089,6 +3117,7 @@ export class DuiltGame {
       kilnOvens: this.kilnOvens.toJSON(),
       dehydrators: this.dehydrators.toJSON(), // PLAY-16
       cauldrons: this.cauldrons.toJSON(), // PLAY-19
+      jars: this.jars.toJSON(), // FOOD-5
       herd: herdToJSON(this.herd),
       machines: this.machines.map((m) => ({
         ...(m.kind ? { kind: m.kind } : {}),
@@ -3205,6 +3234,7 @@ export class DuiltGame {
     this.kilnOvens.loadJSON(data.kilnOvens);
     this.dehydrators.loadJSON(data.dehydrators); // PLAY-16
     this.cauldrons.loadJSON(data.cauldrons); // PLAY-19
+    this.jars.loadJSON(data.jars); // FOOD-5
     // Plain records until Game's Mobs takes them in (Mobs.adopt) and gives
     // them legs again. A save from before ranching simply has none.
     this.herd = (data.herd ?? []).map((r) => ({ ...r }));

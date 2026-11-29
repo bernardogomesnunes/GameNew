@@ -1115,6 +1115,13 @@ BLOCKS.push(
 );
 // --- end WIZ-5 ---
 
+// FOOD-5: the placed Glass Jar. What it holds is in DuiltGame.jars (duilt/Jars.js), not in the block id.
+// 623: 620 to 622 are WIZ-5 and POT-8 above; 624 to 631 are the Pantry Shelf (FOOD-6).
+export const JAR_BLOCK = 623;
+BLOCKS.push(
+  { id: JAR_BLOCK, name: 'Glass Jar', glyph: 'vase', color: 0xcfe6d8, shape: 'jar', drops: 'jar', unlock: null },
+);
+
 // The storybook palette (config/palette.js) paints every block it names; the
 // colour each was written with above is kept as `formerColor`, which an item
 // made of the block reads to stay as much lighter or darker than it as it was.
