@@ -1323,6 +1323,22 @@ From the owner's playtest notes, 22 November. Ordered by the suggested priority;
 | PLAY-25 | Sleep: the Wake up button uses the game's green pixel button (`button.primary`) in place of its own blue style. | Small | done |
 | PLAY-26 | **Mushroom patches and fallen logs.** Owner: "add patches and logs laid down with mushrooms". Forests grow clusters of mushrooms (radius 2 to 3, 45% dense) and lay fallen logs (3 to 6 long, own wood per forest) with mushrooms on top and beside. Seeded, border-safe, never on water or roads; untouched chunks gain them on regeneration. | Medium | done |
 
+## 15. Food keeping (29 November)
+
+Owner, 29 November: "Food goes bad, except If it's put on jars. Food in the cauldron should take some min to make and stay there until collected. Jars need to be filled wth by tapping the cauldron with food or if a jar is placed they can't now, if we tap with the food in the jar it fills it. There should be a furniture called shelf's that allow to store jars, 3d, 6 jars per shelf, each shelf item has 2 shelfs. Food without jars should vary between 3 to 7 days to go bad. Food in jars should take three times more. Additionally let's add the possibility to store food like a year or two, if it's in a cellar bellow dirt. It needs to be a closed hole, doors work too. It can be made out of any rock wood or hard material, sand, dirt and gravel do not work. We could add a building that would made one. Placing it would build the building below the placing block." And: "Let's make it 100 days a year. To give 25 days season if we want to make seasons anytime." Design: `docs/design/food-keeping.md`. One PR each, in this order.
+
+| ID | What | Size | Status |
+|---|---|---|---|
+| FOOD-1 | **Freshness core.** Each food slot carries `used` (share of life spent, 0 to 1), ticked once per game hour from `duilt.days`, so only while playing. Life 3 to 7 game days per food (`src/config/food.js`). Merges take the weighted mean; transfers carry `used`; eating takes the most-spent first. At 1 it becomes Rotten Food, which composts a farm (2 for 1 compost). `SEASON_DAYS` 25 and `GAME_YEAR_DAYS` 100. Old saves load fresh. "Went bad" notice. | Large | planned |
+| FOOD-2 | Freshness on screen: a bar on food slots, "Goes bad in 2 days" in the tooltip, a first-time tip. Needs FOOD-1. | Small | planned |
+| FOOD-3 | Filled jars: 26 `jar_<food>` items, one jar a slot, count = portions (up to 4), 3 times the life, eat a portion, the empty jar comes back. Needs FOOD-1. | Medium | planned |
+| FOOD-4 | Cauldron: basic stews 2 minutes, full meals 5 minutes; cooked food stays in the pot and does not age there; tap with an empty jar to fill it (owner confirmed no aging in the pot). Needs FOOD-3. | Small | planned |
+| FOOD-5 | Placed jar (block 623): place an empty or filled jar, tap it holding food to fill it, break to take it back, contents drawn in the food's colour. Needs FOOD-3. | Medium | planned |
+| FOOD-6 | Pantry Shelf (blocks 624 to 631): 2 blocks wide, 2 levels of 6 jars (12, owner confirmed), tap with a jar to shelve it, jars drawn on it. Needs FOOD-5. | Medium | planned |
+| FOOD-7 | Cellars: a closed room of hard blocks (stone, wood, brick, glass, doors; not dirt, sand or gravel) with ground on top, up to 512 cells, found by flood fill and cached. Chests, shelves and jars in it keep food 100 to 200 game days (1 to 2 years), jars the same as loose food. Storehouses never count (owner, 29 November). Needs FOOD-1 and FOOD-2. | Medium | planned |
+| FOOD-8 | Cellar building (Age 3): placed on a block, it digs a 5 by 5 stone brick room under it, with 1 block of earth on top, a stair down and a door. Needs FOOD-7. | Medium | planned |
+| FOOD-9 | Granaries keep fruit and cereal as long as a cellar (100 to 200 days); other food there spoils at the normal rate. Granaries start taking fruit (`apple`, `grape`, `raspberry`, `passion_fruit`). No cereal item exists yet (no wheat, grain or flour). Read from a cut-off answer: "Storehouses no,, granaries fruit anc cereal as"; the owner can correct it. Needs FOOD-1. | Small | planned |
+
 ## The old planning docs (history)
 
 Moved to `docs/history/`. They're the record of what was asked and how it
