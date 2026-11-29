@@ -1,4 +1,4 @@
-import { isFood } from '../config/items.js';
+import { isFood, isJar } from '../config/items.js';
 import { lifeDays, SPOIL_STEP_DAYS, AMBER_LEFT, RED_LEFT } from '../config/food.js';
 import { GAME_DAY_SECONDS } from '../render/DayCycle.js';
 
@@ -41,7 +41,7 @@ export function freshnessText(slot, place = 'loose') {
     const h = Math.max(1, Math.ceil(left / SPOIL_STEP_DAYS));
     when = `${h} hour${h === 1 ? '' : 's'}`;
   }
-  return place === 'jar' ? `In a jar: goes bad in ${when}${hint}` : `Goes bad in ${when}${hint}`;
+  return place === 'jar' || isJar(slot.id) ? `In a jar: goes bad in ${when}${hint}` : `Goes bad in ${when}${hint}`;
 }
 
 /** The bar under a food slot's count, or '' for anything else. */

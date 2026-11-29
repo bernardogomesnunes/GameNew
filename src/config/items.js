@@ -665,6 +665,15 @@ for (const [key, e] of Object.entries(UPGRADES)) {
   }
 }
 
+// FOOD-3: a filled Glass Jar for every food (docs/design/food-keeping.md section 3). One item per food,
+// one jar per slot, the slot count the portions left (1 to 4). `block` (623, the placed jar) comes with FOOD-5.
+export const JAR_PORTIONS = 4;
+ITEMS.push(...ITEMS.filter((i) => i.kind === 'food').map((f) => ({
+  id: `jar_${f.id}`, name: `Jar of ${f.name}`, kind: 'food', stackTo: JAR_PORTIONS, color: f.color, glyph: 'vase',
+  feeds: f.feeds, jarOf: f.id, noBook: true, ...(f.lastResort ? { lastResort: true } : {}),
+  madeBy: `${f.name} kept in a Glass Jar: ${JAR_PORTIONS} portions, and it keeps 3 times longer. Eating a portion leaves the jar for you to refill`,
+})));
+
 /** Whether an item is something you wear, and where: 'head', 'body', 'legs' or 'ring', or null. */
 export function wornOn(id) {
   return ITEMS_BY_ID.get(id)?.wears ?? null;
@@ -708,6 +717,16 @@ export function stackLimit(id) {
 
 export function isTool(id) {
   return ITEMS_BY_ID.get(id)?.kind === 'tool';
+}
+
+/** The food a filled jar holds, or null when the item is not a filled jar. */
+export function jarOf(id) {
+  return ITEMS_BY_ID.get(id)?.jarOf ?? null;
+}
+
+/** A filled jar never merges with another: its count is portions, not a pile. */
+export function isJar(id) {
+  return ITEMS_BY_ID.get(id)?.jarOf != null;
 }
 
 export function isFood(id) {

@@ -207,6 +207,27 @@ check('raw meat in a cellar rots at day 100, potatoes at day 200', () => {
   g.days += 2; g.spoilFood();
   assert.equal(chest.slots[1].id, 'rotten_food');
 });
+check('lifeDays: a jar in a cellar gets the cellar life, no 3x on top', () => {
+  assert.equal(lifeDays('jar_apple', 'cellar'), 175);
+  assert.equal(lifeDays('jar_raw_meat', 'cellar'), 100);
+  assert.equal(lifeDays('jar_potato', 'cellar'), 200);
+  assert.equal(lifeDays('jar_apple'), 18); // loose, the jar's 3x
+});
+check('a jar in a cellar chest lasts 175 days (Apple); in a chest outside, 18', () => {
+  const g = newGame();
+  const inKey = stamp(...BASE), outKey = stamp(40, 20, 80, { ground: null });
+  const inChest = g.chestAt(...inKey.split(',').map(Number)).inventory;
+  const outChest = g.chestAt(...outKey.split(',').map(Number)).inventory;
+  inChest.add('jar_apple', 4); outChest.add('jar_apple', 4);
+  g.foodDay = g.days;
+  g.days += 19; g.spoilFood();
+  assert.equal(outChest.slots[0].id, 'jar');
+  assert.equal(inChest.slots[0].id, 'jar_apple');
+  g.days += 150; g.spoilFood(); // day 169
+  assert.equal(inChest.slots[0].id, 'jar_apple');
+  g.days += 7; g.spoilFood(); // day 176
+  assert.equal(inChest.slots[0].id, 'jar');
+});
 check('a storehouse never counts as a cellar, even inside one', () => {
   const g = newGame();
   stamp(...BASE);

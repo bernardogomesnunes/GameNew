@@ -1,3 +1,4 @@
+import { ITEMS } from './items.js';
 import { CROPS } from './crops.js';
 import { POTIONS } from './potions.js';
 import { FRUIT_PLANTS, potBoxes } from './fruitPlants.js';
@@ -648,3 +649,11 @@ ITEM_MODELS.cart = [
   box(0.06, 0.12, 0.38, 0.18, 0.5, 0.56, 0x5e4129), box(0.82, 0.12, 0.38, 0.94, 0.5, 0.56, 0x5e4129),
   box(0.3, 0.4, 0.72, 0.36, 0.46, 0.98, 0x8a6440), box(0.64, 0.4, 0.72, 0.7, 0.46, 0.98, 0x8a6440),
 ];
+
+// FOOD-3: a filled jar, glass with the food's colour inside, topped with a cork.
+for (const j of ITEMS.filter((i) => i.jarOf)) {
+  ITEM_MODELS[j.id] = [
+    box(0.28, 0, 0.28, 0.72, 0.52, 0.72, 0xcfe6d8), box(0.32, 0.04, 0.32, 0.68, 0.46, 0.68, j.color),
+    box(0.36, 0.52, 0.36, 0.64, 0.62, 0.64, 0xcfe6d8), box(0.38, 0.62, 0.38, 0.62, 0.72, 0.62, 0x8a6a48),
+  ];
+}
