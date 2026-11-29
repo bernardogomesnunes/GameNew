@@ -1,0 +1,43 @@
+import { SEASON_DAYS } from '../render/DayCycle.js';
+
+/**
+ * How long each food keeps, in game days (FOOD-1; docs/design/food-keeping.md).
+ * Loose on a shelf or in a bag: 3 to 7 days. Meat, milk and soft leaves and
+ * berries go first; roots, hard fruit, eggs and nuts last; cooked meals sit in
+ * the middle. Every `kind: 'food'` item has a row (tests/food-aging.test.mjs).
+ */
+export const KEEP_DAYS = {
+  raw_meat: 3, milk: 3, lettuce: 3, raspberry: 3, mushroom_soup: 3,
+  cooked_meat: 4, grape: 4, passion_fruit: 4, zucchini: 4, broccoli: 4,
+  hunters_stew: 4, forest_broth: 4,
+  carrot_stew: 4, potato_stew: 4, cabbage_stew: 4, pepper_stew: 4, zucchini_stew: 4, broccoli_stew: 4,
+  pepper: 5, mushroom_dumplings: 5,
+  apple: 6, vegetables: 6, cabbage: 6, egg: 6,
+  potato: 7, acorn: 7,
+};
+
+/** A food with no row keeps this many days. */
+export const DEFAULT_KEEP_DAYS = 5;
+/** A jar keeps food this many times longer (FOOD-3). */
+export const JAR_FACTOR = 3;
+
+/** Days a food keeps loose. */
+export function keepDays(id) {
+  return KEEP_DAYS[id] ?? DEFAULT_KEEP_DAYS;
+}
+
+/** A cellar keeps food 100 to 200 game days: 3 loose days give 100, 7 give 200. */
+export function cellarDays(fresh) {
+  return SEASON_DAYS * (fresh + 1);
+}
+
+/** Game days a food lasts in a place: 'loose' (default), 'jar' or 'cellar'. */
+export function lifeDays(id, place = 'loose') {
+  const fresh = keepDays(id);
+  if (place === 'jar') return fresh * JAR_FACTOR;
+  if (place === 'cellar') return cellarDays(fresh);
+  return fresh;
+}
+
+/** How often the spoil pass runs, in game days: once per game hour. */
+export const SPOIL_STEP_DAYS = 1 / 24;

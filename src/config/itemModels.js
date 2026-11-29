@@ -56,6 +56,12 @@ export const ITEM_MODELS = {
     box(0.54, 0.31, 0.43, 0.7, 0.36, 0.51, 0x75834d),
     box(0.43, 0.31, 0.5, 0.48, 0.38, 0.68, 0xb29a69),
   ],
+  // FOOD-1: a slumped brown heap with green-grey mould on it.
+  rotten_food: [
+    ...stack([[0.34, 0.3, 0, 0.14, 0x4f4129], [0.28, 0.25, 0.14, 0.3, 0x6b5a3a], [0.18, 0.18, 0.3, 0.4, 0x5a4a30]]),
+    box(0.3, 0.24, 0.3, 0.46, 0.3, 0.44, 0x7d8b5a),
+    box(0.52, 0.3, 0.46, 0.68, 0.34, 0.56, 0x8a9b7a),
+  ],
   // An apple.
   apple: [
     ...stack([

@@ -120,7 +120,9 @@ export const ITEMS = [
   })),
   { id: 'sapling', name: 'Sapling', kind: 'raw', stackTo: STACK_GOODS, color: 0x9fcd8b, glyph: 'sprout', block: 20, madeBy: 'Craft from Leaves, or find when breaking leaves — place on soil to grow a tree' },
 
-  // --- food. Fruit spoils, preserves do not -------------------------------
+  // --- food. All of it goes bad in 3 to 7 game days (config/food.js) ------
+  // FOOD-1: what food becomes when its time is up. Not food: nobody eats it. It composts a farm.
+  { id: 'rotten_food', name: 'Rotten Food', kind: 'raw', stackTo: STACK_GOODS, color: 0x6b5a3a, glyph: 'moss', noBook: true, madeBy: 'Food left too long. Not to be eaten. Two make one compost on a farm' },
   // FRUIT-1: four fruits. The generic Fruit became the apple (LEGACY_ITEMS).
   { id: 'apple', name: 'Apple', kind: 'food', stackTo: STACK_FOOD, color: 0xd4584f, glyph: 'fruit', feeds: 8, madeBy: 'Picked from a forest, or grown on an apple tree in a pot' },
   { id: 'grape', name: 'Grapes', kind: 'food', stackTo: STACK_FOOD, color: 0x7b4a9c, glyph: 'grape', feeds: 8, madeBy: 'Picked from a grape vine in a pot' },

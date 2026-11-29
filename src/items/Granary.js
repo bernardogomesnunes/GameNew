@@ -1,5 +1,5 @@
-import { Inventory } from './Inventory.js';
-import { ITEMS_BY_ID } from '../config/items.js';
+import { Inventory, mergedUsed } from './Inventory.js';
+import { ITEMS_BY_ID, isFood } from '../config/items.js';
 
 /**
  * A granary's store: one slot for each kind of thing it holds, and no limit
@@ -24,11 +24,17 @@ export class Granary extends Inventory {
     return ITEMS_BY_ID.has(id) && this.accepts(id) && count > 0 ? count : 0;
   }
 
-  add(id, count = 1) {
+  add(id, count = 1, { used = 0 } = {}) {
     if (!ITEMS_BY_ID.has(id) || !this.accepts(id) || count <= 0) return count;
     const slot = this.slots.find((s) => s?.id === id);
-    if (slot) slot.count += count;
-    else this.slots.push({ id, count, wear: 0 });
+    if (slot) {
+      // One slot a kind, so a pile has one `used`: the weighted mean.
+      if (isFood(id)) {
+        const mixed = mergedUsed(slot.count, slot.used, count, used);
+        if (mixed > 0) slot.used = mixed; else delete slot.used;
+      }
+      slot.count += count;
+    } else this.slots.push({ id, count, wear: 0, ...(used > 0 && isFood(id) ? { used: Math.min(1, used) } : {}) });
     this.changed();
     return 0;
   }
@@ -39,8 +45,8 @@ export class Granary extends Inventory {
     return taken;
   }
 
-  moveTo(other, index) {
-    const moved = super.moveTo(other, index);
+  moveTo(other, index, max) {
+    const moved = super.moveTo(other, index, max);
     this.tidy();
     return moved;
   }
@@ -49,6 +55,13 @@ export class Granary extends Inventory {
     const out = super.discard(index);
     this.tidy();
     return out;
+  }
+
+  /** Food that went bad becomes a second Rotten Food slot at most; keep one a kind. */
+  age(days, place) {
+    const bad = super.age(days, place);
+    if (bad.length) this.slots = mergeKinds(this.slots);
+    return bad;
   }
 
   /** It is as big as what is in it: there are no shelves to add or take off. */
@@ -79,12 +92,22 @@ export class Granary extends Inventory {
   loadJSON(data) {
     super.loadJSON(data);
     // One slot a kind, whatever the save had.
-    const merged = new Map();
-    for (const s of this.slots) {
-      if (!s) continue;
-      const had = merged.get(s.id);
-      if (had) had.count += s.count; else merged.set(s.id, { ...s });
-    }
-    this.slots = [...merged.values()];
+    this.slots = mergeKinds(this.slots);
   }
+}
+
+/** One slot a kind: counts add, `used` takes the weighted mean. */
+function mergeKinds(slots) {
+  const merged = new Map();
+  for (const s of slots) {
+    if (!s) continue;
+    const had = merged.get(s.id);
+    if (!had) { merged.set(s.id, { ...s }); continue; }
+    if (isFood(s.id)) {
+      const mixed = mergedUsed(had.count, had.used, s.count, s.used);
+      if (mixed > 0) had.used = mixed; else delete had.used;
+    }
+    had.count += s.count;
+  }
+  return [...merged.values()];
 }

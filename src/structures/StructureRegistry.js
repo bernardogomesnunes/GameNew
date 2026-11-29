@@ -250,7 +250,9 @@ export class StructureRegistry {
    * payout arrives then instead of having quietly evaporated.
    */
   deliver(payload) {
-    const placed = [];
+    // A copy of each holder's slots before anything goes in: undoing a delivery
+    // must put back exactly what was there, `used` included (FOOD-1).
+    const before = new Map();
     const storeList = this.stores();
     for (const [id, amount] of Object.entries(payload)) {
       let left = amount;
@@ -261,12 +263,15 @@ export class StructureRegistry {
         .map((s) => s.store), this.inventory];
       for (const where of into) {
         if (left <= 0) break;
-        const before = left;
+        if (!before.has(where)) before.set(where, where.slots.map((slot) => slot && { ...slot }));
         left = where.add(id, left);
-        if (before > left) placed.push({ where, id, amount: before - left });
       }
       if (left > 0) {
-        for (const p of placed) p.where.remove(p.id, p.amount);
+        for (const [where, slots] of before) {
+          if (where.endless) continue;
+          where.slots = slots;
+          where.changed();
+        }
         return false;
       }
     }

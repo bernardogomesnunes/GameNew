@@ -24,6 +24,9 @@ export const DAYLIGHT_SECONDS = 600;
 const NIGHT_SPEED = 2;
 /** Real seconds in a whole game day, sunrise to sunrise: fifteen minutes. */
 export const GAME_DAY_SECONDS = DAYLIGHT_SECONDS * (1 + 1 / NIGHT_SPEED);
+/** Days in a season, and in a year of four seasons. Only food keeping reads them so far. */
+export const SEASON_DAYS = 25;
+export const GAME_YEAR_DAYS = 4 * SEASON_DAYS;
 /** A game-day duration paired with its approximate real play time. */
 export function gameDaysText(days) {
   const amount = Math.round(days * 10) / 10;

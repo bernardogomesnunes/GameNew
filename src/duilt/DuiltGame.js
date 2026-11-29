@@ -27,7 +27,8 @@ import { Settlers } from './Settlers.js';
 import { DESIGN_FOR_STRUCTURE } from '../config/starterDesigns.js';
 import { starterDesign } from '../prefabs/HouseDesigns.js';
 import { VillagerJobs } from './VillagerJobs.js';
-import { ITEM_FOR_BLOCK, ITEMS_BY_ID, ITEMS, itemName, isTool, stackLimit, migrateSavedItems } from '../config/items.js';
+import { lifeDays, SPOIL_STEP_DAYS } from '../config/food.js';
+import { ITEM_FOR_BLOCK, ITEMS_BY_ID, ITEMS, itemName, isTool, isFood, stackLimit, migrateSavedItems } from '../config/items.js';
 import { MILESTONES } from '../config/skills.js';
 import { STRUCTURES, STRUCTURES_BY_ID, structuresForAge, hasLevels, producesAt, intervalAt, yieldAt, scaleProduce, forestYield, PRODUCTION_PACE, FOREST_WOODS } from '../config/structures.js';
 import { HandWork } from './HandWork.js'; // WORK-2
@@ -171,6 +172,8 @@ export class DuiltGame {
     // Bare dirt next to turf grows over in 5 to 50 game days (TurfSpread).
     this.turf = new TurfSpread();
     this.days = 0;
+    // FOOD-1: the `days` value of the last spoil pass. Food ages only as this world's days pass.
+    this.foodDay = 0;
     // WORK-1: buildings make goods only while a villager works there. Worlds
     // saved before that get WORK_GRACE_DAYS of the old way (days to end on).
     this.workGraceUntil = null;
@@ -1271,12 +1274,8 @@ export class DuiltGame {
           if (!n) return moved;
           continue;
         }
-        const take = Math.min(slot.count, want);
-        const arrived = take - this.inventory.add(itemId, take);
+        const arrived = store.moveTo(this.inventory, i, want); // carries how far gone it is
         if (!arrived) return moved;
-        slot.count -= arrived;
-        if (slot.count <= 0) store.slots[i] = null;
-        store.changed();
         moved += arrived; want -= arrived;
       }
     }
@@ -1554,12 +1553,59 @@ export class DuiltGame {
 
   // ---- the clock ----
 
+  /**
+   * Every place that holds food, with where it is kept (FOOD-1). 'loose' is
+   * the only place so far; jars and cellars add 'jar' and 'cellar' later. A
+   * Cauldron pot is left out: cooked food waiting in it does not age.
+   */
+  foodPlaces() {
+    const out = [{ label: 'bag', place: 'loose', inventory: this.inventory }];
+    for (const s of this.structures.structures) {
+      if (s.store) out.push({ label: STRUCTURES_BY_ID.get(s.type)?.name ?? 'Storehouse', place: 'loose', inventory: s.store });
+    }
+    for (const c of this.chests.values()) out.push({ label: 'chest', place: 'loose', inventory: c.inventory });
+    for (const t of this.trains.list) for (const load of t.loads) if (load) out.push({ label: 'train car', place: 'loose', inventory: load });
+    for (const inventory of this.jobs.hallSupplies.values()) out.push({ label: 'supplies', place: 'loose', inventory });
+    return out;
+  }
+
+  /**
+   * The spoil clock. Once per game hour of this world's days, every food slot
+   * spends `elapsed days / its life` of its share (`used`). It runs on
+   * `days`, which grows only while the game is open, so a closed world keeps
+   * its food. A sandbox never spoils.
+   */
+  spoilFood() {
+    if (this.sandbox || this.inventory.endless) { this.foodDay = this.days; return; }
+    const dDays = this.days - this.foodDay;
+    if (dDays < 0) { this.foodDay = this.days; return; }
+    if (dDays < SPOIL_STEP_DAYS) return;
+    this.foodDay = this.days;
+    const gone = new Map(), where = new Set();
+    const note = (id, count, label) => { gone.set(id, (gone.get(id) ?? 0) + count); where.add(label); };
+    for (const { label, place, inventory } of this.foodPlaces()) {
+      for (const bad of inventory.age(dDays, place)) note(bad.id, bad.count, label);
+    }
+    // Villagers' carried goods age too; a load that rots becomes Rotten Food in their hands.
+    for (const a of this.jobs.assignments.values()) {
+      const c = a.carrying;
+      if (!c || !isFood(c.item)) continue;
+      c.used = (c.used ?? 0) + dDays / lifeDays(c.item, 'loose');
+      if (c.used >= 1 - 1e-9) { note(c.item, c.count, 'carried'); c.item = 'rotten_food'; delete c.used; }
+    }
+    if (!gone.size) return;
+    const names = [...gone].map(([id, n]) => `${n} ${itemName(id)}`);
+    const shown = names.slice(0, 3).join(', ') + (names.length > 3 ? ` and ${names.length - 3} more` : '');
+    this.bus?.emit('toast', { kind: 'xp', title: 'Went bad', body: `${shown} (${[...where].join(', ')})` });
+  }
+
   tick(dtSeconds, { resting = false, regen = false } = {}) {
     if (Math.floor(this.days) !== this.emergingPlaces.checkedDay) {
       const added = ensureEmergingPlaces(this);
       if (added.length) this.bus?.emit('places:emerged', { places: added });
     }
     this.checkMarketDay();
+    this.spoilFood();
     this.serveTrains(dtSeconds);
     this.untilBook = (this.untilBook ?? 0) - dtSeconds;
     if (this.untilBook <= 0) { this.untilBook = 1; this.noteCollection(); }
@@ -2305,12 +2351,22 @@ export class DuiltGame {
     return penProduce(s, this.herd);
   }
 
+  /**
+   * Pays for one compost: 1 Compost if the bag has one, else 2 Rotten Food
+   * (FOOD-1). Returns whether it was paid.
+   */
+  payCompost() {
+    if (this.inventory.remove('compost', 1)) return true;
+    if (this.inventory.countOf('rotten_food') >= 2) return this.inventory.remove('rotten_food', 2) === 2;
+    return false;
+  }
+
   /** Apply one compost to a tracked, unripe crop. */
   compostCrop(x, y, z) {
     const planted = this.crops.planted.get(`${x},${y},${z}`);
     if (!planted) return { ok: false, reason: 'There is no growing crop here.' };
     if (Crops.stageAt(planted.at, Date.now()) >= RIPE) return { ok: false, reason: 'That crop is already ripe.' };
-    if (!this.inventory.endless && !this.inventory.remove('compost', 1)) return { ok: false, reason: 'You have no compost.' };
+    if (!this.inventory.endless && !this.payCompost()) return { ok: false, reason: 'You have no compost or Rotten Food.' };
     this.crops.compost(x, y, z);
     return { ok: true };
   }
@@ -2321,7 +2377,7 @@ export class DuiltGame {
     const now = Date.now();
     const hasGrowingCrops = [...this.crops.planted.values()].some((crop) => crop.farm === s.id && Crops.stageAt(crop.at, now) < RIPE);
     if (!hasGrowingCrops) return { ok: false, reason: 'This farm has no growing crops to compost.' };
-    if (!this.inventory.endless && !this.inventory.remove('compost', 1)) return { ok: false, reason: 'You have no compost.' };
+    if (!this.inventory.endless && !this.payCompost()) return { ok: false, reason: 'You have no compost or Rotten Food.' };
     const count = this.crops.compostFarm(s.id, now);
     return { ok: true, count };
   }
@@ -2999,6 +3055,7 @@ export class DuiltGame {
       fruitPlants: this.fruitPlants.toJSON(), // FRUIT-4
       turf: this.turf.toJSON(),
       days: this.days,
+      foodDay: Math.round(this.foodDay * 10000) / 10000,
       purses: { day: this.purses.day, spent: { ...this.purses.spent } },
       marketDay: this.marketDay,
       savedAt: Date.now(),
@@ -3115,6 +3172,8 @@ export class DuiltGame {
     this.fruitPlants.loadJSON(data.fruitPlants); // FRUIT-4 (older saves have none)
     this.turf.loadJSON(data.turf);
     this.days = Number.isFinite(data.days) ? data.days : 0;
+    // An old save has no `foodDay`: the first pass adds nothing and its food loads fresh.
+    this.foodDay = Number.isFinite(data.foodDay) ? Math.min(data.foodDay, this.days) : this.days;
     // WORK-1: a save from before the rule has no mark: its buildings run on
     // their own for WORK_GRACE_DAYS more, with a notice. Later saves keep theirs.
     if (data.staffedWork === true) {
