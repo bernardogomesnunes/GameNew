@@ -54,7 +54,7 @@ import { UIManager } from './ui/UIManager.js';
 import { EventBus } from './core/EventBus.js';
 import { Diagnostics, describeGraphicsBackend } from './core/Diagnostics.js';
 import { EconomyEngine } from './economy/EconomyEngine.js';
-import { AIR, WATER, BLOCKS_BY_ID, bedPart, FACING_STEP, isFlowing, turns, doorPart, isChest, isLava, isLavaFlow, CHEST, isCatapult, isTrapdoor, isOpenTrapdoor, stationOf, isGate, isOpenGate, isPainting } from './config/blocks.js';
+import { JAR_BLOCK, AIR, WATER, BLOCKS_BY_ID, bedPart, FACING_STEP, isFlowing, turns, doorPart, isChest, isLava, isLavaFlow, CHEST, isCatapult, isTrapdoor, isOpenTrapdoor, stationOf, isGate, isOpenGate, isPainting } from './config/blocks.js';
 import { SAPLING } from './duilt/Saplings.js';
 import { mushyOf } from './duilt/MushyLogs.js'; // PLAY-14..21
 import { plantOf } from './config/fruitPlants.js'; // FRUIT-4
@@ -69,6 +69,7 @@ import { CartView } from './render/CartView.js';
 import { FlameView } from './render/FlameView.js';
 import { FireBreathView } from './render/FireBreathView.js';
 import { SmokeView } from './render/SmokeView.js';
+import { JarView } from './render/JarView.js';
 import { GrassView } from './render/GrassView.js';
 import { ArrowView } from './render/ArrowView.js';
 import { Arrows } from './world/Arrows.js';
@@ -79,6 +80,9 @@ import { LEAVES, leafHeld, orphanLeaves } from './world/leafDecay.js';
 import { talkLine } from './config/talk.js';
 import { cubeSite, cubeDesign, WAY_OUT, CUBE_SIZE } from './world/godCube.js';
 import { TOOL_FOR, ITEMS_BY_ID, itemName, BARE_HANDS, FRUITS } from './config/items.js';
+
+import { Jars, isJarItem, fillsJar } from './duilt/Jars.js';
+import { freshnessText } from './ui/freshness.js';
 import { MOBS_BY_ID } from './config/mobs.js';
 import { CROPS, cropOf } from './config/crops.js';
 import { Mobs, rayBox, surfaceAt } from './world/Mobs.js';
@@ -429,6 +433,7 @@ export class Game {
     this.bodyFlames = new BodyFlames(this.scene); // POT-7
     this.fireBreath = new FireBreathView(this.scene);
     this.smoke = new SmokeView(this.scene);
+    this.jarView = new JarView(this.scene); // FOOD-5
     this.grass = new GrassView(this.scene);
     this.arrowView = new ArrowView(this.scene);
     this.handView = new HandView(this.scene, this.camera);
@@ -3020,6 +3025,53 @@ export class Game {
     } else this.ui.toast({ kind: 'xp', title: r.reason });
   }
 
+  /**
+   * FOOD-5: Place with a Glass Jar (empty or filled) in hand puts it down where you aim. A filled jar
+   * keeps its portions and how far gone they are; the whole slot goes, not one portion.
+   */
+  placeJar() {
+    const d = this.duilt, hit = this.raycast();
+    if (!d || !hit) return;
+    const id = this.selectedItemId, t = { x: hit.placeX, y: hit.placeY, z: hit.placeZ };
+    if (!this.world.inBounds(t.x, t.y, t.z) || this.blockOverlapsPlayerAABB(t)) return;
+    const prev = this.world.getBlock(t.x, t.y, t.z);
+    if (prev !== AIR && prev !== WATER && !isFlowing(prev)) return;
+    const slot = d.inventory.slots.find((s) => s?.id === id);
+    if (!slot && !d.sandbox) return;
+    const rec = id === 'jar' ? {} : { food: ITEMS_BY_ID.get(id).jarOf, portions: slot?.count ?? 4, used: slot?.used ?? 0 };
+    if (!this.applyChanges([{ ...t, prev, next: JAR_BLOCK }], { chargeResources: false })) return;
+    d.jars.put(`${t.x},${t.y},${t.z}`, rec);
+    if (!d.sandbox) {
+      if (id === 'jar') d.inventory.remove('jar', 1);
+      else { d.inventory.slots[d.inventory.slots.indexOf(slot)] = null; d.inventory.changed(); }
+    }
+  }
+
+  /**
+   * FOOD-5: Place on a placed jar. Holding food fills it (up to 4 portions of one food); holding
+   * anything else says what is in it and how long it keeps. Breaking it gives the jar back with the food.
+   */
+  tapJar(at) {
+    const d = this.duilt;
+    if (!d) return;
+    const key = `${at.x},${at.y},${at.z}`, held = this.selectedItemId;
+    if (fillsJar(held)) {
+      const r = d.jars.fill(key, d.inventory, held);
+      if (!r.ok) return void this.ui.toast({ kind: 'xp', title: r.reason });
+      this.editedAt = Date.now();
+      return void this.ui.toast({ kind: 'xp', title: `${itemName(held)} in the jar`, body: `${r.taken} added, ${this.jarSays(key)}` });
+    }
+    this.ui.toast({ kind: 'xp', title: 'Glass Jar', body: this.jarSays(key) });
+  }
+
+  /** What a placed jar holds, in a line: "Jar of Apple, 3 portions. In a jar: goes bad in 11 days (about 165 min)". */
+  jarSays(key) {
+    const d = this.duilt, rec = d.jars.get(key);
+    if (!rec?.food) return 'Empty. Tap it with food to fill it.';
+    const text = freshnessText({ id: `jar_${rec.food}`, count: rec.portions, used: rec.used }, d.jarPlace(key) === 'cellar' ? 'cellar' : 'loose');
+    return `${itemName(`jar_${rec.food}`)}, ${rec.portions} portion${rec.portions === 1 ? '' : 's'}. ${text}`;
+  }
+
   /** CRAFT3D-2, 4 to 7: a bench machine (wood mill, forge, spinning wheel...) in close-up. */
   startBench(at, station) {
     if (!this.duilt) return;
@@ -4132,6 +4184,7 @@ export class Game {
       this.flames.update(this.world, this.player.position);
       this.fireBreath.update(this.mobs?.list);
       this.smoke.update(this.world, this.player.position);
+      this.jarView.update(this.duilt?.jars, this.player.position); // FOOD-5
       this.grass.update(this.world, this.player.position, performance.now(), { enabled: this.graphics.grass !== false });
       // The wind in the leaves (ChunkMesher's WIND).
       WIND.value = performance.now() / 1000;
@@ -4603,6 +4656,7 @@ export class Game {
     // An anchor tower's chain, on the dark path: Break cuts it.
     const chainLink = hit && hit.block === CHAIN && sw && this.duilt.ring === 'black' && !this.duilt.skyFallen && chainAt(this.world.gen, hit.x, hit.y, hit.z) >= 0;
     const sapling = hit && hit.block === SAPLING && this.duilt ? this.saplingHint(hit)
+      : hit && this.duilt && hit.block === JAR_BLOCK ? `Glass Jar · ${this.jarSays(`${hit.x},${hit.y},${hit.z}`)}` // FOOD-5
       : hit && this.duilt && mushyOf(hit.block) ? this.mushyHint(hit) // PLAY-15
       : hit && this.duilt && plantOf(hit.block) ? this.fruitPlantHint(hit) : null; // FRUIT-4
     // Says the button you'd actually press: the Open/Close thumb button, or

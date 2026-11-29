@@ -130,6 +130,16 @@ PROP_SHAPES.torch = [
   { minX: 0.46, maxX: 0.54, minY: 0.84, maxY: 0.94, minZ: 0.46, maxZ: 0.54, color: FLAME, glow: true },
 ];
 
+// FOOD-5: a Glass Jar on the floor, 0.4 wide: a glass base, four glass corner posts and a cork. The sides
+// are open so JarView's coloured contents (the food, up to 0.52 high) show between the posts.
+const JAR_GLASS = 0xcfe6d8;
+PROP_SHAPES.jar = [
+  { minX: 0.3, maxX: 0.7, minY: 0, maxY: 0.05, minZ: 0.3, maxZ: 0.7, color: JAR_GLASS },
+  ...[[0.3, 0.3], [0.66, 0.3], [0.3, 0.66], [0.66, 0.66]].map(([x, z]) => ({ minX: x, maxX: x + 0.04, minY: 0.05, maxY: 0.6, minZ: z, maxZ: z + 0.04, color: JAR_GLASS })),
+  { minX: 0.3, maxX: 0.7, minY: 0.6, maxY: 0.64, minZ: 0.3, maxZ: 0.7, color: JAR_GLASS },
+  { minX: 0.38, maxX: 0.62, minY: 0.64, maxY: 0.74, minZ: 0.38, maxZ: 0.62, color: 0x8a6a48 },
+];
+
 // A spinning wheel: a stool, a wheel standing on it, and the spindle.
 PROP_SHAPES.spinning_wheel = [
   { minX: 0.15, maxX: 0.85, minY: 0.3, maxY: 0.38, minZ: 0.3, maxZ: 0.7, color: 0x9c7348 },
