@@ -56,3 +56,23 @@ export const AMBER_LEFT = 0.5;
 export const RED_LEFT = 0.2;
 /** The once-only tip, shown the first time any food is below half its life (FOOD-2). */
 export const FOOD_TIP = 'Food goes bad. Glass jars keep it 3 times longer; a cellar keeps it for a year.';
+
+// ---- cellars (FOOD-7) ----
+
+/**
+ * Natural rock the land is made of, besides material `dirt`: Stone, Cobblestone,
+ * Sandstone and Gravel (a surface top in the hills). It counts as ground on top
+ * of a cellar. Placed bricks and planks do not.
+ */
+export const GROUND_ROCK = [3, 8, 333, 23];
+/** Gravel has stone material but is never a cellar wall (owner, 29 November). */
+export const SOFT_WALLS = [23];
+/** Glass, Red Glass, Blue Glass: walls, though not stone or wood. */
+export const GLASS_WALLS = [10, 15, 16];
+/** A cellar has 2 to 512 inside cells, at most 16 across in x and z and 8 high. */
+export const CELLAR_MIN_CELLS = 2;
+export const CELLAR_MAX_CELLS = 512;
+export const CELLAR_MAX_SPAN = 16;
+export const CELLAR_MAX_HEIGHT = 8;
+/** A holder's cached answer drops when a block changes this near it. */
+export const CELLAR_WATCH = 16;

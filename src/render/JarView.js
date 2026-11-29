@@ -41,13 +41,14 @@ export class JarView {
     let n = 0;
     for (const [key, rec] of jars?.map ?? []) {
       if (n >= MAX) break;
-      if (!rec.food || rec.portions <= 0) continue;
+      const bad = rec.rotten > 0 && !rec.food;
+      if (!bad && (!rec.food || rec.portions <= 0)) continue;
       const [x, y, z] = key.split(',').map(Number);
       if (player && (x + 0.5 - player.x) ** 2 + (z + 0.5 - player.z) ** 2 > NEAR * NEAR) continue;
-      const b = contentsBox({ x, y, z }, rec.portions);
+      const b = contentsBox({ x, y, z }, bad ? rec.rotten : rec.portions);
       this.matrix.makeScale(b.w, b.h, b.w).setPosition(b.x, b.y, b.z);
       m.setMatrixAt(n, this.matrix);
-      m.setColorAt(n, this.color.setHex(ITEMS_BY_ID.get(rec.food)?.color ?? 0xcccccc));
+      m.setColorAt(n, this.color.setHex(bad ? ITEMS_BY_ID.get('rotten_food').color : (ITEMS_BY_ID.get(rec.food)?.color ?? 0xcccccc)));
       n++;
     }
     m.count = n;

@@ -3067,6 +3067,7 @@ export class Game {
   /** What a placed jar holds, in a line: "Jar of Apple, 3 portions. In a jar: goes bad in 11 days (about 165 min)". */
   jarSays(key) {
     const d = this.duilt, rec = d.jars.get(key);
+    if (rec?.rotten > 0) return `Rotten food, ${rec.rotten} portion${rec.rotten === 1 ? '' : 's'}. Break the jar to clear it.`;
     if (!rec?.food) return 'Empty. Tap it with food to fill it.';
     const text = freshnessText({ id: `jar_${rec.food}`, count: rec.portions, used: rec.used }, d.jarPlace(key) === 'cellar' ? 'cellar' : 'loose');
     return `${itemName(`jar_${rec.food}`)}, ${rec.portions} portion${rec.portions === 1 ? '' : 's'}. ${text}`;

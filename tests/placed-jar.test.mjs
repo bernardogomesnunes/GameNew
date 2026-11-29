@@ -110,9 +110,10 @@ check('the bag gives the most-spent food first when it fills a jar', () => {
 
 // ---- taking it back ----
 check('breaking gives jar_<food> with its portions and used; an empty jar gives the empty jar', () => {
-  assert.deepEqual(Jars.itemFor({ food: 'apple', portions: 3, used: 0.25 }), { id: 'jar_apple', count: 3, used: 0.25 });
-  assert.deepEqual(Jars.itemFor({ food: null, portions: 0, used: 0 }), { id: 'jar', count: 1, used: 0 });
-  assert.deepEqual(Jars.itemFor(null), { id: 'jar', count: 1, used: 0 });
+  assert.deepEqual(Jars.itemsFor({ food: 'apple', portions: 3, used: 0.25 }), [{ id: 'jar_apple', count: 3, used: 0.25 }]);
+  assert.deepEqual(Jars.itemsFor({ food: null, portions: 0, used: 0 }), [{ id: 'jar', count: 1, used: 0 }]);
+  assert.deepEqual(Jars.itemsFor(null), [{ id: 'jar', count: 1, used: 0 }]);
+  assert.deepEqual(Jars.itemsFor({ food: null, portions: 0, used: 0, rotten: 3 }), [{ id: 'jar', count: 1, used: 0 }, { id: 'rotten_food', count: 3, used: 0 }]);
 });
 check('isJarItem: the empty jar and all 26 filled ones', () => {
   assert.equal(isJarItem('jar'), true); assert.equal(isJarItem('jar_apple'), true);
@@ -138,11 +139,20 @@ check('in a cellar a jar takes the cellar life: 9 days spend 9/175', () => {
   jars.age(9, () => 'cellar');
   near(jars.get(K).used, 9 / 175);
 });
-check('a jar that reaches 1 goes bad: reported, emptied, the glass stays', () => {
+check('a jar that reaches 1 goes bad: reported, emptied, the glass stays, the portions stay as rotten', () => {
   const jars = new Jars(); jars.put(K, { food: 'raw_meat', portions: 3, used: 0.9 });
   const bad = jars.age(2); // life 9 days: 0.9 + 2/9 > 1
   assert.deepEqual(bad, [{ id: 'raw_meat', count: 3, key: K }]);
-  assert.deepEqual(jars.get(K), { food: null, portions: 0, used: 0 });
+  assert.deepEqual(jars.get(K), { food: null, portions: 0, used: 0, rotten: 3 });
+});
+check('a rotten jar refuses food, ages no more, saves and loads its rotten portions', () => {
+  const jars = new Jars(), bag = bagWith('apple', 3);
+  jars.put(K, { food: 'raw_meat', portions: 3, used: 0.99 }); jars.age(1);
+  const r = jars.fill(K, bag, 'apple');
+  assert.equal(r.ok, false); assert.match(r.reason, /Break it/); assert.equal(bag.countOf('apple'), 3);
+  assert.deepEqual(jars.age(50), []);
+  const b = new Jars(); b.loadJSON(JSON.parse(JSON.stringify(jars.toJSON())));
+  assert.equal(b.get(K).rotten, 3); assert.equal(b.get(K).food, null);
 });
 check('an empty jar does not age, and a zero step changes nothing', () => {
   const jars = new Jars(); jars.put(K); jars.put('1,1,1', { food: 'apple', portions: 1, used: 0.3 });
@@ -195,6 +205,11 @@ check('DuiltGame breaking an empty jar gives the empty jar, and a jar with no re
   assert.deepEqual(g.onBlocksBroken([{ ...at(31, y, 30), prev: JAR_BLOCK, next: AIR }]), { jar: 1 });
   assert.equal(g.inventory.countOf('jar'), 2);
 });
+check('breaking a jar whose food went bad gives the empty jar and its Rotten Food', () => {
+  const g = newGame(); g.inventory = new Inventory(); const y = emptyAir();
+  g.jars.put(`30,${y},30`, { food: 'raw_meat', portions: 4, used: 0.99 }); g.jars.age(1);
+  assert.deepEqual(g.onBlocksBroken([{ ...at(30, y, 30), prev: JAR_BLOCK, next: AIR }]), { jar: 1, rotten_food: 4 });
+});
 check('a sandbox gives nothing back but still forgets the jar', () => {
   const g = newGame(); g.sandbox = true; const y = emptyAir();
   g.jars.put(`30,${y},30`, { food: 'apple', portions: 2 });
@@ -219,7 +234,7 @@ check('the spoil pass says a jar went bad and empties it', () => {
   const g = newGame(); g.inventory = new Inventory(); g.bus = { emit: (n, p) => events.push([n, p]) };
   g.jars.put(K, { food: 'raw_meat', portions: 4, used: 0.95 });
   g.days = 2; g.foodDay = 0; g.spoilFood();
-  assert.equal(g.jars.get(K).food, null);
+  assert.equal(g.jars.get(K).food, null); assert.equal(g.jars.get(K).rotten, 4);
   const toast = events.find((e) => e[0] === 'toast' && e[1].title === 'Went bad');
   assert.ok(toast && toast[1].body.includes('4 Raw Meat') && toast[1].body.includes('jar'), JSON.stringify(toast));
 });
@@ -236,6 +251,35 @@ check('cellar hook: a jar is "jar" until DuiltGame.cellarOf says it is in a cell
   assert.equal(g.jarPlace(K), 'cellar'); assert.equal(g.jarPlace('1,1,1'), 'jar');
   g.days = 9; g.foodDay = 0; g.spoilFood();
   near(g.jars.get(K).used, 9 / 175);
+});
+check('a placed jar in a real closed cellar takes the cellar life: apple 175 days, no 3x', () => {
+  const g = newGame(); g.inventory = new Inventory();
+  const ox = 60, oy = 20, oz = 60, saved = [];
+  const put = (x, y, z, id) => { saved.push([x, y, z, world.getBlock(x, y, z)]); world.setBlock(x, y, z, id); };
+  for (let x = ox - 1; x <= ox + 3; x++) for (let y = oy - 1; y <= oy + 3; y++) for (let z = oz - 1; z <= oz + 3; z++) {
+    const inside = x >= ox && x <= ox + 2 && y >= oy && y <= oy + 1 && z >= oz && z <= oz + 2;
+    put(x, y, z, inside ? AIR : y === oy + 3 ? 2 : 3); // stone shell, dirt on the ceiling
+  }
+  const key = `${ox + 1},${oy},${oz + 1}`;
+  put(ox + 1, oy, oz + 1, JAR_BLOCK);
+  g.jars.put(key, { food: 'apple', portions: 4 });
+  assert.equal(g.cellarOf(key), true); assert.equal(g.jarPlace(key), 'cellar');
+  g.days = 17.5; g.foodDay = 0; g.spoilFood(); // 17.5 days: 0.1 of a 175-day cellar life, not 0.97 of an 18-day jar
+  near(g.jars.get(key).used, 17.5 / 175);
+  assert.ok(Math.abs(g.jars.daysLeft(g.jars.get(key), g.jarPlace(key)) - 157.5) < 1e-6);
+  for (const [x, y, z, id] of saved.reverse()) world.setBlock(x, y, z, id);
+});
+check('a jar in a cellar keeps 100 days (raw meat) to 200 days (potato), whatever the food', () => {
+  const jars = new Jars();
+  assert.equal(jars.daysLeft({ food: 'raw_meat', used: 0 }, 'cellar'), 100);
+  assert.equal(jars.daysLeft({ food: 'potato', used: 0 }, 'cellar'), 200);
+  for (const f of ['apple', 'egg', 'hunters_stew']) { const d = jars.daysLeft({ food: f, used: 0 }, 'cellar'); assert.ok(d >= 100 && d <= 200, f); }
+});
+check('the same jar in the open takes jar life: 17.5 days spend 17.5/18', () => {
+  const g = newGame(); g.inventory = new Inventory(); const y = emptyAir();
+  const key = `30,${y},30`; g.jars.put(key, { food: 'apple', portions: 4 });
+  assert.equal(g.jarPlace(key), 'jar');
+  g.days = 9; g.foodDay = 0; g.spoilFood(); near(g.jars.get(key).used, 0.5);
 });
 check('DuiltGame saves jars and loads them back; a save without jars loads none', () => {
   const g = newGame(); g.jars.put(K, { food: 'egg', portions: 2, used: 0.3 });

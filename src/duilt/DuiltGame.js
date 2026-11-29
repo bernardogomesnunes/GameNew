@@ -28,7 +28,8 @@ import { Settlers } from './Settlers.js';
 import { DESIGN_FOR_STRUCTURE } from '../config/starterDesigns.js';
 import { starterDesign } from '../prefabs/HouseDesigns.js';
 import { VillagerJobs } from './VillagerJobs.js';
-import { lifeDays, SPOIL_STEP_DAYS, FOOD_TIP, AMBER_LEFT } from '../config/food.js';
+import { lifeDays, SPOIL_STEP_DAYS, FOOD_TIP, AMBER_LEFT, CELLAR_WATCH } from '../config/food.js';
+import { inCellar } from './Cellar.js'; // FOOD-7
 
 import { ITEM_FOR_BLOCK, ITEMS_BY_ID, ITEMS, itemName, isTool, isFood, stackLimit, migrateSavedItems } from '../config/items.js';
 import { MILESTONES } from '../config/skills.js';
@@ -200,6 +201,8 @@ export class DuiltGame {
     this.health = new Health(bus);
     // What's in each chest in the world, by where it stands — see chestAt.
     this.chests = new Map(); // "x,y,z" -> { inventory, grave }
+    // FOOD-7: is a holder in a cellar? "x,y,z" -> { in, day }. Not saved; see cellarOf.
+    this.cellarCache = new Map();
     // What you're wearing — see wear(). Each slot { id, wear } or null.
     this.worn = Object.fromEntries(WEAR_SLOTS.map((k) => [k, null]));
     this.skills = new Skills(bus);
@@ -491,8 +494,7 @@ export class DuiltGame {
     const jarsBroken = changes.filter((c) => c.prev === JAR_BLOCK && c.next !== JAR_BLOCK).map((c) => ({ c, rec: this.jars.take(`${c.x},${c.y},${c.z}`) }));
     if (this.sandbox) return {};
     const gained = {};
-    for (const { rec } of jarsBroken) {
-      const j = Jars.itemFor(rec);
+    for (const { rec } of jarsBroken) for (const j of Jars.itemsFor(rec)) {
       const left = this.inventory.add(j.id, j.count, { used: j.used });
       if (j.count - left > 0) gained[j.id] = (gained[j.id] ?? 0) + j.count - left;
       if (left > 0) this.bus?.emit('duilt:bagfull', { itemId: j.id, lost: left });
@@ -1575,10 +1577,52 @@ export class DuiltGame {
     for (const s of this.structures.structures) {
       if (s.store) out.push({ label: STRUCTURES_BY_ID.get(s.type)?.name ?? 'Storehouse', place: 'loose', inventory: s.store });
     }
-    for (const c of this.chests.values()) out.push({ label: 'chest', place: 'loose', inventory: c.inventory });
+    for (const [key, c] of this.chests) out.push({ label: 'chest', place: this.cellarOf(key) ? 'cellar' : 'loose', inventory: c.inventory });
     for (const t of this.trains.list) for (const load of t.loads) if (load) out.push({ label: 'train car', place: 'loose', inventory: load });
     for (const inventory of this.jobs.hallSupplies.values()) out.push({ label: 'supplies', place: 'loose', inventory });
     return out;
+  }
+
+  /**
+   * FOOD-7: whether the holder at "x,y,z" (a chest; shelves and jars use it
+   * too) stands in a cellar, by `inCellar`. Cached per holder. An entry drops
+   * when a block changes within CELLAR_WATCH of it (noteBlocksChanged) and is
+   * rechecked once per game day. A holder in an unloaded chunk keeps its
+   * last answer. Storehouses never ask: they never count.
+   */
+  cellarOf(key) {
+    const day = Math.floor(this.days);
+    const hit = this.cellarCache.get(key);
+    if (hit && hit.day === day) return hit.in;
+    const [x, y, z] = key.split(',').map(Number);
+    const w = this.world;
+    const known = (bx, bz) => !!w.getChunk(bx >> 4, bz >> 4, false);
+    const found = inCellar((bx, by, bz) => w.getBlock(bx, by, bz), x, y, z, known);
+    if (found === null) return hit?.in ?? false;
+    this.cellarCache.set(key, { in: found, day });
+    return found;
+  }
+
+  /** FOOD-7: forgets the cached answer of every holder near a block change. */
+  noteBlocksChanged(changes) {
+    if (!this.cellarCache.size || !changes?.length) return;
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+    for (const c of changes) {
+      x0 = Math.min(x0, c.x); x1 = Math.max(x1, c.x);
+      y0 = Math.min(y0, c.y); y1 = Math.max(y1, c.y);
+      z0 = Math.min(z0, c.z); z1 = Math.max(z1, c.z);
+    }
+    const r = CELLAR_WATCH;
+    for (const key of [...this.cellarCache.keys()]) {
+      const [x, y, z] = key.split(',').map(Number);
+      if (x >= x0 - r && x <= x1 + r && y >= y0 - r && y <= y1 + r && z >= z0 - r && z <= z1 + r) this.cellarCache.delete(key);
+    }
+  }
+
+  /** FOOD-7: where the food in an open store is kept: 'cellar' for a chest in one, else 'loose'. */
+  storePlace(target) {
+    const c = target?.chest;
+    return c && this.cellarOf(chestKey(c.x, c.y, c.z)) ? 'cellar' : 'loose';
   }
 
   /**
@@ -1616,11 +1660,10 @@ export class DuiltGame {
 
   /**
    * Where a placed jar keeps its food: 'jar' (3 times the loose life), or 'cellar' when it stands
-   * in one (100 to 200 days, no 3x on top). The cellar check is FOOD-7 (PR #406, `cellarOf`); until
-   * that is on this branch the hook is the optional call below and every jar is 'jar'.
+   * in one (100 to 200 days, no 3x on top; `cellarOf`, FOOD-7).
    */
   jarPlace(key) {
-    return this.cellarOf?.(key) ? 'cellar' : 'jar';
+    return this.cellarOf(key) ? 'cellar' : 'jar';
   }
 
   /** FOOD-2: once per world, the first time any food has less than half its life left. */
@@ -2800,6 +2843,7 @@ export class DuiltGame {
   /** Forgets a chest that's been taken away. */
   removeChest(x, y, z) {
     this.chests.delete(chestKey(x, y, z));
+    this.cellarCache.delete(chestKey(x, y, z));
   }
 
   /**

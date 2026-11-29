@@ -44,9 +44,15 @@ export class Jars {
     return rec;
   }
 
-  /** The item a jar breaks into: `jar_<food>` with its portions and `used`, or an empty `jar`. */
-  static itemFor(rec) {
-    return rec?.food && rec.portions > 0 ? { id: `jar_${rec.food}`, count: rec.portions, used: rec.used } : { id: 'jar', count: 1, used: 0 };
+  /**
+   * What a jar breaks into: `jar_<food>` with its portions and `used`, or an empty `jar`.
+   * A jar whose food went bad (`rotten` portions) also drops that many Rotten Food.
+   * Returns a list of { id, count, used }.
+   */
+  static itemsFor(rec) {
+    const out = rec?.food && rec.portions > 0 ? [{ id: `jar_${rec.food}`, count: rec.portions, used: rec.used }] : [{ id: 'jar', count: 1, used: 0 }];
+    if (rec?.rotten > 0) out.push({ id: 'rotten_food', count: rec.rotten, used: 0 });
+    return out;
   }
 
   /**
@@ -57,6 +63,7 @@ export class Jars {
   fill(key, bag, foodId) {
     const rec = this.map.get(key) ?? this.put(key);
     if (!fillsJar(foodId)) return { ok: false, reason: 'Only food goes in a jar.' };
+    if (rec.rotten > 0) return { ok: false, reason: 'Rotten food is in this jar. Break it to clear it.' };
     if (rec.food && rec.food !== foodId) return { ok: false, reason: `This jar holds ${itemName(rec.food)}.` };
     const room = JAR_PORTIONS - rec.portions;
     if (room <= 0) return { ok: false, reason: 'This jar is full.' };
@@ -88,6 +95,8 @@ export class Jars {
       rec.used += days / lifeDays(rec.food, placeOf(key));
       if (rec.used >= SPENT) {
         bad.push({ id: rec.food, count: rec.portions, key });
+        // The portions stay in the glass as Rotten Food until the jar is broken.
+        rec.rotten = rec.portions;
         rec.food = null; rec.portions = 0; rec.used = 0;
       }
     }
@@ -103,6 +112,7 @@ export class Jars {
     return [...this.map].map(([key, r]) => ({
       key,
       ...(r.food ? { food: r.food, portions: r.portions, ...(r.used > 0 ? { used: Math.round(r.used * 1e4) / 1e4 } : {}) } : {}),
+      ...(r.rotten > 0 ? { rotten: r.rotten } : {}),
     }));
   }
 
@@ -112,7 +122,9 @@ export class Jars {
       if (typeof j?.key !== 'string') continue;
       const food = typeof j.food === 'string' && ITEMS_BY_ID.get(j.food)?.kind === 'food' && !jarOf(j.food) ? j.food : null;
       const portions = Math.min(JAR_PORTIONS, Math.max(0, Math.floor(Number(j.portions) || 0)));
-      this.put(j.key, { food, portions, used: Math.min(1, Math.max(0, Number(j.used) || 0)) });
+      const rec = this.put(j.key, { food, portions, used: Math.min(1, Math.max(0, Number(j.used) || 0)) });
+      const rotten = Math.min(JAR_PORTIONS, Math.max(0, Math.floor(Number(j.rotten) || 0)));
+      if (rotten > 0 && !rec.food) rec.rotten = rotten;
     }
   }
 }

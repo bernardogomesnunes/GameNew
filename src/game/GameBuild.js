@@ -1140,6 +1140,7 @@ export function applyChanges(changes, { viaSymmetry = false, chargeResources = t
   // This is the one place blocks change, so it is the one place that decides
   // the world has been played. See editedAt.
   this.editedAt = Date.now();
+  this.duilt?.noteBlocksChanged?.(changes); // FOOD-7: cellar answers near a change are stale
   this.lastCommittedChanges=changes;
   if(this.peerSession?.role==='host'&&!this.applyingPeer)void this.peerSession.broadcastEdits(changes).catch(()=>this.ui?.toast({kind:'xp',title:'Your guest needs a fresh world copy',body:'Use Send current host world in the invitation panel.'}));
   return true;
