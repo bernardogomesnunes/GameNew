@@ -11,7 +11,8 @@ const ok = (n, c) => { console.log((c ? 'PASS ' : 'FAIL ') + n); if (!c) f++; };
 const TABLE = {
   apple: 8, vegetables: 10, potato: 6, cabbage: 7, lettuce: 5, pepper: 6, zucchini: 6, broccoli: 7,
   raw_meat: 4, egg: 4, milk: 8, cooked_meat: 28,
-  mushroom_soup: 36, forest_broth: 40, mushroom_dumplings: 44, hunters_stew: 50,
+  mushroom_soup: 85, forest_broth: 90, mushroom_dumplings: 90, hunters_stew: 95,
+  carrot_stew: 40, potato_stew: 40, cabbage_stew: 40, pepper_stew: 40, zucchini_stew: 40, broccoli_stew: 40,
 };
 for (const [id, feeds] of Object.entries(TABLE)) ok(`${id} feeds ${feeds}`, ITEMS_BY_ID.get(id)?.feeds === feeds);
 
@@ -19,7 +20,7 @@ const RAW = ['apple', 'vegetables', 'potato', 'cabbage', 'lettuce', 'pepper', 'z
 ok('every raw food feeds 10 or less', RAW.every((id) => ITEMS_BY_ID.get(id).feeds <= 10));
 const MEALS = ['mushroom_soup', 'forest_broth', 'mushroom_dumplings', 'hunters_stew'];
 ok('cooked meat is 28, below every Cauldron meal', ITEMS_BY_ID.get('cooked_meat').feeds === 28 && MEALS.every((id) => ITEMS_BY_ID.get(id).feeds > 28));
-ok('meals feed 36 to 50', MEALS.every((id) => { const v = ITEMS_BY_ID.get(id).feeds; return v >= 36 && v <= 50; }));
+ok('full meals fill almost the whole bar: 85 to 95 of 100', MEALS.every((id) => { const v = ITEMS_BY_ID.get(id).feeds; return v >= 85 && v <= 95; }));
 ok('nothing raw feeds more than anything cooked', Math.max(...RAW.map((id) => ITEMS_BY_ID.get(id).feeds)) < 28);
 ok('drinks still have no feeds', ['beer', 'kombucha', 'coffee'].every((id) => ITEMS_BY_ID.get(id).feeds == null));
 ok('cook_meat blurb says seven times', /Seven times/.test(RECIPES.find((r) => r.id === 'cook_meat').blurb));
