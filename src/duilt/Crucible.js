@@ -24,6 +24,9 @@ export function meltSeconds(recipe) {
 
 // PLAY-14..21: stations whose ware is always one fixed mould; their ware is
 // solid, so a broken one hands it over whole. The Cauldron's meals are poured into a bowl.
+/** Portions in one filled Glass Jar (FOOD-4). */
+export const JAR_FILL = 4;
+
 export const STATION_MOULD = { kiln_oven: 'tray', dehydrator: 'tray', cauldron: 'bowl' };
 const STATION_NAMES = { crucible: 'crucible', kiln_oven: 'Kiln Oven', dehydrator: 'Dehydrator', cauldron: 'Cauldron' };
 
@@ -72,7 +75,7 @@ export class Crucibles {
     if (n <= 0) return { ok: false, reason: room <= 0 ? 'The pot is full.' : 'Not enough in your bag.' };
     if (!bag.spend(bill(recipe, n))) return { ok: false, reason: 'Your bag changed. Try again.' };
     if (p) p.waiting += n;
-    else this.pots.set(key, { recipeId, waiting: n, progress: 0, molten: 0, mould: mouldFor(recipe) ?? 'ingot', out: 0 });
+    else this.pots.set(key, { recipeId, waiting: n, progress: 0, molten: 0, loose: 0, mould: mouldFor(recipe) ?? 'ingot', out: 0 });
     return { ok: true, batches: n };
   }
 
@@ -104,16 +107,64 @@ export class Crucibles {
    */
   pour(key, level) {
     const p = this.pots.get(key);
-    if (!p?.molten) return { result: 'none' };
+    if (!p?.molten && !p?.loose) return { result: 'none' };
     const recipe = RECIPES_BY_ID.get(p.recipeId);
     if (mouldFor(recipe) !== p.mould) return { result: 'none' };
     if (level < POUR_MIN) return { result: 'short' };
-    p.molten--;
+    // FOOD-4: portions a jar left over are served first, as one serving.
+    const count = p.loose || recipe.output.count;
+    if (p.loose) p.loose = 0; else p.molten--;
     if (level > POUR_MAX) { this.forgetIfEmpty(key); return { result: 'spilt' }; }
-    const made = { id: recipe.output.id, count: recipe.output.count };
+    const made = { id: recipe.output.id, count };
     p.out += made.count;
     this.take(key);
     return { result: 'made', made };
+  }
+
+  /** Cooked portions waiting in the pot: leftovers first, then every finished batch. */
+  portions(key) {
+    const p = this.pots.get(key);
+    if (!p || !mouldFor(RECIPES_BY_ID.get(p.recipeId))) return 0;
+    return p.loose + p.molten * RECIPES_BY_ID.get(p.recipeId).output.count;
+  }
+
+  /** Whole minutes until the batch in the fire is done, or 0 when nothing simmers. */
+  minutesLeft(key) {
+    const p = this.pots.get(key);
+    if (!p?.waiting) return 0;
+    return Math.max(1, Math.ceil((1 - p.progress) * meltSeconds(RECIPES_BY_ID.get(p.recipeId)) / 60));
+  }
+
+  /**
+   * FOOD-4: one empty Glass Jar from the bag is filled with up to JAR_FILL portions of the
+   * cooked meal. A batch the jar splits leaves its rest in `loose`. Cooked food in the pot does
+   * not age, so the jar starts fresh. Returns { ok, jarId, portions } or { ok: false, reason }.
+   */
+  fillJar(key) {
+    const p = this.pots.get(key), bag = this.bag();
+    if (!p || !this.portions(key)) {
+      const m = this.minutesLeft(key);
+      return { ok: false, reason: `Nothing cooked yet.${m ? ` ${m} minute${m === 1 ? '' : 's'} left.` : ''}` };
+    }
+    if (!bag.has('jar')) return { ok: false, reason: 'You need an empty Glass Jar.' };
+    const recipe = RECIPES_BY_ID.get(p.recipeId), jarId = `jar_${recipe.output.id}`;
+    const portions = Math.min(JAR_FILL, this.portions(key));
+    if (bag.remove('jar', 1) !== 1) return { ok: false, reason: 'Your bag changed. Try again.' };
+    if (bag.roomFor(jarId, portions) < portions) {
+      bag.add('jar', 1);
+      return { ok: false, reason: 'No room in your bag for the jar.' };
+    }
+    let need = portions;
+    const fromLoose = Math.min(p.loose, need);
+    p.loose -= fromLoose; need -= fromLoose;
+    while (need > 0) {
+      p.molten--;
+      const n = recipe.output.count, use = Math.min(n, need);
+      need -= use; p.loose += n - use;
+    }
+    bag.add(jarId, portions);
+    this.forgetIfEmpty(key);
+    return { ok: true, jarId, portions };
   }
 
   /** What waits in the mould goes to the bag, else a storehouse. How many moved. */
@@ -131,7 +182,7 @@ export class Crucibles {
 
   forgetIfEmpty(key) {
     const p = this.pots.get(key);
-    if (p && !p.waiting && !p.molten && !p.out) this.pots.delete(key);
+    if (p && !p.waiting && !p.molten && !p.out && !p.loose) this.pots.delete(key);
   }
 
   /** Gives `items` to the bag, else a storehouse; what neither takes is returned. */
@@ -155,7 +206,7 @@ export class Crucibles {
       if (stands(key)) continue;
       const recipe = RECIPES_BY_ID.get(p.recipeId), items = {};
       for (const [id, n] of Object.entries(bill(recipe, p.waiting))) if (n > 0) items[id] = n;
-      const whole = p.out + (STATION_MOULD[this.station] ? p.molten * recipe.output.count : 0);
+      const whole = p.out + (STATION_MOULD[this.station] ? p.molten * recipe.output.count + p.loose : 0);
       if (whole) items[recipe.output.id] = (items[recipe.output.id] ?? 0) + whole;
       this.pots.delete(key);
       const rest = this.giveBack(items);
@@ -180,7 +231,7 @@ export class Crucibles {
       const recipe = RECIPES_BY_ID.get(p.recipeId);
       if (recipe?.station !== this.station) continue;
       const mould = STATION_MOULD[recipe.station] ?? (p.mould === 'coin' ? 'coin' : 'ingot');
-      this.pots.set(p.key, { recipeId: p.recipeId, waiting: Math.min(int(p.waiting), MAX_BATCHES), molten: Math.min(int(p.molten), MAX_BATCHES),
+      this.pots.set(p.key, { recipeId: p.recipeId, waiting: Math.min(int(p.waiting), MAX_BATCHES), molten: Math.min(int(p.molten), MAX_BATCHES), loose: int(p.loose),
         progress: Number.isFinite(p.progress) ? Math.min(Math.max(p.progress, 0), 0.999) : 0, mould, out: int(p.out) });
     }
   }

@@ -1255,7 +1255,7 @@ export class DuiltUI {
         const p = (station === 'crucible' ? d.crucibles : station === 'dehydrator' ? d.dehydrators : station === 'cauldron' ? d.cauldrons : d.kilnOvens)?.state(key);
         const doing = { crucible: ['melting', 'pour'], kiln_oven: ['firing', 'draw'], dehydrator: ['drying', 'take out'], cauldron: ['simmering', 'serve'] }[station];
         if (p?.waiting) state = `${p.waiting} ${doing[0]}`;
-        else if (p?.molten) state = `${p.molten} to ${doing[1]}`;
+        else if (p?.molten || p?.loose) state = `${p.molten || 1} to ${doing[1]}`;
         else if (p?.out) state = `${p.out} ready`;
       } else {
         const s = d.stationWork?.spot(key);

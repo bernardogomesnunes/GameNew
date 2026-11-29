@@ -27,7 +27,7 @@ check('block 569 is the Cauldron, a stone station; it has a shape and a hand rec
   const r = RECIPES_BY_ID.get('cauldron');
   assert.equal(r.station, 'hand'); assert.equal(r.age, 2); assert.deepEqual(r.inputs, { cobblestone: 6, clay: 2 });
 });
-check('four meal recipes as designed: 40 s, 2 out, at the cauldron only', () => {
+check('four meal recipes as designed: 5 min (300 s), 2 out, at the cauldron only', () => {
   const want = {
     hunters_stew: { raw_meat: 2, vegetables: 1, potato: 1, dried_pale: 1 },
     forest_broth: { raw_meat: 1, broccoli: 1, zucchini: 1, dried_lilac: 1 },
@@ -37,7 +37,7 @@ check('four meal recipes as designed: 40 s, 2 out, at the cauldron only', () => 
   for (const id of MEALS) {
     const r = RECIPES_BY_ID.get(id);
     assert.equal(r.station, 'cauldron'); assert.deepEqual(r.inputs, want[id]);
-    assert.equal(r.output.id, id); assert.equal(r.output.count, 2); assert.equal(r.seconds, 40);
+    assert.equal(r.output.id, id); assert.equal(r.output.count, 2); assert.equal(r.seconds, 300);
     assert.equal(RECIPES.filter((x) => x.output.id === id).length, 1);
   }
   assert.equal(RECIPES_BY_ID.get('mushroom_soup').age, 3); assert.equal(RECIPES_BY_ID.get('mushroom_dumplings').age, 3);
@@ -61,12 +61,12 @@ check('every meal takes a dried mushroom or flour, a meat or egg or milk, and a 
     assert.ok(ins.some((i) => ['vegetables', 'potato', 'broccoli', 'zucchini', 'cabbage', 'pepper'].includes(i)), `${id}: vegetable`);
   }
 });
-check('six basic stews: one meat and one vegetable, 20 s, 1 out, feed 40, Age 2', () => {
+check('six basic stews: one meat and one vegetable, 2 min (120 s), 1 out, feed 40, Age 2', () => {
   const STEWS = { carrot_stew: 'vegetables', potato_stew: 'potato', cabbage_stew: 'cabbage', pepper_stew: 'pepper', zucchini_stew: 'zucchini', broccoli_stew: 'broccoli' };
   for (const [id, veg] of Object.entries(STEWS)) {
     const r = RECIPES_BY_ID.get(id), it = ITEMS_BY_ID.get(id);
     assert.equal(r.station, 'cauldron'); assert.deepEqual(r.inputs, { raw_meat: 1, [veg]: 1 });
-    assert.equal(r.output.id, id); assert.equal(r.output.count, 1); assert.equal(r.seconds, 20); assert.equal(r.age, 2);
+    assert.equal(r.output.id, id); assert.equal(r.output.count, 1); assert.equal(r.seconds, 120); assert.equal(r.age, 2);
     assert.equal(r.name, it.name); assert.ok(isFood(id)); assert.equal(it.feeds, 40);
     assert.ok(it.feeds > ITEMS_BY_ID.get('cooked_meat').feeds);
     assert.equal(mouldFor(r), 'bowl');
@@ -80,11 +80,11 @@ check('mouldFor gives a bowl, and the bar shows no mould buttons for it', () => 
   c.load(K, 'hunters_stew', 1);
   assert.equal(c.state(K).mould, 'bowl');
 });
-check('load, simmer 40 s, pour at 1.0 gives 2 meals', () => {
+check('load, simmer 5 min, pour at 1.0 gives 2 meals', () => {
   const { bag, c } = setup();
   assert.equal(c.load(K, 'hunters_stew', 1).batches, 1);
   assert.equal(bag.countOf('raw_meat'), 6); assert.equal(bag.countOf('dried_pale'), 7);
-  c.tick(39); assert.equal(c.state(K).molten, 0);
+  c.tick(299); assert.equal(c.state(K).molten, 0);
   c.tick(1); assert.equal(c.state(K).molten, 1);
   const r = c.pour(K, 1.0);
   assert.equal(r.result, 'made'); assert.equal(r.made.id, 'hunters_stew'); assert.equal(r.made.count, 2);
@@ -97,7 +97,7 @@ check('other stations\' recipes do not load here', () => {
 });
 check('broken mid-cook: unloaded inputs back, cooked meals whole', () => {
   const { bag, c } = setup();
-  c.load(K, 'forest_broth', 3); c.tick(45); // one cooked and waiting, two still in
+  c.load(K, 'forest_broth', 3); c.tick(305); // one cooked and waiting, two still in
   assert.equal(bag.countOf('raw_meat'), 5);
   c.prune(() => false);
   assert.equal(bag.countOf('raw_meat'), 7, 'two unloaded batches back');
@@ -106,7 +106,7 @@ check('broken mid-cook: unloaded inputs back, cooked meals whole', () => {
 });
 check('saved and loaded, a pot keeps its bowl', () => {
   const { c } = setup();
-  c.load(K, 'mushroom_soup', 2); c.tick(50);
+  c.load(K, 'mushroom_soup', 2); c.tick(305);
   const { c: back } = setup();
   back.loadJSON(JSON.parse(JSON.stringify(c.toJSON())));
   assert.deepEqual(back.state(K), c.state(K));

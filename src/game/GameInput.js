@@ -335,7 +335,7 @@ export function secondaryAction() {
   if (aimed && stationOf(aimed.block) === 'crucible') return void this.startCrucible(aimed);
   if (aimed && stationOf(aimed.block) === 'kiln_oven') return void this.startKilnOven(aimed);
   if (aimed && stationOf(aimed.block) === 'dehydrator') return void this.startDehydrator(aimed); // PLAY-16
-  if (aimed && stationOf(aimed.block) === 'cauldron') return void this.startCauldron(aimed); // PLAY-19
+  if (aimed && stationOf(aimed.block) === 'cauldron') return void (this.selectedItemId === 'jar' ? this.fillJarAtCauldron(aimed) : this.startCauldron(aimed)); // PLAY-19, FOOD-4
   if (aimed && BENCH_MACHINES[stationOf(aimed.block)]) return void this.startBench(aimed, stationOf(aimed.block));
   if (aimed && stationOf(aimed.block)) return void this.ui.openBench('', stationOf(aimed.block), aimed);
   // And at a painting, Place makes it where you wake (playtest, P1).
