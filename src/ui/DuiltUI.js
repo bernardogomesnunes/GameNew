@@ -1856,13 +1856,13 @@ export class DuiltUI {
    * thing. `attr` is what the click handler keys off, so each grid can tell
    * its own slots apart from the other's.
    */
-  slotHtml(s, i, { attr = 'data-slot', held = false, empty = 'Empty slot', discardAttr = null } = {}) {
+  slotHtml(s, i, { attr = 'data-slot', held = false, empty = 'Empty slot', discardAttr = null, place = 'loose' } = {}) {
     if (!s) return `<button class="bag-slot empty" ${attr}="${i}" aria-label="${empty} ${i + 1}"></button>`;
     const spec = ITEMS_BY_ID.get(s.id);
     const worn = spec?.durability ? Math.round((1 - s.wear / spec.durability) * 100) : null;
     const colour = `#${(spec?.color ?? 0x888888).toString(16).padStart(6, '0')}`;
     const button = `
-      <button class="bag-slot ${held ? 'held' : ''}" ${attr}="${i}" aria-label="${itemName(s.id)}, ${s.count}" data-tip="${escapeAttr(itemName(s.id))}" data-tip-info="${escapeAttr(this.itemBits(s, spec).join(' · '))}">
+      <button class="bag-slot ${held ? 'held' : ''}" ${attr}="${i}" aria-label="${itemName(s.id)}, ${s.count}" data-tip="${escapeAttr(itemName(s.id))}" data-tip-info="${escapeAttr(this.itemBits(s, spec, place).join(' · '))}">
         <span class="swatch${itemIcon(spec) ? ' swatch-cube' : ''}"${itemIcon(spec) ? '' : ` style="background:${colour}"`}>${
           itemIcon(spec, { size: 34 }) ?? glyphSvg(spec?.glyph, { size: 20, color: spec?.color ?? 0x888888 })}</span>
         ${s.count > 1 ? `<span class="count">${s.count}</span>` : ''}
@@ -2057,13 +2057,13 @@ export class DuiltUI {
    * detail box below the grid, and slotTooltip's hover card on the slot
    * itself.
    */
-  itemBits(s, spec) {
+  itemBits(s, spec, place = 'loose') {
     const bits = [`Stacks to ${stackLimit(s.id)}`];
     if (spec?.madeBy) bits.push(spec.madeBy);
     if (isTool(s.id) && spec?.durability) bits.push(`${spec.durability - s.wear} uses left`);
     if (spec?.wears) bits.push(`${spec.armour} armour, worn on the ${spec.wears} — lift it, then tap ${SLOT_NAMES[spec.wears]}`);
     if (isFood(s.id)) bits.push(`Restores ${spec.feeds} hunger`);
-    if (this.spoils) { const line = freshnessText(s); if (line) bits.push(line); }
+    if (this.spoils) { const line = freshnessText(s, place); if (line) bits.push(line); }
     return bits;
   }
 
@@ -2382,8 +2382,9 @@ export class DuiltUI {
     // "I should be able to delete shit from storehouses"). Not in the chest
     // you fell by: that only gives back.
     const bin = summary.grave ? null : 'data-store-discard';
+    const place = d.storePlace(this.store); // FOOD-7: a chest in a cellar keeps food for months
     grid.innerHTML = pager + summary.store.slots.slice(from, from + STORE_PAGE)
-      .map((s, i) => this.slotHtml(s, from + i, { attr: 'data-store-slot', empty: 'Empty shelf', discardAttr: bin }))
+      .map((s, i) => this.slotHtml(s, from + i, { attr: 'data-store-slot', place, empty: 'Empty shelf', discardAttr: bin }))
       .join('');
     grid.querySelectorAll('[data-store-discard]').forEach((btn) => btn.addEventListener('click', (e) => {
       e.stopPropagation();
