@@ -1,4 +1,5 @@
 import { ITEMS_BY_ID, itemName, stackLimit, isTool, isFood } from '../config/items.js';
+import { freshnessBar, freshnessText } from './freshness.js';
 import { BOOSTS, clockOf } from '../config/drinks.js';
 import { WIZARD_TALK, COIN } from '../config/magic.js'; // WIZ-3
 import { WIZARD_QUESTS } from '../config/wizardQuests.js'; // WIZ-5
@@ -1844,6 +1845,9 @@ export class DuiltUI {
     return null;
   }
 
+  /** Food goes bad in a Duilt world, never in a sandbox (FOOD-2). */
+  get spoils() { return !!this.duilt && !this.duilt.sandbox; }
+
   /**
    * One slot, drawn the same wherever it is.
    *
@@ -1862,7 +1866,7 @@ export class DuiltUI {
         <span class="swatch${itemIcon(spec) ? ' swatch-cube' : ''}"${itemIcon(spec) ? '' : ` style="background:${colour}"`}>${
           itemIcon(spec, { size: 34 }) ?? glyphSvg(spec?.glyph, { size: 20, color: spec?.color ?? 0x888888 })}</span>
         ${s.count > 1 ? `<span class="count">${s.count}</span>` : ''}
-        ${worn != null ? `<span class="wear"><i style="width:${worn}%"></i></span>` : ''}
+        ${worn != null ? `<span class="wear"><i style="width:${worn}%"></i></span>` : this.spoils ? freshnessBar(s) : ''}
       </button>`;
     // A sibling button, not nested inside the slot — a button inside a button
     // is invalid markup, and this one needs its own click that the slot's
@@ -2059,6 +2063,7 @@ export class DuiltUI {
     if (isTool(s.id) && spec?.durability) bits.push(`${spec.durability - s.wear} uses left`);
     if (spec?.wears) bits.push(`${spec.armour} armour, worn on the ${spec.wears} — lift it, then tap ${SLOT_NAMES[spec.wears]}`);
     if (isFood(s.id)) bits.push(`Restores ${spec.feeds} hunger`);
+    if (this.spoils) { const line = freshnessText(s); if (line) bits.push(line); }
     return bits;
   }
 

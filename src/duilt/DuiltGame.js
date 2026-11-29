@@ -27,7 +27,8 @@ import { Settlers } from './Settlers.js';
 import { DESIGN_FOR_STRUCTURE } from '../config/starterDesigns.js';
 import { starterDesign } from '../prefabs/HouseDesigns.js';
 import { VillagerJobs } from './VillagerJobs.js';
-import { lifeDays, SPOIL_STEP_DAYS } from '../config/food.js';
+import { lifeDays, SPOIL_STEP_DAYS, FOOD_TIP, AMBER_LEFT } from '../config/food.js';
+
 import { ITEM_FOR_BLOCK, ITEMS_BY_ID, ITEMS, itemName, isTool, isFood, stackLimit, migrateSavedItems } from '../config/items.js';
 import { MILESTONES } from '../config/skills.js';
 import { STRUCTURES, STRUCTURES_BY_ID, structuresForAge, hasLevels, producesAt, intervalAt, yieldAt, scaleProduce, forestYield, PRODUCTION_PACE, FOREST_WOODS } from '../config/structures.js';
@@ -174,6 +175,7 @@ export class DuiltGame {
     this.days = 0;
     // FOOD-1: the `days` value of the last spoil pass. Food ages only as this world's days pass.
     this.foodDay = 0;
+    this.foodTipTold = false; // FOOD-2: the once-only tip, told the first time food passes half its life
     // WORK-1: buildings make goods only while a villager works there. Worlds
     // saved before that get WORK_GRACE_DAYS of the old way (days to end on).
     this.workGraceUntil = null;
@@ -1593,10 +1595,21 @@ export class DuiltGame {
       c.used = (c.used ?? 0) + dDays / lifeDays(c.item, 'loose');
       if (c.used >= 1 - 1e-9) { note(c.item, c.count, 'carried'); c.item = 'rotten_food'; delete c.used; }
     }
+    this.tellFoodTip();
     if (!gone.size) return;
     const names = [...gone].map(([id, n]) => `${n} ${itemName(id)}`);
     const shown = names.slice(0, 3).join(', ') + (names.length > 3 ? ` and ${names.length - 3} more` : '');
     this.bus?.emit('toast', { kind: 'xp', title: 'Went bad', body: `${shown} (${[...where].join(', ')})` });
+  }
+
+  /** FOOD-2: once per world, the first time any food has less than half its life left. */
+  tellFoodTip() {
+    if (this.foodTipTold) return;
+    const amber = 1 - AMBER_LEFT;
+    const found = this.foodPlaces().some(({ inventory }) => inventory.slots.some((s) => s && isFood(s.id) && (s.used ?? 0) >= amber));
+    if (!found) return;
+    this.foodTipTold = true;
+    this.bus?.emit('toast', { kind: 'xp', title: 'Food goes bad', body: FOOD_TIP });
   }
 
   tick(dtSeconds, { resting = false, regen = false } = {}) {
@@ -3056,6 +3069,7 @@ export class DuiltGame {
       turf: this.turf.toJSON(),
       days: this.days,
       foodDay: Math.round(this.foodDay * 10000) / 10000,
+      foodTipTold: this.foodTipTold,
       purses: { day: this.purses.day, spent: { ...this.purses.spent } },
       marketDay: this.marketDay,
       savedAt: Date.now(),
@@ -3174,6 +3188,7 @@ export class DuiltGame {
     this.days = Number.isFinite(data.days) ? data.days : 0;
     // An old save has no `foodDay`: the first pass adds nothing and its food loads fresh.
     this.foodDay = Number.isFinite(data.foodDay) ? Math.min(data.foodDay, this.days) : this.days;
+    this.foodTipTold = data.foodTipTold === true;
     // WORK-1: a save from before the rule has no mark: its buildings run on
     // their own for WORK_GRACE_DAYS more, with a notice. Later saves keep theirs.
     if (data.staffedWork === true) {

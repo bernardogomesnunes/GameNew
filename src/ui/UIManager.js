@@ -23,6 +23,7 @@ import { MOMENTS } from '../config/moments.js';
 import { ITEMS_BY_ID, itemName, isFood, BARE_HANDS } from '../config/items.js';
 import { RECIPES } from '../config/recipes.js';
 import { PLAYABLE_SLOTS } from '../items/Inventory.js';
+import { freshnessBar } from './freshness.js';
 import { glyphSvg } from '../config/glyphs.js';
 import { blockIcon, itemIcon } from '../config/cubes.js';
 import { goalBands, secretGoals, ACHIEVEMENTS_BY_ID } from '../config/achievements.js';
@@ -809,6 +810,7 @@ export class UIManager {
             <div class="swatch swatch-cube">${itemIcon(spec, { size: 30 }) ?? glyphSvg(spec?.glyph, { size: 18, color: spec?.color })}</div>
             <span class="held">${s.count}</span>
             ${wearBar(s, spec)}
+            ${this.game.duilt && !this.game.duilt.sandbox ? freshnessBar(s) : ''}
           </div>
         `));
       });
