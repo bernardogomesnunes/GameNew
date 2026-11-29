@@ -666,7 +666,7 @@ for (const [key, e] of Object.entries(UPGRADES)) {
 }
 
 // FOOD-3: a filled Glass Jar for every food (docs/design/food-keeping.md section 3). One item per food,
-// one jar per slot, the slot count the portions left (1 to 4). `block` (623, the placed jar) comes with FOOD-5.
+// one jar per slot, the slot count the portions left (1 to 4). The placed jar (block 623, FOOD-5) is not set as `block` here: one item cannot stand for a block that holds 27 different jars, so Game.placeJar puts it down and DuiltGame.jars keeps what is inside.
 export const JAR_PORTIONS = 4;
 ITEMS.push(...ITEMS.filter((i) => i.kind === 'food').map((f) => ({
   id: `jar_${f.id}`, name: `Jar of ${f.name}`, kind: 'food', stackTo: JAR_PORTIONS, color: f.color, glyph: 'vase',
