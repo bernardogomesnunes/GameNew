@@ -1,4 +1,24 @@
-import { ITEMS_BY_ID, stackLimit, isTool, LEGACY_ITEMS } from '../config/items.js';
+import { ITEMS_BY_ID, stackLimit, isTool, isFood, LEGACY_ITEMS } from '../config/items.js';
+import { lifeDays } from '../config/food.js';
+
+/** Float slack when a share of life reaches 1 after many small steps. */
+const SPENT = 1 - 1e-9;
+
+/**
+ * The count-weighted mean of two stacks' `used`. 10 at 0.2 plus 30 at 0.6 is
+ * 40 at 0.5: the total days of life left across the stack is kept.
+ */
+export function mergedUsed(countA, usedA = 0, countB, usedB = 0) {
+  const n = countA + countB;
+  return n > 0 ? (countA * usedA + countB * usedB) / n : 0;
+}
+
+/** A new slot. `used` is written only on food, and only when above 0. */
+function makeSlot(id, count, wear, used) {
+  const slot = { id, count, wear };
+  if (used > 0 && isFood(id)) slot.used = Math.min(1, used);
+  return slot;
+}
 
 export const DEFAULT_SLOTS = 40;
 
@@ -29,6 +49,12 @@ export const PLAYABLE_SLOTS = 9;
  *
  * A slot is either null or { id, count, wear }. `wear` is only meaningful for
  * tools and counts uses spent, so a fresh tool is 0.
+ *
+ * A food slot may also carry `used`, from 0 (fresh) to 1 (rotten): the share
+ * of its life already spent (FOOD-1, docs/design/food-keeping.md). Missing
+ * means 0. A share survives a change of place, so a stack moved from a bag to
+ * a cellar keeps how far gone it is. Stacks that merge take the count-weighted
+ * mean, and `remove` and `take` use the most spent food first.
  */
 export class Inventory {
   constructor({ slots = DEFAULT_SLOTS, bus = null, endless = false } = {}) {
@@ -98,12 +124,18 @@ export class Inventory {
       if (!s) continue;
       // Kept as they are: tools, anything worn, anything one to a slot.
       if (isTool(s.id) || s.wear || stackLimit(s.id) === 1) tools.push(s);
-      else piles.set(s.id, (piles.get(s.id) ?? 0) + s.count);
+      else {
+        const pile = piles.get(s.id) ?? { count: 0, spent: 0 };
+        pile.count += s.count;
+        pile.spent += s.count * (s.used ?? 0);
+        piles.set(s.id, pile);
+      }
     }
     const sorted = [];
-    for (const [id, total] of piles) {
+    for (const [id, { count: total, spent }] of piles) {
       const limit = stackLimit(id);
-      for (let left = total; left > 0; left -= limit) sorted.push({ id, count: Math.min(limit, left), wear: 0 });
+      const used = spent / total;
+      for (let left = total; left > 0; left -= limit) sorted.push(makeSlot(id, Math.min(limit, left), 0, used));
     }
     sorted.push(...tools.map((t) => ({ ...t })));
     const name = (id) => ITEMS_BY_ID.get(id)?.name ?? id;
@@ -214,7 +246,7 @@ export class Inventory {
    * Returns how many did NOT fit, so callers can refuse a pickup rather than
    * silently destroying it.
    */
-  add(id, count = 1, { wear = 0 } = {}) {
+  add(id, count = 1, { wear = 0, used = 0 } = {}) {
     if (!ITEMS_BY_ID.has(id) || count <= 0) return count;
     if (this.endless) {
       if (this.countOf(id)) return 0;
@@ -235,6 +267,10 @@ export class Inventory {
         if (!slot || slot.id !== id || slot.count >= limit) continue;
         const room = limit - slot.count;
         const move = Math.min(room, left);
+        if (isFood(id)) {
+          const mixed = mergedUsed(slot.count, slot.used, move, used);
+          if (mixed > 0) slot.used = mixed; else delete slot.used;
+        }
         slot.count += move;
         left -= move;
       }
@@ -244,7 +280,7 @@ export class Inventory {
       const i = this.firstEmpty();
       if (i === -1) break; // bag full; the remainder is reported, not dropped
       const move = Math.min(limit, left);
-      this.slots[i] = { id, count: move, wear };
+      this.slots[i] = makeSlot(id, move, wear, used);
       left -= move;
     }
 
@@ -274,22 +310,63 @@ export class Inventory {
 
   /**
    * Removes up to `count`, latest slots first so partial stacks are consumed
-   * before full ones. Returns how many were actually taken.
+   * before full ones. Food goes the other way round: the slot with the most
+   * `used` first, so what is nearest to rotting is eaten and spent first.
+   * Returns how many were actually taken.
    */
   remove(id, count = 1) {
-    if (this.endless) return this.has(id) ? count : 0;
-    let left = count;
-    for (let i = this.slots.length - 1; i >= 0 && left > 0; i--) {
+    return this.take(id, count).count;
+  }
+
+  /**
+   * Like `remove`, but also says how far gone what it took was: { count, used },
+   * `used` the count-weighted mean. A transfer to another holder passes it to
+   * `add`, so moving food never refreshes it.
+   */
+  take(id, count = 1) {
+    if (this.endless) return { count: this.has(id) ? count : 0, used: 0 };
+    let left = count, spent = 0;
+    let order = [];
+    for (let i = this.slots.length - 1; i >= 0; i--) if (this.slots[i]?.id === id) order.push(i);
+    if (isFood(id)) {
+      order.sort((a, b) => (this.slots[b].used ?? 0) - (this.slots[a].used ?? 0) || b - a);
+    }
+    for (const i of order) {
+      if (left <= 0) break;
       const slot = this.slots[i];
-      if (!slot || slot.id !== id) continue;
-      const take = Math.min(slot.count, left);
-      slot.count -= take;
-      left -= take;
+      const n = Math.min(slot.count, left);
+      slot.count -= n;
+      left -= n;
+      spent += n * (slot.used ?? 0);
       if (slot.count <= 0) this.slots[i] = null;
     }
     const taken = count - left;
     if (taken > 0) this.changed();
-    return taken;
+    return { count: taken, used: taken > 0 ? spent / taken : 0 };
+  }
+
+  /**
+   * One pass of the spoil clock (FOOD-1): `days` game days go by for every
+   * food slot here, `place` being where this holder keeps it. A slot that
+   * reaches 1 becomes Rotten Food, the same count. Returns what went bad as
+   * [{ id, count }].
+   */
+  age(days, place = 'loose') {
+    if (this.endless || !(days > 0)) return [];
+    const bad = [];
+    let touched = false;
+    for (let i = 0; i < this.slots.length; i++) {
+      const slot = this.slots[i];
+      if (!slot || !isFood(slot.id)) continue;
+      touched = true;
+      const used = (slot.used ?? 0) + days / lifeDays(slot.id, place);
+      if (used >= SPENT) {
+        bad.push({ id: slot.id, count: slot.count });
+        this.slots[i] = { id: 'rotten_food', count: slot.count, wear: 0 };
+      } else slot.used = used;
+    }
+    if (touched) this.changed();
+    return bad;
   }
 
   /**
@@ -325,6 +402,10 @@ export class Inventory {
       const room = limit - b.count;
       if (room <= 0) { this.swap(from, to); return true; }
       const move = Math.min(room, a.count);
+      if (isFood(a.id)) {
+        const mixed = mergedUsed(b.count, b.used, move, a.used);
+        if (mixed > 0) b.used = mixed; else delete b.used;
+      }
       b.count += move;
       a.count -= move;
       if (a.count <= 0) this.slots[from] = null;
@@ -347,12 +428,14 @@ export class Inventory {
    * item is never in both at once, nor in neither. So the count comes off this
    * slot only for as much as the other side actually accepted.
    */
-  moveTo(other, index) {
+  moveTo(other, index, max = Infinity) {
     if (!other || other === this || !this.inRange(index)) return 0;
     const slot = this.slots[index];
     if (!slot) return 0;
-    const leftover = other.add(slot.id, slot.count, { wear: slot.wear });
-    const moved = slot.count - leftover;
+    const want = Math.min(slot.count, max);
+    if (!(want > 0)) return 0;
+    const leftover = other.add(slot.id, want, { wear: slot.wear, used: slot.used ?? 0 });
+    const moved = want - leftover;
     if (moved <= 0) return 0;
     if (this.endless) return moved; // handed over, and still here
     slot.count -= moved;
@@ -377,7 +460,7 @@ export class Inventory {
     if (target === -1) return false;
     const half = Math.floor(slot.count / 2);
     slot.count -= half;
-    this.slots[target] = { id: slot.id, count: half, wear: 0 };
+    this.slots[target] = makeSlot(slot.id, half, 0, slot.used ?? 0);
     this.changed();
     return true;
   }
@@ -444,7 +527,8 @@ export class Inventory {
   // ---- persistence ----
 
   toJSON() {
-    return { slots: this.slots.map((s) => (s ? { id: s.id, count: s.count, wear: s.wear || 0 } : null)) };
+    // `used` is written only when above 0, so a save of fresh food is the one it always was.
+    return { slots: this.slots.map((s) => (s ? { id: s.id, count: s.count, wear: s.wear || 0, ...(s.used > 0 ? { used: Math.round(Math.min(1, s.used) * 10000) / 10000 } : {}) } : null)) };
   }
 
   loadJSON(data) {
@@ -454,7 +538,8 @@ export class Inventory {
       // An item that was replaced comes back as what replaced it; anything
       // else that no longer exists is dropped rather than carried as a ghost.
       const id = LEGACY_ITEMS[s?.id] ?? s?.id;
-      if (s && ITEMS_BY_ID.has(id)) next[i] = { id, count: s.count, wear: s.wear || 0 };
+      // An old save has no `used`: its food loads fresh.
+      if (s && ITEMS_BY_ID.has(id)) next[i] = makeSlot(id, s.count, s.wear || 0, Number.isFinite(s.used) ? Math.max(0, s.used) : 0);
     });
     this.slots = next;
     this.changed();

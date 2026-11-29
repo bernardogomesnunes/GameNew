@@ -272,7 +272,7 @@ export class Trains {
       cars: t.cars, fuel: Math.round(t.fuel * 10) / 10, coal: t.coal,
       // What's in each car, by the slots that hold anything — a car is a
       // thousand slots and most of them empty.
-      loads: t.loads.map((l) => (l ? l.slots.map((s, i) => (s ? [i, s.id, s.count, s.wear || 0] : null)).filter(Boolean) : null)),
+      loads: t.loads.map((l) => (l ? l.slots.map((s, i) => (s ? [i, s.id, s.count, s.wear || 0, ...(s.used > 0 ? [Math.round(s.used * 10000) / 10000] : [])] : null)).filter(Boolean) : null)),
       // Who's riding, and where to (world/Passengers.js).
       ...(t.riders?.length ? { riders: t.riders.map((r) => ({ ...r })) } : {}),
     }));
@@ -294,7 +294,7 @@ export class Trains {
       t.loads = Array.from({ length: t.cars }, (_, i) => {
         const load = this.makeLoad?.() ?? null;
         const slots = new Array(CAR_SLOTS).fill(null);
-        for (const [slot, id, count, wear] of saved[i] ?? []) if (slot >= 0 && slot < CAR_SLOTS) slots[slot] = { id, count, wear };
+        for (const [slot, id, count, wear, used] of saved[i] ?? []) if (slot >= 0 && slot < CAR_SLOTS) slots[slot] = { id, count, wear, ...(used > 0 ? { used } : {}) };
         load?.loadJSON?.({ slots });
         return load;
       });

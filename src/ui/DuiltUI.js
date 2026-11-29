@@ -1007,7 +1007,7 @@ export class DuiltUI {
     const compost = sown.length ? `
         <div class="farm-compost">
           <p class="dim">Compost moves each crop this farm planted ahead by one stage.</p>
-          <button class="secondary" data-farm-compost${inv?.endless || inv?.has('compost', 1) ? '' : ' disabled'}>Add compost${inv?.endless ? '' : ` · ${inv?.countOf('compost') ?? 0} in your bag`}</button>
+          <button class="secondary" data-farm-compost${inv?.endless || inv?.has('compost', 1) || inv?.has('rotten_food', 2) ? '' : ' disabled'}>${inv?.endless || inv?.has('compost', 1) || !inv?.has('rotten_food', 2) ? `Add compost${inv?.endless ? '' : ` · ${inv?.countOf('compost') ?? 0} in your bag`}` : `Add 2 Rotten Food · ${inv.countOf('rotten_food')} in your bag`}</button>
         </div>` : '';
     return `
       <div class="building-sec">

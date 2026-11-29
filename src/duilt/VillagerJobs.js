@@ -82,8 +82,8 @@ export class VillagerJobs {
     const stock=this.supplyForHall(hallId);
     const n=Math.min(this.inventory.countOf(id),count,stock.roomFor(id,count));
     if(!Number.isSafeInteger(n)||n<=0)return {ok:false,moved:0,reason:'No room or no supplies to move.'};
-    const taken=this.inventory.remove(id,n),left=stock.add(id,taken);
-    if(left)this.inventory.add(id,left);
+    const took=this.inventory.take(id,n),taken=took.count,left=stock.add(id,taken,{used:took.used});
+    if(left)this.inventory.add(id,left,{used:took.used});
     this.changed();
     return {ok:true,moved:taken-left};
   }
@@ -147,8 +147,8 @@ export class VillagerJobs {
   returnCargo(a) {
     if(!a.carrying)return true;
     const c=a.carrying;
-    if(this.hall(a.hallId))c.count=this.supplyForHall(a.hallId).add(c.item,c.count);
-    if(c.count)c.count=this.inventory.add(c.item,c.count);
+    if(this.hall(a.hallId))c.count=this.supplyForHall(a.hallId).add(c.item,c.count,{used:c.used});
+    if(c.count)c.count=this.inventory.add(c.item,c.count,{used:c.used});
     if(c.count)return false;
     a.carrying=null;return true;
   }
@@ -159,7 +159,7 @@ export class VillagerJobs {
     for(const slot of [...stock.slots]) {
       if(!slot)continue;
       const n=Math.min(slot.count,this.inventory.roomFor(slot.id,slot.count));
-      if(n>0){stock.remove(slot.id,n);const left=this.inventory.add(slot.id,n);if(left)stock.add(slot.id,left);moved+=n-left;}
+      if(n>0){const took=stock.take(slot.id,n);const left=this.inventory.add(slot.id,n,{used:took.used});if(left)stock.add(slot.id,left,{used:took.used});moved+=n-left;}
     }
     this.changed();return {ok:true,moved};
   }
@@ -300,7 +300,7 @@ export class VillagerJobs {
       if(!dest){a.status='Carrying goods — waiting for store space';return;}
       a.destination=dest.id;a.status=`Carrying ${c.count} ${ITEMS_BY_ID.get(c.item)?.name??c.item}`;
       if(!this.move(p,a,dest.position,dt,4))return;
-      const left=dest.inventory.add(c.item,c.count);
+      const left=dest.inventory.add(c.item,c.count,{used:c.used});
       if(left===c.count)return;
       c.count=left;if(!left)a.carrying=null;
       a.action=0;this.changed();return;
@@ -321,8 +321,8 @@ export class VillagerJobs {
     a.action=(a.action??0)+dt;if(a.action<ACTION_SECONDS)return;a.action=0;
     const count=Math.min(CARRY_LIMIT,task.source.inventory.countOf(task.slot.id),task.dest.inventory.roomFor(task.slot.id,CARRY_LIMIT));
     if(count<=0)return;
-    const taken=task.source.inventory.remove(task.slot.id,count);
-    if(taken>0){a.carrying={item:task.slot.id,count:taken};a.destination=task.dest.id;this.changed();}
+    const took=task.source.inventory.take(task.slot.id,count),taken=took.count;
+    if(taken>0){a.carrying={item:task.slot.id,count:taken,...(took.used>0?{used:took.used}:{})};a.destination=task.dest.id;this.changed();}
   }
 
   tick(dt) {
@@ -395,7 +395,11 @@ export class VillagerJobs {
       || !Number.isSafeInteger(a.carrying.count)||a.carrying.count<1||a.carrying.count>CARRY_LIMIT))))throw new Error('Invalid saved villager cargo');
     this.builds=clone(builds);
     this.nextId=Math.max(this.nextId,...this.builds.map(j=>j.id+1));
-    this.assignments=new Map(clone(assignments).map(a=>[a.personId,{...a,action:0,status:'Returning to work',route:null}]));
+    this.assignments=new Map(clone(assignments).map(a=>{
+      // FOOD-1: cargo carries how far gone it is; an old save has none, so it is fresh.
+      if(a.carrying){const u=Number.isFinite(a.carrying.used)?Math.min(1,Math.max(0,a.carrying.used)):0;if(u>0)a.carrying.used=u;else delete a.carrying.used;}
+      return [a.personId,{...a,action:0,status:'Returning to work',route:null}];
+    }));
     this.hallSupplies=new Map();
     for(const s of data.supplies??[])this.supplyForHall(s.hallId).loadJSON(s.inventory);
   }
