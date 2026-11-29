@@ -30,7 +30,7 @@ export class CrucibleMachine {
     this.view.update(dt);
     // The bar is drawn again when what is in the pot changes (a batch melts).
     const s = this.view.key ? this.view.crucibles.state(this.view.key) : null;
-    const shape = s ? `${s.waiting}/${s.molten}/${s.out}/${s.mould}` : '';
+    const shape = s ? `${s.waiting}/${s.molten}/${s.loose}/${s.out}/${s.mould}` : '';
     if (shape !== this.shape) { this.shape = shape; this.bar.render(); }
     this.bar.showLevel(this.view.level);
     this.bar.showMelt();

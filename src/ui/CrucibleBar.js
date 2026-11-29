@@ -27,6 +27,11 @@ const WORDS = {
  * loads as much as the bag pays for), the mould, Pour (hold, let go when it
  * is full), Take, and Leave; a line saying what is happening and what to do.
  */
+/** "2 min" for a Cauldron's minutes, else seconds. */
+function timeText(secs) {
+  return secs >= 120 ? `${Math.round(secs / 60)} min` : `${secs} s`;
+}
+
 export class CrucibleBar {
   constructor({ root, view, crucibles, kind = 'crucible', age = () => Infinity, onLeave = () => {}, onPoured = () => {} }) {
     this.words = WORDS[kind] ?? WORDS.crucible;
@@ -87,7 +92,13 @@ export class CrucibleBar {
     if (!s || !bar) return;
     const recipe = RECIPES.find((r) => r.id === s.recipeId);
     bar.style.width = `${Math.round(s.progress * 100)}%`;
-    if (left) left.textContent = `${Math.ceil((1 - s.progress) * meltSeconds(recipe))} s`;
+    if (left) left.textContent = this.leftText(s, recipe);
+  }
+
+  /** Time left on the batch in the fire. The Cauldron says minutes: "Simmering, 3 min left" (FOOD-4). */
+  leftText(s, recipe) {
+    const secs = Math.ceil((1 - s.progress) * meltSeconds(recipe));
+    return this.words.station === 'cauldron' ? `${Math.max(1, Math.ceil(secs / 60))} min left` : `${secs} s`;
   }
 
   recipes() {
@@ -101,16 +112,16 @@ export class CrucibleBar {
     const tiles = this.recipes().map((r) => {
       const busy = s && s.recipeId !== r.id;
       const takes = Object.entries(r.inputs).map(([id, n]) => `${n} ${itemName(id).toLowerCase()}`).join(' + ');
-      return pieceTile({ id: r.output.id, count: r.output.count, sub: `${takes} · ${meltSeconds(r)} s`, attrs: `data-load="${escapeHtml(r.id)}"`,
+      return pieceTile({ id: r.output.id, count: r.output.count, sub: `${takes} · ${timeText(meltSeconds(r))}`, attrs: `data-load="${escapeHtml(r.id)}"`,
         cls: busy ? 'cant' : '', disabled: busy });
     }).join('');
     const w = this.words, poured = recipe && mouldFor(recipe), moulds = poured === 'ingot' || poured === 'coin';
     const state = !s ? w.load
       : `${s.waiting} ${w.state}, ${s.molten} ${w.done}${s.out ? `, ${s.out} ${itemName(recipe.output.id).toLowerCase()} ready` : ''}.`
-        + (poured && s.molten ? ` ${w.hold} (${Math.round(POUR_MIN * 100)} to ${Math.round(POUR_MAX * 100)}%).` : '');
+        + (poured && (s.molten || s.loose) ? ` ${w.hold} (${Math.round(POUR_MIN * 100)} to ${Math.round(POUR_MAX * 100)}%).` : '');
     const melting = s?.waiting ? `<div class="melt-row"><span class="melt-name">${w.ing} ${escapeHtml(itemName(recipe.output.id).toLowerCase())}</span>
         <div class="research-bar melt-bar" role="progressbar" aria-label="${w.bar}"><i data-melt-bar style="width:${Math.round(s.progress * 100)}%"></i></div>
-        <b data-melt-left>${Math.ceil((1 - s.progress) * meltSeconds(recipe))} s</b></div>` : '';
+        <b data-melt-left>${this.leftText(s, recipe)}</b></div>` : '';
     this.el.innerHTML = `${chainLineHtml(recipe?.output?.id ?? this.recipes()[0]?.output?.id, 'crucible')}<p class="counter-say">${escapeHtml(note ? `${note} ${state}` : state)}</p>
       ${melting}
       ${poured ? `<div class="pour-gauge" aria-label="${w.gauge}"><i class="pour-window" style="left:${POUR_MIN * 80}%;width:${(POUR_MAX - POUR_MIN) * 80}%"></i><i class="pour-level" data-pour-level style="width:0%"></i></div>` : ''}
