@@ -58,7 +58,8 @@ const LANTERN = 26, SLAB_STONE = 27, STAIRS_STONE = 29, CHAIR_OAK = 33, RUG_GREE
   // Nor does world furniture nobody places — Godstone and the way out of
   // the god's cube (world/godCube.js), like bedrock.
   // FRUIT-4: a fruit plant's later cells are never held; its seed places the sprout.
-  const newBlockIds = BLOCKS.filter((b) => b.id >= 26 && b.stateOf == null && !b.system && (!plantOf(b.id) || plantOf(b.id).segment === 'sprout')).map((b) => b.id);
+  // FOOD-5: the placed Glass Jar (623) is put down by Game.placeJar from the empty jar or any of 26 filled ones, so no one item is its `block`.
+  const newBlockIds = BLOCKS.filter((b) => b.id >= 26 && b.id !== 623 && b.stateOf == null && !b.system && (!plantOf(b.id) || plantOf(b.id).segment === 'sprout')).map((b) => b.id);
   for (const id of newBlockIds) {
     const item = [...ITEMS_BY_ID.values()].find((i) => i.block === id);
     ok(`block ${BLOCKS_BY_ID.get(id).name} has an item that places it`, !!item);
