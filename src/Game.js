@@ -3010,6 +3010,16 @@ export class Game {
     this.openMachine(this.cauldronMachine, at);
   }
 
+  /** FOOD-4: Place on a Cauldron holding an empty Glass Jar fills it with up to 4 portions; no close-up opens. */
+  fillJarAtCauldron(at) {
+    if (!this.duilt) return;
+    const r = this.duilt.cauldrons.fillJar(`${at.x},${at.y},${at.z}`);
+    if (r.ok) {
+      this.editedAt = Date.now();
+      this.ui.toast({ kind: 'xp', title: itemName(r.jarId), body: `${r.portions} portion${r.portions === 1 ? '' : 's'}. Cooked food in the pot does not go bad.` });
+    } else this.ui.toast({ kind: 'xp', title: r.reason });
+  }
+
   /** CRAFT3D-2, 4 to 7: a bench machine (wood mill, forge, spinning wheel...) in close-up. */
   startBench(at, station) {
     if (!this.duilt) return;

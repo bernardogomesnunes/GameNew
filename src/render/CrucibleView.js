@@ -200,7 +200,7 @@ export class CrucibleView {
   /** Whether there is something to pour into the chosen mould now. */
   canPour() {
     const s = this.active ? this.crucibles.state(this.key) : null;
-    return !!s?.molten && mouldFor(RECIPES_BY_ID.get(s.recipeId)) === s.mould;
+    return !!(s?.molten || s?.loose) && mouldFor(RECIPES_BY_ID.get(s.recipeId)) === s.mould;
   }
 
   /** Hold (true) to tilt and fill; let go (false) to pour at that level. */
