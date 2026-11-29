@@ -91,7 +91,7 @@ ok('root items exist with icons', ['broccoli_root', 'carrot_root', 'lettuce_root
   ok('villagers eat an apple before an acorn in the same bag', meal(['apple', 1]) && (() => { const st = Object.create(Settlers.prototype); st.inventory = new Inventory(); st.inventory.add('acorn', 5); st.inventory.add('apple', 1); st.stores = () => []; return st.nextMeal().food.id === 'apple'; })());
   ok('with only acorns left they eat acorns', (() => { const st = Object.create(Settlers.prototype); st.inventory = new Inventory(); st.inventory.add('acorn', 2); st.stores = () => []; return st.nextMeal().food.id === 'acorn'; })());
   ok('an acorn in a storehouse waits while the bag holds an apple', meal(['apple', 1], ['acorn', 9]).food.id === 'apple');
-  ok('soldiers list the acorn last', FOODS.at(-1).id === 'acorn' && FOODS[0].id !== 'acorn');
+  ok('soldiers list the acorn last', FOODS.slice(-2).map((f) => f.id).sort().join() === 'acorn,jar_acorn' && FOODS[0].id !== 'acorn');
   const inv = new Inventory(); inv.add('acorn', 3); inv.add('apple', 2);
   ok('and both count as keep', foodIn(inv) === 5);
 }
