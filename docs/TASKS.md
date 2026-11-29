@@ -1332,11 +1332,12 @@ Owner, 29 November: "Food goes bad, except If it's put on jars. Food in the caul
 | FOOD-1 | **Freshness core.** Each food slot carries `used` (share of life spent, 0 to 1), ticked once per game hour from `duilt.days`, so only while playing. Life 3 to 7 game days per food (`src/config/food.js`). Merges take the weighted mean; transfers carry `used`; eating takes the most-spent first. At 1 it becomes Rotten Food, which composts a farm (2 for 1 compost). `SEASON_DAYS` 25 and `GAME_YEAR_DAYS` 100. Old saves load fresh. "Went bad" notice. | Large | planned |
 | FOOD-2 | Freshness on screen: a bar on food slots, "Goes bad in 2 days" in the tooltip, a first-time tip. Needs FOOD-1. | Small | planned |
 | FOOD-3 | Filled jars: 26 `jar_<food>` items, one jar a slot, count = portions (up to 4), 3 times the life, eat a portion, the empty jar comes back. Needs FOOD-1. | Medium | planned |
-| FOOD-4 | Cauldron: basic stews 2 minutes, full meals 5 minutes; cooked food stays in the pot and does not age there; tap with an empty jar to fill it. Needs FOOD-3. | Small | planned |
+| FOOD-4 | Cauldron: basic stews 2 minutes, full meals 5 minutes; cooked food stays in the pot and does not age there; tap with an empty jar to fill it (owner confirmed no aging in the pot). Needs FOOD-3. | Small | planned |
 | FOOD-5 | Placed jar (block 623): place an empty or filled jar, tap it holding food to fill it, break to take it back, contents drawn in the food's colour. Needs FOOD-3. | Medium | planned |
-| FOOD-6 | Pantry Shelf (blocks 624 to 631): 2 blocks wide, 2 levels of 6 jars (12), tap with a jar to shelve it, jars drawn on it. Needs FOOD-5. | Medium | planned |
-| FOOD-7 | Cellars: a closed room of hard blocks (stone, wood, brick, glass, doors; not dirt, sand or gravel) with ground on top, up to 512 cells, found by flood fill and cached. Chests, shelves and jars in it keep food 100 to 200 game days (1 to 2 years). Needs FOOD-1 and FOOD-2. | Medium | planned |
+| FOOD-6 | Pantry Shelf (blocks 624 to 631): 2 blocks wide, 2 levels of 6 jars (12, owner confirmed), tap with a jar to shelve it, jars drawn on it. Needs FOOD-5. | Medium | planned |
+| FOOD-7 | Cellars: a closed room of hard blocks (stone, wood, brick, glass, doors; not dirt, sand or gravel) with ground on top, up to 512 cells, found by flood fill and cached. Chests, shelves and jars in it keep food 100 to 200 game days (1 to 2 years), jars the same as loose food. Storehouses never count (owner, 29 November). Needs FOOD-1 and FOOD-2. | Medium | planned |
 | FOOD-8 | Cellar building (Age 3): placed on a block, it digs a 5 by 5 stone brick room under it, with 1 block of earth on top, a stair down and a door. Needs FOOD-7. | Medium | planned |
+| FOOD-9 | Granaries keep fruit and cereal as long as a cellar (100 to 200 days); other food there spoils at the normal rate. Granaries start taking fruit (`apple`, `grape`, `raspberry`, `passion_fruit`). No cereal item exists yet (no wheat, grain or flour). Read from a cut-off answer: "Storehouses no,, granaries fruit anc cereal as"; the owner can correct it. Needs FOOD-1. | Small | planned |
 
 ## The old planning docs (history)
 

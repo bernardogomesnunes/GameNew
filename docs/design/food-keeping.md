@@ -63,7 +63,7 @@ New `DuiltGame.foodPlaces()` lists every place that holds items, each with its p
 |---|---|---|
 | Bag | `duilt.inventory` | loose |
 | Storehouses | `structures` registry inventories | loose |
-| Granaries | `Granary` | loose |
+| Granaries | `Granary` | cellar for fruit and cereal, loose for the rest (FOOD-9) |
 | Chests | `duilt.chests` | loose, or cellar (section 7) |
 | Train cars | `trains` loads | loose |
 | Villagers' carried goods | `VillagerJobs` carry objects `{ item, count }` | loose; the carry gains `used` |
@@ -142,7 +142,7 @@ export function lifeDays(id, place) { /* 'loose' | 'jar' | 'cellar' */ }
 
 Reasoning: meat, milk and soft leaves and berries go first; roots, hard fruit, eggs and nuts last; cooked meals sit in the middle.
 
-A cellar gives the same life to loose food and jars. Jars do not multiply on top of a cellar (owner check 1). A food item with no row gets 5 days, and a test fails when any `kind: 'food'` item has no row.
+A cellar gives the same life to loose food and jars. Jars do not multiply on top of a cellar (owner, 29 November). A food item with no row gets 5 days, and a test fails when any `kind: 'food'` item has no row.
 
 ## 3. Filled jars
 
@@ -199,7 +199,7 @@ A full pot (`MAX_BATCHES` 16) of a full meal takes 80 minutes and makes 32 porti
 
 `Crucibles` already keeps a cooked batch in the pot (`molten`) until it is served. That stays. New:
 
-- Cooked food in the pot does not age (owner check 2). It starts aging when it leaves the pot.
+- Cooked food in the pot does not age (owner, 29 November). It starts aging when it leaves the pot.
 - Tap (Place) on a Cauldron while holding an empty Glass Jar: no close-up opens. 1 jar leaves the bag and `jar_<meal>` arrives with up to 4 portions from the pot, at `used` 0. A batch split by the jar leaves its rest in a new pot field `loose` (portions), which the next jar or Serve takes first.
 - With no cooked food in the pot, the tap says "Nothing cooked yet. 3 minutes left."
 - Holding anything else opens the close-up as now, with Serve into a bowl.
@@ -207,7 +207,7 @@ A full pot (`MAX_BATCHES` 16) of a full meal takes 80 minutes and makes 32 porti
 
 ## 6. The Pantry Shelf (blocks 624 to 631)
 
-The owner wrote "6 jars per shelf, each shelf item has 2 shelfs". Read as: one shelf item has 2 levels, each level holds 6 jars, so 12 jars per shelf item (owner check 3).
+The owner wrote "6 jars per shelf, each shelf item has 2 shelfs". Read as: one shelf item has 2 levels, each level holds 6 jars, so 12 jars per shelf item. The owner confirmed 12 jars, 2 levels of 6, on 29 November.
 
 | Field | Value |
 |---|---|
@@ -249,7 +249,17 @@ A chest, shelf or placed jar is in a cellar when a flood fill from its cell find
 
 Cellar life is `SEASON_DAYS * (fresh + 1)`: 100 to 200 game days, 1 to 2 years at `GAME_YEAR_DAYS` 100. Loose food and jars in a cellar get the same life.
 
-Storehouses and granaries are buildings with abstract shelves and no single block to check, so they never count as cellars (owner check 4).
+Storehouses never count as cellars (owner, 29 November). They have abstract shelves and no single block to check.
+
+### Granaries keep fruit and cereal (FOOD-9)
+
+The owner's answer was cut off: "Storehouses no,, granaries fruit anc cereal as". Read as: a granary keeps fruit and cereal as long as a cellar does. This reading comes from a cut-off answer, and the owner can correct it.
+
+- Fruit: `apple`, `grape`, `raspberry`, `passion_fruit` (`FRUITS`, `src/config/items.js`). Life in a granary 100 to 175 days, from the cellar column.
+- Cereal: the game has none. No wheat, grain, oats, rice, corn or flour item exists. The crops are carrot, potato, cabbage, lettuce, pepper, zucchini, broccoli, coffee, hemp and cotton (`src/config/crops.js`). A cereal crop added later joins the list through a `cereal: true` flag on its item.
+- Everything else in a granary (the farm vegetables) spoils at the loose rate, 3 to 7 days.
+- A granary takes only `FARM_ITEMS` today (crop produce and seeds, `src/structures/StructureRegistry.js:74`), so fruit never reaches one. FOOD-9 adds `FRUITS` to what a granary accepts, and farm deliveries and the storehouse sweep move fruit there too.
+- `lifeDays(id, 'granary')` returns the cellar life when the item is fruit or cereal, and the loose life otherwise.
 
 ### The Cellar building
 
@@ -301,6 +311,7 @@ Each PR has its own tests under `tests/` and runs `npm test`.
 | 6 | FOOD-6 | Pantry Shelf: blocks 624 to 631, model, 12-jar inventory, tap to shelve or open, break drops, jars drawn on it | M (about 300) | FOOD-5 |
 | 7 | FOOD-7 | Cellar detection: flood fill rules, cache and invalidation, cellar life for chests, shelves and jars, "in this cellar" tooltip | M (about 300) | FOOD-1, FOOD-2 |
 | 8 | FOOD-8 | Cellar building: structure, `starter_cellar` design, placed below the aimed block, stair and door | M (about 250) | FOOD-7 |
+| 9 | FOOD-9 | Granaries: take fruit; fruit and cereal keep cellar life there; the rest loose. Read from a cut-off answer | S (about 100) | FOOD-1 |
 
 FOOD-1 is large because a partial version would refresh food on every move it misses. It can be split at the owner's word into 1a (model, pass, saves) and 1b (transfer sites, Rotten Food, notice), merged back to back.
 
@@ -316,9 +327,9 @@ Free on `origin/main` at `acd361c`: 573 to 579, 616 to 619, 623 and up. PR #401 
 
 New items: `rotten_food` (FOOD-1), 26 `jar_<food>` (FOOD-3), `shelf` (FOOD-6).
 
-## Owner checks
+## Owner answers, 29 November
 
-1. A jar in a cellar gets the cellar's 100 to 200 days, the same as loose food there. The other way, 3 times the cellar life (300 to 600 days), is a one-line change in `lifeDays`.
-2. Cooked food waiting in the Cauldron does not go bad. It starts aging when it is served or put in a jar.
-3. One Pantry Shelf holds 12 jars: 2 levels of 6, 2 blocks wide. The other reading is 2 levels of 3, 1 block wide, 6 jars.
-4. Storehouses and granaries never count as cellars. Only chests, shelves and placed jars in a cellar get the long life.
+1. A jar in a cellar keeps 100 to 200 days, the same as loose food there. No 3x on top.
+2. Cooked food waiting in the Cauldron does not age. It starts aging when it is served or put in a jar.
+3. A Pantry Shelf holds 12 jars: 2 levels of 6.
+4. Storehouses never count as cellars. A granary keeps fruit and cereal as long as a cellar (FOOD-9). This reading comes from a cut-off answer ("Storehouses no,, granaries fruit anc cereal as"); the owner can correct it. The game has no cereal item yet.
