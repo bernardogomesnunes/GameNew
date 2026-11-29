@@ -1331,7 +1331,7 @@ Owner, 29 November: "Food goes bad, except If it's put on jars. Food in the caul
 |---|---|---|---|
 | FOOD-1 | **Freshness core.** Each food slot carries `used` (share of life spent, 0 to 1), ticked once per game hour from `duilt.days`, so only while playing. Life 3 to 7 game days per food (`src/config/food.js`). Merges take the weighted mean; transfers carry `used`; eating takes the most-spent first. At 1 it becomes Rotten Food, which composts a farm (2 for 1 compost). `SEASON_DAYS` 25 and `GAME_YEAR_DAYS` 100. Old saves load fresh. "Went bad" notice. | Large | in review (claude/food-1-aging) |
 | FOOD-2 | Freshness on screen: a bar on food slots, "Goes bad in 2 days" in the tooltip, a first-time tip. Needs FOOD-1. | Small | in review (claude/food-2-freshness) |
-| FOOD-3 | Filled jars: 26 `jar_<food>` items, one jar a slot, count = portions (up to 4), 3 times the life, eat a portion, the empty jar comes back. Needs FOOD-1. | Medium | planned |
+| FOOD-3 | Filled jars: 26 `jar_<food>` items, one jar a slot, count = portions (up to 4), 3 times the life, eat a portion, the empty jar comes back. Needs FOOD-1. | Medium | in review (claude/food-3-jars) |
 | FOOD-4 | Cauldron: basic stews 2 minutes, full meals 5 minutes; cooked food stays in the pot and does not age there; tap with an empty jar to fill it (owner confirmed no aging in the pot). Needs FOOD-3. | Small | planned |
 | FOOD-5 | Placed jar (block 623): place an empty or filled jar, tap it holding food to fill it, break to take it back, contents drawn in the food's colour. Needs FOOD-3. | Medium | planned |
 | FOOD-6 | Pantry Shelf (blocks 624 to 631): 2 blocks wide, 2 levels of 6 jars (12, owner confirmed), tap with a jar to shelve it, jars drawn on it. Needs FOOD-5. | Medium | planned |

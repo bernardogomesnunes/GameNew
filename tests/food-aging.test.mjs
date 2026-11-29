@@ -17,7 +17,7 @@ const check = (name, fn) => { try { fn(); console.log('PASS ' + name); } catch (
 const near = (a, b, eps = 1e-6) => assert.ok(Math.abs(a - b) < eps, `${a} is not ${b}`);
 
 // ---- the table ----
-const FOODS = ITEMS.filter((i) => i.kind === 'food');
+const FOODS = ITEMS.filter((i) => i.kind === 'food' && !i.jarOf); // filled jars (FOOD-3) read their food's row
 check('every food item has a keep time of 3 to 7 days (26 foods)', () => {
   assert.equal(FOODS.length, 26);
   for (const f of FOODS) {
