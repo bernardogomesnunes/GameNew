@@ -873,6 +873,37 @@ export const STRUCTURES = [
     skill: 'building',
   },
 
+  // ---- Age 3: the cellar (FOOD-8) -------------------------------------------
+
+  {
+    id: 'cellar',
+    name: 'Cellar',
+    icon: '🫙',
+    age: 3,
+    blurb: 'A closed stone room under the ground, where food keeps a year or two.',
+    minSize: 7,
+    maxSize: 12,
+    cost: {},
+    // Placed from a block like the mine: the room is dug under the block you
+    // aim at (GameStructures.stampStarter). Food keeping is read from the
+    // blocks, not from this claim (duilt/Cellar.js, FOOD-7).
+    requires: [
+      {
+        id: 'walls',
+        test: (ctx) => count(ctx, [STONE]) >= 100,
+        say: (ctx) => `Needs ${100 - count(ctx, [STONE])} more stone or stone brick round the room`,
+      },
+      {
+        id: 'room',
+        test: (ctx) => ctx.enclosedVolume() >= 8,
+        say: () => 'Needs a closed room inside: walls, floor and ceiling, with a door',
+      },
+    ],
+    produces: {},
+    everySeconds: 0,
+    skill: 'building',
+  },
+
   // ---- Age 5: depth -------------------------------------------------------
 
   {
