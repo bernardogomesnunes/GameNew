@@ -8,6 +8,8 @@ import { FINAL_AGE } from '../config/ages.js';
 import { askConfirm } from './Confirm.js';
 import { PLAYABLE_SLOTS } from '../items/Inventory.js';
 import { Granary } from '../items/Granary.js';
+import { Shelf } from '../duilt/Shelves.js'; // FOOD-6
+import { isJarItem } from '../duilt/Jars.js'; // FOOD-6
 import { penProduce } from '../duilt/Ranch.js';
 import { farmSeedSlots } from '../duilt/Crops.js';
 import { UNITS, UNITS_BY_ID, unitCost, soldierCap, SOLDIER_CAPS } from '../config/soldiers.js';
@@ -2405,7 +2407,7 @@ export class DuiltUI {
     const sort = this.q('#btn-store-sort');
     if (sort) sort.hidden = !!summary.grave;
     const title = this.q('#store-title');
-    if (title) title.textContent = summary.mount ? 'Cart' : summary.car ? 'Rail car' : summary.chest ? (summary.grave ? 'What you were carrying' : summary.found ?? 'Chest') : summary.granary ? 'Granary' : 'Storehouse';
+    if (title) title.textContent = summary.mount ? 'Cart' : summary.car ? 'Rail car' : summary.chest ? (summary.grave ? 'What you were carrying' : summary.found ?? 'Chest') : summary.granary ? 'Granary' : summary.shelf ? 'Pantry Shelf' : 'Storehouse';
 
     const kind = summary.tier?.name ?? 'On the shelves';
     this.q('#store-where').textContent = summary.granary
@@ -2446,7 +2448,7 @@ export class DuiltUI {
         : summary.granary
           ? 'All your farms grow comes here first, and your people eat from it first. Tap anything to move it between your bag and the granary.'
           : summary.items
-            ? `Tap anything to move it between your bag and the ${summary.mount ? 'cart' : summary.car ? 'car' : summary.chest ? 'chest' : 'shelves'}.`
+            ? `Tap anything to move it between your bag and the ${summary.mount ? 'cart' : summary.car ? 'car' : summary.chest ? 'chest' : summary.shelf ? 'shelf' : 'shelves'}.`
             : 'Nothing in here yet. Tap something in your bag to put it away.';
     }
 
@@ -2467,7 +2469,7 @@ export class DuiltUI {
     if (!box || !chips) return;
     // A chest takes nothing from deliveries — only what you put in it. A
     // granary takes all the farms grow, and only that: nothing to choose.
-    if (summary.chest || summary.mount || summary.car || summary.granary) { box.hidden = true; return; }
+    if (summary.chest || summary.mount || summary.car || summary.granary || summary.shelf) { box.hidden = true; return; }
     if (!PRODUCIBLE_ITEMS.length) { box.hidden = true; return; }
     box.hidden = false;
 
@@ -2729,6 +2731,10 @@ export class DuiltUI {
     const moved = d.inventory.moveTo(store, i);
     if (!moved && store instanceof Granary) {
       this.bus.emit('toast', { kind: 'xp', title: 'Only crops and fruit', body: 'The granary keeps crops, their seeds and fruit. Put the rest in a storehouse' });
+      return;
+    }
+    if (!moved && store instanceof Shelf) {
+      this.bus.emit('toast', { kind: 'xp', title: isJarItem(item) ? 'The shelf is full' : 'Only jars go on a shelf', body: isJarItem(item) ? '12 jars: 2 levels of 6' : 'Fill a Glass Jar at the Cauldron or by tap, then shelve it' });
       return;
     }
     if (!moved) {

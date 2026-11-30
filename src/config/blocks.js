@@ -558,9 +558,13 @@ export function isTent(id) {
  * way from the flap). `step` is which way the second half lies from the
  * first along the facing: +1 ahead, -1 behind.
  */
+// FOOD-6: the Pantry Shelf (blocks 624 to 631) is a pair with `side`: its right half lies beside the
+// left one, to the right as you face it, not ahead along the facing.
+export const SHELF = 624, SHELF_RIGHT = 628;
 export const PAIRS = [
   { base: BED, second: BED_HEAD, step: 1, name: 'bed' },
   { base: WAR_TENT, second: WAR_TENT_BACK, step: -1, name: 'tent' },
+  { base: SHELF, second: SHELF_RIGHT, step: 1, side: true, name: 'shelf' },
 ];
 /** { pair, second, facing } for either half of a two-block thing, or null. */
 export function pairPart(id) {
@@ -574,7 +578,13 @@ export function pairPart(id) {
 export function pairOther(part, x, z) {
   const [sx, sz] = FACING_STEP[part.facing];
   const k = part.pair.step * (part.second ? -1 : 1);
-  return { x: x + sx * k, z: z + sz * k };
+  // A `side` pair lies to the right of someone looking at its front (the front faces along the facing).
+  return part.pair.side ? { x: x + sz * k, z: z - sx * k } : { x: x + sx * k, z: z + sz * k };
+}
+
+/** FOOD-6: whether a block id is either half of a Pantry Shelf. */
+export function isShelf(id) {
+  return id >= SHELF && id <= SHELF_RIGHT + 3;
 }
 
 // The Sky Kingdom's (the dark path): the great chains it hangs on, running
@@ -1121,6 +1131,10 @@ export const JAR_BLOCK = 623;
 BLOCKS.push(
   { id: JAR_BLOCK, name: 'Glass Jar', glyph: 'vase', color: 0xcfe6d8, shape: 'jar', drops: 'jar', unlock: null },
 );
+// FOOD-6: the Pantry Shelf, 2 blocks wide. 624 to 627 the left half in 4 facings, 628 to 631 the right.
+// What stands on it is in DuiltGame.shelves (duilt/Shelves.js).
+quad(SHELF, { name: 'Pantry Shelf', glyph: 'rack', color: 0x9a7350, shape: 'shelf_left', material: 'wood', facesYou: true, unlock: null });
+quad(SHELF_RIGHT, { name: 'Pantry Shelf', glyph: 'rack', color: 0x9a7350, shape: 'shelf_right', material: 'wood', stateOf: SHELF, part: 'right', unlock: null });
 
 // The storybook palette (config/palette.js) paints every block it names; the
 // colour each was written with above is kept as `formerColor`, which an item
