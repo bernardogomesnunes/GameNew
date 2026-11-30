@@ -1,5 +1,5 @@
 import { isFood, isJar } from '../config/items.js';
-import { lifeDays, SPOIL_STEP_DAYS, AMBER_LEFT, RED_LEFT } from '../config/food.js';
+import { granaryKeeps, lifeDays, SPOIL_STEP_DAYS, AMBER_LEFT, RED_LEFT } from '../config/food.js';
 import { GAME_DAY_SECONDS } from '../render/DayCycle.js';
 
 /** Share of life left, 0 to 1. A slot with no `used` is fresh. */
@@ -32,6 +32,7 @@ export function freshnessText(slot, place = 'loose') {
   if (!slot || !isFood(slot.id)) return null;
   const left = daysLeft(slot, place);
   const hint = ` (${playHint(left)})`;
+  if (place === 'granary' && granaryKeeps(slot.id)) return `Keeps ${Math.max(1, Math.floor(left))} more days in this granary${hint}`;
   if (place === 'cellar') return `Keeps ${Math.max(1, Math.floor(left))} more days in this cellar${hint}`;
   let when;
   if (left >= 1) {

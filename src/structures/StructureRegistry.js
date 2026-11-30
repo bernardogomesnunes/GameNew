@@ -2,7 +2,8 @@ import { Granary } from '../items/Granary.js';
 import { STRUCTURES_BY_ID, forestYield, holdsAt, isStore, hasLevels, producesAt, intervalAt, scaleProduce, yieldAt } from '../config/structures.js';
 import { Inventory } from '../items/Inventory.js';
 import { ITEMS_BY_ID } from '../config/items.js';
-import { cropOf, FARM_ITEMS } from '../config/crops.js';
+import { cropOf } from '../config/crops.js';
+import { granaryTakes } from '../config/food.js';
 
 /** Planting, growing or picking a crop: a crop or nothing, before and after. */
 const isCropChange = (c) => (c.prev === 0 || !!cropOf(c.prev)) && (c.next === 0 || !!cropOf(c.next)) && c.prev !== c.next;
@@ -71,7 +72,7 @@ export class StructureRegistry {
     if (!structure.store) {
       structure.tier = structure.tier ?? 0;
       structure.store = spec.granary
-        ? new Granary({ bus: this.bus, accepts: (id) => FARM_ITEMS.has(id) })
+        ? new Granary({ bus: this.bus, accepts: granaryTakes })
         : new Inventory({ slots: holdsAt(spec, structure.tier), bus: this.bus });
     }
     return structure.store;
