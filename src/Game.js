@@ -54,7 +54,7 @@ import { UIManager } from './ui/UIManager.js';
 import { EventBus } from './core/EventBus.js';
 import { Diagnostics, describeGraphicsBackend } from './core/Diagnostics.js';
 import { EconomyEngine } from './economy/EconomyEngine.js';
-import { JAR_BLOCK, AIR, WATER, BLOCKS_BY_ID, bedPart, FACING_STEP, isFlowing, turns, doorPart, isChest, isLava, isLavaFlow, CHEST, isCatapult, isTrapdoor, isOpenTrapdoor, stationOf, isGate, isOpenGate, isPainting } from './config/blocks.js';
+import { JAR_BLOCK, isShelf, pairPart, pairOther, AIR, WATER, BLOCKS_BY_ID, bedPart, FACING_STEP, isFlowing, turns, doorPart, isChest, isLava, isLavaFlow, CHEST, isCatapult, isTrapdoor, isOpenTrapdoor, stationOf, isGate, isOpenGate, isPainting } from './config/blocks.js';
 import { SAPLING } from './duilt/Saplings.js';
 import { mushyOf } from './duilt/MushyLogs.js'; // PLAY-14..21
 import { plantOf } from './config/fruitPlants.js'; // FRUIT-4
@@ -79,7 +79,7 @@ import { CrackView } from './render/CrackView.js';
 import { LEAVES, leafHeld, orphanLeaves } from './world/leafDecay.js';
 import { talkLine } from './config/talk.js';
 import { cubeSite, cubeDesign, WAY_OUT, CUBE_SIZE } from './world/godCube.js';
-import { TOOL_FOR, ITEMS_BY_ID, itemName, BARE_HANDS, FRUITS } from './config/items.js';
+import { TOOL_FOR, ITEMS_BY_ID, itemName, BARE_HANDS, FRUITS, JAR_PORTIONS } from './config/items.js';
 
 import { Jars, isJarItem, fillsJar } from './duilt/Jars.js';
 import { freshnessText } from './ui/freshness.js';
@@ -3065,6 +3065,39 @@ export class Game {
     this.ui.toast({ kind: 'xp', title: 'Glass Jar', body: this.jarSays(key) });
   }
 
+  /** FOOD-6: the left half's cell of the Pantry Shelf at `hit` (either half), where its slots are kept. */
+  shelfCell(hit) {
+    const part = pairPart(hit.block);
+    const at = part?.second ? pairOther(part, hit.x, hit.z) : { x: hit.x, z: hit.z };
+    return { x: at.x, y: hit.y, z: at.z };
+  }
+
+  /**
+   * FOOD-6: Place on a Pantry Shelf. Holding a jar, empty or filled, puts it on the first free spot,
+   * bottom level first; anything else opens the shelf on the store screen with the bag beside it.
+   */
+  tapShelf(hit) {
+    const d = this.duilt;
+    if (!d) return;
+    const at = this.shelfCell(hit), key = `${at.x},${at.y},${at.z}`;
+    const shelf = d.shelves.get(key) ?? d.shelves.ensure(key, (pairPart(hit.block)?.facing ?? 0));
+    const held = this.selectedItemId;
+    if (!isJarItem(held)) {
+      this.sound?.chest();
+      return void this.ui.openStore({ shelf: at });
+    }
+    if (shelf.roomFor(held, 1) < 1) return void this.ui.toast({ kind: 'xp', title: 'The shelf is full', body: '12 jars: 2 levels of 6' });
+    const slot = d.inventory.slots.find((s) => s?.id === held);
+    if (!slot && !d.sandbox) return;
+    if (held === 'jar') { shelf.add('jar', 1); if (!d.sandbox) d.inventory.remove('jar', 1); }
+    else {
+      shelf.add(held, slot?.count ?? JAR_PORTIONS, { used: slot?.used ?? 0 });
+      if (!d.sandbox) { d.inventory.slots[d.inventory.slots.indexOf(slot)] = null; d.inventory.changed(); }
+    }
+    this.editedAt = Date.now();
+    this.ui.toast({ kind: 'xp', title: `${itemName(held)} on the shelf`, body: `${shelf.slots.filter(Boolean).length} of 12 spots used` });
+  }
+
   /** What a placed jar holds, in a line: "Jar of Apple, 3 portions. In a jar: goes bad in 11 days (about 165 min)". */
   jarSays(key) {
     const d = this.duilt, rec = d.jars.get(key);
@@ -4186,7 +4219,7 @@ export class Game {
       this.flames.update(this.world, this.player.position);
       this.fireBreath.update(this.mobs?.list);
       this.smoke.update(this.world, this.player.position);
-      this.jarView.update(this.duilt?.jars, this.player.position); // FOOD-5
+      this.jarView.update(this.duilt?.jars, this.player.position, undefined, this.duilt?.shelves); // FOOD-5, FOOD-6
       this.grass.update(this.world, this.player.position, performance.now(), { enabled: this.graphics.grass !== false });
       // The wind in the leaves (ChunkMesher's WIND).
       WIND.value = performance.now() / 1000;
@@ -4658,6 +4691,7 @@ export class Game {
     // An anchor tower's chain, on the dark path: Break cuts it.
     const chainLink = hit && hit.block === CHAIN && sw && this.duilt.ring === 'black' && !this.duilt.skyFallen && chainAt(this.world.gen, hit.x, hit.y, hit.z) >= 0;
     const sapling = hit && hit.block === SAPLING && this.duilt ? this.saplingHint(hit)
+      : hit && this.duilt && isShelf(hit.block) ? 'Pantry Shelf · Place a jar on it, or open it' // FOOD-6
       : hit && this.duilt && hit.block === JAR_BLOCK ? `Glass Jar · ${this.jarSays(`${hit.x},${hit.y},${hit.z}`)}` // FOOD-5
       : hit && this.duilt && mushyOf(hit.block) ? this.mushyHint(hit) // PLAY-15
       : hit && this.duilt && plantOf(hit.block) ? this.fruitPlantHint(hit) : null; // FRUIT-4

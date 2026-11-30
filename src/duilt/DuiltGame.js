@@ -9,6 +9,7 @@ import { Saplings } from './Saplings.js';
 import { FruitPlants } from './FruitPlants.js'; // FRUIT-3, FRUIT-4
 import { plantOf, FRUIT_PLANTS_BY_KIND } from '../config/fruitPlants.js';
 import { Jars } from './Jars.js'; // FOOD-5
+import { Shelves } from './Shelves.js'; // FOOD-6
 import { MushyLogs, MUSHY_KINDS, mushyOf, mushyYield } from './MushyLogs.js'; // PLAY-14..21
 import { TurfSpread } from './TurfSpread.js';
 import { penProduce, herdToJSON } from './Ranch.js';
@@ -35,7 +36,7 @@ import { ITEM_FOR_BLOCK, ITEMS_BY_ID, ITEMS, itemName, isTool, isFood, stackLimi
 import { MILESTONES } from '../config/skills.js';
 import { STRUCTURES, STRUCTURES_BY_ID, structuresForAge, hasLevels, producesAt, intervalAt, yieldAt, scaleProduce, forestYield, PRODUCTION_PACE, FOREST_WOODS } from '../config/structures.js';
 import { HandWork } from './HandWork.js'; // WORK-2
-import { AIR, BLOCKS_BY_ID, isFluid, doorPart, stationOf, JAR_BLOCK } from '../config/blocks.js';
+import { AIR, BLOCKS_BY_ID, isFluid, doorPart, stationOf, JAR_BLOCK, SHELF } from '../config/blocks.js';
 import { WEAR_SLOTS, HIT_CAUSES, throughArmour } from '../config/armour.js';
 import { lootFor, LOOT } from './Loot.js';
 import { tradersFor, TRADERS_BY_ID, GOBLIN_SKIN, goodsFor, PURSE, sellPrice, buysFor, orderSlots, wornCoins } from '../config/traders.js';
@@ -172,6 +173,7 @@ export class DuiltGame {
     this.saplings = new Saplings();
     this.mushyLogs = new MushyLogs(); // PLAY-15
     this.jars = new Jars(); // FOOD-5: placed Glass Jars, "x,y,z" -> { food, portions, used }
+    this.shelves = new Shelves({ bus: this.bus }); // FOOD-6: Pantry Shelves, left half's "x,y,z" -> Shelf of 12 jars
     this.fruitPlants = new FruitPlants(); // FRUIT-4
     // Bare dirt next to turf grows over in 5 to 50 game days (TurfSpread).
     this.turf = new TurfSpread();
@@ -492,8 +494,15 @@ export class DuiltGame {
     // to record either.
     // FOOD-5: a broken jar's record goes in every world; in play it gives back the jar with its food.
     const jarsBroken = changes.filter((c) => c.prev === JAR_BLOCK && c.next !== JAR_BLOCK).map((c) => ({ c, rec: this.jars.take(`${c.x},${c.y},${c.z}`) }));
+    // FOOD-6: a broken shelf (either half) gives its jars back: the bag first, then a storehouse.
+    const shelvesBroken = changes.filter((c) => c.prev >= SHELF && c.prev < SHELF + 4 && !(c.next >= SHELF && c.next < SHELF + 4)).map((c) => this.shelves.take(chestKey(c.x, c.y, c.z)));
     if (this.sandbox) return {};
     const gained = {};
+    for (const shelf of shelvesBroken) for (const j of shelf?.items() ?? []) {
+      const left = this.giveBack(j.id, j.count, j.used);
+      if (j.count - left > 0) gained[j.id] = (gained[j.id] ?? 0) + j.count - left;
+      if (left > 0) this.bus?.emit('duilt:bagfull', { itemId: j.id, lost: left });
+    }
     for (const { rec } of jarsBroken) for (const j of Jars.itemsFor(rec)) {
       const left = this.inventory.add(j.id, j.count, { used: j.used });
       if (j.count - left > 0) gained[j.id] = (gained[j.id] ?? 0) + j.count - left;
@@ -556,6 +565,16 @@ export class DuiltGame {
     if (picked > 0) this.skills.record('foraging', picked);
     this.hunger.exertion = 1;
     return gained;
+  }
+
+  /** FOOD-6: puts items in the bag, and what does not fit into a storehouse. Returns how many found no room. */
+  giveBack(id, count, used = 0) {
+    let left = this.inventory.add(id, count, { used });
+    for (const { store } of left > 0 ? this.structures.stores() : []) {
+      if (left <= 0) break;
+      left = store.add(id, left, { used });
+    }
+    return left;
   }
 
   /** An animal of yours that's gone — hunted, most likely. */
@@ -996,6 +1015,13 @@ export class DuiltGame {
         structure: null, chest: true, grave: chest.grave, found: chest.found ? LOOT[chest.found]?.name : null, store, used, free: store.size - used, size: store.size, items,
         tier: { name: chest.grave ? 'In the chest' : 'Chest' },
       };
+    }
+    if (structure?.shelf) {
+      const { x, y, z } = structure.shelf;
+      const store = this.shelves.get(chestKey(x, y, z));
+      if (!store) return null;
+      const used = store.slots.filter(Boolean).length;
+      return { structure: null, shelf: true, store, used, free: store.size - used, size: store.size, items: store.slots.reduce((n, s) => n + (s?.count ?? 0), 0), tier: { name: 'Pantry Shelf' } };
     }
     const store = this.structures.storeFor(structure);
     if (!store) return null;
@@ -1578,6 +1604,7 @@ export class DuiltGame {
       if (s.store) out.push({ label: STRUCTURES_BY_ID.get(s.type)?.name ?? 'Storehouse', place: STRUCTURES_BY_ID.get(s.type)?.granary ? 'granary' : 'loose', inventory: s.store });
     }
     for (const [key, c] of this.chests) out.push({ label: 'chest', place: this.cellarOf(key) ? 'cellar' : 'loose', inventory: c.inventory });
+    for (const [key, shelf] of this.shelves.map) out.push({ label: 'shelf', place: this.cellarOf(key) ? 'cellar' : 'loose', inventory: shelf }); // FOOD-6
     for (const t of this.trains.list) for (const load of t.loads) if (load) out.push({ label: 'train car', place: 'loose', inventory: load });
     for (const inventory of this.jobs.hallSupplies.values()) out.push({ label: 'supplies', place: 'loose', inventory });
     return out;
@@ -1622,7 +1649,7 @@ export class DuiltGame {
   /** FOOD-7: where the food in an open store is kept: 'cellar' for a chest in one, else 'loose'. */
   storePlace(target) {
     if (target?.granary) return 'granary'; // FOOD-9: fruit and cereal keep cellar life there
-    const c = target?.chest;
+    const c = target?.chest ?? target?.shelf; // FOOD-6: a shelf in a cellar keeps jars cellar life
     return c && this.cellarOf(chestKey(c.x, c.y, c.z)) ? 'cellar' : 'loose';
   }
 
@@ -1736,6 +1763,7 @@ export class DuiltGame {
       this.dehydrators.prune((key) => this.spotStands(key, 'dehydrator')); // PLAY-16
       this.cauldrons.prune((key) => this.spotStands(key, 'cauldron')); // PLAY-19
       this.jars.prune((key) => this.jarStands(key)); // FOOD-5
+      this.shelves.prune((key) => this.shelfStands(key)); // FOOD-6
       this.handWork.prune((id) => this.structures.list().some((x) => x.id === id)); // WORK-2
       this.checkWizard(); // WIZ-2
       if (this.magic.active && this.magic.current()?.kind === 'targets') this.placeTargets(); // WAND-2
@@ -2885,6 +2913,7 @@ export class DuiltGame {
       const { x, y, z } = target.chest;
       return this.chestAt(x, y, z)?.inventory ?? null;
     }
+    if (target?.shelf) return this.shelves.get(chestKey(target.shelf.x, target.shelf.y, target.shelf.z));
     return this.structures.storeFor(target);
   }
 
@@ -3050,6 +3079,17 @@ export class DuiltGame {
     return this.world.getBlock(x, y, z) === JAR_BLOCK;
   }
 
+  /** FOOD-6: whether the shelf recorded at `key` (its left half) still stands; keeps its facing in step with the block. */
+  shelfStands(key) {
+    const [x, y, z] = key.split(',').map(Number);
+    if (![x, y, z].every(Number.isFinite)) return false;
+    if (this.world.endless && !this.world.hasChunk(x >> 4, z >> 4)) return true;
+    const id = this.world.getBlock(x, y, z), shelf = this.shelves.get(key);
+    if (!(id >= SHELF && id < SHELF + 4)) return false;
+    if (shelf) shelf.facing = id - SHELF;
+    return true;
+  }
+
   spotStands(key, station) {
     if (key.startsWith('s:')) {
       const s = this.structures.list().find((v) => String(v.id) === key.slice(2));
@@ -3119,6 +3159,7 @@ export class DuiltGame {
       dehydrators: this.dehydrators.toJSON(), // PLAY-16
       cauldrons: this.cauldrons.toJSON(), // PLAY-19
       jars: this.jars.toJSON(), // FOOD-5
+      shelves: this.shelves.toJSON(), // FOOD-6
       herd: herdToJSON(this.herd),
       machines: this.machines.map((m) => ({
         ...(m.kind ? { kind: m.kind } : {}),
@@ -3236,6 +3277,7 @@ export class DuiltGame {
     this.dehydrators.loadJSON(data.dehydrators); // PLAY-16
     this.cauldrons.loadJSON(data.cauldrons); // PLAY-19
     this.jars.loadJSON(data.jars); // FOOD-5
+    this.shelves.loadJSON(data.shelves); // FOOD-6
     // Plain records until Game's Mobs takes them in (Mobs.adopt) and gives
     // them legs again. A save from before ranching simply has none.
     this.herd = (data.herd ?? []).map((r) => ({ ...r }));

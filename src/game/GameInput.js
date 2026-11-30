@@ -12,7 +12,7 @@ import { saveControls } from '../config/controls.js';
 import { isFood } from '../config/items.js';
 import { MOBS_BY_ID } from '../config/mobs.js';
 import { BENCH_MACHINES } from '../duilt/BenchWork.js';
-import { bedPart, isChest, isCatapult, isPainting, stationOf, JAR_BLOCK } from '../config/blocks.js';
+import { bedPart, isChest, isCatapult, isPainting, stationOf, JAR_BLOCK, isShelf } from '../config/blocks.js';
 import { isJarItem } from '../duilt/Jars.js';
 import { NIGHTSTONE_ORE, SKY_LIFT, STORAGE_CONTROLLER, STORAGE_INTERFACE, isTent, TIME_MACHINE, ARCHIVE, WAR_STANDARD } from '../config/blocks.js';
 import { WAY_OUT } from '../world/godCube.js';
@@ -259,7 +259,7 @@ export function tapAction(at = null) {
   // adding coal with click"); with coal in hand a tap used to be Break,
   // and took the train to bits instead of firing it.
   if (this.trainTarget(aimed) || this.machineTarget(aimed)) return places();
-  if (aimed && (swings(aimed.block) || isChest(aimed.block) || aimed.block === JAR_BLOCK || isPainting(aimed.block) || bedPart(aimed.block) || isTent(aimed.block)
+  if (aimed && (swings(aimed.block) || isChest(aimed.block) || aimed.block === JAR_BLOCK || isShelf(aimed.block) || isPainting(aimed.block) || bedPart(aimed.block) || isTent(aimed.block)
     || aimed.block === STORAGE_CONTROLLER || aimed.block === STORAGE_INTERFACE || stationOf(aimed.block)
     || aimed.block === SKY_LIFT || aimed.block === WAY_OUT || aimed.block === TIME_MACHINE || aimed.block === ARCHIVE || aimed.block === WAR_STANDARD || isCatapult(aimed.block)
     || (aimed.block === NIGHTSTONE_ORE && this.isAltar(aimed)))) return places();
@@ -325,6 +325,8 @@ export function secondaryAction() {
   if (aimed && isChest(aimed.block)) return void this.openChest(aimed);
   // FOOD-5: a placed jar: food in hand fills it. Holding a jar, Place builds against it instead.
   if (aimed && aimed.block === JAR_BLOCK && !isJarItem(this.selectedItemId)) return void this.tapJar(aimed);
+  // FOOD-6: a Pantry Shelf: a jar in hand goes on it, anything else opens it.
+  if (aimed && isShelf(aimed.block)) return void this.tapShelf(aimed);
   // And at a storage controller, every storehouse at once.
   if (aimed?.block === STORAGE_INTERFACE) {
     if (this.world.getBlock(aimed.x, aimed.y - 1, aimed.z) !== STORAGE_CONTROLLER) {
