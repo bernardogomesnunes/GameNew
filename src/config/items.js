@@ -343,6 +343,7 @@ export const ITEMS = [
   { id: 'jar', name: 'Glass Jar', kind: 'refined', stackTo: STACK_GOODS, color: 0xcfe6d8, glyph: 'vase', madeBy: 'Blown from glass, at the bench' },
   // Homes (playtest, P1).
   { id: 'bed', name: 'Bed', kind: 'refined', stackTo: STACK_GOODS, color: 0xb84a3e, glyph: 'bed', block: 193, madeBy: 'Planks, stuffed with leaves — two blocks long, put down the way you face' },
+  { id: 'shelf', name: 'Pantry Shelf', kind: 'refined', stackTo: 10, color: 0x9a7350, glyph: 'rack', block: 624, madeBy: 'Planks at the workbench, 2 blocks wide. Place a jar on it: 12 jars, 2 levels of 6' },
   { id: 'painting', name: 'Painting', kind: 'refined', stackTo: STACK_GOODS, color: 0x8a6440, glyph: 'painting', block: 201, madeBy: 'A little landscape in a frame — Place on it to wake there when you fall' },
   { id: 'catapult', name: 'Catapult', kind: 'refined', stackTo: STACK_GOODS, color: 0x8a6440, glyph: 'catapult', block: 152, madeBy: 'Built at the bench — Place mans it, Break throws a stone' },
   { id: 'storage_controller', name: 'Storage Controller', kind: 'refined', stackTo: STACK_GOODS, color: 0xa5814f, glyph: 'controller', block: 239, madeBy: 'Built at the bench, or comes with a town hall — Place on it to reach every storehouse' },

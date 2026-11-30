@@ -11,7 +11,7 @@ import { clearPlan, clearCells, cellBounds } from '../tools/ClearTool.js';
 import { HATCH_DAYS } from '../duilt/DuiltGame.js';
 import { soundOf } from '../audio/Sound.js';
 import { STRUCTURES_BY_ID } from '../config/structures.js';
-import { AIR, WATER, BLOCKS_BY_ID, logOnFace, materialOf, isFlowing, turns, turned, doorPart, doorBlock, mirrored, isChest, isCatapult, isFluid, trapdoorOnFace, slabOnFace, slabMerge, panelOnFace, stationOf, pairPart, pairOther, isPainting, CHISELLED, STORAGE_CONTROLLER, STORAGE_INTERFACE } from '../config/blocks.js';
+import { AIR, WATER, BLOCKS_BY_ID, logOnFace, materialOf, isFlowing, turns, turned, doorPart, doorBlock, mirrored, isChest, isCatapult, isFluid, trapdoorOnFace, slabOnFace, slabMerge, panelOnFace, stationOf, pairPart, pairOther, isPainting, isShelf, SHELF, CHISELLED, STORAGE_CONTROLLER, STORAGE_INTERFACE } from '../config/blocks.js';
 import { SAPLING, SAPLING_GROUND } from '../duilt/Saplings.js';
 import { mushyOf } from '../duilt/MushyLogs.js';
 import { plantOf, isRipeSegment, POT_BLOCK, FRUIT_PLANTS_BY_KIND, PICK_MIN, PICK_MAX } from '../config/fruitPlants.js';
@@ -728,7 +728,7 @@ export function placeBlock() {
   if (!hit) return;
   // Place on a gate swings it (secondaryAction); a held Place repeating
   // shouldn't go on to build against it.
-  if (swings(hit.block) || isChest(hit.block) || isCatapult(hit.block) || isPainting(hit.block) || hit.block === STORAGE_INTERFACE || (hit.block === STORAGE_CONTROLLER && this.selectedBlockId !== STORAGE_INTERFACE) || stationOf(hit.block)) return;
+  if (swings(hit.block) || isChest(hit.block) || isShelf(hit.block) || isCatapult(hit.block) || isPainting(hit.block) || hit.block === STORAGE_INTERFACE || (hit.block === STORAGE_CONTROLLER && this.selectedBlockId !== STORAGE_INTERFACE) || stationOf(hit.block)) return;
   const type = this.selectedBlockId;
   const availability = this.blockAvailability(type);
   if (!availability.ok) {
@@ -1075,6 +1075,8 @@ export function applyChanges(changes, { viaSymmetry = false, chargeResources = t
   // it's taken away (only ever empty — see above).
   if (this.duilt) {
     for (const c of changes) {
+      // FOOD-6: a Pantry Shelf's left half gets its 12 slots; they go when it is broken (DuiltGame.onBlocksBroken).
+      if (c.next >= SHELF && c.next < SHELF + 4) this.duilt.shelves.ensure(`${c.x},${c.y},${c.z}`, c.next - SHELF);
       if (isChest(c.next) && !isChest(c.prev)) this.duilt.chestAt(c.x, c.y, c.z);
       else if (isChest(c.prev) && !isChest(c.next)) this.duilt.removeChest(c.x, c.y, c.z);
       const was = cropOf(c.prev), is = cropOf(c.next);

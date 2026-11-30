@@ -140,6 +140,20 @@ PROP_SHAPES.jar = [
   { minX: 0.38, maxX: 0.62, minY: 0.64, maxY: 0.74, minZ: 0.38, maxZ: 0.62, color: 0x8a6a48 },
 ];
 
+// FOOD-6: the Pantry Shelf, facing 0 with its open front to -z and its back panel on the +z edge of the
+// cell. Two blocks wide: the left half (as you look at it) has its post on +x, the right half on -x.
+// Boards are 0.45 deep and run edge to edge so the halves join. Jars stand on the bottom board (top
+// face y 0.08) and the middle board (y 0.54); the top board is at 0.94 to 1. JarView draws the jars.
+const SHELF_POST = 0x7a5636, SHELF_BACK = 0x86603e;
+const shelfBoards = [
+  { minX: 0, maxX: 1, minY: 0.02, maxY: 0.08, minZ: 0.55, maxZ: 1 },
+  { minX: 0, maxX: 1, minY: 0.5, maxY: 0.54, minZ: 0.55, maxZ: 1 },
+  { minX: 0, maxX: 1, minY: 0.94, maxY: 1, minZ: 0.55, maxZ: 1, tone: 1.12 },
+  { minX: 0, maxX: 1, minY: 0.02, maxY: 1, minZ: 0.94, maxZ: 1, color: SHELF_BACK },
+];
+PROP_SHAPES.shelf_left = [...shelfBoards, { minX: 0.94, maxX: 1, minY: 0, maxY: 1, minZ: 0.55, maxZ: 1, color: SHELF_POST }];
+PROP_SHAPES.shelf_right = [...shelfBoards, { minX: 0, maxX: 0.06, minY: 0, maxY: 1, minZ: 0.55, maxZ: 1, color: SHELF_POST }];
+
 // A spinning wheel: a stool, a wheel standing on it, and the spindle.
 PROP_SHAPES.spinning_wheel = [
   { minX: 0.15, maxX: 0.85, minY: 0.3, maxY: 0.38, minZ: 0.3, maxZ: 0.7, color: 0x9c7348 },
