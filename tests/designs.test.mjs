@@ -147,7 +147,7 @@ for (const design of STARTER_DESIGNS) {
   for (const b of design.blocks) cells.set(`${b.dx},${b.dy},${b.dz}`, b.type);
   // The top half of a door comes with its bottom half, which is billed —
   // and a bed's head with its foot.
-  const unbilled = [...new Set(cells.values())].filter((t) => !ITEM_FOR_BLOCK.has(t) && !doorPart(t)?.top && !bedPart(t)?.head);
+  const unbilled = [...new Set(cells.values())].filter((t) => t !== 0 && !ITEM_FOR_BLOCK.has(t) && !doorPart(t)?.top && !bedPart(t)?.head);
   ok(`  and every block in it is something you can hold`, unbilled.length === 0);
 }
 
@@ -157,7 +157,7 @@ for (const design of STARTER_DESIGNS) {
 // and the two Sanctuaries, which stand under the sky — and a wall and a
 // gatehouse, whose tops are battlements to fight from.
 {
-  const OPEN = new Set(['forest', 'farm', 'pen', 'quarry', 'mine', 'monument', 'sanctuary_white', 'sanctuary_black', 'wall', 'gatehouse']);
+  const OPEN = new Set(['forest', 'farm', 'pen', 'quarry', 'mine', 'monument', 'sanctuary_white', 'sanctuary_black', 'wall', 'gatehouse', 'cellar']);
   const bare = STARTER_DESIGNS.filter((d) => !OPEN.has(d.structure) && !d.blocks.some((b) => roofPart(b.type))).map((d) => d.structure);
   ok(`every building design has a tiled roof (${bare.join(', ') || 'none missing'})`, bare.length === 0);
   const chimney = (id) => {

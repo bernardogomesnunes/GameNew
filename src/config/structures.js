@@ -880,6 +880,7 @@ export const STRUCTURES = [
     name: 'Cellar',
     icon: '🫙',
     age: 3,
+    optional: true, // no age goal asks for it; it is a way to keep food
     blurb: 'A closed stone room under the ground, where food keeps a year or two.',
     minSize: 7,
     maxSize: 12,

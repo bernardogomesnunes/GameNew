@@ -629,6 +629,8 @@ export function stampStarter(typeId, designId = null, workers = false) {
   // 91 blocks deep, but it should open a stairs to the top").
   const aimedY = b.y;
   if (typeId === 'mine') b.y = Math.min(b.y, MINE_FLOOR);
+  // FOOD-8: a cellar is always put up at once: its air cells are dug, not queued.
+  if (typeId === 'cellar') workers = false;
   // FOOD-8: a cellar's room is dug under the aimed block, its floor 6 below.
   if (typeId === 'cellar') {
     b.y = aimedY - CELLAR_DEPTH;
@@ -642,7 +644,7 @@ export function stampStarter(typeId, designId = null, workers = false) {
     this.ui.toast({ kind: 'xp', title: 'Cannot place that', body: plan.reason });
     return;
   }
-  if ((workers || design.workers) && typeId !== 'cellar') {
+  if (workers || design.workers) {
     const e = design.extent;
     const region = {minX:b.x,maxX:b.x+e.x,minY:b.y,maxY:b.y+e.y,minZ:b.z,maxZ:b.z+e.z};
     const result = this.duilt.jobs.enqueueBuild({...plan,name:design.name,type:typeId,designId:design.id,region});
