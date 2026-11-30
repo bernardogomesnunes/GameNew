@@ -1,5 +1,6 @@
 import { SEASON_DAYS } from '../render/DayCycle.js';
-import { jarOf } from './items.js';
+import { jarOf, ITEMS_BY_ID, FRUITS } from './items.js';
+import { FARM_ITEMS } from './crops.js';
 
 /**
  * How long each food keeps, in game days (FOOD-1; docs/design/food-keeping.md).
@@ -32,14 +33,32 @@ export function cellarDays(fresh) {
   return SEASON_DAYS * (fresh + 1);
 }
 
+/** A cereal item carries `cereal: true`; a future crop joins by setting it (FOOD-9). */
+export function isCereal(id) {
+  return ITEMS_BY_ID.get(id)?.cereal === true;
+}
+
+/** What a granary keeps as long as a cellar does: fruit and cereal (FOOD-9). */
+export function granaryKeeps(id) {
+  return FRUITS.includes(id) || isCereal(id);
+}
+
+/** What a granary takes in: everything a farm grows, plus fruit and cereal (FOOD-9). */
+export function granaryTakes(id) {
+  return FARM_ITEMS.has(id) || granaryKeeps(id);
+}
+
 /**
- * Game days a food lasts in a place: 'loose' (default), 'jar' or 'cellar'.
+ * Game days a food lasts in a place: 'loose' (default), 'jar', 'cellar' or
+ * 'granary'. A granary gives fruit and cereal the cellar life and everything
+ * else the loose life (FOOD-9).
  * A filled jar (`jar_<food>`) is read as its food: loose, it is in a jar (3 times
  * the loose life). In a cellar it gets the cellar life and no 3x on top (owner,
  * 29 November). FOOD-7 passes 'cellar' for a holder inside a cellar; nothing
  * else here changes when it does.
  */
 export function lifeDays(id, place = 'loose') {
+  if (place === 'granary') place = granaryKeeps(id) ? 'cellar' : 'loose';
   const food = jarOf(id);
   if (food) return place === 'cellar' ? cellarDays(keepDays(food)) : keepDays(food) * JAR_FACTOR;
   const fresh = keepDays(id);

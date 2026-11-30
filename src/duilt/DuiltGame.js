@@ -1601,7 +1601,7 @@ export class DuiltGame {
   foodPlaces() {
     const out = [{ label: 'bag', place: 'loose', inventory: this.inventory }];
     for (const s of this.structures.structures) {
-      if (s.store) out.push({ label: STRUCTURES_BY_ID.get(s.type)?.name ?? 'Storehouse', place: 'loose', inventory: s.store });
+      if (s.store) out.push({ label: STRUCTURES_BY_ID.get(s.type)?.name ?? 'Storehouse', place: STRUCTURES_BY_ID.get(s.type)?.granary ? 'granary' : 'loose', inventory: s.store });
     }
     for (const [key, c] of this.chests) out.push({ label: 'chest', place: this.cellarOf(key) ? 'cellar' : 'loose', inventory: c.inventory });
     for (const [key, shelf] of this.shelves.map) out.push({ label: 'shelf', place: this.cellarOf(key) ? 'cellar' : 'loose', inventory: shelf }); // FOOD-6
@@ -1648,7 +1648,8 @@ export class DuiltGame {
 
   /** FOOD-7: where the food in an open store is kept: 'cellar' for a chest in one, else 'loose'. */
   storePlace(target) {
-    const c = target?.chest ?? target?.shelf;
+    if (target?.granary) return 'granary'; // FOOD-9: fruit and cereal keep cellar life there
+    const c = target?.chest ?? target?.shelf; // FOOD-6: a shelf in a cellar keeps jars cellar life
     return c && this.cellarOf(chestKey(c.x, c.y, c.z)) ? 'cellar' : 'loose';
   }
 

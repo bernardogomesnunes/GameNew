@@ -2730,7 +2730,7 @@ export class DuiltUI {
     if (this.store.chest && d.chestAt(this.store.chest.x, this.store.chest.y, this.store.chest.z)?.grave) return;
     const moved = d.inventory.moveTo(store, i);
     if (!moved && store instanceof Granary) {
-      this.bus.emit('toast', { kind: 'xp', title: 'Only what farms grow', body: 'The granary keeps crops and their seeds. Put the rest in a storehouse' });
+      this.bus.emit('toast', { kind: 'xp', title: 'Only crops and fruit', body: 'The granary keeps crops, their seeds and fruit. Put the rest in a storehouse' });
       return;
     }
     if (!moved && store instanceof Shelf) {
@@ -2815,7 +2815,7 @@ export class DuiltUI {
     this.renderStore();
     const remainderMessage = stuck
       ? store instanceof Granary
-        ? 'The granary only takes what farms grow'
+        ? 'The granary only takes crops, seeds and fruit'
         : moved ? 'The shelves filled up before the rest' : 'The shelves are full'
       : moved ? 'Your tools stayed with you' : 'Only your tools are left';
     this.bus.emit('toast', moved
