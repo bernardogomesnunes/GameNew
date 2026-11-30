@@ -93,5 +93,7 @@ export const CELLAR_MIN_CELLS = 2;
 export const CELLAR_MAX_CELLS = 512;
 export const CELLAR_MAX_SPAN = 16;
 export const CELLAR_MAX_HEIGHT = 8;
+/** FOOD-8: the Cellar's floor lies this far below the aimed cell (the cell above the ground). */
+export const CELLAR_DEPTH = 6;
 /** A holder's cached answer drops when a block changes this near it. */
 export const CELLAR_WATCH = 16;

@@ -1843,6 +1843,7 @@ export class Game {
   confirmClaimColumn(...args) { return GameStructures.confirmClaimColumn.apply(this, args); }
   stampStarter(...args) { return GameStructures.stampStarter.apply(this, args); }
   digMineStairs(...args) { return GameStructures.digMineStairs.apply(this, args); }
+  digCellar(...args) { return GameStructures.digCellar.apply(this, args); }
   toggleGate(...args) { return GameStructures.toggleGate.apply(this, args); }
   villagerDoor(...args) { return GameStructures.villagerDoor.apply(this, args); }
   doorPartnerCells(...args) { return GameStructures.doorPartnerCells.apply(this, args); }

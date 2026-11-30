@@ -590,6 +590,35 @@ function townhallBlocks() {
 }
 
 /** A working with timber holding the roof up. Aim it deep — the rules check. */
+/**
+ * The Cellar (FOOD-8): a 5 by 5 room, 3 high, under the block you place it on.
+ * Offsets run up from the floor: dy 0 is the floor, 1 to 3 the room, 4 the
+ * ceiling, 5 the ground cover left in place and 6 the aimed cell (CELLAR_DEPTH
+ * in config/food.js). Air entries dig the room and the stair out of the ground.
+ * The way in is a straight stair along the east wall, in a shaft walled in
+ * stone brick, with a door at its foot.
+ */
+function cellarBlocks() {
+  const AIR_ = 0, STAIRS = 29;
+  const blocks = [...slab(0, 0, 7, 7, 0, STONE_BRICK), ...slab(0, 0, 7, 7, 4, STONE_BRICK)];
+  for (const dy of [1, 2, 3]) blocks.push(...ring(0, 0, 7, 7, dy, STONE_BRICK));
+  for (const dy of [1, 2, 3]) blocks.push(...slab(1, 1, 5, 5, dy, AIR_));
+  // The shaft: dx 7, dz 1 to 5, a step a block, climbing towards +z.
+  for (let j = 1; j <= 5; j++) {
+    blocks.push({ dx: 7, dy: j, dz: j, type: turned(STAIRS, 2) });
+    for (const up of [1, 2]) if (j + up <= 6) blocks.push({ dx: 7, dy: j + up, dz: j, type: AIR_ });
+  }
+  // Walled in stone brick: the shaft's floor and far end, and its outer side up to the cover.
+  for (let dy = 0; dy <= 4; dy++) blocks.push({ dx: 7, dy, dz: 0, type: STONE_BRICK });
+  for (let dz = 1; dz <= 5; dz++) blocks.push({ dx: 7, dy: 0, dz, type: STONE_BRICK });
+  for (let dz = 0; dz <= 5; dz++) for (let dy = 0; dy <= 5; dy++) blocks.push({ dx: 8, dy, dz, type: STONE_BRICK });
+  // The door, in the room's east wall at the foot of the stair.
+  blocks.push({ dx: 6, dy: 1, dz: 1, type: doorBlock({ facing: 1 }) }, { dx: 6, dy: 2, dz: 1, type: doorBlock({ facing: 1, top: true }) });
+  // Two lanterns, on the west wall.
+  blocks.push({ dx: 1, dy: 2, dz: 1, type: LANTERN_BLOCK }, { dx: 1, dy: 2, dz: 5, type: LANTERN_BLOCK });
+  return blocks;
+}
+
 function mineBlocks() {
   const blocks = [...slab(0, 0, 6, 6, 0, STONE)];
   for (const dy of [1, 2]) {
@@ -1234,6 +1263,15 @@ export const STARTER_DESIGNS = [
     blocks: mineBlocks(),
   },
   {
+    id: 'starter_cellar',
+    structure: 'cellar',
+    name: 'Starter cellar',
+    size: 7,
+    footprint: '9 × 7',
+    note: 'It is dug under the block you aim at: a closed stone room with earth over it, a stair down and a door.',
+    blocks: cellarBlocks(),
+  },
+  {
     id: 'starter_granary',
     structure: 'granary',
     name: 'Starter granary',
@@ -1495,7 +1533,7 @@ function timberFrame(blocks, structure) {
 
 for (const design of STARTER_DESIGNS) {
   const occupiedBefore = new Set(design.blocks.map((b) => `${b.dx},${b.dy},${b.dz}`)).size;
-  if (!['mine', 'farm', 'pen'].includes(design.structure)) {
+  if (!['mine', 'farm', 'pen', 'cellar'].includes(design.structure)) {
     design.blocks = timberFrame(storybookShell(design.blocks, design.structure), design.structure);
   }
   const occupiedAfter = new Set(design.blocks.map((b) => `${b.dx},${b.dy},${b.dz}`)).size;

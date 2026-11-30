@@ -11,6 +11,8 @@ import { SELF_BLOCK_SECONDS } from '../duilt/VillagerJobs.js';
 import { STRUCTURES_BY_ID, MINE_FLOOR } from '../config/structures.js';
 import { starterDesign } from '../prefabs/HouseDesigns.js';
 import { mineStairs } from '../duilt/mineStairs.js';
+import { isGround } from '../duilt/Cellar.js';
+import { CELLAR_DEPTH } from '../config/food.js';
 import { AIR, quarterTurned, doorPart, doorBlock, isTrapdoor, isOpenTrapdoor, swungTrapdoor, isOpenGate, swungGate } from '../config/blocks.js';
 
 // The column claim tool — see beginClaimColumn. The height always grows up
@@ -627,6 +629,16 @@ export function stampStarter(typeId, designId = null, workers = false) {
   // 91 blocks deep, but it should open a stairs to the top").
   const aimedY = b.y;
   if (typeId === 'mine') b.y = Math.min(b.y, MINE_FLOOR);
+  // FOOD-8: a cellar is always put up at once: its air cells are dug, not queued.
+  if (typeId === 'cellar') workers = false;
+  // FOOD-8: a cellar's room is dug under the aimed block, its floor 6 below.
+  if (typeId === 'cellar') {
+    b.y = aimedY - CELLAR_DEPTH;
+    if (b.y < 1) {
+      this.ui.toast({ kind: 'xp', title: 'Cannot place that', body: 'The ground is too low to dig a cellar here' });
+      return;
+    }
+  }
   const plan = this.duilt.starterPlacement(typeId, { x: b.x, y: b.y, z: b.z }, designId);
   if (!plan.ok) {
     this.ui.toast({ kind: 'xp', title: 'Cannot place that', body: plan.reason });
@@ -644,7 +656,7 @@ export function stampStarter(typeId, designId = null, workers = false) {
   // its own, 1.5 times as slow as with villagers, and is claimed when it
   // is done (configureVillagerJobs' onBuildComplete). Creative stays
   // instant, and so does a mine, whose stair is dug as it is placed.
-  if (!this.duilt.sandbox && typeId !== 'mine') {
+  if (!this.duilt.sandbox && typeId !== 'mine' && typeId !== 'cellar') {
     const e = design.extent;
     const region = {minX:b.x,maxX:b.x+e.x,minY:b.y,maxY:b.y+e.y,minZ:b.z,maxZ:b.z+e.z};
     const result = this.duilt.jobs.enqueueBuild({...plan,name:design.name,type:typeId,designId:design.id,region},undefined,{self:true});
@@ -653,7 +665,10 @@ export function stampStarter(typeId, designId = null, workers = false) {
     if (result.ok) this.editedAt=Date.now();
     return;
   }
-  if (!this.applyChanges(plan.changes)) return;
+  // A cellar's air cells are dug for free, like the mine's inside; the rest is paid.
+  const digs = typeId === 'cellar' ? plan.changes.filter((c) => c.next === AIR) : [];
+  if (!this.applyChanges(digs.length ? plan.changes.filter((c) => c.next !== AIR) : plan.changes)) return;
+  if (typeId === 'cellar') this.digCellar(b, digs);
   // It was built to pass, so claim it straight away.
   const e = plan.design.extent;
   const region = {
@@ -670,6 +685,24 @@ export function stampStarter(typeId, designId = null, workers = false) {
   this.ui.toast(claim.ok
     ? { kind: 'challenge', title: `${plan.design.name} placed`, body: `${claim.reason}${way}` }
     : { kind: 'xp', title: `${plan.design.name} placed — not working yet`, body: `${claim.reason}. It will start as soon as it can.${way}` });
+}
+
+/**
+ * FOOD-8: the inside of a ready-made cellar dug out, and the ground over the
+ * room made whole where it was air or not ground (a slope, a hollow), so there
+ * is always 1 block of earth on the ceiling. Free, and nothing is handed over.
+ */
+export function digCellar(at, digs) {
+  const cover = [];
+  const y = at.y + CELLAR_DEPTH - 1;
+  for (let x = at.x; x < at.x + 7; x++) {
+    for (let z = at.z; z < at.z + 7; z++) {
+      const prev = this.world.getBlock(x, y, z);
+      if (!isGround(prev)) cover.push({ x, y, z, prev, next: 2 });
+    }
+  }
+  const all = [...digs, ...cover];
+  return !all.length || this.applyChanges(all, { chargeResources: false, gather: false });
 }
 
 /**
