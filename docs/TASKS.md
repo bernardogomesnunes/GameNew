@@ -1352,6 +1352,7 @@ Owner, 1 December: "Minigames and gameplay mechanics are key for this game. I'd 
 | MINI-4 | The tree view (`src/render/TreeView.js`): 10 log blocks (trunk 6, two branches of 2), leaf canopy as scenery (not a target), lit log, crack, fall. Needs MINI-1. | Small | done (#418) |
 | MINI-5 | The forest game: Start in the forest panel opens the close-up; opens holding the selected hotbar item; chopping works only with an axe selected (tray or hotbar), else taps do nothing and a hint says to select the axe; only logs can be hit; 2 hits a block with a Stone Axe, 1 with the Dragon Axe; 10 logs. Removes the forest and farm bars. Needs MINI-3 and MINI-4. | Medium | done (#420) |
 | MINI-7 | **Farm growing bar.** A horizontal bar in the soil bar fills 0 to 100% over `GROW_SECONDS` from the moment the seed lands, driven by the view's stage clock each frame; full when ripe (text says to pick); hidden before planting and after the pick. Reuses `.research-bar`. | Small | in review |
+| LIVE-1 | Live progress in farm and forest panels (owner: "Dehydrator is a good example of UI, the loading bar moving"). The rest bar and time move while the panel is open (forest, farm, quarry, mine), and the rest now counts down behind the panel (it was frozen while paused). A staffed building shows its next-load bar. | Small | done (#423) |
 
 ## The old planning docs (history)
 
