@@ -2,37 +2,53 @@ import * as THREE from 'three';
 import { CrackView } from './CrackView.js';
 
 /**
- * MINI-4: the tree close up for the forest game (docs/design/minigames-3d.md).
- * One tree of 10 log blocks beside the camera: a trunk 6 high (y 0 to 5), a
- * west branch of 2 blocks at y 4 and an east branch of 2 blocks at y 5, under
- * a leaf canopy that is scenery only. One log is lit at a time; a hit cracks
- * it, the last hit drops it. The camera follows the lit block down the tree.
+ * MINI-4, reshaped in MINI-6: the tree close up for the forest game
+ * (docs/design/minigames-3d.md). A plain tree of 4 log blocks, a straight
+ * trunk at y 0 to 3 with no branches, under the leaf canopy of the world's
+ * trees (world/features.js plantTree: 5 by 5 without corners at the top log
+ * and the 2 below it, 3 by 3 one above the trunk). The canopy is scenery
+ * only. One log is lit at a time; a hit cracks it, the last hit drops it.
+ * The canopy drops with the top log, the first one cut, and until then
+ * fades while it hides the lit log.
  *
- * Meshes: 10 logs, 1 canopy, 1 crack, 2 for the axe: 14, made at start and
+ * Meshes: 4 logs, 1 canopy, 1 crack, 2 for the axe: 8, made at start and
  * removed at end. Nothing is made per frame. Hits, tool choice and wear are
  * the machine's; this view only counts hits per block.
  */
 
-/** The log cells relative to the tree's foot, in chop order: east branch from its tip, west branch from its tip, trunk top down. */
+/** The log cells relative to the tree's foot, in chop order: the trunk from the top down. */
 export const TREE_CELLS = [
-  { x: 2, y: 5, z: 0 }, { x: 1, y: 5, z: 0 },
-  { x: -2, y: 4, z: 0 }, { x: -1, y: 4, z: 0 },
-  { x: 0, y: 5, z: 0 }, { x: 0, y: 4, z: 0 }, { x: 0, y: 3, z: 0 }, { x: 0, y: 2, z: 0 }, { x: 0, y: 1, z: 0 }, { x: 0, y: 0, z: 0 },
+  { x: 0, y: 3, z: 0 }, { x: 0, y: 2, z: 0 }, { x: 0, y: 1, z: 0 }, { x: 0, y: 0, z: 0 },
 ];
-/** The canopy cells: 5 by 3 at y 6 and 3 by 3 at y 7, over the top of the trunk. */
+/**
+ * The canopy cells, as plantTree lays them round a trunk of 4: y 2 to 4 are 5
+ * by 5 without the 4 corners, y 5 is 3 by 3. The trunk's own cells at y 2 and 3 are logs.
+ */
 export const CANOPY_CELLS = [];
-for (let z = -1; z <= 1; z++) {
-  for (let x = -2; x <= 2; x++) CANOPY_CELLS.push({ x, y: 6, z });
-  for (let x = -1; x <= 1; x++) CANOPY_CELLS.push({ x, y: 7, z });
+for (let y = 2; y <= 5; y++) {
+  const r = y === 5 ? 1 : 2;
+  for (let z = -r; z <= r; z++) {
+    for (let x = -r; x <= r; x++) {
+      if (r === 2 && Math.abs(x) === 2 && Math.abs(z) === 2) continue;
+      if (x === 0 && z === 0 && y <= 3) continue;
+      CANOPY_CELLS.push({ x, y, z });
+    }
+  }
 }
 /** The canopy's opacity while it is between the camera and the lit log. */
 export const CANOPY_FADE = 0.35;
 export const SWING_SECONDS = 0.25;
 export const FALL_SECONDS = 0.4;
-/** The index in TREE_CELLS whose fall also drops the canopy: the top trunk block. */
-export const CANOPY_FALLS_WITH = 4;
-/** Camera offsets from the lit block; portrait screens stand further back. */
-const CAMERA = { wide: { up: 3, back: 6 }, tall: { up: 3.5, back: 9 } };
+/** The index in TREE_CELLS whose fall also drops the canopy: the top log, the first one cut. */
+export const CANOPY_FALLS_WITH = 0;
+/**
+ * The camera stands still and looks at one point low in the tree, so the
+ * whole tree, canopy to stump, stays in the part of the screen above the bar.
+ * `up` and `back` are offsets from that point; portrait screens stand further back.
+ */
+const CAMERA = { wide: { up: 2, back: 8 }, tall: { up: 2, back: 9.5 } };
+/** The point the camera looks at, relative to the tree's foot (x and z are the trunk's centre). */
+const LOOK_Y = 2.2;
 /** Log and leaf colours per forest wood (the block colours of oak, white and dark). */
 export const TREE_WOODS = {
   oak: { log: 0x93704c, leaf: 0x5dab45 },
@@ -40,15 +56,32 @@ export const TREE_WOODS = {
   dark: { log: 0x553826, leaf: 0x2f6a3a },
 };
 
-/** Every canopy cell as one geometry, in world coordinates relative to the group. */
+const FACES = [
+  { d: [1, 0, 0], v: [[1, 0, 1], [1, 0, 0], [1, 1, 0], [1, 1, 1]] },
+  { d: [-1, 0, 0], v: [[0, 0, 0], [0, 0, 1], [0, 1, 1], [0, 1, 0]] },
+  { d: [0, 1, 0], v: [[0, 1, 1], [1, 1, 1], [1, 1, 0], [0, 1, 0]] },
+  { d: [0, -1, 0], v: [[0, 0, 0], [1, 0, 0], [1, 0, 1], [0, 0, 1]] },
+  { d: [0, 0, 1], v: [[0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]] },
+  { d: [0, 0, -1], v: [[1, 0, 0], [0, 0, 0], [0, 1, 0], [1, 1, 0]] },
+];
+
+/**
+ * Every canopy cell as one geometry, in world coordinates relative to the
+ * group. A face between two leaf cells is left out, so the fade shows one
+ * skin and not a stack of faces.
+ */
 function canopyGeometry(bx, by, bz) {
+  const has = new Set(CANOPY_CELLS.map((c) => `${c.x},${c.y},${c.z}`));
   const pos = [], nor = [];
   for (const c of CANOPY_CELLS) {
-    const g = new THREE.BoxGeometry(1, 1, 1).toNonIndexed();
-    g.translate(bx + c.x + 0.5, by + c.y + 0.5, bz + c.z + 0.5);
-    pos.push(...g.attributes.position.array);
-    nor.push(...g.attributes.normal.array);
-    g.dispose();
+    for (const f of FACES) {
+      if (has.has(`${c.x + f.d[0]},${c.y + f.d[1]},${c.z + f.d[2]}`)) continue;
+      for (const k of [0, 1, 2, 0, 2, 3]) {
+        const v = f.v[k];
+        pos.push(bx + c.x + v[0], by + c.y + v[1], bz + c.z + v[2]);
+        nor.push(...f.d);
+      }
+    }
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
@@ -104,7 +137,7 @@ export class TreeView {
     this.canopyOpacity = 1;
     this.swing = -1;
     this.lit = 0;
-    this.focus = this.litCentre(new THREE.Vector3());
+    this.focus = new THREE.Vector3(this.base.x + 0.5, this.base.y + LOOK_Y, this.base.z + 0.5);
     this.scene.add(g);
     this.placeAxe();
     this.crackView.update(null);
@@ -131,7 +164,7 @@ export class TreeView {
     return this.active ? this.felled.filter((f) => !f).length : 0;
   }
 
-  /** All 10 logs have been hit down. */
+  /** All 4 logs have been hit down. */
   get done() {
     return this.active && this.remaining === 0;
   }
@@ -216,8 +249,6 @@ export class TreeView {
     }
     this.placeAxe();
     const c = CAMERA[this.camera.aspect < 1 ? 'tall' : 'wide'];
-    const target = this.litCentre(new THREE.Vector3());
-    this.focus.lerp(target, Math.min(1, dt * 6));
     this.camera.position.set(this.focus.x, this.focus.y + c.up, this.focus.z + c.back);
     this.camera.lookAt(this.focus);
     this.fadeCanopy(dt);
@@ -229,7 +260,7 @@ export class TreeView {
     const b = this.base, to = this.litCentre(new THREE.Vector3());
     const dir = to.clone().sub(this.camera.position), len = dir.length();
     if (!(len > 0)) return false;
-    const box = new THREE.Box3(new THREE.Vector3(b.x - 2, b.y + 6, b.z - 1), new THREE.Vector3(b.x + 3, b.y + 8, b.z + 2));
+    const box = new THREE.Box3(new THREE.Vector3(b.x - 2, b.y + 2, b.z - 2), new THREE.Vector3(b.x + 3, b.y + 6, b.z + 3));
     const hit = new THREE.Ray(this.camera.position, dir.normalize()).intersectBox(box, new THREE.Vector3());
     return !!hit && hit.distanceTo(this.camera.position) < len;
   }
