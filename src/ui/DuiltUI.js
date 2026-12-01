@@ -2543,7 +2543,8 @@ export class DuiltUI {
     if(!d?.jobs||!body)return;
     let section=body.querySelector('[data-work-hall]');
     if(!section){section=document.createElement('section');section.dataset.workHall='1';section.className='work-hall';body.append(section);}
-    const roles=[['automatic','Normal work'],['builder','Builder'],['hauler','Carry supplies']];
+    // Normal work, builder and carrying, then one entry per kind of workplace you have, with its free places.
+    const roles=[['automatic','Normal work'],['builder','Builder'],['hauler','Carry supplies'],...d.jobs.workOptions().map(k=>[`work:${k.type}`,`${k.name} (${k.free} free)`])];
     const stock=d.jobs.supplyForHall(hall.id);
     const supplies=stock.slots.filter(Boolean).map(s=>`${s.count} ${itemName(s.id)}`).join(', ');
     const available=[...new Set(d.inventory.slots.filter(Boolean).map(s=>s.id))].filter(id=>ITEMS_BY_ID.get(id)?.kind!=='tool'&&!ITEMS_BY_ID.get(id)?.wears);
@@ -2553,7 +2554,7 @@ export class DuiltUI {
       const a=d.jobs.assignment(p.id);
       return `<div class="job-row">
         <span class="job-name"><span class="mood-dot" data-band="${p.band??'content'}" title="${escapeAttr(p.band??'content')}"></span>${escapeHtml(p.name??`Villager ${p.id}`)}</span><!-- PLAY-13 -->
-        <select class="job-select" data-job-person="${p.id}" aria-label="${escapeAttr(`Job for ${p.name??`villager ${p.id}`}`)}" ${off}>${roles.map(([id,name])=>`<option value="${id}" ${(a?.role??'automatic')===id?'selected':''}>${name}</option>`).join('')}</select>
+        <select class="job-select" data-job-person="${p.id}" aria-label="${escapeAttr(`Job for ${p.name??`villager ${p.id}`}`)}" ${off}>${roles.map(([id,name])=>`<option value="${escapeAttr(id)}" ${d.jobs.roleOf(p.id)===id?'selected':''}>${escapeHtml(name)}</option>`).join('')}</select>
         ${a?.status && a.status!==roles.find(([id])=>id===(a.role??'automatic'))?.[1]?`<span class="job-status dim">${escapeHtml(a.status)}</span>`:''}
         ${a?.carrying?`<button class="secondary job-small" data-job-cargo="${p.id}">Return carried goods</button>`:''}
       </div>`;
