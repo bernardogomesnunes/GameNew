@@ -1348,7 +1348,7 @@ Owner, 1 December: "Minigames and gameplay mechanics are key for this game. I'd 
 |---|---|---|---|
 | MINI-1 | **Rules core.** `HandWork.finishMade`, `farmRound(s, kind)` and `treeRound(s, toolId)`. Farm: a kind from `s.seeds` only, 5 produce fresh plus 1 new seed to the bag, the kind stays sown. Forest: needs an axe selected, 10 logs of the forest's wood, 10 wear charged at the end. Rest equals today's full 3-swing round (forest 4:41, farm 12:30 at tier 0). Staffed and full-bag refusals give nothing. | Small | in review |
 | MINI-2 | The soil view (`src/render/SoilView.js`): one block of turned soil, seed, 4 stages in 3 seconds in the crop's colours, ripe glow, pick. Needs MINI-1. | Small | done (#416) |
-| MINI-3 | The farm game: Start in the farm panel opens the close-up; pick a sown crop, tap to plant, tap to pick, result card with 5 food and 1 seed. Phone and desktop input. Needs MINI-2. | Medium | planned |
+| MINI-3 | The farm game: Start in the farm panel opens the close-up; pick a sown crop, tap to plant, tap to pick, result card with 5 food and 1 seed. Phone and desktop input. Needs MINI-2. | Medium | in review |
 | MINI-4 | The tree view (`src/render/TreeView.js`): 10 log blocks (trunk 6, two branches of 2), leaf canopy as scenery (not a target), lit log, crack, fall. Needs MINI-1. | Small | planned |
 | MINI-5 | The forest game: Start in the forest panel opens the close-up; opens holding the selected hotbar item; chopping works only with an axe selected (tray or hotbar), else taps do nothing and a hint says to select the axe; only logs can be hit; 2 hits a block with a Stone Axe, 1 with the Dragon Axe; 10 logs. Removes the forest and farm bars. Needs MINI-3 and MINI-4. | Medium | planned |
 
