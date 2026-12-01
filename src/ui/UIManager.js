@@ -23,6 +23,7 @@ import { MOMENTS } from '../config/moments.js';
 import { ITEMS_BY_ID, itemName, isFood, BARE_HANDS } from '../config/items.js';
 import { RECIPES } from '../config/recipes.js';
 import { PLAYABLE_SLOTS } from '../items/Inventory.js';
+import { nextSelection } from './hotbarSelection.js';
 import { freshnessBar } from './freshness.js';
 import { glyphSvg } from '../config/glyphs.js';
 import { blockIcon, itemIcon } from '../config/cubes.js';
@@ -183,6 +184,9 @@ export function setBusy(btn, label) {
   }
 }
 
+/** Hotbar slot index of a DOM slot, or undefined outside Duilt. */
+const slotIndex = (el) => (el.dataset.slot != null ? Number(el.dataset.slot) : undefined);
+
 export class UIManager {
   constructor(root, { bus, game, callbacks }) {
     this.bus = bus;
@@ -194,6 +198,10 @@ export class UIManager {
     // selecting a block are mutually exclusive: exactly one hotbar slot is
     // ever highlighted.
     this.selectedItemId = null;
+    // Duilt: the selected hotbar slot index and what it held when selected
+    // (item id, null for bare hands). See hotbarSelection.js.
+    this.selectedSlot = null;
+    this.selectedContentId = null;
     this.selectionActive = false;
 
     // Before the markup, because what it decides — a phone or not — is read
@@ -778,15 +786,28 @@ export class UIManager {
 
       if (playable.every((s) => !s)) {
         hotbar.appendChild(el(`<div class="hotbar-empty">Nothing equipped — open your bag and drag something up</div>`));
-        if (this.selectedItemId !== BARE_HANDS) this.selectHands(0);
+        if (this.selectedItemId !== BARE_HANDS || this.selectedSlot !== 0) this.selectHands(0);
         this.showHotbarLabel();
         return;
       }
+      // The selection follows the slot position. Before any slot was chosen
+      // (fresh load), the slot is found by the selected id, as it used to be.
+      let prevSlot = this.selectedSlot;
+      let prevId = this.selectedContentId;
+      if (prevSlot == null) {
+        prevSlot = this.selectedItemId === BARE_HANDS ? this.handsSlot
+          : playable.findIndex((s) => s && (this.selectedItemId
+            ? s.id === this.selectedItemId
+            : ITEMS_BY_ID.get(s.id)?.block === this.selectedBlockId));
+        if (prevSlot < 0) prevSlot = null;
+        prevId = this.selectedItemId === BARE_HANDS ? null : (playable[prevSlot]?.id ?? null);
+      }
+      const sel = nextSelection(prevSlot, prevId, playable);
       playable.forEach((s, i) => {
         if (!s) {
           // An empty slot is bare hands (backlog batch 2): selectable, and
           // what you hold when you pick it is nothing at all.
-          const selected = this.selectedItemId === BARE_HANDS && this.handsSlot === i;
+          const selected = sel.hands && sel.slot === i;
           hotbar.appendChild(el(`
             <div class="hotbar-slot empty ${selected ? 'selected' : ''}" data-slot="${i}" data-hands="1"
                  data-name="Bare hands" data-note="Breaks anything, slowly — builds nothing" title="Bare hands">
@@ -797,9 +818,7 @@ export class UIManager {
         }
         const spec = ITEMS_BY_ID.get(s.id);
         const isBlock = spec?.block != null;
-        const selected = isBlock
-          ? (!this.selectedItemId && spec.block === this.selectedBlockId)
-          : this.selectedItemId === s.id;
+        const selected = !sel.hands && sel.slot === i;
         const note = isBlock ? '' : (TOOL_HOTBAR_NOTES[s.id] ?? '');
         hotbar.appendChild(el(`
           <div class="hotbar-slot ${selected ? 'selected' : ''}"
@@ -814,22 +833,14 @@ export class UIManager {
           </div>
         `));
       });
-      // What was selected can stop being true of any playable slot — spent
-      // down to nothing, moved back to the bag by hand, a bucket swapped
-      // for its filled counterpart — same as before, just read off real
-      // slots now instead of a list rebuilt from the bag's contents.
-      const stillValid = this.selectedItemId === BARE_HANDS
-        ? !playable[this.handsSlot]
-        : playable.some((s) => s && (this.selectedItemId
-          ? s.id === this.selectedItemId
-          : ITEMS_BY_ID.get(s.id)?.block === this.selectedBlockId));
-      if (!stillValid) {
-        const first = playable.find(Boolean);
-        if (first) {
-          const spec = ITEMS_BY_ID.get(first.id);
-          if (spec?.block != null) this.selectBlock(spec.block); else this.selectItem(first.id);
-        }
-      } else this.showHotbarLabel();
+      // Apply the decision: a slot that kept its item, took a new one, or
+      // became bare hands. Always re-applied so game state follows the slot.
+      const cur = playable[sel.slot];
+      if (sel.hands || !cur) this.selectHands(sel.slot);
+      else {
+        const spec = ITEMS_BY_ID.get(cur.id);
+        if (spec?.block != null) this.selectBlock(spec.block, sel.slot); else this.selectItem(cur.id, sel.slot);
+      }
       return;
     }
 
@@ -908,14 +919,14 @@ export class UIManager {
       // An empty Duilt playable slot is bare hands.
       if (slot.dataset.hands) { this.selectHands(Number(slot.dataset.slot)); return; }
       if (slot.classList.contains('empty')) return;
-      if (slot.dataset.tool) { this.selectItem(slot.dataset.item); return; }
+      if (slot.dataset.tool) { this.selectItem(slot.dataset.item, slotIndex(slot)); return; }
       const id = Number(slot.dataset.id);
       const availability = this.game.blockAvailability(id);
       if (!availability.ok) {
         this.toast({ kind: 'xp', title: 'Locked', body: availability.reason });
         return;
       }
-      this.selectBlock(id);
+      this.selectBlock(id, slotIndex(slot));
     });
 
     // On a phone there is no C key, so the hint is what you press. While a
@@ -1454,19 +1465,39 @@ export class UIManager {
     // directly: dropped, along with the panel it opened.
   }
 
-  selectBlock(id) {
+  selectBlock(id, slot) {
     this.selectedBlockId = id;
     this.selectedItemId = null;
+    this.rememberSlot(slot, (s) => !s.dataset.tool && Number(s.dataset.id) === id);
     this.root.querySelectorAll('.hotbar-slot').forEach((s) =>
-      s.classList.toggle('selected', !s.dataset.tool && Number(s.dataset.id) === id));
+      s.classList.toggle('selected', this.selectedSlot != null && s.dataset.slot != null
+        ? Number(s.dataset.slot) === this.selectedSlot
+        : !s.dataset.tool && Number(s.dataset.id) === id));
     this.showHotbarLabel();
     this.cb.onSelectSlot(id);
+  }
+
+  /**
+   * Records which hotbar slot holds the selection and what it held. Two slots
+   * can hold the same id, so a caller that knows the slot passes it; otherwise
+   * the first slot matching `match` is used. Creative has no slot indexes.
+   */
+  rememberSlot(slot, match) {
+    if (slot == null) {
+      const el = [...this.root.querySelectorAll('#hotbar .hotbar-slot')].find((s) => s.dataset.slot != null && match(s));
+      slot = el ? Number(el.dataset.slot) : null;
+    }
+    this.selectedSlot = slot;
+    const held = slot != null ? this.game.duilt?.inventory?.slots[slot] : null;
+    this.selectedContentId = held?.id ?? null;
   }
 
   /** Selects an empty slot: bare hands (BARE_HANDS in config/items.js). */
   selectHands(i) {
     this.selectedItemId = BARE_HANDS;
     this.handsSlot = i;
+    this.selectedSlot = i;
+    this.selectedContentId = null;
     this.root.querySelectorAll('#hotbar .hotbar-slot').forEach((s) =>
       s.classList.toggle('selected', !!s.dataset.hands && Number(s.dataset.slot) === i));
     this.showHotbarLabel();
@@ -1474,10 +1505,13 @@ export class UIManager {
   }
 
   /** Selects a tool slot — the bucket, today — instead of a placeable block. */
-  selectItem(id) {
+  selectItem(id, slot) {
     this.selectedItemId = id;
+    this.rememberSlot(slot, (s) => !!s.dataset.tool && s.dataset.item === id);
     this.root.querySelectorAll('.hotbar-slot').forEach((s) =>
-      s.classList.toggle('selected', s.dataset.tool ? s.dataset.item === id : false));
+      s.classList.toggle('selected', this.selectedSlot != null && s.dataset.slot != null
+        ? Number(s.dataset.slot) === this.selectedSlot
+        : (s.dataset.tool ? s.dataset.item === id : false)));
     this.showHotbarLabel();
     this.cb.onSelectItem?.(id);
   }
@@ -1512,8 +1546,8 @@ export class UIManager {
       const slot = this.root.querySelectorAll('#hotbar .hotbar-slot')[n - 1];
       if (slot?.dataset.hands) return void this.selectHands(n - 1);
       if (!slot || slot.classList.contains('empty')) return;
-      if (slot.dataset.tool) this.selectItem(slot.dataset.item);
-      else this.selectBlock(Number(slot.dataset.id));
+      if (slot.dataset.tool) this.selectItem(slot.dataset.item, slotIndex(slot));
+      else this.selectBlock(Number(slot.dataset.id), slotIndex(slot));
       return;
     }
     const b = PLACEABLE_BLOCKS[n - 1];
@@ -1536,8 +1570,8 @@ export class UIManager {
     if (!slots.length) return;
     const current = slots.findIndex((s) => s.classList.contains('selected'));
     const next = slots[(current + delta + slots.length) % slots.length];
-    if (next.dataset.tool) this.selectItem(next.dataset.item);
-    else this.selectBlock(Number(next.dataset.id));
+    if (next.dataset.tool) this.selectItem(next.dataset.item, slotIndex(next));
+    else this.selectBlock(Number(next.dataset.id), slotIndex(next));
   }
 
   updateXp() {
