@@ -1351,6 +1351,7 @@ Owner, 1 December: "Minigames and gameplay mechanics are key for this game. I'd 
 | MINI-3 | The farm game: Start in the farm panel opens the close-up; pick a sown crop, tap to plant, tap to pick, result card with 5 food and 1 seed. Phone and desktop input. Needs MINI-2. | Medium | done (#419) |
 | MINI-4 | The tree view (`src/render/TreeView.js`): 10 log blocks (trunk 6, two branches of 2), leaf canopy as scenery (not a target), lit log, crack, fall. Needs MINI-1. | Small | done (#418) |
 | MINI-5 | The forest game: Start in the forest panel opens the close-up; opens holding the selected hotbar item; chopping works only with an axe selected (tray or hotbar), else taps do nothing and a hint says to select the axe; only logs can be hit; 2 hits a block with a Stone Axe, 1 with the Dragon Axe; 10 logs. Removes the forest and farm bars. Needs MINI-3 and MINI-4. | Medium | done (#420) |
+| MINI-7 | **Farm growing bar.** A horizontal bar in the soil bar fills 0 to 100% over `GROW_SECONDS` from the moment the seed lands, driven by the view's stage clock each frame; full when ripe (text says to pick); hidden before planting and after the pick. Reuses `.research-bar`. | Small | in review |
 
 ## The old planning docs (history)
 

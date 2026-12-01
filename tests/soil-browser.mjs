@@ -59,14 +59,24 @@ try {
   // A tap while it grows does nothing.
   await page.touchscreen.tap(195, 150);
   assert.notEqual(await page.evaluate(() => window.__game.soilMachine.view.phase), 'pulling');
+  const bar = () => page.evaluate(() => { const b = document.querySelector('.soil-bar [data-soil-grow]'); return b && { w: b.firstElementChild.getBoundingClientRect().width, of: b.clientWidth, right: b.getBoundingClientRect().right }; });
+  const b1 = await bar();
+  assert.ok(b1, 'growth bar exists after planting');
+  await page.waitForTimeout(700);
+  const b2 = await bar();
+  assert.ok(b2.w > b1.w, `bar grows: ${b1.w} then ${b2.w}`);
+  assert.ok(b2.right <= 390, 'bar fits at 390');
   await shot('grow');
   await page.waitForFunction(() => /Tap to pick/.test(document.querySelector('.soil-bar [data-soil-say]').textContent), null, { timeout: 60_000 });
+  const full = await bar();
+  assert.ok(Math.abs(full.w - full.of) < 1, `bar full when ripe: ${full.w} of ${full.of}`);
   await shot('ripe');
   await page.touchscreen.tap(195, 150);
   await page.waitForFunction(() => /rests/.test(document.querySelector('.soil-bar [data-soil-say]')?.textContent ?? ''), null, { timeout: 30_000 });
   const done = await page.evaluate(() => ({ say: document.querySelector('.soil-bar [data-soil-say]').textContent,
     food: farmCheck.bag.countOf('potato'), seed: farmCheck.bag.countOf('seeds_potato'), sown: [...farmCheck.s.seeds], full: window.__game.duilt.handWork.fullRest(farmCheck.s), left: window.__game.duilt.handWork.left(farmCheck.s) }));
   await shot('result');
+  assert.equal(await bar(), null, 'bar hidden after the pick');
   assert.ok(done.say.startsWith('5 potatoes and 1 potato seed. '), done.say);
   assert.equal(done.food, 5, 'five potatoes');
   assert.equal(done.seed, 1, 'one new potato seed');
