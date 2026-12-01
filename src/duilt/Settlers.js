@@ -758,6 +758,14 @@ export class Settlers {
     const home = this.structures.list().find((s) => s.id === person.homeId);
     if (!home) { person.workId = null; return null; }
     const from = centreOf(home.region);
+    // Sent to a kind of workplace from the Work Hall: the nearest free one of
+    // it, at any distance. With none free the villager goes back to normal work.
+    const sent = this.jobs?.posting?.(person.id);
+    if (sent) {
+      const site = this.jobs.pickWorkplace(person, sent);
+      if (site) { person.workId = site.id; return site; }
+      this.jobs.postings.delete(person.id); this.jobs.changed?.();
+    }
     const staffed = new Set(this.people.map((p) => p.workId).filter((v) => v != null));
 
     // WORK-3: a building without a worker, in their own trade first (or any
