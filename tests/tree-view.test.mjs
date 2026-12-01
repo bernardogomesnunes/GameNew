@@ -7,6 +7,8 @@ import * as THREE from 'three';
 import { TreeView, plainTree, SWING_SECONDS, FALL_SECONDS } from '../src/render/TreeView.js';
 import { TreeMachine } from '../src/render/TreeMachine.js';
 import { forestTree } from '../src/game/GameStructures.js';
+import { World, rleDecode } from '../src/world/World.js';
+import { captureWorldSnapshot } from '../src/storage/WorldSnapshot.js';
 
 let failures = 0;
 const check = (name, fn) => { try { fn(); console.log('PASS ' + name); } catch (e) { failures++; console.log('FAIL ' + name + '\n  ' + e.stack.split('\n').slice(0, 3).join('\n  ')); } };
@@ -258,24 +260,41 @@ check('forestTree ignores log pillars with no leaves, 2 logs and 9 logs, and fin
   assert.equal(forestTree(fakeWorld(), REGION, 'oak', null), null);
 });
 
-check('the machine hides the tree blocks while the round is open and restores them exactly on end', () => {
-  const w = fakeWorld(), t = plant(w, 10, 5, 10, 5);
-  w.setBlock(10, 7, 14, 5);   // a leaf outside the tree stays put
-  w.sets.length = 0;
-  const before = new Map(w.m);
-  let remeshed = 0;
-  const ctx = { world: w, remesh: () => remeshed++, hidden: [] };
-  TreeMachine.prototype.hide.call(ctx, forestTree(w, REGION, 'oak', null));
-  for (const c of [...t.logs, ...t.leaves]) assert.equal(w.getBlock(c.x, c.y, c.z), 0, `hidden ${c.x},${c.y},${c.z}`);
-  assert.equal(w.getBlock(10, 4, 10), 2, 'the ground stays');
-  assert.equal(w.getBlock(10, 7, 14), 5, 'other blocks stay');
-  assert.equal(remeshed, 1);
-  assert.ok(w.sets.every((x) => x[4] === false), 'hiding is not a player edit');
-  TreeMachine.prototype.restore.call(ctx);
-  assert.deepEqual([...w.m].sort(), [...before].sort(), 'every block back');
-  assert.equal(remeshed, 2);
-  TreeMachine.prototype.restore.call(ctx);
-  assert.equal(remeshed, 2, 'a second restore does nothing');
+check('a round hides the tree, every real save still stores it intact, Leave and end restore it, hiding is no player edit', () => {
+  const ids = (w, t) => [...t.logs, ...t.leaves].map((c) => w.getBlock(c.x, c.y, c.z));
+  const stored = (data, w, t) => {
+    const chunk = data.chunks.find((c) => c.cx === 0 && c.cz === 0);
+    const blocks = rleDecode(chunk.rle, 16 * w.height * 16);
+    return [...t.logs, ...t.leaves].map((c) => blocks[(c.y * 16 + c.z) * 16 + c.x]);
+  };
+  for (const how of ['leave', 'restore']) {
+    const w = new World({ sizeX: 32, sizeZ: 32, height: 32 });
+    const t = plainTree(10, 5, 10, 5);
+    for (const c of t.logs) w.setBlock(c.x, c.y, c.z, 4);
+    for (const c of t.leaves) w.setBlock(c.x, c.y, c.z, 5);
+    const before = ids(w, t);
+    const chunk = w.getChunk(0, 0);
+    chunk.touched = false;
+    let remeshed = 0;
+    const ctx = { world: w, remesh: () => remeshed++, hiding: false, restore: TreeMachine.prototype.restore, view: { end() {} }, bar: { hide() {} } };
+    TreeMachine.prototype.hide.call(ctx, t);
+    assert.ok(ids(w, t).every((b) => b === 0), 'hidden in the world while open');
+    assert.equal(chunk.touched, false, 'hiding is not a player edit');
+    assert.ok(stored(w.serialize(), w, t).every((b, i) => b === before[i]), 'World.serialize stores the original blocks');
+    const snap = captureWorldSnapshot(w);
+    assert.deepEqual(snap.chunks.find((c) => c.cx === 0 && c.cz === 0).data.length, 16 * 32 * 16);
+    const snapBlocks = snap.chunks.find((c) => c.cx === 0 && c.cz === 0).data;
+    assert.ok([...t.logs, ...t.leaves].every((c, i) => snapBlocks[(c.y * 16 + c.z) * 16 + c.x] === before[i]), 'the local save snapshot stores the original blocks');
+    assert.ok(ids(w, t).every((b) => b === 0), 'saving did not change the live world');
+    // Leave mid-round and Leave on the result card both call end().
+    if (how === 'leave') TreeMachine.prototype.end.call(ctx); else TreeMachine.prototype.restore.call(ctx);
+    assert.deepEqual(ids(w, t), before, `${how}: every block back`);
+    assert.equal(chunk.touched, false, 'restoring is no player edit');
+    assert.equal(w.hidden.size, 0);
+    TreeMachine.prototype.end.call(ctx);
+    assert.equal(remeshed, 2, 'one remesh to hide, one to restore');
+    assert.deepEqual(ids(w, t), before, 'a second restore changes nothing');
+  }
 });
 
 console.log(failures ? `${failures} failed` : 'all passed');

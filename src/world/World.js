@@ -311,6 +311,43 @@ export class World {
     chunk.surface[(z - cz * CHUNK_SIZE) * CHUNK_SIZE + (x - cx * CHUNK_SIZE)] = h;
   }
 
+  /**
+   * MINI-8: hides blocks for a close-up without changing the world a save
+   * keeps. The cells are set to air for drawing and collision (not a player's
+   * edit: `touched` is left alone) and remembered in `hidden`; every save
+   * reads chunk data through `savedData`, which puts the originals back, so
+   * no save, autosave or page-close save can store a hidden cell as air.
+   */
+  hideBlocks(cells) {
+    this.hidden ??= new Map();
+    for (const c of cells) {
+      const key = `${c.x},${c.y},${c.z}`;
+      if (this.hidden.has(key)) continue;
+      this.hidden.set(key, { x: c.x, y: c.y, z: c.z, id: this.getBlock(c.x, c.y, c.z) });
+      this.setBlock(c.x, c.y, c.z, AIR, { byHand: false });
+    }
+  }
+
+  /** Puts every hidden block back as it was. */
+  restoreHidden() {
+    if (!this.hidden?.size) return;
+    const cells = [...this.hidden.values()];
+    this.hidden.clear();
+    for (const c of cells) this.setBlock(c.x, c.y, c.z, c.id, { byHand: false });
+  }
+
+  /** `chunk`'s blocks as a save must store them: hidden cells hold their original block. */
+  savedData(chunk) {
+    if (!this.hidden?.size) return chunk.data;
+    let out = null;
+    for (const c of this.hidden.values()) {
+      if ((c.x >> 4) !== chunk.cx || (c.z >> 4) !== chunk.cz) continue;
+      out ??= chunk.data.slice();
+      out[chunk.index(c.x - chunk.cx * CHUNK_SIZE, c.y, c.z - chunk.cz * CHUNK_SIZE)] = c.id;
+    }
+    return out ?? chunk.data;
+  }
+
   /** Marks every chunk overlapping a region as changed, so it gets saved. */
   keepRegion(minX, minZ, maxX, maxZ) {
     for (let cx = minX >> 4; cx <= maxX >> 4; cx++) {
@@ -492,7 +529,7 @@ export class World {
         chunks.push({
           cx: chunk.cx,
           cz: chunk.cz,
-          rle: rleEncode(chunk.data),
+          rle: rleEncode(this.savedData(chunk)),
           surface: Array.from(chunk.surface),
         });
       };
@@ -518,7 +555,7 @@ export class World {
     }
     const chunks = [];
     for (const chunk of this.chunks.values()) {
-      chunks.push({ cx: chunk.cx, cz: chunk.cz, rle: rleEncode(chunk.data) });
+      chunks.push({ cx: chunk.cx, cz: chunk.cz, rle: rleEncode(this.savedData(chunk)) });
     }
     return {
       sizeX: this.sizeX,

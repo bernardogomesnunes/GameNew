@@ -12,7 +12,7 @@ export function captureWorldSnapshot(world,keepBounds=null){
   const add=(cx,cz)=>{
     const key=`${cx},${cz}`;if(included.has(key))return;included.add(key);
     const chunk=world.getChunk(cx,cz,false);
-    chunks.push(chunk?{cx,cz,height:world.height,data:chunk.data.slice(),
+    chunks.push(chunk?{cx,cz,height:world.height,data:world.savedData(chunk).slice(),
       surface:chunk.surface.slice(),biomes:chunk.biomes.slice()}:{cx,cz});
   };
   for(const chunk of world.chunks.values())if(!world.endless||chunk.touched)add(chunk.cx,chunk.cz);

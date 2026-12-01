@@ -102,6 +102,9 @@ try {
   await page.locator('[data-hand-tree]').tap();
   await page.waitForSelector('.tree-bar:not([hidden])');
   assert.equal(await page.evaluate(() => window.treeBlocks().every((b) => b === 0)), true, 'the world blocks of the tree are hidden');
+  // A save taken now (autosave, page close) reads the original blocks, never the hidden air.
+  assert.deepEqual(await page.evaluate(() => window.treeCells.map((c) => { const w = window.__game.world, k = w.getChunk(c.x >> 4, c.z >> 4, false);
+    return w.savedData(k)[k.index(c.x - k.cx * 16, c.y, c.z - k.cz * 16)]; })), planted, 'saves store the tree intact while it is hidden');
   assert.deepEqual(await page.evaluate(() => window.__game.treeMachine.view.cells.map((c) => [c.x, c.y, c.z])),
     await page.evaluate(() => window.treeCells.filter((c) => c.id === 4).reverse().map((c) => [c.x, c.y, c.z])), 'the view draws the real log cells, top first');
   assert.equal(await page.evaluate(() => window.__game.treeMachine.view.leafCells.length), cellCount - 5, 'and the real leaf cells');

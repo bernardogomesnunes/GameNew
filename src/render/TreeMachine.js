@@ -23,7 +23,7 @@ export class TreeMachine {
     this.game = game; // the DuiltGame
     this.world = world;
     this.remesh = remesh;
-    this.hidden = [];
+    this.hiding = false;
     this.held = held;
     this.slots = slots;
     this.selected = selected;
@@ -77,23 +77,23 @@ export class TreeMachine {
   }
 
   /**
-   * Hides the tree's blocks (air, not marked as a player's edit: nothing is
-   * lost, because end() always puts them back; no forest or sapling code
-   * ever plants a tree in the cleared spot, so the chopped tree would
-   * otherwise stay gone for good).
+   * Hides the tree's blocks with World.hideBlocks: air for drawing, not a
+   * player's edit, and every save (autosave, page close, export) still
+   * writes the original blocks. end() always puts them back; no forest or
+   * sapling code replants the spot, so the tree would otherwise stay gone.
    */
   hide(tree) {
     if (!this.world) return;
-    this.hidden = [...tree.logs, ...tree.leaves].map((c) => ({ x: c.x, y: c.y, z: c.z, id: this.world.getBlock(c.x, c.y, c.z) }));
-    for (const c of this.hidden) this.world.setBlock(c.x, c.y, c.z, 0, { byHand: false });
+    this.world.hideBlocks([...tree.logs, ...tree.leaves]);
+    this.hiding = true;
     this.remesh();
   }
 
   /** Puts every hidden block back as it was, on Leave, at the end of the round, or when another round opens. */
   restore() {
-    if (!this.hidden.length) return;
-    for (const c of this.hidden) this.world.setBlock(c.x, c.y, c.z, c.id, { byHand: false });
-    this.hidden = [];
+    if (!this.hiding) return;
+    this.world.restoreHidden();
+    this.hiding = false;
     this.remesh();
   }
 
