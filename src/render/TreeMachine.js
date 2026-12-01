@@ -10,17 +10,20 @@ const hitsFor = (id) => (id === 'dragon_axe' ? 1 : 2);
  * MINI-5: the forest game as a close-up machine (render/CloseUp.js). The
  * round opens holding the selected hotbar item. Chopping works only with an
  * axe selected; the lit log takes 2 hits with a Stone Axe, 1 with the Dragon
- * Axe. The rules (10 logs, wear 10, the rest; the tree is 4 log blocks, so 8 taps with a Stone Axe and 4 with the Dragon Axe) are DuiltGame.treeRound; this
+ * Axe. The rules (10 logs, wear 10, the rest, whatever the tree's log count; a log takes 2 taps with a Stone Axe and 1 with the Dragon Axe) are DuiltGame.treeRound; this
  * is the glue between the picture (TreeView) and the buttons (TreeBar).
  *
  * `held()` is the selected item id, `slots()` the 9 hotbar slots, `selected()`
  * the selected hotbar index (or -1), `select(i)` picks a hotbar slot.
  */
 export class TreeMachine {
-  constructor({ scene, camera, uiRoot, game, held, slots, selected, select, onLeave, onDone }) {
+  constructor({ scene, camera, uiRoot, game, world, remesh = () => {}, held, slots, selected, select, onLeave, onDone }) {
     this.scene = scene;
     this.camera = camera;
     this.game = game; // the DuiltGame
+    this.world = world;
+    this.remesh = remesh;
+    this.hiding = false;
     this.held = held;
     this.slots = slots;
     this.selected = selected;
@@ -58,15 +61,44 @@ export class TreeMachine {
     this.view = new TreeView({ scene: this.scene, camera: this.camera, wood: structure.wood ?? 'oak' });
   }
 
-  start(key, at) {
+  /**
+   * Opens the round on `tree` (GameStructures.forestTree). The world's own
+   * logs and leaves there are set to air while the round is open, so the view
+   * is the only picture of the tree, and put back by end().
+   */
+  start(key, tree) {
+    this.restore();
     this.result = null;
     this.tool = null;
     this.settle = 0;
-    this.view.start(key, at);
+    this.hide(tree);
+    this.view.start(key, tree);
     this.bar.show();
   }
 
+  /**
+   * Hides the tree's blocks with World.hideBlocks: air for drawing, not a
+   * player's edit, and every save (autosave, page close, export) still
+   * writes the original blocks. end() always puts them back; no forest or
+   * sapling code replants the spot, so the tree would otherwise stay gone.
+   */
+  hide(tree) {
+    if (!this.world) return;
+    this.world.hideBlocks([...tree.logs, ...tree.leaves]);
+    this.hiding = true;
+    this.remesh();
+  }
+
+  /** Puts every hidden block back as it was, on Leave, at the end of the round, or when another round opens. */
+  restore() {
+    if (!this.hiding) return;
+    this.world.restoreHidden();
+    this.hiding = false;
+    this.remesh();
+  }
+
   end() {
+    this.restore();
     this.view?.end();
     this.bar.hide();
     this.result = null;
