@@ -58,7 +58,7 @@ export class CrucibleBar {
     });
   }
 
-  show() { this.el.hidden = false; this.said = ''; this.render(); }
+  show() { this.el.hidden = false; this.said = ''; this.picked = null; this.render(); }
   hide() { this.el.hidden = true; }
 
   pour(on) {
@@ -109,12 +109,19 @@ export class CrucibleBar {
     if (this.el.hidden) return;
     const key = this.view.key, s = key ? this.crucibles.state(key) : null;
     const recipe = s ? RECIPES.find((r) => r.id === s.recipeId) : null;
+    // Owner, 1 December: the Cauldron's tiles gave no feedback but the line on
+    // top. "I expect to click on one, and have a button below 'cook meal' that
+    // is disabled If I don't have the items." So a tap there picks a meal, and
+    // Cook meal loads it; the other pots still load on the tap.
+    const picking = this.picks();
+    if (picking && s && !this.picked) this.picked = s.recipeId;
     const tiles = this.recipes().map((r) => {
       const busy = s && s.recipeId !== r.id;
       const takes = Object.entries(r.inputs).map(([id, n]) => `${n} ${itemName(id).toLowerCase()}`).join(' + ');
-      return pieceTile({ id: r.output.id, count: r.output.count, sub: `${takes} · ${timeText(meltSeconds(r))}`, attrs: `data-load="${escapeHtml(r.id)}"`,
-        cls: busy ? 'cant' : '', disabled: busy });
+      return pieceTile({ id: r.output.id, count: r.output.count, sub: `${takes} · ${timeText(meltSeconds(r))}`, attrs: `data-${picking ? 'pick' : 'load'}="${escapeHtml(r.id)}"`,
+        cls: busy ? 'cant' : '', disabled: busy, pressed: picking && this.picked === r.id });
     }).join('');
+    const cook = picking ? this.cookHtml(s) : '';
     const w = this.words, poured = recipe && mouldFor(recipe), moulds = poured === 'ingot' || poured === 'coin';
     const state = !s ? w.load
       : `${s.waiting} ${w.state}, ${s.molten} ${w.done}${s.out ? `, ${s.out} ${itemName(recipe.output.id).toLowerCase()} ready` : ''}.`
@@ -126,6 +133,7 @@ export class CrucibleBar {
       ${melting}
       ${poured ? `<div class="pour-gauge" aria-label="${w.gauge}"><i class="pour-window" style="left:${POUR_MIN * 80}%;width:${(POUR_MAX - POUR_MIN) * 80}%"></i><i class="pour-level" data-pour-level style="width:0%"></i></div>` : ''}
       <div class="counter-pieces">${tiles}</div>
+      ${cook}
       <div class="counter-actions">
         ${moulds ? `<button class="secondary" data-mould="ingot" ${s.mould === 'ingot' ? 'aria-pressed="true"' : ''}>Ingot mould</button>
         <button class="secondary" data-mould="coin" ${s.mould === 'coin' ? 'aria-pressed="true"' : ''}>Coin mould</button>` : ''}
@@ -135,12 +143,41 @@ export class CrucibleBar {
       ${poured ? `<button class="primary machine-action" data-pour ${this.view.canPour() ? '' : 'disabled'}>${w.verb} (hold)</button>` : ''}`;
   }
 
+  /** Whether this pot picks first and loads on a button: the Cauldron. */
+  picks() {
+    return this.words.station === 'cauldron';
+  }
+
+  /** What the picked meal still needs from the bag, as "1 potato, 2 raw meat", or '' when the bag has it all. */
+  missing(recipe) {
+    const bag = this.crucibles.bag?.();
+    if (!bag) return '';
+    return Object.entries(recipe.inputs).filter(([id, n]) => bag.countOf(id) < n)
+      .map(([id, n]) => `${n - bag.countOf(id)} ${itemName(id).toLowerCase()}`).join(', ');
+  }
+
+  /** The Cook meal button under the tiles: disabled until a meal is picked and the bag has what it takes. */
+  cookHtml(s) {
+    const recipe = this.picked ? RECIPES.find((r) => r.id === this.picked) : null;
+    if (!recipe) return '<div class="cook-row"><button class="primary" data-cook disabled>Cook meal</button><small>Pick a meal above.</small></div>';
+    const short = this.missing(recipe);
+    const busy = s && s.recipeId !== recipe.id;
+    const full = s && s.waiting + s.molten >= MAX_BATCHES;
+    const why = busy ? 'Finish what is in the pot first.' : full ? 'The pot is full.' : short ? `Missing: ${short}.` : `${itemName(recipe.output.id)}, ${timeText(meltSeconds(recipe))}.`;
+    const off = busy || full || !!short;
+    return `<div class="cook-row"><button class="primary" data-cook ${off ? 'disabled' : ''}>Cook meal</button><small>${escapeHtml(why)}</small></div>`;
+  }
+
   click(e) {
     const b = e.target.closest('button');
     if (!b || b.disabled) return;
     const key = this.view.key;
     this.said = '';
-    if (b.dataset.load) {
+    if (b.dataset.pick) { this.picked = b.dataset.pick; this.render(); }
+    else if ('cook' in b.dataset) {
+      const r = this.crucibles.load(key, this.picked, 1);
+      this.render(r.ok ? `Cooking ${itemName(RECIPES.find((x) => x.id === this.picked).output.id).toLowerCase()}.` : r.reason);
+    } else if (b.dataset.load) {
       const r = this.crucibles.load(key, b.dataset.load, MAX_BATCHES);
       this.render(r.ok ? `Loaded ${r.batches}.` : r.reason);
     } else if (b.dataset.mould) { this.crucibles.setMould(key, b.dataset.mould); this.render(); }
