@@ -4306,6 +4306,8 @@ export class Game {
     // melting go on while a panel is open over them (owner, 9 November: "The
     // progress bar of the forge only loads if I close it and open it"). The
     // crucible close-up ticks its own pot (CrucibleMachine), so not twice.
+    // A forest's or farm's rest (handWork) counts down behind its panel too.
+    if (!playing && this.duilt && !this.closeUp?.active && this.ui?.isAnyPanelOpen?.()) this.duilt.handWork.tick(dt);
     if (!playing && this.duilt && !this.duilt.sandbox && this.ui?.isAnyPanelOpen?.()) {
       this.duilt.stationWork.tick(dt);
       if (!this.closeUp?.active) { this.duilt.crucibles.tick(dt); this.duilt.kilnOvens.tick(dt); this.duilt.dehydrators.tick(dt); this.duilt.cauldrons.tick(dt); }

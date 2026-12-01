@@ -84,6 +84,7 @@ export class SoilMachine {
       if (this.result.ok) this.onDone?.(this.result);
     }
     if (this.step !== before) this.bar.render();
+    else this.bar.tick();
   }
 
   pointerDown() { this.act(); }

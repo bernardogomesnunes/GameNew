@@ -39,6 +39,15 @@ export class SoilBar {
   show() { this.el.hidden = false; this.render(); }
   hide() { this.el.hidden = true; }
 
+  /** Fills the growth bar from the view's clock; called every frame. */
+  tick() {
+    const fill = this.el.querySelector('[data-soil-grow]');
+    if (!fill) return;
+    const pct = Math.round(this.machine.view.progress * 1000) / 10;
+    fill.firstElementChild.style.width = `${pct}%`;
+    fill.setAttribute('aria-valuenow', String(Math.round(pct)));
+  }
+
   chip(kind) {
     const crop = CROPS_BY_KIND.get(kind);
     const spec = ITEMS_BY_ID.get(`seeds_${kind}`);
@@ -61,11 +70,13 @@ export class SoilBar {
     }
     const act = step === 'plant' ? 'Plant' : step === 'ripe' ? 'Pick' : null;
     this.el.innerHTML = `<p class="counter-say" data-soil-say>${escapeHtml(PROMPT[step])}</p>
+      ${step === 'grow' || step === 'ripe' ? '<div class="research-bar soil-grow" data-soil-grow role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Growth"><i></i></div>' : ''}
       <div class="counter-pieces soil-chips">${m.sown.map((k) => this.chip(k)).join('')}</div>
       <div class="counter-actions">
         <button class="secondary" data-leave>Leave</button>
       </div>
       <button class="primary machine-action" data-act ${act ? '' : 'disabled'}>${act ?? (step === 'pick' ? 'Plant' : 'Wait')}</button>`;
+    this.tick();
   }
 
   click(e) {

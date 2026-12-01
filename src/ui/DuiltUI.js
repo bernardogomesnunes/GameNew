@@ -924,8 +924,54 @@ export class DuiltUI {
         <div class="hand-dots" data-hand-dots aria-hidden="true">${'<span></span>'.repeat(SWINGS)}</div>
         <button class="primary hand-go" data-hand-go>Start</button>`
         : `<p class="dim" data-hand-rest>${escapeHtml(st.reason)}${st.left ? ` ${rest(st.left)} left.` : ''}</p>
+        ${st.left ? this.barHtml('data-hand-rest-bar', hw.restFraction(structure), 'Rest') : this.handCycleHtml(structure, st)}
         ${g.closeUp && st.left ? `<button class="primary hand-go" data-hand-wait disabled>Start ${rest(st.left)}</button>` : ''}`}
     </div>`;
+  }
+
+  /** A progress bar in the Dehydrator's style (research-bar); `attr` marks the fill so a tick can move it. */
+  barHtml(attr, ratio, label) {
+    const pct = Math.round(Math.max(0, Math.min(1, ratio)) * 100);
+    return `<div class="research-bar" role="progressbar" aria-label="${escapeAttr(label)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i ${attr} style="width:${pct}%"></i></div>`;
+  }
+
+  /** While a villager works a forest, quarry, mine or farm: how far it is to the next load. */
+  handCycleHtml(structure, st) {
+    if (st.reason !== 'A villager works here.') return '';
+    const now = this.firingProgress(structure, STRUCTURES_BY_ID.get(structure.type));
+    if (!now) return '';
+    return `<p class="dim" data-prod-left>${escapeHtml(now.text)}</p>${this.barHtml('data-prod-bar', now.ratio, 'Next load')}`;
+  }
+
+  /**
+   * One tick of the open forest, farm, quarry or mine panel: moves the rest
+   * or work bar and its time in place. Returns 'stop' (panel closed or
+   * changed), 'redraw' (the state changed, such as the rest ending) or 'ok'.
+   */
+  tickHandWork(structure, root, shape) {
+    const hw = this.duilt?.handWork;
+    if (!hw || !root?.isConnected || this.building?.id !== structure.id || !this.panels.isOpen('panel-building')) return 'stop';
+    const st = hw.status(structure);
+    if (`${st.ok}|${st.reason}` !== shape) return 'redraw';
+    const fill = (attr, ratio) => {
+      const el = root.querySelector(`[${attr}]`);
+      if (!el) return;
+      const pct = Math.round(Math.max(0, Math.min(1, ratio)) * 100);
+      el.style.width = `${pct}%`;
+      el.parentElement?.setAttribute('aria-valuenow', String(pct));
+    };
+    if (st.left) {
+      const time = `${Math.floor(st.left / 60)}:${String(st.left % 60).padStart(2, '0')}`;
+      const note = root.querySelector('[data-hand-rest]'), wait = root.querySelector('[data-hand-wait]');
+      if (note) note.textContent = `${st.reason} ${time} left.`;
+      if (wait) wait.textContent = `Start ${time}`;
+      fill('data-hand-rest-bar', hw.restFraction(structure));
+    } else {
+      const now = this.firingProgress(structure, STRUCTURES_BY_ID.get(structure.type));
+      const left = root.querySelector('[data-prod-left]');
+      if (now) { if (left) left.textContent = now.text; fill('data-prod-bar', now.ratio); }
+    }
+    return 'ok';
   }
 
   wireHandWork(body, structure) {
@@ -953,16 +999,14 @@ export class DuiltUI {
       return;
     }
     if (!st.ok) {
-      if (!st.left) return;
+      if (!root.querySelector('[data-hand-rest-bar], [data-prod-bar]')) return;
+      const shape = `${st.ok}|${st.reason}`;
       this.handTimer = setInterval(() => {
-        const left = hw.left(structure);
-        if (!root.isConnected) return clearInterval(this.handTimer);
-        if (left <= 0) { clearInterval(this.handTimer); return redraw(); }
-        const note = root.querySelector('[data-hand-rest]');
-        if (note) note.textContent = `${st.reason} ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')} left.`;
-        const wait = root.querySelector('[data-hand-wait]');
-        if (wait) wait.textContent = `Start ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
-      }, 1000);
+        const r = this.tickHandWork(structure, root, shape);
+        if (r === 'ok') return;
+        clearInterval(this.handTimer);
+        if (r === 'redraw') redraw();
+      }, 500);
       return;
     }
     const g = st.game;
