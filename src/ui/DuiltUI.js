@@ -27,7 +27,7 @@ import { CROPS } from '../config/crops.js';
 import { STRUCTURES, STRUCTURES_BY_ID, structuresForAge, PRODUCIBLE_ITEMS, producesAt, intervalAt, PRODUCTION_PACE, FOREST_WOODS, forestYield, makesGoods } from '../config/structures.js';
 import { BLOCKS, stationOf } from '../config/blocks.js';
 import { JOB_FOR_BUILDING, JOB_OUTFITS } from '../config/outfits.js';
-import { SWINGS, markerAt, nextTarget, landed } from '../duilt/HandWork.js'; // WORK-2
+import { SWINGS, markerAt, nextTarget, landed, describeMade } from '../duilt/HandWork.js'; // WORK-2
 import { StationWork, usesSpots, batchSeconds } from '../duilt/StationWork.js';
 import { howToGet, RECIPES, RECIPES_BY_ID } from '../config/recipes.js';
 import { designsForStructure, starterDesign } from '../prefabs/HouseDesigns.js';
@@ -919,7 +919,7 @@ export class DuiltUI {
         <button class="primary hand-go" data-hand-farm>Start</button>`
         : st.ok && structure.type === 'forest' ? `<p class="dim">Select your axe, then chop the 10 logs of a tree. 10 logs.</p>
         <button class="primary hand-go" data-hand-tree>Start</button>`
-        : st.ok ? `<p class="dim">${escapeHtml(g.hint)} ${SWINGS} swings, one item for each hit.</p>
+        : st.ok ? `<p class="dim">${escapeHtml(g.hint)} ${SWINGS} swings. ${g.yields ? `Three hits give ${escapeHtml(describeMade(g.yields, (id) => itemName(id)))}.` : 'One item for each hit.'}</p>
         <div class="hand-bar" data-hand-bar hidden><div class="hand-win" data-hand-win></div><div class="hand-mark" data-hand-mark></div></div>
         <div class="hand-dots" data-hand-dots aria-hidden="true">${'<span></span>'.repeat(SWINGS)}</div>
         <button class="primary hand-go" data-hand-go>Start</button>`
@@ -1040,7 +1040,7 @@ export class DuiltUI {
       if (swing < SWINGS) return arm();
       cancelAnimationFrame(this.handFrame);
       const r = this.duilt.handWorkRound(structure, hits);
-      const list = Object.entries(r.made ?? {}).map(([id, n]) => `${n} ${itemName(id).toLowerCase()}`).join(', ');
+      const list = describeMade(r.made ?? {}, (id) => itemName(id));
       this.bus.emit('toast', r.ok
         ? { kind: list ? 'challenge' : 'xp', title: list ? `Made ${list}` : 'Nothing this time', body: `${hits} of ${SWINGS} swings landed` }
         : { kind: 'xp', title: r.reason ?? 'Could not work it' });
