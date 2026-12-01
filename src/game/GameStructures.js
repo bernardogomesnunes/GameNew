@@ -13,6 +13,7 @@ import { starterDesign } from '../prefabs/HouseDesigns.js';
 import { mineStairs } from '../duilt/mineStairs.js';
 import { isGround } from '../duilt/Cellar.js';
 import { CELLAR_DEPTH } from '../config/food.js';
+import { SoilMachine } from '../render/SoilMachine.js';
 import { AIR, quarterTurned, doorPart, doorBlock, isTrapdoor, isOpenTrapdoor, swungTrapdoor, isOpenGate, swungGate } from '../config/blocks.js';
 
 // The column claim tool — see beginClaimColumn. The height always grows up
@@ -55,6 +56,31 @@ export function buildingActions(structure) {
 export function sowFarm(structure, kind, sow) {
   const r = sow ? this.duilt.sowFarm(structure, kind) : this.duilt.unsowFarm(structure, kind);
   if (!r.ok) this.ui.toast({ kind: 'xp', title: sow ? "Can't put that in" : "Can't take that out", body: r.reason });
+}
+
+/** The soil cell for a farm game: the first Turned Soil block in the farm, else its centre on the lowest layer. */
+export function farmSoilCell(world, region) {
+  for (let y = region.minY; y <= region.maxY; y++) {
+    for (let x = region.minX; x <= region.maxX; x++) {
+      for (let z = region.minZ; z <= region.maxZ; z++) if (world.getBlock(x, y, z) === 21) return { x, y, z };
+    }
+  }
+  return { x: Math.floor((region.minX + region.maxX) / 2), y: region.minY, z: Math.floor((region.minZ + region.maxZ) / 2) };
+}
+
+/** MINI-3: the farm's 3D game. Refused like the panel's old bar (staffed, nothing sown, resting). */
+export function startHandFarm(structure) {
+  if (!this.duilt || structure?.type !== 'farm') return false;
+  const st = this.duilt.handWork.status(structure);
+  if (!st.ok) {
+    this.ui.toast({ kind: 'xp', title: st.reason, body: st.left ? `${Math.floor(st.left / 60)}:${String(st.left % 60).padStart(2, '0')} left` : '' });
+    return false;
+  }
+  this.soilMachine ??= new SoilMachine({ scene: this.scene, camera: this.camera, uiRoot: this.uiRoot, game: this.duilt,
+    onLeave: () => this.endMachine(), onDone: () => { this.editedAt = Date.now(); } });
+  this.soilMachine.use(structure);
+  this.openMachine(this.soilMachine, farmSoilCell(this.world, structure.region));
+  return true;
 }
 
 /** Add compost through a farm's panel, advancing all its growing crops one stage. */

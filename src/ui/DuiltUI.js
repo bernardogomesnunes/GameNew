@@ -915,11 +915,14 @@ export class DuiltUI {
     const rest = (n) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
     return `<div class="building-sec hand-work" data-hand>
       <h4>${escapeHtml(g.title)}</h4>
-      ${st.ok ? `<p class="dim">${escapeHtml(g.hint)} ${SWINGS} swings, ${g.logs ? `${g.logs.perHit} logs for each hit, at least ${g.logs.min}` : 'one item for each hit'}.</p>
+      ${st.ok && structure.type === 'farm' ? `<p class="dim">Pick a crop sown here, plant it, pick it. 5 food and 1 seed.</p>
+        <button class="primary hand-go" data-hand-farm>Start</button>`
+        : st.ok ? `<p class="dim">${escapeHtml(g.hint)} ${SWINGS} swings, ${g.logs ? `${g.logs.perHit} logs for each hit, at least ${g.logs.min}` : 'one item for each hit'}.</p>
         <div class="hand-bar" data-hand-bar hidden><div class="hand-win" data-hand-win></div><div class="hand-mark" data-hand-mark></div></div>
         <div class="hand-dots" data-hand-dots aria-hidden="true">${'<span></span>'.repeat(SWINGS)}</div>
         <button class="primary hand-go" data-hand-go>Start</button>`
-        : `<p class="dim" data-hand-rest>${escapeHtml(st.reason)}${st.left ? ` ${rest(st.left)} left.` : ''}</p>`}
+        : `<p class="dim" data-hand-rest>${escapeHtml(st.reason)}${st.left ? ` ${rest(st.left)} left.` : ''}</p>
+        ${structure.type === 'farm' && st.left ? `<button class="primary hand-go" data-hand-wait disabled>Start ${rest(st.left)}</button>` : ''}`}
     </div>`;
   }
 
@@ -931,6 +934,14 @@ export class DuiltUI {
     if (!root || !hw) return;
     const redraw = () => this.building?.id === structure.id && this.showBuilding(structure, this.buildingActionsCache);
     const st = hw.status(structure);
+    // MINI-3: a farm opens the 3D close-up instead of the bar.
+    const farmGo = root.querySelector('[data-hand-farm]');
+    if (farmGo) {
+      farmGo.addEventListener('click', () => {
+        if (this.game.startHandFarm?.(structure)) this.closePanel('panel-building');
+      });
+      return;
+    }
     if (!st.ok) {
       if (!st.left) return;
       this.handTimer = setInterval(() => {
@@ -939,6 +950,8 @@ export class DuiltUI {
         if (left <= 0) { clearInterval(this.handTimer); return redraw(); }
         const note = root.querySelector('[data-hand-rest]');
         if (note) note.textContent = `${st.reason} ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')} left.`;
+        const wait = root.querySelector('[data-hand-wait]');
+        if (wait) wait.textContent = `Start ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
       }, 1000);
       return;
     }

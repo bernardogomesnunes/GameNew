@@ -71,9 +71,10 @@ export class SoilView {
       g.add(m);
       return m;
     };
-    mesh(1, 1, 1, SOIL, 0, 0.5, 0);
+    // A hair larger than the world block it stands on, so the two do not z-fight.
+    mesh(1.004, 1.004, 1.004, SOIL, 0, 0.5, 0);
     // The furrows: one dark strip down the middle of the top face.
-    mesh(0.8, 0.02, 0.18, FURROW, 0, 1.01, 0);
+    mesh(0.8, 0.02, 0.18, FURROW, 0, 1.012, 0);
     this.seed = mesh(0.08, 0.05, 0.05, SEED, 0, 1.6, 0);
     this.seed.visible = false;
     this.leaf = mesh(1, 1, 1, crop.leaf, 0, 1, 0);

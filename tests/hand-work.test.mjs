@@ -44,12 +44,18 @@ const secondsPerItem = (g, s) => {
   // A round of three hits at each game.
   for (const [name, s] of [['forest', forest], ['quarry', quarry], ['mine', mine], ['farm', farm]]) {
     const before = g.inventory.slots.reduce((n, x) => n + (x?.count ?? 0), 0);
-    const r = g.handWorkRound(s, SWINGS);
+    // MINI-3: the farm is the 3D soil game: farmRound gives 5 fresh produce and 1 seed, the crop stays sown.
+    const r = name === 'farm' ? g.farmRound(s, 'carrot') : g.handWorkRound(s, SWINGS);
     const got = Object.values(r.made).reduce((n, v) => n + v, 0);
     const after = g.inventory.slots.reduce((n, x) => n + (x?.count ?? 0), 0);
     if (name === 'forest') {
       ok('forest: 3 hits make 12 logs, plus any leaves or fruit', r.ok && r.made.wood === 12 && after - before === got && Object.keys(r.made).every((id) => id in g.handProduces(s)));
       ok(`forest: rests ${r.left}s, as long as 3 swings at a worker's pace`, r.left === Math.round(SWINGS * secondsPerItem(g, s)));
+    } else if (name === 'farm') {
+      ok('farm: 5 vegetables and 1 carrot seed, all in the bag', r.ok && r.made.vegetables === 5 && r.made.seeds_carrot === 1 && got === 6 && after - before === 6);
+      ok('farm: the sown crop stays sown', s.seeds.join() === 'carrot');
+      ok(`farm: rests ${r.left}s, the full 3-swing round`, r.left === Math.max(MIN_REST, Math.round(SWINGS * secondsPerItem(g, s))));
+      ok('farm: a tap-bar round is refused while it rests', g.handWorkRound(s, 3).ok === false);
     } else {
       ok(`${name}: 3 hits make 3 items, all of what the building makes`, r.ok && got === 3 && after - before === 3 && Object.keys(r.made).every((id) => id in g.handProduces(s)));
       // No faster than a worker with their bonus.
