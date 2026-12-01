@@ -15,7 +15,7 @@ try {
   await server.listen();
   browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined,
     args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-  const page = await browser.newPage({ viewport: { width: 390, height: 780 }, isMobile: true, hasTouch: true });
+  const page = await browser.newPage({ viewport: { width: 390, height: 780 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.route('**/*', (route) => new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort());
@@ -67,6 +67,7 @@ try {
   const done = await page.evaluate(() => ({ say: document.querySelector('.soil-bar [data-soil-say]').textContent,
     food: farmCheck.bag.countOf('potato'), seed: farmCheck.bag.countOf('seeds_potato'), sown: [...farmCheck.s.seeds], full: window.__game.duilt.handWork.fullRest(farmCheck.s), left: window.__game.duilt.handWork.left(farmCheck.s) }));
   await shot('result');
+  assert.ok(done.say.startsWith('5 potatoes and 1 potato seed. '), done.say);
   assert.equal(done.food, 5, 'five potatoes');
   assert.equal(done.seed, 1, 'one new potato seed');
   assert.deepEqual(done.sown, ['carrot', 'potato'], 'the planted kind stays sown');

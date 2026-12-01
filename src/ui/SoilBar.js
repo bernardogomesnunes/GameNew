@@ -12,6 +12,12 @@ const PROMPT = {
   pull: 'Picking...',
 };
 
+/** "5 potatoes", "1 potato": the item's name, singular when n is 1. */
+const counted = (id, n) => {
+  const name = itemName(id).toLowerCase();
+  return `${n} ${n === 1 ? name.replace(/ies$/, 'y').replace(/oes$/, 'o').replace(/([^s])s$/, '$1') : name}`;
+};
+
 const restText = (n) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
 
 /**
@@ -47,7 +53,7 @@ export class SoilBar {
     if (step === 'result') {
       const r = m.result;
       const say = r.ok
-        ? `${Object.entries(r.made).map(([id, n]) => `${n} ${itemName(id).toLowerCase()}`).join(' and ')}. The farm rests ${restText(r.left)}.`
+        ? `${Object.entries(r.made).map(([id, n]) => counted(id, n)).join(' and ')}. The farm rests ${restText(r.left)}.`
         : r.reason;
       this.el.innerHTML = `<p class="counter-say" data-soil-say>${escapeHtml(say)}</p>
         <div class="counter-actions"><button class="primary" data-leave>Leave</button></div>`;
