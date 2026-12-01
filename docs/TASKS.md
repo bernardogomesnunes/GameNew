@@ -557,7 +557,7 @@ from items in the game; the owner sees them in game once built.
 | WORK-1 | **Production needs a worker.** A building makes goods only while a villager works there. To choose: whether old worlds switch at once or get a grace period. | Any agent + Owner | done, #388 |
 | WORK-2 | **A mini game per building.** Until villagers arrive, you can work a building yourself with a short mini game that makes a few items. One small game per building kind (fields, mill, quarry, wood mill). **Decided 27 November:** four mini games: wood, quarry, mine and farm. | Any agent | done, #390 |
 | WORK-3 | **New villagers take a job.** A villager who moves in goes to a building without a worker, matching their trade (VIL-3). | Any agent | done, #388 |
-| WORK-4 | **Work Hall: every kind of work.** Owner, 1 December: "Also the work hall only has normal work, it should have all options from available work, builder, farm, forest, quarry, carrying and more". The job picker lists Normal work, Builder, Carry supplies and one entry per workplace kind you have a working building for (Farm, Forest, Quarry, Mine, Kiln, Market, Town hall, Tavern, Temple, Village), with its free places, e.g. "Farm (1 free)". Picking one sends the villager to the nearest such building (from their home) with no worker; the 40-block rule is not applied, since the owner chose the place. With none free the pick is refused with the reason. Saved in `VillagerJobs` (`postings`); old saves load as normal work. Hand work stays refused at a staffed building. Tests: `tests/work-hall-all-jobs.test.mjs`. | Claude | in review, branch `claude/work-hall-all-jobs` |
+| WORK-4 | **Work Hall: every kind of work.** Owner, 1 December: "Also the work hall only has normal work, it should have all options from available work, builder, farm, forest, quarry, carrying and more". The job picker lists Normal work, Builder, Carry supplies and one entry per workplace kind you have a working building for (Farm, Forest, Quarry, Mine, Kiln, Market, Town hall, Tavern, Temple, Village), with its free places, e.g. "Farm (1 free)". Picking one sends the villager to the nearest such building (from their home) with no worker; the 40-block rule is not applied, since the owner chose the place. With none free the pick is refused with the reason. Saved in `VillagerJobs` (`postings`); old saves load as normal work. Hand work stays refused at a staffed building. Tests: `tests/work-hall-all-jobs.test.mjs`. | Claude | done (#415), branch `claude/work-hall-all-jobs` |
 
 
 ---
@@ -1350,7 +1350,7 @@ Owner, 1 December: "Minigames and gameplay mechanics are key for this game. I'd 
 | MINI-2 | The soil view (`src/render/SoilView.js`): one block of turned soil, seed, 4 stages in 3 seconds in the crop's colours, ripe glow, pick. Needs MINI-1. | Small | done (#416) |
 | MINI-3 | The farm game: Start in the farm panel opens the close-up; pick a sown crop, tap to plant, tap to pick, result card with 5 food and 1 seed. Phone and desktop input. Needs MINI-2. | Medium | done (#419) |
 | MINI-4 | The tree view (`src/render/TreeView.js`): 10 log blocks (trunk 6, two branches of 2), leaf canopy as scenery (not a target), lit log, crack, fall. Needs MINI-1. | Small | done (#418) |
-| MINI-5 | The forest game: Start in the forest panel opens the close-up; opens holding the selected hotbar item; chopping works only with an axe selected (tray or hotbar), else taps do nothing and a hint says to select the axe; only logs can be hit; 2 hits a block with a Stone Axe, 1 with the Dragon Axe; 10 logs. Removes the forest and farm bars. Needs MINI-3 and MINI-4. | Medium | in review |
+| MINI-5 | The forest game: Start in the forest panel opens the close-up; opens holding the selected hotbar item; chopping works only with an axe selected (tray or hotbar), else taps do nothing and a hint says to select the axe; only logs can be hit; 2 hits a block with a Stone Axe, 1 with the Dragon Axe; 10 logs. Removes the forest and farm bars. Needs MINI-3 and MINI-4. | Medium | done (#420) |
 
 ## The old planning docs (history)
 
@@ -1373,4 +1373,4 @@ was done; nothing in them is open that isn't listed above.
 | `plan-world-scale-and-villagers.md` | ChatGPT's plan for the bigger mountains, plains, giant trees and villagers' walking (#231). |
 
 ---
-- PLANKS-1 (review, with WORK-4): the craft batch button reads "×8 · makes 16". A log is 2 planks at the workbench, 3 at the planing bench. The old "×8" read as 8 planks per log.
+- PLANKS-1 (done, with WORK-4): the craft batch button reads "×8 · makes 16". A log is 2 planks at the workbench, 3 at the planing bench. The old "×8" read as 8 planks per log.
