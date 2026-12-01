@@ -23,12 +23,14 @@ export const MIN_REST = 5;
 /**
  * Each game: the building it works and its verb. A bar game has `speed` (bar
  * lengths a second) and `width` (share of the bar); a close-up game has
- * `closeUp`, the machine that plays it.
+ * `closeUp`, the machine that plays it. A bar game may have `yields`, the
+ * goods a full round of SWINGS hits makes (see `yieldFor`); without it each
+ * landed swing makes one item from the building's produce table.
  */
 export const HAND_GAMES = {
   forest: { id: 'wood', verb: 'Chop', title: 'Chop wood', tool: 'axe', closeUp: 'tree' },
-  quarry: { id: 'quarry', verb: 'Chip', title: 'Chip stone', tool: 'pickaxe', speed: 0.95, width: 0.2, hint: 'Tap Chip when the marker is on the crack.' },
-  mine: { id: 'mine', verb: 'Pick', title: 'Pick ore', tool: 'pickaxe', speed: 1.05, width: 0.18, hint: 'Tap Pick when the marker is on the seam.' },
+  quarry: { id: 'quarry', verb: 'Chip', title: 'Chip stone', tool: 'pickaxe', speed: 0.55, width: 0.3, yields: { stone: 5, stone_white: 2 }, hint: 'Tap Chip when the marker is on the crack.' },
+  mine: { id: 'mine', verb: 'Pick', title: 'Pick ore', tool: 'pickaxe', speed: 0.6, width: 0.28, hint: 'Tap Pick when the marker is on the seam.' },
   farm: { id: 'farm', verb: 'Plant', title: 'Work the soil', closeUp: 'soil' },
 };
 
@@ -37,6 +39,22 @@ export const isAxeItem = (id) => { const it = ITEMS_BY_ID.get(id); return it?.gl
 
 /** The game for a building type, or null when it has none. */
 export const gameFor = (type) => HAND_GAMES[type] ?? null;
+
+/** Goods for `hits` landed swings of a game with `yields`: each count scales by hits / SWINGS, rounded. */
+export function yieldFor(yields, hits) {
+  const made = {};
+  for (const [id, full] of Object.entries(yields)) {
+    const n = Math.round((full * hits) / SWINGS);
+    if (n > 0) made[id] = n;
+  }
+  return made;
+}
+
+/** "5 stone and 2 white stone": goods as text, a count of 1 plain. `name(id)` gives the display name. */
+export function describeMade(made, name = (id) => id) {
+  const parts = Object.entries(made).map(([id, n]) => `${n} ${String(name(id)).toLowerCase()}`);
+  return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : parts[0] ?? '';
+}
 
 /** Where the marker is on the bar (0 to 1) `t` seconds in: it sweeps there and back. */
 export function markerAt(t, speed) {
@@ -137,14 +155,15 @@ export class HandWork {
     const entry = this.state.get(s.id) ?? { left: 0, credit: {} };
     const total = Object.values(table).reduce((t, v) => t + v, 0);
     const credit = { ...entry.credit };
-    const made = {};
-    for (let i = 0; i < n; i++) {
+    let made = {};
+    if (st.game.yields) made = yieldFor(st.game.yields, n);
+    else for (let i = 0; i < n; i++) {
       for (const [id, v] of Object.entries(table)) credit[id] = (credit[id] ?? 0) + v;
       const pick = Object.keys(table).reduce((a, b) => (credit[b] > credit[a] ? b : a));
       credit[pick] -= total;
       made[pick] = (made[pick] ?? 0) + 1;
     }
-    if (n > 0 && !this.deliver(made)) return { ok: false, reason: 'No room for it in your bag or a storehouse.' };
+    if (Object.keys(made).length && !this.deliver(made)) return { ok: false, reason: 'No room for it in your bag or a storehouse.' };
     const left = Math.max(MIN_REST, Math.round(n * this.secondsPerItem(s)));
     this.state.set(s.id, { left, credit });
     return { ok: true, made, left };
