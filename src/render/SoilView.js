@@ -43,6 +43,12 @@ export class SoilView {
     return Math.min(RIPE_STAGE, Math.floor(this.grown / STAGE_GROW_SECONDS + 1e-6));
   }
 
+  /** Growth 0 to 1: 0 until the seed lands, then the stage clock over GROW_SECONDS, 1 when ripe or picked. */
+  get progress() {
+    if (this.phase === 'idle' || this.phase === 'dropping') return 0;
+    return Math.min(1, this.grown / GROW_SECONDS);
+  }
+
   /** Ripe and still in the soil. */
   get ripe() {
     return this.phase === 'ready';
