@@ -25,6 +25,8 @@ for (let z = -1; z <= 1; z++) {
   for (let x = -2; x <= 2; x++) CANOPY_CELLS.push({ x, y: 6, z });
   for (let x = -1; x <= 1; x++) CANOPY_CELLS.push({ x, y: 7, z });
 }
+/** The canopy's opacity while it is between the camera and the lit log. */
+export const CANOPY_FADE = 0.35;
 export const SWING_SECONDS = 0.25;
 export const FALL_SECONDS = 0.4;
 /** The index in TREE_CELLS whose fall also drops the canopy: the top trunk block. */
@@ -99,6 +101,7 @@ export class TreeView {
     this.felled = TREE_CELLS.map(() => false);
     this.fall = TREE_CELLS.map(() => -1);   // seconds into the fall, or -1
     this.canopyFall = -1;
+    this.canopyOpacity = 1;
     this.swing = -1;
     this.lit = 0;
     this.focus = this.litCentre(new THREE.Vector3());
@@ -217,6 +220,28 @@ export class TreeView {
     this.focus.lerp(target, Math.min(1, dt * 6));
     this.camera.position.set(this.focus.x, this.focus.y + c.up, this.focus.z + c.back);
     this.camera.lookAt(this.focus);
+    this.fadeCanopy(dt);
+  }
+
+  /** Whether the canopy lies between the camera and the lit log. */
+  canopyCovers() {
+    if (this.canopyFall >= 0 || !this.litCell) return false;
+    const b = this.base, to = this.litCentre(new THREE.Vector3());
+    const dir = to.clone().sub(this.camera.position), len = dir.length();
+    if (!(len > 0)) return false;
+    const box = new THREE.Box3(new THREE.Vector3(b.x - 2, b.y + 6, b.z - 1), new THREE.Vector3(b.x + 3, b.y + 8, b.z + 2));
+    const hit = new THREE.Ray(this.camera.position, dir.normalize()).intersectBox(box, new THREE.Vector3());
+    return !!hit && hit.distanceTo(this.camera.position) < len;
+  }
+
+  /** The canopy fades to 35% while it would hide the lit log, and comes back after. */
+  fadeCanopy(dt) {
+    if (this.canopyFall >= 0) return;
+    const m = this.canopy.material, target = this.canopyCovers() ? CANOPY_FADE : 1;
+    this.canopyOpacity = this.canopyOpacity ?? 1;
+    this.canopyOpacity += Math.max(-1, Math.min(1, (target - this.canopyOpacity) * Math.min(1, dt * 8 + (dt === 0 ? 1 : 0))));
+    m.opacity = this.canopyOpacity;
+    m.transparent = this.canopyOpacity < 0.999;
   }
 
   /** A falling mesh drops 1.5 blocks over FALL_SECONDS, fading, then hides. */

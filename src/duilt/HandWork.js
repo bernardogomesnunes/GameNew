@@ -1,34 +1,39 @@
 import { SETTLERS } from '../config/settlers.js';
+import { ITEMS_BY_ID } from '../config/items.js';
 
 /**
  * WORK-2: working a building yourself, before villagers come.
  *
- * Four small games, one per kind of building: chop wood at a forest, chip
- * stone at a quarry, pick ore at a mine, hoe a farm. Each is a marker that
- * sweeps a bar; tap in the lit window to land a swing. A round is SWINGS
- * swings, and each landed swing makes one item of what the building makes
- * (picked in the building's own proportions: wood 6 to leaves 1 to fruit 1
- * at a forest). The building then rests.
+ * Four small games, one per kind of building. The quarry and the mine are a
+ * marker that sweeps a bar; tap in the lit window to land a swing. A round
+ * is SWINGS swings, and each landed swing makes one item of what the
+ * building makes. The forest and the farm are 3D close-ups (MINI-3, MINI-5;
+ * docs/design/minigames-3d.md) and have no bar: `finishMade` ends them.
+ * The building then rests.
  *
  * The rest is what keeps it fair: it lasts as long as a worker, with their
- * bonus, would take to make the same number of swings' worth of items. The
- * forest is the exception on yield: each round gives at least 10 logs. Hand work is never
- * faster than a villager at that building, and it is refused while a
- * villager works there.
+ * bonus, would take to make the same number of swings' worth of items. Hand
+ * work is never faster than a villager at that building, and it is refused
+ * while a villager works there.
  */
 export const SWINGS = 3;
 /** Shortest rest after a round, in seconds, even for a round with no hit. */
 export const MIN_REST = 5;
 
-/** Each game: the building it works, its verb, how fast the marker moves (bar lengths a second) and how wide the window is (share of the bar). */
+/**
+ * Each game: the building it works and its verb. A bar game has `speed` (bar
+ * lengths a second) and `width` (share of the bar); a close-up game has
+ * `closeUp`, the machine that plays it.
+ */
 export const HAND_GAMES = {
-  // Owner, 27 November: "Each one should give at least 5 logs", then "Let's make 10". A round with
-  // a hit gives 4 logs a hit, never fewer than 10, on top of any leaves or fruit.
-  forest: { id: 'wood', verb: 'Chop', title: 'Chop wood', tool: 'axe', speed: 0.8, width: 0.24, hint: 'Tap Chop when the marker is in the lit notch.', logs: { perHit: 4, min: 10 } },
+  forest: { id: 'wood', verb: 'Chop', title: 'Chop wood', tool: 'axe', closeUp: 'tree' },
   quarry: { id: 'quarry', verb: 'Chip', title: 'Chip stone', tool: 'pickaxe', speed: 0.95, width: 0.2, hint: 'Tap Chip when the marker is on the crack.' },
   mine: { id: 'mine', verb: 'Pick', title: 'Pick ore', tool: 'pickaxe', speed: 1.05, width: 0.18, hint: 'Tap Pick when the marker is on the seam.' },
-  farm: { id: 'farm', verb: 'Hoe', title: 'Work the soil', tool: 'hoe', speed: 0.7, width: 0.26, hint: 'Tap Hoe when the marker is over the row.' },
+  farm: { id: 'farm', verb: 'Plant', title: 'Work the soil', closeUp: 'soil' },
 };
+
+/** An axe: the item the forest game's tool needs (glyph axe, fast on wood). */
+export const isAxeItem = (id) => { const it = ITEMS_BY_ID.get(id); return it?.glyph === 'axe' && it.effectiveness?.wood === 'fast'; };
 
 /** The game for a building type, or null when it has none. */
 export const gameFor = (type) => HAND_GAMES[type] ?? null;
@@ -75,16 +80,15 @@ export class HandWork {
   }
 
   /**
-   * { ok, reason, left, game } whether `s` can be worked by hand now. With
-   * `closeUp` a forest also needs an axe in the bag (MINI-1); the tap-bar
-   * round keeps working without one until MINI-5 removes it.
+   * { ok, reason, left, game } whether `s` can be worked by hand now. A
+   * forest also needs an axe in the bag.
    */
-  status(s, { closeUp = false } = {}) {
+  status(s) {
     const game = gameFor(s?.type);
     if (!game || !s.valid) return { ok: false, reason: 'Nothing to work by hand here.', game: null };
     if (this.staffed(s)) return { ok: false, reason: 'A villager works here.', game };
     if (!Object.keys(this.produces(s)).length) return { ok: false, reason: s.type === 'farm' ? 'Sow a seed in the farm first.' : 'It makes nothing yet.', game };
-    if (closeUp && s.type === 'forest' && this.hasAxe && !this.hasAxe()) return { ok: false, reason: 'You need an axe. Make a Stone Axe from wood and stone.', game };
+    if (s.type === 'forest' && this.hasAxe && !this.hasAxe()) return { ok: false, reason: 'You need an axe. Make a Stone Axe from wood and stone.', game };
     const left = this.left(s);
     if (left > 0) return { ok: false, reason: 'Resting.', left, game };
     return { ok: true, left: 0, game };
@@ -103,7 +107,7 @@ export class HandWork {
    * { ok:false, reason }. `tool` in the result is useTool's answer ('worn' when it broke).
    */
   finishMade(s, made, { tool = null, deliver = null } = {}) {
-    const st = this.status(s, { closeUp: true });
+    const st = this.status(s);
     if (!st.ok) return { ok: false, reason: st.reason === 'A villager works here.' ? 'A villager works here now.' : st.reason };
     if (!(deliver ?? this.deliver)(made)) return { ok: false, reason: 'No room for it in your bag or a storehouse.' };
     const worn = tool && this.useTool ? this.useTool(tool.id, tool.wear) : null;
@@ -120,6 +124,7 @@ export class HandWork {
   finish(s, hits) {
     const st = this.status(s);
     if (!st.ok) return { ok: false, reason: st.reason };
+    if (st.game.closeUp) return { ok: false, reason: 'Start it from the building panel.' };
     const n = Math.max(0, Math.min(SWINGS, Math.floor(hits) || 0));
     const table = this.produces(s);
     const entry = this.state.get(s.id) ?? { left: 0, credit: {} };
@@ -131,10 +136,6 @@ export class HandWork {
       const pick = Object.keys(table).reduce((a, b) => (credit[b] > credit[a] ? b : a));
       credit[pick] -= total;
       made[pick] = (made[pick] ?? 0) + 1;
-    }
-    const logs = gameFor(s.type)?.logs;
-    if (logs && n > 0) {
-      made[this.logOf(s)] = Math.max(logs.min, logs.perHit * n);
     }
     if (n > 0 && !this.deliver(made)) return { ok: false, reason: 'No room for it in your bag or a storehouse.' };
     const left = Math.max(MIN_REST, Math.round(n * this.secondsPerItem(s)));

@@ -917,12 +917,14 @@ export class DuiltUI {
       <h4>${escapeHtml(g.title)}</h4>
       ${st.ok && structure.type === 'farm' ? `<p class="dim">Pick a crop sown here, plant it, pick it. 5 food and 1 seed.</p>
         <button class="primary hand-go" data-hand-farm>Start</button>`
-        : st.ok ? `<p class="dim">${escapeHtml(g.hint)} ${SWINGS} swings, ${g.logs ? `${g.logs.perHit} logs for each hit, at least ${g.logs.min}` : 'one item for each hit'}.</p>
+        : st.ok && structure.type === 'forest' ? `<p class="dim">Select your axe, then chop the 10 logs of a tree. 10 logs.</p>
+        <button class="primary hand-go" data-hand-tree>Start</button>`
+        : st.ok ? `<p class="dim">${escapeHtml(g.hint)} ${SWINGS} swings, one item for each hit.</p>
         <div class="hand-bar" data-hand-bar hidden><div class="hand-win" data-hand-win></div><div class="hand-mark" data-hand-mark></div></div>
         <div class="hand-dots" data-hand-dots aria-hidden="true">${'<span></span>'.repeat(SWINGS)}</div>
         <button class="primary hand-go" data-hand-go>Start</button>`
         : `<p class="dim" data-hand-rest>${escapeHtml(st.reason)}${st.left ? ` ${rest(st.left)} left.` : ''}</p>
-        ${structure.type === 'farm' && st.left ? `<button class="primary hand-go" data-hand-wait disabled>Start ${rest(st.left)}</button>` : ''}`}
+        ${g.closeUp && st.left ? `<button class="primary hand-go" data-hand-wait disabled>Start ${rest(st.left)}</button>` : ''}`}
     </div>`;
   }
 
@@ -939,6 +941,14 @@ export class DuiltUI {
     if (farmGo) {
       farmGo.addEventListener('click', () => {
         if (this.game.startHandFarm?.(structure)) this.closePanel('panel-building');
+      });
+      return;
+    }
+    // MINI-5: a forest opens the tree close-up.
+    const treeGo = root.querySelector('[data-hand-tree]');
+    if (treeGo) {
+      treeGo.addEventListener('click', () => {
+        if (this.game.startHandTree?.(structure)) this.closePanel('panel-building');
       });
       return;
     }
