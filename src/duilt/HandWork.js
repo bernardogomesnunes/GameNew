@@ -57,8 +57,8 @@ export const landed = (pos, target, width) => Math.abs(pos - target) <= width / 
  * in a store or the bag and says whether they fit.
  */
 export class HandWork {
-  constructor({ produces, cycleSeconds, staffed = () => false, deliver }) {
-    Object.assign(this, { produces, cycleSeconds, staffed, deliver });
+  constructor({ produces, cycleSeconds, staffed = () => false, deliver, hasAxe = null, useTool = null }) {
+    Object.assign(this, { produces, cycleSeconds, staffed, deliver, hasAxe, useTool });
     /** structure id -> { left: seconds of rest, credit: { item: n } } */
     this.state = new Map();
   }
@@ -74,15 +74,43 @@ export class HandWork {
     return Math.ceil(this.state.get(s.id)?.left ?? 0);
   }
 
-  /** { ok, reason, left, game } whether `s` can be worked by hand now. */
-  status(s) {
+  /**
+   * { ok, reason, left, game } whether `s` can be worked by hand now. With
+   * `closeUp` a forest also needs an axe in the bag (MINI-1); the tap-bar
+   * round keeps working without one until MINI-5 removes it.
+   */
+  status(s, { closeUp = false } = {}) {
     const game = gameFor(s?.type);
     if (!game || !s.valid) return { ok: false, reason: 'Nothing to work by hand here.', game: null };
     if (this.staffed(s)) return { ok: false, reason: 'A villager works here.', game };
     if (!Object.keys(this.produces(s)).length) return { ok: false, reason: s.type === 'farm' ? 'Sow a seed in the farm first.' : 'It makes nothing yet.', game };
+    if (closeUp && s.type === 'forest' && this.hasAxe && !this.hasAxe()) return { ok: false, reason: 'You need an axe. Make a Stone Axe from wood and stone.', game };
     const left = this.left(s);
     if (left > 0) return { ok: false, reason: 'Resting.', left, game };
     return { ok: true, left: 0, game };
+  }
+
+  /** Seconds a full 3-swing round rests: what today's bar rests after 3 hits. */
+  fullRest(s) {
+    return Math.max(MIN_REST, Math.round(SWINGS * this.secondsPerItem(s)));
+  }
+
+  /**
+   * MINI-1: a close-up game ended with `made` goods. Re-checks the building,
+   * delivers (`deliver` overrides the default store-then-bag delivery),
+   * charges `tool` = { id, wear } and rests a full round. Nothing is given,
+   * worn or rested on a refusal. Returns { ok, made, left, tool } or
+   * { ok:false, reason }. `tool` in the result is useTool's answer ('worn' when it broke).
+   */
+  finishMade(s, made, { tool = null, deliver = null } = {}) {
+    const st = this.status(s, { closeUp: true });
+    if (!st.ok) return { ok: false, reason: st.reason === 'A villager works here.' ? 'A villager works here now.' : st.reason };
+    if (!(deliver ?? this.deliver)(made)) return { ok: false, reason: 'No room for it in your bag or a storehouse.' };
+    const worn = tool && this.useTool ? this.useTool(tool.id, tool.wear) : null;
+    const left = this.fullRest(s);
+    const entry = this.state.get(s.id) ?? { left: 0, credit: {} };
+    this.state.set(s.id, { left, credit: entry.credit });
+    return { ok: true, made, left, tool: worn };
   }
 
   /**
@@ -106,14 +134,18 @@ export class HandWork {
     }
     const logs = gameFor(s.type)?.logs;
     if (logs && n > 0) {
-      // The log is whatever the forest grows most of: oak, white or dark wood.
-      const log = Object.keys(table).reduce((a, b) => (table[b] > table[a] ? b : a));
-      made[log] = Math.max(logs.min, logs.perHit * n);
+      made[this.logOf(s)] = Math.max(logs.min, logs.perHit * n);
     }
     if (n > 0 && !this.deliver(made)) return { ok: false, reason: 'No room for it in your bag or a storehouse.' };
     const left = Math.max(MIN_REST, Math.round(n * this.secondsPerItem(s)));
     this.state.set(s.id, { left, credit });
     return { ok: true, made, left };
+  }
+
+  /** The log a forest makes: whatever it grows most of, oak, white or dark wood. */
+  logOf(s) {
+    const table = this.produces(s);
+    return Object.keys(table).reduce((a, b) => (table[b] > table[a] ? b : a));
   }
 
   tick(dt) {
