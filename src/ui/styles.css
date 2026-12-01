@@ -2563,3 +2563,17 @@ body.is-sleeping #building-hint { visibility: hidden; }
 .soil-bar [aria-pressed="true"] { outline: 3px solid #f1c84b; outline-offset: -3px; }
 .soil-bar .machine-action { display: block; width: 100%; min-height: 56px; margin: 8px 0 0; font-size: 18px; }
 .soil-bar .machine-action[disabled] { opacity: 0.5; }
+
+/* MINI-5: the forest game's bar. Absolute, like the farm's, for the same headless-screenshot reason. */
+.tree-bar { position: absolute; }
+.tree-bar .tree-left { margin: 0 0 6px; font-size: 12px; opacity: 0.8; }
+.tree-bar .tree-tray { display: grid; grid-template-columns: repeat(9, 1fr); gap: 3px; margin-bottom: 6px; }
+.tree-bar .tree-slot { position: relative; display: flex; align-items: center; justify-content: center; min-height: 44px; min-width: 0; padding: 2px; }
+.tree-bar .tree-key { position: absolute; top: 1px; left: 3px; font-size: 9px; opacity: 0.6; }
+.tree-bar .tree-wear { position: absolute; left: 3px; right: 3px; bottom: 2px; height: 3px; background: rgba(0, 0, 0, 0.3); border-radius: 2px; overflow: hidden; }
+.tree-bar .tree-wear i { display: block; height: 100%; background: #7bc043; }
+.tree-bar [aria-pressed="true"] { outline: 3px solid #f1c84b; outline-offset: -3px; }
+.tree-bar .counter-say.flash { animation: tree-flash 0.9s; }
+@keyframes tree-flash { 0%, 60% { color: #c0392b; transform: scale(1.04); } 100% { color: inherit; transform: none; } }
+.tree-bar .machine-action { display: block; width: 100%; min-height: 56px; margin: 8px 0 0; font-size: 18px; }
+.tree-bar .machine-action[disabled] { opacity: 0.5; }

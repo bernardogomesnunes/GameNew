@@ -14,7 +14,9 @@ import { mineStairs } from '../duilt/mineStairs.js';
 import { isGround } from '../duilt/Cellar.js';
 import { CELLAR_DEPTH } from '../config/food.js';
 import { SoilMachine } from '../render/SoilMachine.js';
-import { AIR, quarterTurned, doorPart, doorBlock, isTrapdoor, isOpenTrapdoor, swungTrapdoor, isOpenGate, swungGate } from '../config/blocks.js';
+import { TreeMachine } from '../render/TreeMachine.js';
+import { ITEMS_BY_ID, BARE_HANDS } from '../config/items.js';
+import { AIR, WATER, quarterTurned, doorPart, doorBlock, isTrapdoor, isOpenTrapdoor, swungTrapdoor, isOpenGate, swungGate } from '../config/blocks.js';
 
 // The column claim tool — see beginClaimColumn. The height always grows up
 // from the block you're pointing at, never down, so a claim never reaches
@@ -80,6 +82,59 @@ export function startHandFarm(structure) {
     onLeave: () => this.endMachine(), onDone: () => { this.editedAt = Date.now(); } });
   this.soilMachine.use(structure);
   this.openMachine(this.soilMachine, farmSoilCell(this.world, structure.region));
+  return true;
+}
+
+/**
+ * The ground block a forest game's tree grows from: the first solid block in
+ * the forest with 3 by 3 by 8 air above it, else the region's centre on its
+ * lowest layer.
+ */
+export function forestTreeCell(world, region) {
+  const air = (x, y, z) => world.getBlock(x, y, z) === AIR;
+  for (let y = region.minY; y <= region.maxY; y++) {
+    for (let x = region.minX; x <= region.maxX; x++) {
+      for (let z = region.minZ; z <= region.maxZ; z++) {
+        const b = world.getBlock(x, y, z);
+        if (b === AIR || b === WATER) continue;
+        let clear = true;
+        for (let dx = -1; dx <= 1 && clear; dx++) for (let dz = -1; dz <= 1 && clear; dz++) for (let dy = 1; dy <= 8 && clear; dy++) clear = air(x + dx, y + dy, z + dz);
+        if (clear) return { x, y, z };
+      }
+    }
+  }
+  return { x: Math.floor((region.minX + region.maxX) / 2), y: region.minY, z: Math.floor((region.minZ + region.maxZ) / 2) };
+}
+
+/** MINI-5: which of the 9 hotbar slots is selected (the hotbar's own rule), or -1. */
+export function hotbarSelected() {
+  const ui = this.ui, slots = this.duilt.inventory.slots.slice(0, 9);
+  return slots.findIndex((s, i) => {
+    if (!s) return ui.selectedItemId === BARE_HANDS && ui.handsSlot === i;
+    const spec = ITEMS_BY_ID.get(s.id);
+    return spec?.block != null ? !ui.selectedItemId && spec.block === ui.selectedBlockId : ui.selectedItemId === s.id;
+  });
+}
+
+/** MINI-5: selects hotbar slot `i` exactly as a tap on the hotbar does. */
+export function selectHotbarSlot(i) {
+  this.ui.q('#hotbar')?.querySelector(`.hotbar-slot[data-slot="${i}"]`)?.click();
+}
+
+/** MINI-5: the forest's 3D game. Refused like the panel (no axe, staffed, resting). */
+export function startHandTree(structure) {
+  if (!this.duilt || structure?.type !== 'forest') return false;
+  const st = this.duilt.handWork.status(structure);
+  if (!st.ok) {
+    this.ui.toast({ kind: 'xp', title: st.reason, body: st.left ? `${Math.floor(st.left / 60)}:${String(st.left % 60).padStart(2, '0')} left` : '' });
+    return false;
+  }
+  this.treeMachine ??= new TreeMachine({ scene: this.scene, camera: this.camera, uiRoot: this.uiRoot, game: this.duilt,
+    held: () => this.selectedItemId, slots: () => this.duilt.inventory.slots.slice(0, 9),
+    selected: () => this.hotbarSelected(), select: (i) => this.selectHotbarSlot(i),
+    onLeave: () => this.endMachine(), onDone: () => { this.editedAt = Date.now(); } });
+  this.treeMachine.use(structure);
+  this.openMachine(this.treeMachine, forestTreeCell(this.world, structure.region));
   return true;
 }
 

@@ -1,4 +1,4 @@
-// WORK-2: four hand-work mini games (forest, quarry, mine, farm).
+// WORK-2: four hand-work mini games (forest, quarry, mine, farm). The forest and the farm are 3D close-ups (MINI-3, MINI-5).
 import * as THREE from 'three';
 import { generateDuiltWorld } from '../src/world/StarterWorld.js';
 import { DuiltGame } from '../src/duilt/DuiltGame.js';
@@ -14,7 +14,9 @@ ok('other buildings have none', gameFor('house') === null && gameFor('market') =
 ok('marker sweeps 0 to 1 and back', markerAt(0, 1) === 0 && markerAt(1, 1) === 1 && markerAt(2, 1) === 0 && Math.abs(markerAt(0.5, 1) - 0.5) < 1e-9 && Math.abs(markerAt(1.5, 1) - 0.5) < 1e-9);
 ok('landed is inside half a width either side', landed(0.5, 0.5, 0.2) && landed(0.59, 0.5, 0.2) && !landed(0.61, 0.5, 0.2));
 ok('the window always fits the bar', [0, 0.5, 0.999].every((r) => { const w = 0.26, t = nextTarget(w, () => r); return t - w / 2 >= 0 && t + w / 2 <= 1; }));
-ok('every game is playable on a phone: window at least 18% of the bar, marker at most 1.1 bars a second', Object.values(HAND_GAMES).every((g) => g.width >= 0.18 && g.speed <= 1.1));
+ok('every bar game is playable on a phone: window at least 18% of the bar, marker at most 1.1 bars a second', Object.values(HAND_GAMES).filter((g) => !g.closeUp).every((g) => g.width >= 0.18 && g.speed <= 1.1));
+ok('the forest and the farm are close-ups with no bar fields', HAND_GAMES.forest.closeUp === 'tree' && HAND_GAMES.farm.closeUp === 'soil' && ['speed', 'width', 'logs', 'hint'].every((k) => !(k in HAND_GAMES.forest) && !(k in HAND_GAMES.farm)));
+ok('the quarry and the mine keep their bars', !HAND_GAMES.quarry.closeUp && !HAND_GAMES.mine.closeUp);
 
 // --- the rules ----------------------------------------------------------------
 const scene = new THREE.Scene();
@@ -35,6 +37,7 @@ const secondsPerItem = (g, s) => {
 {
   const { g, mk } = game();
   const forest = mk('forest'), quarry = mk('quarry'), mine = mk('mine'), farm = mk('farm');
+  g.inventory.add('axe', 1);
   ok('all four can be worked at the start (farm needs a seed)', [forest, quarry, mine].every((s) => g.handWork.status(s).ok) && !g.handWork.status(farm).ok);
   ok('an empty farm says to sow', /Sow a seed/.test(g.handWork.status(farm).reason));
   farm.seeds = ['carrot'];
@@ -45,11 +48,11 @@ const secondsPerItem = (g, s) => {
   for (const [name, s] of [['forest', forest], ['quarry', quarry], ['mine', mine], ['farm', farm]]) {
     const before = g.inventory.slots.reduce((n, x) => n + (x?.count ?? 0), 0);
     // MINI-3: the farm is the 3D soil game: farmRound gives 5 fresh produce and 1 seed, the crop stays sown.
-    const r = name === 'farm' ? g.farmRound(s, 'carrot') : g.handWorkRound(s, SWINGS);
+    const r = name === 'farm' ? g.farmRound(s, 'carrot') : name === 'forest' ? g.treeRound(s, 'axe') : g.handWorkRound(s, SWINGS);
     const got = Object.values(r.made).reduce((n, v) => n + v, 0);
     const after = g.inventory.slots.reduce((n, x) => n + (x?.count ?? 0), 0);
     if (name === 'forest') {
-      ok('forest: 3 hits make 12 logs, plus any leaves or fruit', r.ok && r.made.wood === 12 && after - before === got && Object.keys(r.made).every((id) => id in g.handProduces(s)));
+      ok('forest: the round makes 10 logs and nothing else', r.ok && r.made.wood === 10 && got === 10 && after - before === 10);
       ok(`forest: rests ${r.left}s, as long as 3 swings at a worker's pace`, r.left === Math.round(SWINGS * secondsPerItem(g, s)));
     } else if (name === 'farm') {
       ok('farm: 5 vegetables and 1 carrot seed, all in the bag', r.ok && r.made.vegetables === 5 && r.made.seeds_carrot === 1 && got === 6 && after - before === 6);
@@ -63,35 +66,26 @@ const secondsPerItem = (g, s) => {
       ok(`${name}: rests ${r.left}s, so ${got} items are no faster than a worker`, got / r.left <= workerRate * 1.01);
     }
     ok(`${name}: it rests, then refuses`, !g.handWork.status(s).ok && g.handWork.status(s).reason === 'Resting.');
-    ok(`${name}: a second round is refused while resting`, g.handWorkRound(s, 3).ok === false);
+    ok(`${name}: a second round is refused while resting`, (name === 'forest' ? g.treeRound(s, 'axe') : g.handWorkRound(s, 3)).ok === false);
     g.handWork.tick(r.left - 1);
     ok(`${name}: still resting a second before the end`, !g.handWork.status(s).ok);
     g.handWork.tick(1);
     ok(`${name}: ready again after the rest`, g.handWork.status(s).ok);
   }
 
-  // Misses.
-  const miss = g.handWorkRound(forest, 0);
-  ok('no hit: nothing made, short rest', miss.ok && Object.keys(miss.made).length === 0 && miss.left === MIN_REST);
-  g.handWork.tick(MIN_REST);
+  // A bar round is refused at a close-up building, and a quarry hit count is capped.
+  ok('the tap-bar round is refused at a forest', g.handWorkRound(forest, 3).ok === false);
   ok('hits are capped at the swings', Object.values(g.handWorkRound(quarry, 99).made).reduce((n, v) => n + v, 0) === SWINGS);
   g.handWork.tick(9999);
-  ok('forest: one hit still gives 10 logs', g.handWorkRound(forest, 1).made.wood === 10);
-  g.handWork.tick(9999);
-  ok('forest: two hits give 10 logs', g.handWorkRound(forest, 2).made.wood === 10);
+  const miss = g.handWorkRound(mine, 0);
+  ok('no hit: nothing made, short rest', miss.ok && Object.keys(miss.made).length === 0 && miss.left === MIN_REST);
   g.handWork.tick(9999);
 
-  // Items follow the building's own proportions.
-  const table = g.handProduces(forest), total = Object.values(table).reduce((n, v) => n + v, 0);
-  const counts = {};
-  for (let i = 0; i < total; i++) {
-    const r = g.handWorkRound(forest, SWINGS);
-    for (const [k, v] of Object.entries(r.made)) counts[k] = (counts[k] ?? 0) + v;
-    g.handWork.tick(9999);
-  }
-  // total rounds of 3 hits = 3*total items; the forest's earlier rounds were folded into the carry as well.
-  const sum = Object.values(counts).reduce((n, v) => n + v, 0);
-  ok('forest: every round gives at least 10 logs, and only what the forest grows', counts.wood >= 10 * total && Object.keys(counts).every((k) => k in table));
+  // The axe check is the default for a forest.
+  const bare = game();
+  const f2 = bare.mk('forest');
+  bare.g.inventory.slots = bare.g.inventory.slots.map(() => null);
+  ok('a forest is refused without an axe', !bare.g.handWork.status(f2).ok && /axe/.test(bare.g.handWork.status(f2).reason));
 
   // A villager at work: refused.
   g.settlers.people.push({ id: 1, name: 'Ana', homeId: 99, workId: quarry.id, hungry: false, band: 'content', mood: 80 });
