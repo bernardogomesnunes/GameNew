@@ -128,6 +128,12 @@ export const MAX_PINS = 50, PIN_NAME_MAX = 24;
 /** The Sky King's gifts (IMP-31): a sky sword, a set of sky armour, and gold ingots. */
 export const SKY_GIFT = { sword_sky: 1, armour_sky_head: 1, armour_sky_body: 1, armour_sky_legs: 1, armour_sky_feet: 1, gold: 20 };
 
+/** MINI-1: food a farm close-up picks, and logs a forest close-up cuts. */
+const FARM_ROUND_FOOD = 5;
+const TREE_LOGS = 10;
+/** An axe: the item the forest game's tool needs (glyph axe, fast on wood). */
+const isAxeItem = (id) => { const it = ITEMS_BY_ID.get(id); return it?.glyph === 'axe' && it.effectiveness?.wood === 'fast'; };
+
 export class DuiltGame {
   constructor({ world, scene, bus, age = 1, sandbox = false }) {
     this.world = world;
@@ -272,6 +278,8 @@ export class DuiltGame {
       cycleSeconds: (s) => intervalAt(STRUCTURES_BY_ID.get(s.type), s.tier ?? 0) * this.structures.dayScale,
       staffed: (s) => !this.sandbox && this.settlers.staffedIds().has(s.id),
       deliver: (payload) => this.structures.deliver(payload),
+      hasAxe: () => this.inventory.slots.some((x) => x && isAxeItem(x.id)), // MINI-1
+      useTool: (id, n) => this.inventory.useTool(id, n),
     });
     // CRAFT3D-1: each carpentry counter's furniture in progress.
     this.counters = new Counters({ bag: () => this.inventory, deliver: (payload) => this.structures.deliver(payload) });
@@ -1802,6 +1810,50 @@ export class DuiltGame {
   handWorkRound(s, hits) {
     const r = this.handWork.finish(s, hits);
     if (r.ok && Object.keys(r.made).length) this.bus?.emit('structure:produced', { gained: r.made });
+    return r;
+  }
+
+  /**
+   * MINI-1: a farm close-up ended with `kind` picked. `kind` must be sown in
+   * `s.seeds` (it stays there). Gives 5 of its produce, fresh, and 1 new
+   * seed, the seed to the bag first. Returns { ok, made, left | reason }.
+   */
+  farmRound(s, kind) {
+    if (s?.type !== 'farm') return { ok: false, reason: 'Nothing to work by hand here.' };
+    const crop = CROPS_BY_KIND.get(kind);
+    if (!crop || !(s.seeds ?? []).includes(kind)) return { ok: false, reason: 'That crop is not sown in this farm.' };
+    const seed = `seeds_${kind}`;
+    const made = { [crop.produce]: FARM_ROUND_FOOD, [seed]: 1 };
+    const bag = this.inventory;
+    // All or none: the seed tries the bag first, then rides with the food into a store.
+    const deliver = (payload) => {
+      const snap = bag.slots.map((x) => x && { ...x });
+      const { [seed]: _seed, ...food } = payload;
+      const seedLeft = bag.add(seed, 1);
+      if (this.structures.deliver(seedLeft > 0 ? { ...food, [seed]: 1 } : food)) return true;
+      bag.slots = snap;
+      bag.changed();
+      return false;
+    };
+    const r = this.handWork.finishMade(s, made, { deliver });
+    if (r.ok) this.bus?.emit('structure:produced', { gained: r.made });
+    return r;
+  }
+
+  /**
+   * MINI-1: a forest close-up ended with every log cut, the axe `toolId`
+   * selected. Gives 10 logs of the forest's wood and charges 10 wear after
+   * they land. Returns { ok, made, left, broke | reason }.
+   */
+  treeRound(s, toolId) {
+    if (s?.type !== 'forest') return { ok: false, reason: 'Nothing to work by hand here.' };
+    if (!isAxeItem(toolId) || !this.inventory.findTool(toolId)) return { ok: false, reason: 'You need an axe. Make a Stone Axe from wood and stone.' };
+    const made = { [this.handWork.logOf(s)]: TREE_LOGS };
+    const r = this.handWork.finishMade(s, made, { tool: { id: toolId, wear: TREE_LOGS } });
+    if (!r.ok) return r;
+    r.broke = r.tool === 'worn';
+    if (r.broke) this.bus?.emit('toast', { kind: 'xp', title: `${itemName(toolId)} broke`, body: 'Worn out. Craft another' });
+    this.bus?.emit('structure:produced', { gained: r.made });
     return r;
   }
 
