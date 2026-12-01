@@ -1361,3 +1361,4 @@ was done; nothing in them is open that isn't listed above.
 | `plan-world-scale-and-villagers.md` | ChatGPT's plan for the bigger mountains, plains, giant trees and villagers' walking (#231). |
 
 ---
+- PLANKS-1 (review, with WORK-4): the craft batch button reads "×8 · makes 16". A log is 2 planks at the workbench, 3 at the planing bench. The old "×8" read as 8 planks per log.

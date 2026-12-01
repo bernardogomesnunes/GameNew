@@ -3088,7 +3088,7 @@ export class DuiltUI {
               Press it and it tells you why.
             -->
             <button class="secondary${r.ok ? '' : ' cannot'}" data-craft="${r.id}" data-times="1">${verb}</button>
-            ${r.batch && r.maxBatch > 1 ? `<button class="secondary" data-craft="${r.id}" data-times="${r.maxBatch}">×${r.maxBatch}</button>` : ''}
+            ${r.batch && r.maxBatch > 1 ? `<button class="secondary" data-craft="${r.id}" data-times="${r.maxBatch}" title="Make it ${r.maxBatch} times">×${r.maxBatch} · makes ${r.study ? r.maxBatch : r.output.count * r.maxBatch}</button>` : ''}
           </div>
           ${r.reason ? `<div class="recipe-why warn">${r.reason}</div>` : ''}
         </div>`;
