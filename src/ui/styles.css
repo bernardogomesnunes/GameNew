@@ -2577,7 +2577,7 @@ body.is-sleeping #building-hint { visibility: hidden; }
 .tree-bar [aria-pressed="true"] { outline: 3px solid #f1c84b; outline-offset: -3px; }
 .tree-bar .counter-say.flash { animation: tree-flash 0.9s; }
 @keyframes tree-flash { 0%, 60% { color: #c0392b; transform: scale(1.04); } 100% { color: inherit; transform: none; } }
-/* MINI-6: Chop left, Leave right, one row, same height */
+/* MINI-6, MINI-8: Leave left, Chop right, one row, same height */
 .tree-bar .tree-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .tree-bar .tree-actions button { min-width: 0; min-height: 56px; margin: 0; font-size: 18px; }
 .tree-bar [data-act][disabled] { opacity: 0.5; }

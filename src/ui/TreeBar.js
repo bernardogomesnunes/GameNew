@@ -11,8 +11,8 @@ const counted = (id, n) => `${n} ${itemName(id).toLowerCase()}${n === 1 ? '' : '
 /**
  * MINI-5: the buttons over the tree close-up. The prompt, the hotbar tray
  * (9 slots, the selected one marked), then one bottom row of two buttons of
- * the same height: Chop on the left, which does what a tap on a log does, and
- * Leave on the right. At the end the result card has Leave alone.
+ * the same height: Leave on the left and Chop on the right, which does what a
+ * tap on a log does. At the end the result card has Leave alone.
  */
 export class TreeBar {
   constructor({ root, machine, onLeave = () => {} }) {
@@ -57,8 +57,8 @@ export class TreeBar {
       <p class="tree-left" data-tree-left>${n} ${n === 1 ? 'log' : 'logs'} left</p>
       <div class="tree-tray" data-tray>${m.slots().map((s, i) => this.slot(s, i, i === sel)).join('')}</div>
       <div class="counter-actions tree-actions">
-        <button class="primary" data-act ${step === 'chop' ? '' : 'disabled'}>${step === 'chop' ? 'Chop' : 'Wait'}</button>
         <button class="secondary" data-leave>Leave</button>
+        <button class="primary" data-act ${step === 'chop' ? '' : 'disabled'}>${step === 'chop' ? 'Chop' : 'Wait'}</button>
       </div>`;
   }
 
