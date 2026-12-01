@@ -1340,6 +1340,18 @@ Owner, 29 November: "Food goes bad, except If it's put on jars. Food in the caul
 | FOOD-8 | Cellar building (Age 3): placed on a block, it digs a 5 by 5 stone brick room under it, with 1 block of earth on top, a stair down and a door. Needs FOOD-7. | Medium | done (#411) |
 | FOOD-9 | Granaries keep fruit and cereal as long as a cellar (100 to 200 days); other food there spoils at the normal rate. Granaries start taking fruit (`apple`, `grape`, `raspberry`, `passion_fruit`). No cereal item exists yet (no wheat, grain or flour). Read from a cut-off answer: "Storehouses no,, granaries fruit anc cereal as"; the owner can correct it. Needs FOOD-1. | Small | done (#409) |
 
+## 16. Mini games in 3D (1 December)
+
+Owner, 1 December: "Minigames and gameplay mechanics are key for this game. I'd like it to be more immersive. So for farms, there's a start button that would prompt me to choose the food I'd want, then like 3d view of one block of turned soil, and picking the seeds to plant, it would grow In a couple of seconds. Iand I'd pick it, and it would give me food. It'd give me 5 items 1 seed. For wood, I'd get to a 3d view next to a tree and I'd need to use my hammer to cut it, o could select the hammer while in the mini game, and after cutting all the blocks from the tree, I'd receive the 10 blocks." Answers: the tool is the axe; quarry and mine keep their bars; the rest and the staffed rule stay; "Pick a seed from the ones that are placed there not from the bag, we need to keep this for workers. 5 food 1 seed." Design: `docs/design/minigames-3d.md`. One PR each, in this order (MINI-2 and MINI-4 can run in parallel). Owner answers, 1 December: "Keep the seed on the farm, one new to the inventory"; farm rest stays 12:30; "Start with whatever item is selected, the user needs to have the axe for it to work so it needs to select the axe"; "the user needs to break only the logs, and I think they are logs". No owner checks open.
+
+| ID | What | Size | Status |
+|---|---|---|---|
+| MINI-1 | **Rules core.** `HandWork.finishMade`, `farmRound(s, kind)` and `treeRound(s, toolId)`. Farm: a kind from `s.seeds` only, 5 produce fresh plus 1 new seed to the bag, the kind stays sown. Forest: needs an axe selected, 10 logs of the forest's wood, 10 wear charged at the end. Rest equals today's full 3-swing round (forest 4:41, farm 12:30 at tier 0). Staffed and full-bag refusals give nothing. | Small | planned |
+| MINI-2 | The soil view (`src/render/SoilView.js`): one block of turned soil, seed, 4 stages in 3 seconds in the crop's colours, ripe glow, pick. Needs MINI-1. | Small | planned |
+| MINI-3 | The farm game: Start in the farm panel opens the close-up; pick a sown crop, tap to plant, tap to pick, result card with 5 food and 1 seed. Phone and desktop input. Needs MINI-2. | Medium | planned |
+| MINI-4 | The tree view (`src/render/TreeView.js`): 10 log blocks (trunk 6, two branches of 2), leaf canopy as scenery (not a target), lit log, crack, fall. Needs MINI-1. | Small | planned |
+| MINI-5 | The forest game: Start in the forest panel opens the close-up; opens holding the selected hotbar item; chopping works only with an axe selected (tray or hotbar), else taps do nothing and a hint says to select the axe; only logs can be hit; 2 hits a block with a Stone Axe, 1 with the Dragon Axe; 10 logs. Removes the forest and farm bars. Needs MINI-3 and MINI-4. | Medium | planned |
+
 ## The old planning docs (history)
 
 Moved to `docs/history/`. They're the record of what was asked and how it
