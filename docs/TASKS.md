@@ -1351,6 +1351,7 @@ Owner, 1 December: "Minigames and gameplay mechanics are key for this game. I'd 
 | MINI-3 | The farm game: Start in the farm panel opens the close-up; pick a sown crop, tap to plant, tap to pick, result card with 5 food and 1 seed. Phone and desktop input. Needs MINI-2. | Medium | done (#419) |
 | MINI-4 | The tree view (`src/render/TreeView.js`): 10 log blocks (trunk 6, two branches of 2), leaf canopy as scenery (not a target), lit log, crack, fall. Needs MINI-1. | Small | done (#418) |
 | MINI-5 | The forest game: Start in the forest panel opens the close-up; opens holding the selected hotbar item; chopping works only with an axe selected (tray or hotbar), else taps do nothing and a hint says to select the axe; only logs can be hit; 2 hits a block with a Stone Axe, 1 with the Dragon Axe; 10 logs. Removes the forest and farm bars. Needs MINI-3 and MINI-4. | Medium | done (#420) |
+| MINI-6 | **The plain tree and the one-row bar.** Owner change to MINI-4 and MINI-5: the tree is a straight trunk of 4 log blocks, no branches, under the world's canopy; chop top log down; 2 hits a block with a Stone Axe (8 taps), 1 with the Dragon Axe (4 taps); reward stays 10 logs, wear 10. The camera stands still and frames the whole tree on 390x780 and 1280x720. The bar's bottom row is Chop left, Leave right, same height; the end card keeps one Leave. Done when merged. | Small | in review |
 
 ## The old planning docs (history)
 

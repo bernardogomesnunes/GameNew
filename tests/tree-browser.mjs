@@ -1,6 +1,6 @@
 // MINI-5 in a real page: a forest, Start in its panel. No axe owned: refused.
 // Non-axe selected: taps do nothing. Select the axe in the tray. Stone Axe:
-// 20 taps, 10 logs in the bag, wear 10, rest shown.
+// 8 taps (4 logs, 2 hits each), 10 logs in the bag, wear 10, rest shown.
 import assert from 'node:assert/strict';
 import { createServer } from 'vite';
 import { chromium } from 'playwright';
@@ -16,7 +16,10 @@ try {
   await server.listen();
   browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined,
     args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-  const page = await browser.newPage({ viewport: { width: 390, height: 780 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
+  // TREE_VIEWPORT=1280x720 runs the same round on a desktop screen; the default is a 390x780 phone.
+  const [vw, vh] = (process.env.TREE_VIEWPORT || '390x780').split('x').map(Number);
+  const page = await browser.newPage({ viewport: { width: vw, height: vh }, isMobile: vw < 600, hasTouch: true, deviceScaleFactor: 1 });
+  page.setDefaultTimeout(150_000);   // software GL makes a 1280x720 frame slow, and a tap waits for one
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.route('**/*', (route) => new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort());
@@ -24,7 +27,7 @@ try {
   await page.waitForFunction(() => window.__game && !window.__game.booting
     && (!document.querySelector('#loading') || document.querySelector('#loading').classList.contains('ld-gone')), null, { timeout: 120_000 });
   mkdirSync('artifacts/minigames', { recursive: true });
-  const shot = async (name) => { await page.waitForTimeout(800); await page.screenshot({ path: `artifacts/minigames/tree-${name}.png`, timeout: 90_000 }); };
+  const shot = async (name) => { await page.waitForTimeout(800); await page.screenshot({ path: `artifacts/minigames/tree-${name}${vw < 600 ? '' : `-${vw}x${vh}`}.png`, timeout: 90_000 }); };
   await page.evaluate(async () => {
     const game = window.__game;
     game.newWorld({ mode: 'creative', name: 'Forest', seed: 71823, silent: true });
@@ -76,12 +79,23 @@ try {
     return [(c.x + 1) / 2 * innerWidth, (1 - c.y) / 2 * innerHeight];
   });
   await shot('no-axe');
+  // One bottom row: Chop left, Leave right, same height, inside the bar, no sideways overflow.
+  const row = await page.evaluate(() => {
+    const r = (q) => { const b = document.querySelector(q).getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom, h: b.height }; };
+    const bar = r('.tree-bar'), chop = r('.tree-bar [data-act]'), leave = r('.tree-bar [data-leave]'), tray = r('.tree-bar [data-tray]');
+    return { bar, chop, leave, tray, say: r('.tree-bar [data-tree-say]'), sw: document.documentElement.scrollWidth, iw: innerWidth, barSw: document.querySelector('.tree-bar').scrollWidth, barCw: document.querySelector('.tree-bar').clientWidth };
+  });
+  assert.ok(row.chop.r <= row.leave.l, 'Chop is left of Leave');
+  assert.ok(Math.abs(row.chop.t - row.leave.t) < 1 && Math.abs(row.chop.h - row.leave.h) < 1, 'same row, same height');
+  assert.ok(row.tray.b <= row.chop.t && row.say.b <= row.tray.t, 'text and tray above the row');
+  assert.ok(row.chop.l >= row.bar.l && row.leave.r <= row.bar.r, 'buttons inside the bar');
+  assert.ok(row.sw <= row.iw && row.barSw <= row.barCw, 'no overflow');
   // Non-axe selected: taps on the log and the big button do nothing.
   const [lx, ly] = await logAt();
   await page.touchscreen.tap(lx, ly);
   await page.locator('.tree-bar [data-act]').tap();
   await page.waitForTimeout(400);
-  assert.deepEqual(await state(), { left: 10, hits: 0, swinging: false }, 'no swing, no crack');
+  assert.deepEqual(await state(), { left: 4, hits: 0, swinging: false }, 'no swing, no crack');
   assert.equal(await page.evaluate(() => forestCheck.bag.slots[0].wear), 0, 'no wear');
   // Select the axe in the tray.
   await page.locator('.tree-slot[data-slot="3"]').tap();
@@ -89,18 +103,19 @@ try {
   assert.equal(await page.evaluate(() => window.__game.selectedItemId), 'axe', 'the game selection follows the tray');
   assert.equal(await page.evaluate(() => document.querySelector('.tree-slot[aria-pressed="true"]')?.dataset.slot), '3');
   // Sky does nothing.
-  await page.touchscreen.tap(195, 30);
+  await page.touchscreen.tap(vw / 2, 30);
   await page.waitForTimeout(300);
   assert.equal((await state()).hits, 0, 'sky is not a target');
-  // Stone Axe: 20 taps, some on the log in the picture, the rest on the big button.
+  // Stone Axe: 8 taps, some on the log in the picture, the rest on the Chop button.
   const idle = () => page.waitForFunction(() => !window.__game.treeMachine.view.swinging, null, { timeout: 30_000 });
-  for (let i = 0; i < 20; i++) {
-    if (i === 19) { assert.equal((await state()).left, 1, 'one log left before the 20th tap'); await shot('last-log'); }
+  for (let i = 0; i < 8; i++) {
+    if (i === 7) { assert.equal((await state()).left, 1, 'one log left before the 8th tap'); await shot('last-log'); }
     if (i % 3 === 0) { const [x, y] = await logAt(); await page.touchscreen.tap(x, y); } else await page.locator('.tree-bar [data-act]').tap();
     if (i === 0) await shot('chop');
     await idle();
-    if (i === 0) assert.deepEqual(await state(), { left: 10, hits: 1, swinging: false }, 'the first hit cracks, it does not fell');
-    if (i === 1) assert.equal((await state()).left, 9, 'two hits fell a log');
+    if (i === 3) await shot('mid');
+    if (i === 0) assert.deepEqual(await state(), { left: 4, hits: 1, swinging: false }, 'the first hit cracks, it does not fell');
+    if (i === 1) assert.equal((await state()).left, 3, 'two hits fell a log');
   }
   await page.waitForFunction(() => /rests/.test(document.querySelector('.tree-bar [data-tree-say]')?.textContent ?? ''), null, { timeout: 30_000 });
   const done = await page.evaluate(() => ({ say: document.querySelector('.tree-bar [data-tree-say]').textContent,
@@ -112,6 +127,8 @@ try {
   assert.ok(done.say.startsWith('10 oak logs. The forest rests '), done.say);
   assert.ok(done.say.includes(`The forest rests ${clock}.`), done.say);
   assert.equal(done.left, done.full);
+  assert.equal(await page.locator('.tree-bar button[data-leave]').count(), 1, 'the end card has one Leave');
+  assert.equal(await page.locator('.tree-bar [data-act]').count(), 0, 'and no Chop');
   await page.locator('.tree-bar [data-leave]').tap();
   await page.waitForFunction(() => document.querySelector('.tree-bar').hidden);
   await page.evaluate(() => window.__game.ui.openBuilding(forestCheck.s, window.__game.buildingActions(forestCheck.s)));
@@ -119,5 +136,5 @@ try {
   assert.match(await page.locator('[data-hand-wait]').textContent(), /^Start \d+:\d\d$/);
   assert.equal(await page.locator('[data-hand-wait]').isDisabled(), true);
   assert.deepEqual(errors, []);
-  console.log('PASS forest game: no axe refused, non-axe does nothing, tray selects the axe, 20 taps, 10 logs, wear 10, rest shown');
+  console.log('PASS forest game: no axe refused, non-axe does nothing, tray selects the axe, 8 taps, 4 logs, 10 logs in the bag, wear 10, rest shown');
 } finally { await browser?.close(); await server.close(); }

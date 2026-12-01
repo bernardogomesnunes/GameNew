@@ -10,8 +10,9 @@ const counted = (id, n) => `${n} ${itemName(id).toLowerCase()}${n === 1 ? '' : '
 
 /**
  * MINI-5: the buttons over the tree close-up. The prompt, the hotbar tray
- * (9 slots, the selected one marked), one big Chop button that does what a
- * tap on a log does, Leave, and at the end the result card.
+ * (9 slots, the selected one marked), then one bottom row of two buttons of
+ * the same height: Chop on the left, which does what a tap on a log does, and
+ * Leave on the right. At the end the result card has Leave alone.
  */
 export class TreeBar {
   constructor({ root, machine, onLeave = () => {} }) {
@@ -55,10 +56,10 @@ export class TreeBar {
     this.el.innerHTML = `<p class="counter-say" data-tree-say>${escapeHtml(say)}</p>
       <p class="tree-left" data-tree-left>${n} ${n === 1 ? 'log' : 'logs'} left</p>
       <div class="tree-tray" data-tray>${m.slots().map((s, i) => this.slot(s, i, i === sel)).join('')}</div>
-      <div class="counter-actions">
+      <div class="counter-actions tree-actions">
+        <button class="primary" data-act ${step === 'chop' ? '' : 'disabled'}>${step === 'chop' ? 'Chop' : 'Wait'}</button>
         <button class="secondary" data-leave>Leave</button>
-      </div>
-      <button class="primary machine-action" data-act ${step === 'chop' ? '' : 'disabled'}>${step === 'chop' ? 'Chop' : 'Wait'}</button>`;
+      </div>`;
   }
 
   /** Draws the eye to the prompt when a tap did nothing for want of an axe. */
