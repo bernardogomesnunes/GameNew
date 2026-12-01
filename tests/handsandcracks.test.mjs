@@ -41,7 +41,7 @@ ok('an empty hotbar slot can be picked, and is bare hands',
   /if \(slot\.dataset\.hands\) \{ this\.selectHands\(Number\(slot\.dataset\.slot\)\); return; \}/.test(ui)
   && /selectHands\(i\) \{\s*this\.selectedItemId = BARE_HANDS;/.test(ui) && /data-name="Bare hands"/.test(ui));
 ok('by number key too', /if \(slot\?\.dataset\.hands\) return void this\.selectHands\(n - 1\);/.test(ui));
-ok('with nothing equipped at all, you are empty-handed', /if \(this\.selectedItemId !== BARE_HANDS\) this\.selectHands\(0\);/.test(ui));
+ok('with nothing equipped at all, you are empty-handed', /if \(this\.selectedItemId !== BARE_HANDS \|\| this\.selectedSlot !== 0\) this\.selectHands\(0\);/.test(ui));
 ok('empty-handed, Place builds nothing', /placeBlock\(\) \{[\s\S]{0,120}if \(this\.selectedItemId === BARE_HANDS\) return;/.test(game));
 ok('and nothing shows in your hand', /this\.selectedItemId === BARE_HANDS \? \{\}/.test(game));
 

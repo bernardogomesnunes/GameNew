@@ -72,18 +72,19 @@ ok('the bucket and a full one are selectable hotbar slots',
 ok('the two buttons say Fill and Empty while a bucket is selected, not Break and Place',
   /bucket: \['Fill', 'Place'\]/.test(ui) && /bucket_water: \['Break', 'Empty'\]/.test(ui));
 ok('selecting one is its own thing, not a block choice',
-  /selectItem\(id\) \{/.test(ui) && /this\.selectedItemId = id;/.test(ui));
+  /selectItem\(id, slot\) \{/.test(ui) && /this\.selectedItemId = id;/.test(ui));
 ok('and picking a block cancels it, so only one slot is ever active',
-  /selectBlock\(id\) \{\s*this\.selectedBlockId = id;\s*this\.selectedItemId = null;/.test(ui));
+  /selectBlock\(id, slot\) \{\s*this\.selectedBlockId = id;\s*this\.selectedItemId = null;/.test(ui));
 ok('a click on a tool slot selects the item, not a block id',
-  /dataset\.tool\) \{ this\.selectItem\(slot\.dataset\.item\); return; \}/.test(ui));
+  /dataset\.tool\) \{ this\.selectItem\(slot\.dataset\.item, slotIndex\(slot\)\); return; \}/.test(ui));
 // The hotbar is real equipped slots now (items/Inventory.js's
 // PLAYABLE_SLOTS), not a list rebuilt from the bag each render, so the
 // fallback reads off those slots directly instead of a `placeable`/`tools`
 // pair — same idea, real positions now: what was selected can stop
 // matching anything equipped (spent down, a filled bucket swapped in), and
 // it falls to whatever the first equipped slot actually holds.
-ok('running out of the held tool falls back sensibly',
-  /stillValid[\s\S]{0,300}const first = playable\.find\(Boolean\);[\s\S]{0,200}selectBlock\(spec\.block\); else this\.selectItem\(first\.id\)/.test(ui));
+// Now decided by slot position (ui/hotbarSelection.js, tests/hotbar-keeps-selection.test.mjs).
+ok('running out of the held tool is decided by nextSelection',
+  /nextSelection\(prevSlot, prevId, playable\)[\s\S]{0,3000}selectBlock\(spec\.block, sel\.slot\); else this\.selectItem\(cur\.id, sel\.slot\)/.test(ui));
 
 process.exit(f ? 1 : 0);

@@ -1374,3 +1374,4 @@ was done; nothing in them is open that isn't listed above.
 
 ---
 - PLANKS-1 (done, with WORK-4): the craft batch button reads "×8 · makes 16". A log is 2 planks at the workbench, 3 at the planing bench. The old "×8" read as 8 planks per log.
+- HOTBAR-1 (in review): the hotbar selection follows the slot, not the item. Mining into an empty selected slot keeps that slot. A spent axe or pickaxe moves to the nearest tool of the same kind, else stays as bare hands. See `src/ui/hotbarSelection.js`.
