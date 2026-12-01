@@ -10,7 +10,7 @@ const hitsFor = (id) => (id === 'dragon_axe' ? 1 : 2);
  * MINI-5: the forest game as a close-up machine (render/CloseUp.js). The
  * round opens holding the selected hotbar item. Chopping works only with an
  * axe selected; the lit log takes 2 hits with a Stone Axe, 1 with the Dragon
- * Axe. The rules (10 logs, wear 10, the rest) are DuiltGame.treeRound; this
+ * Axe. The rules (10 logs, wear 10, the rest; the tree is 4 log blocks, so 8 taps with a Stone Axe and 4 with the Dragon Axe) are DuiltGame.treeRound; this
  * is the glue between the picture (TreeView) and the buttons (TreeBar).
  *
  * `held()` is the selected item id, `slots()` the 9 hotbar slots, `selected()`

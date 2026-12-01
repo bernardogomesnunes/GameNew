@@ -94,6 +94,13 @@ export class HandWork {
     return { ok: true, left: 0, game };
   }
 
+  /** How much of the rest has passed, 0 to 1 (1 when not resting). */
+  restFraction(s) {
+    const left = this.state.get(s.id)?.left ?? 0;
+    const total = this.fullRest(s);
+    return left > 0 && total > 0 ? Math.max(0, Math.min(1, 1 - left / total)) : 1;
+  }
+
   /** Seconds a full 3-swing round rests: what today's bar rests after 3 hits. */
   fullRest(s) {
     return Math.max(MIN_REST, Math.round(SWINGS * this.secondsPerItem(s)));
