@@ -5,6 +5,7 @@ import { STRUCTURES_BY_ID } from '../config/structures.js';
 import { settlerFloor, settlerRoute } from './settlerNavigation.js';
 import { isLoaded } from '../world/Mobs.js';
 import { MOOD } from '../config/mood.js'; // PLAY-13
+import { JOB_FOR_BUILDING } from '../config/outfits.js';
 
 const SPEED = 2.2, ACTION_SECONDS = .8, CARRY_LIMIT = 32;
 /**
@@ -44,6 +45,8 @@ export class VillagerJobs {
   constructor({world,settlers,structures,inventory,bus=null,canPlace=null,placeBlock=null,onBuildComplete=null,sources=null}) {
     Object.assign(this,{world,settlers,structures,inventory,bus,canPlace,placeBlock,onBuildComplete,sources});
     this.assignments = new Map();
+    /** Villagers the player sent to one kind of workplace: personId -> structure type ('farm', 'quarry'...). Their building is the settler's workId. */
+    this.postings = new Map();
     this.hallSupplies = new Map();
     this.builds = [];
     this.nextId = 1;
@@ -61,18 +64,63 @@ export class VillagerJobs {
     return this.hallSupplies.get(id);
   }
 
+  /** The picker value for a villager: 'automatic', 'builder', 'hauler' or 'work:<type>'. */
+  roleOf(personId) {
+    const a=this.assignments.get(personId);
+    if(a)return a.role;
+    const t=this.postings.get(personId);
+    return t?`work:${t}`:'automatic';
+  }
+  /** The kind a villager was sent to, or null. */
+  posting(personId) { return this.postings.get(personId)??null; }
+
+  /** Workplace kinds the player has a working building for, each with its free worker places (one villager per building). */
+  workOptions(buildings=this.structures.list()) {
+    const staffed=new Set(this.settlers.people.map(q=>q.workId).filter(v=>v!=null));
+    const kinds=new Map();
+    for(const s of buildings) {
+      if(!s.valid||!JOB_FOR_BUILDING[s.type])continue;
+      const k=kinds.get(s.type)??{type:s.type,name:STRUCTURES_BY_ID.get(s.type)?.name??s.type,free:0,total:0};
+      k.total++;if(!staffed.has(s.id))k.free++;
+      kinds.set(s.type,k);
+    }
+    return [...kinds.values()];
+  }
+  /**
+   * The nearest working building of `type` with a free worker place, measured
+   * from the villager's home (or where they stand). No distance limit: the
+   * 40-block rule is for villagers choosing on their own (Settlers.assignWork).
+   */
+  pickWorkplace(p,type) {
+    const staffed=new Set(this.settlers.people.filter(q=>q!==p).map(q=>q.workId).filter(v=>v!=null));
+    const list=this.structures.list();
+    const home=list.find(s=>s.id===p.homeId&&s.region);
+    const from=home?centre(home.region):{x:p.x,z:p.z};
+    return list.filter(s=>s.valid&&s.type===type&&s.id!==p.homeId&&!staffed.has(s.id)&&s.region)
+      .sort((a,b)=>distance(from,centre(a.region))-distance(from,centre(b.region)))[0]??null;
+  }
+
   assign(personId,role,hallId=null) {
     const p=this.person(personId);
     if(!p) return {ok:false,reason:'That villager no longer lives here.'};
-    if(!['builder','hauler','automatic'].includes(role)) return {ok:false,reason:'Choose builder, hauler or automatic work.'};
+    const type=typeof role==='string'&&role.startsWith('work:')?role.slice(5):null;
+    if(type?!JOB_FOR_BUILDING[type]:!['builder','hauler','automatic'].includes(role)) return {ok:false,reason:'Choose normal work, builder, carrying or a workplace.'};
     if(role!=='automatic' && !this.hall(hallId)) return {ok:false,reason:'Build a working Work Hall first.'};
+    let site=null;
+    if(type) {
+      site=this.pickWorkplace(p,type);
+      const name=(STRUCTURES_BY_ID.get(type)?.name??type).toLowerCase();
+      if(!site) return {ok:false,reason:this.workOptions().some(k=>k.type===type)?`Every ${name} already has its worker. Free a place or build another.`:`You have no working ${name} to send them to.`};
+    }
     const old=this.assignments.get(personId);
     if(old?.carrying && !this.returnCargo(old)) return {ok:false,reason:'Make room for the carried goods before changing this job.'};
-    if(role==='automatic') this.assignments.delete(personId);
+    this.postings.delete(personId);
+    if(role==='automatic'||type) this.assignments.delete(personId);
     else this.assignments.set(personId,{personId,role,hallId,carrying:null,status:'Waiting for work',action:0});
     p.workId=null;p.target=null;p._route=null;p.wait=0;p.atWork=false;
+    if(type){this.postings.set(personId,type);p.workId=site.id;}
     this.changed();
-    return {ok:true};
+    return {ok:true,workId:site?.id??null};
   }
 
   deposit(hallId,id,count=Infinity) {
@@ -356,6 +404,7 @@ export class VillagerJobs {
   busy(a){return !/^(Waiting|Refusing|Hungry|Work Hall|Asleep|Walking home|Returning|Carrying goods)/.test(a.status??'');}
   /** A villager moves out: their cargo goes back to the hall supplies and their job ends. */
   dismiss(personId){
+    this.postings.delete(personId);
     const a=this.assignments.get(personId);if(!a)return;
     this.returnCargo(a);this.assignments.delete(personId);this.changed();
   }
@@ -373,7 +422,7 @@ export class VillagerJobs {
     this.owedSeconds=Math.min((this.owedSeconds??0)+ms/1000*builders,left*BLOCK_SECONDS_AWAY);
   }
   toJSON() {
-    return {version:1,nextId:this.nextId,owedSeconds:this.owedSeconds||0,assignments:[...this.assignments.values()].map(a=>({personId:a.personId,role:a.role,hallId:a.hallId,carrying:a.carrying?{...a.carrying}:null,destination:a.destination})),builds:clone(this.builds),supplies:[...this.hallSupplies].map(([hallId,inv])=>({hallId,inventory:inv.toJSON()}))};
+    return {version:1,nextId:this.nextId,owedSeconds:this.owedSeconds||0,assignments:[...this.assignments.values()].map(a=>({personId:a.personId,role:a.role,hallId:a.hallId,carrying:a.carrying?{...a.carrying}:null,destination:a.destination})),builds:clone(this.builds),postings:[...this.postings].map(([personId,type])=>({personId,type})),supplies:[...this.hallSupplies].map(([hallId,inv])=>({hallId,inventory:inv.toJSON()}))};
   }
   loadJSON(data) {
     if(!data)return;
@@ -400,6 +449,8 @@ export class VillagerJobs {
       if(a.carrying){const u=Number.isFinite(a.carrying.used)?Math.min(1,Math.max(0,a.carrying.used)):0;if(u>0)a.carrying.used=u;else delete a.carrying.used;}
       return [a.personId,{...a,action:0,status:'Returning to work',route:null}];
     }));
+    // Old saves have no postings: everyone keeps normal work.
+    this.postings=new Map((Array.isArray(data.postings)?data.postings:[]).filter(x=>Number.isSafeInteger(x?.personId)&&JOB_FOR_BUILDING[x.type]&&!this.assignments.has(x.personId)).map(x=>[x.personId,x.type]));
     this.hallSupplies=new Map();
     for(const s of data.supplies??[])this.supplyForHall(s.hallId).loadJSON(s.inventory);
   }
