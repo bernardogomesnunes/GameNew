@@ -1360,6 +1360,12 @@ Owner, 1 December: "Minigames and gameplay mechanics are key for this game. I'd 
 | MINI-9 | **Farm round ended on "Resting." (owner, real play).** The farm and forest machines were made once per page and kept the first world's DuiltGame; after a second world was opened (New World or load), the round ended against the old world's rest and paid into the old bag. Both machines now point at the current game and world on every Start. A refused round says "Nothing was given" and why, with the rest time. Tests: `tests/farm-world-switch.test.mjs`, `tests/soil-browser.mjs`. | Small | in review |
 | LIVE-1 | Live progress in farm and forest panels (owner: "Dehydrator is a good example of UI, the loading bar moving"). The rest bar and time move while the panel is open (forest, farm, quarry, mine), and the rest now counts down behind the panel (it was frozen while paused). A staffed building shows its next-load bar. | Small | done (#423) |
 
+## 17. Bag and holders
+
+| ID | What | Size | Status |
+|---|---|---|---|
+| BAG-1 | **One or all.** In the bag-and-holder panels (chest, shelf, storehouse, granary, cart, car, storage controller) a tap moves 1 item and a double tap (2 taps on one slot within 300 ms) or shift-click moves the whole stack, both directions. Split keeps freshness and wear; shelves still take only jars. Hint: "Tap to move one. Double tap to move them all." Drag still moves the stack. Asked: "click = one item, double click = all of them." | Small | in review |
+
 ## The old planning docs (history)
 
 Moved to `docs/history/`. They're the record of what was asked and how it

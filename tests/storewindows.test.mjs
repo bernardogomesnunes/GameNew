@@ -89,7 +89,7 @@ const css = readFileSync(new URL('../src/ui/styles.css', import.meta.url), 'utf8
 const mgr = readFileSync(new URL('../src/ui/UIManager.js', import.meta.url), 'utf8');
 const panels = readFileSync(new URL('../src/config/panels.js', import.meta.url), 'utf8');
 ok('the controller shows your bag, and a tap puts a stack away',
-  /id="stores-hotbar-grid"/.test(ui) && /id="stores-bag-grid"/.test(ui) && /onTap: \(i\) => this\.putInStores\(i\)/.test(ui));
+  /id="stores-hotbar-grid"/.test(ui) && /id="stores-bag-grid"/.test(ui) && /onTap: \(i, max\) => this\.putInStores\(i, max\)/.test(ui));
 ok('the storehouse and the controller are two columns on a desktop, each scrolling on its own',
   (panels.match(/split: true,/g) ?? []).length === 2
   && /\.panel\.panel-split \{[^}]*overflow: hidden;/.test(css) && /\.panel-split \.split-col \{[^}]*overflow-y: auto; overscroll-behavior: contain;/.test(css));
