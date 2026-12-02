@@ -1307,8 +1307,8 @@ export class DuiltGame {
    * the bag — up to one full stack, or one tool (each carries its own wear,
    * so tools move whole). Returns how many arrived.
    */
-  takeFromStores(itemId) {
-    let want = isTool(itemId) ? 1 : stackLimit(itemId);
+  takeFromStores(itemId, max = Infinity) {
+    let want = isTool(itemId) ? 1 : Math.min(stackLimit(itemId), max);
     let moved = 0;
     for (const s of this.structures.structures) {
       if (!s.store || want <= 0) continue;
@@ -1343,15 +1343,15 @@ export class DuiltGame {
    * kind, then wherever there's room; a granary takes only what farms grow.
    * Returns how many went.
    */
-  putInStores(i) {
+  putInStores(i, max = Infinity) {
     const id = this.inventory.slots[i]?.id;
     if (!id) return 0;
     const stores = this.structures.stores().map((x) => x.store);
     const keeps = (store) => store.slots.some((s) => s?.id === id);
     let moved = 0;
     for (const store of [...stores.filter(keeps), ...stores.filter((s) => !keeps(s))]) {
-      moved += this.inventory.moveTo(store, i);
-      if (!this.inventory.slots[i]) break;
+      moved += this.inventory.moveTo(store, i, max - moved);
+      if (!this.inventory.slots[i] || moved >= max) break;
     }
     return moved;
   }
