@@ -48,7 +48,7 @@ ok('each at the mill, 6 where the old workbench cut gave 4', milled.every((m) =>
 
 {
   const inv = new Inventory();
-  inv.add('stone', 40); inv.add('planks', 20); inv.add('cobblestone', 10);
+  inv.add('stone', 40); inv.add('planks', 20); inv.add('cobblestone', 10); inv.add('carpentry_chisel', 1);
   const c = new Crafting({ inventory: inv, world: null });
   const tiles = (atStations) => oneWayEach(c.available(5, { station: null, atStations }));
   const count = (list, out) => list.filter((r) => r.output.id === out).length;

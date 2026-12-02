@@ -372,6 +372,15 @@ const shovelModel = (metal, edge) => [
   box(0.38, 0.94, 0.46, 0.62, 1, 0.54, edge),
 ];
 const STONE_HEAD = 0x9a9aa2, STONE_EDGE = 0xc2c2c9;
+// TOOL-1: a haft with a block head, the head up like the axe's.
+const hammerModel = (metal, edge) => [
+  box(0.45, 0, 0.45, 0.55, 0.9, 0.55, HAFT),
+  box(0.3, 0.64, 0.4, 0.7, 0.9, 0.6, metal),
+  box(0.26, 0.66, 0.41, 0.3, 0.88, 0.59, edge),
+  box(0.44, 0, 0.44, 0.56, 0.1, 0.56, GRIP),
+];
+ITEM_MODELS.hammer_stone = hammerModel(STONE_HEAD, STONE_EDGE);
+ITEM_MODELS.hammer_iron = hammerModel(0xc9ced6, 0xeef1f5);
 ITEM_MODELS.axe = axeModel(STONE_HEAD, STONE_EDGE);
 ITEM_MODELS.pickaxe = pickaxeModel(STONE_HEAD, STONE_EDGE);
 ITEM_MODELS.shovel = shovelModel(STONE_HEAD, STONE_EDGE);

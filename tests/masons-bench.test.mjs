@@ -63,6 +63,7 @@ console.log('PASS the 24 workbench copies are gone; the hand roof slate gives 2,
 {
   const bag = new Inventory();
   bag.add('stone', 3);
+  bag.add('carpentry_chisel', 1);
   const c = new Crafting({ inventory: bag, world: { getBlock: () => 0 } });
   const at = { atStations: ['masons_bench'], age: 3 };
   assert.equal(BENCH_MACHINES.masons_bench.taps, CHISEL_TAPS);

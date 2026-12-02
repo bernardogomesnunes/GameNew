@@ -6,6 +6,8 @@
  * as the bench panel (station, tools, age, room). Let go short and nothing
  * is spent; hold past the window and the batch is spoilt, its materials lost.
  */
+import { bestTool, HAMMER_SPEED } from '../config/toolNeeds.js';
+
 export const WORK_MIN = 0.85, WORK_MAX = 1.05;
 
 /** Each machine: its verb, how its tool moves, and how long a full stroke takes. */
@@ -20,6 +22,17 @@ export const BENCH_MACHINES = {
   tanning_vat: { verb: 'Soak', tool: 'dip', seconds: 1.6 },
   // CRAFT-9 part 4: tapped, not held (chiselTap).
   masons_bench: { verb: 'Chisel', tool: 'chisel', taps: 3 },
+};
+
+/**
+ * TOOL-1: the hammer at the forge and the Joinery Bench. The best one in the
+ * bag is used: an iron hammer makes a stroke 0.7 as long, a stone one 1. The
+ * chisel at the Mason's Bench has one grade, so its taps stay 3.
+ */
+export const benchSeconds = (machine, inventory) => {
+  if (machine.tool !== 'hammer' || !inventory) return machine.seconds;
+  const id = bestTool(inventory, 'hammer');
+  return Math.round(machine.seconds * (HAMMER_SPEED[id] ?? 1) * 1000) / 1000;
 };
 
 /** Chalk marks on the stone at the Mason's Bench: one tap each, the last makes the batch. */
@@ -39,7 +52,12 @@ export function benchStroke(crafting, recipeId, level, { near = null, atStations
     return { result: 'spoilt' };
   }
   const r = crafting.craft(recipeId, 1, { near, atStations });
-  return r.ok ? { result: 'made', made: { id: status.output.id, count: status.output.count } } : { result: 'none', reason: r.reason };
+  if (!r.ok) return { result: 'none', reason: r.reason };
+  const made = { result: 'made', made: { id: status.output.id, count: status.output.count } };
+  // TOOL-1: a finished batch wears the best hammer by 1, like a tool use.
+  const hammer = status.tools?.includes('hammer') ? bestTool(crafting.inventory, 'hammer') : null;
+  if (hammer && crafting.inventory.useTool(hammer, 1) === 'worn') made.worn = hammer;
+  return made;
 }
 
 /**

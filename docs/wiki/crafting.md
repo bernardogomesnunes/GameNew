@@ -91,16 +91,18 @@ Generated from the current recipe registry by `node scripts/update-wiki.mjs`. Co
 | --- | --- | --- | --- | --- |
 | Storage Interface → 1 Storage Interface | 6 Oak Planks, 2 Glass, 2 Copper Ingot | — | 3 | — |
 | Storage Remote → 1 Storage Remote | 4 Oak Planks, 1 Glass, 2 Copper Ingot | — | 3 | — |
+| Iron Hammer → 1 Iron Hammer | 1 Oak Log, 2 Iron Ingot | — | 5 | — |
 | Cart → 1 Cart | 16 Oak Planks, 4 Oak Log | — | 3 | — |
 | Dinosaur Whistle → 1 Dinosaur Whistle | 2 Hide, 2 String | — | 11 | — |
 | Storage Controller → 1 Storage Controller | 8 Oak Planks, 2 Glass, 4 Brick | — | 5 | — |
 | Stone Sword → 1 Stone Sword | 2 Oak Log, 5 Stone | Chisel | 3 | — |
+| Pantry Shelf → 1 Pantry Shelf | 8 Oak Planks | — | 4 | — |
 | Catapult → 1 Catapult | 10 Oak Planks, 4 Oak Log, 6 Stone | — | 4 | — |
 | Wood Mill → 1 Wood Mill | 8 Oak Planks, 4 Cobblestone | — | 3 | — |
 | Stone Mill → 1 Stone Mill | 10 Stone, 4 Oak Planks | — | 3 | — |
-| Red Mushroom Cap → 2 Red Mushroom Cap | 1 Clay, 1 Leaves | — | 3 | — |
-| Lilac Mushroom Cap → 2 Lilac Mushroom Cap | 1 Clay, 1 White Leaves | — | 3 | — |
-| Mushroom Stem → 2 Mushroom Stem | 1 Clay, 1 Sand | — | 3 | — |
+| Red Mushroom Cap → 2 Red Mushroom Cap | 1 Dried Red Mushroom | — | 3 | — |
+| Lilac Mushroom Cap → 2 Lilac Mushroom Cap | 1 Dried Lilac Mushroom | — | 3 | — |
+| Mushroom Stem → 2 Mushroom Stem | 1 Mushroom Flour | — | 3 | — |
 | Gold Block → 1 Gold Block | 4 Gold Ingot | — | 5 | — |
 | Gold Ingots → 4 Gold Ingot | 1 Gold Block | — | 5 | — |
 | Iron Block → 1 Iron Block | 4 Iron Ingot | — | 5 | — |
@@ -168,6 +170,10 @@ Generated from the current recipe registry by `node scripts/update-wiki.mjs`. Co
 | Crucible → 1 Crucible | 8 Stone, 2 Clay | — | 5 | — |
 | Kiln Oven → 1 Kiln Oven | 8 Cobblestone, 2 Clay | — | 4 | — |
 | Tool Rack → 1 Tool Rack | 3 Oak Planks, 2 Stone | — | 3 | — |
+| War Table → 1 War Table | 6 Oak Planks, 2 String, 1 Gold Ingot | — | 9 | — |
+| Plant Pot → 1 Plant Pot | 3 Clay | — | 3 | — |
+| Mushroom Plaster → 4 Mushroom Plaster | 1 Mushroom Flour, 1 Sand, 1 Clay | — | 3 | — |
+| Training Target → 1 Training Target | 4 Oak Planks, 1 String | — | 3 | — |
 
 ### Anywhere
 
@@ -176,6 +182,7 @@ Generated from the current recipe registry by `node scripts/update-wiki.mjs`. Co
 | Compost Bin → 1 Compost Bin | 6 Oak Planks, 4 Leaves | — | 2 | — |
 | Stone Axe → 1 Stone Axe | 2 Oak Log, 3 Stone | — | 1 | — |
 | Stone Pickaxe → 1 Stone Pickaxe | 3 Oak Log, 4 Stone | — | 1 | — |
+| Stone Hammer → 1 Stone Hammer | 1 Oak Log, 3 Stone | — | 1 | — |
 | Stone Shovel → 1 Stone Shovel | 2 Oak Log, 2 Stone | — | 1 | — |
 | Stone from cobblestone → 1 Stone | 2 Cobblestone | — | 1 | — |
 | Stone from white stone → 1 Stone | 1 White Stone | — | 1 | — |
@@ -228,6 +235,11 @@ Generated from the current recipe registry by `node scripts/update-wiki.mjs`. Co
 | Workbench → 1 Workbench | 8 Oak Planks, 2 Oak Log, 2 Stone | — | 1 | — |
 | Carpenter's Table → 1 Carpenter's Table | 6 Oak Planks, 2 Oak Log | — | 1 | — |
 | Tanning Vat → 1 Tanning Vat | 6 Oak Planks, 2 Stone | — | 1 | — |
+| Red Mushy Log → 1 Red Mushy Log | 4 Oak Log, 2 Red Mushroom | — | 2 | — |
+| Lilac Mushy Log → 1 Lilac Mushy Log | 4 Oak Log, 2 Lilac Mushroom | — | 2 | — |
+| Pale Mushy Log → 1 Pale Mushy Log | 4 Oak Log, 2 Pale Mushroom | — | 2 | — |
+| Dehydrator → 1 Dehydrator | 6 Oak Planks, 2 String | — | 2 | — |
+| Cauldron → 1 Cauldron | 6 Cobblestone, 2 Clay | — | 2 | — |
 
 ### Stone Mill
 
@@ -241,6 +253,7 @@ Generated from the current recipe registry by `node scripts/update-wiki.mjs`. Co
 | Sandstone Brick → 6 Sandstone Brick | 4 Sandstone | — | 3 | — |
 | Calçada → 6 Calçada | 2 Stone | — | 3 | — |
 | Dark Calçada → 6 Dark Calçada | 1 Stone, 1 Dark Stone | — | 3 | — |
+| Mushroom Flour → 1 Mushroom Flour | 1 Dried Pale Mushroom | — | 3 | — |
 
 ### Kiln Oven
 
@@ -263,7 +276,7 @@ Generated from the current recipe registry by `node scripts/update-wiki.mjs`. Co
 | Blue Rug → 1 Blue Rug | 3 Leaves, 1 Glass | — | 4 | — |
 | Marble Table → 1 Marble Table | 3 Marble | — | 4 | — |
 | Beer → 2 Beer | 3 Potatoes | — | 4 | — |
-| Kombucha → 2 Kombucha | 2 Fruit, 1 Leaves | — | 4 | — |
+| Kombucha → 2 Kombucha | 2 Apple, 1 Leaves | — | 4 | — |
 | Coffee → 2 Coffee | 3 Coffee Beans | — | 4 | — |
 
 ### Engineering
@@ -302,47 +315,47 @@ Generated from the current recipe registry by `node scripts/update-wiki.mjs`. Co
 
 | Recipe / result | Ingredients | Reusable tools | Age | Condition |
 | --- | --- | --- | --- | --- |
-| Marble → 1 Marble | 4 Stone | — | 3 | — |
-| Stone Stairs → 2 Stone Stairs | 1 Stone | — | 3 | — |
-| Stone Roof Tiles → 3 Stone Roof Tiles | 1 Stone | — | 3 | — |
-| Brick Roof Tiles → 3 Brick Roof Tiles | 1 Brick | — | 4 | — |
-| Stone Wall → 6 Stone Wall | 3 Stone | — | 3 | — |
-| Cobblestone Wall → 6 Cobblestone Wall | 3 Cobblestone | — | 3 | — |
-| Brick Wall → 6 Brick Wall | 3 Brick | — | 4 | — |
-| Dark Stone Wall → 6 Dark Stone Wall | 3 Dark Stone | — | 4 | — |
-| Stone Brick Wall → 6 Stone Brick Wall | 3 Stone Brick | — | 3 | — |
-| Sandstone Wall → 6 Sandstone Wall | 3 Sandstone | — | 3 | — |
-| Dark Brick Wall → 6 Dark Brick Wall | 3 Dark Brick | — | 4 | — |
-| Marble Wall → 6 Marble Wall | 3 Marble | — | 8 | — |
-| Sky Marble Wall → 6 Sky Marble Wall | 3 Sky Marble | — | 8 | — |
-| White Stone Wall → 6 White Stone Wall | 3 White Stone | — | 3 | — |
-| Dark Grey Stone Wall → 6 Dark Grey Stone Wall | 3 Dark Grey Stone | — | 3 | — |
-| Turquoise Stone Wall → 6 Turquoise Stone Wall | 3 Turquoise Stone | — | 3 | — |
-| Orange Stone Wall → 6 Orange Stone Wall | 3 Orange Stone | — | 3 | — |
-| Stone Brick Chimney → 3 Stone Brick Chimney | 3 Stone Brick | — | 3 | — |
-| Brick Chimney → 3 Brick Chimney | 3 Brick | — | 4 | — |
-| Stone Pillar → 3 Stone Pillar | 3 Stone | — | 4 | — |
-| Marble Pillar → 3 Marble Pillar | 2 Marble | — | 8 | — |
-| Dark Pillar → 3 Dark Pillar | 2 Dark Stone | — | 4 | — |
-| Calçada Wave → 5 Calçada Wave | 2 Calçada, 1 Dark Calçada | — | 3 | — |
-| Stone Slab → 2 Stone Slab | 1 Stone | — | 3 | — |
+| Marble → 1 Marble | 4 Stone | Chisel | 3 | — |
+| Stone Stairs → 2 Stone Stairs | 1 Stone | Chisel | 3 | — |
+| Stone Roof Tiles → 3 Stone Roof Tiles | 1 Stone | Chisel | 3 | — |
+| Brick Roof Tiles → 3 Brick Roof Tiles | 1 Brick | Chisel | 4 | — |
+| Stone Wall → 6 Stone Wall | 3 Stone | Chisel | 3 | — |
+| Cobblestone Wall → 6 Cobblestone Wall | 3 Cobblestone | Chisel | 3 | — |
+| Brick Wall → 6 Brick Wall | 3 Brick | Chisel | 4 | — |
+| Dark Stone Wall → 6 Dark Stone Wall | 3 Dark Stone | Chisel | 4 | — |
+| Stone Brick Wall → 6 Stone Brick Wall | 3 Stone Brick | Chisel | 3 | — |
+| Sandstone Wall → 6 Sandstone Wall | 3 Sandstone | Chisel | 3 | — |
+| Dark Brick Wall → 6 Dark Brick Wall | 3 Dark Brick | Chisel | 4 | — |
+| Marble Wall → 6 Marble Wall | 3 Marble | Chisel | 8 | — |
+| Sky Marble Wall → 6 Sky Marble Wall | 3 Sky Marble | Chisel | 8 | — |
+| White Stone Wall → 6 White Stone Wall | 3 White Stone | Chisel | 3 | — |
+| Dark Grey Stone Wall → 6 Dark Grey Stone Wall | 3 Dark Grey Stone | Chisel | 3 | — |
+| Turquoise Stone Wall → 6 Turquoise Stone Wall | 3 Turquoise Stone | Chisel | 3 | — |
+| Orange Stone Wall → 6 Orange Stone Wall | 3 Orange Stone | Chisel | 3 | — |
+| Stone Brick Chimney → 3 Stone Brick Chimney | 3 Stone Brick | Chisel | 3 | — |
+| Brick Chimney → 3 Brick Chimney | 3 Brick | Chisel | 4 | — |
+| Stone Pillar → 3 Stone Pillar | 3 Stone | Chisel | 4 | — |
+| Marble Pillar → 3 Marble Pillar | 2 Marble | Chisel | 8 | — |
+| Dark Pillar → 3 Dark Pillar | 2 Dark Stone | Chisel | 4 | — |
+| Calçada Wave → 5 Calçada Wave | 2 Calçada, 1 Dark Calçada | Chisel | 3 | — |
+| Stone Slab → 2 Stone Slab | 1 Stone | Chisel | 3 | — |
 
 ### Forge
 
 | Recipe / result | Ingredients | Reusable tools | Age | Condition |
 | --- | --- | --- | --- | --- |
-| Iron Sword → 1 Iron Sword | 2 Oak Log, 3 Iron Ingot | Weapon Mold | 5 | — |
-| Dark Stone → 4 Dark Stone | 4 Stone, 1 Dark Log | — | 4 | — |
-| Dark Brick → 4 Dark Brick | 4 Brick, 1 Dark Log | — | 4 | — |
-| Forge the White Ring → 1 White Ring | 3 Sunstone, 4 Gold Ingot, 12 Devotion | — | 4 | Choosing one ring closes the other |
-| Forge the Black Ring → 1 Black Ring | 3 Nightstone, 4 Obsidian, 12 Devotion | — | 4 | Choosing one ring closes the other |
-| Dragon Axe → 1 Dragon Axe | 6 Dragon Scale, 3 Dragon Claw, 2 Diamond, 2 Oak Log | Weapon Mold | 8 | — |
-| Gold Sword → 1 Gold Sword | 2 Oak Log, 3 Gold Ingot | Weapon Mold | 8 | — |
-| Sky Sword → 1 Sky Sword | 2 Oak Log, 3 Sky Marble, 1 Gold Ingot | Weapon Mold | 10 | — |
-| Dark Sword → 1 Dark Sword | 2 Oak Log, 3 Dark Stone, 1 Iron Ingot | Weapon Mold | 10 | — |
-| Diamond Sword → 1 Diamond Sword | 2 Oak Log, 3 Diamond, 1 Iron Ingot | Weapon Mold | 10 | — |
-| Temper Grey Stone → 4 Dark Grey Stone | 4 Stone, 1 Oak Log | — | 3 | — |
-| Char Dark Log → 4 Dark Log | 5 Oak Log | — | 3 | — |
+| Iron Sword → 1 Iron Sword | 2 Oak Log, 3 Iron Ingot | Weapon Mold, Hammer | 5 | — |
+| Dark Stone → 4 Dark Stone | 4 Stone, 1 Dark Log | Hammer | 4 | — |
+| Dark Brick → 4 Dark Brick | 4 Brick, 1 Dark Log | Hammer | 4 | — |
+| Forge the White Ring → 1 White Ring | 3 Sunstone, 4 Gold Ingot, 12 Devotion | Hammer | 4 | Choosing one ring closes the other |
+| Forge the Black Ring → 1 Black Ring | 3 Nightstone, 4 Obsidian, 12 Devotion | Hammer | 4 | Choosing one ring closes the other |
+| Dragon Axe → 1 Dragon Axe | 6 Dragon Scale, 3 Dragon Claw, 2 Diamond, 2 Oak Log | Weapon Mold, Hammer | 8 | — |
+| Gold Sword → 1 Gold Sword | 2 Oak Log, 3 Gold Ingot | Weapon Mold, Hammer | 8 | — |
+| Sky Sword → 1 Sky Sword | 2 Oak Log, 3 Sky Marble, 1 Gold Ingot | Weapon Mold, Hammer | 10 | — |
+| Dark Sword → 1 Dark Sword | 2 Oak Log, 3 Dark Stone, 1 Iron Ingot | Weapon Mold, Hammer | 10 | — |
+| Diamond Sword → 1 Diamond Sword | 2 Oak Log, 3 Diamond, 1 Iron Ingot | Weapon Mold, Hammer | 10 | — |
+| Temper Grey Stone → 4 Dark Grey Stone | 4 Stone, 1 Oak Log | Hammer | 3 | — |
+| Char Dark Log → 4 Dark Log | 5 Oak Log | Hammer | 3 | — |
 
 ### Wood Mill
 
@@ -374,7 +387,7 @@ Generated from the current recipe registry by `node scripts/update-wiki.mjs`. Co
 
 | Recipe / result | Ingredients | Reusable tools | Age | Condition |
 | --- | --- | --- | --- | --- |
-| Offer fruit → 1 Devotion | 6 Fruit | — | 4 | — |
+| Offer apples → 1 Devotion | 6 Apple | — | 4 | — |
 | Offer a harvest → 1 Devotion | 4 Carrots | — | 4 | — |
 | Offer a meal → 1 Devotion | 2 Cooked Meat | — | 4 | — |
 | Offer gold → 2 Devotion | 1 Gold Ingot | — | 4 | — |
@@ -485,22 +498,69 @@ Generated from the current recipe registry by `node scripts/update-wiki.mjs`. Co
 
 | Recipe / result | Ingredients | Reusable tools | Age | Condition |
 | --- | --- | --- | --- | --- |
-| Fence → 3 Fence | 1 Oak Planks | — | 3 | — |
-| White Fence → 3 White Fence | 1 White Planks | — | 3 | — |
-| Dark Fence → 3 Dark Fence | 1 Dark Planks | — | 3 | — |
-| Gate → 1 Gate | 2 Oak Planks | — | 3 | — |
-| White Gate → 1 White Gate | 2 White Planks | — | 3 | — |
-| Dark Gate → 1 Dark Gate | 2 Dark Planks | — | 3 | — |
-| Door → 1 Door | 3 Oak Planks | — | 2 | — |
-| White Door → 1 White Door | 3 White Planks | — | 2 | — |
-| Dark Door → 1 Dark Door | 3 Dark Planks | — | 2 | — |
-| Trapdoor → 2 Trapdoor | 2 Oak Planks | — | 2 | — |
-| White Trapdoor → 2 White Trapdoor | 2 White Planks | — | 2 | — |
-| Dark Trapdoor → 2 Dark Trapdoor | 2 Dark Planks | — | 2 | — |
-| Chest → 1 Chest | 4 Oak Planks | — | 2 | — |
+| Fence → 3 Fence | 1 Oak Planks | Hammer | 3 | — |
+| White Fence → 3 White Fence | 1 White Planks | Hammer | 3 | — |
+| Dark Fence → 3 Dark Fence | 1 Dark Planks | Hammer | 3 | — |
+| Gate → 1 Gate | 2 Oak Planks | Hammer | 3 | — |
+| White Gate → 1 White Gate | 2 White Planks | Hammer | 3 | — |
+| Dark Gate → 1 Dark Gate | 2 Dark Planks | Hammer | 3 | — |
+| Door → 1 Door | 3 Oak Planks | Hammer | 2 | — |
+| White Door → 1 White Door | 3 White Planks | Hammer | 2 | — |
+| Dark Door → 1 Dark Door | 3 Dark Planks | Hammer | 2 | — |
+| Trapdoor → 2 Trapdoor | 2 Oak Planks | Hammer | 2 | — |
+| White Trapdoor → 2 White Trapdoor | 2 White Planks | Hammer | 2 | — |
+| Dark Trapdoor → 2 Dark Trapdoor | 2 Dark Planks | Hammer | 2 | — |
+| Chest → 1 Chest | 4 Oak Planks | Hammer | 2 | — |
 
 ### Tanning Vat
 
 | Recipe / result | Ingredients | Reusable tools | Age | Condition |
 | --- | --- | --- | --- | --- |
 | Leather → 2 Leather | 2 Hide, 1 Oak Log | — | 1 | — |
+
+### Armoury
+
+| Recipe / result | Ingredients | Reusable tools | Age | Condition |
+| --- | --- | --- | --- | --- |
+| Iron Arms | 8 Iron Ingot, 8 Oak Planks | — | 8 | Research takes game days |
+| Fletching | 12 Oak Planks, 8 String, 8 Feather | — | 8 | Research takes game days |
+| Shield Drill | 6 Iron Ingot, 6 Leather, 6 Oak Planks | — | 9 | Research takes game days |
+| Siege Works | 20 Oak Planks, 20 Stone, 4 Iron Ingot | — | 9 | Research takes game days |
+| Sky Arms | 6 Sky Marble, 4 Gold Ingot | — | 10 | Research takes game days |
+| Dark Arms | 6 Dark Stone, 4 Iron Ingot | — | 10 | Research takes game days |
+
+### Dehydrator
+
+| Recipe / result | Ingredients | Reusable tools | Age | Condition |
+| --- | --- | --- | --- | --- |
+| Dried Red Mushroom → 2 Dried Red Mushroom | 4 Red Mushroom | — | 2 | — |
+| Dried Lilac Mushroom → 2 Dried Lilac Mushroom | 4 Lilac Mushroom | — | 2 | — |
+| Dried Pale Mushroom → 2 Dried Pale Mushroom | 4 Pale Mushroom | — | 2 | — |
+
+### Cauldron
+
+| Recipe / result | Ingredients | Reusable tools | Age | Condition |
+| --- | --- | --- | --- | --- |
+| Hunter's Stew → 2 Hunter's Stew | 2 Raw Meat, 1 Carrots, 1 Potatoes, 1 Dried Pale Mushroom | — | 2 | — |
+| Forest Broth → 2 Forest Broth | 1 Raw Meat, 1 Broccoli, 1 Zucchini, 1 Dried Lilac Mushroom | — | 2 | — |
+| Mushroom Soup → 2 Mushroom Soup | 2 Dried Lilac Mushroom, 1 Milk, 1 Cabbage | — | 3 | — |
+| Mushroom Dumplings → 2 Mushroom Dumplings | 1 Mushroom Flour, 1 Egg, 1 Dried Pale Mushroom, 1 Peppers | — | 3 | — |
+| Carrot Stew → 1 Carrot Stew | 1 Raw Meat, 1 Carrots | — | 2 | — |
+| Potato Stew → 1 Potato Stew | 1 Raw Meat, 1 Potatoes | — | 2 | — |
+| Cabbage Stew → 1 Cabbage Stew | 1 Raw Meat, 1 Cabbage | — | 2 | — |
+| Pepper Stew → 1 Pepper Stew | 1 Raw Meat, 1 Peppers | — | 2 | — |
+| Zucchini Stew → 1 Zucchini Stew | 1 Raw Meat, 1 Zucchini | — | 2 | — |
+| Broccoli Stew → 1 Broccoli Stew | 1 Raw Meat, 1 Broccoli | — | 2 | — |
+
+### Magic Cauldron
+
+| Recipe / result | Ingredients | Reusable tools | Age | Condition |
+| --- | --- | --- | --- | --- |
+| Moonwater → 1 Moonwater | 1 Water, 1 Pale Mushroom, 2 Leaves | — | 3 | — |
+| Night Vision Potion → 1 Night Vision Potion | 1 Moonwater, 2 Jar of Fireflies, 1 Lilac Mushroom, 2 Grapes | — | 3 | — |
+| Speed Potion → 1 Speed Potion | 1 Moonwater, 1 Coffee, 2 Carrot Root | — | 3 | — |
+| Jump Potion → 1 Jump Potion | 1 Moonwater, 2 Feather, 2 Lettuce Root, 1 Red Mushroom | — | 3 | — |
+| Strength Potion → 1 Strength Potion | 1 Moonwater, 1 Raw Meat, 2 Broccoli Root, 1 Iron Ingot | — | 3 | — |
+| Fire Potion → 1 Fire Potion | 1 Moonwater, 3 Coal, 1 Red Mushroom, 2 Passion Fruit | — | 3 | — |
+| Frost Potion → 1 Frost Potion | 1 Moonwater, 4 Snow, 1 Pale Mushroom, 2 Raspberries | — | 3 | — |
+| Invisibility Potion → 1 Invisibility Potion | 1 Moonwater, 3 Pale Mushroom, 1 Dried Pale Mushroom, 1 String | — | 3 | — |

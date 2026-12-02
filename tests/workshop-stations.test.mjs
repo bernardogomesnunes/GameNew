@@ -11,7 +11,7 @@ const { StationWork } = await import('../src/duilt/StationWork.js');
 const { Inventory } = await import('../src/items/Inventory.js');
 
 const world = new World({ sizeX: 32, sizeZ: 32, height: 24 });
-const bag = new Inventory(); bag.add('planks', 8); bag.add('carpentry_saw', 1); bag.add('wood', 10);
+const bag = new Inventory(); bag.add('planks', 8); bag.add('carpentry_saw', 1); bag.add('wood', 10); bag.add('hammer_stone', 1);
 const counters = new Counters({ bag: () => bag });
 const stationWork = new StationWork({ bag: () => bag });
 world.setBlock(5, 2, 5, 530);   // a counter

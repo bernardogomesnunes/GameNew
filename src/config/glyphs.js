@@ -72,6 +72,7 @@ export const GLYPHS = {
   root: 'M5 8c3-1 6 0 9 2.5 2 1.7 3.5 3.5 5 6.5M5 8c2.5 1 4 3 5 5M9 6c1 1 2 2.5 2.5 4M12.5 12c-1.5 2-2 4-2.5 6',
   vegetable: 'M11 20 7.5 9.5c3-2 6.5-2 9.5 0L11 20M14.5 6.5 17.5 4M14.5 6.5 13.5 3.5',
   // Handle and a wedge of a head. The curved blade read as a tick.
+  hammer: 'M14 4l6 6-2.5 2.5-6-6L14 4Z M11.5 6.5l-7 7a2 2 0 0 0 0 3l2 2a2 2 0 0 0 3 0l7-7',
   axe: 'M6 19.5 13.5 12M13.2 11.6 12.3 7.2l5.9-2.4 1.6 5.7Z',
   // A handle up into an arched head with a point on each side — the arch is
   // what says pickaxe rather than axe.

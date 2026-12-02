@@ -1,5 +1,6 @@
 import { RECIPES_BY_ID, recipesFor, stationWords } from '../config/recipes.js';
 import { itemName } from '../config/items.js';
+import { missingToolIds, toolRefusal } from '../config/toolNeeds.js';
 
 /**
  * Making things from other things.
@@ -53,7 +54,7 @@ export class Crafting {
   }
 
   missingTools(recipe) {
-    return (recipe.tools ?? []).filter((id) => this.inventory.countOf(id) < 1);
+    return missingToolIds(this.inventory, recipe);
   }
 
   /**
@@ -94,7 +95,7 @@ export class Crafting {
       else if (!stationOk) reason = r.tier && atStations.includes(r.station)
         ? `Needs your ${stationName(r.station)} built up further — level ${r.tier + 1}`
         : `Stand at your ${stationName(r.station)} to make this`;
-      else if (toolsMissing.length) reason = 'Keep ' + toolsMissing.map(itemName).join(', ') + ' in your bag';
+      else if (toolsMissing.length) reason = toolRefusal(toolsMissing, itemName);
       else if (!placeOk) reason = r.needs === 'water' ? 'Stand closer to the river' : `Needs ${r.needs} nearby`;
       else if (Object.keys(missing).length) {
         reason = 'Needs ' + Object.entries(missing)
@@ -169,7 +170,7 @@ export class Crafting {
     }
 
     const toolsMissing = this.missingTools(recipe);
-    if (toolsMissing.length) return { ok: false, reason: 'Keep ' + toolsMissing.map(itemName).join(', ') + ' in your bag.' };
+    if (toolsMissing.length) return { ok: false, reason: toolRefusal(toolsMissing, itemName, true) };
 
     const wanted = Math.min(times, this.maxBatch(recipe));
     if (wanted <= 0) {

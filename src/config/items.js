@@ -184,6 +184,19 @@ export const ITEMS = [
     damage: 2,
     effectiveness: { dirt: 'fast', wood: 'slow', plant: 'slow', stone: 'slow' },
   },
+  // TOOL-1: the hammer the forge and the Joinery Bench ask for. Stone like the
+  // stone axe (120 uses); iron lasts 300 like the iron axe and shortens a stroke
+  // to 0.7. One use is spent for each batch made (duilt/BenchWork.js).
+  {
+    id: 'hammer_stone', name: 'Stone Hammer', kind: 'tool', stackTo: STACK_TOOL, color: 0xafafb7, glyph: 'hammer',
+    durability: 120, madeBy: 'Crafted from wood and stone', unlocks: 'Working at the forge and the joinery bench',
+    damage: 2,
+  },
+  {
+    id: 'hammer_iron', name: 'Iron Hammer', kind: 'tool', stackTo: STACK_TOOL, color: 0xc9ced6, glyph: 'hammer',
+    durability: 300, madeBy: 'Crafted at the bench from iron', unlocks: 'Working the forge and the joinery bench faster',
+    damage: 3,
+  },
   {
     id: 'bucket', name: 'Bucket', kind: 'tool', stackTo: STACK_TOOL, color: 0xb5bec3, glyph: 'bucket',
     durability: null, madeBy: 'Crafted from wood', unlocks: 'Carrying water',
