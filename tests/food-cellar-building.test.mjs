@@ -89,17 +89,22 @@ check('there is 1 block of earth over the ceiling, and the stair opens at ground
   assert.equal(world.getBlock(at.x + 3, at.y + 4, at.z + 3), STONE_BRICK);
   assert.equal(world.getBlock(at.x + 3, at.y + 5, at.z + 3), GRASS);
   // Top step at the ground block's height, and air above it.
-  assert.equal(shapeOf(world.getBlock(at.x + 7, at.y + 5, at.z + 5)), 'stair');
-  assert.equal(world.getBlock(at.x + 7, at.y + 6, at.z + 5), AIR);
-  assert.equal(world.getBlock(at.x + 7, at.y + 5, at.z + 6) !== AIR, true);
+  assert.equal(shapeOf(world.getBlock(at.x + 7, at.y + 5, at.z + 6)), 'stair');
+  assert.equal(world.getBlock(at.x + 7, at.y + 6, at.z + 6), AIR);
+  assert.equal(world.getBlock(at.x + 7, at.y + 5, at.z + 7) !== AIR, true, 'the ground you step off onto');
 });
 
-check('every step has 2 air cells above it, down to the door', () => {
+check('every step has 3 air cells above it, down to a landing at the door', () => {
+  // Owner, 2 December: "the stairs have blocks blocking the entrance, and the
+  // door is blocked by the stair". Two cells of air let your head hit the
+  // ground walking down, and the first step stood in the doorway.
   const world = land();
   const { at } = stamp(world);
+  for (const up of [1, 2, 3]) assert.equal(world.getBlock(at.x + 7, at.y + up, at.z + 1), AIR, `landing up ${up}`);
+  assert.equal(world.getBlock(at.x + 7, at.y, at.z + 1), STONE_BRICK, 'the landing has a floor');
   for (let j = 1; j <= 5; j++) {
-    assert.equal(shapeOf(world.getBlock(at.x + 7, at.y + j, at.z + j)), 'stair', `step ${j}`);
-    for (const up of [1, 2]) assert.equal(world.getBlock(at.x + 7, at.y + j + up, at.z + j), AIR, `step ${j} up ${up}`);
+    assert.equal(shapeOf(world.getBlock(at.x + 7, at.y + j, at.z + j + 1)), 'stair', `step ${j}`);
+    for (const up of [1, 2, 3]) assert.equal(world.getBlock(at.x + 7, at.y + j + up, at.z + j + 1), AIR, `step ${j} up ${up}`);
   }
 });
 
