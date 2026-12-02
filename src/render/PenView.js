@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { MOBS_BY_ID } from '../config/mobs.js';
-import { modelKit, stillCopy } from './Models.js';
+import { stillCopy } from './Models.js';
 
 /**
  * MINI-10: the pen close up. One animal of each kind that lives in the pen
@@ -82,11 +82,11 @@ export class PenView {
     grass.position.y = 0.02;
     g.add(grass);
     const list = kinds.filter((k) => PEN_TASKS[k] && MOBS_BY_ID.get(k));
-    list.forEach((kind, i) => this.addAnimal(kind, penSpot(i, list.length)));
+    list.forEach((kind, i) => this.buildAnimal(kind, penSpot(i, list.length)));
     this.scene.add(g);
   }
 
-  addAnimal(kind, [x, z]) {
+  buildAnimal(kind, [x, z]) {
     const spec = MOBS_BY_ID.get(kind), SIZE = sizeOf(spec);
     const root = new THREE.Group();
     root.position.set(x, 0.04, z);
@@ -94,7 +94,7 @@ export class PenView {
     body.scale.setScalar(SIZE);
     root.add(body);
     // Real model when loaded (it faces -z, the camera is at +z), else boxes.
-    const still = modelKit(kind) ? stillCopy(kind) : null;
+    const still = stillCopy(kind);
     if (still) {
       still.rotation.y = Math.PI;
       body.add(still);
