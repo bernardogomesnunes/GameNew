@@ -92,6 +92,34 @@ try {
   await page.waitForSelector('[data-hand-wait]');
   assert.match(await page.locator('[data-hand-wait]').textContent(), /^Start \d+:\d\d$/);
   assert.equal(await page.locator('[data-hand-wait]').isDisabled(), true);
+  // A second world in the same page: its farm 99902 must pay in that world, not read the first world's rest.
+  await page.evaluate(async () => {
+    const game = window.__game;
+    game.newWorld({ mode: 'creative', name: 'Farm 2', seed: 4412, silent: true });
+    game.ui.hideBlocker();
+    const bag = game.duilt.inventory;
+    bag.endless = false;
+    bag.slots = bag.slots.map(() => null);
+    const p = game.player.position;
+    const at = { x: Math.floor(p.x) + 3, y: Math.floor(p.y), z: Math.floor(p.z) };
+    for (let dx = -2; dx <= 2; dx++) for (let dz = -2; dz <= 2; dz++) {
+      game.world.setBlock(at.x + dx, at.y - 1, at.z + dz, 21);
+      for (let dy = 0; dy <= 2; dy++) game.world.setBlock(at.x + dx, at.y + dy, at.z + dz, 0);
+    }
+    await game.modelsLoaded;
+    const s = { id: 99902, type: 'farm', valid: true, locked: true, tier: 0, seeds: ['potato'], excludes: [], claimedAt: Date.now(), lastPaidAt: Date.now(),
+      region: { minX: at.x - 2, maxX: at.x + 2, minY: at.y - 1, maxY: at.y + 2, minZ: at.z - 2, maxZ: at.z + 2 } };
+    game.duilt.structures.structures.push(s);
+    window.farmCheck = { bag, s };
+    game.ui.openBuilding(s, game.buildingActions(s));
+  });
+  await page.locator('[data-hand-farm]').tap();
+  await page.waitForSelector('.soil-bar:not([hidden])');
+  await page.touchscreen.tap(195, 150);
+  await page.waitForFunction(() => /Tap to pick/.test(document.querySelector('.soil-bar [data-soil-say]').textContent), null, { timeout: 60_000 });
+  await page.touchscreen.tap(195, 150);
+  await page.waitForFunction(() => /rests/.test(document.querySelector('.soil-bar [data-soil-say]')?.textContent ?? ''), null, { timeout: 30_000 });
+  assert.equal(await page.evaluate(() => farmCheck.bag.countOf('potato')), 5, 'world 2 gets its 5 potatoes');
   assert.deepEqual(errors, []);
   console.log('PASS farm game: pick, plant, grow, pick; 5 potatoes and 1 seed; rest shown');
 } finally { await browser?.close(); await server.close(); }
