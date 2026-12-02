@@ -373,9 +373,30 @@ export class VillagerJobs {
     if(taken>0){a.carrying={item:task.slot.id,count:taken,...(took.used>0?{used:took.used}:{})};a.destination=task.dest.id;this.changed();}
   }
 
+  /** WORK-5: villager builds still queued: the only orders the Work Hall lists. */
+  villagerBuilds() { return this.builds.filter(j=>j.state==='queued'&&!j.self); }
+  /** WORK-5: ended jobs with materials still owed (the bag was full). */
+  owedBuilds() { return this.builds.filter(j=>j.state!=='queued'&&Object.keys(j.escrow??{}).length); }
+  /** WORK-5: plain words for a queued villager build. */
+  buildStatus(job) {
+    const first=this.villagerBuilds().find(j=>!(j.held>0));
+    const worked=first===job&&this.hasBuilders();
+    const text=job.cursor===0&&!worked?'Waiting for a builder':`Building, ${job.cursor} of ${job.changes.length} blocks`;
+    return job.reason?`${text} \u00b7 ${job.reason}`:text;
+  }
+  /** WORK-5: ended jobs return their leftover materials; ones with nothing owed leave the list. */
+  settleBuilds() {
+    let changed=false;
+    for(const j of this.builds)if(j.state!=='queued'&&Object.keys(j.escrow??{}).length&&this.refund(j))changed=true;
+    const keep=this.builds.filter(j=>j.state==='queued'||Object.keys(j.escrow??{}).length);
+    if(keep.length!==this.builds.length){this.builds=keep;changed=true;}
+    if(changed)this.changed();
+  }
+
   tick(dt) {
     if(!Number.isFinite(dt)||dt<=0)return;
     dt=Math.min(dt,.5); // no offline construction or teleporting on a long frame
+    this.settleBuilds();
     for(const job of this.builds)if(job.held>0)job.held=Math.max(0,job.held-dt);
     for(const job of this.builds)if(job.self&&job.state==='queued')this.selfBuild(job,dt);
     for(const a of this.assignments.values()) {
