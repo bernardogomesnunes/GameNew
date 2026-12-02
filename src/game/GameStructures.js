@@ -15,6 +15,8 @@ import { isGround } from '../duilt/Cellar.js';
 import { CELLAR_DEPTH } from '../config/food.js';
 import { SoilMachine } from '../render/SoilMachine.js';
 import { TreeMachine } from '../render/TreeMachine.js';
+import { PenMachine } from '../render/PenMachine.js';
+import { penKinds, penAnimals } from '../duilt/Ranch.js';
 import { ITEMS_BY_ID, BARE_HANDS } from '../config/items.js';
 import { AIR, WATER, quarterTurned, doorPart, doorBlock, isTrapdoor, isOpenTrapdoor, swungTrapdoor, isOpenGate, swungGate } from '../config/blocks.js';
 
@@ -84,6 +86,34 @@ export function startHandFarm(structure) {
   this.soilMachine.game = this.duilt;
   this.soilMachine.use(structure);
   this.openMachine(this.soilMachine, farmSoilCell(this.world, structure.region));
+  return true;
+}
+
+/**
+ * MINI-10: where the pen close-up stands and who is in it: the middle of the
+ * pen's floor (feet at the animals' average height, else the region's floor)
+ * and the kinds standing in the pen now.
+ */
+export function penStage(structure, herd) {
+  const r = structure.region, here = penAnimals(structure, herd);
+  const y = here.length ? here.reduce((t, m) => t + m.y, 0) / here.length : r.minY;
+  return { x: (r.minX + r.maxX + 1) / 2, y, z: (r.minZ + r.maxZ + 1) / 2, kinds: penKinds(structure, herd) };
+}
+
+/** MINI-10: the pen's 3D game. Refused like the panel (staffed, resting, no animals), and it works with no villager. */
+export function startHandPen(structure) {
+  if (!this.duilt || structure?.type !== 'pen') return false;
+  const st = this.duilt.handWork.status(structure);
+  if (!st.ok) {
+    this.ui.toast({ kind: 'xp', title: st.reason, body: st.left ? `${Math.floor(st.left / 60)}:${String(st.left % 60).padStart(2, '0')} left` : '' });
+    return false;
+  }
+  this.penMachine ??= new PenMachine({ scene: this.scene, camera: this.camera, uiRoot: this.uiRoot, game: this.duilt,
+    onLeave: () => this.endMachine(), onDone: () => { this.editedAt = Date.now(); } });
+  // A new world has a new DuiltGame: the machine is made once, so it must be pointed at today's.
+  this.penMachine.game = this.duilt;
+  this.penMachine.use(structure);
+  this.openMachine(this.penMachine, penStage(structure, this.duilt.herd));
   return true;
 }
 
