@@ -102,6 +102,6 @@ ok('the store screen adds an Equipped grid alongside the shed and the bag',
 ok('it is read from the same player inventory the bag grid already was',
   /hotbar\.innerHTML = inv\.slots\.slice\(0, PLAYABLE_SLOTS\)/.test(duilt) && /const inv = this\.duilt\.inventory;/.test(duilt));
 ok('both equipped and bag tap straight into the store, same as any bag slot always could',
-  /for \(const g of \[hotbar, bag\]\) \{\s*g\.querySelectorAll\('\[data-bag-slot\]'\)\.forEach\(\(btn\) =>\s*btn\.addEventListener\('click', \(\) => onTap/.test(duilt) && /onTap: \(i\) => this\.putInStore\(i\)/.test(duilt));
+  /for \(const g of \[hotbar, bag\]\) \{\s*g\.querySelectorAll\('\[data-bag-slot\]'\)\.forEach\(\(btn\) => this\.oneOrAll\(btn,[^\n]*\n\s*\(max\) => onTap/.test(duilt) && /onTap: \(i, max\) => this\.putInStore\(i, max\)/.test(duilt));
 
 process.exit(f ? 1 : 0);
