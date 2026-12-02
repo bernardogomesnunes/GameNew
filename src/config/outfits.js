@@ -99,11 +99,12 @@ export const JOB_OUTFITS = {
   innkeeper: { name: 'Innkeeper', vest: 0xece6d8, hat: 'cap', hatColour: 0x7a5a3a, tool: 'mug' },
   acolyte: { name: 'Acolyte', vest: 0xf2ead2, hat: 'hood', hatColour: 0xd9c27a, tool: 'staff' },
   builder: { name: 'Builder', vest: 0xd9822b, hat: 'helm', hatColour: 0xe8c04f, tool: 'hammer' },
+  herder: { name: 'Herder', vest: 0x6a7a3a, hat: 'straw', hatColour: 0xc9a85a, tool: 'staff' },
   hauler: { name: 'Carrier', vest: 0x7a5a3a, hat: 'cap', hatColour: 0x5a4030, tool: 'sack' },
 };
 
 /** The job a building gives the villager working it (config/structures.js ids). */
 export const JOB_FOR_BUILDING = {
   forest: 'woodcutter', farm: 'farmer', village: 'farmer', quarry: 'miner', mine: 'miner',
-  kiln: 'kiln_worker', market: 'trader', townhall: 'clerk', tavern: 'innkeeper', temple: 'acolyte',
+  kiln: 'kiln_worker', pen: 'herder', market: 'trader', townhall: 'clerk', tavern: 'innkeeper', temple: 'acolyte',
 };
