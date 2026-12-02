@@ -363,22 +363,12 @@ function houseBlocks() {
  * A storehouse: a lean-to, low at the door and high at the back — a shed, by
  * its outline. In the storybook look (asked for directly, with the house
  * and the market): mint shingles patched with teal, a curl at each end of
- * its high edge, vines from the low eave, and a red spotted mushroom growing
- * out of the back of its roof like the one on the mushroom hut in the
- * pictures — with a small one against its side.
+ * its high edge and vines from the low eave. Owner, 2 December: no red
+ * mushroom caps on it, since red mushrooms grow in only some forests.
  */
 function storehouseBlocks() {
   const shell = room({ w: 5, h: 2, wall: WOOD, floor: PLANKS, tiles: MINT, shape: 'lean' });
-  const dressed = hungUnderEaves(curledTips(mottled(shell, TEAL, 0.3)), HANGING_VINES, 0.35);
-  // Out of the back corner of the roof, standing clear of its slope.
-  const cx = 4, cz = 5;
-  const roofTop = topAt(dressed, cx, cz);
-  return [
-    ...dressed.filter((b) => !(b.dx === cx && b.dz === cz && b.dy > roofTop)),
-    ...mushroom(cx, roofTop + 1, cz, 1, CAP_RED, true),
-    // And a little one against the side wall, clear of the eave over the door.
-    ...mushroom(0, 0, 2, 1, CAP_RED),
-  ];
+  return hungUnderEaves(curledTips(mottled(shell, TEAL, 0.3)), HANGING_VINES, 0.35);
 }
 
 /**
