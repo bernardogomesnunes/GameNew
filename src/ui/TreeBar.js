@@ -45,7 +45,7 @@ export class TreeBar {
       const r = m.result;
       const say = r.ok
         ? `${Object.entries(r.made).map(([id, n]) => counted(id, n)).join(' and ')}. The forest rests ${restText(r.left)}.${r.broke ? ' Your axe broke.' : ''}`
-        : r.reason;
+        : `Nothing was given. ${r.reason === 'Resting.' ? `The forest is still resting${r.left ? `, ${restText(r.left)} left` : ''}.` : r.reason}`;
       this.el.innerHTML = `<p class="counter-say" data-tree-say>${escapeHtml(say)}</p>
         <div class="counter-actions"><button class="primary" data-leave>Leave</button></div>`;
       return;

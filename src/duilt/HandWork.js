@@ -133,7 +133,7 @@ export class HandWork {
    */
   finishMade(s, made, { tool = null, deliver = null } = {}) {
     const st = this.status(s);
-    if (!st.ok) return { ok: false, reason: st.reason === 'A villager works here.' ? 'A villager works here now.' : st.reason };
+    if (!st.ok) return { ok: false, reason: st.reason === 'A villager works here.' ? 'A villager works here now.' : st.reason, ...(st.left ? { left: st.left } : {}) };
     if (!(deliver ?? this.deliver)(made)) return { ok: false, reason: 'No room for it in your bag or a storehouse.' };
     const worn = tool && this.useTool ? this.useTool(tool.id, tool.wear) : null;
     const left = this.fullRest(s);
