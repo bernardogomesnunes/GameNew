@@ -209,6 +209,8 @@ export class DuiltGame {
     this.chests = new Map(); // "x,y,z" -> { inventory, grave }
     // FOOD-7: is a holder in a cellar? "x,y,z" -> { in, day }. Not saved; see cellarOf.
     this.cellarCache = new Map();
+    // FOOD-10: deliveries try chests in a cellar first (see StructureRegistry.deliver).
+    this.structures.cellarChests = () => this.cellarChests();
     // What you're wearing — see wear(). Each slot { id, wear } or null.
     this.worn = Object.fromEntries(WEAR_SLOTS.map((k) => [k, null]));
     this.skills = new Skills(bus);
@@ -1634,6 +1636,17 @@ export class DuiltGame {
     if (found === null) return hit?.in ?? false;
     this.cellarCache.set(key, { in: found, day });
     return found;
+  }
+
+  /** FOOD-10: chests standing in a cellar, as { x, y, z, inventory }. An unknown answer counts as no. */
+  cellarChests() {
+    const out = [];
+    for (const [key, c] of this.chests) {
+      if (c.grave || !c.inventory || this.cellarOf(key) !== true) continue;
+      const [x, y, z] = key.split(',').map(Number);
+      out.push({ x, y, z, inventory: c.inventory });
+    }
+    return out;
   }
 
   /** FOOD-7: forgets the cached answer of every holder near a block change. */

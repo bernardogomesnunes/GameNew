@@ -1,9 +1,9 @@
 import { Granary } from '../items/Granary.js';
 import { STRUCTURES_BY_ID, forestYield, holdsAt, isStore, hasLevels, producesAt, intervalAt, scaleProduce, yieldAt } from '../config/structures.js';
 import { Inventory } from '../items/Inventory.js';
-import { ITEMS_BY_ID } from '../config/items.js';
+import { ITEMS_BY_ID, isFood } from '../config/items.js';
 import { cropOf } from '../config/crops.js';
-import { granaryTakes } from '../config/food.js';
+import { granaryTakes, granaryKeeps } from '../config/food.js';
 
 /** Planting, growing or picking a crop: a crop or nothing, before and after. */
 const isCropChange = (c) => (c.prev === 0 || !!cropOf(c.prev)) && (c.next === 0 || !!cropOf(c.next)) && c.prev !== c.next;
@@ -250,7 +250,9 @@ export class StructureRegistry {
    * caller leaves the time owed. Empty a storehouse an hour later and the
    * payout arrives then instead of having quietly evaporated.
    */
-  deliver(payload) {
+  deliver(payload, { at = null } = {}) {
+    // FOOD-10: chests standing in a cellar, nearest `at` first. Computed once.
+    const cellar = this.cellarChests ? this.cellarChestStores(at) : [];
     // A copy of each holder's slots before anything goes in: undoing a delivery
     // must put back exactly what was there, `used` included (FOOD-1).
     const before = new Map();
@@ -259,9 +261,14 @@ export class StructureRegistry {
       let left = amount;
       // A shed that has excluded this item is skipped for it and only it —
       // everything else it still takes normally.
-      const into = [...storeList
-        .filter((s) => !s.structure.excludes?.includes(id))
-        .map((s) => s.store), this.inventory];
+      const open = storeList.filter((s) => !s.structure.excludes?.includes(id)).map((s) => s.store);
+      let into = [...open, this.inventory];
+      // FOOD-10: food that spoils goes to cellar chests before the storehouses.
+      // Fruit and cereal try a granary first, which keeps them as long.
+      if (cellar.length && isFood(id)) {
+        const granaries = granaryKeeps(id) ? open.filter((st) => st instanceof Granary) : [];
+        into = [...granaries, ...cellar, ...open.filter((st) => !granaries.includes(st)), this.inventory];
+      }
       for (const where of into) {
         if (left <= 0) break;
         if (!before.has(where)) before.set(where, where.slots.map((slot) => slot && { ...slot }));
@@ -277,6 +284,19 @@ export class StructureRegistry {
       }
     }
     return true;
+  }
+
+  /**
+   * FOOD-10: the inventories of chests in a cellar, nearest `at` ({x,y,z}) first.
+   * `this.cellarChests` is set by the game: () => [{ x, y, z, inventory }].
+   */
+  cellarChestStores(at) {
+    const list = (this.cellarChests?.() ?? []).filter((c) => c?.inventory);
+    if (at) {
+      const d = (c) => (c.x - at.x) ** 2 + (c.y - at.y) ** 2 + (c.z - at.z) ** 2;
+      list.sort((a, b) => d(a) - d(b));
+    }
+    return list.map((c) => c.inventory);
   }
 
   /** Households your standing houses have room for — one roof, one family. */
@@ -604,7 +624,9 @@ export class StructureRegistry {
       // the floor and moved the clock on anyway, so a full bag ate a night's
       // production without a word. Now the payout stays owed until there is
       // room for it, in the bag or in a storehouse.
-      if (Object.keys(payload).length && !this.deliver(payload)) {
+      const r = s.region;
+      const at = { x: (r.minX + r.maxX) / 2, y: (r.minY + r.maxY) / 2, z: (r.minZ + r.maxZ) / 2 };
+      if (Object.keys(payload).length && !this.deliver(payload, { at })) {
         stalled.push(s);
         continue;
       }
