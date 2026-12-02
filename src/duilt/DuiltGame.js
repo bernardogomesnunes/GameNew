@@ -26,6 +26,7 @@ import { Counters } from './Counter.js';
 import { Crucibles } from './Crucible.js';
 import { Crafting } from './Crafting.js';
 import { Settlers } from './Settlers.js';
+import { allowedAt } from './Asks.js';
 import { DESIGN_FOR_STRUCTURE } from '../config/starterDesigns.js';
 import { starterDesign } from '../prefabs/HouseDesigns.js';
 import { VillagerJobs } from './VillagerJobs.js';
@@ -324,6 +325,8 @@ export class DuiltGame {
       // The barracks's soldiers live here too, and eat with everyone.
       garrison: () => this.defenders?.residents ?? 0,
     });
+    // VIL-7: villagers ask only for what can be had at the current Age (all items in a sandbox).
+    this.settlers.asksAllowed = (id) => allowedAt(this.age, this.sandbox)(id);
     // VIL-1: bedtime follows the day clock (Game keeps dayTime), except in a battle.
     this.settlers.night = () => isBedtime(this.dayTime) && this.war?.stage !== 'fighting';
     this.jobs = new VillagerJobs({world,settlers:this.settlers,structures:this.structures,inventory:this.inventory,bus});
