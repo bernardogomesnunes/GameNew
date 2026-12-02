@@ -603,15 +603,19 @@ function cellarBlocks() {
   const blocks = [...slab(0, 0, 7, 7, 0, STONE_BRICK), ...slab(0, 0, 7, 7, 4, STONE_BRICK)];
   for (const dy of [1, 2, 3]) blocks.push(...ring(0, 0, 7, 7, dy, STONE_BRICK));
   for (const dy of [1, 2, 3]) blocks.push(...slab(1, 1, 5, 5, dy, AIR_));
-  // The shaft: dx 7, dz 1 to 5, a step a block, climbing towards +z.
+  // The shaft: dx 7. A landing at dz 1 in front of the door (owner, 2 December:
+  // "the door is blocked by the stair"), then a step a block from dz 2 to 6,
+  // climbing towards +z, out at dz 7. Three cells of air over every step: with
+  // two, your head hit the ground above the step below as you walked down.
+  for (const dy of [1, 2, 3]) blocks.push({ dx: 7, dy, dz: 1, type: AIR_ });
   for (let j = 1; j <= 5; j++) {
-    blocks.push({ dx: 7, dy: j, dz: j, type: turned(STAIRS, 2) });
-    for (const up of [1, 2]) if (j + up <= 6) blocks.push({ dx: 7, dy: j + up, dz: j, type: AIR_ });
+    blocks.push({ dx: 7, dy: j, dz: j + 1, type: turned(STAIRS, 2) });
+    for (const up of [1, 2, 3]) if (j + up <= 6) blocks.push({ dx: 7, dy: j + up, dz: j + 1, type: AIR_ });
   }
   // Walled in stone brick: the shaft's floor and far end, and its outer side up to the cover.
   for (let dy = 0; dy <= 4; dy++) blocks.push({ dx: 7, dy, dz: 0, type: STONE_BRICK });
-  for (let dz = 1; dz <= 5; dz++) blocks.push({ dx: 7, dy: 0, dz, type: STONE_BRICK });
-  for (let dz = 0; dz <= 5; dz++) for (let dy = 0; dy <= 5; dy++) blocks.push({ dx: 8, dy, dz, type: STONE_BRICK });
+  for (let dz = 1; dz <= 6; dz++) blocks.push({ dx: 7, dy: 0, dz, type: STONE_BRICK });
+  for (let dz = 0; dz <= 6; dz++) for (let dy = 0; dy <= 5; dy++) blocks.push({ dx: 8, dy, dz, type: STONE_BRICK });
   // The door, in the room's east wall at the foot of the stair.
   blocks.push({ dx: 6, dy: 1, dz: 1, type: doorBlock({ facing: 1 }) }, { dx: 6, dy: 2, dz: 1, type: doorBlock({ facing: 1, top: true }) });
   // Two lanterns, on the west wall.
