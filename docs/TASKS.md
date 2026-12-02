@@ -495,6 +495,7 @@ broccoli crops; the University from Age 3; the Armoury and War Hall.
 | VIL-4 | **Villager levels.** A villager gains experience by working. Each level raises work speed, build speed, strength and intelligence. Shown in their panel. | Any agent | done, #392 |
 | VIL-5 | **Buildings raise villager stats.** The University raises intelligence (faster work and building); military buildings (barracks, Armoury, War Hall) raise strength. **Decided 27 November:** strength does not follow the Age. It grows only from buildings and from working, and the buildings that raise it come with the player's own progress, so the two move together. Fairly strong around the Age 7 buildings, very strong around the Age 10 ones. | Any agent | done, #392 |
 | VIL-6 | **Villagers defend the village.** When bandits come, villagers fight. A villager holding a weapon you gave them fights with it; without one they fight with fists or run. Builds on VIL-4 and VIL-5. | Any agent | done, #392 |
+| VIL-7 | **Asks follow the Age.** Villagers ask only for items the player can get at the current Age: lowest recipe age, or `gatherAge` in `config/asks.js` for gathered items. An open ask no longer allowed is dropped on load and on the next step, and a new one comes after the normal gap. Sandbox allows everything. Owner report: asks for coffee at Age 3. | Any agent | in review |
 
 ### B. Explorers from other regions (small)
 
