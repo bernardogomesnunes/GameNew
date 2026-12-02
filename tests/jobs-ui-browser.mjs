@@ -28,11 +28,16 @@ try{
     const game=window.__game,d=game.duilt,{x,y,z}=jobsCheck;d.inventory.add('stone',1);
     const c={x,y,z,prev:game.world.getBlock(x,y,z),next:3};
     const queued=d.jobs.enqueueBuild({name:'Test foundation',type:'house',changes:[c],region:{minX:x,maxX:x,minY:y,maxY:y,minZ:z,maxZ:z}});
+    const panel=()=>document.querySelector('[data-work-hall]')?.innerText??'';
+    game.ui.duiltUI.renderWorkHall(jobsCheck.hall);const shown=panel();
     for(let i=0;i<100&&d.jobs.builds[0]?.state==='queued';i++)d.jobs.tick(.5);
+    const finished=d.jobs.builds[0]?.state;
+    d.jobs.tick(.5); // WORK-5: the finished job leaves the list on the next tick
+    game.ui.duiltUI.renderWorkHall(jobsCheck.hall);const after=panel();
     const {buildWorldPayload,parseWorldPayload}=await import('/src/storage/WorldExport.js');
     const parsed=parseWorldPayload(JSON.stringify(buildWorldPayload({...game.saveState(),name:'Job save check'})));
-    return {queued:queued.ok,state:d.jobs.builds[0]?.state,block:game.world.getBlock(x,y,z),paid:d.inventory.countOf('stone'),savedJobs:parsed.duilt.jobs.builds.length};
+    return {queued:queued.ok,shown:shown.includes('Villager builds')&&shown.includes('House'),gone:!after.includes('Villager builds'),finished,pruned:d.jobs.builds.length===0,block:game.world.getBlock(x,y,z),paid:d.inventory.countOf('stone'),savedJobs:parsed.duilt.jobs.builds.length};
   });
-  assert.deepEqual(result,{queued:true,state:'completed',block:3,paid:0,savedJobs:1});
+  assert.deepEqual(result,{queued:true,shown:true,gone:true,finished:'completed',pruned:true,block:3,paid:0,savedJobs:0});
   assert.deepEqual(errors,[]);console.log('PASS mobile Work Hall controls assign/deposit/build through Game and export saved jobs');
 }finally{await browser?.close();await server.close();}
