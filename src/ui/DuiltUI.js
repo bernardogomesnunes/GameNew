@@ -2633,11 +2633,15 @@ export class DuiltUI {
         <select class="job-select" data-job-deposit-item aria-label="Item to put in the hall">${available.map(id=>`<option value="${escapeAttr(id)}">${escapeHtml(itemName(id))}</option>`).join('')}</select>
         <button class="secondary" data-job-deposit="${escapeAttr(first)}">Put up to 32 in</button>
       </div>`:'<p class="dim">Nothing in your bag to put in.</p>';
-    const orders=d.jobs.builds.map(j=>`<div class="job-row">
-        <span class="job-name">${escapeHtml(j.name)}</span>
-        <span class="job-status dim">${j.cursor} of ${j.changes.length} blocks · ${escapeHtml(j.reason??j.state)}</span>
-        ${j.state==='queued'?`<button class="secondary job-small" data-job-cancel="${j.id}">Cancel and refund</button>`:`<button class="secondary job-small" data-job-refund="${j.id}">Collect remaining materials</button>`}
-      </div>`).join('')||'<p class="dim">Choose Build with villagers from the building list.</p>';
+    // WORK-5: only villager builds still queued; leftovers owed to the bag get one line.
+    const queued=d.jobs.villagerBuilds();
+    const owed=d.jobs.owedBuilds();
+    const owedLine=owed.length?`<p class="dim">Materials waiting for room in your bag. <button class="secondary job-small" data-job-refund="${owed.map(j=>j.id).join(',')}">Collect</button></p>`:'';
+    const orders=queued.length?`<h4>Villager builds</h4>`+queued.map(j=>`<div class="job-row">
+        <span class="job-name">${escapeHtml(STRUCTURES_BY_ID.get(j.type)?.name??j.name)}</span>
+        <span class="job-status dim">${escapeHtml(d.jobs.buildStatus(j))}</span>
+        <button class="secondary job-small" data-job-cancel="${j.id}">Cancel and refund</button>
+      </div>`).join('')+owedLine:owedLine;
     section.innerHTML=`<h4>Villager jobs</h4>
       <p class="dim">Builders place queued designs. Carriers walk supplies from this hall to your stores. Hungry villagers stop for food.</p>
       ${people}
@@ -2645,7 +2649,6 @@ export class DuiltUI {
       <p>${escapeHtml(supplies||'No supplies waiting.')}</p>
       ${deposit}
       <button class="secondary" data-job-recover>Return supplies to my bag</button>
-      <h4>Building orders</h4>
       ${orders}`;
     const report=result=>{if(result?.ok===false)this.bus.emit('toast',{kind:'xp',title:result.reason??'Could not change that job'});this.renderWorkHall(hall);};
     section.querySelectorAll('[data-job-person]').forEach(el=>el.addEventListener('change',()=>report(d.jobs.assign(Number(el.dataset.jobPerson),el.value,hall.id))));
@@ -2653,7 +2656,7 @@ export class DuiltUI {
     pick?.addEventListener('change',()=>{put.dataset.jobDeposit=pick.value;});
     put?.addEventListener('click',()=>report(d.jobs.deposit(hall.id,put.dataset.jobDeposit,32)));
     section.querySelectorAll('[data-job-cancel]').forEach(el=>el.addEventListener('click',()=>report(d.jobs.cancelBuild(Number(el.dataset.jobCancel)))));
-    section.querySelectorAll('[data-job-refund]').forEach(el=>el.addEventListener('click',()=>report(d.jobs.collectRefund(Number(el.dataset.jobRefund)))));
+    section.querySelectorAll('[data-job-refund]').forEach(el=>el.addEventListener('click',()=>report(el.dataset.jobRefund.split(',').map(id=>d.jobs.collectRefund(Number(id))).some(r=>r.ok===false)?{ok:false,reason:'Make room in your bag first.'}:{ok:true})));
     section.querySelectorAll('[data-job-cargo]').forEach(el=>el.addEventListener('click',()=>report(d.jobs.recoverCargo(Number(el.dataset.jobCargo)))));
     section.querySelector('[data-job-recover]')?.addEventListener('click',()=>report(d.jobs.recoverSupplies(hall.id)));
   }
