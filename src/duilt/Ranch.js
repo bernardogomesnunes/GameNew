@@ -16,7 +16,7 @@ import { MOBS_BY_ID } from '../config/mobs.js';
 
 /** What each kind of animal gives, kept in a pen. */
 export const PEN_YIELD = { chicken: 'egg', sheep: 'wool', cow: 'milk', pig: 'raw_meat' };
-const PER_KIND = 2;
+export const PER_KIND = 2;
 /** Hide a pen with cows in it gives each cycle. */
 export const HIDE_PER_CYCLE = 1;
 
@@ -51,6 +51,31 @@ export function penProduce(pen, herd) {
   // to generate a bit if it has cows"): one a cycle, however many, for the
   // leather armour and backpacks (config/armour.js).
   if (byKind.cow) out.hide = HIDE_PER_CYCLE;
+  return out;
+}
+
+/** The kinds with a task in the pen close-up: those standing in the pen that give something, in PEN_YIELD's order. */
+export function penKinds(pen, herd) {
+  const here = new Set(penAnimals(pen, herd).map((m) => m.type));
+  return Object.keys(PEN_YIELD).filter((k) => here.has(k));
+}
+
+/**
+ * MINI-10: what one finished task in the pen close-up gives, `penProduce` for
+ * the animals of that kind alone. Every kind done at once adds up to exactly
+ * `penProduce` for the whole pen: raw meat is capped at PER_KIND once, after the sum.
+ */
+export function penTaskProduce(pen, herd, kind) {
+  return penProduce(pen, herd.filter((m) => m.type === kind));
+}
+
+/** MINI-10: the goods for the finished `kinds`, summed, raw meat capped at PER_KIND. Kinds not in the pen give nothing. */
+export function penRoundProduce(pen, herd, kinds) {
+  const out = {};
+  for (const kind of new Set(kinds)) {
+    for (const [id, n] of Object.entries(penTaskProduce(pen, herd, kind))) out[id] = (out[id] ?? 0) + n;
+  }
+  if (out.raw_meat > PER_KIND) out.raw_meat = PER_KIND;
   return out;
 }
 

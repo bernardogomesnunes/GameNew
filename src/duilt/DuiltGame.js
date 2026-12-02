@@ -12,7 +12,7 @@ import { Jars } from './Jars.js'; // FOOD-5
 import { Shelves } from './Shelves.js'; // FOOD-6
 import { MushyLogs, MUSHY_KINDS, mushyOf, mushyYield } from './MushyLogs.js'; // PLAY-14..21
 import { TurfSpread } from './TurfSpread.js';
-import { penProduce, herdToJSON } from './Ranch.js';
+import { penProduce, penRoundProduce, herdToJSON } from './Ranch.js';
 import { MOBS_BY_ID } from '../config/mobs.js';
 import { Inventory, DEFAULT_SLOTS, PLAYABLE_SLOTS } from '../items/Inventory.js';
 import { Territory } from '../world/Territory.js';
@@ -1850,6 +1850,31 @@ export class DuiltGame {
       return false;
     };
     const r = this.handWork.finishMade(s, made, { deliver });
+    if (r.ok) this.bus?.emit('structure:produced', { gained: r.made });
+    return r;
+  }
+
+  /** MINI-10: the goods the finished `kinds` make in pen `s` right now (the live "made" list; nothing is given). */
+  penMade(s, kinds) {
+    return penRoundProduce(s, this.herd, kinds ?? []);
+  }
+
+  /**
+   * MINI-10: a pen close-up ended with the tasks of `kinds` done (chicken,
+   * sheep, cow, pig). Gives what `penRoundProduce` says for the animals in the
+   * pen now: each finished kind's share of one `penProduce` cycle, so all kinds
+   * done pay exactly one cycle. Works with no villager. Goods go through
+   * `structures.deliver` (food to cellar chests first). Returns { ok, made,
+   * left } or { ok:false, reason, left? } (left only while the pen rests).
+   */
+  penRound(s, kinds) {
+    if (s?.type !== 'pen') return { ok: false, reason: 'Nothing to work by hand here.' };
+    const made = this.penMade(s, kinds);
+    if (!Object.keys(made).length) {
+      const st = this.handWork.status(s);
+      return { ok: false, reason: st.ok ? 'No animals were tended.' : st.reason, ...(st.left ? { left: st.left } : {}) };
+    }
+    const r = this.handWork.finishMade(s, made);
     if (r.ok) this.bus?.emit('structure:produced', { gained: r.made });
     return r;
   }
