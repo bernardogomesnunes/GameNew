@@ -23,34 +23,115 @@ const kits = new Map();   // id → kit
 const STRAIGHT_LIMBS = new Set(['leg_l', 'leg_r', 'arm_l', 'arm_r']);
 let loading = null;
 
-/** Starts loading every model, once. Resolves when they're all in (or failed). */
-export function loadModels(base = 'models/') {
-  if (loading) return loading;
-  if (typeof document === 'undefined' || typeof fetch === 'undefined') return (loading = Promise.resolve());
-  loading = (async () => {
-    const [{ GLTFLoader }, { mergeGeometries }] = await Promise.all([
-      import('three/examples/jsm/loaders/GLTFLoader.js'),
-      import('three/examples/jsm/utils/BufferGeometryUtils.js'),
-    ]);
-    const url = (f) => new URL(base + f, document.baseURI).href;
-    let ids = [];
-    try {
-      ids = await (await fetch(url('index.json'))).json();
-    } catch (e) {
-      console.warn('No models to load:', e.message);
-      return;
-    }
-    const loader = new GLTFLoader();
-    await Promise.all(ids.map(async (id) => {
+/** Gaps before each retry of a failed fetch or parse: 4 retries, 5 tries in all. */
+export const RETRY_DELAYS = [1000, 3000, 8000, 20000];
+/** Downloads in flight at once. 80 at once dropped requests on phones. */
+export const MAX_PARALLEL = 6;
+
+const ANIMALS = ['cow', 'moon_cow', 'sheep', 'pig', 'chicken', 'deer', 'boar', 'goat', 'rabbit', 'horse'];
+const PEOPLE = /^(citizen|settler)(_\d+)?$|^(tribe|trader|merchant|hermit|explorer|messenger|crew|futurian)$/;
+const LATE = /^(aurelion|umbra|dark_god|white_god|elder_dragon|fire_drake|frost_wyvern|storm_dragon|basilisk|seraph|shade|longneck|raptor|king|sky_king|warlord|cart|catapult|battering_ram|warbeast|glider|helix|train_engine|rail_car|tram|trike|flying_car(_\d+)?|crucible_.*|carpentry_.*)$/;
+
+/** 0 animals, 1 people, 2 other mobs, 3 bosses and vehicles: the order they are fetched in. */
+export function loadRank(id) {
+  if (ANIMALS.includes(id)) return 0;
+  if (PEOPLE.test(id)) return 1;
+  return LATE.test(id) ? 3 : 2;
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * Starts loading every model, once. Resolves when they're all in (or gave up).
+ * Files are fetched at most MAX_PARALLEL at a time, animals and people first.
+ * A fetch or parse that fails is tried again after RETRY_DELAYS, and a model
+ * that arrives late is picked up by the views on their next frame.
+ *
+ * `opts` is for the tests: { fetch, makeLoader, makeKit, delays, limit, baseURI }.
+ */
+export function loadModels(base = 'models/', opts = {}) {
+  const injected = !!opts.fetch;
+  if (loading && !injected) return loading;
+  if (!injected && (typeof document === 'undefined' || typeof fetch === 'undefined')) return (loading = Promise.resolve());
+  const run = (async () => {
+    const doFetch = opts.fetch ?? ((u, o) => fetch(u, o));
+    const delays = opts.delays ?? RETRY_DELAYS;
+    const limit = opts.limit ?? MAX_PARALLEL;
+    const baseURI = opts.baseURI ?? document.baseURI;
+    const { mergeGeometries } = await import('three/examples/jsm/utils/BufferGeometryUtils.js');
+    const loader = opts.makeLoader
+      ? opts.makeLoader()
+      : new (await import('three/examples/jsm/loaders/GLTFLoader.js')).GLTFLoader();
+    const build = opts.makeKit ?? makeKit;
+    const url = (f) => new URL(base + f, baseURI).href;
+
+    const get = async (file, cache) => {
+      const res = await doFetch(url(file), { cache });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res;
+    };
+
+    // index.json is retried like a model: without it there are no models at all.
+    let ids = null;
+    for (let n = 0; ids === null; n++) {
       try {
-        const gltf = await loader.loadAsync(url(`${id}.glb`));
-        kits.set(id, makeKit(id, gltf.scene, mergeGeometries));
+        ids = await (await get('index.json', 'default')).json();
       } catch (e) {
-        console.warn(`Model ${id} didn't load:`, e.message);
+        if (n >= delays.length) { console.warn('No models to load:', e.message); return; }
+        await sleep(delays[n]);
       }
-    }));
+    }
+
+    const parse = (buf) => new Promise((ok, fail) => {
+      try { loader.parse(buf, '', ok, fail); } catch (e) { fail(e); }
+    });
+    // One try: fetch from the cache. If the bytes won't parse (a cached half
+    // file), fetch once more past the cache.
+    const attempt = async (id) => {
+      const file = `${id}.glb`;
+      let buf = await (await get(file, 'force-cache')).arrayBuffer();
+      let gltf;
+      try {
+        gltf = await parse(buf);
+      } catch {
+        buf = await (await get(file, 'reload')).arrayBuffer();
+        gltf = await parse(buf);
+      }
+      kits.set(id, build(id, gltf.scene, mergeGeometries));
+    };
+
+    const queue = ids.map((id, i) => ({ id, i, retries: 0 }))
+      .sort((a, b) => loadRank(a.id) - loadRank(b.id) || a.i - b.i);
+    await new Promise((done) => {
+      let running = 0, left = queue.length;
+      if (!left) return done();
+      const finish = () => { left--; if (!left) done(); };
+      const pump = () => {
+        while (running < limit && queue.length) {
+          const task = queue.shift();
+          running++;
+          attempt(task.id).then(finish, (e) => {
+            if (task.retries >= delays.length) {
+              console.warn(`Model ${task.id} didn't load after ${task.retries} retries:`, e.message);
+              finish();
+            } else {
+              // Wait outside the slot, so a model backing off doesn't hold up the rest.
+              sleep(delays[task.retries++]).then(() => { queue.push(task); pump(); });
+            }
+          }).finally(() => { running--; pump(); });
+        }
+      };
+      pump();
+    });
   })();
-  return loading;
+  if (!injected) loading = run;
+  return run;
+}
+
+/** For tests: forget every model and the load in progress. */
+export function resetModels() {
+  kits.clear();
+  loading = null;
 }
 
 /** A loaded model, or null while it isn't (yet). */
