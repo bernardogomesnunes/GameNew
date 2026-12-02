@@ -6,7 +6,7 @@ import { Settlers } from '../src/duilt/Settlers.js';
 import { ASKS } from '../src/config/asks.js';
 import { ITEMS_BY_ID } from '../src/config/items.js';
 import { MOOD_DAY } from '../src/config/mood.js';
-import { loadAsks, kindOf, giftValue } from '../src/duilt/Asks.js';
+import { loadAsks, kindOf, giftValue, pickAsk, step, unlockAge, allowedAt } from '../src/duilt/Asks.js';
 
 let f = 0;
 const ok = (n, c) => { console.log((c ? 'PASS ' : 'FAIL ') + n); if (!c) f++; };
@@ -99,6 +99,47 @@ ok('kindOf and giftValue', kindOf('beer') === 'drink' && giftValue('sword_iron')
   ok('an old save loads with no ask and one due in 1 to 2 days', c.people[0].ask === null && c.people[0].nextAsk >= DAY && c.people[0].nextAsk <= 2 * DAY);
   const junk = loadAsks({ ask: { item: 'nonsense', left: 5 }, nextAsk: 'x' });
   ok('a junk ask is dropped', junk.ask === null && Number.isFinite(junk.nextAsk));
+}
+
+// VIL-7: asks follow the Age.
+{
+  let r = 7;
+  const rand = () => { r = (r * 1103515245 + 2000) % 2147483648; return r / 2147483648; };
+  ok('every pooled item has an unlock age', Object.values(ASKS.pool).flat().every((id) => Number.isFinite(unlockAge(id))));
+  ok('unlock ages: coffee 4, sword_iron 5, hunters_stew 2, egg 3, mushroom_red 1',
+    unlockAge('coffee') === 4 && unlockAge('sword_iron') === 5 && unlockAge('hunters_stew') === 2 && unlockAge('egg') === 3 && unlockAge('mushroom_red') === 1);
+  const seen3 = new Set();
+  const p = {};
+  for (let i = 0; i < 1000; i++) { const a = pickAsk(p, rand, allowedAt(3)); seen3.add(a.item); p.lastAsk = a.item; }
+  ok('Age 3: never coffee, beer, kombucha or sword_iron in 1000 picks', !['coffee', 'beer', 'kombucha', 'sword_iron'].some((id) => seen3.has(id)));
+  ok('Age 3: every pick has unlock age <= 3', [...seen3].every((id) => unlockAge(id) <= 3));
+  ok('Age 3: sword_stone and mushroom_soup appear', seen3.has('sword_stone') && seen3.has('mushroom_soup'));
+  const seen5 = new Set();
+  for (let i = 0; i < 1000; i++) seen5.add(pickAsk({}, rand, allowedAt(5)).item);
+  ok('Age 5: sword_iron and coffee can appear', seen5.has('sword_iron') && seen5.has('coffee'));
+  ok('Age 1: no egg, no apple, no hunters_stew; mushrooms ok', (() => { const s = new Set(); for (let i = 0; i < 500; i++) s.add(pickAsk({}, rand, allowedAt(1)).item); return !s.has('egg') && !s.has('apple') && !s.has('hunters_stew') && s.has('mushroom_red'); })());
+  // A kind with nothing allowed is skipped: allow only drinks, only drinks come out.
+  const onlyDrinks = (id) => ASKS.pool.drink.includes(id);
+  ok('kinds with nothing allowed are skipped', Array.from({ length: 200 }, () => pickAsk({}, rand, onlyDrinks).kind).every((k) => k === 'drink'));
+  ok('nothing allowed gives no ask', pickAsk({}, rand, () => false) === null);
+  const sb = new Set();
+  for (let i = 0; i < 3000; i++) sb.add(pickAsk({}, rand, allowedAt(1, true)).item);
+  ok('sandbox allows every pooled item', Object.values(ASKS.pool).flat().every((id) => sb.has(id)));
+  // An old coffee ask at Age 3 is dropped, a gap follows.
+  const q = { ask: { item: 'coffee', kind: 'drink', left: 5000 }, nextAsk: 0 };
+  ok('step drops a coffee ask at Age 3', step(q, 1, rand, allowedAt(3)) === 'dropped' && q.ask === null && q.nextAsk >= DAY && q.nextAsk <= 2 * DAY);
+  const q2 = { ask: { item: 'coffee', kind: 'drink', left: 5000 }, nextAsk: 0 };
+  ok('step keeps a coffee ask at Age 4', step(q2, 1, rand, allowedAt(4)) === null && q2.ask?.item === 'coffee');
+  ok('loadAsks drops a coffee ask at Age 3', loadAsks({ ask: { item: 'coffee', left: 5000 }, nextAsk: 100 }, rand, allowedAt(3)).ask === null);
+  ok('loadAsks keeps a coffee ask in a sandbox', loadAsks({ ask: { item: 'coffee', left: 5000 }, nextAsk: 100 }, rand, allowedAt(3, true)).ask?.item === 'coffee');
+  const none = { ask: null, nextAsk: 0 };
+  ok('step with nothing allowed starts no ask and waits a gap', step(none, 1, rand, () => false) === null && none.ask === null && none.nextAsk >= DAY);
+  // Through Settlers: the callback is read on every step.
+  const { settlers, p: sp, events } = setup(13);
+  settlers.asksAllowed = allowedAt(3);
+  sp.ask = { item: 'coffee', kind: 'drink', left: 5000 };
+  settlers.tick(1);
+  ok('Settlers drops the ask and tells the UI', sp.ask === null && events.some(([n]) => n === 'settler:asklapsed'));
 }
 
 console.log(f ? `${f} failed` : 'all ok');
