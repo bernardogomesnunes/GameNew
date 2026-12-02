@@ -73,6 +73,8 @@ export class Settlers {
     this.inventory = inventory;
     this.stores = stores;
     this.garrison = garrison;
+    /** VIL-7: (itemId) => bool, set by DuiltGame to the current Age; everything by default. */
+    this.asksAllowed = () => true;
     this.soldiersHungry = 0;
     this.sinceRetry = 0;
     this.skills = skills;
@@ -420,9 +422,9 @@ export class Settlers {
   asksTick(dt) {
     for (const p of this.people) {
       const was = p.ask?.item;
-      const event = askStep(p, dt, this.rand);
+      const event = askStep(p, dt, this.rand, this.asksAllowed);
       if (event === 'asked') this.bus?.emit('settler:ask', { settler: p, item: p.ask.item, name: p.name });
-      else if (event === 'lapsed') this.bus?.emit('settler:asklapsed', { settler: p, item: was, name: p.name });
+      else if (event === 'lapsed' || event === 'dropped') this.bus?.emit('settler:asklapsed', { settler: p, item: was, name: p.name });
     }
   }
 
@@ -1135,7 +1137,7 @@ export class Settlers {
     // indoors is the roof. The saved floor is kept when it still holds them
     // (settlerFloor, from the saved height); only otherwise the column's top.
     this.people = data.people.map((p) => ({
-      ...p, trade: TRADE_IDS.includes(p.trade) ? p.trade : null, ...loadXp(p), weapon: weaponId(p.weapon), fighting: false, ...loadMood(p), ...loadAsks(p, this.rand), y: this.loadedFloor(p), target: null, wait: 1 + this.rand() * 3, atWork: false, // PLAY-13
+      ...p, trade: TRADE_IDS.includes(p.trade) ? p.trade : null, ...loadXp(p), weapon: weaponId(p.weapon), fighting: false, ...loadMood(p), ...loadAsks(p, this.rand, this.asksAllowed), y: this.loadedFloor(p), target: null, wait: 1 + this.rand() * 3, atWork: false, // PLAY-13
     }));
     // WORK-3: a save from before trades hands them out now, evenly.
     for (const p of this.people) if (!p.trade) p.trade = this.nextTrade();

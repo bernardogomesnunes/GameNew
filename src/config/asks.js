@@ -22,3 +22,17 @@ export const ASKS = {
     weapon: ['sword_wood', 'sword_stone', 'sword_iron', 'bow'],
   },
 };
+
+/**
+ * VIL-7: the Age at which a gathered pool item (no recipe makes it) can first
+ * be had. Items with a recipe use the lowest recipe age (duilt/Asks.js).
+ */
+export const gatherAge = {
+  // Wild in forests from the first Age (PLAY-14, PLAY-26: patches and fallen logs).
+  mushroom_red: 1, mushroom_lilac: 1, mushroom_pale: 1,
+  // Grown in a Plant Pot, a workbench recipe from Age 3 (FRUIT-3, config/recipes.js plant_pot).
+  // Oak leaves drop acorns, not fruit (FRUIT-2); wanderer fruit is chance only.
+  apple: 3, grape: 3, raspberry: 3, passion_fruit: 3,
+  // Hens and cows live in a Pen, a structure from Age 3 (config/structures.js pen).
+  egg: 3, milk: 3,
+};
