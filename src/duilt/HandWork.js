@@ -7,8 +7,8 @@ import { ITEMS_BY_ID } from '../config/items.js';
  * Four small games, one per kind of building. The quarry and the mine are a
  * marker that sweeps a bar; tap in the lit window to land a swing. A round
  * is SWINGS swings, and each landed swing makes one item of what the
- * building makes. The forest and the farm are 3D close-ups (MINI-3, MINI-5;
- * docs/design/minigames-3d.md) and have no bar: `finishMade` ends them.
+ * building makes. The forest, the farm and the pen are 3D close-ups (MINI-3,
+ * MINI-5, MINI-10; docs/design/minigames-3d.md) and have no bar: `finishMade` ends them.
  * The building then rests.
  *
  * The rest is what keeps it fair: it lasts as long as a worker, with their
@@ -32,6 +32,7 @@ export const HAND_GAMES = {
   quarry: { id: 'quarry', verb: 'Chip', title: 'Chip stone', tool: 'pickaxe', speed: 0.55, width: 0.3, yields: { stone: 5, stone_white: 2 }, hint: 'Tap Chip when the marker is on the crack.' },
   mine: { id: 'mine', verb: 'Pick', title: 'Pick ore', tool: 'pickaxe', speed: 0.6, width: 0.28, hint: 'Tap Pick when the marker is on the seam.' },
   farm: { id: 'farm', verb: 'Plant', title: 'Work the soil', closeUp: 'soil' },
+  pen: { id: 'pen', verb: 'Tend', title: 'Tend the animals', closeUp: 'pen' },
 };
 
 /** An axe: the item the forest game's tool needs (glyph axe, fast on wood). */
@@ -105,7 +106,7 @@ export class HandWork {
     const game = gameFor(s?.type);
     if (!game || !s.valid) return { ok: false, reason: 'Nothing to work by hand here.', game: null };
     if (this.staffed(s)) return { ok: false, reason: 'A villager works here.', game };
-    if (!Object.keys(this.produces(s)).length) return { ok: false, reason: s.type === 'farm' ? 'Sow a seed in the farm first.' : 'It makes nothing yet.', game };
+    if (!Object.keys(this.produces(s)).length) return { ok: false, reason: s.type === 'farm' ? 'Sow a seed in the farm first.' : s.type === 'pen' ? 'No animals in the pen.' : 'It makes nothing yet.', game };
     if (s.type === 'forest' && this.hasAxe && !this.hasAxe()) return { ok: false, reason: 'You need an axe. Make a Stone Axe from wood and stone.', game };
     const left = this.left(s);
     if (left > 0) return { ok: false, reason: 'Resting.', left, game };
