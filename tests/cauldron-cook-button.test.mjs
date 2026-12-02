@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 globalThis.document = { createElement: () => ({ className: '', hidden: true, innerHTML: '', addEventListener() {}, querySelector: () => null }) };
 const { CrucibleBar } = await import('../src/ui/CrucibleBar.js');
 const { Crucibles } = await import('../src/duilt/Crucible.js');
+const { RECIPES, RECIPES_BY_ID } = await import('../src/config/recipes.js');
 const { Inventory } = await import('../src/items/Inventory.js');
 
 const K = '1,1,1';
@@ -53,5 +54,23 @@ check('the other pots still load on a tap', async () => {
   const bar = new CrucibleBar({ root: { append() {} }, view: { key: K, canPour: () => false }, crucibles: new Crucibles({ station: 'crucible', bag: () => new Inventory(), deliver: () => false, heated: () => true }), kind: 'crucible', age: () => 10 });
   bar.show();
   assert.doesNotMatch(bar.el.innerHTML, /data-cook/);
+});
+check('FOOD-11: cooked meat is made only in the Cauldron, at Age 2, 2 raw meat to 2 in 60 s', () => {
+  const makers = RECIPES.filter((r) => r.output.id === 'cooked_meat');
+  assert.equal(makers.length, 1);
+  assert.ok(!RECIPES.some((r) => r.id === 'cook_meat' || (['hand', 'workbench'].includes(r.station) && r.output.id === 'cooked_meat')));
+  const r = RECIPES_BY_ID.get('cauldron_cooked_meat');
+  assert.equal(r.station, 'cauldron'); assert.equal(r.age, 2); assert.deepEqual(r.inputs, { raw_meat: 2 });
+  assert.deepEqual(r.output, { id: 'cooked_meat', count: 2 }); assert.equal(r.seconds, 60);
+  assert.equal(RECIPES_BY_ID.get('carrot_stew').seconds, 120);
+});
+check('FOOD-11: Cooked Meat is in the close-up and cooks from 2 raw meat', () => {
+  const { bar, tap, crucibles, bag } = make({ raw_meat: 3 });
+  assert.match(bar.el.innerHTML, /data-pick="cauldron_cooked_meat"/);
+  tap({ pick: 'cauldron_cooked_meat' });
+  assert.match(bar.el.innerHTML, /data-cook >Cook meal/);
+  tap({ cook: '' });
+  assert.equal(crucibles.state(K).waiting, 1);
+  assert.equal(bag.countOf('raw_meat'), 1);
 });
 console.log(`PASS ${n} Cauldron pick-and-cook checks`);

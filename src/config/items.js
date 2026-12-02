@@ -145,9 +145,9 @@ export const ITEMS = [
   { id: 'zucchini', name: 'Zucchini', kind: 'food', stackTo: STACK_FOOD, color: 0x3f7a35, glyph: 'vegetable', feeds: 6, madeBy: 'Cut from a farm' },
   { id: 'broccoli', name: 'Broccoli', kind: 'food', stackTo: STACK_FOOD, color: 0x3e7b3c, glyph: 'vegetable', feeds: 7, madeBy: 'Cut from a farm' },
   // Hunted. Raw is barely worth eating on purpose: the fire is what makes
-  // meat worth the chase — see the cook_meat recipe.
+  // meat worth the chase — see the cauldron_cooked_meat recipe.
   { id: 'raw_meat', name: 'Raw Meat', kind: 'food', stackTo: STACK_FOOD, color: 0xd98b85, glyph: 'meat', feeds: 4, madeBy: 'Dropped by hunted animals and produced by occupied pens — cook it with Wood for a better meal' },
-  { id: 'cooked_meat', name: 'Cooked Meat', kind: 'food', stackTo: STACK_FOOD, color: 0xb7825c, glyph: 'meat', feeds: 28, madeBy: 'Cook Raw Meat with Wood at the workbench' },
+  { id: 'cooked_meat', name: 'Cooked Meat', kind: 'food', stackTo: STACK_FOOD, color: 0xb7825c, glyph: 'meat', feeds: 28, madeBy: 'Raw meat cooked in a Cauldron' },
 
   // --- what animals leave behind -------------------------------------------
   { id: 'hide', name: 'Hide', kind: 'raw', stackTo: STACK_GOODS, color: 0xb99372, glyph: 'hide', madeBy: 'Hunted from deer, boar, goats and cows. Tan it into leather at a Tanning Vat' },

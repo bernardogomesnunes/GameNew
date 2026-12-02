@@ -192,7 +192,6 @@ Generated from the current recipe registry by `node scripts/update-wiki.mjs`. Co
 | Turn soil → 1 Turned Soil | 1 Dirt | — | 1 | — |
 | Sapling → 1 Sapling | 4 Leaves | — | 1 | — |
 | Planks → 2 Oak Planks | 1 Oak Log | — | 1 | — |
-| Cook meat → 2 Cooked Meat | 2 Raw Meat, 1 Oak Log | — | 1 | — |
 | Plank Slab → 2 Plank Slab | 1 Oak Planks | — | 1 | — |
 | Plank Stairs → 1 Plank Stairs | 1 Oak Planks | — | 1 | — |
 | Chest → 1 Chest | 6 Oak Planks | — | 1 | — |
@@ -550,6 +549,7 @@ Generated from the current recipe registry by `node scripts/update-wiki.mjs`. Co
 | Pepper Stew → 1 Pepper Stew | 1 Raw Meat, 1 Peppers | — | 2 | — |
 | Zucchini Stew → 1 Zucchini Stew | 1 Raw Meat, 1 Zucchini | — | 2 | — |
 | Broccoli Stew → 1 Broccoli Stew | 1 Raw Meat, 1 Broccoli | — | 2 | — |
+| Cooked Meat → 2 Cooked Meat | 2 Raw Meat | — | 2 | — |
 
 ### Magic Cauldron
 

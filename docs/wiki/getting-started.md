@@ -8,7 +8,7 @@ You land on a plot 32 blocks wide with an axe, a bucket, 4 fruit, 4 carrot seeds
 2. **Fill your bucket.** Hold the bucket and tap water.
 3. **Make a pickaxe.** Open the Workbench (E). A Stone Pickaxe needs 3 Wood and 4 Stone. Stone comes from boulders near the start, or from cobblestone, white stone or marble ("Stone from ..." recipes).
 4. Your land grows to 64 blocks. Now **claim a forest**, **a farm** and **a house**. Open the Buildings panel (B) to place ready-made ones, or build your own and press C to name it.
-5. Eat before the hunger bar drops under 35 of 100, or you slow down. Hunt deer, rabbits and boar. Cook raw meat for six times the food.
+5. Eat before the hunger bar drops under 35 of 100, or you slow down. Hunt deer, rabbits and boar. From Age 2, cook raw meat in a Cauldron for seven times the food.
 6. Build a **second house**. A settler moves in. Settlers work your buildings and eat from your storehouses.
 7. Hang a **Painting** in your house and Place on it. That is where you wake if you fall.
 8. Keep going: each age asks for three or four buildings. See [Goals](goals.md).
@@ -24,7 +24,7 @@ Build a Work Hall from the Buildings list when you have villagers. Assign Builde
 - Evolve buildings (lamps, then chests, then coins and iron) for up to 3.5 times the output.
 - Keep spare mining tools. Carpentry tools and the Weapon Mold are reusable.
 - Light a lantern or two. Night lasts 5 real minutes.
-- Cook your meat. Raw meat feeds 5. Cooked feeds 32.
+- Cook your meat in a Cauldron (Age 2). Raw meat feeds 4. Cooked feeds 28.
 
 ## Game modes
 

@@ -285,7 +285,7 @@ Current item reference, generated from the item registry by `node scripts/update
 | Zucchini | Cut from a farm | 50 | Restores 6 hunger |
 | Broccoli | Cut from a farm | 50 | Restores 7 hunger |
 | Raw Meat | Dropped by hunted animals and produced by occupied pens — cook it with Wood for a better meal | 50 | Restores 4 hunger |
-| Cooked Meat | Cook Raw Meat with Wood at the workbench | 50 | Restores 28 hunger |
+| Cooked Meat | Raw meat cooked in a Cauldron | 50 | Restores 28 hunger |
 | Egg | Laid by hens in a pen | 50 | Restores 4 hunger |
 | Milk | From cows in a pen | 50 | Restores 8 hunger |
 | Hunter's Stew | Meat, carrot, potato and dried pale mushroom, simmered in a Cauldron | 50 | Restores 95 hunger |
