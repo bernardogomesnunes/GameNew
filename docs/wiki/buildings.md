@@ -40,10 +40,10 @@ Standing trees that keep giving, instead of a stump you cut once.
 
 | Level | Name | Average output / game day | Storage slots | Level fee |
 | --- | --- | --- | --- | --- |
-| 1 | Humble Forest | 4.8 Oak Log, 0.8 Leaves, 0.8 Fruit | — | None |
-| 2 | Tended Forest | 7.2 Oak Log, 1.6 Leaves, 1.6 Fruit | — | 12 Oak Planks, 8 Cobblestone |
-| 3 | Thriving Forest | 12 Oak Log, 2.4 Leaves, 2.4 Fruit | — | 20 Oak Planks, 15 Coins |
-| 4 | Renowned Forest | 16.8 Oak Log, 3.2 Leaves, 3.2 Fruit | — | 4 Iron Ingot, 40 Coins |
+| 1 | Humble Forest | 4.8 Oak Log, 0.8 Leaves, 0.8 Apple | — | None |
+| 2 | Tended Forest | 7.2 Oak Log, 1.6 Leaves, 1.6 Apple | — | 12 Oak Planks, 8 Cobblestone |
+| 3 | Thriving Forest | 12 Oak Log, 2.4 Leaves, 2.4 Apple | — | 20 Oak Planks, 15 Coins |
+| 4 | Renowned Forest | 16.8 Oak Log, 3.2 Leaves, 3.2 Apple | — | 4 Iron Ingot, 40 Coins |
 
 ### Farm
 
@@ -164,10 +164,10 @@ Somewhere the things your buildings make change hands.
 
 | Level | Name | Average output / game day | Storage slots | Level fee |
 | --- | --- | --- | --- | --- |
-| 1 | Humble Market | 2.4 Carrots, 2.4 Fruit, 2.4 Oak Planks | — | None |
-| 2 | Tended Market | 4.8 Carrots, 4.8 Fruit, 4.8 Oak Planks | — | 12 Oak Planks, 8 Cobblestone |
-| 3 | Thriving Market | 7.2 Carrots, 7.2 Fruit, 7.2 Oak Planks | — | 20 Oak Planks, 15 Coins |
-| 4 | Renowned Market | 9.6 Carrots, 9.6 Fruit, 9.6 Oak Planks | — | 4 Iron Ingot, 40 Coins |
+| 1 | Humble Market | 2.4 Carrots, 2.4 Apple, 2.4 Oak Planks | — | None |
+| 2 | Tended Market | 4.8 Carrots, 4.8 Apple, 4.8 Oak Planks | — | 12 Oak Planks, 8 Cobblestone |
+| 3 | Thriving Market | 7.2 Carrots, 7.2 Apple, 7.2 Oak Planks | — | 20 Oak Planks, 15 Coins |
+| 4 | Renowned Market | 9.6 Carrots, 9.6 Apple, 9.6 Oak Planks | — | 4 Iron Ingot, 40 Coins |
 
 ### Town Hall
 
@@ -216,6 +216,15 @@ A hotter fire than the kiln keeps — hot enough to run ore.
 - Crafting station: Foundry.
 
 Craft recipes here.
+
+### Cellar
+
+A closed stone room under the ground, where food keeps a year or two.
+
+- Available from Age 3; claim region 7–12 blocks on a side.
+- Claim fee: None.
+
+See the building panel for its purpose and claim requirements.
 
 ### Mine
 
@@ -363,5 +372,33 @@ Obsidian round a pit. Raising it calls the black guardian — a beast of shadow.
 
 - Available from Age 4; claim region 5–16 blocks on a side.
 - Claim fee: 10 Devotion.
+
+See the building panel for its purpose and claim requirements.
+
+### Armoury
+
+A stone hall with a forge and racks of arms. Research arms here, one piece at a time: better swords, arrows, guards and catapults for every soldier you have.
+
+- Available from Age 8; claim region 6–14 blocks on a side.
+- Claim fee: 4 Iron Ingot, 12 Oak Planks.
+- Crafting station: Armoury.
+
+Craft recipes here.
+
+### War Hall
+
+Every company of soldiers in one list. Give orders from here, and send a company to march on a rival city.
+
+- Available from Age 9; claim region 6–14 blocks on a side.
+- Claim fee: 4 Gold Ingot, 12 Oak Planks.
+
+See the building panel for its purpose and claim requirements.
+
+### Wizard's Hut
+
+A small hut in the forest style, with a lantern lit. A wizard moves in once it stands.
+
+- Available from Age 3; claim region 4–10 blocks on a side.
+- Claim fee: None.
 
 See the building panel for its purpose and claim requirements.

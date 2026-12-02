@@ -38,7 +38,16 @@ Current item reference, generated from the item registry by `node scripts/update
 | Coffee Seeds | Saved from a ripe coffee | 100 | — |
 | Hemp Seeds | Saved from a ripe hemp | 100 | — |
 | Cotton Seeds | Saved from a ripe cotton | 100 | — |
+| Apple Seeds | Plant it in a Plant Pot: a apple tree in 5 days | 100 | — |
+| Grape Seeds | Plant it in a Plant Pot: a grape vine in 4 days | 100 | — |
+| Raspberry Seeds | Plant it in a Plant Pot: a raspberry bush in 3 days | 100 | — |
+| Passion Fruit Seeds | Plant it in a Plant Pot: a passion fruit vine in 4 days | 100 | — |
 | Sapling | Craft from Leaves, or find when breaking leaves — place on soil to grow a tree | 100 | — |
+| Rotten Food | Food left too long. Not to be eaten. Two make one compost on a farm | 100 | — |
+| Broccoli Root | Dug up with a broccoli harvest. A potion ingredient | 100 | — |
+| Carrot Root | Dug up with a carrot harvest. A potion ingredient | 100 | — |
+| Lettuce Root | Dug up with a lettuce harvest. A potion ingredient | 100 | — |
+| Coffee Beans | Picked from a coffee plant. Brew them into coffee at a workshop | 100 | — |
 | Hide | Hunted from deer, boar, goats and cows. Tan it into leather at a Tanning Vat | 100 | — |
 | Wool | Hunted from sheep | 100 | — |
 | Feather | Hunted from chickens | 100 | — |
@@ -73,6 +82,9 @@ Current item reference, generated from the item registry by `node scripts/update
 | Long-neck Egg | Lying in the Past's fern plains — set it down and it hatches, tame, in two days | 100 | — |
 | Basilisk Scale | From the Basilisk, a crowned beast out of legend deep in the Past's jungle — if you can bring it down | 100 | — |
 | Cotton | Picked from ripe cotton. Spin it into string at a Spinning Wheel | 500 | — |
+| Red Mushroom | Picked in oak and dark forests, or grown on a Red Mushy Log. Not to be eaten: dry it for building | 100 | — |
+| Lilac Mushroom | Picked in dark forests, or grown on a Lilac Mushy Log. Dry it at a Dehydrator | 100 | — |
+| Pale Mushroom | Picked in oak and birch forests, or grown on a Pale Mushy Log. Dry it at a Dehydrator | 100 | — |
 
 ## Made and built
 
@@ -98,6 +110,7 @@ Current item reference, generated from the item registry by `node scripts/update
 | Gold Block | Four gold ingots at a Workbench | 500 | — |
 | Iron Block | Four iron ingots at a Workbench | 500 | — |
 | Torch | A stick of oak with coal at its head. A quarry digs coal | 100 | — |
+| Plant Pot | Made at a Workbench from clay. Place it, then put a fruit seed in it | 20 | — |
 | Spinning Wheel | Made by hand from oak planks and a log. Place it and spin hemp, wool or cotton into string | 10 | — |
 | String | Hemp, wool or cotton, spun at a Spinning Wheel | 500 | — |
 | Arrow | Planks and string, at the bench — the bow shoots them | 500 | — |
@@ -106,9 +119,10 @@ Current item reference, generated from the item registry by `node scripts/update
 | Teal Roof Tiles | Slates stained teal with crushed leaves | 500 | — |
 | Mint Roof Tiles | Slates stained mint: leaves, and sand to pale them | 500 | — |
 | Lilac Roof Tiles | Slates stained lilac with blossom | 500 | — |
-| Red Mushroom Cap | Shaped from clay and leaves, the way the old houses grow them | 500 | — |
-| Lilac Mushroom Cap | Shaped from clay and blossom | 500 | — |
-| Mushroom Stem | Shaped from clay and sand | 500 | — |
+| Red Mushroom Cap | Pressed from dried red mushrooms at the workbench | 500 | — |
+| Lilac Mushroom Cap | Pressed from dried lilac mushrooms at the workbench | 500 | — |
+| Pale Mushroom Cap | Pressed from dried pale mushrooms at the workbench | 500 | — |
+| Mushroom Stem | Mushroom flour pressed into a pale stalk | 500 | — |
 | Stained Glass | Glass in pieces of colour, leaded together at a workshop | 500 | — |
 | Hanging Vines | Twisted from leaves. Hangs from whatever is above it | 500 | — |
 | Wisteria | Gathered from blossom. Hangs from whatever is above it | 500 | — |
@@ -145,6 +159,7 @@ Current item reference, generated from the item registry by `node scripts/update
 | Firefly Lantern | Glass, with fireflies you caught in it | 100 | — |
 | Glass Jar | Blown from glass, at the bench | 100 | — |
 | Bed | Planks, stuffed with leaves — two blocks long, put down the way you face | 100 | — |
+| Pantry Shelf | Planks at the workbench, 2 blocks wide. Place a jar on it: 12 jars, 2 levels of 6 | 10 | — |
 | Painting | A little landscape in a frame — Place on it to wake there when you fall | 100 | — |
 | Catapult | Built at the bench — Place mans it, Break throws a stone | 100 | — |
 | Storage Controller | Built at the bench, or comes with a town hall — Place on it to reach every storehouse | 100 | — |
@@ -178,7 +193,7 @@ Current item reference, generated from the item registry by `node scripts/update
 | Wood Panel | Boards for a wall, at the wood mill — goes flat on the face you point at — keep a Carpentry Saw in your bag | 500 | — |
 | Patterned Panel | Raised squares for a wall, at the wood mill — keep a Carpentry Saw in your bag | 500 | — |
 | Two-tone Panel | Dark below, light above, a rail between — at the wood mill | 500 | — |
-| Stone Mill | Built at the bench — stand by it and stone goes further, and it grinds gravel; Place on it to use it | 100 | — |
+| Stone Mill | Built at the bench — stand by it and stone goes further, and it grinds gravel and mushroom flour; Place on it to use it | 100 | — |
 | Rail | Iron on wooden sleepers, at an engineering centre — lay it in a line, and it joins up round corners and up a step | 500 | — |
 | Steam Engine | Built at an engineering centre — Place it on a rail; Place on it to drive; coal in your hand and Place to fire it | 100 | — |
 | Rail Car | Built at an engineering centre — Place it on a train to couple it on the back, five at most | 100 | — |
@@ -224,6 +239,20 @@ Current item reference, generated from the item registry by `node scripts/update
 | War Horn | Made at the bench — Break with it in hand calls the Stone Kingdom's next round now | 1 | — |
 | Leather | Hides soaked with oak bark in a placed Tanning Vat | 100 | — |
 | Tanning Vat | Made by hand from oak planks and stone. Place it and tan hides into leather | 10 | — |
+| War Table | Made by hand from planks, string and gold. A War Hall plans its marches on one | 10 | — |
+| Red Mushy Log | Logs seeded with red mushrooms. Place it: in ten days it is covered in them | 10 | — |
+| Lilac Mushy Log | Logs seeded with lilac mushrooms. Place it: in ten days it is covered in them | 10 | — |
+| Pale Mushy Log | Logs seeded with pale mushrooms. Place it: in ten days it is covered in them | 10 | — |
+| Dehydrator | Made by hand from planks and string. Place it and dry mushrooms on its trays | 10 | — |
+| Dried Red Mushroom | Red mushrooms dried at a Dehydrator. Pressed into Red Mushroom Caps at the workbench | 100 | — |
+| Dried Lilac Mushroom | Lilac mushrooms dried at a Dehydrator. For Lilac Mushroom Caps and the Cauldron | 100 | — |
+| Dried Pale Mushroom | Pale mushrooms dried at a Dehydrator. Grind it into flour at a Stone Mill, or cook it in a Cauldron | 100 | — |
+| Mushroom Flour | Dried pale mushroom ground at a Stone Mill | 100 | — |
+| Mushroom Plaster | Mushroom flour, sand and clay, set into a pale wall | 500 | — |
+| Cauldron | Made by hand from cobblestone and clay. Place it and cook meals of dried mushroom, meat and vegetables | 10 | — |
+| Magic Cauldron | Given by the wizard for his fourth quest. Place it and brew the potions he teaches | 10 | — |
+| Moonwater | Water, a pale mushroom and leaves, brewed in a Magic Cauldron. The base of the wizard's potions | 100 | — |
+| Training Target | Made at a workbench from planks and string. Hit it with the wand for Magic points; the wizard puts three by his hut | 10 | — |
 | White Table | Built at the workshop — in white wood — keep a Carpentry Saw in your bag | 100 | — |
 | White Chair | Built at the workshop — in white wood — keep a Carpentry Saw in your bag | 100 | — |
 | White Cabinet | Made at the wood mill — in white wood — keep a Carpentry Saw in your bag | 100 | — |
@@ -243,19 +272,58 @@ Current item reference, generated from the item registry by `node scripts/update
 
 | Item | How to get it / use | Stack | Details |
 | --- | --- | --- | --- |
-| Fruit | Picked from a forest | 50 | Restores 12 hunger |
-| Carrots | Harvested from a farm | 50 | Restores 22 hunger |
-| Coffee Beans | Picked from a coffee plant — brew them, or chew them | 50 | Restores 4 hunger |
-| Potatoes | Dug from a farm | 50 | Restores 20 hunger |
-| Cabbage | Cut from a farm | 50 | Restores 18 hunger |
-| Lettuce | Picked from a farm | 50 | Restores 12 hunger |
-| Peppers | Picked from a farm | 50 | Restores 14 hunger |
-| Zucchini | Cut from a farm | 50 | Restores 16 hunger |
-| Broccoli | Cut from a farm | 50 | Restores 18 hunger |
-| Raw Meat | Dropped by hunted animals and produced by occupied pens — cook it with Wood for a better meal | 50 | Restores 5 hunger |
-| Cooked Meat | Cook Raw Meat with Wood at the workbench | 50 | Restores 32 hunger |
-| Egg | Laid by hens in a pen | 50 | Restores 10 hunger |
-| Milk | From cows in a pen | 50 | Restores 14 hunger |
+| Apple | Picked from a forest, or grown on an apple tree in a pot | 50 | Restores 8 hunger |
+| Grapes | Picked from a grape vine in a pot | 50 | Restores 8 hunger |
+| Raspberries | Picked from a raspberry bush in a pot | 50 | Restores 8 hunger |
+| Passion Fruit | Picked from a passion fruit vine in a pot | 50 | Restores 8 hunger |
+| Acorn | Dropped by oak leaves | 50 | Restores 1 hunger |
+| Carrots | Harvested from a farm | 50 | Restores 10 hunger |
+| Potatoes | Dug from a farm | 50 | Restores 6 hunger |
+| Cabbage | Cut from a farm | 50 | Restores 7 hunger |
+| Lettuce | Picked from a farm | 50 | Restores 5 hunger |
+| Peppers | Picked from a farm | 50 | Restores 6 hunger |
+| Zucchini | Cut from a farm | 50 | Restores 6 hunger |
+| Broccoli | Cut from a farm | 50 | Restores 7 hunger |
+| Raw Meat | Dropped by hunted animals and produced by occupied pens — cook it with Wood for a better meal | 50 | Restores 4 hunger |
+| Cooked Meat | Cook Raw Meat with Wood at the workbench | 50 | Restores 28 hunger |
+| Egg | Laid by hens in a pen | 50 | Restores 4 hunger |
+| Milk | From cows in a pen | 50 | Restores 8 hunger |
+| Hunter's Stew | Meat, carrot, potato and dried pale mushroom, simmered in a Cauldron | 50 | Restores 95 hunger |
+| Forest Broth | Meat, broccoli, zucchini and dried lilac mushroom, simmered in a Cauldron | 50 | Restores 90 hunger |
+| Mushroom Soup | Dried lilac mushroom, milk and cabbage, simmered in a Cauldron | 50 | Restores 85 hunger |
+| Mushroom Dumplings | Mushroom flour, egg, dried pale mushroom and pepper, cooked in a Cauldron | 50 | Restores 90 hunger |
+| Carrot Stew | Meat and carrot, simmered in a Cauldron | 50 | Restores 40 hunger |
+| Potato Stew | Meat and potato, simmered in a Cauldron | 50 | Restores 40 hunger |
+| Cabbage Stew | Meat and cabbage, simmered in a Cauldron | 50 | Restores 40 hunger |
+| Pepper Stew | Meat and pepper, simmered in a Cauldron | 50 | Restores 40 hunger |
+| Zucchini Stew | Meat and zucchini, simmered in a Cauldron | 50 | Restores 40 hunger |
+| Broccoli Stew | Meat and broccoli, simmered in a Cauldron | 50 | Restores 40 hunger |
+| Jar of Apple | Apple kept in a Glass Jar: 4 portions, and it keeps 3 times longer. Eating a portion leaves the jar for you to refill | 4 | Restores 8 hunger |
+| Jar of Grapes | Grapes kept in a Glass Jar: 4 portions, and it keeps 3 times longer. Eating a portion leaves the jar for you to refill | 4 | Restores 8 hunger |
+| Jar of Raspberries | Raspberries kept in a Glass Jar: 4 portions, and it keeps 3 times longer. Eating a portion leaves the jar for you to refill | 4 | Restores 8 hunger |
+| Jar of Passion Fruit | Passion Fruit kept in a Glass Jar: 4 portions, and it keeps 3 times longer. Eating a portion leaves the jar for you to refill | 4 | Restores 8 hunger |
+| Jar of Acorn | Acorn kept in a Glass Jar: 4 portions, and it keeps 3 times longer. Eating a portion leaves the jar for you to refill | 4 | Restores 1 hunger |
+| Jar of Carrots | Carrots kept in a Glass Jar: 4 portions, and it keeps 3 times longer. Eating a portion leaves the jar for you to refill | 4 | Restores 10 hunger |
+| Jar of Potatoes | Potatoes kept in a Glass Jar: 4 portions, and it keeps 3 times longer. Eating a portion leaves the jar for you to refill | 4 | Restores 6 hunger |
+| Jar of Cabbage | Cabbage kept in a Glass Jar: 4 portions, and it keeps 3 times longer. Eating a portion leaves the jar for you to refill | 4 | Restores 7 hunger |
+| Jar of Lettuce | Lettuce kept in a Glass Jar: 4 portions, and it keeps 3 times longer. Eating a portion leaves the jar for you to refill | 4 | Restores 5 hunger |
+| Jar of Peppers | Peppers kept in a Glass Jar: 4 portions, and it keeps 3 times longer. Eating a portion leaves the jar for you to refill | 4 | Restores 6 hunger |
+| Jar of Zucchini | Zucchini kept in a Glass Jar: 4 portions, and it keeps 3 times longer. Eating a portion leaves the jar for you to refill | 4 | Restores 6 hunger |
+| Jar of Broccoli | Broccoli kept in a Glass Jar: 4 portions, and it keeps 3 times longer. Eating a portion leaves the jar for you to refill | 4 | Restores 7 hunger |
+| Jar of Raw Meat | Raw Meat kept in a Glass Jar: 4 portions, and it keeps 3 times longer. Eating a portion leaves the jar for you to refill | 4 | Restores 4 hunger |
+| Jar of Cooked Meat | Cooked Meat kept in a Glass Jar: 4 portions, and it keeps 3 times longer. Eating a portion leaves the jar for you to refill | 4 | Restores 28 hunger |
+| Jar of Egg | Egg kept in a Glass Jar: 4 portions, and it keeps 3 times longer. Eating a portion leaves the jar for you to refill | 4 | Restores 4 hunger |
+| Jar of Milk | Milk kept in a Glass Jar: 4 portions, and it keeps 3 times longer. Eating a portion leaves the jar for you to refill | 4 | Restores 8 hunger |
+| Jar of Hunter's Stew | Hunter's Stew kept in a Glass Jar: 4 portions, and it keeps 3 times longer. Eating a portion leaves the jar for you to refill | 4 | Restores 95 hunger |
+| Jar of Forest Broth | Forest Broth kept in a Glass Jar: 4 portions, and it keeps 3 times longer. Eating a portion leaves the jar for you to refill | 4 | Restores 90 hunger |
+| Jar of Mushroom Soup | Mushroom Soup kept in a Glass Jar: 4 portions, and it keeps 3 times longer. Eating a portion leaves the jar for you to refill | 4 | Restores 85 hunger |
+| Jar of Mushroom Dumplings | Mushroom Dumplings kept in a Glass Jar: 4 portions, and it keeps 3 times longer. Eating a portion leaves the jar for you to refill | 4 | Restores 90 hunger |
+| Jar of Carrot Stew | Carrot Stew kept in a Glass Jar: 4 portions, and it keeps 3 times longer. Eating a portion leaves the jar for you to refill | 4 | Restores 40 hunger |
+| Jar of Potato Stew | Potato Stew kept in a Glass Jar: 4 portions, and it keeps 3 times longer. Eating a portion leaves the jar for you to refill | 4 | Restores 40 hunger |
+| Jar of Cabbage Stew | Cabbage Stew kept in a Glass Jar: 4 portions, and it keeps 3 times longer. Eating a portion leaves the jar for you to refill | 4 | Restores 40 hunger |
+| Jar of Pepper Stew | Pepper Stew kept in a Glass Jar: 4 portions, and it keeps 3 times longer. Eating a portion leaves the jar for you to refill | 4 | Restores 40 hunger |
+| Jar of Zucchini Stew | Zucchini Stew kept in a Glass Jar: 4 portions, and it keeps 3 times longer. Eating a portion leaves the jar for you to refill | 4 | Restores 40 hunger |
+| Jar of Broccoli Stew | Broccoli Stew kept in a Glass Jar: 4 portions, and it keeps 3 times longer. Eating a portion leaves the jar for you to refill | 4 | Restores 40 hunger |
 
 ## Drinks
 
@@ -265,6 +333,13 @@ Current item reference, generated from the item registry by `node scripts/update
 | Kombucha | Brewed at a workshop from fruit and leaves — +2 on every hit for three minutes | 10 | — |
 | Coffee | Brewed at a workshop from coffee beans — faster on your feet for three minutes | 10 | — |
 | Holy Water | Blessed at a chapel — drink it to heal four hearts | 10 | Heals 8 health |
+| Night Vision Potion | Brewed in a Magic Cauldron once the wizard has taught it. The night looks like dusk, for 5 minutes (longer at higher Magic levels) | 10 | — |
+| Speed Potion | Brewed in a Magic Cauldron once the wizard has taught it. Walk and run faster, for 3 minutes (longer at higher Magic levels) | 10 | — |
+| Jump Potion | Brewed in a Magic Cauldron once the wizard has taught it. Jump much higher, for 3 minutes (longer at higher Magic levels) | 10 | — |
+| Strength Potion | Brewed in a Magic Cauldron once the wizard has taught it. Every hit does more damage, for 4 minutes (longer at higher Magic levels) | 10 | — |
+| Fire Potion | Brewed in a Magic Cauldron once the wizard has taught it. Flames rise from you; mobs that touch or feel your blows burn, for 2.5 minutes (longer at higher Magic levels) | 10 | — |
+| Frost Potion | Brewed in a Magic Cauldron once the wizard has taught it. Snow where you walk; mobs that touch or feel your blows freeze, for 3 minutes (longer at higher Magic levels) | 10 | — |
+| Invisibility Potion | Brewed in a Magic Cauldron once the wizard has taught it. Mobs and bandits ignore you until you hit them, for 2 minutes (longer at higher Magic levels) | 10 | — |
 
 ## Tools and weapons
 
@@ -292,6 +367,7 @@ Current item reference, generated from the item registry by `node scripts/update
 | Storage Remote | Hold and tap or right click to browse this world’s stores from anywhere — reusable | 1 | — |
 | Dinosaur Whistle | Carved from hide and string | 1 | Place to call your dinosaurs to follow — or to stay |
 | The God's Wand | Taken from a god's stash, in his cube | 1 | — |
+| Wizard's Wand | Given by the wizard for his first quest. Hold it and break to cast a bolt; it hits harder at higher Magic levels | 1 | — |
 | Iron Axe | Crafted at the bench from iron | 1 | 300 durability; Cutting trees quickly |
 | Iron Pickaxe | Crafted at the bench from iron | 1 | 300 durability; Mining stone quickly |
 | Iron Shovel | Crafted at the bench from iron | 1 | 300 durability; Digging dirt and sand quickly |
@@ -350,6 +426,7 @@ Current item reference, generated from the item registry by `node scripts/update
 | Wooden Shield | Planks under a leather face, bound with a leather rim. Turns aside 15% of blows | 1 | Worn: offhand; 1 armour; 120 durability |
 | Iron Shield | Oak boards faced and rimmed with iron from your foundry. Turns aside 25% of blows | 1 | Worn: offhand; 2 armour; 300 durability |
 | Diamond Shield | Diamond plates on an iron frame: the best shield there is. Turns aside 35% of blows | 1 | Worn: offhand; 3 armour; 700 durability |
+| Wizard Hat | Given by the wizard for his last quest. Defence 3, +2 wand damage, and a mob that hits you takes 2 back | 1 | Worn: head; 3 armour; 800 durability |
 | Swift Leather Boots | Leather Boots upgraded at a temple — faster on your feet | 1 | Worn: feet; 1 armour; 80 durability |
 | Swift Iron Boots | Iron Boots upgraded at a temple — faster on your feet | 1 | Worn: feet; 1 armour; 200 durability |
 | Swift Gold Boots | Gold Boots upgraded at a temple — faster on your feet | 1 | Worn: feet; 1 armour; 160 durability |
