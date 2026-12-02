@@ -80,6 +80,8 @@ export function startHandFarm(structure) {
   }
   this.soilMachine ??= new SoilMachine({ scene: this.scene, camera: this.camera, uiRoot: this.uiRoot, game: this.duilt,
     onLeave: () => this.endMachine(), onDone: () => { this.editedAt = Date.now(); } });
+  // A new world has a new DuiltGame: the machine is made once, so it must be pointed at today's.
+  this.soilMachine.game = this.duilt;
   this.soilMachine.use(structure);
   this.openMachine(this.soilMachine, farmSoilCell(this.world, structure.region));
   return true;
@@ -169,6 +171,8 @@ export function startHandTree(structure) {
     held: () => this.selectedItemId, slots: () => this.duilt.inventory.slots.slice(0, 9),
     selected: () => this.hotbarSelected(), select: (i) => this.selectHotbarSlot(i),
     onLeave: () => this.endMachine(), onDone: () => { this.editedAt = Date.now(); } });
+  this.treeMachine.game = this.duilt;
+  this.treeMachine.world = this.world;
   this.treeMachine.use(structure);
   this.openMachine(this.treeMachine, tree);
   return true;
