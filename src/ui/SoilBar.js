@@ -20,6 +20,9 @@ const counted = (id, n) => {
 
 const restText = (n) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
 
+/** The card for a round that paid nothing: says so, and why, never the bare reason. */
+export const refusal = (r) => `Nothing was given. ${r.reason === 'Resting.' ? `The farm is still resting${r.left ? `, ${restText(r.left)} left` : ''}.` : r.reason}`;
+
 /**
  * MINI-3: the buttons over the soil close-up. Chips for the crops sown in
  * the farm, the line saying what to do, one big button that does the same as
@@ -63,7 +66,7 @@ export class SoilBar {
       const r = m.result;
       const say = r.ok
         ? `${Object.entries(r.made).map(([id, n]) => counted(id, n)).join(' and ')}. The farm rests ${restText(r.left)}.`
-        : r.reason;
+        : refusal(r);
       this.el.innerHTML = `<p class="counter-say" data-soil-say>${escapeHtml(say)}</p>
         <div class="counter-actions"><button class="primary" data-leave>Leave</button></div>`;
       return;
