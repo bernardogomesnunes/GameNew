@@ -252,8 +252,8 @@ Current item reference, generated from the item registry by `node scripts/update
 | Peppers | Picked from a farm | 50 | Restores 14 hunger |
 | Zucchini | Cut from a farm | 50 | Restores 16 hunger |
 | Broccoli | Cut from a farm | 50 | Restores 18 hunger |
-| Raw Meat | Dropped by hunted animals and produced by occupied pens — cook it with Wood for a better meal | 50 | Restores 5 hunger |
-| Cooked Meat | Cook Raw Meat with Wood at the workbench | 50 | Restores 32 hunger |
+| Raw Meat | Dropped by hunted animals and produced by occupied pens — cook it in a Cauldron (Age 2) for a better meal | 50 | Restores 5 hunger |
+| Cooked Meat | Raw meat cooked in a Cauldron | 50 | Restores 32 hunger |
 | Egg | Laid by hens in a pen | 50 | Restores 10 hunger |
 | Milk | From cows in a pen | 50 | Restores 14 hunger |
 
