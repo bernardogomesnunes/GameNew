@@ -1358,6 +1358,12 @@ Owner, 1 December: "Minigames and gameplay mechanics are key for this game. I'd 
 | MINI-8 | **Cut the real tree; Leave left, Chop right.** Owner changes to MINI-6. The forest game finds a real tree in the forest's region (3 to 8 logs of one wood with leaves on top, nearest the player), draws its real log and leaf cells, hides the world's blocks there while the round is open, and restores them on Leave and when the round ends (nothing regrows forests). No tree: Start refused, "No standing tree here to cut." Reward stays 10 logs, wear 10. Bar row: Leave left, Chop right. | Small | done (#428) |
 | LIVE-1 | Live progress in farm and forest panels (owner: "Dehydrator is a good example of UI, the loading bar moving"). The rest bar and time move while the panel is open (forest, farm, quarry, mine), and the rest now counts down behind the panel (it was frozen while paused). A staffed building shows its next-load bar. | Small | done (#423) |
 
+## 17. Bag and holders
+
+| ID | What | Size | Status |
+|---|---|---|---|
+| BAG-1 | **One or all.** In the bag-and-holder panels (chest, shelf, storehouse, granary, cart, car, storage controller) a tap moves 1 item and a double tap (2 taps on one slot within 300 ms) or shift-click moves the whole stack, both directions. Split keeps freshness and wear; shelves still take only jars. Hint: "Tap to move one. Double tap to move them all." Drag still moves the stack. Asked: "click = one item, double click = all of them." | Small | in review |
+
 ## The old planning docs (history)
 
 Moved to `docs/history/`. They're the record of what was asked and how it

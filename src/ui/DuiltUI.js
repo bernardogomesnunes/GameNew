@@ -40,6 +40,9 @@ import { TRADERS, TRADERS_BY_ID, goodsFor, restockIn, tradersFor, buysFor, sellP
 import { icon } from './icons.js';
 import { pixelIcon } from './pixelIcons.js';
 import { bindSlotDrag } from './SlotDrag.js';
+
+/** Two taps this close on one slot move the whole stack. */
+const DOUBLE_TAP_MS = 300;
 import { isDesktop } from './desktop.js';
 import { progress as levelProgress, attackOf } from '../duilt/Levels.js'; // VIL-4, VIL-6
 import { LEVELS } from '../config/levels.js';
@@ -2464,10 +2467,11 @@ export class DuiltUI {
       this.storePage = Math.max(0, Math.min(pages - 1, page + Number(btn.dataset.storePage)));
       this.renderStore();
     }));
-    this.renderBagColumn({ hotbar: hotbarGrid, bag: bagGrid, fold: '#btn-store-bag', count: '#store-bag-count', panel: '#panel-store', open: this.storeBagOpen, onTap: (i) => this.putInStore(i) });
+    this.renderBagColumn({ hotbar: hotbarGrid, bag: bagGrid, fold: '#btn-store-bag', count: '#store-bag-count', panel: '#panel-store', open: this.storeBagOpen, onTap: (i, max) => this.putInStore(i, max) });
 
-    grid.querySelectorAll('[data-store-slot]').forEach((btn) =>
-      btn.addEventListener('click', () => this.takeFromStore(Number(btn.dataset.storeSlot))));
+    grid.querySelectorAll('[data-store-slot]').forEach((btn) => this.oneOrAll(btn,
+      `store:${btn.dataset.storeSlot}:${summary.store.slots[Number(btn.dataset.storeSlot)]?.id ?? ''}`,
+      (max) => this.takeFromStore(Number(btn.dataset.storeSlot), max)));
     this.refreshSlotTip();
 
     const all = this.q('#btn-store-all');
@@ -2512,11 +2516,11 @@ export class DuiltUI {
     const sub = this.q('#store-sub');
     if (sub) {
       sub.textContent = summary.grave
-        ? 'Tap anything to take it back. The chest goes once it is empty.'
+        ? 'Tap to take one. Double tap to take them all. The chest goes once it is empty.'
         : summary.granary
-          ? 'All your farms grow comes here first, and your people eat from it first. Tap anything to move it between your bag and the granary.'
+          ? 'All your farms grow comes here first, and your people eat from it first. Tap to move one. Double tap to move them all.'
           : summary.items
-            ? `Tap anything to move it between your bag and the ${summary.mount ? 'cart' : summary.car ? 'car' : summary.chest ? 'chest' : summary.shelf ? 'shelf' : 'shelves'}.`
+            ? 'Tap to move one. Double tap to move them all.'
             : 'Nothing in here yet. Tap something in your bag to put it away.';
     }
 
@@ -2591,8 +2595,8 @@ export class DuiltUI {
     const counter = this.q(count);
     if (counter) counter.textContent = `${used} of ${inv.slots.length - PLAYABLE_SLOTS}`;
     for (const g of [hotbar, bag]) {
-      g.querySelectorAll('[data-bag-slot]').forEach((btn) =>
-        btn.addEventListener('click', () => onTap(Number(btn.dataset.bagSlot))));
+      g.querySelectorAll('[data-bag-slot]').forEach((btn) => this.oneOrAll(btn, `bag:${btn.dataset.bagSlot}:${inv.slots[Number(btn.dataset.bagSlot)]?.id ?? ''}`,
+        (max) => onTap(Number(btn.dataset.bagSlot), max)));
     }
   }
 
@@ -2671,7 +2675,7 @@ export class DuiltUI {
     if (!d) { list.innerHTML = ''; return this.noWorld('#stores-list'); }
     const hotbar = this.q('#stores-hotbar-grid'), bag = this.q('#stores-bag-grid');
     if (hotbar && bag) {
-      this.renderBagColumn({ hotbar, bag, fold: '#btn-stores-bag', count: '#stores-bag-count', panel: '#panel-stores', open: this.storesBagOpen, onTap: (i) => this.putInStores(i) });
+      this.renderBagColumn({ hotbar, bag, fold: '#btn-stores-bag', count: '#stores-bag-count', panel: '#panel-stores', open: this.storesBagOpen, onTap: (i, max) => this.putInStores(i, max) });
       this.refreshSlotTip();
     }
     const sheds = d.structures.stores().length;
@@ -2713,12 +2717,37 @@ export class DuiltUI {
           <div class="recipe-actions"><button class="secondary" data-take="${escapeAttr(r.id)}">Take</button></div>
         </div>`;
     }).join('');
-    list.querySelectorAll('[data-take]').forEach((b) => b.addEventListener('click', () => this.takeFromStores(b.dataset.take)));
+    list.querySelectorAll('[data-take]').forEach((b) => this.oneOrAll(b, `stores:${b.dataset.take}`, (max) => this.takeFromStores(b.dataset.take, max)));
+  }
+
+  /**
+   * One tap moves one item, two taps on the same slot within 300 ms move the
+   * rest of the stack (so the total is the whole stack, never the first item
+   * twice). Shift-click moves the whole stack at once. Built on `click`,
+   * which pointer input fires with no delay once the slot has
+   * `touch-action: manipulation` (styles.css), and which keyboard activation
+   * also fires. The last tap lives on the UI, not the button: the panel
+   * redraws after each move, so the button the second tap lands on is a new
+   * element.
+   */
+  oneOrAll(el, key, move) {
+    el.addEventListener('click', (e) => {
+      const now = e.timeStamp || performance.now();
+      const last = this.lastTap;
+      if (e.shiftKey) { this.lastTap = null; move(Infinity); return; }
+      if (last && last.key === key && now - last.at <= DOUBLE_TAP_MS) {
+        this.lastTap = null;
+        move(Infinity);
+        return;
+      }
+      this.lastTap = { key, at: now };
+      move(1);
+    });
   }
 
   /** A stack of something into the bag, from whichever storehouses keep it. */
-  takeFromStores(id) {
-    const n = this.duilt?.takeFromStores(id);
+  takeFromStores(id, max = Infinity) {
+    const n = this.duilt?.takeFromStores(id, max);
     this.bus.emit('toast', n
       ? { kind: 'xp', title: `Took ${n} ${itemName(id).toLowerCase()}` }
       : { kind: 'xp', title: 'Your bag is full', body: 'Put something away first' });
@@ -2763,14 +2792,14 @@ export class DuiltUI {
   }
 
   /** A stack from the bag into the storehouses, from the controller. */
-  putInStores(i) {
+  putInStores(i, max = Infinity) {
     const d = this.duilt;
     if (!d?.inventory.slots[i]) return;
     if (!d.structures.stores().length) {
       this.bus.emit('toast', { kind: 'xp', title: 'No storehouses yet', body: 'Build one, and this puts things on its shelves' });
       return;
     }
-    if (!d.putInStores(i)) this.bus.emit('toast', { kind: 'xp', title: 'No room on any shelf', body: 'Take something out first, or build another storehouse' });
+    if (!d.putInStores(i, max)) this.bus.emit('toast', { kind: 'xp', title: 'No room on any shelf', body: 'Take something out first, or build another storehouse' });
     this.renderStores();
   }
 
@@ -2789,7 +2818,7 @@ export class DuiltUI {
       : { kind: 'xp', title: 'Nothing moved', body: stuck ? 'Every shelf is full' : 'Only your tools are left' });
   }
 
-  putInStore(i) {
+  putInStore(i, max = Infinity) {
     const d = this.duilt;
     const store = this.store && d?.containerFor(this.store);
     if (!store) return;
@@ -2797,7 +2826,7 @@ export class DuiltUI {
     if (!item) return;
     // The chest you fell by only gives back — it isn't a place to keep things.
     if (this.store.chest && d.chestAt(this.store.chest.x, this.store.chest.y, this.store.chest.z)?.grave) return;
-    const moved = d.inventory.moveTo(store, i);
+    const moved = d.inventory.moveTo(store, i, max);
     if (!moved && store instanceof Granary) {
       this.bus.emit('toast', { kind: 'xp', title: 'Only crops and fruit', body: 'The granary keeps crops, their seeds and fruit. Put the rest in a storehouse' });
       return;
@@ -2832,11 +2861,11 @@ export class DuiltUI {
     this.renderStore();
   }
 
-  takeFromStore(i) {
+  takeFromStore(i, max = Infinity) {
     const d = this.duilt;
     const store = this.store && d?.containerFor(this.store);
     if (!store?.slots[i]) return;
-    const moved = store.moveTo(d.inventory, i);
+    const moved = store.moveTo(d.inventory, i, max);
     if (!moved) {
       this.bus.emit('toast', { kind: 'xp', title: 'Your bag is full', body: 'Put something away first' });
       return;
