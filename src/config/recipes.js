@@ -154,16 +154,6 @@ export const RECIPES = [
     batch: 8,
     blurb: 'Two planks from one log — more wall for the same tree.',
   },
-  {
-    id: 'cook_meat',
-    name: 'Cook meat',
-    station: 'hand',
-    age: 1,
-    inputs: { raw_meat: 2, wood: 1 },
-    output: { id: 'cooked_meat', count: 2 },
-    batch: 4,
-    blurb: 'A log on a fire. Seven times the meal raw meat is.',
-  },
 
   // --- Age 2: what stone is good for --------------------------------------
   {
@@ -1878,6 +1868,10 @@ RECIPES.push(
     blurb: 'A basic stew: meat and zucchini.' },
   { id: 'broccoli_stew', name: 'Broccoli Stew', station: 'cauldron', age: 2, inputs: { raw_meat: 1, broccoli: 1 }, output: { id: 'broccoli_stew', count: 1 }, seconds: 120,
     blurb: 'A basic stew: meat and broccoli.' },
+  // Owner, 2 December: cooked meat on the bench made no sense. It moved from the hand recipe `cook_meat`
+  // (Age 1) to the Cauldron, so it first exists in Age 2. 60 s, half a stew.
+  { id: 'cauldron_cooked_meat', name: 'Cooked Meat', station: 'cauldron', age: 2, inputs: { raw_meat: 2 }, output: { id: 'cooked_meat', count: 2 }, seconds: 60,
+    blurb: 'Raw meat cooked in the pot.' },
 );
 // --- end PLAY-14..21 ---
 

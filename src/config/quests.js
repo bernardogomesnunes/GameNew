@@ -66,7 +66,7 @@ export const QUESTS = [
     ask: 'A passing messenger looks you over: "There\'s deer and boar in these woods. Hunt three, and you won\'t go hungry this winter."',
     needs: { hunt: 3 },
     reward: { items: { coin: 5 }, xp: 60 },
-    thanks: '"There — the land feeds whoever works it. Cook the meat before you eat it."',
+    thanks: '"There — the land feeds whoever works it. Cook the meat in a Cauldron before you eat it."',
   },
 
   // ---- Age 2: Roots -------------------------------------------------------
