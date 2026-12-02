@@ -3121,6 +3121,7 @@ export class Game {
 
   startHandFarm(...args) { return GameStructures.startHandFarm.apply(this, args); }
   startHandTree(...args) { return GameStructures.startHandTree.apply(this, args); }
+  startHandPen(...args) { return GameStructures.startHandPen.apply(this, args); }
   hotbarSelected(...args) { return GameStructures.hotbarSelected.apply(this, args); }
   selectHotbarSlot(...args) { return GameStructures.selectHotbarSlot.apply(this, args); }
 
@@ -4323,7 +4324,7 @@ export class Game {
     this.dayCycle.apply(this.camera, this.horizon);
     this.updateAir(dt);
     this.updateMinimap();
-    this.mobView.update(this.mobs?.list ?? []);
+    this.mobView.update(this.closeUp?.active && this.closeUp.machine.hidesMobs ? [] : this.mobs?.list ?? []); // MINI-10: the pen close-up draws its own animals
     if (this.player) this.updateYou(dt, playing);
     // What's heard here: the place and the hour, archers loosing, the music.
     if (this.world) hear(this, dt, playing);
