@@ -1344,6 +1344,7 @@ Owner, 29 November: "Food goes bad, except If it's put on jars. Food in the caul
 | FOOD-8 | Cellar building (Age 3): placed on a block, it digs a 5 by 5 stone brick room under it, with 1 block of earth on top, a stair down and a door. Needs FOOD-7. | Medium | done (#411) |
 | FOOD-9 | Granaries keep fruit and cereal as long as a cellar (100 to 200 days); other food there spoils at the normal rate. Granaries start taking fruit (`apple`, `grape`, `raspberry`, `passion_fruit`). No cereal item exists yet (no wheat, grain or flour). Read from a cut-off answer: "Storehouses no,, granaries fruit anc cereal as"; the owner can correct it. Needs FOOD-1. | Small | done (#409) |
 | FOOD-10 | Food a building makes (pen meat, eggs and milk, farm crops, meals) goes first to chests that stand in a cellar, nearest the building, then to storehouses, then the bag. Fruit and cereal try a granary first. Non-food is unchanged. The pen panel says so when a cellar chest exists. Asked: "make it automatic for meat from the pen to go to the cellar then, if it has chests". Needs FOOD-7. | Small | done (#430) |
+| FOOD-11 | Cooked Meat is made in the Cauldron, not at the bench. `cook_meat` (hand, Age 1) is removed. New Cauldron recipe `cauldron_cooked_meat` (Age 2, 2 raw meat to 2 cooked meat, 60 s). Cooked meat first exists in Age 2. Asked: "Cooked meat on the bench does not make sense. Add it to the cauldron and remove it from the bench." | Small | in review |
 
 ## 16. Mini games in 3D (1 December)
 

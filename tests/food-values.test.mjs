@@ -23,7 +23,7 @@ ok('cooked meat is 28, below every Cauldron meal', ITEMS_BY_ID.get('cooked_meat'
 ok('full meals fill almost the whole bar: 85 to 95 of 100', MEALS.every((id) => { const v = ITEMS_BY_ID.get(id).feeds; return v >= 85 && v <= 95; }));
 ok('nothing raw feeds more than anything cooked', Math.max(...RAW.map((id) => ITEMS_BY_ID.get(id).feeds)) < 28);
 ok('drinks still have no feeds', ['beer', 'kombucha', 'coffee'].every((id) => ITEMS_BY_ID.get(id).feeds == null));
-ok('cook_meat blurb says seven times', /Seven times/.test(RECIPES.find((r) => r.id === 'cook_meat').blurb));
+ok('the old cook_meat bench recipe is gone', !RECIPES.some((r) => r.id === 'cook_meat'));
 
 // --- PLAY-21 -------------------------------------------------------------------
 {

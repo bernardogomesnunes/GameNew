@@ -46,8 +46,8 @@ ok('every land biome but the desert\'s sands has something big enough to eat',
 ok('the ocean has nothing walking about in it', !MOBS.some((m) => m.biomes.includes('ocean')));
 ok('the new items all have a glyph', ['raw_meat', 'cooked_meat', 'hide', 'wool', 'feather'].every((id) => hasGlyph(ITEMS_BY_ID.get(id)?.glyph)));
 {
-  const cook = RECIPES.find((r) => r.output.id === 'cooked_meat');
-  ok('meat can be cooked by hand from Age 1 — no waiting for a kiln', cook?.station === 'hand' && cook.age === 1 && cook.inputs.raw_meat > 0);
+  const cook = RECIPES.find((r) => r.output.id === 'cooked_meat' && r.station === 'cauldron');
+  ok('meat is cooked in the Cauldron, from Age 2', cook?.age === 2 && cook.inputs.raw_meat > 0);
   ok('and cooking is worth it: cooked feeds far more than raw',
     ITEMS_BY_ID.get('cooked_meat').feeds >= 4 * ITEMS_BY_ID.get('raw_meat').feeds);
 }
