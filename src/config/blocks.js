@@ -14,8 +14,8 @@
 // four browns and three greens are not told apart by colour at 26 pixels. The
 // marks themselves live in config/glyphs.js.
 // `material` is what a tool actually cuts, digs or mines — see
-// TOOL_EFFECTIVENESS in config/items.js. Not every block has one: glass and
-// snow are worked materials, not something you'd point an axe
+// TOOL_EFFECTIVENESS in config/items.js. Not every block has one: glass,
+// snow and amethyst are worked materials, not something you'd point an axe
 // or a shovel at, so they break at the same bare-handed pace no matter what
 // is selected.
 // Colours are a pastel palette rather than the saturated, mid-toned set the
@@ -69,7 +69,7 @@ export const BLOCKS = [
   { id: 15, name: 'Red Glass', glyph: 'pane', color: 0xe86a62, transparent: true, opacity: 0.45, cost: { glass: 2 }, unlock: null },
   { id: 16, name: 'Blue Glass', glyph: 'pane', color: 0x6a92e6, transparent: true, opacity: 0.45, cost: { glass: 2 }, unlock: null },
   { id: 17, name: 'Marble', glyph: 'marble', color: 0xece4d3, material: 'stone', cost: { stone: 3 }, unlock: null },
-  { id: 18, name: 'Amethyst', glyph: 'crystal', color: 0xa77de2, material: 'stone', transparent: true, opacity: 0.55, cost: { gold: 2 }, unlock: null },
+  { id: 18, name: 'Amethyst', glyph: 'crystal', color: 0xa77de2, transparent: true, opacity: 0.55, cost: { gold: 2 }, unlock: null },
   { id: 19, name: 'Ground', color: 0x7fc254, system: true },
   // Duilt blocks. Saplings grow into forests; farmland is soil that has been
   // turned, which is what a farm is actually made of.
@@ -874,7 +874,11 @@ BLOCKS.push(
 // anywhere, ruby in the high peaks. Under 256, so a chunk with one in it
 // stays a byte a cell.
 export const DIAMOND_ORE = 250, RUBY_ORE = 251;
+// WIZ-8: amethyst in the rock. An opaque ore, so the crystal needs no transparent mesh
+// (block 18 stays the clear block you place). Breaking it drops the amethyst item.
+export const AMETHYST_ORE = 254;
 BLOCKS.push(
+  { id: AMETHYST_ORE, name: 'Amethyst Ore', glyph: 'crystal', color: 0x988ba2, material: 'stone', drops: 'amethyst', unlock: null },
   { id: DIAMOND_ORE, name: 'Diamond Ore', glyph: 'crystal', color: 0x9aa6ab, material: 'stone', drops: 'diamond', unlock: null },
   { id: RUBY_ORE, name: 'Ruby Ore', glyph: 'crystal', color: 0xa08a8c, material: 'stone', drops: 'ruby', unlock: null },
 );

@@ -61,6 +61,7 @@ Current item reference, generated from the item registry by `node scripts/update
 | Ruby | Found in the rock of the high peaks; a foundry strikes coins from it | 100 | — |
 | Diamond Ore | Diamonds in the deepest rock — break it for the diamond | 100 | — |
 | Ruby Ore | Rubies in the rock of the high peaks — break it for the ruby | 100 | — |
+| Amethyst Ore | Amethyst in deep rock, 32 to 59 blocks up from the bottom of the world: break it for the amethyst | 100 | — |
 | Coal Ore | A seam of coal in the rock of the high peaks — break it for the coal | 500 | — |
 | Coal | Dug from seams in the high peaks, brought up by a mine, or burned from wood at a foundry | 500 | — |
 | Sandstone | Dug from under the desert sand, or pressed from sand | 500 | — |

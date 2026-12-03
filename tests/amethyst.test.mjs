@@ -1,8 +1,9 @@
 import { ChunkGen } from '../src/world/ChunkGen.js';
 import { World } from '../src/world/World.js';
-import { BLOCKS_BY_ID } from '../src/config/blocks.js';
+import { BLOCKS_BY_ID, AMETHYST_ORE } from '../src/config/blocks.js';
 import { ITEMS_BY_ID, ITEM_FOR_BLOCK, toolEffectiveness } from '../src/config/items.js';
 import { RECIPES, RECIPES_BY_ID } from '../src/config/recipes.js';
+import { BLOCK_TEXTURES } from '../src/config/textures.js';
 import { BIOMES } from '../src/config/biomes.js';
 
 /**
@@ -38,14 +39,18 @@ ok('string is an Age 1 hand recipe', RECIPES_BY_ID.get('string').station === 'ha
 
 // --- the item and the block ----------------------------------------------------------------------
 
-ok('mining block 18 gives the amethyst item', ITEM_FOR_BLOCK.get(18) === 'amethyst' && BLOCKS_BY_ID.get(18).drops === undefined);
+const ore = BLOCKS_BY_ID.get(AMETHYST_ORE);
+ok('Amethyst Ore is an opaque stone block under 256 that drops the amethyst item',
+  ore.name === 'Amethyst Ore' && AMETHYST_ORE < 256 && ore.drops === 'amethyst' && ITEMS_BY_ID.has('amethyst') && !ore.transparent && ore.material === 'stone');
+ok('block 18 stays the clear crystal you place, unchanged', ITEM_FOR_BLOCK.get(18) === 'amethyst' && BLOCKS_BY_ID.get(18).transparent === true && BLOCKS_BY_ID.get(18).material === undefined);
+ok('the ore has its own texture', BLOCK_TEXTURES['Amethyst Ore']?.ore > 0);
 ok('the item says where it is found', /deep rock/.test(ITEMS_BY_ID.get('amethyst').madeBy) && !/^Found deep underground$/.test(ITEMS_BY_ID.get('amethyst').madeBy));
 ok('a pickaxe digs it fast, an axe is refused, bare hands still work',
-  toolEffectiveness('pickaxe', BLOCKS_BY_ID.get(18).material) === 'fast' && toolEffectiveness('axe', BLOCKS_BY_ID.get(18).material) === 'impossible');
+  toolEffectiveness('pickaxe', ore.material) === 'fast' && toolEffectiveness('axe', ore.material) === 'impossible');
 
 // --- the ground ----------------------------------------------------------------------------------
 
-const AMETHYST = 18, IRON = 38, DIAMOND = 250;
+const AMETHYST = AMETHYST_ORE, IRON = 38, DIAMOND = 250;
 const BAND_LOW = 32, BAND_HIGH = 59; // inclusive
 const HEIGHT = 200;
 const SEEDS = [1, 7, 42];

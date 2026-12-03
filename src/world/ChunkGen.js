@@ -1,6 +1,6 @@
 import { createNoise2D, createNoise3D } from 'simplex-noise';
 import { BIOMES, BIOME_INDEX, surfaceFor } from '../config/biomes.js';
-import { LOG_SIDE_BASE } from '../config/blocks.js';
+import { LOG_SIDE_BASE, AMETHYST_ORE } from '../config/blocks.js';
 import { BiomeMap } from './biomeMap.js';
 import { CHUNK_SIZE } from './World.js';
 import { stampLandmarks, landmarksFor } from './landmarks.js';
@@ -54,7 +54,7 @@ const STRAY_ORES = [[38, 0.0016], [39, 0.0016], [40, 0.0005]];
  * edge or beside a cave. Only chunks generated after this change have them:
  * a saved chunk keeps the single ores it was stored with.
  */
-const IRON_ORE_ID = 38, COPPER_ORE_ID = 39, AMETHYST_ORE = 18;
+const IRON_ORE_ID = 38, COPPER_ORE_ID = 39;
 const CLUSTER_SIZES = { [IRON_ORE_ID]: [2, 3], [COPPER_ORE_ID]: [3, 4], [AMETHYST_ORE]: [2, 5] };
 const CLUSTER_DIRS = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
 /**
@@ -66,8 +66,8 @@ const DIAMOND_ORE = 250, DIAMOND_TOP = 32, DIAMOND_CHANCE = 0.0006;
  * Amethyst (WIZ-8): clusters of 2 to 5 in the rock from just above the
  * diamonds (DIAMOND_TOP) up to the loot line (LOOT_TOP), y 32 to 59. Each
  * seed block is 0.0008 of the rock there: rarer than iron (0.0016 stray,
- * plus its biome ores), commoner than a diamond (0.0006). Block 18, which
- * drops the amethyst item. Only chunks generated after this change have it.
+ * plus its biome ores), commoner than a diamond (0.0006). Amethyst Ore (block 254,
+ * opaque, drops the amethyst item), not the clear block 18. Only chunks generated after this change have it.
  */
 const AMETHYST_TOP = 60, AMETHYST_CHANCE = 0.0008;
 /** Which BIOMES entry is the tall, ore-rich range — used for its caverns. */
