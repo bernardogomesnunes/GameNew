@@ -1,4 +1,5 @@
 import { RECIPES_BY_ID } from '../config/recipes.js';
+import { itemName } from '../config/items.js';
 
 /**
  * CRAFT3D-3: the foundry's crucible. Load a recipe's batches; each melts on
@@ -66,17 +67,55 @@ export class Crucibles {
   load(key, recipeId, batches = 1) {
     const recipe = RECIPES_BY_ID.get(recipeId);
     if (!recipe || recipe.station !== this.station) return { ok: false, reason: `That is not made in a ${STATION_NAMES[this.station] ?? 'crucible'}.` };
-    const p = this.pots.get(key);
-    if (p && p.recipeId !== recipeId) return { ok: false, reason: 'Finish what is in the pot first.' };
-    const room = MAX_BATCHES - (p ? p.waiting + p.molten : 0);
+    let p = this.pots.get(key);
+    const other = p && p.recipeId !== recipeId;
+    if (other && p.waiting) return { ok: false, reason: this.busyReason(key) };
+    const room = MAX_BATCHES - (p && !other ? p.waiting + p.molten : 0);
     let n = Math.min(batches, room);
     const bag = this.bag();
     while (n > 0 && !bag.hasAll(bill(recipe, n))) n--;
     if (n <= 0) return { ok: false, reason: room <= 0 ? 'The pot is full.' : 'Not enough in your bag.' };
+    // Finished goods of another kind are taken out first (to the bag, else a storehouse).
+    let took = 0;
+    if (other) {
+      const r = this.clear(key);
+      if (!r.ok) return r;
+      took = r.moved;
+      p = this.pots.get(key);
+    }
     if (!bag.spend(bill(recipe, n))) return { ok: false, reason: 'Your bag changed. Try again.' };
     if (p) p.waiting += n;
     else this.pots.set(key, { recipeId, waiting: n, progress: 0, molten: 0, loose: 0, mould: mouldFor(recipe) ?? 'ingot', out: 0 });
-    return { ok: true, batches: n };
+    return { ok: true, batches: n, took };
+  }
+
+  /** Why a pot that is still working on one kind refuses another: "Drying lilac now." */
+  busyReason(key) {
+    const p = this.pots.get(key);
+    if (!p) return '';
+    const word = { kiln_oven: 'Firing', dehydrator: 'Drying', cauldron: 'Simmering' }[this.station] ?? 'Melting';
+    return `${word} ${itemName(RECIPES_BY_ID.get(p.recipeId).output.id).toLowerCase().replace(/^dried /, '').replace(/ mushroom$/, '')} now.`;
+  }
+
+  /**
+   * Takes every finished ware out of a pot with nothing left to work on: to the bag, else a
+   * storehouse, as Take does. The Kiln Oven's and Dehydrator's ware is solid, so what waits on
+   * the tray counts too; a crucible's or Cauldron's molten batch needs its pour or serve first.
+   * { ok: true, moved } when the pot is empty after, else { ok: false, reason }.
+   */
+  clear(key) {
+    const p = this.pots.get(key);
+    if (!p) return { ok: true, moved: 0 };
+    const name = itemName(RECIPES_BY_ID.get(p.recipeId).output.id).toLowerCase();
+    if (p.waiting) return { ok: false, reason: this.busyReason(key) };
+    if (STATION_MOULD[this.station] && this.station !== 'cauldron') {
+      p.out += p.molten * RECIPES_BY_ID.get(p.recipeId).output.count + p.loose;
+      p.molten = 0; p.loose = 0;
+    }
+    if (p.molten || p.loose) return { ok: false, reason: `Finish the ${name} first.` };
+    const moved = this.take(key);
+    if (this.pots.get(key)) return { ok: false, reason: `Take out the ${name} first.` };
+    return { ok: true, moved };
   }
 
   /** Melting goes on, one batch at a time in each heated pot. */

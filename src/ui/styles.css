@@ -2366,6 +2366,7 @@ button.busy { cursor: progress; opacity: 0.92; }
   .counter-bar .counter-piece { min-height: 48px; padding: 8px 10px; font-size: 14px; }
 }
 .counter-bar .counter-piece.cant { opacity: 0.55; }
+.counter-bar .counter-piece .piece-why { display: block; color: #ffd9a0; font-weight: 600; }
 /* Owner, 18 November: the machines' choices show the item's 3D picture, in
    the game's paper and wood (src/ui/pieceTile.js). The colour is set here
    because iPhone Safari draws unstyled button text in system blue. */
