@@ -1371,6 +1371,12 @@ Owner, 1 December: "Minigames and gameplay mechanics are key for this game. I'd 
 |---|---|---|---|
 | BAG-1 | **One or all.** In the bag-and-holder panels (chest, shelf, storehouse, granary, cart, car, storage controller) a tap moves 1 item and a double tap (2 taps on one slot within 300 ms) or shift-click moves the whole stack, both directions. Split keeps freshness and wear; shelves still take only jars. Hint: "Tap to move one. Double tap to move them all." Drag still moves the stack. Asked: "click = one item, double click = all of them." | Small | in review |
 
+## 18. Tools for the benches
+
+| ID | What | Size | Status |
+|---|---|---|---|
+| TOOL-1 | **Hammer at the forge and joinery bench, chisel at the mason's.** Owner: "a stone and iron hammer. Hammer required [at the forge]. Chisel required at mason too." New tools Stone Hammer (hand, Age 1, 1 wood + 3 stone, 120 uses) and Iron Hammer (hand, Age 5, 1 wood + 2 iron ingot, 300 uses). Every forge and joinery recipe needs one in the bag; every mason recipe needs the existing Chisel (`carpentry_chisel`, hand, Age 1, no wear). Refusal: "Needs a hammer in your bag. Make a Stone Hammer by hand." Best hammer is used: iron shortens the bench stroke to 0.7, each batch wears the hammer by 1. Tests: `tests/hammer-tools.test.mjs`. | Small | in review |
+
 ## The old planning docs (history)
 
 Moved to `docs/history/`. They're the record of what was asked and how it

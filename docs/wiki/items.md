@@ -353,6 +353,8 @@ Current item reference, generated from the item registry by `node scripts/update
 | Stone Axe | Crafted from wood and stone | 1 | 120 durability; Cutting trees quickly |
 | Stone Pickaxe | Crafted from wood and stone | 1 | 120 durability; Mining stone quickly |
 | Stone Shovel | Crafted from wood and stone | 1 | 120 durability; Digging dirt and sand quickly |
+| Stone Hammer | Crafted from wood and stone | 1 | 120 durability; Working at the forge and the joinery bench |
+| Iron Hammer | Crafted at the bench from iron | 1 | 300 durability; Working the forge and the joinery bench faster |
 | Bucket | Crafted from wood | 1 | Carrying water |
 | Bucket of Water | Filled at a river | 1 | Pouring water where you need it |
 | Wooden Sword | Crafted at the bench — keep a Carpentry Chisel in your bag | 1 | 100 durability; Fighting bandits |

@@ -91,6 +91,7 @@ Generated from the current recipe registry by `node scripts/update-wiki.mjs`. Co
 | --- | --- | --- | --- | --- |
 | Storage Interface → 1 Storage Interface | 6 Oak Planks, 2 Glass, 2 Copper Ingot | — | 3 | — |
 | Storage Remote → 1 Storage Remote | 4 Oak Planks, 1 Glass, 2 Copper Ingot | — | 3 | — |
+| Iron Hammer → 1 Iron Hammer | 1 Oak Log, 2 Iron Ingot | — | 5 | — |
 | Cart → 1 Cart | 16 Oak Planks, 4 Oak Log | — | 3 | — |
 | Dinosaur Whistle → 1 Dinosaur Whistle | 2 Hide, 2 String | — | 11 | — |
 | Storage Controller → 1 Storage Controller | 8 Oak Planks, 2 Glass, 4 Brick | — | 5 | — |
@@ -182,6 +183,7 @@ Generated from the current recipe registry by `node scripts/update-wiki.mjs`. Co
 | Compost Bin → 1 Compost Bin | 6 Oak Planks, 4 Leaves | — | 2 | — |
 | Stone Axe → 1 Stone Axe | 2 Oak Log, 3 Stone | — | 1 | — |
 | Stone Pickaxe → 1 Stone Pickaxe | 3 Oak Log, 4 Stone | — | 1 | — |
+| Stone Hammer → 1 Stone Hammer | 1 Oak Log, 3 Stone | — | 1 | — |
 | Stone Shovel → 1 Stone Shovel | 2 Oak Log, 2 Stone | — | 1 | — |
 | Stone from cobblestone → 1 Stone | 2 Cobblestone | — | 1 | — |
 | Stone from white stone → 1 Stone | 1 White Stone | — | 1 | — |
@@ -313,47 +315,47 @@ Generated from the current recipe registry by `node scripts/update-wiki.mjs`. Co
 
 | Recipe / result | Ingredients | Reusable tools | Age | Condition |
 | --- | --- | --- | --- | --- |
-| Marble → 1 Marble | 4 Stone | — | 3 | — |
-| Stone Stairs → 2 Stone Stairs | 1 Stone | — | 3 | — |
-| Stone Roof Tiles → 3 Stone Roof Tiles | 1 Stone | — | 3 | — |
-| Brick Roof Tiles → 3 Brick Roof Tiles | 1 Brick | — | 4 | — |
-| Stone Wall → 6 Stone Wall | 3 Stone | — | 3 | — |
-| Cobblestone Wall → 6 Cobblestone Wall | 3 Cobblestone | — | 3 | — |
-| Brick Wall → 6 Brick Wall | 3 Brick | — | 4 | — |
-| Dark Stone Wall → 6 Dark Stone Wall | 3 Dark Stone | — | 4 | — |
-| Stone Brick Wall → 6 Stone Brick Wall | 3 Stone Brick | — | 3 | — |
-| Sandstone Wall → 6 Sandstone Wall | 3 Sandstone | — | 3 | — |
-| Dark Brick Wall → 6 Dark Brick Wall | 3 Dark Brick | — | 4 | — |
-| Marble Wall → 6 Marble Wall | 3 Marble | — | 8 | — |
-| Sky Marble Wall → 6 Sky Marble Wall | 3 Sky Marble | — | 8 | — |
-| White Stone Wall → 6 White Stone Wall | 3 White Stone | — | 3 | — |
-| Dark Grey Stone Wall → 6 Dark Grey Stone Wall | 3 Dark Grey Stone | — | 3 | — |
-| Turquoise Stone Wall → 6 Turquoise Stone Wall | 3 Turquoise Stone | — | 3 | — |
-| Orange Stone Wall → 6 Orange Stone Wall | 3 Orange Stone | — | 3 | — |
-| Stone Brick Chimney → 3 Stone Brick Chimney | 3 Stone Brick | — | 3 | — |
-| Brick Chimney → 3 Brick Chimney | 3 Brick | — | 4 | — |
-| Stone Pillar → 3 Stone Pillar | 3 Stone | — | 4 | — |
-| Marble Pillar → 3 Marble Pillar | 2 Marble | — | 8 | — |
-| Dark Pillar → 3 Dark Pillar | 2 Dark Stone | — | 4 | — |
-| Calçada Wave → 5 Calçada Wave | 2 Calçada, 1 Dark Calçada | — | 3 | — |
-| Stone Slab → 2 Stone Slab | 1 Stone | — | 3 | — |
+| Marble → 1 Marble | 4 Stone | Chisel | 3 | — |
+| Stone Stairs → 2 Stone Stairs | 1 Stone | Chisel | 3 | — |
+| Stone Roof Tiles → 3 Stone Roof Tiles | 1 Stone | Chisel | 3 | — |
+| Brick Roof Tiles → 3 Brick Roof Tiles | 1 Brick | Chisel | 4 | — |
+| Stone Wall → 6 Stone Wall | 3 Stone | Chisel | 3 | — |
+| Cobblestone Wall → 6 Cobblestone Wall | 3 Cobblestone | Chisel | 3 | — |
+| Brick Wall → 6 Brick Wall | 3 Brick | Chisel | 4 | — |
+| Dark Stone Wall → 6 Dark Stone Wall | 3 Dark Stone | Chisel | 4 | — |
+| Stone Brick Wall → 6 Stone Brick Wall | 3 Stone Brick | Chisel | 3 | — |
+| Sandstone Wall → 6 Sandstone Wall | 3 Sandstone | Chisel | 3 | — |
+| Dark Brick Wall → 6 Dark Brick Wall | 3 Dark Brick | Chisel | 4 | — |
+| Marble Wall → 6 Marble Wall | 3 Marble | Chisel | 8 | — |
+| Sky Marble Wall → 6 Sky Marble Wall | 3 Sky Marble | Chisel | 8 | — |
+| White Stone Wall → 6 White Stone Wall | 3 White Stone | Chisel | 3 | — |
+| Dark Grey Stone Wall → 6 Dark Grey Stone Wall | 3 Dark Grey Stone | Chisel | 3 | — |
+| Turquoise Stone Wall → 6 Turquoise Stone Wall | 3 Turquoise Stone | Chisel | 3 | — |
+| Orange Stone Wall → 6 Orange Stone Wall | 3 Orange Stone | Chisel | 3 | — |
+| Stone Brick Chimney → 3 Stone Brick Chimney | 3 Stone Brick | Chisel | 3 | — |
+| Brick Chimney → 3 Brick Chimney | 3 Brick | Chisel | 4 | — |
+| Stone Pillar → 3 Stone Pillar | 3 Stone | Chisel | 4 | — |
+| Marble Pillar → 3 Marble Pillar | 2 Marble | Chisel | 8 | — |
+| Dark Pillar → 3 Dark Pillar | 2 Dark Stone | Chisel | 4 | — |
+| Calçada Wave → 5 Calçada Wave | 2 Calçada, 1 Dark Calçada | Chisel | 3 | — |
+| Stone Slab → 2 Stone Slab | 1 Stone | Chisel | 3 | — |
 
 ### Forge
 
 | Recipe / result | Ingredients | Reusable tools | Age | Condition |
 | --- | --- | --- | --- | --- |
-| Iron Sword → 1 Iron Sword | 2 Oak Log, 3 Iron Ingot | Weapon Mold | 5 | — |
-| Dark Stone → 4 Dark Stone | 4 Stone, 1 Dark Log | — | 4 | — |
-| Dark Brick → 4 Dark Brick | 4 Brick, 1 Dark Log | — | 4 | — |
-| Forge the White Ring → 1 White Ring | 3 Sunstone, 4 Gold Ingot, 12 Devotion | — | 4 | Choosing one ring closes the other |
-| Forge the Black Ring → 1 Black Ring | 3 Nightstone, 4 Obsidian, 12 Devotion | — | 4 | Choosing one ring closes the other |
-| Dragon Axe → 1 Dragon Axe | 6 Dragon Scale, 3 Dragon Claw, 2 Diamond, 2 Oak Log | Weapon Mold | 8 | — |
-| Gold Sword → 1 Gold Sword | 2 Oak Log, 3 Gold Ingot | Weapon Mold | 8 | — |
-| Sky Sword → 1 Sky Sword | 2 Oak Log, 3 Sky Marble, 1 Gold Ingot | Weapon Mold | 10 | — |
-| Dark Sword → 1 Dark Sword | 2 Oak Log, 3 Dark Stone, 1 Iron Ingot | Weapon Mold | 10 | — |
-| Diamond Sword → 1 Diamond Sword | 2 Oak Log, 3 Diamond, 1 Iron Ingot | Weapon Mold | 10 | — |
-| Temper Grey Stone → 4 Dark Grey Stone | 4 Stone, 1 Oak Log | — | 3 | — |
-| Char Dark Log → 4 Dark Log | 5 Oak Log | — | 3 | — |
+| Iron Sword → 1 Iron Sword | 2 Oak Log, 3 Iron Ingot | Weapon Mold, Hammer | 5 | — |
+| Dark Stone → 4 Dark Stone | 4 Stone, 1 Dark Log | Hammer | 4 | — |
+| Dark Brick → 4 Dark Brick | 4 Brick, 1 Dark Log | Hammer | 4 | — |
+| Forge the White Ring → 1 White Ring | 3 Sunstone, 4 Gold Ingot, 12 Devotion | Hammer | 4 | Choosing one ring closes the other |
+| Forge the Black Ring → 1 Black Ring | 3 Nightstone, 4 Obsidian, 12 Devotion | Hammer | 4 | Choosing one ring closes the other |
+| Dragon Axe → 1 Dragon Axe | 6 Dragon Scale, 3 Dragon Claw, 2 Diamond, 2 Oak Log | Weapon Mold, Hammer | 8 | — |
+| Gold Sword → 1 Gold Sword | 2 Oak Log, 3 Gold Ingot | Weapon Mold, Hammer | 8 | — |
+| Sky Sword → 1 Sky Sword | 2 Oak Log, 3 Sky Marble, 1 Gold Ingot | Weapon Mold, Hammer | 10 | — |
+| Dark Sword → 1 Dark Sword | 2 Oak Log, 3 Dark Stone, 1 Iron Ingot | Weapon Mold, Hammer | 10 | — |
+| Diamond Sword → 1 Diamond Sword | 2 Oak Log, 3 Diamond, 1 Iron Ingot | Weapon Mold, Hammer | 10 | — |
+| Temper Grey Stone → 4 Dark Grey Stone | 4 Stone, 1 Oak Log | Hammer | 3 | — |
+| Char Dark Log → 4 Dark Log | 5 Oak Log | Hammer | 3 | — |
 
 ### Wood Mill
 
@@ -496,19 +498,19 @@ Generated from the current recipe registry by `node scripts/update-wiki.mjs`. Co
 
 | Recipe / result | Ingredients | Reusable tools | Age | Condition |
 | --- | --- | --- | --- | --- |
-| Fence → 3 Fence | 1 Oak Planks | — | 3 | — |
-| White Fence → 3 White Fence | 1 White Planks | — | 3 | — |
-| Dark Fence → 3 Dark Fence | 1 Dark Planks | — | 3 | — |
-| Gate → 1 Gate | 2 Oak Planks | — | 3 | — |
-| White Gate → 1 White Gate | 2 White Planks | — | 3 | — |
-| Dark Gate → 1 Dark Gate | 2 Dark Planks | — | 3 | — |
-| Door → 1 Door | 3 Oak Planks | — | 2 | — |
-| White Door → 1 White Door | 3 White Planks | — | 2 | — |
-| Dark Door → 1 Dark Door | 3 Dark Planks | — | 2 | — |
-| Trapdoor → 2 Trapdoor | 2 Oak Planks | — | 2 | — |
-| White Trapdoor → 2 White Trapdoor | 2 White Planks | — | 2 | — |
-| Dark Trapdoor → 2 Dark Trapdoor | 2 Dark Planks | — | 2 | — |
-| Chest → 1 Chest | 4 Oak Planks | — | 2 | — |
+| Fence → 3 Fence | 1 Oak Planks | Hammer | 3 | — |
+| White Fence → 3 White Fence | 1 White Planks | Hammer | 3 | — |
+| Dark Fence → 3 Dark Fence | 1 Dark Planks | Hammer | 3 | — |
+| Gate → 1 Gate | 2 Oak Planks | Hammer | 3 | — |
+| White Gate → 1 White Gate | 2 White Planks | Hammer | 3 | — |
+| Dark Gate → 1 Dark Gate | 2 Dark Planks | Hammer | 3 | — |
+| Door → 1 Door | 3 Oak Planks | Hammer | 2 | — |
+| White Door → 1 White Door | 3 White Planks | Hammer | 2 | — |
+| Dark Door → 1 Dark Door | 3 Dark Planks | Hammer | 2 | — |
+| Trapdoor → 2 Trapdoor | 2 Oak Planks | Hammer | 2 | — |
+| White Trapdoor → 2 White Trapdoor | 2 White Planks | Hammer | 2 | — |
+| Dark Trapdoor → 2 Dark Trapdoor | 2 Dark Planks | Hammer | 2 | — |
+| Chest → 1 Chest | 4 Oak Planks | Hammer | 2 | — |
 
 ### Tanning Vat
 

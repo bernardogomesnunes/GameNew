@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { toolIds } from '../src/config/toolNeeds.js';
 import { Crafting } from '../src/duilt/Crafting.js';
 import { Inventory } from '../src/items/Inventory.js';
 import { RECIPES_BY_ID } from '../src/config/recipes.js';
@@ -38,6 +39,7 @@ const sword = RECIPES_BY_ID.get('sword_iron');
 for (const [id,n] of Object.entries(sword.inputs)) inv.add(id,n);
 assert.equal(craft.craft(sword.id,1,{atStations:['forge']}).ok,false);
 inv.add('weapon_mold',1);
+inv.add('hammer_stone',1);
 assert.equal(craft.craft(sword.id,1,{atStations:['forge']}).ok,true);
 assert.equal(inv.countOf('weapon_mold'),1);
 console.log('PASS forged weapons require a reusable mold');
@@ -50,6 +52,7 @@ for (const id of ['marble','cobblestone','stone_mill_stone_brick','stone_white',
   const bag = new Inventory();
   const bench = new Crafting({ inventory: bag, world: { getBlock: () => 0 } });
   for (const [part,n] of Object.entries(r.inputs)) bag.add(part,n);
+  for (const t of r.tools ?? []) bag.add(toolIds(t).at(-1),1);
   const before = JSON.stringify(bag.toJSON());
   assert.equal(bench.craft(id,1).ok,false);
   assert.equal(JSON.stringify(bag.toJSON()),before);
@@ -67,6 +70,7 @@ const smelt = new Inventory();
 const forge = new Crafting({ inventory: smelt, world: { getBlock: () => 0 } });
 for (const [part,n] of Object.entries(RECIPES_BY_ID.get('sword_iron').inputs)) smelt.add(part,n);
 smelt.add('weapon_mold',1);
+smelt.add('hammer_iron',1);
 assert.equal(forge.craft('sword_iron',1,{atStations:['foundry']}).ok,true);
 console.log('PASS existing foundries can also forge weapons');
 // The bow stands in for furniture (made at the carpentry counter now).

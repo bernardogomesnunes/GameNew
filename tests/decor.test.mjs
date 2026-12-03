@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { toolIds } from '../src/config/toolNeeds.js';
 import { World } from '../src/world/World.js';
 import { ChunkMesher } from '../src/world/ChunkMesher.js';
 import {
@@ -42,7 +43,7 @@ const PIECES = ['dark_stone', 'dark_brick', 'sky_marble', 'gold_trim', 'timber_f
     if (!recipe) return false;
     const bag = new Inventory();
     for (const [part, n] of Object.entries(recipe.inputs)) bag.add(part, n);
-    for (const tool of recipe.tools ?? []) bag.add(tool, 1);
+    for (const tool of recipe.tools ?? []) bag.add(toolIds(tool).at(-1), 1);
     const bench = new Crafting({ inventory: bag, world: null });
     return bench.craft(recipe.id, 1, { atStations: [recipe.station] }).ok && bag.countOf(id) >= recipe.output.count;
   }));
