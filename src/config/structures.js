@@ -1636,24 +1636,18 @@ STRUCTURES.push(
 // --- end PLAY-12 ---
 
 // --- WIZ-1: the Wizard's Hut. Optional, from Age 3: no Age goal asks for it. ---
-// A small forest hut: logs, a roof, mushrooms about it and a lantern. Once it
+// A small forest hut: logs, a roof and a lantern. Once it
 // stands the wizard arrives (duilt/Magic.js, DuiltGame.checkWizard).
 const HUT_LOGS = [WOOD, 41, 43];
-const HUT_MUSHROOMS = [565, 566, 567, 505, 506];
 STRUCTURES.push({
   id: 'wizard_hut', name: "Wizard's Hut", icon: '🧙', age: 3, optional: true,
-  blurb: 'A small hut in the forest style, with mushrooms at the door and a lantern lit. A wizard moves in once it stands.',
+  blurb: 'A small hut in the forest style, with a lantern lit. A wizard moves in once it stands.',
   minSize: 4, maxSize: 10, cost: {},
   requires: [
     {
       id: 'logs',
       test: (ctx) => count(ctx, HUT_LOGS) >= 12,
       say: (ctx) => `Needs ${plural(12 - count(ctx, HUT_LOGS), 'log')} in the walls`,
-    },
-    {
-      id: 'mushrooms',
-      test: (ctx) => count(ctx, HUT_MUSHROOMS) >= 2,
-      say: (ctx) => `Needs ${plural(2 - count(ctx, HUT_MUSHROOMS), 'mushroom')} growing by the hut`,
     },
     {
       id: 'lantern',

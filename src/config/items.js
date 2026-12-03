@@ -300,6 +300,7 @@ export const ITEMS = [
   { id: 'roof_lilac', name: 'Lilac Roof Tiles', kind: 'refined', stackTo: STACK_BULK, color: 0x9f86d6, glyph: 'rooftile', block: 490, madeBy: 'Slates stained lilac with blossom' },
   { id: 'cap_red', name: 'Red Mushroom Cap', kind: 'refined', stackTo: STACK_BULK, color: 0xd2484f, glyph: 'mushroom', block: 505, madeBy: 'Pressed from dried red mushrooms at the workbench' },
   { id: 'cap_lilac', name: 'Lilac Mushroom Cap', kind: 'refined', stackTo: STACK_BULK, color: 0xa178d0, glyph: 'mushroom', block: 506, madeBy: 'Pressed from dried lilac mushrooms at the workbench' },
+  { id: 'cap_pale', name: 'Pale Mushroom Cap', kind: 'refined', stackTo: STACK_BULK, color: 0xe6d6b8, glyph: 'mushroom', block: 516, madeBy: 'Pressed from dried pale mushrooms at the workbench' },
   { id: 'mushroom_stem', name: 'Mushroom Stem', kind: 'refined', stackTo: STACK_BULK, color: 0xefe4cf, glyph: 'log', block: 507, madeBy: 'Mushroom flour pressed into a pale stalk' },
   { id: 'glass_stained', name: 'Stained Glass', kind: 'refined', stackTo: STACK_BULK, color: 0xd99a6a, glyph: 'pane', block: 508, madeBy: 'Glass in pieces of colour, leaded together at a workshop' },
   { id: 'vines', name: 'Hanging Vines', kind: 'refined', stackTo: STACK_BULK, color: 0x5e9a5a, glyph: 'leaf', block: 509, madeBy: 'Twisted from leaves. Hangs from whatever is above it' },
