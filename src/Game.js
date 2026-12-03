@@ -58,7 +58,7 @@ import { EconomyEngine } from './economy/EconomyEngine.js';
 import { JAR_BLOCK, isShelf, pairPart, pairOther, AIR, WATER, BLOCKS_BY_ID, bedPart, FACING_STEP, isFlowing, turns, doorPart, isChest, isLava, isLavaFlow, CHEST, isCatapult, isTrapdoor, isOpenTrapdoor, stationOf, isGate, isOpenGate, isPainting } from './config/blocks.js';
 import { SAPLING } from './duilt/Saplings.js';
 import { mushyOf } from './duilt/MushyLogs.js'; // PLAY-14..21
-import { plantOf } from './config/fruitPlants.js'; // FRUIT-4
+import { plantOf, POT_BLOCK } from './config/fruitPlants.js'; // FRUIT-4
 import { BOOSTS, COFFEE_SPEED, clockOf } from './config/drinks.js';
 import { SPEED_POTION, JUMP_POTION, TOUCH_REACH, FIRE_MOB_SECONDS, FROST_MOB_SECONDS, SNOW_LAYER_SECONDS } from './config/potions.js'; // POT-3, POT-5
 import { BodyFlames } from './render/BodyFlames.js'; // POT-7
@@ -4703,7 +4703,7 @@ export class Game {
       : hit && this.duilt && isShelf(hit.block) ? 'Pantry Shelf · Place a jar on it, or open it' // FOOD-6
       : hit && this.duilt && hit.block === JAR_BLOCK ? `Glass Jar · ${this.jarSays(`${hit.x},${hit.y},${hit.z}`)}` // FOOD-5
       : hit && this.duilt && mushyOf(hit.block) ? this.mushyHint(hit) // PLAY-15
-      : hit && this.duilt && plantOf(hit.block) ? this.fruitPlantHint(hit) : null; // FRUIT-4
+      : hit && this.duilt && (plantOf(hit.block) || hit.block === POT_BLOCK) ? this.fruitPlantHint(hit) : null; // FRUIT-4, POT-9
     // Says the button you'd actually press: the Open/Close thumb button, or
     // right click at a desk.
     const swing = hit && (gate || door || chest || catapult || trapdoor || painting || mill || (lift && lift !== 'nowhere' && lift !== 'cut')
