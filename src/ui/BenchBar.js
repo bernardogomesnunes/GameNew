@@ -1,6 +1,5 @@
 import { itemName } from '../config/items.js';
 import { escapeHtml } from './html.js';
-import { chainLineHtml } from './chainLine.js';
 import { pieceTile } from './pieceTile.js';
 import { WORK_MIN, WORK_MAX } from '../duilt/BenchWork.js';
 
@@ -54,7 +53,7 @@ export class BenchBar {
       ? `<div class="chisel-marks" aria-label="Chalk marks tapped">${Array.from({ length: machine.taps }, (_, i) => `<i class="chisel-mark${i < taps ? ' done' : ''}"></i>`).join('')}</div>`
       : `<div class="pour-gauge" aria-label="How far the work has gone"><i class="pour-window" style="left:${WORK_MIN * 80}%;width:${(WORK_MAX - WORK_MIN) * 80}%"></i><i class="pour-level" data-work-level style="width:0%"></i></div>`;
     // The action sits in the middle of the bottom row, under the thumb.
-    this.el.innerHTML = `${chainLineHtml(chosen?.output?.id, station)}<p class="counter-say">${escapeHtml(line)}</p>
+    this.el.innerHTML = `<p class="counter-say">${escapeHtml(line)}</p>
       ${gauge}
       <div class="counter-pieces">${tiles}</div>
       <div class="counter-actions">

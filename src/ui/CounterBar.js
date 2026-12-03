@@ -3,7 +3,6 @@ import { itemName } from '../config/items.js';
 import { RECIPES_BY_ID } from '../config/recipes.js';
 import { WORK_MIN, WORK_MAX } from '../duilt/BenchWork.js';
 import { escapeHtml } from './html.js';
-import { chainLineHtml } from './chainLine.js';
 import { pieceTile } from './pieceTile.js';
 
 /** A touch screen: parts go in with one Place (owner, 18 November). Same test as the rest of the game's touch controls. */
@@ -97,7 +96,7 @@ export class CounterBar {
     const placing = sawn && fitted < n, TOUCH = isTouch();
     const chips = placing && !TOUCH ? `<div class="counter-pieces">${parts.map((p, i) =>
       `<button class="counter-piece${i === next || (w.quick && !w.fitted[i]) ? ' next' : ''}" data-part="${i}" ${w.fitted[i] ? 'disabled' : ''}><kbd>${i + 1}</kbd> ${escapeHtml(partLabel(p))}</button>`).join('')}</div>` : '';
-    this.el.innerHTML = `${chainLineHtml(w.item, 'counter')}<p class="counter-say">${escapeHtml(say)}</p>${gauge}${chips}
+    this.el.innerHTML = `<p class="counter-say">${escapeHtml(say)}</p>${gauge}${chips}
       <div class="counter-actions">
         ${sawn ? '' : `<button class="primary" data-saw ${cut.ok ? '' : 'disabled'}>Saw (hold)</button>`}
         ${placing && TOUCH ? `<button class="primary" data-place-all ${this.view.flying ? 'disabled' : ''}>Place</button>` : ''}

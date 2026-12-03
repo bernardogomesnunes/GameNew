@@ -14,7 +14,6 @@ import { askConfirm } from './Confirm.js';
 import { askPlayerName } from './NamePrompt.js';
 import { agoText } from '../net/CloudAuth.js';
 import { BOOK, BOOK_GROUPS, bookGroup } from '../duilt/Collection.js';
-import { chainLineHtml } from './chainLine.js';
 import { TRADERS, CITY_TRADERS, buysFor } from '../config/traders.js';
 import { ago } from '../duilt/Notices.js';
 import { LORE, loreKnowledge } from '../config/lore.js';
@@ -2145,7 +2144,6 @@ export class UIManager {
       const bought = [...TRADERS, ...CITY_TRADERS].filter((t) => buysFor(t).some((r) => r[0] === item.id)).map((t) => t.name);
       detail.hidden = false;
       detail.innerHTML = `<strong>${escapeHtml(item.name)}</strong>${c.have.has(item.id) ? ' ✓' : ''}
-        ${chainLineHtml(item.id)}
         <p>${escapeHtml((item.madeBy ?? '').replace(/([^.!?])$/, '$1.'))}${sold.length ? ` Sold by ${escapeHtml(sold.join(' and '))}.` : ''}${bought.length ? ` Bought by ${escapeHtml(bought.join(' and '))}.` : ''}</p>`;
     }));
   }
