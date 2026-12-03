@@ -196,6 +196,14 @@ for (const p of FRUIT_PLANTS) {
 }
 ITEM_MODELS.plant_pot = potBoxes();
 
+// WIZ-10: spore packets, a mushroom cap on the front in the kind's colour.
+for (const [k, cap] of [['red', 0xd2484f], ['lilac', 0xa178d0], ['pale', 0xe6d6b8]]) {
+  ITEM_MODELS[`spores_${k}`] = packet([
+    [0.46, 0.5, 0.54, 0.6, STEM],
+    [0.36, 0.6, 0.64, 0.7, cap],
+  ]);
+}
+
 // Armour (Phase 7b): a helm, a cuirass and a pair of greaves, in each set's
 // metal (or leather) with its trim.
 const ARMOUR_MODEL = {

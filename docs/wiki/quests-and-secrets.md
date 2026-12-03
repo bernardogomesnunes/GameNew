@@ -95,7 +95,7 @@ One-off lines of story, told the first time something happens in a world. Each i
 
 ## The Collection Book
 
-The Book tab records every eligible item you have held in this world. Rings, upgraded pieces and the crown are excluded. The current registry contains **361 items** across five groups. Tap an entry in the game for its source and trader.
+The Book tab records every eligible item you have held in this world. Rings, upgraded pieces and the crown are excluded. The current registry contains **364 items** across five groups. Tap an entry in the game for its source and trader.
 
 | Collected | Reward |
 | --- | --- |
@@ -105,9 +105,9 @@ The Book tab records every eligible item you have held in this world. Rings, upg
 | 75% | 800 coins |
 | 100% | 2000 coins and Collector's Crown |
 
-### From the land (79)
+### From the land (82)
 
-Dirt, Oak Log, Leaves, Stone, White Stone, Turquoise Stone, Dark Grey Stone, Orange Stone, Sand, Turf, Moss, Gravel, Clay, White Log, White Leaves, Pink Leaves, Dark Log, Dark Leaves, Lava, Dark Moss, Forest Floor, Cobblestone, Carrot Seeds, Potato Seeds, Cabbage Seeds, Lettuce Seeds, Pepper Seeds, Zucchini Seeds, Broccoli Seeds, Coffee Seeds, Hemp Seeds, Cotton Seeds, Apple Seeds, Grape Seeds, Raspberry Seeds, Passion Fruit Seeds, Sapling, Broccoli Root, Carrot Root, Lettuce Root, Coffee Beans, Hide, Wool, Feather, Hemp Fibre, Dragon Scale, Dragon Claw, Dragon Egg, Dragon Relic, Jar of Fireflies, Diamond, Ruby, Diamond Ore, Ruby Ore, Amethyst Ore, Coal Ore, Coal, Sandstone, Water, Snow, Obsidian, Amethyst, Silt, Iron Ore, Copper Ore, Gold Ore, Sunstone, Nightstone, Devotion, Jungle Floor, Fern Turf, Raptor Egg, Triceratops Egg, Long-neck Egg, Basilisk Scale, Cotton, Red Mushroom, Lilac Mushroom, Pale Mushroom.
+Dirt, Oak Log, Leaves, Stone, White Stone, Turquoise Stone, Dark Grey Stone, Orange Stone, Sand, Turf, Moss, Gravel, Clay, White Log, White Leaves, Pink Leaves, Dark Log, Dark Leaves, Lava, Dark Moss, Forest Floor, Cobblestone, Carrot Seeds, Potato Seeds, Cabbage Seeds, Lettuce Seeds, Pepper Seeds, Zucchini Seeds, Broccoli Seeds, Coffee Seeds, Hemp Seeds, Cotton Seeds, Apple Seeds, Grape Seeds, Raspberry Seeds, Passion Fruit Seeds, Sapling, Broccoli Root, Carrot Root, Lettuce Root, Coffee Beans, Hide, Wool, Feather, Hemp Fibre, Dragon Scale, Dragon Claw, Dragon Egg, Dragon Relic, Jar of Fireflies, Diamond, Ruby, Diamond Ore, Ruby Ore, Amethyst Ore, Coal Ore, Coal, Sandstone, Water, Snow, Obsidian, Amethyst, Silt, Iron Ore, Copper Ore, Gold Ore, Sunstone, Nightstone, Devotion, Jungle Floor, Fern Turf, Raptor Egg, Triceratops Egg, Long-neck Egg, Basilisk Scale, Cotton, Red Mushroom, Lilac Mushroom, Pale Mushroom, Red Mushroom Spores, Lilac Mushroom Spores, Pale Mushroom Spores.
 
 ### Made and built (176)
 

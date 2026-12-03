@@ -21,6 +21,7 @@ const KEEP = {
   vase: 'age gap: workbench 2 clay Age 3, kiln oven 1 clay Age 4',
   compost: 'one recipe per seed kind',
   devotion: 'five offerings',
+  mushy_log_red: 'WIZ-10: mushrooms, or 1 log + 1 wizard spores', mushy_log_lilac: 'WIZ-10: mushrooms, or 1 log + 1 wizard spores', mushy_log_pale: 'WIZ-10: mushrooms, or 1 log + 1 wizard spores',
 };
 const MACHINE_CHEAPER = ['planks', 'slab_plank', 'stairs_plank', 'chest', 'door', 'white_planks', 'door_white',
   'trapdoor_white', 'dark_planks', 'door_dark', 'trapdoor_dark', 'roof_stone', 'trim_curl', 'trapdoor'];
@@ -34,8 +35,8 @@ for (const r of RECIPES) {
 const dupes = [...byOut].filter(([, rs]) => rs.length > 1).map(([id]) => id).sort();
 
 assert.deepEqual(dupes, Object.keys(KEEP).sort(), 'every duplicated item is on the KEEP list, and the list has nothing extra');
-assert.equal(dupes.length, 24);
-console.log('PASS 24 items made more than one way, each with a reason');
+assert.equal(dupes.length, 27);
+console.log('PASS 27 items made more than one way, each with a reason');
 
 for (const id of ['slab_stone', 'lantern', 'workshop_workbench', 'ring_white', 'ring_black']) {
   assert.equal(RECIPES_BY_ID.get(id), undefined, `${id} is not a recipe id`);
