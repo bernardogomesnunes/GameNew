@@ -1610,6 +1610,10 @@ export class DuiltUI {
     } else if (tab === 'quests') {
       const pr = m.progress(d.inventory);
       const rewardWords = (q) => (q.reward?.item ? `the ${itemName(q.reward.item)}` : q.reward?.recipe ? `the ${q.reward.recipe.replace(/_/g, ' ')} recipe` : 'nothing but his thanks');
+      // WIZ-7: why Hand in is not ready, for its tooltip.
+      const missing = !pr || pr.ready ? '' : ['Not done yet.',
+        !pr.levelOk ? `Needs Magic level ${pr.quest.level}.` : '',
+        pr.items.length ? `Missing: ${pr.items.filter((i) => i.have < i.need).map((i) => `${i.need - i.have} ${itemName(i.id).toLowerCase()}`).join(', ') || 'nothing'}.` : `${pr.have} of ${pr.need} done.`].filter(Boolean).join(' ');
       const done = WIZARD_QUESTS.slice(0, m.chain.step);
       const next = WIZARD_QUESTS.slice(m.chain.step + 1);
       body.innerHTML = (pr ? `<div class="building-sec"><h4>${escapeHtml(pr.quest.name)}</h4>
@@ -1617,11 +1621,20 @@ export class DuiltUI {
           ${pr.items.length ? `<div class="recipe-cost">${pr.items.map((i) => itemChip(i.id, i.need, { have: i.have, short: i.have < i.need })).join('')}</div>` : `<div class="research-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${pr.need}" aria-valuenow="${pr.have}"><i style="width:${Math.round((pr.have / pr.need) * 100)}%"></i></div><p class="dim">${pr.have} of ${pr.need}</p>`}
           ${pr.quest.level ? `<p class="${pr.levelOk ? 'dim' : 'warn'}">Needs Magic level ${pr.quest.level}</p>` : ''}
           <p class="dim">Reward: ${escapeHtml(rewardWords(pr.quest))} and ${pr.quest.points} Magic points.</p>
-          <button class="primary${pr.ready ? '' : ' cannot'}" data-wiz-hand>Hand in</button></div>`
+          <span class="hand-wrap"><button class="primary${pr.ready ? '' : ' cannot'}" data-wiz-hand${pr.ready ? '' : ` aria-disabled="true" title="${escapeAttr(missing)}"`}>Hand in</button>
+          <span class="hand-tip" role="status" hidden>${escapeHtml(missing)}</span></span></div>`
         : '<p class="export-note">He has nothing more to ask of you.</p>')
         + (done.length ? `<h4 class="bench-group">Done</h4><p class="dim">${done.map((q) => escapeHtml(q.name)).join(' \u00b7 ')}</p>` : '')
         + (next.length ? `<h4 class="bench-group">Still to come</h4><p class="dim">${next.length} more, in order.</p>` : '');
-      body.querySelector('[data-wiz-hand]')?.addEventListener('click', () => {
+      body.querySelector('[data-wiz-hand]')?.addEventListener('click', (e) => {
+        // aria-disabled, not disabled: iOS gives a disabled button no tap, so no tooltip.
+        if (e.currentTarget.getAttribute('aria-disabled') === 'true') {
+          const tip = body.querySelector('.hand-tip');
+          tip.hidden = false;
+          clearTimeout(this.handTipTimer);
+          this.handTipTimer = setTimeout(() => { tip.hidden = true; }, 3500);
+          return;
+        }
         const res = m.complete(d.inventory);
         this.bus.emit('toast', res.ok ? { kind: 'challenge', title: `${res.quest.name} done`, body: `+${res.quest.points} Magic points${res.reward?.item ? `, ${itemName(res.reward.item)}` : res.reward?.recipe ? `, taught: ${res.reward.recipe.replace(/_/g, ' ')}` : ''}` } : { kind: 'xp', title: 'Not yet', body: res.reason });
         if (res.leveled) this.bus.emit('toast', { kind: 'challenge', title: `Magic level ${res.leveled}` });

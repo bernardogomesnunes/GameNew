@@ -18,7 +18,7 @@ export const ROOT_QUEST_ITEMS = { broccoli_root: 2, carrot_root: 2, lettuce_root
 
 export const WIZARD_QUESTS = [
   { id: 'offerings', name: 'First Offerings', kind: 'bring', items: { mushroom_red: 3, leaves: 6 },
-    blurb: 'Bring me 3 red mushrooms and 6 leaves, and I will give you a wand.', points: 5, reward: { item: 'wizard_wand' } },
+    blurb: 'Bring me 3 red mushrooms and 6 leaves. The wand I gave you needs feeding.', points: 5 },
   { id: 'first_spark', name: 'First Spark', kind: 'casts', n: 10,
     blurb: 'Hold the wand and cast it 10 times. Point it away from your feet.', points: 5 },
   { id: 'aim_true', name: 'Aim True', kind: 'targets', n: 5,

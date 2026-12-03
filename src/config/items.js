@@ -610,7 +610,7 @@ export const ITEMS = [
   { id: 'cauldron', name: 'Cauldron', kind: 'refined', stackTo: 10, color: 0x2f2f33, glyph: 'bucket', block: 569, madeBy: 'Made by hand from cobblestone and clay. Place it and cook meals of dried mushroom, meat and vegetables' },
   // WIZ-5: the wizard's gifts and the base of his potions (config/wizardQuests.js).
   { id: 'wizard_wand', name: "Wizard's Wand", kind: 'tool', stackTo: STACK_TOOL, color: 0xb48cff, glyph: 'wand', durability: null,
-    noBook: true, madeBy: 'Given by the wizard for his first quest. Hold it and break to cast a bolt; it hits harder at higher Magic levels' },
+    noBook: true, madeBy: 'Given by the wizard on your first talk, or made at a workbench once his hut stands. Hold it and break to cast a bolt; it hits harder at higher Magic levels' },
   { id: 'magic_cauldron', name: 'Magic Cauldron', kind: 'refined', stackTo: 10, color: 0x5b3f8f, glyph: 'bucket', block: 621, noBook: true,
     madeBy: 'Given by the wizard for his fourth quest. Place it and brew the potions he teaches' },
   { id: 'moonwater', name: 'Moonwater', kind: 'refined', stackTo: STACK_GOODS, color: 0x9fc8ff, glyph: 'flask',

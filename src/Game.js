@@ -1352,6 +1352,7 @@ export class Game {
       isDigging: () => !!this.digTarget,
       onBreakHold: (held, opts) => this.setBreaking(held, opts),
       onPlaceTap: () => this.secondaryAction(),
+      onTalk: () => { const t = this.talkTarget(); if (t) this.talkTo(t); }, // WIZ-7
       onPlaceHold: (held) => this.setPlacing(held),
       onTap: (at) => this.tapAction(at),
       // The bow, under a thumb: down draws it, up looses (UIManager.bindLookSurface).
@@ -2289,7 +2290,16 @@ export class Game {
   /** The next line of a conversation (config/talk.js), in a speech bubble. */
   talkTo({ who, person }) {
     // WIZ-3: the wizard has his own panel.
-    if (who === 'wizard') { this.duilt.magic.visits++; return void this.ui?.openWizard(); }
+    if (who === 'wizard') {
+      const d = this.duilt;
+      d.magic.visits++;
+      // WIZ-7: the first talk gives the wand: bag, else a storehouse, else he keeps it for your next visit.
+      const where = d.magic.giveWand(d.inventory, (id, n) => d.structures.deliver({ [id]: n }));
+      if (where) this.ui?.toast(where === 'owed'
+        ? { kind: 'talk', title: 'The wizard', body: '\u201cYour bag and storehouses are full. Make room and talk to me again: your wand is waiting.\u201d', duration: 7000 }
+        : { kind: 'talk', title: 'The wizard', body: `\u201cTake this wand.\u201d (${where === 'bag' ? 'Wizard\u2019s Wand, in your bag' : 'Your bag was full: the wand is in a storehouse'})`, duration: 7000 });
+      return void this.ui?.openWizard();
+    }
     // VIL-2: holding what a villager asked for, Place gives it to them.
     if (who === 'settler' && this.giveToVillager?.(person)) return;
     const me = this.player.position;
@@ -4558,6 +4568,9 @@ export class Game {
       return;
     }
     this.ui?.setAimedSwing(!this.armed && !this.moving && hit ? swingLabel(hit.block) : null);
+    // WIZ-7: somebody who will talk is under the crosshair: a Talk button, whatever you hold.
+    const talker = !this.armed && !this.moving && !this.sleeping ? this.talkTarget(hit) : null;
+    this.ui?.setTalkButton(talker ? (talker.person.name ?? 'them') : null);
 
     // A building in the air follows where you look. Done here rather than on
     // a timer so it tracks the camera exactly, with no lag behind the view.
