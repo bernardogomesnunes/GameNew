@@ -61,13 +61,14 @@ Current item reference, generated from the item registry by `node scripts/update
 | Ruby | Found in the rock of the high peaks; a foundry strikes coins from it | 100 | — |
 | Diamond Ore | Diamonds in the deepest rock — break it for the diamond | 100 | — |
 | Ruby Ore | Rubies in the rock of the high peaks — break it for the ruby | 100 | — |
+| Amethyst Ore | Amethyst in deep rock, 32 to 59 blocks up from the bottom of the world: break it for the amethyst | 100 | — |
 | Coal Ore | A seam of coal in the rock of the high peaks — break it for the coal | 500 | — |
 | Coal | Dug from seams in the high peaks, brought up by a mine, or burned from wood at a foundry | 500 | — |
 | Sandstone | Dug from under the desert sand, or pressed from sand | 500 | — |
 | Water | Scooped from a river | 500 | — |
 | Snow | Found on the highest peaks | 500 | — |
 | Obsidian | Found deep underground | 500 | — |
-| Amethyst | Found deep underground | 100 | — |
+| Amethyst | Mined from small clusters in deep rock, 32 to 59 blocks up from the bottom of the world. Also traded, and in ruined city chests | 100 | — |
 | Silt | Dug from the ocean floor | 500 | — |
 | Iron Ore | Mined from the Summit, or brought up by a mine from its second level | 100 | — |
 | Copper Ore | Mined from the Summit, or brought up by any mine | 100 | — |
@@ -369,7 +370,7 @@ Current item reference, generated from the item registry by `node scripts/update
 | Storage Remote | Hold and tap or right click to browse this world’s stores from anywhere — reusable | 1 | — |
 | Dinosaur Whistle | Carved from hide and string | 1 | Place to call your dinosaurs to follow — or to stay |
 | The God's Wand | Taken from a god's stash, in his cube | 1 | — |
-| Wizard's Wand | Given by the wizard for his first quest. Hold it and break to cast a bolt; it hits harder at higher Magic levels | 1 | — |
+| Wizard's Wand | Given by the wizard on your first talk, or made at a workbench once his hut stands. Hold it and break to cast a bolt; it hits harder at higher Magic levels | 1 | — |
 | Iron Axe | Crafted at the bench from iron | 1 | 300 durability; Cutting trees quickly |
 | Iron Pickaxe | Crafted at the bench from iron | 1 | 300 durability; Mining stone quickly |
 | Iron Shovel | Crafted at the bench from iron | 1 | 300 durability; Digging dirt and sand quickly |

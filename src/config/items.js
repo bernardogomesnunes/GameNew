@@ -403,6 +403,7 @@ export const ITEMS = [
   { id: 'ruby', name: 'Ruby', kind: 'raw', stackTo: STACK_GOODS, color: 0xd8304a, glyph: 'crystal', madeBy: 'Found in the rock of the high peaks; a foundry strikes coins from it' },
   { id: 'diamond_ore', name: 'Diamond Ore', kind: 'raw', stackTo: STACK_GOODS, color: 0x9aa6ab, glyph: 'crystal', block: 250, madeBy: 'Diamonds in the deepest rock — break it for the diamond' },
   { id: 'ruby_ore', name: 'Ruby Ore', kind: 'raw', stackTo: STACK_GOODS, color: 0xa08a8c, glyph: 'crystal', block: 251, madeBy: 'Rubies in the rock of the high peaks — break it for the ruby' },
+  { id: 'amethyst_ore', name: 'Amethyst Ore', kind: 'raw', stackTo: STACK_GOODS, color: 0x988ba2, glyph: 'crystal', block: 254, madeBy: 'Amethyst in deep rock, 32 to 59 blocks up from the bottom of the world: break it for the amethyst' },
   { id: 'coal_ore', name: 'Coal Ore', kind: 'raw', stackTo: STACK_BULK, color: 0x8f8a86, glyph: 'coal', block: 379, madeBy: 'A seam of coal in the rock of the high peaks — break it for the coal' },
   { id: 'coal', name: 'Coal', kind: 'raw', stackTo: STACK_BULK, color: 0x2f2d31, glyph: 'coal', madeBy: 'Dug from seams in the high peaks, brought up by a mine, or burned from wood at a foundry' },
   { id: 'locomotive', name: 'Steam Engine', kind: 'refined', stackTo: STACK_GOODS, color: 0x3d4148, glyph: 'engine', madeBy: 'Built at an engineering centre — Place it on a rail; Place on it to drive; coal in your hand and Place to fire it' },
@@ -441,7 +442,7 @@ export const ITEMS = [
   { id: 'obsidian', name: 'Obsidian', kind: 'raw', stackTo: STACK_BULK, color: 0x372648, glyph: 'obsidian', block: 14, madeBy: 'Found deep underground' },
   { id: 'glass_red', name: 'Red Glass', kind: 'refined', stackTo: STACK_BULK, color: 0xde9390, glyph: 'pane', block: 15, madeBy: 'Fired from sand, tinted red' },
   { id: 'glass_blue', name: 'Blue Glass', kind: 'refined', stackTo: STACK_BULK, color: 0x90aade, glyph: 'pane', block: 16, madeBy: 'Fired from sand, tinted blue' },
-  { id: 'amethyst', name: 'Amethyst', kind: 'raw', stackTo: STACK_GOODS, color: 0xb895dc, glyph: 'crystal', block: 18, madeBy: 'Found deep underground' },
+  { id: 'amethyst', name: 'Amethyst', kind: 'raw', stackTo: STACK_GOODS, color: 0xb895dc, glyph: 'crystal', block: 18, madeBy: 'Mined from small clusters in deep rock, 32 to 59 blocks up from the bottom of the world. Also traded, and in ruined city chests' },
   { id: 'silt', name: 'Silt', kind: 'raw', stackTo: STACK_BULK, color: 0x8b9a8a, glyph: 'clay', block: 25, madeBy: 'Dug from the ocean floor' },
 
   // --- ore, from the one mountain that has any --------------------------

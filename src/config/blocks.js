@@ -874,7 +874,11 @@ BLOCKS.push(
 // anywhere, ruby in the high peaks. Under 256, so a chunk with one in it
 // stays a byte a cell.
 export const DIAMOND_ORE = 250, RUBY_ORE = 251;
+// WIZ-8: amethyst in the rock. An opaque ore, so the crystal needs no transparent mesh
+// (block 18 stays the clear block you place). Breaking it drops the amethyst item.
+export const AMETHYST_ORE = 254;
 BLOCKS.push(
+  { id: AMETHYST_ORE, name: 'Amethyst Ore', glyph: 'crystal', color: 0x988ba2, material: 'stone', drops: 'amethyst', unlock: null },
   { id: DIAMOND_ORE, name: 'Diamond Ore', glyph: 'crystal', color: 0x9aa6ab, material: 'stone', drops: 'diamond', unlock: null },
   { id: RUBY_ORE, name: 'Ruby Ore', glyph: 'crystal', color: 0xa08a8c, material: 'stone', drops: 'ruby', unlock: null },
 );

@@ -175,6 +175,7 @@ Generated from the current recipe registry by `node scripts/update-wiki.mjs`. Co
 | Plant Pot → 1 Plant Pot | 3 Clay | — | 3 | — |
 | Mushroom Plaster → 4 Mushroom Plaster | 1 Mushroom Flour, 1 Sand, 1 Clay | — | 3 | — |
 | Training Target → 1 Training Target | 4 Oak Planks, 1 String | — | 3 | — |
+| Wizard's Wand → 1 Wizard's Wand | 2 Oak Planks, 1 String, 2 Leaves | — | 3 | — |
 
 ### Anywhere
 

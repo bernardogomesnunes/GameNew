@@ -1898,7 +1898,9 @@ RECIPES.push(
   { id: 'training_target', name: 'Training Target', station: 'workbench', age: 3, inputs: { planks: 4, string: 1 }, output: { id: 'training_target', count: 1 },
     blurb: 'A round target for the wand. Hits give Magic points.' },
   // WIZ-7: a spare wand, listed as soon as the Wizard's Hut stands (`needsWizard`). Age 3 like the hut.
-  { id: 'wizard_wand', name: "Wizard's Wand", station: 'workbench', age: 3, needsWizard: true, inputs: { planks: 2, amethyst: 1 }, output: { id: 'wizard_wand', count: 1 },
+  // WIZ-8: no amethyst in it (it is found only deep underground, and not at every home). Planks, string
+  // and leaves are all Age 1 goods from the home biome: oak trees, and hemp or sheep for the string.
+  { id: 'wizard_wand', name: "Wizard's Wand", station: 'workbench', age: 3, needsWizard: true, inputs: { planks: 2, string: 1, leaves: 2 }, output: { id: 'wizard_wand', count: 1 },
     blurb: 'A spare wand, if you lose yours. Cast it at mobs and targets for Magic points.' },
 );
 // --- end WIZ-5 ---

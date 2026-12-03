@@ -31,7 +31,8 @@ Ten kinds of country. Similar ones sit together.
 | Coal | High Peaks (2.4% of the rock, the commonest ore). Also mines and charcoal |
 | Ruby | High Peaks (0.4%). A foundry strikes 25 coins from one |
 | Diamond | Deepest rock, near the bottom of the world. Rare |
-| Obsidian, amethyst | Deep underground |
+| Obsidian | Deep underground |
+| Amethyst | Clusters of 2 to 5 in rock at height 32 to 59, just above the diamonds. About 0.25% of the rock there. Also traded, and in ruined city chests. Only in land made after WIZ-8: land already saved keeps its rock |
 | Sunstone, Nightstone | Very rare crystals on cave walls deep down, and in chests. Needed for rings |
 | Lava | Caverns |
 | Fruit, saplings | Forests. Breaking leaves gives a sapling (10%) or fruit (6%) |
