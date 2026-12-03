@@ -1098,6 +1098,11 @@ export const RECIPES = [
     blurb: 'A lilac cap, spotted pale.',
   },
   {
+    id: 'cap_pale', name: 'Pale Mushroom Cap', station: 'hand', age: 3,
+    inputs: { dried_pale: 1 }, output: { id: 'cap_pale', count: 2 }, batch: 8,
+    blurb: 'A pale cap, spotted cream.',
+  },
+  {
     id: 'mushroom_stem', name: 'Mushroom Stem', station: 'hand', age: 3,
     inputs: { mushroom_flour: 1 }, output: { id: 'mushroom_stem', count: 2 }, batch: 8,
     blurb: 'The pale stalk a cap sits on.',

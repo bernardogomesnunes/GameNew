@@ -522,6 +522,7 @@ broccoli crops; the University from Age 3; the Armoury and War Hall.
 | WIZ-3 | **Wizard panel.** Talking to him opens his own panel with 4 tabs: Talk, Shop (fruit seeds, sold from the first visit), Quests, Recipes (the potions he has taught). | Any agent | done, #383 |
 | WIZ-4 | **Magic points.** From the wizard's arrival the player has a Magic level, shown with the stats. Points come from quests, wand training and every use of magic. Magic level raises wand damage and potion strength. | Any agent | done, #383 |
 | WIZ-5 | **Quest chain.** A fixed order of quests: bring materials, then train with the wand (hit targets, cast a number of times). Rewards in order: the Wand, then the Cauldron, then potion recipes one by one, then the Wizard Hat last. **Decided 27 November:** the agent writes the quests from these kinds: gather items, mix items in the cauldron, kill mobs with the wand, train at the targets. | Any agent | done, #386 |
+| WIZ-6 | **Hut without mushrooms.** The Wizard's Hut no longer needs mushrooms, and its starter design has none: red, lilac and pale mushrooms do not grow in one forest. New Pale Mushroom Cap (block 516, Workbench, Age 3, 1 dried pale mushroom to 2 caps). | Any agent | in review |
 
 ### E. Wand, hat and cauldron (medium)
 

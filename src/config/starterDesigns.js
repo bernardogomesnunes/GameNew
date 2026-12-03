@@ -1456,19 +1456,15 @@ STARTER_DESIGNS.push(
 // --- WIZ-1: the Wizard's Hut ---
 /**
  * A 5 x 5 log hut under a mossy hip roof (mint tiles patched with teal),
- * vines under the eaves, red mushrooms at the door and on the roof, a lantern
- * hung inside. The outside is -z.
+ * vines under the eaves, a lantern hung inside. No mushrooms: the three
+ * kinds do not grow in one forest. The outside is -z.
  */
 function wizardHutBlocks() {
   const shell = room({ w: 5, h: 3, wall: WOOD, floor: PLANKS, tiles: MINT, shape: 'hip' });
   const dressed = hungUnderEaves(mottled(shell, TEAL, 0.45), HANGING_VINES, 0.4);
-  const roofTop = topAt(dressed, 3, 3);
   return [
     ...dressed,
     { dx: 3, dy: 2, dz: 3, type: LANTERN },
-    ...mushroom(0, 1, 0, 1, CAP_RED),
-    ...mushroom(6, 1, 1, 1, CAP_LILAC),
-    ...mushroom(3, roofTop + 1, 3, 1, CAP_RED),
   ];
 }
 STARTER_DESIGNS.push({

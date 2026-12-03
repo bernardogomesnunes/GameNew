@@ -204,6 +204,7 @@ export const BLOCK_TEXTURES = {
   // The storybook look (blocks.js, CAP_RED and on): mushroom caps with pale
   // spots on them, a soft stem, and glass in pieces of colour in leading.
   'Red Mushroom Cap':   { ore: 5, nugget: [1.2, 3.2, 3.0], mottle: 0.1, depth: 0.2, speck: 0.02, bump: 0.35 },
+  'Pale Mushroom Cap':  { ore: 5, nugget: [1.1, 1.14, 1.2], mottle: 0.1, depth: 0.2, speck: 0.02, bump: 0.35 },
   'Lilac Mushroom Cap': { ore: 5, nugget: [1.5, 1.95, 1.2], mottle: 0.1, depth: 0.2, speck: 0.02, bump: 0.35 },
   // PLAY-18: the caps' pale speckle on cream, no red.
   'Mushroom Plaster':   { ore: 5, nugget: [1.1, 1.14, 1.2], mottle: 0.07, depth: 0.14, speck: 0.02, bump: 0.2 },
