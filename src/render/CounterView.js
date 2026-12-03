@@ -86,7 +86,8 @@ export class CounterView {
     this.offHurt = this.bus?.on('health:change', (e) => { if (e?.hurt > 0) this.end(); });
     // A piece picked on an earlier visit and never sawn costs nothing: drop it, so the
     // list of pieces (Bed and Painting too) shows again. A sawn or paid piece resumes.
-    this.counters.unchoose(key);
+    const was = this.counters.work(key);
+    if (was && !was.paid && was.cut === 0) this.counters.unchoose(key);
     const w = this.counters.work(key);
     if (w) this.pick(w.item, { resume: true });
     // A piece finished on an earlier visit, which did not fit then: hand it over now.
@@ -200,7 +201,7 @@ export class CounterView {
     return r.ok ? this.pick(this.counters.work(this.key).item, { resume: true }) : r;
   }
 
-  /** Puts away a piece picked and not yet sawn, back to the list of pieces. */
+  /** Cancels the piece (planks back if it was sawn), back to the list of pieces. */
   back() {
     if (!this.active || !this.counters.unchoose(this.key)) return false;
     this.clear();

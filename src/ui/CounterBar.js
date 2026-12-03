@@ -102,7 +102,7 @@ export class CounterBar {
         ${placing && TOUCH ? `<button class="primary" data-place-all ${this.view.flying ? 'disabled' : ''}>Place</button>` : ''}
         ${isPatterned(w.item) && fitted === n && !w.carved ? '<button class="primary" data-carve>Carve</button>' : ''}
         ${w.done && settled ? '<button class="primary" data-take>Take it</button>' : ''}
-        ${!w.paid && w.cut === 0 ? '<button class="secondary" data-back>Back</button>' : ''}
+        ${w.done ? '' : '<button class="secondary" data-back>Cancel</button>'}
         <button class="secondary" data-leave>Leave</button>
       </div>`;
   }
@@ -121,8 +121,8 @@ export class CounterBar {
       const r = this.view.again();
       this.render(r.ok ? '' : r.reason);
     } else if ('back' in b.dataset) {
-      this.view.back();
-      this.render();
+      const ok = this.view.back();
+      this.render(ok ? '' : 'No room for the planks in your bag or a storehouse. Make room, then cancel.');
     } else if ('carve' in b.dataset) {
       const r = this.view.carve();
       this.render(r.ok ? '' : r.reason);

@@ -145,8 +145,8 @@ check('a piece picked and not sawn can be put away', () => {
   assert.equal(c.unchoose(K), true);
   assert.equal(c.work(K), null);
   c.choose(K, 'table_oak'); c.cut(K);
-  assert.equal(c.unchoose(K), false, 'not once it is paid');
-  assert.equal(bag.countOf('planks'), 8 - COST.get('table_oak').planks);
+  assert.equal(c.unchoose(K), true, 'Cancel once it is paid gives the planks back');
+  assert.equal(bag.countOf('planks'), 8);
 });
 
 check('finished piece waits when bag and stores are full', () => {
