@@ -73,12 +73,12 @@ ok('every item a quest asks for or gives exists', WIZARD_QUESTS.every((q) => Obj
 // A full bag blocks a reward and keeps the quest open.
 {
   const m = new Magic(); m.arrive(null);
-  const inv = new Inventory({ slots: 2 });
-  inv.add('mushroom_red', 3); inv.add('leaves', 6);
-  inv.add('stone', 1);
+  m.chain.step = 3; // Moss and Stone, whose reward is an item
+  const inv = new Inventory({ slots: 3 });
+  inv.add('cobblestone', 10); inv.add('clay', 4); inv.add('mushroom_lilac', 2);
   const before = m.chain.step;
   const r = m.complete(inv);
-  ok('no room for the wand: refused, nothing taken', !r.ok && m.chain.step === before && inv.countOf('mushroom_red') === 3);
+  ok('no room for the reward: refused, nothing taken', !r.ok && m.chain.step === before && inv.countOf('clay') === 4);
 }
 
 // The bolt: straight, bursts on blocks, calls back with the cell.

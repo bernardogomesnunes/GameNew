@@ -1352,8 +1352,8 @@ export class Game {
       isDigging: () => !!this.digTarget,
       onBreakHold: (held, opts) => this.setBreaking(held, opts),
       onPlaceTap: () => this.secondaryAction(),
-      onTalk: () => { const t = this.talkTarget(); if (t) this.talkTo(t); }, // WIZ-7
       onPlaceHold: (held) => this.setPlacing(held),
+      onTalk: () => { const t = this.talkTarget(); if (t) this.talkTo(t); }, // WIZ-7
       onTap: (at) => this.tapAction(at),
       // The bow, under a thumb: down draws it, up looses (UIManager.bindLookSurface).
       onDrawStart: () => this.startDraw(),

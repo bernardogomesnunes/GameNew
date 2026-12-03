@@ -110,6 +110,7 @@ check('the held remote advertises the use action while looking at sky', () => {
   const { game, ui } = fixture();
   let hint;
   ui.setAimedSwing = () => {};
+  ui.setTalkButton = () => {};
   ui.setBuildingHint = value => { hint = value; };
   ui.isTouch = true;
   game.updateHover();
