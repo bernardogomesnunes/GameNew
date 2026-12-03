@@ -173,7 +173,7 @@ check('a piece picked and not sawn goes back to the list', () => {
   assert.equal(counters.work('10,5,20'), null);
   assert.equal(meshes(scene), before);
   view.pick('chair_oak'); view.saw();
-  assert.equal(view.back(), false, 'not once it is sawn');
+  assert.equal(view.back(), true, 'Cancel works once it is sawn too: the planks come back');
 });
 
 check('dropping a part within 0.4 of its place fits it; farther it goes back, nothing lost', () => {

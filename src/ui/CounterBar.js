@@ -3,7 +3,6 @@ import { itemName } from '../config/items.js';
 import { RECIPES_BY_ID } from '../config/recipes.js';
 import { WORK_MIN, WORK_MAX } from '../duilt/BenchWork.js';
 import { escapeHtml } from './html.js';
-import { chainLineHtml } from './chainLine.js';
 import { pieceTile } from './pieceTile.js';
 
 /** A touch screen: parts go in with one Place (owner, 18 November). Same test as the rest of the game's touch controls. */
@@ -97,13 +96,13 @@ export class CounterBar {
     const placing = sawn && fitted < n, TOUCH = isTouch();
     const chips = placing && !TOUCH ? `<div class="counter-pieces">${parts.map((p, i) =>
       `<button class="counter-piece${i === next || (w.quick && !w.fitted[i]) ? ' next' : ''}" data-part="${i}" ${w.fitted[i] ? 'disabled' : ''}><kbd>${i + 1}</kbd> ${escapeHtml(partLabel(p))}</button>`).join('')}</div>` : '';
-    this.el.innerHTML = `${chainLineHtml(w.item, 'counter')}<p class="counter-say">${escapeHtml(say)}</p>${gauge}${chips}
+    this.el.innerHTML = `<p class="counter-say">${escapeHtml(say)}</p>${gauge}${chips}
       <div class="counter-actions">
         ${sawn ? '' : `<button class="primary" data-saw ${cut.ok ? '' : 'disabled'}>Saw (hold)</button>`}
         ${placing && TOUCH ? `<button class="primary" data-place-all ${this.view.flying ? 'disabled' : ''}>Place</button>` : ''}
         ${isPatterned(w.item) && fitted === n && !w.carved ? '<button class="primary" data-carve>Carve</button>' : ''}
         ${w.done && settled ? '<button class="primary" data-take>Take it</button>' : ''}
-        ${!w.paid && w.cut === 0 ? '<button class="secondary" data-back>Back</button>' : ''}
+        ${w.done ? '' : '<button class="secondary" data-back>Cancel</button>'}
         <button class="secondary" data-leave>Leave</button>
       </div>`;
   }
@@ -122,8 +121,8 @@ export class CounterBar {
       const r = this.view.again();
       this.render(r.ok ? '' : r.reason);
     } else if ('back' in b.dataset) {
-      this.view.back();
-      this.render();
+      const ok = this.view.back();
+      this.render(ok ? '' : 'No room for the planks in your bag or a storehouse. Make room, then cancel.');
     } else if ('carve' in b.dataset) {
       const r = this.view.carve();
       this.render(r.ok ? '' : r.reason);

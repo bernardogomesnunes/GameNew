@@ -53,10 +53,22 @@ export class Counters {
     return { ok: true };
   }
 
-  /** Puts away a piece that was picked and not yet sawn (nothing was paid). */
+  /**
+   * Cancels the piece at `key` (owner: "I want to have a cancel"). Before the
+   * saw nothing was paid. After it, the planks go back to the bag, else a
+   * storehouse; if they fit nowhere the piece stays and this returns false.
+   * A finished piece is taken, not cancelled.
+   */
   unchoose(key) {
     const w = this.counters.get(key);
-    if (!w || w.paid || w.cut > 0) return false;
+    if (!w || this.done(w)) return false;
+    if (w.paid) {
+      const cost = COST.get(w.item) ?? {};
+      const bag = this.bag();
+      if (bag.roomForAll ? bag.roomForAll(cost) : Object.entries(cost).every(([id, n]) => bag.roomFor(id, n) >= n)) {
+        for (const [id, n] of Object.entries(cost)) bag.add(id, n);
+      } else if (!this.deliver(cost)) return false;
+    }
     this.counters.delete(key);
     return true;
   }

@@ -1,0 +1,22 @@
+// Carpenter's Table: Cancel puts a piece away; after the saw the planks come back.
+import { Counters } from '../src/duilt/Counter.js';
+import { Inventory } from '../src/items/Inventory.js';
+import { COST } from '../src/config/furnitureParts.js';
+let failed = 0;
+const ok = (c, m) => { console.log(`${c ? 'PASS' : 'FAIL'} ${m}`); if (!c) failed++; };
+const bag = new Inventory({ slots: 20 });
+const c = new Counters({ bag: () => bag });
+const cost = COST.get('bed');
+bag.add('carpentry_saw', 1);
+for (const [id, n] of Object.entries(cost)) bag.add(id, n);
+const before = JSON.stringify(Object.fromEntries(Object.keys(cost).map((id) => [id, bag.countOf(id)])));
+ok(c.choose('k', 'bed').ok !== false, 'picks the bed');
+ok(c.unchoose('k') && !c.work('k'), 'cancel before the saw clears the table');
+c.choose('k', 'bed');
+const cut = c.cut('k');
+ok(cut.ok, 'saw pays the planks');
+ok(Object.entries(cost).every(([id]) => bag.countOf(id) === 0), 'bag paid');
+ok(c.unchoose('k') && !c.work('k'), 'cancel after the saw clears the table');
+const after = JSON.stringify(Object.fromEntries(Object.keys(cost).map((id) => [id, bag.countOf(id)])));
+ok(after === before, `materials back in the bag (${after})`);
+if (failed) process.exit(1);
