@@ -450,6 +450,38 @@ export class Inventory {
     return moved;
   }
 
+  /**
+   * Puts the stack in slot `from` of this container onto slot `to` of another:
+   * an empty slot takes it, the same item merges up to the stack limit (a full
+   * stack swaps instead), anything else swaps. Whole slot objects change
+   * hands, so wear and freshness travel with them, and a merge blends
+   * freshness the way `move` does. For two plain inventories with fixed
+   * slots; a shelf or a granary has its own rules and uses `moveTo`.
+   */
+  exchange(other, from, to) {
+    if (!other || other === this) return this.move(from, to);
+    if (this.endless || other.endless || !this.inRange(from) || !other.inRange(to)) return false;
+    const a = this.slots[from];
+    if (!a) return false;
+    const b = other.slots[to];
+    if (b && b.id === a.id && !isTool(a.id) && !isJar(a.id) && stackLimit(a.id) - b.count > 0) {
+      const move = Math.min(stackLimit(a.id) - b.count, a.count);
+      if (isFood(a.id)) {
+        const mixed = mergedUsed(b.count, b.used, move, a.used);
+        if (mixed > 0) b.used = mixed; else delete b.used;
+      }
+      b.count += move;
+      a.count -= move;
+      if (a.count <= 0) this.slots[from] = null;
+    } else {
+      other.slots[to] = a;
+      this.slots[from] = b ?? null;
+    }
+    this.changed();
+    other.changed();
+    return true;
+  }
+
   swap(from, to) {
     const t = this.slots[to];
     this.slots[to] = this.slots[from];

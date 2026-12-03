@@ -98,7 +98,7 @@ export const PANELS = [
   {
     id: 'panel-bag',
     title: 'Bag',
-    sub: 'Tap an item to lift it, tap a slot to put it down. Hold to split a stack.',
+    sub: 'Tap an item to lift it, tap a slot to put it down. Press and hold a slot, then tap where it goes.',
     subId: 'bag-sub',
     wide: true,
     layer: 'duilt',
