@@ -764,6 +764,7 @@ export function placeBlock() {
   const into = hit.block === WATER || isFlowing(hit.block);
   const targets = into ? this.computeTargets(hit.x, hit.y, hit.z) : this.computeTargets(hit.placeX, hit.placeY, hit.placeZ);
   const changes = [];
+  let potWhy = null;
   for (const t of targets) {
     // A mirrored copy is turned to match, so a stair on the far side
     // climbs the mirrored way too.
@@ -774,6 +775,8 @@ export function placeBlock() {
     if (crop && this.world.getBlock(t.x, t.y - 1, t.z) !== FARMLAND) continue;
     if (held === SAPLING && !SAPLING_GROUND.has(this.world.getBlock(t.x, t.y - 1, t.z))) continue;
     if (potSeed && this.world.getBlock(t.x, t.y - 1, t.z) !== POT_BLOCK) continue;
+    // POT-9: a pot needs the cell above it clear; the cell above a pot is the plant's.
+    if (potRefusal(this.world, t, held)) { potWhy = potRefusal(this.world, t, held); continue; }
     if (this.blockOverlapsPlayerAABB(t) && !crop && !potSeed) continue;
     const prev = this.world.getBlock(t.x, t.y, t.z);
     if (prev === next) continue;
@@ -808,6 +811,10 @@ export function placeBlock() {
   }
   if (held === SAPLING && !changes.length) {
     this.ui.toast({ kind: 'xp', title: 'Saplings go in the ground', body: 'Plant it on grass or dirt' });
+    return;
+  }
+  if (potWhy && !changes.length) {
+    this.ui.toast({ kind: 'xp', title: potWhy.title, body: potWhy.body });
     return;
   }
   if (potSeed && !changes.length) {
@@ -901,19 +908,48 @@ export function pickFruitPlant(x, y, z) {
   return true;
 }
 
-/** What a fruit plant under the crosshair says: how long until it is ripe. */
+/**
+ * POT-9: why a block may not go at `t`, or null. A pot needs 2 blocks of
+ * height, so no pot goes under a solid block. The cell above a pot belongs to
+ * its plant, so nothing but a fruit seed goes there.
+ */
+export function potRefusal(world, t, held) {
+  if (held === POT_BLOCK) {
+    const above = world.getBlock(t.x, t.y + 1, t.z);
+    if (!world.inBounds(t.x, t.y + 1, t.z) || (above !== AIR && !isFlowing(above))) {
+      return { title: 'No room for a pot', body: 'A Plant Pot needs 2 blocks of clear height' };
+    }
+  }
+  if (world.getBlock(t.x, t.y - 1, t.z) === POT_BLOCK && plantOf(held)?.segment !== 'sprout') {
+    return { title: 'That space is the pot\'s', body: 'A Plant Pot keeps the block above it clear for its plant' };
+  }
+  return null;
+}
+
+/**
+ * What a fruit plant or its pot under the crosshair says. The pot and every
+ * cell of the plant give the same line: name, how far along, what to do.
+ */
 export function fruitPlantHint(hit) {
-  const p = plantOf(hit.block);
+  let { x, y, z } = hit;
+  let p = plantOf(hit.block);
+  if (hit.block === POT_BLOCK) {
+    if (!plantOf(this.world.getBlock(x, y + 1, z))) return 'Plant Pot · put a fruit seed on top of it';
+    y += 1;
+    p = plantOf(this.world.getBlock(x, y, z));
+  }
   const spec = p && FRUIT_PLANTS_BY_KIND.get(p.kind);
   if (!spec) return null;
-  if (isRipeSegment(p.segment)) return `${spec.name} · ripe: hit it to pick the fruit`;
-  const base = this.duilt.fruitPlants.baseOf(this.world, hit.x, hit.y, hit.z);
+  const base = this.duilt.fruitPlants.baseOf(this.world, x, y, z);
   const rec = base && this.duilt.fruitPlants.get(base.x, base.y, base.z);
   if (!rec) return `${spec.name} · break it to take it back`;
-  if (rec.blocked) return `${spec.name} · needs 4 blocks of room above its pot`;
+  const stage = this.duilt.fruitPlants.stageOn(rec, this.duilt.days);
+  if (rec.blocked) return `${spec.name} · ${stage}, needs 4 blocks of room above its pot`;
+  const ripe = stage === 'grown' && this.duilt.fruitPlants.ripeOn(rec, this.duilt.days);
+  if (ripe) return `${spec.name} · ripe: hit it to pick the fruit`;
   const left = this.duilt.fruitPlants.daysLeft(rec, this.duilt.days);
-  if (rec.pickedAt != null && left <= 0) return `${spec.name} · fruit by tomorrow`;
-  return left > 1 ? `${spec.name} · fruit in ${left} days` : `${spec.name} · fruit by tomorrow`;
+  const word = stage === 'grown' ? 'grown' : stage === 'young' ? 'young' : 'seedling';
+  return `${spec.name} · ${word}, ${left > 1 ? `fruit in ${left} days` : 'fruit by tomorrow'}`;
 }
 
 /** What a sapling under the crosshair says: how long until it's a tree. */
