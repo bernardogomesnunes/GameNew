@@ -43,7 +43,8 @@ const mat = (k) => ROOF_MATERIALS.findIndex((m) => m.key === k);
 {
   const { has, mats } = uses('market');
   ok('the market: lilac shingles patched with mint', mats.has(mat('lilac')) && mats.has(mat('mint')));
-  ok('  mushroom-cap awnings, red and lilac', has(CAP_RED) && has(CAP_LILAC));
+  // Owner, 3 December: no mushrooms in any building.
+  ok('  plank awnings, no mushroom caps or stems', !has(CAP_RED) && !has(CAP_LILAC) && !has(MUSHROOM_STEM));
   ok('  stained glass, wisteria and fairy lights', has(STAINED_GLASS) && has(WISTERIA) && has(FAIRY_LIGHTS));
 }
 for (const id of ['house', 'storehouse', 'market']) {

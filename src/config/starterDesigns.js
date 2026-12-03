@@ -15,7 +15,7 @@ import { ITEM_FOR_BLOCK } from './items.js';
 import {
   doorBlock, roofBlock, roofPart, turned, CHEST, BED, BED_HEAD, FACING_STEP, PAINTING, WEAPON_RACK, TRAINING_DUMMY, ARCHERY_TARGET,
   TRAPDOOR_OPEN, TOOL_RACK, STONE_BRICK, CHIMNEYS, LOG_SIDE_BASE,
-  CAP_RED, CAP_LILAC, MUSHROOM_STEM, STAINED_GLASS, HANGING_VINES, WISTERIA, FAIRY_LIGHTS, CURL,
+  STAINED_GLASS, HANGING_VINES, WISTERIA, FAIRY_LIGHTS, CURL,
 } from './blocks.js';
 import { ROOFS_BY_ID } from './roofs.js';
 import { roofBlocks, roofTypeFor } from '../tools/RoofTool.js';
@@ -109,18 +109,6 @@ function hungUnderEaves(blocks, type, share) {
     .filter((b) => speckle(b.dx, b.dy + 7, b.dz) < share)
     .map((b) => ({ dx: b.dx, dy: b.dy - 1, dz: b.dz, type }));
   return [...blocks, ...hung];
-}
-
-/**
- * A mushroom: a pale stem `h` tall from (dx, dy, dz), and a cap over it —
- * one block for a small one, a 3 × 3 with a crown for `wide`.
- */
-function mushroom(dx, dy, dz, h, cap, wide = false) {
-  const out = [];
-  for (let y = dy; y < dy + h; y++) out.push({ dx, dy: y, dz, type: MUSHROOM_STEM });
-  if (!wide) return [...out, { dx, dy: dy + h, dz, type: cap }];
-  for (let x = -1; x <= 1; x++) for (let z = -1; z <= 1; z++) out.push({ dx: dx + x, dy: dy + h, dz: dz + z, type: cap });
-  return [...out, { dx, dy: dy + h + 1, dz, type: cap }];
 }
 
 /** A door in a doorway at (dx, dy, dz) — both halves, facing in from -z. */
@@ -459,21 +447,20 @@ function withChimney(roof, dx, dz, dy, h, type) {
 function marketBlocks() {
   const g = grid();
   const W = 11, Z0 = 4, Z1 = 10;                                 // the hall, z 4..10
-  // The yard, and a stall either side of the way in. In the storybook look
-  // (asked for directly, with the house and the storehouse): each stall's
-  // awning is a mushroom's cap, red on one and lilac on the other, with
-  // fairy lights strung along its front.
+  // The yard, and a stall either side of the way in, each under a plank
+  // awning with fairy lights strung along its front. Owner, 3 December: no
+  // mushrooms in any building, since each kind grows in only some forests.
   g.box(0, 0, 0, W - 1, 0, Z0 - 1, COBBLE);
-  for (const [x0, cap] of [[0, CAP_RED], [8, CAP_LILAC]]) {
+  for (const x0 of [0, 8]) {
     for (const x of [x0, x0 + 2]) g.box(x, 1, 0, x, 2, 0, WOOD);
-    g.box(x0, 3, 0, x0 + 2, 3, 1, cap);
+    g.box(x0, 3, 0, x0 + 2, 3, 1, PLANKS);
     g.put(x0 + 1, 1, 0, OAK_TABLE_);
     g.put(x0 + 1, 2, 0, FAIRY_LIGHTS);
   }
-  // Two mushroom lamps either side of the way to the door.
+  // Two lamp posts either side of the way to the door.
   for (const x of [3, 7]) {
-    g.add(mushroom(x, 1, 2, 2, x === 3 ? CAP_LILAC : CAP_RED));
-    g.put(x, 4, 2, FAIRY_LIGHTS);
+    g.box(x, 1, 2, x, 2, 2, WOOD);
+    g.put(x, 3, 2, LANTERN);
   }
   // The hall: floor, walls with posts at the corners and either side of the
   // door, a ceiling, and a tiled roof.

@@ -42,7 +42,7 @@ export class BenchView {
     this.top = new THREE.Vector3(at.x + 0.5, at.y + 1, at.z + 0.5);
     this.group = new THREE.Group();
     this.group.position.copy(this.top);
-    this.tool = this.makeTool(machine.tool);
+    this.tool = this.makeTool(machine.tool, machine.hammer);
     this.group.add(this.tool);
     this.scene.add(this.group);
   }
@@ -108,7 +108,7 @@ export class BenchView {
   }
 
   /** The machine's tool, as a few boxes: a saw, a plane, a hammer, a wheel or a ladle of water. */
-  makeTool(kind) {
+  makeTool(kind, hammer = null) {
     const g = new THREE.Group();
     const box = (w, h, d, color, x, y, z) => {
       const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({ color }));
@@ -118,7 +118,8 @@ export class BenchView {
     };
     if (kind === 'saw') { box(0.5, 0.14, 0.02, STEEL, 0, 0.07, 0); box(0.14, 0.12, 0.05, HANDLE, 0.31, 0.08, 0); }
     else if (kind === 'plane') { box(0.3, 0.08, 0.14, HANDLE, 0, 0.04, 0); box(0.08, 0.1, 0.06, HANDLE, 0.08, 0.13, 0); box(0.02, 0.03, 0.12, STEEL, -0.06, 0.01, 0); }
-    else if (kind === 'hammer') { box(0.05, 0.4, 0.05, HANDLE, 0, 0.2, 0); box(0.2, 0.09, 0.09, IRON, 0, 0.42, 0); }
+    // TOOL-1: the head shows the hammer in the bag, pale iron or grey stone.
+    else if (kind === 'hammer') { box(0.05, 0.4, 0.05, HANDLE, 0, 0.2, 0); box(0.2, 0.09, 0.09, hammer === 'hammer_iron' ? 0xc9ced6 : hammer === 'hammer_stone' ? 0x9a9aa2 : IRON, 0, 0.42, 0); }
     else if (kind === 'wheel') { box(0.42, 0.42, 0.06, 0x9a8a78, 0, 0.26, -0.22); box(0.08, 0.08, 0.1, IRON, 0, 0.26, -0.18); }
     // CRAFT-9 part 4: a chisel standing on its point, a wooden mallet head above it.
     else if (kind === 'chisel') { box(0.03, 0.2, 0.03, STEEL, 0, 0.1, 0); box(0.05, 0.12, 0.05, HANDLE, 0, 0.26, 0); box(0.16, 0.09, 0.09, 0x9c7348, 0, 0.42, 0); }

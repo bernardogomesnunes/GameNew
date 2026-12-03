@@ -1,7 +1,8 @@
 import { BenchView } from './BenchView.js';
 import { BenchBar } from '../ui/BenchBar.js';
-import { BENCH_MACHINES, benchStroke, chiselTap } from '../duilt/BenchWork.js';
+import { BENCH_MACHINES, benchStroke, chiselTap, benchSeconds } from '../duilt/BenchWork.js';
 import { itemName } from '../config/items.js';
+import { bestTool } from '../config/toolNeeds.js';
 
 /** "Made 6 cobblestone walls.": plural s when more than one and the name has none. */
 export const madeText = ({ id, count }) => {
@@ -31,13 +32,20 @@ export class BenchMachine {
 
   start(key, at) {
     this.at = at;
-    this.machine = BENCH_MACHINES[this.station];
+    this.setMachine();
     this.taps = 0;
     this.view.start(at, this.machine);
     this.picked = this.picked && this.recipes().some((r) => r.id === this.picked) ? this.picked : this.recipes().find((r) => r.ok)?.id ?? null;
     this.view.show(this.recipes().find((r) => r.id === this.picked));
     this.bar.show();
     this.render();
+  }
+
+  /** The machine as this bag works it: an iron hammer shortens the stroke, and shows in the view. */
+  setMachine() {
+    const base = BENCH_MACHINES[this.station], bag = this.game.duilt?.inventory;
+    this.machine = { ...base, seconds: base.seconds && benchSeconds(base, bag), hammer: base.tool === 'hammer' ? bestTool(bag, 'hammer') : null };
+    if (this.view.machine) this.view.machine = this.machine;
   }
 
   end() { this.view.end(); this.bar.hide(); }
@@ -68,8 +76,8 @@ export class BenchMachine {
     this.view.holding = false;
     const r = benchStroke(this.game.duilt.crafting, this.picked, this.view.level, this.ctx());
     this.view.level = 0;
-    if (r.result === 'made') { this.view.made(); this.onMade?.(r); }
-    this.render(r.result === 'made' ? madeText(r.made)
+    if (r.result === 'made') { this.setMachine(); this.view.made(); this.onMade?.(r); }
+    this.render(r.result === 'made' ? madeText(r.made) + (r.worn ? ` Your ${itemName(r.worn).toLowerCase()} wore out.` : '')
       : r.result === 'short' ? `Not far enough: nothing spent. Hold ${this.machine.verb} longer.`
         : r.result === 'spoilt' ? 'Too far: the batch was spoilt and its materials lost.' : r.reason ?? '');
   }

@@ -44,6 +44,7 @@ console.log('PASS the mallet and the plane left the bag rules; the bow is made b
 
 const inv = new Inventory();
 inv.add('planks', 4);
+inv.add('hammer_stone', 1);
 const craft = new Crafting({ inventory: inv, world: { getBlock: () => 0 } });
 assert.equal(craft.craft('joinery_chest', 1).ok, false, 'not away from the bench');
 assert.equal(craft.craft('joinery_chest', 1, { atStations: ['joinery_bench'] }).ok, true);

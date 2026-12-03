@@ -25,6 +25,7 @@ function atAge7(ring) {
   g.inventory.add('sunstone', 3); g.inventory.add('gold', 4);
   g.inventory.add('nightstone', 3); g.inventory.add('obsidian', 4);
   g.inventory.add('devotion', 30);
+  g.inventory.add('hammer_stone', 1);
   return g;
 }
 // PLAY-11: rings are forged at a forge, with the High Temple (tier 4) standing.
