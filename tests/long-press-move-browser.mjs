@@ -45,6 +45,7 @@ try {
     i.changed();
   }, fill);
   const centre = async (sel) => {
+    await page.locator(sel).first().scrollIntoViewIfNeeded();
     const b = await page.locator(sel).first().boundingBox();
     assert.ok(b, `${sel} is on screen`);
     return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
@@ -58,7 +59,7 @@ try {
     await touch('touchEnd');
     await page.waitForTimeout(50);
   };
-  const tap = async (sel) => { await page.locator(sel).first().scrollIntoViewIfNeeded(); await page.touchscreen.tap(...Object.values(await centre(sel))); await page.waitForTimeout(450); };
+  const tap = async (sel) => { await page.touchscreen.tap(...Object.values(await centre(sel))); await page.waitForTimeout(450); };
   const carried = () => page.locator('.bag-slot.carried:visible').count();
   const hintShown = () => page.locator('.carry-hint').evaluate((e) => !e.hidden);
   const slot = (i) => `#panel-bag [data-slot="${i}"]`;
