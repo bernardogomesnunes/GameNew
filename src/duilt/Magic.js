@@ -28,6 +28,8 @@ export class Magic {
     this.taught = [];
     /** WIZ-7: whether the first-talk wand has been handed over. False until it lands in the bag or a storehouse. */
     this.wandGiven = false;
+    /** WIZ-8: whether wandGiven was guessed from an old save, so the next talk checks you really own one. */
+    this.wandGuessed = false;
     /** WAND-2: where the training targets stand, [{ x, y, z }]. */
     this.targets = [];
   }
@@ -103,6 +105,16 @@ export class Magic {
    * anywhere nothing is given and the next talk tries again.
    * Returns 'bag', 'store', 'owed', or null when it was already given.
    */
+  /**
+   * WIZ-8: an old save guessed the wand was given. If `owns()` finds no wand
+   * anywhere, he gives it after all. Runs once.
+   */
+  recheckWand(owns) {
+    if (!this.wandGuessed) return;
+    this.wandGuessed = false;
+    if (!owns(WAND)) this.wandGiven = false;
+  }
+
   giveWand(inventory, spill = null) {
     if (!this.active || this.wandGiven) return null;
     let where = 'owed';
@@ -182,6 +194,8 @@ export class Magic {
     this.taught = strs(d.taught);
     // Old saves have no flag: one past the first quest got its wand from it, one still on it has not had one.
     this.wandGiven = d.wandGiven === true || this.chain.step > 0 || this.given.includes(WAND);
+    // WIZ-8: that guess can be wrong (owner, 3 December: quest done, no wand). Checked once on the next talk.
+    this.wandGuessed = d.wandGiven !== true && this.wandGiven;
     this.targets = (Array.isArray(d.targets) ? d.targets : []).filter((t) => t && [t.x, t.y, t.z].every(Number.isInteger)).slice(0, 6).map((t) => ({ x: t.x, y: t.y, z: t.z }));
   }
 }
