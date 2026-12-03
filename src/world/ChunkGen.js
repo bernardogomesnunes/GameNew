@@ -54,14 +54,22 @@ const STRAY_ORES = [[38, 0.0016], [39, 0.0016], [40, 0.0005]];
  * edge or beside a cave. Only chunks generated after this change have them:
  * a saved chunk keeps the single ores it was stored with.
  */
-const IRON_ORE_ID = 38, COPPER_ORE_ID = 39;
-const CLUSTER_SIZES = { [IRON_ORE_ID]: [2, 3], [COPPER_ORE_ID]: [3, 4] };
+const IRON_ORE_ID = 38, COPPER_ORE_ID = 39, AMETHYST_ORE = 18;
+const CLUSTER_SIZES = { [IRON_ORE_ID]: [2, 3], [COPPER_ORE_ID]: [3, 4], [AMETHYST_ORE]: [2, 5] };
 const CLUSTER_DIRS = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
 /**
  * Diamonds (backlog batch 4): only in the deepest rock, below DIAMOND_TOP,
  * and rarer there than gold is anywhere.
  */
 const DIAMOND_ORE = 250, DIAMOND_TOP = 32, DIAMOND_CHANCE = 0.0006;
+/**
+ * Amethyst (WIZ-8): clusters of 2 to 5 in the rock from just above the
+ * diamonds (DIAMOND_TOP) up to the loot line (LOOT_TOP), y 32 to 59. Each
+ * seed block is 0.0008 of the rock there: rarer than iron (0.0016 stray,
+ * plus its biome ores), commoner than a diamond (0.0006). Block 18, which
+ * drops the amethyst item. Only chunks generated after this change have it.
+ */
+const AMETHYST_TOP = 60, AMETHYST_CHANCE = 0.0008;
 /** Which BIOMES entry is the tall, ore-rich range — used for its caverns. */
 const MOUNTAINS2_INDEX = BIOME_INDEX.get('mountains2');
 const PLAINS_INDEX = BIOME_INDEX.get('plains'), DESERT_INDEX = BIOME_INDEX.get('desert');
@@ -299,7 +307,8 @@ export class ChunkGen {
     const r = hash01(x, z, this.seed ^ (0x0e5d + y * 0x4c1b));
     let acc = 0;
     for (const [id, chance] of STRAY_ORES) if (r < (acc += chance)) return id;
-    if (y < DIAMOND_TOP && r < acc + DIAMOND_CHANCE) return DIAMOND_ORE;
+    if (y < DIAMOND_TOP) return r < acc + DIAMOND_CHANCE ? DIAMOND_ORE : 0;
+    if (y < AMETHYST_TOP && r < acc + AMETHYST_CHANCE) return AMETHYST_ORE;
     return 0;
   }
 
@@ -729,7 +738,7 @@ export class ChunkGen {
                 || (hasOres && this.oreAt(x, y, z, index))
                 || this.strayOreAt(x, y, z)
                 || (layered ? this.rockAt(x, y, z, rockFloor) : s.rock);
-              if (block === IRON_ORE_ID || block === COPPER_ORE_ID) oreSeeds.push(lx, y, lz, block);
+              if (block === IRON_ORE_ID || block === COPPER_ORE_ID || block === AMETHYST_ORE) oreSeeds.push(lx, y, lz, block);
             }
           } else if (y < h - 1) block = outcrop && y >= h - 3 ? outcropBlock : y < bedFrom ? s.bed : under;
           else block = water ? bed : outcrop ? outcropBlock : top;
@@ -809,6 +818,8 @@ export class ChunkGen {
     const [lo, hi] = CLUSTER_SIZES[ore];
     const ox = chunk.cx * CHUNK_SIZE, oz = chunk.cz * CHUNK_SIZE;
     const want = lo + Math.floor(hash01(ox + sx, oz + sz, this.seed ^ (0x7c1d + sy * 0x9e37)) * (hi - lo + 1));
+    // Amethyst stays inside its band; the other ores only inside the chunk.
+    const lowY = ore === AMETHYST_ORE ? DIAMOND_TOP : 0, highY = ore === AMETHYST_ORE ? AMETHYST_TOP : chunk.height;
     const cells = [[sx, sy, sz]];
     const isHost = (b) => b === STONE_ID || b === COBBLE_ID || b === GRAVEL_ID || ROCK_LAYERS.some(([id]) => id === b);
     for (let step = 1; cells.length < want; step++) {
@@ -816,7 +827,7 @@ export class ChunkGen {
       for (const [cx, cy, cz] of cells) {
         for (const [dx, dy, dz] of CLUSTER_DIRS) {
           const nx = cx + dx, ny = cy + dy, nz = cz + dz;
-          if (nx < 0 || nz < 0 || nx >= CHUNK_SIZE || nz >= CHUNK_SIZE || ny < 0 || ny >= chunk.height) continue;
+          if (nx < 0 || nz < 0 || nx >= CHUNK_SIZE || nz >= CHUNK_SIZE || ny < lowY || ny >= highY) continue;
           if (isHost(chunk.get(nx, ny, nz))) open.push([nx, ny, nz]);
         }
       }
