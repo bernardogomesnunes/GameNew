@@ -2294,6 +2294,10 @@ export class Game {
       const d = this.duilt;
       d.magic.visits++;
       // WIZ-7: the first talk gives the wand: bag, else a storehouse, else he keeps it for your next visit.
+      // WIZ-8: an old save that only guessed the wand was given: check the bag, storehouses and chests.
+      d.magic.recheckWand((id) => d.inventory.countOf(id) > 0
+        || d.structures.stores().some((s) => s.store.countOf?.(id) > 0)
+        || d.foodPlaces().some((p) => p.inventory?.countOf?.(id) > 0));
       const where = d.magic.giveWand(d.inventory, (id, n) => d.structures.deliver({ [id]: n }));
       if (where) this.ui?.toast(where === 'owed'
         ? { kind: 'talk', title: 'The wizard', body: '\u201cYour bag and storehouses are full. Make room and talk to me again: your wand is waiting.\u201d', duration: 7000 }
