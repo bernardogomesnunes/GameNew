@@ -1,4 +1,5 @@
 import { ITEMS_BY_ID, itemName, stackLimit, isTool, isFood } from '../config/items.js';
+import { missingToolIds, toolName, toolRefusal } from '../config/toolNeeds.js';
 import { freshnessBar, freshnessText } from './freshness.js';
 import { BOOSTS, clockOf } from '../config/drinks.js';
 import { WIZARD_TALK, COIN } from '../config/magic.js'; // WIZ-3
@@ -3366,7 +3367,7 @@ export class DuiltUI {
           ${r.station !== 'hand' ? `<span class="recipe-station${r.atStation ? ' at' : ''}">${stationName(r.station)}</span>` : ''}
           <span class="recipe-cost">${inputs}</span>
           ${takes}
-          ${r.tools?.length ? `<span class="recipe-tools">Reusable tools: ${r.tools.map(id => escapeHtml(itemName(id))).join(', ')}</span>` : ''}
+          ${r.tools?.length ? `<span class="recipe-tools">Reusable tools: ${r.tools.map(id => escapeHtml(toolName(id, itemName))).join(', ')}</span>` : ''}
           <div class="recipe-actions">
             <!--
               Never disabled. A dead button eats the tap and says nothing, so
@@ -3720,11 +3721,11 @@ export class DuiltUI {
     const inv = d.inventory;
     const tiles = recipes.map((x) => {
       const busy = s && s.recipeId !== x.id && (s.batches || s.out);
-      const tools = (x.tools ?? []).filter((id) => !inv?.endless && inv.countOf(id) < 1);
+      const tools = inv?.endless ? [] : missingToolIds(inv, x);
       const short = inv?.endless ? [] : Object.entries(x.inputs).filter(([id, n]) => inv.countOf(id) < n).map(([id, n]) => `${n - inv.countOf(id)} ${itemName(id).toLowerCase()}`);
       const can = !busy && !tools.length && !short.length;
       const takes = Object.entries(x.inputs).map(([id, n]) => itemChip(id, n)).join('');
-      const why = busy ? 'Take out what is in it first' : tools.length ? `Keep ${tools.map(itemName).join(', ')} in your bag` : short.length ? `Needs ${short.join(', ')}` : '';
+      const why = busy ? 'Take out what is in it first' : tools.length ? toolRefusal(tools, itemName) : short.length ? `Needs ${short.join(', ')}` : '';
       return `<button class="train-unit${can ? '' : ' cant'}" data-spot-put="${escapeAttr(x.id)}" ${can ? '' : 'aria-disabled="true"'}>
         <strong>${escapeHtml(itemName(x.output.id))}${x.output.count > 1 ? ` ×${x.output.count}` : ''}</strong>
         <span class="recipe-cost">${takes}</span><span>${batchSeconds(x)} s each</span>

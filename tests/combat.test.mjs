@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { toolIds } from '../src/config/toolNeeds.js';
 import { generateEndlessWorld } from '../src/world/StarterWorld.js';
 import { landmarksFor } from '../src/world/landmarks.js';
 import { Wanderers } from '../src/world/Wanderers.js';
@@ -33,7 +34,7 @@ const game = (readFileSync(new URL('../src/Game.js', import.meta.url), 'utf8') +
   ok('wood and stone swords are shaped by hand; iron is forged with its mold', recipes.every((r, index) => {
     const bag = new Inventory();
     for (const [id, n] of Object.entries(r.inputs)) bag.add(id, n);
-    for (const id of r.tools ?? []) bag.add(id, 1);
+    for (const id of r.tools ?? []) bag.add(toolIds(id).at(-1), 1);
     const bench = new Crafting({ inventory: bag, world: null });
     return bench.craft(r.id, 1, { atStations: index === 2 ? ['forge'] : ['workbench'] }).ok && bag.countOf(r.output.id) === r.output.count;
   }));

@@ -49,6 +49,12 @@ export const RECIPES = [
     output: { id: 'pickaxe', count: 1 },
     blurb: 'Breaks stone far faster than bare hands. Wears out; make a spare.',
   },
+  // TOOL-1: the forge and the joinery bench need one in the bag. The stone one
+  // is made at the same station and Age as the stone axe, the iron one as the iron axe.
+  { id: 'hammer_stone', name: 'Stone Hammer', station: 'hand', age: 1, inputs: { wood: 1, stone: 3 }, output: { id: 'hammer_stone', count: 1 },
+    blurb: 'Needed at the forge and the joinery bench. Wears out; make a spare.' },
+  { id: 'hammer_iron', name: 'Iron Hammer', station: 'hand', age: 5, inputs: { wood: 1, iron_ingot: 2 }, output: { id: 'hammer_iron', count: 1 },
+    blurb: 'Needed at the forge and the joinery bench. Lasts longer than stone and shortens each stroke to 0.7.' },
   {
     id: 'shovel',
     name: 'Stone Shovel',
@@ -1893,6 +1899,16 @@ RECIPES.push(
     blurb: 'A round target for the wand. Hits give Magic points.' },
 );
 // --- end WIZ-5 ---
+
+// TOOL-1: a hammer in the bag for the forge and the Joinery Bench, the chisel
+// (made by hand at Age 1) for the Mason's Bench. 'hammer' is met by the iron or
+// the stone one (config/toolNeeds.js). Stone hammer and chisel are Age 1; the
+// earliest recipe at these stations is Age 2 (joinery) so all stay reachable.
+const STATION_TOOL = { forge: 'hammer', joinery_bench: 'hammer', masons_bench: 'carpentry_chisel' };
+for (const r of RECIPES) {
+  const t = STATION_TOOL[r.station];
+  if (t && !(r.tools ?? []).includes(t)) r.tools = [...(r.tools ?? []), t];
+}
 
 export const RECIPES_BY_ID = new Map(RECIPES.map((r) => [r.id, r]));
 

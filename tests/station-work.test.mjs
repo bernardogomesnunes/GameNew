@@ -19,6 +19,7 @@ console.log('PASS the rule: one item into another at a station, and all of the f
 
 const bag = new Inventory();
 bag.add('stone', 3);
+bag.add('hammer_stone', 1);
 const w = new StationWork({ inventory: bag });
 const key = '9,9,9';
 assert.equal(w.put(key, 'cobblestone', 5).batches, 3, 'as many batches as the bag pays for');

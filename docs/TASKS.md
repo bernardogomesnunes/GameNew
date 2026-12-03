@@ -1372,6 +1372,12 @@ Owner, 1 December: "Minigames and gameplay mechanics are key for this game. I'd 
 | BAG-1 | **One or all.** In the bag-and-holder panels (chest, shelf, storehouse, granary, cart, car, storage controller) a tap moves 1 item and a double tap (2 taps on one slot within 300 ms) or shift-click moves the whole stack, both directions. Split keeps freshness and wear; shelves still take only jars. Hint: "Tap to move one. Double tap to move them all." Drag still moves the stack. Asked: "click = one item, double click = all of them." | Small | in review |
 | BAG-2 | **Long press to move.** On a phone, press and hold a slot (450 ms, small vibration, highlight) to pick it up, then tap another slot: empty moves, same item merges up to the stack size, different item swaps. Tap the same slot or outside to cancel. Hint: "Tap a slot to move it here." Works in the bag, the hotbar and between the bag and any open holder. A hold does not fire the BAG-1 tap. A finger's hold no longer splits a stack (mouse hold still does). Asked: "press in mobile, select a slot, move the item to the next selection." | Small | in review |
 
+## 18. Tools for the benches
+
+| ID | What | Size | Status |
+|---|---|---|---|
+| TOOL-1 | **Hammer at the forge and joinery bench, chisel at the mason's.** Owner: "a stone and iron hammer. Hammer required [at the forge]. Chisel required at mason too." New tools Stone Hammer (hand, Age 1, 1 wood + 3 stone, 120 uses) and Iron Hammer (hand, Age 5, 1 wood + 2 iron ingot, 300 uses). Every forge and joinery recipe needs one in the bag; every mason recipe needs the existing Chisel (`carpentry_chisel`, hand, Age 1, no wear). Refusal: "Needs a hammer in your bag. Make a Stone Hammer by hand." Best hammer is used: iron shortens the bench stroke to 0.7, each batch wears the hammer by 1. Tests: `tests/hammer-tools.test.mjs`. | Small | in review |
+
 ## The old planning docs (history)
 
 Moved to `docs/history/`. They're the record of what was asked and how it
@@ -1398,3 +1404,4 @@ was done; nothing in them is open that isn't listed above.
 - MODELS-1 (in review): cows and other mobs showed as boxes on an iPhone. `loadModels` fetched all 80 .glb files at once and never retried a failure. Now at most 6 load at a time (animals, then people, then bosses and vehicles), each fetch or parse retries 4 times (1, 3, 8, 20 s), and views pick a late model up on their next frame. See `src/render/Models.js`, `tests/models-retry.test.mjs`.
 | DESIGN-STORE-1 | Storehouse blueprint without red mushroom caps (owner: "Remove the red cap from storehouse too"). Red mushrooms grow in only some forests. | Small | in review |
 | UX-COHERE-1 | **Later, not now.** One pass over every building panel (pop-up) and every mini game so they read the same and explain themselves: same layout (Start left, Leave right), what the building makes and where it goes, who works it, rest and progress bars, why something is refused. Improve the mini games for all buildings. Owner: "all pop ups of buildings, all mini games, need to be coherent and informative. Not for now." | Large | planned |
+| DESIGN-MUSH-1 | No mushrooms in any building blueprint (owner: "Take mushrooms from all buildings"). The Market stalls get plank awnings and its two mushroom lamps become wooden lamp posts with lanterns. A test checks all 33 designs. | Small | in review |
