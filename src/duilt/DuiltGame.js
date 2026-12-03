@@ -303,7 +303,7 @@ export class DuiltGame {
         : r.future && !this.time.futureKnown ? 'Knowledge from the Future — read the Archive in its university, and bring it home'
         // WIZ-5: a potion is brewed only once the wizard has taught it.
         : r.potion && !this.magic.knows(r.potion) ? 'The wizard has not taught you this yet' : null),
-      hidden: (r) => this.studyHidden(r),
+      hidden: (r) => this.studyHidden(r) || (r.needsWizard && !this.magic.active && !this.structures.list().some((x) => x.type === HUT && x.valid)), // WIZ-7: the hut, not the next checkWizard tick
       onStudy: (r) => this.startStudy(r),
       onMade: (r) => {
         if (r.ring && !this.ring) {

@@ -18,7 +18,7 @@ const ok = (n, c) => { console.log((c ? 'PASS ' : 'FAIL ') + n); if (!c) f++; };
 ok(`${WIZARD_QUESTS.length} quests (8 to 12)`, WIZARD_QUESTS.length >= 8 && WIZARD_QUESTS.length <= 12);
 ok('ids are unique', new Set(WIZARD_QUESTS.map((q) => q.id)).size === WIZARD_QUESTS.length);
 const rewards = WIZARD_QUESTS.map((q) => q.reward?.item ?? (q.reward?.recipe ? 'recipe' : null)).filter(Boolean);
-ok('the Wand first, the Cauldron second, then only recipes, and the Hat last', rewards[0] === 'wizard_wand' && rewards[1] === 'magic_cauldron' && rewards.slice(2, -1).every((r) => r === 'recipe') && rewards.at(-1) === 'wizard_hat');
+ok('the Cauldron first (the wand is the first-talk gift), then only recipes, and the Hat last', rewards[0] === 'magic_cauldron' && rewards.slice(1, -1).every((r) => r === 'recipe') && rewards.at(-1) === 'wizard_hat');
 ok('it mixes gather, brew, kills, targets and casts', ['bring', 'brew', 'kills', 'targets', 'casts'].every((k) => WIZARD_QUESTS.some((q) => q.kind === k)));
 ok('seven potion recipes are taught, one per quest', WIZARD_QUESTS.filter((q) => q.reward?.recipe).length === 7);
 ok('every item a quest asks for or gives exists', WIZARD_QUESTS.every((q) => Object.keys(q.items ?? {}).every((id) => ITEMS_BY_ID.has(id)) && (!q.reward?.item || ITEMS_BY_ID.has(q.reward.item))));
@@ -34,7 +34,7 @@ ok('every item a quest asks for or gives exists', WIZARD_QUESTS.every((q) => Obj
   inv.add('mushroom_red', 3); inv.add('leaves', 6);
   ok('counting a kill does nothing to a bring quest', !m.note('kills') && m.progress(inv).ready);
   const r = m.complete(inv);
-  ok('quest 1 hands over the wand and its points', r.ok && inv.countOf('wizard_wand') === 1 && m.given.includes('wizard_wand') && m.points === 5);
+  ok('quest 1 gives its points and no second wand', r.ok && inv.countOf('wizard_wand') === 0 && m.points === 5);
   ok('and takes the items', inv.countOf('mushroom_red') === 0 && inv.countOf('leaves') === 0);
   ok('quest 2 is next, counted from now', m.current().kind === 'casts' && m.chain.count.casts === undefined);
   for (let i = 0; i < 9; i++) m.note('casts');
@@ -73,12 +73,12 @@ ok('every item a quest asks for or gives exists', WIZARD_QUESTS.every((q) => Obj
 // A full bag blocks a reward and keeps the quest open.
 {
   const m = new Magic(); m.arrive(null);
-  const inv = new Inventory({ slots: 2 });
-  inv.add('mushroom_red', 3); inv.add('leaves', 6);
-  inv.add('stone', 1);
+  m.chain.step = 3; // Moss and Stone, whose reward is an item
+  const inv = new Inventory({ slots: 3 });
+  inv.add('cobblestone', 10); inv.add('clay', 4); inv.add('mushroom_lilac', 2);
   const before = m.chain.step;
   const r = m.complete(inv);
-  ok('no room for the wand: refused, nothing taken', !r.ok && m.chain.step === before && inv.countOf('mushroom_red') === 3);
+  ok('no room for the reward: refused, nothing taken', !r.ok && m.chain.step === before && inv.countOf('clay') === 4);
 }
 
 // The bolt: straight, bursts on blocks, calls back with the cell.

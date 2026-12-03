@@ -2602,3 +2602,20 @@ body.is-sleeping #building-hint { visibility: hidden; }
 .tree-bar .tree-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .tree-bar .tree-actions button { min-width: 0; min-height: 56px; margin: 0; font-size: 18px; }
 .tree-bar [data-act][disabled] { opacity: 0.5; }
+
+/* WIZ-7: Talk button, under the crosshair hint. */
+#talk-btn {
+  position: absolute; top: calc(50% + 74px); left: 50%; transform: translateX(-50%);
+  z-index: 6; min-height: 44px; padding: 0 18px; border-radius: 999px; font-size: 14px;
+  max-width: 88vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#talk-btn[hidden] { display: none; }
+
+/* WIZ-7: Hand in, not ready: dimmed. A tap shows the tip, a mouse hover shows the title. */
+.hand-wrap { position: relative; display: inline-block; }
+.hand-wrap button.cannot { opacity: 0.55; cursor: not-allowed; }
+.hand-tip {
+  position: absolute; left: 0; bottom: calc(100% + 6px); z-index: 3; width: max-content; max-width: min(78vw, 300px);
+  background: var(--panel); border: 1px solid var(--panel-border); border-radius: 9px; padding: 6px 10px; font-size: 12px; line-height: 1.35;
+}
+.hand-tip[hidden] { display: none; }

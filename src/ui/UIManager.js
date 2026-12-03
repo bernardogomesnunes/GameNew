@@ -300,6 +300,8 @@ export class UIManager {
         so the label is the button.
       -->
       <button id="building-hint" hidden></button>
+      <!-- WIZ-7: a real Talk button while you look at somebody who will talk, on a phone and on a mouse. -->
+      <button id="talk-btn" class="primary" type="button" hidden></button>
 
       <div id="top-buttons">
         <button class="icon-btn touch-moved" id="btn-stats" title="Goals (G)">${icon('stats')}<span>Goals</span></button>
@@ -939,6 +941,8 @@ export class UIManager {
       else if (this.cb.onHintTap) this.cb.onHintTap();
       else this.cb.onOpenClaim();
     });
+
+    this.q('#talk-btn').addEventListener('click', () => this.cb.onTalk?.());
 
     for (const sel of ['#btn-fullscreen', '#t-screen']) {
       const fsBtn = this.q(sel);
@@ -1914,6 +1918,15 @@ export class UIManager {
     el.innerHTML = html`<b>${name}</b><span>${doing}</span>`;
     el.classList.remove('bad');
     el.hidden = false;
+  }
+
+  /** WIZ-7: shows the Talk button with the name of who you face, or hides it with null. */
+  setTalkButton(name) {
+    const b = this.q('#talk-btn');
+    if (!b || this.talkName === name) return;
+    this.talkName = name;
+    b.hidden = !name;
+    if (name) b.textContent = `Talk to ${name}`;
   }
 
   isPanelOpen(id) {

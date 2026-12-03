@@ -1897,6 +1897,9 @@ RECIPES.push(
   // The wizard puts three by his hut; more can be made.
   { id: 'training_target', name: 'Training Target', station: 'workbench', age: 3, inputs: { planks: 4, string: 1 }, output: { id: 'training_target', count: 1 },
     blurb: 'A round target for the wand. Hits give Magic points.' },
+  // WIZ-7: a spare wand, listed as soon as the Wizard's Hut stands (`needsWizard`). Age 3 like the hut.
+  { id: 'wizard_wand', name: "Wizard's Wand", station: 'workbench', age: 3, needsWizard: true, inputs: { planks: 2, amethyst: 1 }, output: { id: 'wizard_wand', count: 1 },
+    blurb: 'A spare wand, if you lose yours. Cast it at mobs and targets for Magic points.' },
 );
 // --- end WIZ-5 ---
 

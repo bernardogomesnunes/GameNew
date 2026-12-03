@@ -2,6 +2,8 @@ import { LEVEL_POINTS, MAX_MAGIC_LEVEL, POINTS, WAND_BASE_DAMAGE, WAND_DAMAGE_PE
 import { ITEMS_BY_ID } from '../config/items.js';
 import { WIZARD_QUESTS } from '../config/wizardQuests.js';
 
+const WAND = 'wizard_wand';
+
 /**
  * WIZ-4: the player's Magic points and level, and the wizard's state.
  * Magic starts when the wizard arrives (`arrive`). Points come from quests,
@@ -24,6 +26,8 @@ export class Magic {
     /** What he has given ('wand', 'cauldron', 'hat') and the potion recipes taught. */
     this.given = [];
     this.taught = [];
+    /** WIZ-7: whether the first-talk wand has been handed over. False until it lands in the bag or a storehouse. */
+    this.wandGiven = false;
     /** WAND-2: where the training targets stand, [{ x, y, z }]. */
     this.targets = [];
   }
@@ -93,6 +97,21 @@ export class Magic {
     return { ok: true, price: o.price };
   }
 
+  /**
+   * WIZ-7: the wand he gives on the first talk, once. `spill(id, n)` puts it in a
+   * storehouse when the bag is full and returns whether it fit. With no room
+   * anywhere nothing is given and the next talk tries again.
+   * Returns 'bag', 'store', 'owed', or null when it was already given.
+   */
+  giveWand(inventory, spill = null) {
+    if (!this.active || this.wandGiven) return null;
+    let where = 'owed';
+    if (inventory.roomFor(WAND, 1) >= 1) { inventory.add(WAND, 1); where = 'bag'; }
+    else if (spill?.(WAND, 1)) where = 'store';
+    if (where !== 'owed') { this.wandGiven = true; if (!this.given.includes(WAND)) this.given.push(WAND); }
+    return where;
+  }
+
   // ---- the quest chain (WIZ-5) ---------------------------------------------
 
   /** The open quest, or null when the chain is finished (or magic is off). */
@@ -145,7 +164,7 @@ export class Magic {
   }
 
   toJSON() {
-    return this.active ? { points: this.points, home: this.home, visits: this.visits, chain: this.chain, given: this.given, taught: this.taught, targets: this.targets } : null;
+    return this.active ? { points: this.points, home: this.home, visits: this.visits, chain: this.chain, given: this.given, wandGiven: this.wandGiven, taught: this.taught, targets: this.targets } : null;
   }
 
   loadJSON(d) {
@@ -161,6 +180,8 @@ export class Magic {
     const strs = (a) => (Array.isArray(a) ? [...new Set(a.filter((s) => typeof s === 'string'))] : []);
     this.given = strs(d.given);
     this.taught = strs(d.taught);
+    // Old saves have no flag: one past the first quest got its wand from it, one still on it has not had one.
+    this.wandGiven = d.wandGiven === true || this.chain.step > 0 || this.given.includes(WAND);
     this.targets = (Array.isArray(d.targets) ? d.targets : []).filter((t) => t && [t.x, t.y, t.z].every(Number.isInteger)).slice(0, 6).map((t) => ({ x: t.x, y: t.y, z: t.z }));
   }
 }
