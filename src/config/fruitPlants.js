@@ -92,13 +92,31 @@ const FRUIT_SPOTS = {
 };
 const FRUIT_SIZE = { apple: [0.16, 0.16], grape: [0.12, 0.22], raspberry: [0.1, 0.1], passion: [0.14, 0.16] };
 
-/** Boxes (unit cell) of one segment of one kind of plant. */
+/**
+ * How far a plant is drawn below its own cell: its cell sits on the pot cell,
+ * whose soil is at 0.6 to 0.64, so the stem starts at 0.62 of the pot cell
+ * (0.38 down), inside the dirt, instead of on top of the block.
+ */
+export const PLANT_SINK = 0.38;
+
+/** Boxes (unit cell) of one segment of one kind of plant, sunk PLANT_SINK into the pot below. */
 export function plantBoxes(kind, segment) {
+  const tall = new Set(); // stems that run to the cell top: the next cell's stem starts below it, so they meet
+  const out = plantBoxesRaw(kind, segment, tall);
+  return out.map((b) => ({ ...b, minY: b.minY - PLANT_SINK, maxY: tall.has(b) ? b.maxY : b.maxY - PLANT_SINK }));
+}
+
+function plantBoxesRaw(kind, segment, tall) {
   const p = FRUIT_PLANTS_BY_KIND.get(kind);
   const ripe = isRipeSegment(segment);
   const seg = ripe ? segment.slice(0, -5) : segment;
   const out = [];
   const stem = (h, y0 = 0, y1 = 1) => {
+    const list = stemList(h, y0, y1);
+    if (y1 === 1) for (const b of list) tall.add(b);
+    return list;
+  };
+  const stemList = (h, y0, y1) => {
     if (kind === 'apple') return [box(0.5 - h, y0, 0.5 - h, 0.5 + h, y1, 0.5 + h, p.stem)];
     if (kind === 'raspberry') {
       return [box(0.3, y0, 0.3, 0.3 + h, y1, 0.3 + h, p.stem), box(0.6, y0, 0.36, 0.6 + h, y1, 0.36 + h, p.stem), box(0.44, y0, 0.62, 0.44 + h, y1, 0.62 + h, p.stem)];

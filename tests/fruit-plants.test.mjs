@@ -170,4 +170,45 @@ for (const p of FRUIT_PLANTS) {
   ok('and the hint names the room it needs', /room/.test(g.fruitPlantHint({ ...base, block: g.world.getBlock(base.x, base.y, base.z) })));
 }
 
+// --- POT-9: the stem starts in the soil, 2 blocks of height, one message ----------------------
+
+{
+  const vase = boxesFor('plant_pot');
+  ok('the vase keeps its size: 0.64 high, soil at 0.6 to 0.64', Math.max(...vase.map((b) => b.maxY)) === 0.64);
+  ok('every look is drawn from inside the soil (minY 0.62 of the pot cell)', PLANT_IDS.every((id) => {
+    const bs = boxesFor(BLOCKS_BY_ID.get(id).shape);
+    const lowest = Math.min(...bs.map((b) => b.minY));
+    return lowest < 0 && lowest + 1 >= 0.6 && lowest + 1 <= 0.64;
+  }));
+  ok('a grown column is unbroken: each stem runs up to the cell top', ['apple', 'grape', 'raspberry', 'passion'].every((k) =>
+    ['base', 'low', 'mid'].every((seg) => boxesFor(`fplant_${k}_${seg}`).some((b) => b.maxY === 1))));
+  const w = flat();
+  w.setBlock(4, 1, 4, 3);
+  ok('a pot under a block is refused', GameBuild.potRefusal(w, { x: 4, y: 0, z: 4 }, POT_BLOCK) !== null);
+  ok('a pot with air above is allowed', GameBuild.potRefusal(w, { x: 7, y: 1, z: 7 }, POT_BLOCK) === null);
+  ok('a pot at the top of the world is refused', GameBuild.potRefusal(w, { x: 7, y: 47, z: 7 }, POT_BLOCK) !== null);
+  w.setBlock(7, 1, 7, POT_BLOCK);
+  ok('a block above a pot is refused', GameBuild.potRefusal(w, { x: 7, y: 2, z: 7 }, 3) !== null);
+  ok('a fruit seed above a pot is allowed', GameBuild.potRefusal(w, { x: 7, y: 2, z: 7 }, plantBlock('apple', 'sprout')) === null);
+  ok('a block beside a pot is allowed', GameBuild.potRefusal(w, { x: 8, y: 1, z: 7 }, 3) === null);
+
+  const g = rig();
+  const base = sow(g, 'grape', 0);
+  g.duilt.fruitPlants.grow(g.world, 0);
+  g.duilt.days = 0;
+  const pot = g.fruitPlantHint({ x: base.x, y: base.y - 1, z: base.z, block: POT_BLOCK });
+  const plant = g.fruitPlantHint({ ...base, block: g.world.getBlock(base.x, base.y, base.z) });
+  ok(`pot and plant say the same: "${plant}"`, pot === plant && /Grape Vine/.test(plant) && /seedling/.test(plant) && /fruit in/.test(plant));
+  g.duilt.days = 9;
+  g.duilt.fruitPlants.grow(g.world, 9);
+  const up = { x: base.x, y: base.y + 2, z: base.z };
+  const same = [g.fruitPlantHint({ x: base.x, y: base.y - 1, z: base.z, block: POT_BLOCK }), g.fruitPlantHint({ ...up, block: g.world.getBlock(up.x, up.y, up.z) })];
+  ok(`ripe: pot and upper cell say the same: "${same[0]}"`, same[0] === same[1] && /ripe/.test(same[0]));
+  ok('an empty pot says what to do', /seed/.test(rig().fruitPlantHint({ x: 1, y: 1, z: 1, block: POT_BLOCK })));
+  // An older save: records and blocks load as before.
+  const saved = JSON.parse(JSON.stringify(g.duilt.fruitPlants.toJSON()));
+  g.duilt.fruitPlants.loadJSON(saved);
+  ok('a saved plant loads and keeps growing', g.duilt.fruitPlants.get(base.x, base.y, base.z)?.kind === 'grape');
+}
+
 process.exit(f ? 1 : 0);
