@@ -26,6 +26,10 @@ export const SHOP = [
   { item: 'seeds_grape', price: 10 },
   { item: 'seeds_raspberry', price: 8 },
   { item: 'seeds_passion', price: 14 },
+  // Spores come in stacks: `count` items for `price` coins. Craft one with a log into a mushy log.
+  { item: 'spores_red', price: 12, count: 2 },
+  { item: 'spores_lilac', price: 12, count: 2 },
+  { item: 'spores_pale', price: 8, count: 2 },
 ];
 
 /**

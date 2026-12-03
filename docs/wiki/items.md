@@ -86,6 +86,9 @@ Current item reference, generated from the item registry by `node scripts/update
 | Red Mushroom | Picked in oak and dark forests, or grown on a Red Mushy Log. Not to be eaten: dry it for building | 100 | — |
 | Lilac Mushroom | Picked in dark forests, or grown on a Lilac Mushy Log. Dry it at a Dehydrator | 100 | — |
 | Pale Mushroom | Picked in oak and birch forests, or grown on a Pale Mushy Log. Dry it at a Dehydrator | 100 | — |
+| Red Mushroom Spores | Sold by the wizard. Craft with a log into a mushy log | 100 | — |
+| Lilac Mushroom Spores | Sold by the wizard. Craft with a log into a mushy log | 100 | — |
+| Pale Mushroom Spores | Sold by the wizard. Craft with a log into a mushy log | 100 | — |
 
 ## Made and built
 

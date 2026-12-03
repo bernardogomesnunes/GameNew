@@ -239,6 +239,9 @@ Generated from the current recipe registry by `node scripts/update-wiki.mjs`. Co
 | Red Mushy Log → 1 Red Mushy Log | 4 Oak Log, 2 Red Mushroom | — | 2 | — |
 | Lilac Mushy Log → 1 Lilac Mushy Log | 4 Oak Log, 2 Lilac Mushroom | — | 2 | — |
 | Pale Mushy Log → 1 Pale Mushy Log | 4 Oak Log, 2 Pale Mushroom | — | 2 | — |
+| Red Mushy Log (spores) → 1 Red Mushy Log | 1 Oak Log, 1 Red Mushroom Spores | — | 2 | — |
+| Lilac Mushy Log (spores) → 1 Lilac Mushy Log | 1 Oak Log, 1 Lilac Mushroom Spores | — | 2 | — |
+| Pale Mushy Log (spores) → 1 Pale Mushy Log | 1 Oak Log, 1 Pale Mushroom Spores | — | 2 | — |
 | Dehydrator → 1 Dehydrator | 6 Oak Planks, 2 String | — | 2 | — |
 | Cauldron → 1 Cauldron | 6 Cobblestone, 2 Clay | — | 2 | — |
 

@@ -93,10 +93,11 @@ export class Magic {
     const o = this.offers().find((x) => x.item === itemId);
     if (!o) return { ok: false, reason: 'He does not sell that.' };
     if (!inventory.has(COIN, o.price)) return { ok: false, reason: `That costs ${o.price} coins.` };
-    if (inventory.roomFor(itemId, 1) < 1) return { ok: false, reason: 'Your bag is full.' };
+    const n = o.count ?? 1;
+    if (inventory.roomFor(itemId, n) < n) return { ok: false, reason: 'Your bag is full.' };
     inventory.remove(COIN, o.price);
-    inventory.add(itemId, 1);
-    return { ok: true, price: o.price };
+    inventory.add(itemId, n);
+    return { ok: true, price: o.price, count: n };
   }
 
   /**

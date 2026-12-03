@@ -11,6 +11,7 @@ import { STRUCTURES } from '../src/config/structures.js';
 import { WANDERERS } from '../src/config/wanderers.js';
 import { MOBS } from '../src/config/mobs.js';
 import { CROPS } from '../src/config/crops.js';
+import { SHOP } from '../src/config/magic.js';
 import { DuiltGame } from '../src/duilt/DuiltGame.js';
 import { World } from '../src/world/World.js';
 
@@ -33,6 +34,7 @@ for (const l of Object.values(LOOT)) for (const [id] of l.items) source.add(id);
 for (const s of STRUCTURES) { for (const id of Object.keys(s.produces ?? {})) source.add(id); for (const t of s.tiers ?? []) for (const id of Object.keys(t.produces ?? {})) source.add(id); }
 for (const w of Object.values(WANDERERS)) for (const id of Object.keys(w.drops ?? {})) source.add(id);
 for (const m of Object.values(MOBS ?? {})) for (const id of Object.keys(m.drops ?? {})) source.add(id);
+for (const o of SHOP) source.add(o.item); // the wizard's shop
 for (const c of CROPS) { source.add(c.produce); source.add(`seeds_${c.kind}`); if (c.root) source.add(c.root); }
 for (const [id] of [...LEAF_DROPS, ...OAK_DROPS]) source.add(id);
 if (source.has(ANY_FRUIT)) for (const id of FRUITS) source.add(id);

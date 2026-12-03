@@ -1598,7 +1598,7 @@ export class DuiltUI {
           const ico = itemIcon(spec, { size: 40 }) ?? glyphSvg(spec?.glyph, { size: 30, color: spec?.color ?? 0x888888 });
           const afford = coins >= o.price;
           return `<div class="recipe-tile ${afford ? '' : 'blocked'}"><span class="recipe-icon">${ico}</span>
-            <strong class="recipe-name">${escapeHtml(itemName(o.item))}</strong>
+            <strong class="recipe-name">${escapeHtml(itemName(o.item))}${o.count > 1 ? ` x${o.count}` : ''}</strong>
             <span class="recipe-cost">${itemChip(COIN, o.price, { have: coins, short: !afford })}</span>
             <div class="recipe-actions"><button class="secondary${afford ? '' : ' cannot'}" data-wiz-buy="${o.item}">Buy</button></div></div>`;
         }).join('')}</div>` : '<p class="export-note">He has no seeds to sell yet. Fruit seeds come with the Plant Pot.</p>');

@@ -1,6 +1,9 @@
 import { Magic } from '../src/duilt/Magic.js';
 import { LEVEL_POINTS, POINTS, WAND_BASE_DAMAGE, MAX_MAGIC_LEVEL } from '../src/config/magic.js';
 import { Inventory } from '../src/items/Inventory.js';
+import { Crafting } from '../src/duilt/Crafting.js';
+import { ITEMS_BY_ID } from '../src/config/items.js';
+import { RECIPES_BY_ID } from '../src/config/recipes.js';
 
 /** WIZ-4: magic points and level. */
 let f = 0;
@@ -38,4 +41,25 @@ const offer = shop.offers()[0];
 ok('buying without coins fails', !shop.buy(offer.item, inv).ok);
 inv.add('coin', offer.price + 1);
 ok('buying takes coins and gives the seed', shop.buy(offer.item, inv).ok && inv.countOf('coin') === 1 && inv.countOf(offer.item) === 1);
+
+// Spores (wizard sells, a log makes a mushy log).
+for (const k of ['red', 'lilac', 'pale']) {
+  const id = `spores_${k}`;
+  ok(`${id} exists, raw`, ITEMS_BY_ID.get(id)?.kind === 'raw' && ITEMS_BY_ID.get(id).name.endsWith('Mushroom Spores'));
+  const o = shop.offers().find((x) => x.item === id);
+  ok(`the shop sells ${id} in a stack of 2 for 8 to 14 coins`, o && o.count === 2 && o.price >= 8 && o.price <= 14);
+  const bag = new Inventory({ slots: 8 });
+  bag.add('coin', o.price);
+  const res = shop.buy(id, bag);
+  ok(`buying ${id} takes ${o.price} coins and gives 2`, res.ok && bag.countOf('coin') === 0 && bag.countOf(id) === 2);
+  const r = RECIPES_BY_ID.get(`mushy_log_${k}_spores`);
+  ok(`recipe: 1 wood + 1 ${id} -> 1 mushy log, hand, Age 2`, r && r.station === 'hand' && r.age === 2 && r.inputs.wood === 1 && r.inputs[id] === 1 && r.output.id === `mushy_log_${k}` && r.output.count === 1);
+  bag.add('wood', 1);
+  const c = new Crafting({ inventory: bag, world: { getBlock: () => 0 } }).craft(`mushy_log_${k}_spores`, 1);
+  ok(`crafting makes the mushy log (${c.reason ?? 'ok'})`, c.ok && bag.countOf(`mushy_log_${k}`) === 1 && bag.countOf(id) === 1 && bag.countOf('wood') === 0);
+  const back2 = new Inventory({ slots: 8 }); back2.loadJSON(JSON.parse(JSON.stringify(bag.toJSON())));
+  ok(`save and load keep ${id} and the log`, back2.countOf(id) === 1 && back2.countOf(`mushy_log_${k}`) === 1);
+}
+{ const bag = new Inventory({ slots: 1 }); bag.add('coin', 50);
+  ok('a full bag refuses spores and keeps the coins', !shop.buy('spores_red', bag).ok && bag.countOf('coin') === 50); }
 process.exit(f ? 1 : 0);

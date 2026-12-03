@@ -1832,6 +1832,12 @@ RECIPES.push(
     blurb: 'A pile of oak logs seeded with mushrooms. Place it; in ten days break it for 15 to 25.' },
   { id: 'mushy_log_pale', name: 'Pale Mushy Log', station: 'hand', age: 2, inputs: { wood: 4, mushroom_pale: 2 }, output: { id: 'mushy_log_pale', count: 1 }, batch: 4,
     blurb: 'A pile of oak logs seeded with mushrooms. Place it; in ten days break it for 15 to 25.' },
+  { id: 'mushy_log_red_spores', name: 'Red Mushy Log (spores)', station: 'hand', age: 2, inputs: { wood: 1, spores_red: 1 }, output: { id: 'mushy_log_red', count: 1 },
+    blurb: 'A log seeded with spores from the wizard. Place it; in ten days break it for 15 to 25.' },
+  { id: 'mushy_log_lilac_spores', name: 'Lilac Mushy Log (spores)', station: 'hand', age: 2, inputs: { wood: 1, spores_lilac: 1 }, output: { id: 'mushy_log_lilac', count: 1 },
+    blurb: 'A log seeded with spores from the wizard. Place it; in ten days break it for 15 to 25.' },
+  { id: 'mushy_log_pale_spores', name: 'Pale Mushy Log (spores)', station: 'hand', age: 2, inputs: { wood: 1, spores_pale: 1 }, output: { id: 'mushy_log_pale', count: 1 },
+    blurb: 'A log seeded with spores from the wizard. Place it; in ten days break it for 15 to 25.' },
 );
 // PLAY-16: the Dehydrator by hand, and three dryings. 4 fresh make 2 dried, 30 s a batch.
 RECIPES.push(
