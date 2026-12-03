@@ -116,10 +116,15 @@ export class CrucibleBar {
     const picking = this.picks();
     if (picking && s && !this.picked) this.picked = s.recipeId;
     const tiles = this.recipes().map((r) => {
-      const busy = s && s.recipeId !== r.id;
+      const other = s && s.recipeId !== r.id;
+      // Still working on another kind: the tile stays off and says what is going on.
+      const busy = other && s.waiting;
+      // The Cauldron's tiles only pick; its Cook meal button names what is missing.
+      const short = !picking && !busy ? this.shortText(r) : '';
+      const why = busy ? this.crucibles.busyReason?.(key) ?? '' : short || (other ? `Takes out the ${this.goods(s, recipe)} ${itemName(recipe.output.id).toLowerCase().replace(/ mushroom$/, '')} first.` : '');
       const takes = Object.entries(r.inputs).map(([id, n]) => `${n} ${itemName(id).toLowerCase()}`).join(' + ');
       return pieceTile({ id: r.output.id, count: r.output.count, sub: `${takes} · ${timeText(meltSeconds(r))}`, attrs: `data-${picking ? 'pick' : 'load'}="${escapeHtml(r.id)}"`,
-        cls: busy ? 'cant' : '', disabled: busy, pressed: picking && this.picked === r.id });
+        cls: busy || short ? 'cant' : '', disabled: !!(busy || short), pressed: picking && this.picked === r.id, why });
     }).join('');
     const cook = picking ? this.cookHtml(s) : '';
     const w = this.words, poured = recipe && mouldFor(recipe), moulds = poured === 'ingot' || poured === 'coin';
@@ -156,6 +161,21 @@ export class CrucibleBar {
       .map(([id, n]) => `${n - bag.countOf(id)} ${itemName(id).toLowerCase()}`).join(', ');
   }
 
+  /** Finished ware waiting in the pot: the tray's batches count whole at the solid stations. */
+  goods(s, recipe) {
+    const solid = this.words.station === 'kiln_oven' || this.words.station === 'dehydrator';
+    return s.out + (solid ? s.molten * recipe.output.count + s.loose : 0);
+  }
+
+  /** "Need 4 red mushrooms, you have 3" for each input the bag is short of, or '' when it has them all. */
+  shortText(recipe) {
+    const bag = this.crucibles.bag?.();
+    if (!bag) return '';
+    const plural = (id, n) => { const name = itemName(id).toLowerCase(); return n === 1 || name.endsWith('s') ? name : `${name}s`; };
+    return Object.entries(recipe.inputs).filter(([id, n]) => bag.countOf(id) < n)
+      .map(([id, n]) => `Need ${n} ${plural(id, n)}, you have ${bag.countOf(id)}`).join('; ');
+  }
+
   /** The Cook meal button under the tiles: disabled until a meal is picked and the bag has what it takes. */
   cookHtml(s) {
     const recipe = this.picked ? RECIPES.find((r) => r.id === this.picked) : null;
@@ -176,10 +196,10 @@ export class CrucibleBar {
     if (b.dataset.pick) { this.picked = b.dataset.pick; this.render(); }
     else if ('cook' in b.dataset) {
       const r = this.crucibles.load(key, this.picked, 1);
-      this.render(r.ok ? `Cooking ${itemName(RECIPES.find((x) => x.id === this.picked).output.id).toLowerCase()}.` : r.reason);
+      this.render(r.ok ? `${r.took ? `Took out ${r.took}. ` : ''}Cooking ${itemName(RECIPES.find((x) => x.id === this.picked).output.id).toLowerCase()}.` : r.reason);
     } else if (b.dataset.load) {
       const r = this.crucibles.load(key, b.dataset.load, MAX_BATCHES);
-      this.render(r.ok ? `Loaded ${r.batches}.` : r.reason);
+      this.render(r.ok ? `${r.took ? `Took out ${r.took}. ` : ''}Loaded ${r.batches}.` : r.reason);
     } else if (b.dataset.mould) { this.crucibles.setMould(key, b.dataset.mould); this.render(); }
     else if ('take' in b.dataset) { const n = this.crucibles.take(key); this.render(n ? `Took ${n}.` : 'No room in your bag or a storehouse.'); }
     else if ('leave' in b.dataset) this.onLeave();

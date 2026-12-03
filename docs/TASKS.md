@@ -1328,6 +1328,7 @@ From the owner's playtest notes, 22 November. Ordered by the suggested priority;
 | PLAY-24 | Storehouse: fold the "Won't take from deliveries" chips so the shelf gets more room. | Small | done |
 | PLAY-25 | Sleep: the Wake up button uses the game's green pixel button (`button.primary`) in place of its own blue style. | Small | done |
 | PLAY-26 | **Mushroom patches and fallen logs.** Owner: "add patches and logs laid down with mushrooms". Forests grow clusters of mushrooms (radius 2 to 3, 45% dense) and lay fallen logs (3 to 6 long, own wood per forest) with mushrooms on top and beside. Seeded, border-safe, never on water or roads; untouched chunks gain them on regeneration. | Medium | done |
+| PLAY-27 | **Dehydrator switch.** Owner: "Can't dehydrate red mushrooms." A finished batch left on the tray (e.g. 12 dried pale) locked the pot to its kind and the other tiles were greyed with no reason. Choosing another kind now takes the finished goods out (bag, else storehouse, no timed hold) and loads; if they fit nowhere: "Take out the dried X first." A pot still drying shows "Drying lilac now." Short tiles show "Need 4 red mushrooms, you have N" at crucible, kiln oven and dehydrator (the Cauldron keeps pick and Cook meal). World red mushrooms (block 565) drop `mushroom_red`: not a cause. | Small | in review |
 
 ## 15. Food keeping (29 November)
 
