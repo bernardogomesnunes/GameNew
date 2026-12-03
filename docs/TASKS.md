@@ -1370,6 +1370,7 @@ Owner, 1 December: "Minigames and gameplay mechanics are key for this game. I'd 
 | ID | What | Size | Status |
 |---|---|---|---|
 | BAG-1 | **One or all.** In the bag-and-holder panels (chest, shelf, storehouse, granary, cart, car, storage controller) a tap moves 1 item and a double tap (2 taps on one slot within 300 ms) or shift-click moves the whole stack, both directions. Split keeps freshness and wear; shelves still take only jars. Hint: "Tap to move one. Double tap to move them all." Drag still moves the stack. Asked: "click = one item, double click = all of them." | Small | in review |
+| BAG-2 | **Long press to move.** On a phone, press and hold a slot (450 ms, small vibration, highlight) to pick it up, then tap another slot: empty moves, same item merges up to the stack size, different item swaps. Tap the same slot or outside to cancel. Hint: "Tap a slot to move it here." Works in the bag, the hotbar and between the bag and any open holder. A hold does not fire the BAG-1 tap. A finger's hold no longer splits a stack (mouse hold still does). Asked: "press in mobile, select a slot, move the item to the next selection." | Small | in review |
 
 ## 18. Tools for the benches
 

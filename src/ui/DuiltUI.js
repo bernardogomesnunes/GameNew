@@ -59,6 +59,11 @@ import { LEVELS } from '../config/levels.js';
  */
 
 const HOLD_MS = 420;
+/** Press and hold this long on a touch screen to pick a slot up (BAG-2). */
+const LIFT_MS = 450;
+/** A press that drifts this far is a scroll, not a hold. */
+const LIFT_SLOP = 10;
+const SLOT_SEL = '[data-slot], [data-bag-slot], [data-store-slot]';
 
 /**
  * "a" or "an" in front of a tier name, without doubling one it already
@@ -457,6 +462,7 @@ export class DuiltUI {
     });
     this.wireSlotDrag();
     this.wireSlotTip();
+    this.wireSlotCarry();
 
     this.bus.on('inventory:change', () => {
       // Only while it's open: it's drawn afresh when it opens (onOpen). A
@@ -593,6 +599,7 @@ export class DuiltUI {
     // Closing a popup cancels its unpaid work, even if its DOM is reused.
     this.q('#' + id)?.querySelectorAll('.craft-work').forEach(work => work.remove());
     if (id === 'panel-bag') this.held = null;
+    this.cancelCarry();
     if (id === 'panel-building') { this.building = null; this.warPick = null; }  // PLAY-12: the picker is forgotten too
     // The open storehouse is forgotten on the way out, so the next one you
     // walk up to cannot be answered with the last one's shelves.
@@ -2022,6 +2029,7 @@ export class DuiltUI {
       : 'Tap an item to lift it, tap a slot to put it down. Hold to split a stack.';
     this.renderDetail();
     this.refreshSlotTip();
+    this.markCarry();
   }
 
   /** The seven things you wear, each its own slot with its name under it. */
@@ -2083,8 +2091,10 @@ export class DuiltUI {
     const i = Number(btn.dataset.slot);
     let timer = null, didHold = false;
 
-    const start = () => {
+    const start = (e) => {
       didHold = false;
+      // A finger's hold picks the slot up (wireSlotCarry); only a mouse holds to split.
+      if (e?.pointerType && e.pointerType !== 'mouse') return;
       timer = setTimeout(() => {
         didHold = true;
         if (this.duilt?.inventory.split(i)) {
@@ -2095,6 +2105,8 @@ export class DuiltUI {
     const end = (e) => {
       clearTimeout(timer);
       if (didHold) { e?.preventDefault?.(); return; }
+      // A long press, or a tap while a slot is picked up, is handled on `click` (wireSlotCarry).
+      if (this.pressPicked || this.carry) return;
       this.tapSlot(i);
     };
     const cancel = () => clearTimeout(timer);
@@ -2610,6 +2622,7 @@ export class DuiltUI {
       g.querySelectorAll('[data-bag-slot]').forEach((btn) => this.oneOrAll(btn, `bag:${btn.dataset.bagSlot}:${inv.slots[Number(btn.dataset.bagSlot)]?.id ?? ''}`,
         (max) => onTap(Number(btn.dataset.bagSlot), max)));
     }
+    this.markCarry();
   }
 
   // ---- the storage controller ----
@@ -2770,6 +2783,159 @@ export class DuiltUI {
   }
 
   /**
+   * BAG-2: press and hold a slot on a touch screen (LIFT_MS) to pick its stack
+   * up, then tap another slot to move it there: an empty slot takes it, the
+   * same item merges, anything else swaps. Tapping the same slot, or anywhere
+   * that is not a slot, puts it down. Works in the bag, the equipped row and
+   * between them and an open holder. Pointer events start the hold; the
+   * `click` that follows the hold is swallowed, so the one-or-all tap (BAG-1)
+   * never fires for it. A mouse keeps drag and drop and hold-to-split.
+   */
+  wireSlotCarry() {
+    this.carry = null;       // { kind: 'bag' | 'store', i }
+    this.pressPicked = false; // the press now ending was a hold that lifted a slot
+    const hint = document.createElement('div');
+    hint.className = 'carry-hint';
+    hint.hidden = true;
+    hint.setAttribute('role', 'status');
+    hint.textContent = 'Tap a slot to move it here.';
+    this.root.appendChild(hint);
+    this.carryHint = hint;
+
+    let press = null;
+    const clear = () => { if (press) clearTimeout(press.timer); press = null; };
+    this.el.addEventListener('pointerdown', (e) => {
+      this.pressPicked = false;
+      clear();
+      if (e.pointerType === 'mouse' || this.carry) return;
+      const btn = e.target.closest?.(SLOT_SEL);
+      const ref = btn && !btn.classList.contains('empty') ? this.slotRef(btn) : null;
+      if (!ref) return;
+      press = { x: e.clientX, y: e.clientY, timer: setTimeout(() => {
+        press = null;
+        this.pressPicked = true;
+        this.liftSlot(ref);
+      }, LIFT_MS) };
+    });
+    this.el.addEventListener('pointermove', (e) => {
+      if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > LIFT_SLOP) clear();
+    });
+    const release = () => {
+      clear();
+      // The click lands at once after a release; a stale flag must not eat a later one.
+      if (this.pressPicked) setTimeout(() => { this.pressPicked = false; }, 400);
+    };
+    this.el.addEventListener('pointerup', release);
+    this.el.addEventListener('pointercancel', release);
+    // Android shows a menu on a long press; iOS is stopped in CSS.
+    this.el.addEventListener('contextmenu', (e) => { if (e.target.closest?.(SLOT_SEL)) e.preventDefault(); });
+
+    document.addEventListener('click', (e) => {
+      if (this.pressPicked) {
+        this.pressPicked = false;
+        e.stopImmediatePropagation();
+        e.preventDefault();
+        return;
+      }
+      if (!this.carry) return;
+      const btn = e.target.closest?.(SLOT_SEL);
+      const ref = btn && this.el.contains(btn) ? this.slotRef(btn) : null;
+      if (ref) {
+        e.stopImmediatePropagation();
+        e.preventDefault();
+        this.dropCarry(ref);
+      } else if (this.carry.kind === 'bag' && this.panels.isOpen('panel-stores') && !this.storesDirectory
+        && e.target.closest?.('#stores-list') && !e.target.closest('button')) {
+        // The storage controller has no slots of its own: its list takes the stack.
+        e.stopImmediatePropagation();
+        e.preventDefault();
+        const i = this.carry.i;
+        this.cancelCarry();
+        this.putInStores(i);
+      } else this.cancelCarry();
+    }, true);
+  }
+
+  /** Which slot a button is: the bag's (either grid, either panel) or the open holder's. */
+  slotRef(btn) {
+    if (btn.hasAttribute('data-store-slot')) return { kind: 'store', i: Number(btn.dataset.storeSlot) };
+    const i = Number(btn.dataset.slot ?? btn.dataset.bagSlot);
+    return Number.isInteger(i) ? { kind: 'bag', i } : null;
+  }
+
+  carrySlot(c = this.carry) {
+    const d = this.duilt;
+    if (!c || !d) return null;
+    return (c.kind === 'bag' ? d.inventory : this.store && d.containerFor(this.store))?.slots[c.i] ?? null;
+  }
+
+  liftSlot(ref) {
+    this.carry = ref;
+    if (!this.carrySlot()) { this.carry = null; return; }
+    this.held = null; // the bag's tap-to-lift is a different way of doing the same thing
+    this.hideSlotTip();
+    try { navigator.vibrate?.(25); } catch { /* not every phone has it */ }
+    if (this.panels.isOpen('panel-bag')) this.renderBag();
+    this.markCarry();
+  }
+
+  cancelCarry() {
+    if (!this.carry) return;
+    this.carry = null;
+    this.markCarry();
+  }
+
+  /** Lights the lifted slot after any redraw, and shows or hides the hint. A stack that vanished underneath ends the carry. */
+  markCarry() {
+    if (!this.carryHint) return;
+    if (this.carry && !this.carrySlot()) this.carry = null;
+    this.el.querySelectorAll('.bag-slot.carried').forEach((b) => b.classList.remove('carried'));
+    const c = this.carry;
+    if (c) {
+      const sel = c.kind === 'store' ? `.bag-slot[data-store-slot="${c.i}"]`
+        : `.bag-slot[data-slot="${c.i}"], .bag-slot[data-bag-slot="${c.i}"]`;
+      this.el.querySelectorAll(sel).forEach((b) => b.classList.add('carried'));
+    }
+    this.carryHint.hidden = !c;
+  }
+
+  /** Puts the lifted stack on `to`. A refusal keeps it lifted, so the next tap can try another slot. */
+  dropCarry(to) {
+    const from = this.carry;
+    const d = this.duilt;
+    if (!from || !d || !this.carrySlot()) return this.cancelCarry();
+    if (from.kind === to.kind && from.i === to.i) return this.cancelCarry();
+    const inv = d.inventory;
+    const store = this.store && d.containerFor(this.store);
+    const say = (title, body) => this.bus.emit('toast', { kind: 'xp', title, body });
+    let ok = false;
+    if (from.kind === 'bag' && to.kind === 'bag') ok = inv.move(from.i, to.i);
+    else if (!store) ok = false;
+    else {
+      const fixed = !(store instanceof Granary || store instanceof Shelf) && !inv.endless;
+      const grave = !!this.store.chest && !!d.chestAt(this.store.chest.x, this.store.chest.y, this.store.chest.z)?.grave;
+      if (from.kind === 'store' && to.kind === 'store') {
+        // Rearranging a shelf's own rows; a granary has no places to arrange.
+        ok = !(store instanceof Granary) && store.move(from.i, to.i);
+      } else if (from.kind === 'bag') {
+        if (grave) say('Nothing goes back in this chest');
+        else if (fixed) { ok = inv.exchange(store, from.i, to.i); if (!ok) say('Could not move that'); }
+        else ok = !!this.putInStore(from.i); // shelf and granary say why themselves
+      } else if (fixed) {
+        const there = inv.slots[to.i];
+        if (grave && there && there.id !== store.slots[from.i].id) say('Take it into an empty slot', 'This chest only gives back');
+        else { ok = store.exchange(inv, from.i, to.i); if (!ok) say('Could not move that'); else if (this.afterTake()) { this.carry = null; this.markCarry(); return; } }
+      } else ok = !!this.takeFromStore(from.i);
+    }
+    if (!ok) return;
+    this.carry = null;
+    if (this.panels.isOpen('panel-bag')) this.renderBag();
+    if (this.panels.isOpen('panel-store')) this.renderStore();
+    if (this.panels.isOpen('panel-stores')) this.renderStores();
+    this.markCarry();
+  }
+
+  /**
    * Dragging stacks between the pop-ups on a desktop (ui/SlotDrag.js): from
    * your bag — in its own pop-up, or beside the shelves — onto a
    * storehouse's shelves or the storage controller's list, and back.
@@ -2855,6 +3021,7 @@ export class DuiltUI {
       return;
     }
     this.renderStore();
+    return true;
   }
 
   /**
@@ -2885,6 +3052,14 @@ export class DuiltUI {
       this.bus.emit('toast', { kind: 'xp', title: 'Your bag is full', body: 'Put something away first' });
       return;
     }
+    if (this.afterTake()) return true;
+    this.renderStore();
+    return true;
+  }
+
+  /** After anything leaves a store: the tree tribes may have seen it, and an emptied grave chest goes. True when the panel closed. */
+  afterTake() {
+    const d = this.duilt;
     // Taken from a chest out in the world: somebody may have seen (the
     // tree tribes — Game.tookFromChest).
     const c = this.store.chest;
@@ -2893,9 +3068,9 @@ export class DuiltUI {
     if (c && d.chestAt(c.x, c.y, c.z)?.grave && d.chestEmpty(c.x, c.y, c.z)) {
       this.game.clearGrave?.(c);
       this.closePanel('panel-store');
-      return;
+      return true;
     }
-    this.renderStore();
+    return false;
   }
 
   /**
