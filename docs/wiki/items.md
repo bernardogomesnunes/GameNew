@@ -121,6 +121,7 @@ Current item reference, generated from the item registry by `node scripts/update
 | Lilac Roof Tiles | Slates stained lilac with blossom | 500 | — |
 | Red Mushroom Cap | Pressed from dried red mushrooms at the workbench | 500 | — |
 | Lilac Mushroom Cap | Pressed from dried lilac mushrooms at the workbench | 500 | — |
+| Pale Mushroom Cap | Pressed from dried pale mushrooms at the workbench | 500 | — |
 | Mushroom Stem | Mushroom flour pressed into a pale stalk | 500 | — |
 | Stained Glass | Glass in pieces of colour, leaded together at a workshop | 500 | — |
 | Hanging Vines | Twisted from leaves. Hangs from whatever is above it | 500 | — |
@@ -284,7 +285,7 @@ Current item reference, generated from the item registry by `node scripts/update
 | Zucchini | Cut from a farm | 50 | Restores 6 hunger |
 | Broccoli | Cut from a farm | 50 | Restores 7 hunger |
 | Raw Meat | Dropped by hunted animals and produced by occupied pens — cook it with Wood for a better meal | 50 | Restores 4 hunger |
-| Cooked Meat | Cook Raw Meat with Wood at the workbench | 50 | Restores 28 hunger |
+| Cooked Meat | Raw meat cooked in a Cauldron | 50 | Restores 28 hunger |
 | Egg | Laid by hens in a pen | 50 | Restores 4 hunger |
 | Milk | From cows in a pen | 50 | Restores 8 hunger |
 | Hunter's Stew | Meat, carrot, potato and dried pale mushroom, simmered in a Cauldron | 50 | Restores 95 hunger |

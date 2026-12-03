@@ -9,13 +9,13 @@ let f = 0;
 const ok = (n, c) => { console.log((c ? 'PASS ' : 'FAIL ') + n); if (!c) f++; };
 
 // --- the bar ------------------------------------------------------------------
-ok('four games: forest, quarry, mine, farm', Object.keys(HAND_GAMES).join() === 'forest,quarry,mine,farm');
-ok('other buildings have none', gameFor('house') === null && gameFor('market') === null && gameFor('pen') === null);
+ok('five games: forest, quarry, mine, farm, pen', Object.keys(HAND_GAMES).join() === 'forest,quarry,mine,farm,pen');
+ok('other buildings have none', gameFor('house') === null && gameFor('market') === null && gameFor('pen').closeUp === 'pen');
 ok('marker sweeps 0 to 1 and back', markerAt(0, 1) === 0 && markerAt(1, 1) === 1 && markerAt(2, 1) === 0 && Math.abs(markerAt(0.5, 1) - 0.5) < 1e-9 && Math.abs(markerAt(1.5, 1) - 0.5) < 1e-9);
 ok('landed is inside half a width either side', landed(0.5, 0.5, 0.2) && landed(0.59, 0.5, 0.2) && !landed(0.61, 0.5, 0.2));
 ok('the window always fits the bar', [0, 0.5, 0.999].every((r) => { const w = 0.26, t = nextTarget(w, () => r); return t - w / 2 >= 0 && t + w / 2 <= 1; }));
 ok('every bar game is playable on a phone: window at least 18% of the bar, marker at most 1.1 bars a second', Object.values(HAND_GAMES).filter((g) => !g.closeUp).every((g) => g.width >= 0.18 && g.speed <= 1.1));
-ok('the forest and the farm are close-ups with no bar fields', HAND_GAMES.forest.closeUp === 'tree' && HAND_GAMES.farm.closeUp === 'soil' && ['speed', 'width', 'logs', 'hint'].every((k) => !(k in HAND_GAMES.forest) && !(k in HAND_GAMES.farm)));
+ok('the forest, the farm and the pen are close-ups with no bar fields', HAND_GAMES.forest.closeUp === 'tree' && HAND_GAMES.farm.closeUp === 'soil' && HAND_GAMES.pen.closeUp === 'pen' && ['speed', 'width', 'logs', 'hint'].every((k) => !(k in HAND_GAMES.forest) && !(k in HAND_GAMES.farm) && !(k in HAND_GAMES.pen)));
 ok('quarry bar: speed 0.55, width 0.3', HAND_GAMES.quarry.speed === 0.55 && HAND_GAMES.quarry.width === 0.3);
 ok('mine bar: speed 0.6, width 0.28, no yield table', HAND_GAMES.mine.speed === 0.6 && HAND_GAMES.mine.width === 0.28 && !('yields' in HAND_GAMES.mine));
 ok('the window never leaves the bar at the new widths', [HAND_GAMES.quarry.width, HAND_GAMES.mine.width].every((w) => [0, 0.5, 0.999, 1].every((r) => { const t = nextTarget(w, () => r); return t - w / 2 >= -1e-9 && t + w / 2 <= 1 + 1e-9; })));

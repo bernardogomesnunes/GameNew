@@ -1068,11 +1068,13 @@ BLOCKS.push(
 // Mushroom caps and their stem, stained glass, vines and wisteria hanging
 // from what's above them, a string of fairy lights, and a curl of wood for
 // a gable's tip. The roof tiles are with the others, above.
+export const CAP_PALE = 516;
 export const CAP_RED = 505, CAP_LILAC = 506, MUSHROOM_STEM = 507, STAINED_GLASS = 508,
   HANGING_VINES = 509, WISTERIA = 510, FAIRY_LIGHTS = 511, CURL = 512;
 BLOCKS.push(
   { id: CAP_RED, name: 'Red Mushroom Cap', glyph: 'mushroom', color: 0xd2484f, material: 'plant', unlock: null },
   { id: CAP_LILAC, name: 'Lilac Mushroom Cap', glyph: 'mushroom', color: 0xa178d0, material: 'plant', unlock: null },
+  { id: CAP_PALE, name: 'Pale Mushroom Cap', glyph: 'mushroom', color: 0xe6d6b8, material: 'plant', unlock: null },
   { id: MUSHROOM_STEM, name: 'Mushroom Stem', glyph: 'log', color: 0xefe4cf, material: 'plant', unlock: null },
   { id: STAINED_GLASS, name: 'Stained Glass', glyph: 'pane', color: 0xd99a6a, transparent: true, opacity: 0.6, material: 'stone', unlock: null },
   { id: HANGING_VINES, name: 'Hanging Vines', glyph: 'leaf', color: 0x5e9a5a, shape: 'vines', material: 'plant', unlock: null },

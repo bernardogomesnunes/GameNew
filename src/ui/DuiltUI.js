@@ -923,13 +923,16 @@ export class DuiltUI {
         <button class="primary hand-go" data-hand-farm>Start</button>`
         : st.ok && structure.type === 'forest' ? `<p class="dim">Select your axe, then chop the 10 logs of a tree. 10 logs.</p>
         <button class="primary hand-go" data-hand-tree>Start</button>`
+        : st.ok && structure.type === 'pen' ? `<p class="dim">Tap each animal to tend it: eggs, wool, milk, meat. Hold on the cow to milk it. Then Take.</p>
+        <button class="primary hand-go" data-hand-pen>Start</button>`
         : st.ok ? `<p class="dim">${escapeHtml(g.hint)} ${SWINGS} swings. ${g.yields ? `Three hits give ${escapeHtml(describeMade(g.yields, (id) => itemName(id)))}.` : 'One item for each hit.'}</p>
         <div class="hand-bar" data-hand-bar hidden><div class="hand-win" data-hand-win></div><div class="hand-mark" data-hand-mark></div></div>
         <div class="hand-dots" data-hand-dots aria-hidden="true">${'<span></span>'.repeat(SWINGS)}</div>
         <button class="primary hand-go" data-hand-go>Start</button>`
         : `<p class="dim" data-hand-rest>${escapeHtml(st.reason)}${st.left ? ` ${rest(st.left)} left.` : ''}</p>
         ${st.left ? this.barHtml('data-hand-rest-bar', hw.restFraction(structure), 'Rest') : this.handCycleHtml(structure, st)}
-        ${g.closeUp && st.left ? `<button class="primary hand-go" data-hand-wait disabled>Start ${rest(st.left)}</button>` : ''}`}
+        ${g.closeUp && st.left ? `<button class="primary hand-go" data-hand-wait disabled>Start ${rest(st.left)}</button>`
+          : structure.type === 'pen' && st.reason === 'No animals in the pen.' ? '<button class="primary hand-go" data-hand-wait disabled>Start</button>' : ''}`}
     </div>`;
   }
 
@@ -991,6 +994,14 @@ export class DuiltUI {
     if (farmGo) {
       farmGo.addEventListener('click', () => {
         if (this.game.startHandFarm?.(structure)) this.closePanel('panel-building');
+      });
+      return;
+    }
+    // MINI-10: a pen opens the animals close-up.
+    const penGo = root.querySelector('[data-hand-pen]');
+    if (penGo) {
+      penGo.addEventListener('click', () => {
+        if (this.game.startHandPen?.(structure)) this.closePanel('panel-building');
       });
       return;
     }

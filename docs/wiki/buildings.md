@@ -396,7 +396,7 @@ See the building panel for its purpose and claim requirements.
 
 ### Wizard's Hut
 
-A small hut in the forest style, with mushrooms at the door and a lantern lit. A wizard moves in once it stands.
+A small hut in the forest style, with a lantern lit. A wizard moves in once it stands.
 
 - Available from Age 3; claim region 4–10 blocks on a side.
 - Claim fee: None.

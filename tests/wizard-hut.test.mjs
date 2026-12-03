@@ -18,12 +18,14 @@ const without = (test) => { const { world, region } = stamped((b) => (test(b) ? 
 
 const s = STRUCTURES_BY_ID.get('wizard_hut');
 ok('Wizard hut: Age 3, optional, no cost', s.age === 3 && s.optional === true && Object.keys(s.cost).length === 0);
-ok('requirement order', s.requires.map((r) => r.id).join() === 'logs,mushrooms,lantern,room');
+ok('requirement order', s.requires.map((r) => r.id).join() === 'logs,lantern,room');
 ok('a starter design exists', !!DESIGN_FOR_STRUCTURE.get('wizard_hut'));
 const { world, region } = stamped();
 const v = validateStructure(world, region, 'wizard_hut');
 ok(`the starter design stands as one (${v.reason ?? 'ok'})`, v.ok);
 ok('without logs it says logs', /log/.test(without((b) => b.type === 4).reason ?? ''));
-ok('without mushrooms it says mushroom', /mushroom/.test(without((b) => b.type === 505 || b.type === 506).reason ?? ''));
+ok('the starter design has no mushroom caps or stems', !DESIGN_FOR_STRUCTURE.get('wizard_hut').blocks.some((b) => [505, 506, 507, 516, 565, 566, 567].includes(b.type)));
+ok('it stands with every mushroom block removed', without((b) => [505, 506, 507, 516, 565, 566, 567].includes(b.type)).ok);
+ok('the blurb promises no mushrooms', !/mushroom/i.test(s.blurb));
 ok('without a lantern it says lantern', /lantern/.test(without((b) => b.type === 26).reason ?? ''));
 process.exit(f ? 1 : 0);

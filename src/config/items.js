@@ -145,9 +145,9 @@ export const ITEMS = [
   { id: 'zucchini', name: 'Zucchini', kind: 'food', stackTo: STACK_FOOD, color: 0x3f7a35, glyph: 'vegetable', feeds: 6, madeBy: 'Cut from a farm' },
   { id: 'broccoli', name: 'Broccoli', kind: 'food', stackTo: STACK_FOOD, color: 0x3e7b3c, glyph: 'vegetable', feeds: 7, madeBy: 'Cut from a farm' },
   // Hunted. Raw is barely worth eating on purpose: the fire is what makes
-  // meat worth the chase — see the cook_meat recipe.
+  // meat worth the chase — see the cauldron_cooked_meat recipe.
   { id: 'raw_meat', name: 'Raw Meat', kind: 'food', stackTo: STACK_FOOD, color: 0xd98b85, glyph: 'meat', feeds: 4, madeBy: 'Dropped by hunted animals and produced by occupied pens — cook it with Wood for a better meal' },
-  { id: 'cooked_meat', name: 'Cooked Meat', kind: 'food', stackTo: STACK_FOOD, color: 0xb7825c, glyph: 'meat', feeds: 28, madeBy: 'Cook Raw Meat with Wood at the workbench' },
+  { id: 'cooked_meat', name: 'Cooked Meat', kind: 'food', stackTo: STACK_FOOD, color: 0xb7825c, glyph: 'meat', feeds: 28, madeBy: 'Raw meat cooked in a Cauldron' },
 
   // --- what animals leave behind -------------------------------------------
   { id: 'hide', name: 'Hide', kind: 'raw', stackTo: STACK_GOODS, color: 0xb99372, glyph: 'hide', madeBy: 'Hunted from deer, boar, goats and cows. Tan it into leather at a Tanning Vat' },
@@ -313,6 +313,7 @@ export const ITEMS = [
   { id: 'roof_lilac', name: 'Lilac Roof Tiles', kind: 'refined', stackTo: STACK_BULK, color: 0x9f86d6, glyph: 'rooftile', block: 490, madeBy: 'Slates stained lilac with blossom' },
   { id: 'cap_red', name: 'Red Mushroom Cap', kind: 'refined', stackTo: STACK_BULK, color: 0xd2484f, glyph: 'mushroom', block: 505, madeBy: 'Pressed from dried red mushrooms at the workbench' },
   { id: 'cap_lilac', name: 'Lilac Mushroom Cap', kind: 'refined', stackTo: STACK_BULK, color: 0xa178d0, glyph: 'mushroom', block: 506, madeBy: 'Pressed from dried lilac mushrooms at the workbench' },
+  { id: 'cap_pale', name: 'Pale Mushroom Cap', kind: 'refined', stackTo: STACK_BULK, color: 0xe6d6b8, glyph: 'mushroom', block: 516, madeBy: 'Pressed from dried pale mushrooms at the workbench' },
   { id: 'mushroom_stem', name: 'Mushroom Stem', kind: 'refined', stackTo: STACK_BULK, color: 0xefe4cf, glyph: 'log', block: 507, madeBy: 'Mushroom flour pressed into a pale stalk' },
   { id: 'glass_stained', name: 'Stained Glass', kind: 'refined', stackTo: STACK_BULK, color: 0xd99a6a, glyph: 'pane', block: 508, madeBy: 'Glass in pieces of colour, leaded together at a workshop' },
   { id: 'vines', name: 'Hanging Vines', kind: 'refined', stackTo: STACK_BULK, color: 0x5e9a5a, glyph: 'leaf', block: 509, madeBy: 'Twisted from leaves. Hangs from whatever is above it' },
