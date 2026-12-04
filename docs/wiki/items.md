@@ -38,10 +38,10 @@ Current item reference, generated from the item registry by `node scripts/update
 | Coffee Seeds | Saved from a ripe coffee | 100 | — |
 | Hemp Seeds | Saved from a ripe hemp | 100 | — |
 | Cotton Seeds | Saved from a ripe cotton | 100 | — |
-| Apple Seeds | Plant it in a Plant Pot: a apple tree in 5 days | 100 | — |
-| Grape Seeds | Plant it in a Plant Pot: a grape vine in 4 days | 100 | — |
-| Raspberry Seeds | Plant it in a Plant Pot: a raspberry bush in 3 days | 100 | — |
-| Passion Fruit Seeds | Plant it in a Plant Pot: a passion fruit vine in 4 days | 100 | — |
+| Apple Seeds | Plant it in a Plant Pot: an apple tree in 6 stages over 5 days, with fruit to pick from stage 2 | 100 | — |
+| Grape Seeds | Plant it in a Plant Pot: a grape vine in 6 stages over 4 days, with fruit to pick from stage 2 | 100 | — |
+| Raspberry Seeds | Plant it in a Plant Pot: a raspberry bush in 6 stages over 3 days, with fruit to pick from stage 2 | 100 | — |
+| Passion Fruit Seeds | Plant it in a Plant Pot: a passion fruit vine in 6 stages over 4 days, with fruit to pick from stage 2 | 100 | — |
 | Sapling | Craft from Leaves, or find when breaking leaves — place on soil to grow a tree | 100 | — |
 | Rotten Food | Food left too long. Not to be eaten. Two make one compost on a farm | 100 | — |
 | Broccoli Root | Dug up with a broccoli harvest. A potion ingredient | 100 | — |

@@ -60,7 +60,7 @@ export class FruitPlants {
     return this.stageOn(rec, today) >= FRUIT_FROM && today >= this.fruitDay(rec) - 1e-9;
   }
 
-  /** Game hours (rounded up) before it bears fruit: 0 once it does. */
+  /** Game hours (rounded up) until it bears again, 0 once it does. */
   hoursLeft(rec, today) {
     return Math.max(0, Math.ceil((this.fruitDay(rec) - today) * 24 - 1e-6));
   }

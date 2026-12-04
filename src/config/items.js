@@ -116,7 +116,7 @@ export const ITEMS = [
   { id: 'plant_pot', name: 'Plant Pot', kind: 'refined', stackTo: 20, color: 0xb85f3c, glyph: 'bucket', block: POT_BLOCK, madeBy: 'Made at a Workbench from clay. Place it, then put a fruit seed in it' },
   ...FRUIT_PLANTS.map((p) => ({
     id: p.seed, name: `${p.name.replace(/ (Tree|Vine|Bush)$/, '')} Seeds`, kind: 'raw', stackTo: STACK_GOODS, color: p.crop, glyph: 'seeds',
-    block: plantBlock(p.kind, 'sprout'), madeBy: `Plant it in a Plant Pot: a ${p.name.toLowerCase()} in 6 stages over ${p.days} days, with fruit to pick from stage 2`,
+    block: plantBlock(p.kind, 'sprout'), madeBy: `Plant it in a Plant Pot: ${/^[AEIOU]/.test(p.name) ? 'an' : 'a'} ${p.name.toLowerCase()} in 6 stages over ${p.days} days, with fruit to pick from stage 2`,
   })),
   { id: 'sapling', name: 'Sapling', kind: 'raw', stackTo: STACK_GOODS, color: 0x9fcd8b, glyph: 'sprout', block: 20, madeBy: 'Craft from Leaves, or find when breaking leaves — place on soil to grow a tree' },
 

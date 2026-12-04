@@ -641,12 +641,10 @@ export function breakBlock() {
   if (this.catchFireflies(hit)) return;
   if (this.hitMob(hit)) return;
   if (!hit || isFluid(hit.block)) { this.digTarget = null; return; }
-  // POT-10: a tap on a fruit plant, or on the pot it grows in, picks it.
-  // Only an axe on the plant itself digs it up, at the axe's own pace.
-  if (this.tapFruitPlant(hit)) { this.digTarget = null; return; }
 
   let wornBy = null;
   if (this.duilt) {
+    if (this.tapFruitPlant(hit)) { this.digTarget = null; return; } // POT-10: picks, never breaks
     const key = `${hit.x},${hit.y},${hit.z}`;
     const isNewTarget = !this.digTarget || this.digTarget.key !== key;
     const { ms, blocked, tier } = this.breakDelayFor(this.world.getBlock(hit.x, hit.y, hit.z));
