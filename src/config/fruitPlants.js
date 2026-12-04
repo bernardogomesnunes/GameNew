@@ -212,7 +212,7 @@ function vineModel(p, stage, fruit) {
   const v = helix({ height: H, radius: grape ? 0.12 : 0.15, step: grape ? 0.13 : 0.11, turn: grape ? 0.75 : 0.95, t, color: grape ? (stage >= 4 ? 0x5e4028 : 0x7a5a3a) : p.stem, phase: grape ? 0 : 1.3 });
   out.push(...v.boxes);
   // Leaves, out from the vine along its spiral, alternating sides.
-  const n = (grape ? [0, 0, 2, 4, 6, 7, 8] : [0, 0, 3, 5, 7, 9, 11])[stage];
+  const n = (grape ? [0, 0, 2, 4, 6, 7, 8] : [0, 0, 3, 6, 7, 9, 11])[stage];
   const size = grape ? 0.22 + 0.03 * stage : 0.16 + 0.02 * stage;
   const spots = [];
   for (let i = 0; i < n; i++) {
