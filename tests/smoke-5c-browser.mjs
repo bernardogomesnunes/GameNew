@@ -143,7 +143,7 @@ try {
   assert.ok(more.acorns >= 1, `acorns drop from oak leaves (${more.acorns})`);
   console.log(JSON.stringify(more.dbg));
   assert.deepEqual(more.roots, [1, 1, 1], 'each crop gives a root');
-  assert.ok(more.planted && more.height === 4 && more.picked && more.apples >= 2, 'pot, seed, growth to 4 blocks, picking');
+  assert.ok(more.planted && more.height === 2 && more.picked && more.apples === 4, 'pot, seed, growth to stage 6 in 2 blocks, picking 4');
   assert.ok(forest.mush > 0 && forest.logs > 0, `forest has mushrooms and fallen logs (${forest.mush}, ${forest.logs})`);
   console.log('PASS explorer region gift, acorns, roots, Plant Pot to apples, forest mushrooms and logs');
 

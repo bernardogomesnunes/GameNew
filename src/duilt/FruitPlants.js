@@ -1,17 +1,20 @@
 import {
-  FRUIT_PLANTS_BY_KIND, POT_BLOCK, GROWN, YOUNG_AT, GROWN_AT, REGROW_MIN, REGROW_MAX,
-  plantBlock, plantOf, isRipeSegment, ripeOf,
+  FRUIT_PLANTS_BY_KIND, POT_BLOCK, FRUIT_FROM, REGROW_DAYS, LOW_STAGE,
+  plantBlock, plantOf, isRipeSegment, segmentName, cellsAt, stageAtAge, ageOfStage, pickCount,
 } from '../config/fruitPlants.js';
 
 /**
- * Fruit plants in pots (FRUIT-4, config/fruitPlants.js). Like Saplings,
- * nothing ticks per plant: each remembers the game day it was sown, and
- * grow() sets its blocks to the look that day count has reached.
+ * Fruit plants in pots (FRUIT-4, POT-10, config/fruitPlants.js). Like
+ * Saplings, nothing ticks per plant: each remembers the game day it was sown,
+ * and grow() sets its blocks to the look that day count has reached.
  *
  * A record is keyed by the plant's base cell, the one just above the pot:
  *   { x, y, z, kind, at, pickedAt?, regrow? }
- * `at` is the game day it was sown. After a pick, `pickedAt` is that day and
- * `regrow` the days (1 or 2) until it bears again.
+ * `at` is the game day it was sown. The stage (1 to 6) comes from its age.
+ * Fruit first shows at stage 2; after a pick, `pickedAt` is that day and
+ * `regrow` the days (REGROW_DAYS) until it bears again. Saves from FRUIT-4
+ * (3 looks, regrow 1 to 2 days) load as they are: the age gives the stage,
+ * and a regrow longer than REGROW_DAYS is cut to it.
  */
 export class FruitPlants {
   constructor() {
@@ -41,67 +44,81 @@ export class FruitPlants {
     return plantOf(world.getBlock(x, by, z)) ? { x, y: by, z } : null;
   }
 
-  /** 'sprout', 'young' or 'grown': how far along it is on game day `today`. */
+  /** The stage, 1 to 6, on game day `today`; LOW_STAGE at most while it has no room to climb. */
   stageOn(rec, today) {
-    const days = FRUIT_PLANTS_BY_KIND.get(rec.kind).days;
-    const age = today - rec.at;
-    return age < days * YOUNG_AT ? 'sprout' : age < days * GROWN_AT ? 'young' : 'grown';
+    const s = stageAtAge(rec.kind, today - rec.at);
+    return rec.blocked ? Math.min(s, LOW_STAGE) : s;
   }
 
-  /** True when a grown plant carries fruit on game day `today`. */
+  /** The game day it next bears fruit (or bore it, if that is past). */
+  fruitDay(rec) {
+    return rec.pickedAt != null ? rec.pickedAt + (rec.regrow ?? REGROW_DAYS) : rec.at + ageOfStage(rec.kind, FRUIT_FROM);
+  }
+
+  /** True when the plant carries fruit on game day `today`. */
   ripeOn(rec, today) {
-    const days = FRUIT_PLANTS_BY_KIND.get(rec.kind).days;
-    if (rec.pickedAt != null) return today - rec.pickedAt >= (rec.regrow ?? REGROW_MAX);
-    return today - rec.at >= days;
+    return this.stageOn(rec, today) >= FRUIT_FROM && today >= this.fruitDay(rec) - 1e-9;
   }
 
-  /** Whole game days before the plant is next ripe: 0 once it is. */
+  /** Game hours (rounded up) before it bears fruit: 0 once it does. */
+  hoursLeft(rec, today) {
+    return Math.max(0, Math.ceil((this.fruitDay(rec) - today) * 24 - 1e-6));
+  }
+
+  /** Whole game days before it is ripe: 0 once it is. */
   daysLeft(rec, today) {
-    const days = FRUIT_PLANTS_BY_KIND.get(rec.kind).days;
-    const due = rec.pickedAt != null ? rec.pickedAt + (rec.regrow ?? REGROW_MAX) : rec.at + days;
-    return Math.max(0, Math.ceil(due - today));
+    return Math.max(0, Math.ceil(this.fruitDay(rec) - today));
   }
 
-  /** Marks the plant picked on `today`; it bears again after `regrow` days (1 to 2). */
-  markPicked(rec, today, rand = Math.random) {
+  /** Fruit a pick gives today: by the stage, 0 if it carries none. */
+  pickAmount(rec, today, rand = Math.random) {
+    return this.ripeOn(rec, today) ? pickCount(this.stageOn(rec, today), rand) : 0;
+  }
+
+  /** Marks the plant picked on `today`; it bears again REGROW_DAYS later. */
+  markPicked(rec, today) {
     rec.pickedAt = today;
-    rec.regrow = REGROW_MIN + Math.floor(rand() * (REGROW_MAX - REGROW_MIN + 1));
+    rec.regrow = REGROW_DAYS;
   }
 
   /** The blocks the plant should be, bottom to top: [{ dy, id }]. */
   wanted(rec, today) {
     const stage = this.stageOn(rec, today);
-    if (stage === 'sprout') return [{ dy: 0, id: plantBlock(rec.kind, 'sprout') }];
-    if (stage === 'young') return [{ dy: 0, id: plantBlock(rec.kind, 'young') }];
-    const ripe = this.ripeOn(rec, today);
-    return GROWN.map((seg, dy) => ({ dy, id: plantBlock(rec.kind, ripe ? ripeOf(seg) : seg) }));
+    const fruit = this.ripeOn(rec, today);
+    const out = [];
+    for (let cell = 0; cell < cellsAt(rec.kind, stage); cell++) out.push({ dy: cell, id: plantBlock(rec.kind, segmentName(stage, cell, fruit)) });
+    return out;
   }
 
   /**
    * Brings every loaded plant to the look its days say. Returns the cells it
    * changed as { x, y, z, prev, next }. A plant whose pot is gone, or whose
-   * base is no longer its own, is forgotten. A grown plant with no room above
-   * it waits as a young one (`blocked`).
+   * base is no longer its own, is forgotten. A vine or tree with no room for
+   * its second cell stays at LOW_STAGE (`blocked`) and still bears. Cells of
+   * the same plant above what it now fills (FRUIT-4's 4-high column) are cleared.
    */
   grow(world, today) {
     const changes = [];
+    const set = (x, y, z, id) => {
+      const prev = world.getBlock(x, y, z);
+      if (prev === id) return;
+      world.setBlock(x, y, z, id);
+      changes.push({ x, y, z, prev, next: id });
+    };
     for (const [key, r] of this.planted) {
       if (!world.hasChunk(r.x >> 4, r.z >> 4)) continue;
       const here = plantOf(world.getBlock(r.x, r.y, r.z));
       if (!here || here.kind !== r.kind || world.getBlock(r.x, r.y - 1, r.z) !== POT_BLOCK) { this.planted.delete(key); continue; }
-      let want = this.wanted(r, today);
-      const room = want.every(({ dy }) => {
+      const full = stageAtAge(r.kind, today - r.at);
+      let room = true;
+      for (let dy = 1; dy < cellsAt(r.kind, full); dy++) {
         const id = world.getBlock(r.x, r.y + dy, r.z);
-        return id === 0 || plantOf(id)?.kind === r.kind;
-      }) && world.inBounds(r.x, r.y + want.length - 1, r.z);
-      r.blocked = !room;
-      if (!room) want = [{ dy: 0, id: plantBlock(r.kind, 'young') }];
-      for (const { dy, id } of want) {
-        const prev = world.getBlock(r.x, r.y + dy, r.z);
-        if (prev === id) continue;
-        world.setBlock(r.x, r.y + dy, r.z, id);
-        changes.push({ x: r.x, y: r.y + dy, z: r.z, prev, next: id });
+        if (!world.inBounds(r.x, r.y + dy, r.z) || (id !== 0 && plantOf(id)?.kind !== r.kind)) room = false;
       }
+      r.blocked = !room;
+      const want = this.wanted(r, today);
+      for (const { dy, id } of want) set(r.x, r.y + dy, r.z, id);
+      for (let dy = want.length; plantOf(world.getBlock(r.x, r.y + dy, r.z))?.kind === r.kind && dy < 8; dy++) set(r.x, r.y + dy, r.z, 0);
     }
     return changes;
   }
@@ -117,7 +134,12 @@ export class FruitPlants {
     for (const r of Array.isArray(list) ? list : []) {
       if (!Number.isFinite(r?.x) || !Number.isFinite(r?.y) || !Number.isFinite(r?.z) || !Number.isFinite(r?.at) || !FRUIT_PLANTS_BY_KIND.has(r.kind)) continue;
       this.plant(r.x, r.y, r.z, r.kind, r.at);
-      if (Number.isFinite(r.pickedAt)) { const rec = this.get(r.x, r.y, r.z); rec.pickedAt = r.pickedAt; rec.regrow = r.regrow; }
+      if (Number.isFinite(r.pickedAt)) {
+        const rec = this.get(r.x, r.y, r.z);
+        rec.pickedAt = r.pickedAt;
+        // FRUIT-4 waited 1 to 2 days after a pick; POT-10 waits REGROW_DAYS.
+        rec.regrow = Number.isFinite(r.regrow) ? Math.min(r.regrow, REGROW_DAYS) : REGROW_DAYS;
+      }
     }
   }
 }
