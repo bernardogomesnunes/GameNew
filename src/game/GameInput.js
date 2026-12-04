@@ -14,6 +14,7 @@ import { MOBS_BY_ID } from '../config/mobs.js';
 import { BENCH_MACHINES } from '../duilt/BenchWork.js';
 import { bedPart, isChest, isCatapult, isPainting, stationOf, JAR_BLOCK, isShelf } from '../config/blocks.js';
 import { isJarItem } from '../duilt/Jars.js';
+import { fruitPlantCell } from './GameBuild.js';
 import { NIGHTSTONE_ORE, SKY_LIFT, STORAGE_CONTROLLER, STORAGE_INTERFACE, isTent, TIME_MACHINE, ARCHIVE, WAR_STANDARD } from '../config/blocks.js';
 import { WAY_OUT } from '../world/godCube.js';
 // Game.js imports this file and this file imports Game.js: swings is only read
@@ -363,6 +364,9 @@ export function secondaryAction() {
   if (aimed && aimed.block === WAR_STANDARD) return void this.takeStandard(aimed);
   // And at a catapult, Place takes hold of it.
   if (aimed && isCatapult(aimed.block)) return void this.manCatapult(aimed);
+  // POT-10: at a fruit plant, or the pot it grows in, Place picks the fruit.
+  const plantAt = this.duilt && fruitPlantCell(this.world, aimed);
+  if (plantAt) return void this.pickFruitPlant(plantAt.x, plantAt.y, plantAt.z);
   if (isJarItem(this.selectedItemId)) return void this.placeJar(); // FOOD-5
   // A full bucket takes the button too, instead of placing a block.
   const override = PLACE_OVERRIDE[this.selectedItemId] ?? (isFood(this.selectedItemId) ? 'throwSelected' : null);

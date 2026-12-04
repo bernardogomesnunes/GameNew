@@ -89,6 +89,7 @@ try {
     const { ITEMS_BY_ID } = await import('/src/config/items.js');
     const { BIOMES } = await import('/src/config/biomes.js');
     const { cropBlock } = await import('/src/config/crops.js');
+    const POT = (await import('/src/config/fruitPlants.js')).POT_BLOCK;
     const { LOG_SIDE_BASE } = await import('/src/config/blocks.js');
     const gen = g.world.gen;
     const p = g.player.position;
@@ -118,6 +119,16 @@ try {
     R.height = [0, 1, 2, 3].filter((i) => g.world.getBlock(x, y + 1 + i, z) !== 0).length;
     const before = d.inventory.countOf('apple');
     R.picked = g.pickFruitPlant(x, y + 1, z); R.apples = d.inventory.countOf('apple') - before;
+    // POT-10: Break on the pot and on the plant, by hand, picks and breaks nothing.
+    {
+      const rc = g.raycast, held = [g.selectedItemId, g.selectedBlockId];
+      g.selectedItemId = 'bare_hands';
+      for (const ty of [y, y + 1, y + 2]) {
+        try { g.raycast = () => ({ x, y: ty, z, placeX: x, placeY: ty + 1, placeZ: z, block: g.world.getBlock(x, ty, z), normal: { x: 0, y: 1, z: 0 } }); g.breakBlock(); } finally { g.raycast = rc; }
+      }
+      [g.selectedItemId, g.selectedBlockId] = held;
+      R.standing = g.world.getBlock(x, y, z) === POT && [1, 2].every((i) => g.world.getBlock(x, y + i, z) !== 0) && !!d.fruitPlants.get(x, y + 1, z);
+    }
     // Forest: mushrooms and fallen logs where the world is made.
     let at = null;
     for (let r = 0; r < 400 && !at; r += 16) for (let a = 0; a < 8; a++) {
@@ -143,7 +154,7 @@ try {
   assert.ok(more.acorns >= 1, `acorns drop from oak leaves (${more.acorns})`);
   console.log(JSON.stringify(more.dbg));
   assert.deepEqual(more.roots, [1, 1, 1], 'each crop gives a root');
-  assert.ok(more.planted && more.height === 4 && more.picked && more.apples >= 2, 'pot, seed, growth to 4 blocks, picking');
+  assert.ok(more.planted && more.height === 2 && more.picked && more.apples === 4 && more.standing, 'pot, seed, growth to stage 6 in 2 blocks, picking 4, a hand break leaves it standing');
   assert.ok(forest.mush > 0 && forest.logs > 0, `forest has mushrooms and fallen logs (${forest.mush}, ${forest.logs})`);
   console.log('PASS explorer region gift, acorns, roots, Plant Pot to apples, forest mushrooms and logs');
 

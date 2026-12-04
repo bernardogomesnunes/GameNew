@@ -14,7 +14,7 @@ import { STRUCTURES_BY_ID } from '../config/structures.js';
 import { AIR, WATER, BLOCKS_BY_ID, logOnFace, materialOf, isFlowing, turns, turned, doorPart, doorBlock, mirrored, isChest, isCatapult, isFluid, trapdoorOnFace, slabOnFace, slabMerge, panelOnFace, stationOf, pairPart, pairOther, isPainting, isShelf, SHELF, CHISELLED, STORAGE_CONTROLLER, STORAGE_INTERFACE } from '../config/blocks.js';
 import { SAPLING, SAPLING_GROUND } from '../duilt/Saplings.js';
 import { mushyOf } from '../duilt/MushyLogs.js';
-import { plantOf, isRipeSegment, POT_BLOCK, FRUIT_PLANTS_BY_KIND, PICK_MIN, PICK_MAX } from '../config/fruitPlants.js';
+import { plantOf, POT_BLOCK, FRUIT_PLANTS_BY_KIND, STAGES, PICK_BY_STAGE, REGROW_HOURS, cellsAt, LOW_STAGE } from '../config/fruitPlants.js';
 import { LOGS } from '../world/leafDecay.js';
 import { toolEffectiveness, itemName, ITEMS_BY_ID, isTool, BARE_HANDS, ITEM_FOR_BLOCK } from '../config/items.js';
 import { cropOf } from '../config/crops.js';
@@ -644,6 +644,7 @@ export function breakBlock() {
 
   let wornBy = null;
   if (this.duilt) {
+    if (this.tapFruitPlant(hit)) { this.digTarget = null; return; } // POT-10: picks, never breaks
     const key = `${hit.x},${hit.y},${hit.z}`;
     const isNewTarget = !this.digTarget || this.digTarget.key !== key;
     const { ms, blocked, tier } = this.breakDelayFor(this.world.getBlock(hit.x, hit.y, hit.z));
@@ -845,66 +846,82 @@ export function mushyHint(hit) {
 }
 
 /**
- * FRUIT-4: what breaking does around a fruit plant in a pot. A hit on the
- * upper cells of a grown plant is never a break: it picks the fruit if ripe,
- * and leaves the plant standing. Taking away the pot, or the plant's base (or
- * its sprout or young form), takes the whole plant, cell by cell.
+ * FRUIT-4, POT-10: a fruit plant goes whole or not at all. Taking away its
+ * pot, or any cell of it (an axe, a clearing tool), takes every cell of the
+ * plant, and DuiltGame.onBlocksBroken gives the seed back. A tap by hand
+ * never gets here: breakBlock sends it to tapFruitPlant first.
  */
 export function withPlants(changes) {
   const dups = (list, x, y, z) => list.some((o) => o.x === x && o.y === y && o.z === z);
-  const out = [];
   const extra = [];
-  const pots = changes.filter((c) => c.prev === POT_BLOCK && c.next !== POT_BLOCK);
+  const add = (x, y, z) => {
+    if (dups(changes, x, y, z) || dups(extra, x, y, z)) return;
+    extra.push({ x, y, z, prev: this.world.getBlock(x, y, z), next: AIR });
+  };
   for (const c of changes) {
-    const p = plantOf(c.prev);
-    if (!p || !this.duilt) { out.push(c); continue; }
-    const potGoes = pots.some((o) => o.x === c.x && o.z === c.z && o.y === c.y - 1)
-      || changes.some((o) => o.x === c.x && o.z === c.z && o.y < c.y && o.y >= c.y - 4 && plantOf(o.prev) && !plantOf(o.next));
-    const wholeThing = ['sprout', 'young', 'base'].includes(p.segment);
-    if (c.next === AIR && !wholeThing && !potGoes) {
-      this.pickFruitPlant(c.x, c.y, c.z);
-      continue;
-    }
-    out.push(c);
+    const pot = c.prev === POT_BLOCK && c.next !== POT_BLOCK;
+    const plant = plantOf(c.prev) && !plantOf(c.next);
+    if (!pot && !plant) continue;
+    if (plant) for (let y = c.y - 1; plantOf(this.world.getBlock(c.x, y, c.z)); y--) add(c.x, y, c.z);
+    for (let y = c.y + 1; plantOf(this.world.getBlock(c.x, y, c.z)); y++) add(c.x, y, c.z);
   }
-  // Whatever the plant stood on or in goes: every cell of its column above.
-  for (const c of out) {
-    const takes = (c.prev === POT_BLOCK && c.next !== POT_BLOCK) || (plantOf(c.prev) && !plantOf(c.next));
-    if (!takes) continue;
-    for (let y = c.y + 1; plantOf(this.world.getBlock(c.x, y, c.z)); y++) {
-      if (dups(out, c.x, y, c.z) || dups(extra, c.x, y, c.z)) continue;
-      extra.push({ x: c.x, y, z: c.z, prev: this.world.getBlock(c.x, y, c.z), next: AIR });
-    }
-  }
-  return extra.length ? [...out, ...extra] : out;
+  return extra.length ? [...changes, ...extra] : changes;
+}
+
+const isAxe = (id) => id === 'axe' || id === 'dragon_axe' || /^axe_/.test(id ?? '');
+
+/** The plant cell a hit means: the cell itself, or the one above a pot that holds a plant. Null otherwise. */
+export function fruitPlantCell(world, hit) {
+  if (!hit) return null;
+  if (plantOf(hit.block)) return { x: hit.x, y: hit.y, z: hit.z };
+  if (hit.block === POT_BLOCK && plantOf(world.getBlock(hit.x, hit.y + 1, hit.z))) return { x: hit.x, y: hit.y + 1, z: hit.z };
+  return null;
 }
 
 /**
- * Hitting a fruit plant: picks 2 to 4 fruit if it is ripe, and it bears again
- * in 1 to 2 game days. Not ripe, it says how long.
+ * POT-10: Break (a tap) on a fruit plant or its pot picks the fruit and
+ * breaks nothing. True when it was handled. With an axe, aimed at the plant
+ * itself, it is not: the break goes ahead and digs the plant up.
+ */
+export function tapFruitPlant(hit) {
+  if (!this.duilt) return false;
+  const at = fruitPlantCell(this.world, hit);
+  if (!at) return false;
+  if (isAxe(this.selectedItemId) && plantOf(hit.block)) return false;
+  this.pickFruitPlant(at.x, at.y, at.z);
+  if (this.breakOnce) this.setBreaking?.(false);
+  return true;
+}
+
+/**
+ * Picking a fruit plant: fruit by its stage (PICK_BY_STAGE), and it bears
+ * again REGROW_HOURS later, at whatever stage it has reached by then. The
+ * plant and the pot stay. With no fruit on it, it says when there will be.
  */
 export function pickFruitPlant(x, y, z) {
-  const base = this.duilt.fruitPlants.baseOf(this.world, x, y, z);
-  const rec = base && this.duilt.fruitPlants.get(base.x, base.y, base.z);
+  const fp = this.duilt.fruitPlants;
+  const base = fp.baseOf(this.world, x, y, z);
+  const rec = base && fp.get(base.x, base.y, base.z);
   if (!rec) return false;
   const today = this.duilt.days;
   const spec = FRUIT_PLANTS_BY_KIND.get(rec.kind);
-  if (this.duilt.fruitPlants.stageOn(rec, today) !== 'grown' || !this.duilt.fruitPlants.ripeOn(rec, today)) {
+  const rand = this.duilt.rand ? () => this.duilt.rand() : Math.random;
+  const stage = fp.stageOn(rec, today);
+  const n = fp.pickAmount(rec, today, rand);
+  if (!n) {
     const now = performance.now();
     if (!this.plantHintAt || now - this.plantHintAt > 1500) {
       this.plantHintAt = now;
-      this.ui?.toast({ kind: 'xp', title: `${spec.name} is not ripe`, body: this.fruitPlantHint({ x, y, z, block: this.world.getBlock(x, y, z) }) });
+      this.ui?.toast({ kind: 'xp', title: `No fruit on the ${spec.name.toLowerCase()} yet`, body: `${this.fruitPlantHint({ x, y, z, block: this.world.getBlock(x, y, z) })}. An axe digs it up` });
     }
     return false;
   }
-  const rand = this.duilt.rand ? () => this.duilt.rand() : Math.random;
-  const n = PICK_MIN + Math.floor(rand() * (PICK_MAX - PICK_MIN + 1));
-  this.duilt.fruitPlants.markPicked(rec, today, rand);
-  const changes = this.duilt.fruitPlants.grow(this.world, today);
+  fp.markPicked(rec, today);
+  const changes = fp.grow(this.world, today);
   if (changes.length) this.remeshDirty?.();
   const gained = this.duilt.collect({ [spec.fruit]: n });
   const got = Object.values(gained).reduce((a, b) => a + b, 0);
-  this.ui?.toast({ kind: 'xp', title: `Picked ${got || n} ${itemName(spec.fruit).toLowerCase()}`, body: `The ${spec.name.toLowerCase()} bears again in ${rec.regrow} ${rec.regrow > 1 ? 'days' : 'day'}` });
+  this.ui?.toast({ kind: 'xp', title: `Picked ${got || n} ${itemName(spec.fruit).toLowerCase()}`, body: `Stage ${stage} of ${STAGES} · more fruit in ${REGROW_HOURS} h` });
   return true;
 }
 
@@ -928,7 +945,7 @@ export function potRefusal(world, t, held) {
 
 /**
  * What a fruit plant or its pot under the crosshair says. The pot and every
- * cell of the plant give the same line: name, how far along, what to do.
+ * cell of the plant give the same line: name, stage, fruit or when it comes.
  */
 export function fruitPlantHint(hit) {
   let { x, y, z } = hit;
@@ -940,16 +957,19 @@ export function fruitPlantHint(hit) {
   }
   const spec = p && FRUIT_PLANTS_BY_KIND.get(p.kind);
   if (!spec) return null;
-  const base = this.duilt.fruitPlants.baseOf(this.world, x, y, z);
-  const rec = base && this.duilt.fruitPlants.get(base.x, base.y, base.z);
-  if (!rec) return `${spec.name} · break it to take it back`;
-  const stage = this.duilt.fruitPlants.stageOn(rec, this.duilt.days);
-  if (rec.blocked) return `${spec.name} · ${stage}, needs 4 blocks of room above its pot`;
-  const ripe = stage === 'grown' && this.duilt.fruitPlants.ripeOn(rec, this.duilt.days);
-  if (ripe) return `${spec.name} · ripe: hit it to pick the fruit`;
-  const left = this.duilt.fruitPlants.daysLeft(rec, this.duilt.days);
-  const word = stage === 'grown' ? 'grown' : stage === 'young' ? 'young' : 'seedling';
-  return `${spec.name} · ${word}, ${left > 1 ? `fruit in ${left} days` : 'fruit by tomorrow'}`;
+  const fp = this.duilt.fruitPlants;
+  const base = fp.baseOf(this.world, x, y, z);
+  const rec = base && fp.get(base.x, base.y, base.z);
+  if (!rec) return `${spec.name} · dig it up with an axe`;
+  const today = this.duilt.days;
+  const stage = fp.stageOn(rec, today);
+  const room = rec.blocked && cellsAt(rec.kind, STAGES) > 1 ? ` · needs 2 blocks of room above its pot to grow past stage ${LOW_STAGE}` : '';
+  const head = `${spec.name} · stage ${stage} of ${STAGES}`;
+  if (fp.ripeOn(rec, today)) {
+    const [lo, hi] = PICK_BY_STAGE[stage];
+    return `${head} · ${lo === hi ? lo : `${lo}-${hi}`} ${itemName(spec.fruit).toLowerCase()} ready: tap to pick${room}`;
+  }
+  return `${head} · fruit in ${Math.max(1, fp.hoursLeft(rec, today))} h${room}`;
 }
 
 /** What a sapling under the crosshair says: how long until it's a tree. */

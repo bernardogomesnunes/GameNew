@@ -815,6 +815,7 @@ export class Game {
   mushyHint(...args) { return GameBuild.mushyHint.apply(this, args); }
   withPlants(...args) { return GameBuild.withPlants.apply(this, args); }
   pickFruitPlant(...args) { return GameBuild.pickFruitPlant.apply(this, args); }
+  tapFruitPlant(...args) { return GameBuild.tapFruitPlant.apply(this, args); }
   fruitPlantHint(...args) { return GameBuild.fruitPlantHint.apply(this, args); }
   saplingHint(...args) { return GameBuild.saplingHint.apply(this, args); }
   withUprooted(...args) { return GameBuild.withUprooted.apply(this, args); }
@@ -3858,7 +3859,7 @@ export class Game {
     const sprouted = this.duilt.fruitPlants.grow(this.world, this.duilt.days);
     if (sprouted.length) {
       this.remeshDirty();
-      if (sprouted.some((c) => plantOf(c.next)?.segment.endsWith('_ripe') && !plantOf(c.prev)?.segment.endsWith('_ripe'))) this.ui?.toast({ kind: 'xp', title: 'A fruit plant is ripe', body: 'Hit it to pick the fruit' });
+      if (sprouted.some((c) => plantOf(c.next)?.segment.endsWith('_ripe') && !plantOf(c.prev)?.segment.endsWith('_ripe'))) this.ui?.toast({ kind: 'xp', title: 'A fruit plant has fruit', body: 'Tap it to pick the fruit' });
     }
     // PLAY-15: Mushy Logs, through their stages.
     const flushed = this.duilt.mushyLogs.grow(this.world, this.duilt.days);

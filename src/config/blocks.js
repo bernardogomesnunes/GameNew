@@ -28,7 +28,7 @@
 // the same pale middle.
 import { CROPS, RIPE, cropBaseOf } from './crops.js';
 import { blockColour } from './palette.js';
-import { FRUIT_PLANTS, SEGMENTS as PLANT_SEGMENTS, POT_BLOCK, PLANT_BASE } from './fruitPlants.js';
+import { FRUIT_PLANTS_BY_KIND, PLANT_BLOCKS, LEGACY_PLANT_BLOCKS, POT_BLOCK } from './fruitPlants.js';
 
 /** Flowing water of level L is block FLOW_BASE + L, for L in 1..7. */
 const FLOW_BASE = 49;
@@ -1156,15 +1156,12 @@ for (const b of BLOCKS) {
 // a seed on a pot; they have no item of their own, so breaking one drops
 // nothing here (DuiltGame.onBlocksBroken gives the seed back).
 BLOCKS.push({ id: POT_BLOCK, name: 'Plant Pot', glyph: 'bucket', color: 0xb85f3c, shape: 'plant_pot', material: 'stone', unlock: null });
-FRUIT_PLANTS.forEach((p, k) => {
-  PLANT_SEGMENTS.forEach((segment, s) => {
-    BLOCKS.push({
-      id: PLANT_BASE + k * PLANT_SEGMENTS.length + s,
-      name: segment.endsWith('_ripe') ? `Ripe ${p.name}` : p.name,
-      glyph: 'sprout', color: p.leaf, shape: `fplant_${p.kind}_${segment}`, material: 'plant', unlock: null,
-    });
-  });
-});
+// POT-10: one block per stage, cell and fruit (PLANT_BLOCKS, 900 on); FRUIT-4's
+// 580 to 615 stay so old worlds still draw, as the stage they map to.
+for (const b of [...LEGACY_PLANT_BLOCKS, ...PLANT_BLOCKS]) {
+  const p = FRUIT_PLANTS_BY_KIND.get(b.kind);
+  BLOCKS.push({ id: b.id, name: b.fruit ? `Ripe ${p.name}` : p.name, glyph: 'sprout', color: p.leaf, shape: b.shape, material: 'plant', unlock: null });
+}
 
 export const BLOCKS_BY_ID = new Map(BLOCKS.map((b) => [b.id, b]));
 

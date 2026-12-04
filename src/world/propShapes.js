@@ -1,6 +1,6 @@
 import { CROPS, RIPE, cropBoxes } from '../config/crops.js';
 import { toneHex } from '../config/blocks.js';
-import { FRUIT_PLANTS, SEGMENTS as PLANT_SEGMENTS, plantBoxes, potBoxes } from '../config/fruitPlants.js';
+import { PLANT_BLOCKS, plantBoxes, potBoxes } from '../config/fruitPlants.js';
 
 /**
  * What a non-cube block actually looks like: a handful of boxes in unit-cell
@@ -1324,4 +1324,4 @@ PROP_SHAPES.cauldron = [
 
 // FRUIT-3, FRUIT-4: the Plant Pot and every segment of every fruit plant.
 PROP_SHAPES.plant_pot = potBoxes();
-for (const p of FRUIT_PLANTS) for (const s of PLANT_SEGMENTS) PROP_SHAPES[`fplant_${p.kind}_${s}`] = plantBoxes(p.kind, s);
+for (const b of PLANT_BLOCKS) PROP_SHAPES[b.shape] = plantBoxes(b.kind, b.segment);
