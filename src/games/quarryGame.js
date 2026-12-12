@@ -172,7 +172,7 @@ export const quarryGame = {
     const lit = round.blocks[round.order[round.lit]];
     if (!lit || round.cracks >= QUARRY_CRACKS || lit.userData.split) return;
     // The lit block pulses a warm glow, like the tree's lit log.
-    lit.material.emissive.setHex(0x5a4410).multiplyScalar(0.6 + 0.4 * Math.sin(round.t * 5));
+    lit.material.emissive.setHex(0x9a7418).multiplyScalar(0.65 + 0.35 * Math.sin(round.t * 5));
   },
 
   made: (round) => yieldFor(QUARRY_ROUND, round.cracks),

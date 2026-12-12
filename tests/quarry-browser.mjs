@@ -101,10 +101,19 @@ try {
     g.selectHotbarSlot(3);
     const frame = () => { g.renderer.info.reset(); g.renderer.render(g.scene, g.camera); const i = g.renderer.info; return { geometries: i.memory.geometries, textures: i.memory.textures }; };
     const settle = () => new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
+    // Geometries of everything but the world's chunk meshes, which a restored wall rebuilds (the rebuild frees the old mesh a frame late).
+    const own = () => {
+      const skip = new Set();
+      for (const c of g.world.allChunks()) for (const m of [c.mesh ?? []].flat()) m.traverse?.((o) => skip.add(o));
+      const geos = new Set();
+      g.scene.traverse((o) => { if (o.geometry && !skip.has(o)) geos.add(o.geometry); });
+      return geos.size;
+    };
     g.startHandQuarry(qc.s); frame(); g.endMachine(); frame();
     for (let i = 0; i < 30; i++) await settle();
     const pose = { p: g.camera.position.clone(), q: g.camera.quaternion.clone() };
     const baseline = frame();
+    baseline.own = own();
     g.startHandQuarry(qc.s);
     const during = frame();
     const sh = g.buildingGame, hits = new Set();
@@ -115,9 +124,11 @@ try {
     g.endMachine();
     g.camera.position.copy(pose.p); g.camera.quaternion.copy(pose.q);
     const after = frame();
+    after.own = own();
     return { baseline, during, after, stage: stageGeos.size + stageMats.size, disposed: hits.size, fog: g.scene.fog?.constructor?.name ?? null };
   });
-  assert.equal(leak.after.geometries, leak.baseline.geometries, `geometries back to ${leak.baseline.geometries} after Leave (${leak.after.geometries})`);
+  assert.equal(leak.after.own, leak.baseline.own, `scene geometries outside the chunk meshes back to ${leak.baseline.own} after Leave (${leak.after.own})`);
+  assert.ok(leak.after.geometries - leak.baseline.geometries <= 2 * 4, `chunk rebuild noise only: ${leak.baseline.geometries} to ${leak.after.geometries}`);
   assert.equal(leak.after.textures, leak.baseline.textures, 'textures back to the baseline after Leave');
   assert.equal(leak.disposed, leak.stage, `every stage geometry and material was disposed (${leak.disposed} of ${leak.stage})`);
   assert.ok(leak.stage > 10, 'the stage had geometries to dispose');
