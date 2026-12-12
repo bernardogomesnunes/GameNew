@@ -1372,7 +1372,7 @@ Owner, 1 December: "Minigames and gameplay mechanics are key for this game. I'd 
 | MINI-12 | **Quarry in 3D.** The timing marker goes. A real rock face from the quarry's region in a close-up; hit cracks with the pickaxe. Uses MINI-11. | Medium | planned |
 | MINI-13 | **Mine in 3D.** The timing marker goes. A real seam wall in a close-up; pick the ore blocks out of the stone. Uses MINI-11. | Medium | planned |
 | MINI-14 | **Forest, farm and pen games much better.** Owner: "the ones that already have a 3D version need to be substantially improved". Each moves onto the MINI-11 shell and gains richer play and feedback. | Large | planned |
-| MINI-15 | **Temple: praying.** A prayer mini game at the temple that pays its devotion. Uses MINI-11. | Medium | planned |
+| MINI-15 | **Temple: praying.** A prayer mini game at the temple that pays its devotion. Uses MINI-11. | Medium | in review (#464, stacks on #460) |
 | MINI-16 | **Tavern games in levels.** Darts first, more tavern games unlocked by tavern level. Pays the tavern's gold. Uses MINI-11. | Large | planned |
 | MINI-17 | **The market makes nothing.** Owner: "market should not produce anything since there are traders inside". Its 2 h output of vegetables, apple and planks goes; the traders stay. | Small | planned |
 | MINI-18 | **No game for kiln, town hall and village.** Kiln work happens at its oven; town hall and village stay passive. Their panels say so. | Small | planned |
