@@ -36,7 +36,7 @@ import { inCellar } from './Cellar.js'; // FOOD-7
 import { ITEM_FOR_BLOCK, ITEMS_BY_ID, ITEMS, itemName, isTool, isFood, stackLimit, migrateSavedItems } from '../config/items.js';
 import { MILESTONES } from '../config/skills.js';
 import { STRUCTURES, STRUCTURES_BY_ID, structuresForAge, hasLevels, producesAt, intervalAt, yieldAt, scaleProduce, forestYield, PRODUCTION_PACE, FOREST_WOODS } from '../config/structures.js';
-import { HandWork, isAxeItem } from './HandWork.js'; // WORK-2
+import { HandWork, isAxeItem, isPickaxeItem } from './HandWork.js'; // WORK-2
 import { AIR, BLOCKS_BY_ID, isFluid, doorPart, stationOf, JAR_BLOCK, SHELF } from '../config/blocks.js';
 import { WEAR_SLOTS, HIT_CAUSES, throughArmour } from '../config/armour.js';
 import { lootFor, LOOT } from './Loot.js';
@@ -280,6 +280,7 @@ export class DuiltGame {
       staffed: (s) => !this.sandbox && this.settlers.staffedIds().has(s.id),
       deliver: (payload) => this.structures.deliver(payload),
       hasAxe: () => this.inventory.slots.some((x) => x && isAxeItem(x.id)), // MINI-1
+      hasPickaxe: () => this.inventory.slots.some((x) => x && isPickaxeItem(x.id)), // MINI-11b
       useTool: (id, n) => this.inventory.useTool(id, n),
     });
     // CRAFT3D-1: each carpentry counter's furniture in progress.

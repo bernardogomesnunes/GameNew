@@ -2619,3 +2619,7 @@ body.is-sleeping #building-hint { visibility: hidden; }
   background: var(--panel); border: 1px solid var(--panel-border); border-radius: 9px; padding: 6px 10px; font-size: 12px; line-height: 1.35;
 }
 .hand-tip[hidden] { display: none; }
+/* MINI-11: the shared building-game bar */
+.game-bar .game-chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 6px; font-size: 13px; }
+.game-bar .game-chip { padding: 2px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.18); }
+.game-bar .game-none { opacity: 0.6; }

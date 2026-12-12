@@ -38,6 +38,9 @@ export const HAND_GAMES = {
 /** An axe: the item the forest game's tool needs (glyph axe, fast on wood). */
 export const isAxeItem = (id) => { const it = ITEMS_BY_ID.get(id); return it?.glyph === 'axe' && it.effectiveness?.wood === 'fast'; };
 
+/** A pickaxe: the item the quarry and mine games need (glyph pickaxe, any metal). */
+export const isPickaxeItem = (id) => ITEMS_BY_ID.get(id)?.glyph === 'pickaxe';
+
 /** The game for a building type, or null when it has none. */
 export const gameFor = (type) => HAND_GAMES[type] ?? null;
 
@@ -81,8 +84,8 @@ export const landed = (pos, target, width) => Math.abs(pos - target) <= width / 
  * in a store or the bag and says whether they fit.
  */
 export class HandWork {
-  constructor({ produces, cycleSeconds, staffed = () => false, deliver, hasAxe = null, useTool = null }) {
-    Object.assign(this, { produces, cycleSeconds, staffed, deliver, hasAxe, useTool });
+  constructor({ produces, cycleSeconds, staffed = () => false, deliver, hasAxe = null, hasPickaxe = null, useTool = null }) {
+    Object.assign(this, { produces, cycleSeconds, staffed, deliver, hasAxe, hasPickaxe, useTool });
     /** structure id -> { left: seconds of rest, credit: { item: n } } */
     this.state = new Map();
   }
@@ -100,7 +103,9 @@ export class HandWork {
 
   /**
    * { ok, reason, left, game } whether `s` can be worked by hand now. A
-   * forest also needs an axe in the bag.
+   * forest also needs an axe in the bag; a quarry or mine that is a close-up
+   * game (MINI-11b) needs a pickaxe, the same way. The bar games before them
+   * need none.
    */
   status(s) {
     const game = gameFor(s?.type);
@@ -108,6 +113,7 @@ export class HandWork {
     if (this.staffed(s)) return { ok: false, reason: 'A villager works here.', game };
     if (!Object.keys(this.produces(s)).length) return { ok: false, reason: s.type === 'farm' ? 'Sow a seed in the farm first.' : s.type === 'pen' ? 'No animals in the pen.' : 'It makes nothing yet.', game };
     if (s.type === 'forest' && this.hasAxe && !this.hasAxe()) return { ok: false, reason: 'You need an axe. Make a Stone Axe from wood and stone.', game };
+    if ((s.type === 'quarry' || s.type === 'mine') && game.closeUp && this.hasPickaxe && !this.hasPickaxe()) return { ok: false, reason: 'You need a pickaxe. Make a Stone Pickaxe from wood and stone.', game };
     const left = this.left(s);
     if (left > 0) return { ok: false, reason: 'Resting.', left, game };
     return { ok: true, left: 0, game };
@@ -126,21 +132,48 @@ export class HandWork {
   }
 
   /**
-   * MINI-1: a close-up game ended with `made` goods. Re-checks the building,
-   * delivers (`deliver` overrides the default store-then-bag delivery),
-   * charges `tool` = { id, wear } and rests a full round. Nothing is given,
-   * worn or rested on a refusal. Returns { ok, made, left, tool } or
-   * { ok:false, reason }. `tool` in the result is useTool's answer ('worn' when it broke).
+   * MINI-1, MINI-11b: a close-up game was finished with `made` goods. Re-checks
+   * the building, delivers (`deliver` overrides the default store-then-bag
+   * delivery), charges `tool` = { id, wear } and starts the rest. `items`, the
+   * count of items the round made (quarry, mine, tavern), rests
+   * max(MIN_REST, round(items x secondsPerItem)); without it the rest is a
+   * full round. `credit`, from `planItems`, replaces the building's saved
+   * credit, and only when this pays. Nothing is given, worn, rested or
+   * credited on a refusal, and a game that is left before it finishes never
+   * calls this at all (owner, 12 December: Leave cancels).
+   * Returns { ok, made, left, tool } or { ok:false, reason }. `tool` in the
+   * result is useTool's answer ('worn' when it broke).
    */
-  finishMade(s, made, { tool = null, deliver = null } = {}) {
+  finishMade(s, made, { tool = null, deliver = null, credit = null, items = null } = {}) {
     const st = this.status(s);
     if (!st.ok) return { ok: false, reason: st.reason === 'A villager works here.' ? 'A villager works here now.' : st.reason, ...(st.left ? { left: st.left } : {}) };
     if (!(deliver ?? this.deliver)(made)) return { ok: false, reason: 'No room for it in your bag or a storehouse.' };
     const worn = tool && this.useTool ? this.useTool(tool.id, tool.wear) : null;
-    const left = this.fullRest(s);
+    const left = items == null ? this.fullRest(s) : Math.max(MIN_REST, Math.round(items * this.secondsPerItem(s)));
     const entry = this.state.get(s.id) ?? { left: 0, credit: {} };
-    this.state.set(s.id, { left, credit: entry.credit });
+    this.state.set(s.id, { left, credit: credit ? { ...credit } : entry.credit });
     return { ok: true, made, left, tool: worn };
+  }
+
+  /**
+   * MINI-11b: the `n` items a round will make at `s`, picked now by the same
+   * weighted credit rule `finish` uses, so the long-run mix is unchanged.
+   * Returns { items: [id, ...], credit } and saves nothing; pass `credit` to
+   * `finishMade` and it is saved only if the round pays.
+   */
+  planItems(s, n) {
+    const table = this.produces(s);
+    const total = Object.values(table).reduce((t, v) => t + v, 0);
+    const credit = { ...(this.state.get(s.id)?.credit ?? {}) };
+    const items = [];
+    if (!(total > 0)) return { items, credit };
+    for (let i = 0; i < n; i++) {
+      for (const [id, v] of Object.entries(table)) credit[id] = (credit[id] ?? 0) + v;
+      const pick = Object.keys(table).reduce((a, b) => (credit[b] > credit[a] ? b : a));
+      credit[pick] -= total;
+      items.push(pick);
+    }
+    return { items, credit };
   }
 
   /**
@@ -152,17 +185,13 @@ export class HandWork {
     if (!st.ok) return { ok: false, reason: st.reason };
     if (st.game.closeUp) return { ok: false, reason: 'Start it from the building panel.' };
     const n = Math.max(0, Math.min(SWINGS, Math.floor(hits) || 0));
-    const table = this.produces(s);
-    const entry = this.state.get(s.id) ?? { left: 0, credit: {} };
-    const total = Object.values(table).reduce((t, v) => t + v, 0);
-    const credit = { ...entry.credit };
     let made = {};
+    let credit = { ...(this.state.get(s.id)?.credit ?? {}) };
     if (st.game.yields) made = yieldFor(st.game.yields, n);
-    else for (let i = 0; i < n; i++) {
-      for (const [id, v] of Object.entries(table)) credit[id] = (credit[id] ?? 0) + v;
-      const pick = Object.keys(table).reduce((a, b) => (credit[b] > credit[a] ? b : a));
-      credit[pick] -= total;
-      made[pick] = (made[pick] ?? 0) + 1;
+    else {
+      const plan = this.planItems(s, n);
+      credit = plan.credit;
+      for (const id of plan.items) made[id] = (made[id] ?? 0) + 1;
     }
     if (Object.keys(made).length && !this.deliver(made)) return { ok: false, reason: 'No room for it in your bag or a storehouse.' };
     const left = Math.max(MIN_REST, Math.round(n * this.secondsPerItem(s)));
