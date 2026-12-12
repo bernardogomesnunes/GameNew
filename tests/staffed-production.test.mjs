@@ -8,7 +8,8 @@ import { Settlers } from '../src/duilt/Settlers.js';
 import { generateDuiltWorld } from '../src/world/StarterWorld.js';
 import { DuiltGame, WORK_GRACE_DAYS } from '../src/duilt/DuiltGame.js';
 import { TRADES, tradeFor, TRADE_IDS } from '../src/config/settlers.js';
-import { STRUCTURES_BY_ID, makesGoods } from '../src/config/structures.js';
+import { STRUCTURES_BY_ID, makesGoods, producesAt } from '../src/config/structures.js';
+import { JOB_FOR_BUILDING } from '../src/config/outfits.js';
 
 let f = 0;
 const ok = (n, c) => { console.log((c ? 'PASS ' : 'FAIL ') + n); if (!c) f++; };
@@ -109,6 +110,12 @@ const quarryGame = (bus = null) => {
 ok('three trades', TRADE_IDS.join() === 'farmer,woodworker,engineer');
 ok('trade of buildings', tradeFor('farm') === 'farmer' && tradeFor('pen') === 'farmer' && tradeFor('forest') === 'woodworker' && tradeFor('quarry') === 'engineer' && tradeFor('mine') === 'engineer' && tradeFor('market') === null);
 ok('every listed building makes goods', Object.values(TRADES).every((t) => t.buildings.every((b) => makesGoods(STRUCTURES_BY_ID.get(b)))));
+{
+  const market = STRUCTURES_BY_ID.get('market');
+  ok('MINI-17: the market produces nothing', Object.keys(market.produces ?? {}).length === 0 && !market.everySeconds && !market.fromCrops && !market.fromAnimals);
+  ok('MINI-17: so it is not makesGoods and asks for no villager', !makesGoods(market) && !JOB_FOR_BUILDING.market);
+  ok('MINI-17: its levels still exist and produce nothing', market.tiers.length === 4 && market.tiers.every((t) => Object.keys(producesAt(market, market.tiers.indexOf(t))).length === 0));
+}
 ok('a pen counts as making goods', makesGoods(STRUCTURES_BY_ID.get('pen')) && !makesGoods(STRUCTURES_BY_ID.get('house')));
 
 function town() {

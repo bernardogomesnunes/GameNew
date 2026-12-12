@@ -79,8 +79,8 @@ const freeOf = (g, type) => g.jobs.workOptions().find((k) => k.type === type)?.f
   const hall = mk('work_hall', 0, 0), home = mk('house', 8, 8), m = mk('market', 20, 20);
   mk('temple', 30, 30); mk('kiln', 40, 40);
   person(1, home);
-  ok('market, temple and kiln are workplaces too', g.jobs.workOptions().map((o) => o.type).sort().join() === 'kiln,market,temple');
-  ok('a villager can be sent to a market', g.jobs.assign(1, 'work:market', hall.id).ok && g.settlers.people[0].workId === m.id);
+  ok('temple and kiln are workplaces, a market is not (MINI-17)', g.jobs.workOptions().map((o) => o.type).sort().join() === 'kiln,temple');
+  ok('a villager cannot be sent to a market', !g.jobs.assign(1, 'work:market', hall.id).ok && g.settlers.people[0].workId !== m.id);
 }
 console.log(f ? `${f} failed` : 'all passed');
 process.exit(f ? 1 : 0);

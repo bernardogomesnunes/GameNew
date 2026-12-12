@@ -690,10 +690,10 @@ export const STRUCTURES = [
         say: () => 'Build it among your town, not out in a field',
       },
     ],
-    // Requested directly: no building should hand over more than 10-15 of
-    // anything in a day — see the farm's own note above for the same fix.
-    produces: { vegetables: 1, apple: 1, planks: 1 },
-    everySeconds: 7200,
+    // MINI-17, asked for directly: "market should not produce anything
+    // since there are traders inside". No produces, no clock: it is not
+    // makesGoods, so no villager is needed and none is asked for. Its
+    // traders sell and buy (config/traders.js).
     skill: 'politics',
   },
 
@@ -1731,7 +1731,8 @@ for (const spec of STRUCTURES) {
 
 // PLAY-11: the Factory makes nothing by itself but climbs the standard ladder;
 // each level's `yield` is its lines' daily cap over 12 (structures/Factory.js).
-for (const spec of STRUCTURES) if (spec.id === 'factory') spec.tiers = standardTiers(spec);
+for (const spec of STRUCTURES) if (spec.id === 'factory' || spec.id === 'market') spec.tiers = standardTiers(spec);
+// MINI-17: the Market makes nothing either; its levels bring traders and order slots (config/traders.js).
 
 export const STRUCTURES_BY_ID = new Map(STRUCTURES.map((s) => [s.id, s]));
 
