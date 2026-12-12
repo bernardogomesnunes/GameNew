@@ -131,6 +131,7 @@ export class BuildingGame {
     if (!this.round || this.result || this.module.done(this.round)) return null;
     if (this.wrongTool) { this.bar.flash?.(); return null; }
     this.camera.updateMatrixWorld(true);
+    this.stage.group.updateMatrixWorld(true); // meshes added since the last frame
     this.ray.setFromCamera({ x: ndcX, y: ndcY }, this.camera);
     const hit = this.ray.intersectObjects(this.module.targets(this.round), false)[0];
     return this.strike(hit?.object ?? null, hit?.point ?? null);
