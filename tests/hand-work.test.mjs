@@ -1,8 +1,8 @@
-// WORK-2: four hand-work mini games (forest, quarry, mine, farm). The forest and the farm are 3D close-ups (MINI-3, MINI-5).
+// WORK-2: four hand-work mini games (forest, quarry, mine, farm). The forest, the farm, the pen and the quarry are 3D close-ups (MINI-3, MINI-5, MINI-10, MINI-12).
 import * as THREE from 'three';
 import { generateDuiltWorld } from '../src/world/StarterWorld.js';
 import { DuiltGame } from '../src/duilt/DuiltGame.js';
-import { HandWork, HAND_GAMES, gameFor, markerAt, landed, nextTarget, yieldFor, describeMade, isPickaxeItem, SWINGS, MIN_REST } from '../src/duilt/HandWork.js';
+import { HandWork, HAND_GAMES, QUARRY_ROUND, QUARRY_CRACKS, gameFor, markerAt, landed, nextTarget, yieldFor, describeMade, isPickaxeItem, SWINGS, MIN_REST } from '../src/duilt/HandWork.js';
 import { SETTLERS } from '../src/config/settlers.js';
 
 let f = 0;
@@ -16,16 +16,16 @@ ok('landed is inside half a width either side', landed(0.5, 0.5, 0.2) && landed(
 ok('the window always fits the bar', [0, 0.5, 0.999].every((r) => { const w = 0.26, t = nextTarget(w, () => r); return t - w / 2 >= 0 && t + w / 2 <= 1; }));
 ok('every bar game is playable on a phone: window at least 18% of the bar, marker at most 1.1 bars a second', Object.values(HAND_GAMES).filter((g) => !g.closeUp).every((g) => g.width >= 0.18 && g.speed <= 1.1));
 ok('the forest, the farm and the pen are close-ups with no bar fields', HAND_GAMES.forest.closeUp === 'tree' && HAND_GAMES.farm.closeUp === 'soil' && HAND_GAMES.pen.closeUp === 'pen' && ['speed', 'width', 'logs', 'hint'].every((k) => !(k in HAND_GAMES.forest) && !(k in HAND_GAMES.farm) && !(k in HAND_GAMES.pen)));
-ok('quarry bar: speed 0.55, width 0.3', HAND_GAMES.quarry.speed === 0.55 && HAND_GAMES.quarry.width === 0.3);
+ok('the quarry is a close-up with no bar fields', HAND_GAMES.quarry.closeUp === 'quarry' && HAND_GAMES.quarry.tool === 'pickaxe' && ['speed', 'width', 'hint'].every((k) => !(k in HAND_GAMES.quarry)));
 ok('mine bar: speed 0.6, width 0.28, no yield table', HAND_GAMES.mine.speed === 0.6 && HAND_GAMES.mine.width === 0.28 && !('yields' in HAND_GAMES.mine));
-ok('the window never leaves the bar at the new widths', [HAND_GAMES.quarry.width, HAND_GAMES.mine.width].every((w) => [0, 0.5, 0.999, 1].every((r) => { const t = nextTarget(w, () => r); return t - w / 2 >= -1e-9 && t + w / 2 <= 1 + 1e-9; })));
-ok('quarry yield table is 5 stone and 2 white stone', JSON.stringify(HAND_GAMES.quarry.yields) === '{"stone":5,"stone_white":2}');
+ok('the window never leaves the bar at the new widths', [HAND_GAMES.mine.width].every((w) => [0, 0.5, 0.999, 1].every((r) => { const t = nextTarget(w, () => r); return t - w / 2 >= -1e-9 && t + w / 2 <= 1 + 1e-9; })));
+ok('quarry round pays 8 stone and 1 each of white, grey, orange and turquoise stone', JSON.stringify(HAND_GAMES.quarry.yields) === '{"stone":8,"stone_white":1,"stone_grey":1,"stone_orange":1,"stone_turquoise":1}' && HAND_GAMES.quarry.yields === QUARRY_ROUND && QUARRY_CRACKS === 3);
 {
-  const y = HAND_GAMES.quarry.yields, row = (h) => { const m = yieldFor(y, h); return `${m.stone ?? 0}+${m.stone_white ?? 0}`; };
-  ok('yield by hits 0..3 is 0+0, 2+1, 3+1, 5+2', [0, 1, 2, 3].map(row).join() === '0+0,2+1,3+1,5+2');
+  const row = (h) => { const m = yieldFor(QUARRY_ROUND, h); return `${m.stone ?? 0}+${m.stone_white ?? 0}${m.stone_grey ?? 0}${m.stone_orange ?? 0}${m.stone_turquoise ?? 0}`; };
+  ok('made list by cracks 0..3 is 0+0000, 3+0000, 5+1111, 8+1111', [0, 1, 2, 3].map(row).join() === '0+0000,3+0000,5+1111,8+1111');
   ok('goods text uses and, singular for 1', describeMade({ stone: 5, stone_white: 2 }, (id) => (id === 'stone' ? 'Stone' : 'White Stone')) === '5 stone and 2 white stone' && describeMade({ stone: 2, stone_white: 1 }) === '2 stone and 1 stone_white' && describeMade({}) === '');
 }
-ok('the quarry and the mine keep their bars', !HAND_GAMES.quarry.closeUp && !HAND_GAMES.mine.closeUp);
+ok('the mine keeps its bar until MINI-13', !HAND_GAMES.mine.closeUp);
 
 // --- the rules ----------------------------------------------------------------
 const scene = new THREE.Scene();
@@ -47,6 +47,8 @@ const secondsPerItem = (g, s) => {
   const { g, mk } = game();
   const forest = mk('forest'), quarry = mk('quarry'), mine = mk('mine'), farm = mk('farm');
   g.inventory.add('axe', 1);
+  ok('a quarry needs a pickaxe', !g.handWork.status(quarry).ok && /pickaxe/.test(g.handWork.status(quarry).reason));
+  g.inventory.add('pickaxe', 1);
   ok('all four can be worked at the start (farm needs a seed)', [forest, quarry, mine].every((s) => g.handWork.status(s).ok) && !g.handWork.status(farm).ok);
   ok('an empty farm says to sow', /Sow a seed/.test(g.handWork.status(farm).reason));
   farm.seeds = ['carrot'];
@@ -57,7 +59,7 @@ const secondsPerItem = (g, s) => {
   for (const [name, s] of [['forest', forest], ['quarry', quarry], ['mine', mine], ['farm', farm]]) {
     const before = g.inventory.slots.reduce((n, x) => n + (x?.count ?? 0), 0);
     // MINI-3: the farm is the 3D soil game: farmRound gives 5 fresh produce and 1 seed, the crop stays sown.
-    const r = name === 'farm' ? g.farmRound(s, 'carrot') : name === 'forest' ? g.treeRound(s, 'axe') : g.handWorkRound(s, SWINGS);
+    const r = name === 'farm' ? g.farmRound(s, 'carrot') : name === 'forest' ? g.treeRound(s, 'axe') : name === 'quarry' ? g.quarryRound(s, 'pickaxe') : g.handWorkRound(s, SWINGS);
     const got = Object.values(r.made).reduce((n, v) => n + v, 0);
     const after = g.inventory.slots.reduce((n, x) => n + (x?.count ?? 0), 0);
     if (name === 'forest') {
@@ -70,8 +72,9 @@ const secondsPerItem = (g, s) => {
       ok('farm: a tap-bar round is refused while it rests', g.handWorkRound(s, 3).ok === false);
     } else {
       if (name === 'quarry') {
-        ok('quarry: 3 hits give 5 stone and 2 white stone, in the bag', r.ok && r.made.stone === 5 && r.made.stone_white === 2 && got === 7 && after - before === 7);
-        ok(`quarry: rest ${r.left}s is unchanged, 3 swings at a worker's pace`, r.left === Math.max(MIN_REST, Math.round(SWINGS * secondsPerItem(g, s))));
+        ok('quarry: a round gives 8 stone and 1 each of the 4 coloured stones, in the bag', r.ok && r.made.stone === 8 && r.made.stone_white === 1 && r.made.stone_grey === 1 && r.made.stone_orange === 1 && r.made.stone_turquoise === 1 && got === 12 && after - before === 12);
+        ok(`quarry: rest ${r.left}s is 3 cracks at a worker's pace`, r.left === Math.max(MIN_REST, Math.round(SWINGS * secondsPerItem(g, s))));
+        ok('quarry: the pickaxe wears 1 an item made, 12', r.toolId === 'pickaxe' && r.wearLeft === 120 - 12 && g.inventory.findTool('pickaxe').slot.wear === 12);
       } else {
         ok(`${name}: 3 hits make 3 items, all of what the building makes`, r.ok && got === 3 && after - before === 3 && Object.keys(r.made).every((id) => id in g.handProduces(s)));
         // No faster than a worker with their bonus.
@@ -80,7 +83,7 @@ const secondsPerItem = (g, s) => {
       }
     }
     ok(`${name}: it rests, then refuses`, !g.handWork.status(s).ok && g.handWork.status(s).reason === 'Resting.');
-    ok(`${name}: a second round is refused while resting`, (name === 'forest' ? g.treeRound(s, 'axe') : g.handWorkRound(s, 3)).ok === false);
+    ok(`${name}: a second round is refused while resting`, (name === 'forest' ? g.treeRound(s, 'axe') : name === 'quarry' ? g.quarryRound(s, 'pickaxe') : g.handWorkRound(s, 3)).ok === false);
     g.handWork.tick(r.left - 1);
     ok(`${name}: still resting a second before the end`, !g.handWork.status(s).ok);
     g.handWork.tick(1);
@@ -89,7 +92,10 @@ const secondsPerItem = (g, s) => {
 
   // A bar round is refused at a close-up building, and a quarry hit count is capped.
   ok('the tap-bar round is refused at a forest', g.handWorkRound(forest, 3).ok === false);
-  ok('hits are capped at the swings', Object.values(g.handWorkRound(quarry, 99).made).reduce((n, v) => n + v, 0) === 7);
+  ok('hits are capped at the swings', Object.values(g.handWorkRound(mine, 99).made).reduce((n, v) => n + v, 0) === 3);
+  ok('a quarry needs the pickaxe in hand: no pickaxe given, no goods, no rest', (() => { g.handWork.tick(9999); const r = g.quarryRound(quarry, 'axe'); return !r.ok && /pickaxe/.test(r.reason) && g.handWork.left(quarry) === 0; })());
+  ok('a pickaxe about to break is spent and the round still pays', (() => { g.inventory.findTool('pickaxe').slot.wear = 110; const r = g.quarryRound(quarry, 'pickaxe'); g.handWork.tick(9999); return r.ok && r.tool === 'worn' && r.wearLeft === 0 && !g.inventory.findTool('pickaxe'); })());
+  g.inventory.add('pickaxe', 1);
   g.handWork.tick(9999);
   const miss = g.handWorkRound(mine, 0);
   ok('no hit: nothing made, short rest', miss.ok && Object.keys(miss.made).length === 0 && miss.left === MIN_REST);
@@ -123,7 +129,7 @@ const secondsPerItem = (g, s) => {
 {
   // Nothing fits: the round is refused and costs no rest.
   const hw = new HandWork({ produces: () => ({ stone: 1 }), cycleSeconds: () => 100, deliver: () => false });
-  const s = { id: 1, type: 'quarry', valid: true };
+  const s = { id: 1, type: 'mine', valid: true };
   const r = hw.finish(s, 2);
   ok('no room: refused, and no rest started', !r.ok && /No room/.test(r.reason) && hw.left(s) === 0);
   const junk = new HandWork({ produces: () => ({ stone: 1 }), cycleSeconds: () => 100, deliver: () => true });
@@ -131,9 +137,9 @@ const secondsPerItem = (g, s) => {
   let got = null;
   const only = new HandWork({ produces: () => ({ stone: 1 }), cycleSeconds: () => 100, deliver: (m) => { got = m; return true; } });
   only.finish(s, 3);
-  ok('white stone is given although the produce table has only stone', got?.stone === 5 && got?.stone_white === 2);
+  ok('a bar round gives items from the produce table', got?.stone === 3);
   const q = new HandWork({ produces: () => ({ stone: 1 }), cycleSeconds: () => 100, deliver: () => false });
-  ok('quarry: no room means nothing given and no rest', !q.finish(s, 3).ok && q.left(s) === 0);
+  ok('no room means nothing given and no rest', !q.finish(s, 3).ok && q.left(s) === 0);
   ok('bad saved rows are dropped and rest is capped', junk.state.size === 1 && junk.state.get(3).left === 3600 && !('b' in junk.state.get(3).credit));
 }
 
@@ -176,16 +182,16 @@ const secondsPerItem = (g, s) => {
   // The pickaxe check: a close-up quarry or mine needs one; the bar games need none yet.
   const worn = [];
   const pk = new HandWork({ produces: () => ({ stone: 1 }), cycleSeconds: () => 135, deliver: () => true, hasPickaxe: () => false, useTool: (id, n) => { worn.push([id, n]); return null; } });
-  const q = { id: 8, type: 'quarry', valid: true };
-  ok('the bar quarry needs no pickaxe', pk.status(q).ok);
-  HAND_GAMES.quarry.closeUp = 'quarry';
+  const q = { id: 8, type: 'mine', valid: true };
+  ok('the bar mine needs no pickaxe', pk.status(q).ok);
+  HAND_GAMES.mine.closeUp = 'mine';
   try {
-    ok('a close-up quarry without a pickaxe says how to make one', !pk.status(q).ok && pk.status(q).reason === 'You need a pickaxe. Make a Stone Pickaxe from wood and stone.');
+    ok('a close-up mine without a pickaxe says how to make one', !pk.status(q).ok && pk.status(q).reason === 'You need a pickaxe. Make a Stone Pickaxe from wood and stone.');
     ok('a refused finish wears nothing and rests nothing', !pk.finishMade(q, { stone: 3 }, { tool: { id: 'pickaxe', wear: 7 }, items: 3 }).ok && worn.length === 0 && pk.left(q) === 0);
     pk.hasPickaxe = () => true;
     ok('with a pickaxe it can be worked', pk.status(q).ok);
     ok('a pickaxe round charges 7 wear and rests 4:30', pk.finishMade(q, { stone: 3 }, { tool: { id: 'pickaxe', wear: 7 }, items: 3 }).left === 270 && worn[0][1] === 7);
-  } finally { delete HAND_GAMES.quarry.closeUp; }
+  } finally { delete HAND_GAMES.mine.closeUp; }
   ok('isPickaxeItem knows the pickaxes and not the axe', isPickaxeItem('pickaxe') && !isPickaxeItem('axe') && !isPickaxeItem('apple'));
   ok('the game wires a pickaxe check to the bag', (() => { const x = game(); const before = x.g.handWork.hasPickaxe(); x.g.inventory.add('pickaxe', 1); return before === false && x.g.handWork.hasPickaxe() === true; })());
 }

@@ -21,15 +21,24 @@ export const SWINGS = 3;
 export const MIN_REST = 5;
 
 /**
+ * MINI-12 (owner, 12 December): what a finished quarry round pays, 3 cracks of
+ * the rock face: 8 stone and 1 each of white, grey, orange and turquoise stone.
+ * `yieldFor(QUARRY_ROUND, n)` is the live made list after n cracks.
+ */
+export const QUARRY_ROUND = { stone: 8, stone_white: 1, stone_grey: 1, stone_orange: 1, stone_turquoise: 1 };
+/** Cracks a quarry round takes (the rock face's lit blocks). */
+export const QUARRY_CRACKS = 3;
+
+/**
  * Each game: the building it works and its verb. A bar game has `speed` (bar
  * lengths a second) and `width` (share of the bar); a close-up game has
- * `closeUp`, the machine that plays it. A bar game may have `yields`, the
+ * `closeUp`, the machine that plays it. A game may have `yields`, the
  * goods a full round of SWINGS hits makes (see `yieldFor`); without it each
  * landed swing makes one item from the building's produce table.
  */
 export const HAND_GAMES = {
   forest: { id: 'wood', verb: 'Chop', title: 'Chop wood', tool: 'axe', closeUp: 'tree' },
-  quarry: { id: 'quarry', verb: 'Chip', title: 'Chip stone', tool: 'pickaxe', speed: 0.55, width: 0.3, yields: { stone: 5, stone_white: 2 }, hint: 'Tap Chip when the marker is on the crack.' },
+  quarry: { id: 'quarry', verb: 'Chip', title: 'Chip stone', tool: 'pickaxe', closeUp: 'quarry', yields: QUARRY_ROUND },
   mine: { id: 'mine', verb: 'Pick', title: 'Pick ore', tool: 'pickaxe', speed: 0.6, width: 0.28, hint: 'Tap Pick when the marker is on the seam.' },
   farm: { id: 'farm', verb: 'Plant', title: 'Work the soil', closeUp: 'soil' },
   pen: { id: 'pen', verb: 'Tend', title: 'Tend the animals', closeUp: 'pen' },
@@ -185,14 +194,9 @@ export class HandWork {
     if (!st.ok) return { ok: false, reason: st.reason };
     if (st.game.closeUp) return { ok: false, reason: 'Start it from the building panel.' };
     const n = Math.max(0, Math.min(SWINGS, Math.floor(hits) || 0));
-    let made = {};
-    let credit = { ...(this.state.get(s.id)?.credit ?? {}) };
-    if (st.game.yields) made = yieldFor(st.game.yields, n);
-    else {
-      const plan = this.planItems(s, n);
-      credit = plan.credit;
-      for (const id of plan.items) made[id] = (made[id] ?? 0) + 1;
-    }
+    const made = {};
+    const { items, credit } = this.planItems(s, n);
+    for (const id of items) made[id] = (made[id] ?? 0) + 1;
     if (Object.keys(made).length && !this.deliver(made)) return { ok: false, reason: 'No room for it in your bag or a storehouse.' };
     const left = Math.max(MIN_REST, Math.round(n * this.secondsPerItem(s)));
     this.state.set(s.id, { left, credit });

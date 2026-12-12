@@ -23,9 +23,9 @@ const TOOL_TEST = { axe: isAxeItem, pickaxe: isPickaxeItem };
  * `makeBar(handlers)` builds the bottom bar (GameBar; a test passes a fake).
  */
 export class BuildingGame {
-  constructor({ scene, camera, uiRoot = null, game, world = null, remesh = () => {}, held = () => null, slots = () => [], selected = () => -1, select = () => {},
+  constructor({ scene, camera, uiRoot = null, game, world = null, remesh = () => {}, held = () => null, slots = () => [], selected = () => -1, select = () => {}, near = () => null,
     onLeave = () => {}, onDone = () => {}, sound = null, haptics = () => true, reduceMotion = () => false, viewport = null, rand = Math.random, makeBar = null }) {
-    Object.assign(this, { scene, camera, game, world, remesh, held, slots, selected, select, onLeave, onDone, sound, haptics, reduceMotion, rand });
+    Object.assign(this, { scene, camera, game, world, remesh, held, slots, selected, select, near, onLeave, onDone, sound, haptics, reduceMotion, rand });
     this.viewport = viewport ?? (() => ({ w: globalThis.innerWidth, h: globalThis.innerHeight }));
     this.ray = new THREE.Raycaster();
     const handlers = { onLeave: () => this.leave(), onAct: () => this.act(), onPick: (i) => this.pick(i) };
@@ -47,7 +47,7 @@ export class BuildingGame {
   get handWork() { return this.game.handWork; }
 
   /** The context a module's plan and finish get. */
-  get ctx() { return { game: this.game, world: this.world, structure: this.structure, held: this.held(), rand: this.rand }; }
+  get ctx() { return { game: this.game, world: this.world, structure: this.structure, held: this.held(), near: this.near(), rand: this.rand }; }
 
   /**
    * Checks the building and plans the round. Returns { ok:true } or
@@ -97,7 +97,7 @@ export class BuildingGame {
     if (!this.stage || !this.subject) return;
     const vp = this.viewport();
     const barPx = this.bar.height ?? 0;
-    this.distance = frameSubject(this.camera, this.subject, vp, barPx, this.module.dir);
+    this.distance = frameSubject(this.camera, this.subject, vp, barPx, this.round?.dir ?? this.module.dir, { tight: !!this.module.tight });
     // The rig and fog follow the camera: rebuild them on every frame call.
     for (const l of this.lights ?? []) { l.target?.removeFromParent(); l.removeFromParent(); l.dispose?.(); }
     this.lights = lightRig(this.stage, { extra: this.module.pointLight ?? null });

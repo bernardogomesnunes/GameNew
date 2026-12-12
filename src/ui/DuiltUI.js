@@ -930,6 +930,8 @@ export class DuiltUI {
         <button class="primary hand-go" data-hand-farm>Start</button>`
         : st.ok && structure.type === 'forest' ? `<p class="dim">Select your axe, then chop the 10 logs of a tree. 10 logs.</p>
         <button class="primary hand-go" data-hand-tree>Start</button>`
+        : st.ok && structure.type === 'quarry' ? `<p class="dim">Select your pickaxe, then tap the glowing crack in the rock face. 3 cracks give ${escapeHtml(describeMade(g.yields, (id) => itemName(id)))}.</p>
+        <button class="primary hand-go" data-hand-quarry>Start</button>`
         : st.ok && structure.type === 'pen' ? `<p class="dim">Tap each animal to tend it: eggs, wool, milk, meat. Hold on the cow to milk it. Then Take.</p>
         <button class="primary hand-go" data-hand-pen>Start</button>`
         : st.ok ? `<p class="dim">${escapeHtml(g.hint)} ${SWINGS} swings. ${g.yields ? `Three hits give ${escapeHtml(describeMade(g.yields, (id) => itemName(id)))}.` : 'One item for each hit.'}</p>
@@ -1017,6 +1019,14 @@ export class DuiltUI {
     if (treeGo) {
       treeGo.addEventListener('click', () => {
         if (this.game.startHandTree?.(structure)) this.closePanel('panel-building');
+      });
+      return;
+    }
+    // MINI-12: a quarry opens the rock face close-up.
+    const quarryGo = root.querySelector('[data-hand-quarry]');
+    if (quarryGo) {
+      quarryGo.addEventListener('click', () => {
+        if (this.game.startHandQuarry?.(structure)) this.closePanel('panel-building');
       });
       return;
     }

@@ -36,7 +36,7 @@ import { inCellar } from './Cellar.js'; // FOOD-7
 import { ITEM_FOR_BLOCK, ITEMS_BY_ID, ITEMS, itemName, isTool, isFood, stackLimit, migrateSavedItems } from '../config/items.js';
 import { MILESTONES } from '../config/skills.js';
 import { STRUCTURES, STRUCTURES_BY_ID, structuresForAge, hasLevels, producesAt, intervalAt, yieldAt, scaleProduce, forestYield, PRODUCTION_PACE, FOREST_WOODS } from '../config/structures.js';
-import { HandWork, isAxeItem, isPickaxeItem } from './HandWork.js'; // WORK-2
+import { HandWork, isAxeItem, isPickaxeItem, QUARRY_ROUND, QUARRY_CRACKS } from './HandWork.js'; // WORK-2
 import { AIR, BLOCKS_BY_ID, isFluid, doorPart, stationOf, JAR_BLOCK, SHELF } from '../config/blocks.js';
 import { WEAR_SLOTS, HIT_CAUSES, throughArmour } from '../config/armour.js';
 import { lootFor, LOOT } from './Loot.js';
@@ -1893,6 +1893,27 @@ export class DuiltGame {
     if (!r.ok) return r;
     r.broke = r.tool === 'worn';
     if (r.broke) this.bus?.emit('toast', { kind: 'xp', title: `${itemName(toolId)} broke`, body: 'Worn out. Craft another' });
+    this.bus?.emit('structure:produced', { gained: r.made });
+    return r;
+  }
+
+  /**
+   * MINI-12: a quarry close-up ended with all QUARRY_CRACKS cracks split, the
+   * pickaxe `toolId` selected. Gives QUARRY_ROUND (8 stone, 1 each of white,
+   * grey, orange and turquoise), charges 1 wear an item made after they land,
+   * and rests 3 x secondsPerItem (4:30 at tier 0). A round that is left never
+   * calls this. Returns { ok, made, left, tool, toolId, wearLeft } or { ok:false, reason, left? }.
+   */
+  quarryRound(s, toolId) {
+    if (s?.type !== 'quarry') return { ok: false, reason: 'Nothing to work by hand here.' };
+    if (!isPickaxeItem(toolId) || !this.inventory.findTool(toolId)) return { ok: false, reason: 'You need a pickaxe. Make a Stone Pickaxe from wood and stone.' };
+    const made = { ...QUARRY_ROUND };
+    const wear = Object.values(made).reduce((n, v) => n + v, 0);
+    const r = this.handWork.finishMade(s, made, { tool: { id: toolId, wear }, items: QUARRY_CRACKS });
+    if (!r.ok) return r;
+    r.toolId = toolId;
+    r.wearLeft = r.tool === 'worn' ? 0 : Math.max(0, (ITEMS_BY_ID.get(toolId)?.durability ?? 0) - (this.inventory.findTool(toolId)?.slot.wear ?? 0));
+    if (r.tool === 'worn') this.bus?.emit('toast', { kind: 'xp', title: `${itemName(toolId)} broke`, body: 'Worn out. Craft another' });
     this.bus?.emit('structure:produced', { gained: r.made });
     return r;
   }
