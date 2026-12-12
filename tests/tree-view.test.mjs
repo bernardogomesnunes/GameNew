@@ -1,11 +1,12 @@
-// MINI-4/6/8: the tree close-up draws the world's real tree (3 to 8 logs, its
+// MINI-4/6/8/14: the tree picture draws the world's real tree (3 to 8 logs, its
 // real leaf cells, true world positions), chop order top log down, crack,
-// fall, axe swing, a camera that frames the whole tree and the lit log; the
-// world scan that finds the tree; the machine that hides and restores its blocks.
+// fall, axe swing, the aim notch, the last log tipping behind a stump, the
+// canopy sway; the world scan that finds the tree; the shell's hide and
+// restore of its blocks. The camera is the shell's (tests/building-game.test.mjs).
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import { TreeView, plainTree, SWING_SECONDS, FALL_SECONDS } from '../src/render/TreeView.js';
-import { TreeMachine } from '../src/render/TreeMachine.js';
+import { TreeView, plainTree, SWING_SECONDS, FALL_SECONDS, TIP_SECONDS, SWAY, SWAY_SECONDS, STUMP_HEIGHT } from '../src/render/TreeView.js';
+import { BuildingGame } from '../src/render/BuildingGame.js';
 import { forestTree } from '../src/game/GameStructures.js';
 import { World, rleDecode } from '../src/world/World.js';
 import { captureWorldSnapshot } from '../src/storage/WorldSnapshot.js';
@@ -68,59 +69,25 @@ check('chop order: the trunk from the top log down to the bottom log', () => {
   assert.equal(view.litCell, null);
 });
 
-check('meshes: logs + canopy + crack + 2 axe, all removed on end', () => {
+check('meshes: logs + canopy + notch + stump + crack + 2 axe, all removed on end', () => {
   const { view, scene } = setup();
   const before = meshes(scene);
   view.start(K, TREE);
-  assert.equal(meshes(scene) - before, 8, `${meshes(scene) - before} meshes`);
+  assert.equal(meshes(scene) - before, 10, `${meshes(scene) - before} meshes`);
   chop(view); view.hit(); view.update(0.1);
-  assert.equal(meshes(scene) - before, 8, 'still 8 after a crack and a fall');
+  assert.equal(meshes(scene) - before, 10, 'still 10 after a crack and a fall');
   view.end();
   assert.equal(meshes(scene), before);
   assert.equal(view.active, false);
 });
 
-check('the camera stands still, 2 up and 8 back of the tree (9.5 on portrait), and looks at it', () => {
+check('the view leaves the camera to the shell: it never moves it', () => {
   const { view, camera } = setup(16 / 9);
-  view.start(K, TREE); view.update(0.016);
-  const look = new THREE.Vector3(base.x + 0.5, base.y + 2.2, base.z + 0.5);
-  assert.ok(Math.abs(camera.position.y - (look.y + 2)) < 1e-6 && Math.abs(camera.position.z - (look.z + 8)) < 1e-6);
-  const dir = new THREE.Vector3(); camera.getWorldDirection(dir);
-  assert.ok(dir.dot(look.clone().sub(camera.position).normalize()) > 0.999);
-  const tall = setup(0.5); tall.view.start(K, TREE); tall.view.update(0.016);
-  assert.ok(Math.abs(tall.camera.position.z - look.z - 9.5) < 1e-6, 'further back on a portrait screen');
-});
-
-check('the whole tree and the lit log are on screen on 390x780 and 1280x720, above the bar, for 3 to 8 logs', () => {
-  for (const n of [3, 4, 5, 6, 7, 8]) {
-    for (const [w, h] of [[390, 780], [1280, 720]]) {
-      const { view, camera } = setup(w / h);
-      camera.fov = 75; camera.updateProjectionMatrix();
-      const t = plainTree(10, 5, 20, n);
-      view.start(K, t);
-      const barTop = h - 230;   // the bar is about 230 px at most; corners of every leaf and log cell
-      const corners = [];
-      for (const c of [...t.leaves, ...t.logs]) for (const i of [0, 1]) for (const j of [0, 1]) for (const k of [0, 1]) corners.push(new THREE.Vector3(c.x + i, c.y + j, c.z + k));
-      for (let step = 0; step < n; step++) {
-        view.update(0.016);
-        camera.updateMatrixWorld(true);
-        for (const p of [...corners, view.litCentre(new THREE.Vector3())]) {
-          const q = p.clone().project(camera), px = (q.x + 1) / 2 * w, py = (1 - q.y) / 2 * h;
-          assert.ok(px >= 0 && px <= w && py >= 0 && py <= barTop, `${n} logs ${w}x${h} point ${p.toArray()} at ${px | 0},${py | 0}`);
-        }
-        if (step < n - 1) chop(view);
-      }
-    }
-  }
-});
-
-check('the camera does not move as the logs fall', () => {
-  const { view, camera } = setup();
-  view.start(K, TREE); view.update(0.016);
-  const at = camera.position.clone();
+  camera.position.set(1, 2, 3);
+  view.start(K, TREE);
   while (!view.done) chop(view);
   view.update(2);
-  assert.ok(camera.position.distanceTo(at) < 1e-9);
+  assert.deepEqual(camera.position.toArray(), [1, 2, 3]);
 });
 
 check('a Stone Axe takes 2 hits a block, the first cracks, the last drops it', () => {
@@ -200,6 +167,103 @@ check('only logs are targets: a ray at a leaf or the sky picks nothing', () => {
   assert.equal(view.pickLog(ray(new THREE.Vector3(base.x + 6.5, base.y + 8, base.z + 0.5))), false, 'sky');
 });
 
+check('the notch sits on the lit log\'s camera side, moves down the trunk, and goes with the last log', () => {
+  const { view } = setup();
+  view.start(K, TREE); view.update(0.016);
+  const at = (c) => [view.notch.position.x - 0.5, view.notch.position.y - 0.5, view.notch.position.z - 1.03].map((v) => Math.round(v * 100) / 100);
+  assert.deepEqual(at(), [10, 8, 20], 'on the top log, +z face');
+  assert.equal(view.notch.visible, true);
+  chop(view); view.update(0.016);
+  assert.deepEqual(at(), [10, 7, 20], 'on the next log');
+  while (!view.done) chop(view);
+  view.update(0.016);
+  assert.equal(view.notch.visible, false);
+});
+
+check('a notch hit counts double: 1 fells a log with a Stone Axe, and a Dragon Axe log still takes 1', () => {
+  const { view } = setup();
+  view.start(K, TREE);
+  let r = view.hit(2);
+  assert.deepEqual([r.ok, r.hits, r.need, r.felled, r.notch], [true, 2, 2, true, true]);
+  view.update(SWING_SECONDS + 0.01);
+  r = view.hit(1);
+  assert.deepEqual([r.hits, r.felled, r.notch], [1, false, false]);
+  view.update(SWING_SECONDS + 0.01);
+  r = view.hit(2);
+  assert.equal(r.felled, true, 'a plain hit and a notch hit fell it');
+  view.setHitsPerBlock(1);
+  view.update(SWING_SECONDS + 0.01);
+  assert.equal(view.hit(2).felled, true);
+});
+
+check('progress counts each log by its hits over the hits it takes, and is 1 at the end', () => {
+  const { view } = setup();
+  view.start(K, TREE);
+  assert.equal(view.progress, 0);
+  view.hit(1); view.update(0.3);
+  assert.equal(view.progress, 0.125, '1 of 8 hits');
+  view.hit(1); view.update(0.3);
+  assert.equal(view.progress, 0.25);
+  while (!view.done) chop(view);
+  assert.equal(view.progress, 1);
+});
+
+check('the last log tips away behind a 0.3 block stump and lies there; the others drop', () => {
+  const { view } = setup();
+  view.start(K, TREE);
+  assert.equal(view.stump.visible, false, 'no stump while the tree stands');
+  for (let i = 0; i < 3; i++) chop(view);
+  assert.equal(view.stump.visible, false, 'not before the last log');
+  chop(view);
+  assert.equal(view.stump.visible, true);
+  assert.ok(Math.abs(view.stump.geometry.parameters.height - STUMP_HEIGHT) < 1e-9 && view.stump.position.y === base.y + STUMP_HEIGHT / 2);
+  const m = view.logs[3];
+  view.update(TIP_SECONDS / 2);
+  assert.ok(m.rotation.x < -0.1 && m.rotation.x > -Math.PI / 2 + 0.01, `tipping: ${m.rotation.x}`);
+  assert.equal(view.settled, false, 'not settled mid-tip');
+  view.update(TIP_SECONDS);
+  assert.ok(Math.abs(m.rotation.x + Math.PI / 2) < 1e-9, 'flat');
+  assert.ok(Math.abs(m.position.y - (base.y + 0.5)) < 1e-9 && Math.abs(m.position.z - (base.z - 0.5)) < 1e-9, 'lies behind the stump, on the ground');
+  assert.equal(m.visible, true, 'the trunk stays until Leave');
+  assert.equal(view.settled, true);
+  assert.ok(TIP_SECONDS > FALL_SECONDS && TIP_SECONDS === 0.6);
+});
+
+check('the canopy sways 0.05 blocks for 0.2 s on every hit and settles at 0', () => {
+  const { view } = setup();
+  view.start(K, TREE);
+  assert.equal(view.canopy.position.x, 0);
+  view.hit(); view.update(SWAY_SECONDS * 0.2);
+  const x1 = Math.abs(view.canopy.position.x);
+  assert.ok(x1 > 0 && x1 <= SWAY, `swaying: ${x1}`);
+  let peak = 0;
+  for (let t = 0; t < SWAY_SECONDS; t += 0.01) { view.update(0.01); peak = Math.max(peak, Math.abs(view.canopy.position.x)); }
+  assert.ok(peak <= SWAY + 1e-9);
+  view.update(0.05);
+  assert.equal(view.canopy.position.x, 0, 'still again');
+  assert.equal(SWAY, 0.05);
+});
+
+check('the lit log squashes under a hit and is back to full size after', () => {
+  const { view } = setup();
+  view.start(K, TREE);
+  view.hit(); view.update(0.03);
+  assert.ok(view.logs[0].scale.y < 1 && view.logs[0].scale.x > 1);
+  view.update(0.3);
+  assert.deepEqual(view.logs[0].scale.toArray(), [1, 1, 1]);
+});
+
+check('end disposes every geometry and material the view made', () => {
+  const { view, scene } = setup();
+  let geos = 0, mats = 0;
+  view.start(K, TREE);
+  const orig = [];
+  view.group.traverse((o) => { if (o.isMesh) { orig.push(o); o.geometry.addEventListener('dispose', () => geos++); for (const m of [o.material].flat()) m.addEventListener('dispose', () => mats++); } });
+  view.end();
+  assert.ok(geos >= 6 && mats >= 8, `${geos} geometries and ${mats} materials disposed`);
+  assert.equal(meshes(scene), 0);
+});
+
 check('log and leaf colours follow the tree wood', () => {
   for (const [wood, log, leaf] of [['oak', 0x93704c, 0x5dab45], ['white', 0xe4dfd4, 0xc6dc80], ['dark', 0x553826, 0x2f6a3a]]) {
     const { view } = setup(1, 'oak'); view.start(K, plainTree(10, 5, 20, 4, wood));
@@ -260,7 +324,7 @@ check('forestTree ignores log pillars with no leaves, 2 logs and 9 logs, and fin
   assert.equal(forestTree(fakeWorld(), REGION, 'oak', null), null);
 });
 
-check('a round hides the tree, every real save still stores it intact, Leave and end restore it, hiding is no player edit', () => {
+check('a round hides the tree, every real save still stores it intact, Leave and the end restore it, hiding is no player edit', () => {
   const ids = (w, t) => [...t.logs, ...t.leaves].map((c) => w.getBlock(c.x, c.y, c.z));
   const stored = (data, w, t) => {
     const chunk = data.chunks.find((c) => c.cx === 0 && c.cz === 0);
@@ -276,8 +340,8 @@ check('a round hides the tree, every real save still stores it intact, Leave and
     const chunk = w.getChunk(0, 0);
     chunk.touched = false;
     let remeshed = 0;
-    const ctx = { world: w, remesh: () => remeshed++, hiding: false, restore: TreeMachine.prototype.restore, view: { end() {} }, bar: { hide() {} } };
-    TreeMachine.prototype.hide.call(ctx, t);
+    const shell = new BuildingGame({ scene: new THREE.Scene(), camera: new THREE.PerspectiveCamera(), game: { handWork: {} }, world: w, remesh: () => remeshed++, makeBar: () => ({ el: {}, hide() {} }) });
+    shell.hide([...t.logs, ...t.leaves]);
     assert.ok(ids(w, t).every((b) => b === 0), 'hidden in the world while open');
     assert.equal(chunk.touched, false, 'hiding is not a player edit');
     assert.ok(stored(w.serialize(), w, t).every((b, i) => b === before[i]), 'World.serialize stores the original blocks');
@@ -287,11 +351,11 @@ check('a round hides the tree, every real save still stores it intact, Leave and
     assert.ok([...t.logs, ...t.leaves].every((c, i) => snapBlocks[(c.y * 16 + c.z) * 16 + c.x] === before[i]), 'the local save snapshot stores the original blocks');
     assert.ok(ids(w, t).every((b) => b === 0), 'saving did not change the live world');
     // Leave mid-round and Leave on the result card both call end().
-    if (how === 'leave') TreeMachine.prototype.end.call(ctx); else TreeMachine.prototype.restore.call(ctx);
+    if (how === 'leave') shell.end(); else shell.release();
     assert.deepEqual(ids(w, t), before, `${how}: every block back`);
     assert.equal(chunk.touched, false, 'restoring is no player edit');
     assert.equal(w.hidden.size, 0);
-    TreeMachine.prototype.end.call(ctx);
+    shell.end();
     assert.equal(remeshed, 2, 'one remesh to hide, one to restore');
     assert.deepEqual(ids(w, t), before, 'a second restore changes nothing');
   }

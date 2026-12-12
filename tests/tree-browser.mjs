@@ -1,10 +1,12 @@
-// MINI-5 and MINI-8 in a real page: a forest, Start in its panel. No axe owned:
+// MINI-5, MINI-8 and MINI-14 in a real page (the building shell): a forest, Start in its panel. No axe owned:
 // refused. No standing tree in the region: refused with "No standing tree here
 // to cut." The tree is a real one planted in the world (5 logs here); its
 // world blocks are air while the round is open and back after Leave (also
-// mid-round) and after the round. Non-axe selected: taps do nothing. Select
-// the axe in the tray. Stone Axe: 2 taps a log (10 for 5 logs), 10 logs in
-// the bag, wear 10, rest shown. Buttons: Leave left, Chop right.
+// mid-round) and after the round. Leave cancels: nothing in the bag, no wear,
+// no rest, the game starts again at once. Non-axe selected: taps do nothing.
+// Select the axe in the tray. Stone Axe: 2 plain taps a log (10 for 5 logs), a
+// tap on the notch fells a log at once, the tray's wear bar drops live, 10
+// logs in the bag, wear 10, rest shown. Buttons: Leave left, Chop right.
 import assert from 'node:assert/strict';
 import { createServer } from 'vite';
 import { chromium } from 'playwright';
@@ -105,34 +107,43 @@ try {
   // A save taken now (autosave, page close) reads the original blocks, never the hidden air.
   assert.deepEqual(await page.evaluate(() => window.treeCells.map((c) => { const w = window.__game.world, k = w.getChunk(c.x >> 4, c.z >> 4, false);
     return w.savedData(k)[k.index(c.x - k.cx * 16, c.y, c.z - k.cz * 16)]; })), planted, 'saves store the tree intact while it is hidden');
-  assert.deepEqual(await page.evaluate(() => window.__game.treeMachine.view.cells.map((c) => [c.x, c.y, c.z])),
+  assert.deepEqual(await page.evaluate(() => window.__game.buildingGame.round.view.cells.map((c) => [c.x, c.y, c.z])),
     await page.evaluate(() => window.treeCells.filter((c) => c.id === 4).reverse().map((c) => [c.x, c.y, c.z])), 'the view draws the real log cells, top first');
-  assert.equal(await page.evaluate(() => window.__game.treeMachine.view.leafCells.length), cellCount - 5, 'and the real leaf cells');
+  assert.equal(await page.evaluate(() => window.__game.buildingGame.round.view.leafCells.length), cellCount - 5, 'and the real leaf cells');
   await page.locator('.tree-bar [data-leave]').tap();
   await page.waitForFunction(() => document.querySelector('.tree-bar').hidden);
   assert.deepEqual(await page.evaluate(() => window.treeBlocks()), planted, 'Leave mid-round restores every block exactly');
   assert.equal(await page.evaluate(() => forestCheck.bag.countOf('wood')), 0, 'nothing was made');
+  assert.equal(await page.evaluate(() => window.__game.duilt.handWork.left(forestCheck.s)), 0, 'Leave starts no rest');
   await page.evaluate(() => window.__game.ui.openBuilding(forestCheck.s, window.__game.buildingActions(forestCheck.s)));
   await page.locator('[data-hand-tree]').tap();
   await page.waitForSelector('.tree-bar:not([hidden])');
   assert.equal(await page.evaluate(() => window.treeBlocks().every((b) => b === 0)), true, 'hidden again in round 2');
-  const say = () => page.evaluate(() => document.querySelector('.tree-bar [data-tree-say]').textContent);
-  const state = () => page.evaluate(() => { const m = window.__game.treeMachine; return { left: m.left, hits: m.view.hits.reduce((a, b) => a + b, 0), swinging: m.view.swinging }; });
-  assert.equal(await say(), 'Select your axe to chop.', 'the round opens holding the pickaxe');
+  const say = () => page.evaluate(() => document.querySelector('.tree-bar [data-say]').textContent);
+  const state = () => page.evaluate(() => { const v = window.__game.buildingGame.round.view; return { left: v.remaining, hits: v.hits.reduce((a, b) => a + b, 0), swinging: v.swinging }; });
+  assert.equal(await say(), 'Select your axe.', 'the round opens holding the pickaxe');
   assert.equal(await page.evaluate(() => document.querySelectorAll('.tree-slot').length), 9, 'a 9 slot tray');
   assert.equal(await page.evaluate(() => document.querySelector('.tree-slot[aria-pressed="true"]')?.dataset.slot), '0');
-  // The lit log's pixel, from the camera.
+  // A plain spot on the lit log's pixel, from the camera.
   const logAt = () => page.evaluate(() => {
-    const v = window.__game.treeMachine.view;
-    const c = v.litCentre(v.base.clone()).project(window.__game.camera);
+    const v = window.__game.buildingGame.round.view;
+    // The upper left of the lit log's camera face: on the log, off the notch.
+    const c = v.litCentre(v.base.clone()).add({ x: -0.38, y: 0.35, z: 0.5 }).project(window.__game.camera);
     return [(c.x + 1) / 2 * innerWidth, (1 - c.y) / 2 * innerHeight];
+  });
+  // The notch's pixel and size on the screen.
+  const notchAt = () => page.evaluate(() => {
+    const v = window.__game.buildingGame.round.view, cam = window.__game.camera;
+    cam.updateMatrixWorld(true);
+    const c = v.notch.position.clone().project(cam), r = v.notch.position.clone().add({ x: 0.28, y: 0, z: 0 }).project(cam);
+    return { x: (c.x + 1) / 2 * innerWidth, y: (1 - c.y) / 2 * innerHeight, half: Math.abs((r.x - c.x) / 2 * innerWidth) };
   });
   await shot('no-axe');
   // One bottom row: Leave left, Chop right, same height, inside the bar, no sideways overflow.
   const row = await page.evaluate(() => {
     const r = (q) => { const b = document.querySelector(q).getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom, h: b.height }; };
     const bar = r('.tree-bar'), chop = r('.tree-bar [data-act]'), leave = r('.tree-bar [data-leave]'), tray = r('.tree-bar [data-tray]');
-    return { bar, chop, leave, tray, say: r('.tree-bar [data-tree-say]'), sw: document.documentElement.scrollWidth, iw: innerWidth, barSw: document.querySelector('.tree-bar').scrollWidth, barCw: document.querySelector('.tree-bar').clientWidth };
+    return { bar, chop, leave, tray, say: r('.tree-bar [data-say]'), sw: document.documentElement.scrollWidth, iw: innerWidth, barSw: document.querySelector('.tree-bar').scrollWidth, barCw: document.querySelector('.tree-bar').clientWidth };
   });
   assert.ok(row.leave.r <= row.chop.l, 'Leave is left of Chop');
   assert.ok(Math.abs(row.chop.t - row.leave.t) < 1 && Math.abs(row.chop.h - row.leave.h) < 1, 'same row, same height');
@@ -148,35 +159,63 @@ try {
   assert.equal(await page.evaluate(() => forestCheck.bag.slots[0].wear), 0, 'no wear');
   // Select the axe in the tray.
   await page.locator('.tree-slot[data-slot="3"]').tap();
-  await page.waitForFunction(() => /Chop the lit log/.test(document.querySelector('.tree-bar [data-tree-say]').textContent));
+  await page.waitForFunction(() => /Tap the lit log/.test(document.querySelector('.tree-bar [data-say]').textContent));
   assert.equal(await page.evaluate(() => window.__game.selectedItemId), 'axe', 'the game selection follows the tray');
   assert.equal(await page.evaluate(() => document.querySelector('.tree-slot[aria-pressed="true"]')?.dataset.slot), '3');
   // Sky does nothing.
   await page.touchscreen.tap(vw / 2, 30);
   await page.waitForTimeout(300);
   assert.equal((await state()).hits, 0, 'sky is not a target');
-  // Stone Axe: 10 taps (5 logs, 2 each), some on the log in the picture, the rest on the Chop button.
-  const idle = () => page.waitForFunction(() => !window.__game.treeMachine.view.swinging, null, { timeout: 30_000 });
-  for (let i = 0; i < 10; i++) {
-    if (i === 9) { assert.equal((await state()).left, 1, 'one log left before the 10th tap'); await shot('last-log'); }
-    if (i % 3 === 0) { const [x, y] = await logAt(); await page.touchscreen.tap(x, y); } else await page.locator('.tree-bar [data-act]').tap();
-    if (i === 0) await shot('chop');
+  // The notch is a thumb-sized target.
+  const nb = await notchAt();
+  assert.ok(nb.half * 2 >= 24, `the notch is ${Math.round(nb.half * 2)} px wide`);
+  // Stone Axe, 5 logs: log 1 by two plain taps (the picture, then the Chop button), log 2 by one tap on the
+  // notch, logs 3 to 5 by 6 plain taps. 9 taps in all.
+  const idle = () => page.waitForFunction(() => !window.__game.buildingGame.round.view.swinging, null, { timeout: 30_000 });
+  const wearBar = () => page.evaluate(() => Number(document.querySelector('.tree-slot[data-slot="3"] .tree-wear i').style.width.replace('%', '')));
+  const full = await wearBar();
+  const tapLog = async () => { const [x, y] = await logAt(); await page.touchscreen.tap(x, y); };
+  const tapButton = () => page.locator('.tree-bar [data-act]').tap();
+  await page.evaluate(() => { const fx = window.__game.buildingGame.fx, play = fx.play.bind(fx); window.fxPlayed = []; fx.play = (ev) => { window.fxPlayed.push(ev.fx); return play(ev); }; });
+  await tapLog();
+  await shot('chop');
+  await idle();
+  assert.deepEqual(await state(), { left: 5, hits: 1, swinging: false }, 'a plain tap cracks, it does not fell');
+  assert.ok(await wearBar() < full, 'the tray wear bar dropped on the first hit');
+  assert.equal(await page.evaluate(() => forestCheck.bag.slots[3].wear), 0, 'but nothing is charged yet');
+  assert.deepEqual((await page.evaluate(() => window.fxPlayed)).slice(0, 2), ['chip', 'pop'], 'a chip burst and a leaf pop played');
+  assert.match(await page.locator('.tree-bar [data-progress] i').getAttribute('style'), /width:\s*[1-9]/, 'the progress bar moved');
+  await tapButton();
+  await idle();
+  assert.equal((await state()).left, 4, 'two plain hits fell a log');
+  assert.equal(await page.evaluate(() => window.treeBlocks().every((b) => b === 0)), true, 'still hidden mid-round');
+  await page.waitForFunction(() => /2 Oak/i.test(document.querySelector('.tree-bar [data-chips]').textContent), null, { timeout: 10_000 });
+  await shot('mid');
+  const nn = await notchAt();
+  await page.touchscreen.tap(nn.x, nn.y);
+  await idle();
+  assert.equal((await state()).left, 3, 'one tap on the notch fells a log');
+  const wearHalf = await wearBar();
+  for (let i = 0; i < 6; i++) {
+    if (i === 5) { assert.equal((await state()).left, 1, 'one log left before the last tap'); await shot('last-log'); }
+    if (i % 2) await tapButton(); else await tapLog();
     await idle();
-    if (i === 5) await shot('mid');
-    if (i === 0) assert.deepEqual(await state(), { left: 5, hits: 1, swinging: false }, 'the first hit cracks, it does not fell');
-    if (i === 1) assert.equal((await state()).left, 4, 'two hits fell a log');
-    if (i === 2) assert.equal(await page.evaluate(() => window.treeBlocks().every((b) => b === 0)), true, 'still hidden mid-round');
   }
-  await page.waitForFunction(() => /rests/.test(document.querySelector('.tree-bar [data-tree-say]')?.textContent ?? ''), null, { timeout: 30_000 });
-  const done = await page.evaluate(() => ({ say: document.querySelector('.tree-bar [data-tree-say]').textContent,
+  assert.ok(wearHalf > await wearBar(), 'the wear bar kept dropping');
+  assert.equal(await page.evaluate(() => forestCheck.bag.countOf('wood')), 0, 'nothing is paid while the tree is still falling or mid-round');
+  await page.waitForFunction(() => document.querySelector('.tree-bar [data-rest]'), null, { timeout: 30_000 });
+  const done = await page.evaluate(() => ({ chips: document.querySelector('.tree-bar [data-chips]').textContent, rest: document.querySelector('.tree-bar [data-rest]').textContent,
+    tool: document.querySelector('.tree-bar [data-tool]')?.textContent ?? '',
     wood: forestCheck.bag.countOf('wood'), wear: forestCheck.bag.slots[3].wear, full: window.__game.duilt.handWork.fullRest(forestCheck.s), left: window.__game.duilt.handWork.left(forestCheck.s) }));
   await shot('result');
   assert.equal(done.wood, 10, 'ten logs');
   assert.equal(done.wear, 10, 'wear 10');
   const clock = `${Math.floor(done.full / 60)}:${String(done.full % 60).padStart(2, '0')}`;
-  assert.ok(done.say.startsWith('10 oak logs. The forest rests '), done.say);
-  assert.ok(done.say.includes(`The forest rests ${clock}.`), done.say);
+  assert.match(done.chips, /10 Oak Log/i, done.chips);
+  assert.equal(done.rest, `Rests ${clock}`);
+  assert.match(done.tool, /wear left/, done.tool);
   assert.equal(done.left, done.full);
+  assert.equal(await page.evaluate(() => window.__game.buildingGame.round.view.stump.visible), true, 'the stump stays');
   assert.equal(await page.locator('.tree-bar button[data-leave]').count(), 1, 'the end card has one Leave');
   assert.equal(await page.locator('.tree-bar [data-act]').count(), 0, 'and no Chop');
   assert.equal(await page.evaluate(() => window.treeBlocks().every((b) => b === 0)), true, 'hidden until Leave');
@@ -189,5 +228,15 @@ try {
   assert.match(await page.locator('[data-hand-wait]').textContent(), /^Start \d+:\d\d$/);
   assert.equal(await page.locator('[data-hand-wait]').isDisabled(), true);
   assert.deepEqual(errors, []);
-  console.log('PASS forest game: no axe and no tree refused, real tree hidden in the round and restored on Leave and at the end, Leave left of Chop, non-axe does nothing, 10 taps for 5 logs, 10 logs in the bag, wear 10, rest shown');
+  // Leave cancels: round 3 mid-round gives nothing and can start again at once (after the rest ends, here cleared).
+  await page.evaluate(() => { window.__game.duilt.handWork.state.clear(); window.__game.ui.openBuilding(forestCheck.s, window.__game.buildingActions(forestCheck.s)); });
+  await page.locator('[data-hand-tree]').tap();
+  await page.waitForSelector('.tree-bar:not([hidden])');
+  await page.locator('.tree-bar [data-act]').tap();
+  await page.locator('.tree-bar [data-leave]').tap();
+  await page.waitForFunction(() => document.querySelector('.tree-bar').hidden);
+  assert.equal(await page.evaluate(() => window.__game.duilt.handWork.left(forestCheck.s)), 0, 'Leave mid-round: no rest');
+  assert.equal(await page.evaluate(() => forestCheck.bag.countOf('wood')), 10, 'and no logs added');
+  assert.equal(await page.evaluate(() => forestCheck.bag.slots[3].wear), 10, 'and no wear');
+  console.log('PASS forest game on the shell: no axe and no tree refused, real tree hidden in the round and restored on Leave and at the end, Leave left of Chop, non-axe does nothing, notch fells a log in one tap, live wear, 10 logs in the bag, wear 10, rest shown, Leave cancels');
 } finally { await browser?.close(); await server.close(); }
