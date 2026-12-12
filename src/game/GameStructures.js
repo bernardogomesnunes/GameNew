@@ -14,8 +14,9 @@ import { mineStairs } from '../duilt/mineStairs.js';
 import { isGround } from '../duilt/Cellar.js';
 import { CELLAR_DEPTH } from '../config/food.js';
 import { SoilMachine } from '../render/SoilMachine.js';
-import { TreeMachine } from '../render/TreeMachine.js';
 import { BuildingGame } from '../render/BuildingGame.js';
+import { treeGame } from '../games/treeGame.js';
+import { forestTree } from '../games/forestTree.js';
 import { prayerGame } from '../games/prayerGame.js';
 import { PenMachine } from '../render/PenMachine.js';
 import { penKinds, penAnimals } from '../duilt/Ranch.js';
@@ -119,56 +120,7 @@ export function startHandPen(structure) {
   return true;
 }
 
-/** Log ids by wood, and the leaf ids a tree of each wears (blocks.js: oak 4 and 5, white 41 and 42, dark 43 and 44). */
-const TREE_LOG = { oak: 4, white: 41, dark: 43 };
-const TREE_LEAF = { oak: 5, white: 42, dark: 44 };
-const LOG_WOOD = new Map(Object.entries(TREE_LOG).map(([w, id]) => [id, w]));
-const LEAF_IDS = new Set(Object.values(TREE_LEAF));
-
-/**
- * MINI-8: a real tree standing in the forest's region, or null. A tree is a
- * column of 3 to 8 log blocks of one wood with no log under it, with leaves
- * over its top (the cells plantTree lays: 5 by 5 without corners over the top
- * log and the 2 below, 3 by 3 above). Trees of the forest's wood come first,
- * then any other wood; among those, the one nearest `near` (the player), else
- * the region's centre. Returns { x, y, z (the bottom log), wood, logs (top
- * first), leaves } in world cells.
- */
-export function forestTree(world, region, wood = 'oak', near = null) {
-  const cx = near?.x ?? (region.minX + region.maxX + 1) / 2, cy = near?.y ?? (region.minY + region.maxY + 1) / 2, cz = near?.z ?? (region.minZ + region.maxZ + 1) / 2;
-  let best = null, bestScore = Infinity;
-  for (let x = region.minX; x <= region.maxX; x++) {
-    for (let z = region.minZ; z <= region.maxZ; z++) {
-      for (let y = region.minY; y <= region.maxY; y++) {
-        const id = world.getBlock(x, y, z), w = LOG_WOOD.get(id);
-        if (!w || LOG_WOOD.has(world.getBlock(x, y - 1, z))) continue;
-        let n = 1;
-        while (world.getBlock(x, y + n, z) === id) n++;
-        if (n < 3 || n > 8) continue;
-        const top = y + n, leaves = [];
-        let crown = false;
-        for (let dy = -2; dy <= 1; dy++) {
-          for (let dz = -2; dz <= 2; dz++) {
-            for (let dx = -2; dx <= 2; dx++) {
-              if (Math.abs(dx) === 2 && Math.abs(dz) === 2) continue;
-              if (dy === 1 && (Math.abs(dx) > 1 || Math.abs(dz) > 1)) continue;
-              if (dx === 0 && dz === 0 && dy < 0) continue;
-              if (!LEAF_IDS.has(world.getBlock(x + dx, top + dy, z + dz))) continue;
-              leaves.push({ x: x + dx, y: top + dy, z: z + dz });
-              if (dy >= 0) crown = true;
-            }
-          }
-        }
-        if (!crown) continue;
-        const score = (w === wood ? 0 : 1e6) + (x + 0.5 - cx) ** 2 + (y + n / 2 - cy) ** 2 + (z + 0.5 - cz) ** 2;
-        if (score >= bestScore) continue;
-        bestScore = score;
-        best = { x, y, z, wood: w, logs: Array.from({ length: n }, (_, i) => ({ x, y: y + n - 1 - i, z })), leaves };
-      }
-    }
-  }
-  return best;
-}
+export { forestTree } from '../games/forestTree.js';
 
 /**
  * MINI-15: the temple's praying game on the building shell. Refused like the
@@ -214,25 +166,24 @@ export function selectHotbarSlot(i) {
 /** MINI-5: the forest's 3D game. Refused like the panel (no axe, staffed, resting). */
 export function startHandTree(structure) {
   if (!this.duilt || structure?.type !== 'forest') return false;
-  const st = this.duilt.handWork.status(structure);
-  if (!st.ok) {
-    this.ui.toast({ kind: 'xp', title: st.reason, body: st.left ? `${Math.floor(st.left / 60)}:${String(st.left % 60).padStart(2, '0')} left` : '' });
-    return false;
-  }
-  const tree = forestTree(this.world, structure.region, structure.wood ?? 'oak', this.player?.position);
-  if (!tree) {
-    this.ui.toast({ kind: 'xp', title: 'No standing tree here to cut.', body: '' });
-    return false;
-  }
-  this.treeMachine ??= new TreeMachine({ scene: this.scene, camera: this.camera, uiRoot: this.uiRoot, game: this.duilt,
-    world: this.world, remesh: () => this.remeshDirty(),
+  // One shell for every building game; it points at the current game and world on every Start (MINI-9).
+  this.buildingGame ??= new BuildingGame({ scene: this.scene, camera: this.camera, uiRoot: this.uiRoot, game: this.duilt,
+    world: this.world, remesh: () => this.remeshDirty(), sound: this.sound,
     held: () => this.selectedItemId, slots: () => this.duilt.inventory.slots.slice(0, 9),
     selected: () => this.hotbarSelected(), select: (i) => this.selectHotbarSlot(i),
+    near: () => this.player?.position ?? null,
+    reduceMotion: () => !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
     onLeave: () => this.endMachine(), onDone: () => { this.editedAt = Date.now(); } });
-  this.treeMachine.game = this.duilt;
-  this.treeMachine.world = this.world;
-  this.treeMachine.use(structure);
-  this.openMachine(this.treeMachine, tree);
+  const shell = this.buildingGame;
+  shell.game = this.duilt;
+  shell.world = this.world;
+  shell.sound = this.sound;
+  const opened = shell.open(treeGame, structure);
+  if (!opened.ok) {
+    this.ui.toast({ kind: 'xp', title: opened.reason, body: opened.left ? `${Math.floor(opened.left / 60)}:${String(opened.left % 60).padStart(2, '0')} left` : '' });
+    return false;
+  }
+  this.openMachine(shell, shell.round.tree);
   return true;
 }
 

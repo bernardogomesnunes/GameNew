@@ -1,18 +1,23 @@
 import * as THREE from 'three';
 import { CrackView } from './CrackView.js';
+import { disposeTree } from './gameStage.js';
 
 /**
- * MINI-4, reshaped in MINI-6 and MINI-8: the tree close up for the forest
- * game (docs/design/minigames-3d.md). It draws the world's own tree, its real
- * log cells (3 to 8, a plantTree trunk is 4 or 5) and its real leaf cells, at
- * their world positions; the machine hides the world's blocks there while
- * the round is open. The canopy is scenery only. One log is lit at a time; a hit cracks it, the last hit drops it.
- * The canopy drops with the top log, the first one cut, and until then
- * fades while it hides the lit log.
+ * MINI-4, reshaped in MINI-6, MINI-8 and MINI-14: the tree picture for the
+ * forest game (docs/design/minigames-3d.md). It draws the world's own tree,
+ * its real log cells (3 to 8, a plantTree trunk is 4 or 5) and its real leaf
+ * cells, at their world positions; the shell (render/BuildingGame.js) hides
+ * the world's blocks there while the round is open and frames the camera.
+ * The canopy is scenery only. One log is lit at a time, with a pale notch on
+ * its camera side; a hit cracks the log, a hit on the notch counts double,
+ * the last hit drops it. The canopy drops with the top log, the first one
+ * cut, and until then fades while it hides the lit log. The canopy sways on
+ * every hit. The last log tips away behind a 0.3 block stump that stays.
  *
- * Meshes: one per log (3 to 8), 1 canopy, 1 crack, 2 for the axe, made at
- * start and removed at end. Nothing is made per frame. Hits, tool choice and wear are
- * the machine's; this view only counts hits per block.
+ * Meshes: one per log (3 to 8), 1 canopy, 1 notch, 1 stump, 1 crack, 2 for
+ * the axe, made at start and removed at end. Nothing is made per frame. Hits,
+ * tool choice and wear are the game's (games/treeGame.js); this view only
+ * counts hits per block.
  */
 
 /**
@@ -42,28 +47,24 @@ export function plainTree(x, y, z, n = 4, wood = 'oak') {
 export const CANOPY_FADE = 0.35;
 export const SWING_SECONDS = 0.25;
 export const FALL_SECONDS = 0.4;
+/** The last log tips away over this long, then lies behind the stump. */
+export const TIP_SECONDS = 0.6;
+/** The canopy sways this far (blocks) for this long on every hit. */
+export const SWAY = 0.05;
+export const SWAY_SECONDS = 0.2;
+/** How high the stump stands. */
+export const STUMP_HEIGHT = 0.3;
 /** The index in the logs whose fall also drops the canopy: the top log, the first one cut. */
 export const CANOPY_FALLS_WITH = 0;
-/**
- * The camera stands still and looks at one point low in the tree, so the
- * whole tree, canopy to stump, stays in the part of the screen above the bar.
- * `up` and `back` are offsets from that point; portrait screens stand further back.
- */
-const CAMERA = { wide: { up: 2, back: 8 }, tall: { up: 2, back: 9.5 } };
-/**
- * The camera is fixed per tree. A tree whose cells span h blocks from the
- * lowest log to the highest leaf (6 for a 4 log tree) is looked at 0.37 h
- * above its foot (2.2 for 6), and the camera stands back 1.6 blocks more per
- * block of h above 6.
- */
-export const lookY = (h) => (2.2 / 6) * h;
-export const backFor = (aspect, h) => CAMERA[aspect < 1 ? 'tall' : 'wide'].back + Math.max(0, h - 6) * 1.6;
 /** Log and leaf colours per forest wood (the block colours of oak, white and dark). */
 export const TREE_WOODS = {
   oak: { log: 0x93704c, leaf: 0x5dab45 },
   white: { log: 0xe4dfd4, leaf: 0xc6dc80 },
   dark: { log: 0x553826, leaf: 0x2f6a3a },
 };
+
+/** The notch's size (blocks): wide enough to hit with a thumb at 45 px a block. */
+const NOTCH = { w: 0.56, h: 0.4 };
 
 const FACES = [
   { d: [1, 0, 0], v: [[1, 0, 1], [1, 0, 0], [1, 1, 0], [1, 1, 1]] },
@@ -99,7 +100,7 @@ function canopyGeometry(cells) {
 }
 
 export class TreeView {
-  /** `wood` is the forest's: 'oak', 'white' or 'dark'. */
+  /** `scene` is the group the tree is added to (the shell's stage group); `wood` is the forest's: 'oak', 'white' or 'dark'. */
   constructor({ scene, camera, wood = 'oak' }) {
     this.scene = scene;
     this.camera = camera;
@@ -116,7 +117,8 @@ export class TreeView {
   /**
    * Draws the world's own tree: `tree` is { logs, leaves, wood? } in world
    * cells, logs top first (see plainTree). Hiding the world's blocks there
-   * is the machine's job; this view draws them where they stand.
+   * and framing the camera are the shell's job; this view draws them where
+   * they stand.
    */
   start(key, tree) {
     this.end();
@@ -138,13 +140,21 @@ export class TreeView {
     const logGeo = new THREE.BoxGeometry(1, 1, 1);
     this.logs = this.cells.map((c) => {
       const m = new THREE.Mesh(logGeo, new THREE.MeshLambertMaterial({ color: look.log }));
-      m.userData.sharedGeometry = true;
       m.position.set(c.x + 0.5, c.y + 0.5, c.z + 0.5);
       g.add(m);
       return m;
     });
     this.canopy = new THREE.Mesh(canopyGeometry(this.leafCells), new THREE.MeshLambertMaterial({ color: look.leaf }));
     g.add(this.canopy);
+    // The notch: a pale patch on the lit log's camera side. A tap on it hits twice as hard.
+    this.notch = new THREE.Mesh(new THREE.BoxGeometry(NOTCH.w, NOTCH.h, 0.06), new THREE.MeshLambertMaterial({ color: 0xf4e6bf, emissive: 0x7a6a38 }));
+    g.add(this.notch);
+    // The stump the last log leaves: side colour round, a pale cut on top. Shown when that log goes.
+    const side = new THREE.MeshLambertMaterial({ color: look.log }), cut = new THREE.MeshLambertMaterial({ color: 0xd9c08a });
+    this.stump = new THREE.Mesh(new THREE.BoxGeometry(1, STUMP_HEIGHT, 1), [side, side, cut, side, side, side]);
+    this.stump.position.set(foot.x + 0.5, foot.y + STUMP_HEIGHT / 2, foot.z + 0.5);
+    this.stump.visible = false;
+    g.add(this.stump);
     this.crackView = new CrackView(g);
     // The axe hangs beside the lit block and swings about its handle's foot.
     this.axe = new THREE.Group();
@@ -160,8 +170,10 @@ export class TreeView {
     this.canopyFall = -1;
     this.canopyOpacity = 1;
     this.swing = -1;
+    this.sway = -1;
+    this.bounce = -1;
+    this.clock = 0;
     this.lit = 0;
-    this.focus = new THREE.Vector3(foot.x + 0.5, foot.y + lookY(this.height), foot.z + 0.5);
     this.scene.add(g);
     this.placeAxe();
     this.crackView.update(null);
@@ -171,8 +183,7 @@ export class TreeView {
   end() {
     if (this.group) {
       this.scene.remove(this.group);
-      this.group.traverse((o) => { if (o.isMesh) { if (!o.userData.sharedGeometry) o.geometry.dispose(); o.material.dispose(); } });
-      this.crackView?.textures.forEach((t) => t.dispose());
+      disposeTree(this.group);
     }
     this.group = null;
     this.crackView = null;
@@ -193,9 +204,31 @@ export class TreeView {
     return this.active && this.remaining === 0;
   }
 
+  /** Every log is cut and the last one has landed behind the stump: the round can end. */
+  get settled() {
+    return this.done && this.fall.every((t, i) => t >= this.fallTime(i)) && this.canopyFall >= FALL_SECONDS;
+  }
+
+  /** How far the round is, 0 to 1: each log counts its hits over the hits it takes. */
+  get progress() {
+    if (!this.active) return 0;
+    const need = this.hitsPerBlock;
+    return this.cells.reduce((t, _, i) => t + (this.felled[i] ? 1 : Math.min(1, this.hits[i] / need)), 0) / this.cells.length;
+  }
+
+  /** Seconds log `i` takes to go: the last one tips for longer than the rest drop. */
+  fallTime(i) {
+    return i === this.cells.length - 1 ? TIP_SECONDS : FALL_SECONDS;
+  }
+
   /** The lit log's world cell, or null when none is left. */
   get litCell() {
     return this.active && this.lit < this.cells.length ? this.cells[this.lit] : null;
+  }
+
+  /** The lit log's mesh, or null. */
+  get litLog() {
+    return this.litCell ? this.logs[this.lit] : null;
   }
 
   /** Whether the axe is mid-swing, so taps are ignored. */
@@ -209,27 +242,37 @@ export class TreeView {
     return out.set(c.x + 0.5, c.y + 0.5, c.z + 0.5);
   }
 
+  /** The canopy's top centre, where leaves come off. */
+  crownAt(out) {
+    const b = this.canopyBox;
+    return out.set((b.min.x + b.max.x) / 2, b.max.y - 0.5, (b.min.z + b.max.z) / 2);
+  }
+
   /**
-   * One tap on the lit log. Returns { ok: false } while swinging or when none
-   * is left; otherwise { ok: true, index, hits, need, felled, done }.
+   * One tap on the lit log, `weight` 1, or 2 for a tap on the notch. Returns
+   * { ok: false } while swinging or when none is left; otherwise
+   * { ok: true, index, hits, need, felled, done, notch }.
    */
-  hit() {
+  hit(weight = 1) {
     if (!this.active || this.done || this.swing >= 0) return { ok: false };
     const index = this.lit, need = this.hitsPerBlock;
     this.swing = 0;
-    this.hits[index]++;
+    this.sway = 0;
+    this.bounce = 0;
+    this.hits[index] += weight;
     const felled = this.hits[index] >= need;
     if (felled) {
       this.felled[index] = true;
       this.fall[index] = 0;
       this.logs[index].material.transparent = true;
+      if (index === this.cells.length - 1) this.stump.visible = true;
       if (index === CANOPY_FALLS_WITH) { this.canopyFall = 0; this.canopy.material.transparent = true; }
       this.lit = index + 1;
       this.crackView.update(null);
     } else {
       this.crackView.update(this.logCentre(index), this.hits[index] / need);
     }
-    return { ok: true, index, hits: this.hits[index], need, felled, done: this.done };
+    return { ok: true, index, hits: this.hits[index], need, felled, done: this.done, notch: weight > 1 };
   }
 
   logCentre(i) {
@@ -251,8 +294,19 @@ export class TreeView {
     this.axe.visible = !this.done;
   }
 
+  /** The notch sits on the lit log's +z face, and breathes a little so the eye finds it. */
+  placeNotch() {
+    const lit = this.litCell;
+    this.notch.visible = !!lit;
+    if (!lit) return;
+    this.notch.position.set(lit.x + 0.5, lit.y + 0.5, lit.z + 1 + 0.03);
+    const k = 1 + 0.07 * Math.sin(this.clock * 6);
+    this.notch.scale.set(k, k, 1);
+  }
+
   update(dt) {
     if (!this.active) return;
+    this.clock += dt;
     if (this.swing >= 0) {
       this.swing += dt;
       if (this.swing >= SWING_SECONDS) this.swing = -1;
@@ -261,20 +315,45 @@ export class TreeView {
     const s = this.swing < 0 ? 0 : Math.sin((this.swing / SWING_SECONDS) * Math.PI);
     this.axe.rotation.z = -0.5 - s * 1.0;
     this.axe.rotation.y = -0.6;
+    const last = this.cells.length - 1;
     for (let i = 0; i < this.fall.length; i++) {
       if (this.fall[i] < 0) continue;
-      this.fall[i] = Math.min(FALL_SECONDS, this.fall[i] + dt);
-      this.dropMesh(this.logs[i], this.fall[i], this.logCentre(i).y + 0.5);
+      this.fall[i] = Math.min(this.fallTime(i), this.fall[i] + dt);
+      if (i === last) this.tipLog(this.logs[i], this.fall[i], this.cells[i]);
+      else this.dropMesh(this.logs[i], this.fall[i], this.logCentre(i).y + 0.5);
     }
     if (this.canopyFall >= 0) {
       this.canopyFall = Math.min(FALL_SECONDS, this.canopyFall + dt);
       this.dropMesh(this.canopy, this.canopyFall, 0);
+    } else if (this.sway >= 0) {
+      // The canopy rocks across the camera and settles.
+      this.sway += dt;
+      const k = this.sway / SWAY_SECONDS;
+      this.canopy.position.x = k >= 1 ? 0 : SWAY * Math.sin(k * Math.PI * 3) * (1 - k);
+      if (k >= 1) this.sway = -1;
+    }
+    // The lit log squashes a little under the blow.
+    const lit = this.litLog;
+    if (this.bounce >= 0) {
+      this.bounce += dt;
+      const k = Math.max(0, 1 - this.bounce / 0.18);
+      lit?.scale.set(1 + 0.07 * k, 1 - 0.07 * k, 1 + 0.07 * k);
+      if (this.bounce >= 0.18) { this.bounce = -1; lit?.scale.set(1, 1, 1); }
     }
     this.placeAxe();
-    const c = CAMERA[this.camera.aspect < 1 ? 'tall' : 'wide'];
-    this.camera.position.set(this.focus.x, this.focus.y + c.up, this.focus.z + backFor(this.camera.aspect, this.height));
-    this.camera.lookAt(this.focus);
+    this.placeNotch();
     this.fadeCanopy(dt);
+  }
+
+  /**
+   * The last log tips away from the camera about the back edge of its foot
+   * (accelerating, like a felled trunk) and lies behind the stump.
+   */
+  tipLog(m, t, cell) {
+    const a = (t / TIP_SECONDS) ** 2 * (Math.PI / 2), sin = Math.sin(a), cos = Math.cos(a);
+    m.rotation.x = -a;
+    // The pivot is the foot's back edge; the log's centre sits (0, 0.5, 0.5) from it, turned by -a about x.
+    m.position.set(cell.x + 0.5, cell.y + 0.5 * cos + 0.5 * sin, cell.z - 0.5 * sin + 0.5 * cos);
   }
 
   /** Whether the canopy lies between the camera and the lit log. */
