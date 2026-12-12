@@ -61,6 +61,10 @@ export class PenView {
     this.group = null;
     this.animals = new Map();
     this.t = 0;
+    this.mark = new THREE.Matrix4();
+    this.markQ = new THREE.Quaternion();
+    this.up = new THREE.Vector3(0, 1, 0);
+    this.one = new THREE.Vector3(1, 1, 1);
   }
 
   get active() {
@@ -113,9 +117,10 @@ export class PenView {
     const spots = list.map((_, i) => penSpot(i, list.length));
     const reachX = Math.max(0.5, ...spots.map(([x]) => Math.abs(x))) + WANDER + 1.1;
     const reachZ = Math.max(0.5, ...spots.map(([, z]) => Math.abs(z))) + WANDER + 0.9;
-    const grass = new THREE.Mesh(new THREE.BoxGeometry(reachX * 2, 0.04, reachZ * 2), new THREE.MeshLambertMaterial({ color: GRASS }));
-    grass.position.y = 0.02;
-    g.add(grass);
+    this.markers = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.1), new THREE.MeshBasicMaterial({ color: 0xffffff }), Math.max(1, list.length));
+    this.markers.frustumCulled = false;
+    this.markers.count = 0;
+    g.add(this.markers);
     list.forEach((kind, i) => this.buildAnimal(kind, spots[i]));
     this.scene.add(g);
     this.box = new THREE.Box3(
@@ -146,9 +151,9 @@ export class PenView {
     hit.userData.kind = kind;
     hit.userData.part = 'animal';
     root.add(hit);
-    const marker = new THREE.Mesh(new THREE.OctahedronGeometry(0.1), new THREE.MeshBasicMaterial({ color: GOLD }));
-    marker.position.y = (top + 0.3) * SIZE;
-    root.add(marker);
+    const marker = { y: (top + 0.3) * SIZE, index: this.animals.size };
+    this.markers.count = this.animals.size + 1;
+    this.markers.setColorAt(marker.index, new THREE.Color(GOLD));
     this.group.add(root);
     const a = { kind, root, body, hit, marker, still, home: [x, z], goal: [x, z], wait: this.rand() * 1.2, yaw: 0, busy: 0,
       step: 0, done: false, holding: false, progress: 0, pumped: 0, held: 0, phase: this.animals.size * 1.3, pulse: 0 };
@@ -167,10 +172,10 @@ export class PenView {
       return m;
     };
     const base = mesh(0.62, 0.14, 0.5, STRAW, x, 0.11, z);
-    const lid = mesh(0.54, 0.1, 0.42, STRAW_DARK, x, 0.23, z);
+    const lid = base;
     const egg = mesh(0.15, 0.2, 0.15, EGG, x, 0.24, z);
     egg.visible = false;
-    for (const m of [base, lid]) { m.userData.kind = 'chicken'; m.userData.part = 'nest'; }
+    for (const m of [base]) { m.userData.kind = 'chicken'; m.userData.part = 'nest'; }
     a.nest = { base, lid, egg, x, z, lift: 0, eggT: 0 };
   }
 
@@ -212,7 +217,7 @@ export class PenView {
   /** What a ray can reach, nearest first is the caller's job: every animal's hit mesh, the nest and the trough. */
   get meshes() {
     const out = [];
-    for (const a of this.animals.values()) out.push(a.hit, ...(a.nest ? [a.nest.base, a.nest.lid] : []), ...(a.trough ? [a.trough.base] : []));
+    for (const a of this.animals.values()) out.push(a.hit, ...(a.nest ? [a.nest.base] : []), ...(a.trough ? [a.trough.base] : []));
     return out;
   }
 
@@ -303,7 +308,8 @@ export class PenView {
     a.holding = false;
     a.progress = 1;
     a.step = PEN_TASKS[a.kind].steps;
-    a.marker.material.color.setHex(GREEN);
+    this.markers.setColorAt(a.marker.index, new THREE.Color(GREEN));
+    this.markers.instanceColor.needsUpdate = true;
     a.body.rotation.set(0, 0, 0);
     a.goal = [a.root.position.x, a.root.position.z];
   }
@@ -346,15 +352,17 @@ export class PenView {
       p.y = 0.04 + (moving ? Math.abs(Math.sin(this.t * 7 + a.phase)) * 0.05 : 0);
       a.body.rotation.z = a.holding && !a.done ? Math.sin(this.t * 30) * 0.05 : 0;
       a.body.scale.y = a.body.scale.x * (1 - (a.pulse > 0 ? 0.12 * Math.sin((a.pulse / 0.25) * Math.PI) : 0));
-      a.marker.rotation.y = this.t * 2;
+      this.mark.compose(new THREE.Vector3(p.x, p.y + a.marker.y, p.z), this.markQ.setFromAxisAngle(this.up, this.t * 2), this.one);
+      this.markers.setMatrixAt(a.marker.index, this.mark);
       if (a.nest) this.updateNest(a, dt);
     }
+    this.markers.instanceMatrix.needsUpdate = true;
   }
 
   updateNest(a, dt) {
     const n = a.nest, goal = a.step === 1 ? 1 : 0;
     n.lift += Math.sign(goal - n.lift) * Math.min(Math.abs(goal - n.lift), dt * 5);
-    n.lid.position.y = 0.23 + n.lift * 0.3;
+    n.base.scale.y = 1 + n.lift * 1.2; // the straw is lifted
     if (n.eggT > 0) {
       // Collected: the egg rises and shrinks away.
       n.eggT = Math.max(0, n.eggT - dt);

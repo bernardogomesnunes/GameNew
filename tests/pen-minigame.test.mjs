@@ -131,7 +131,7 @@ const seq = (...v) => { let i = 0; return () => v[i++ % v.length]; };
   // The hen: 2 taps on the nest.
   ok('hen: the first nest tap lifts the straw and shows the egg', view.tapNest() === 'lift' && !view.animals.get('chicken').done);
   view.update(0.5);
-  ok('the egg is shown under the lifted lid', view.animals.get('chicken').nest.egg.visible && view.animals.get('chicken').nest.lid.position.y > 0.4);
+  ok('the egg is shown under the lifted lid', view.animals.get('chicken').nest.egg.visible && view.animals.get('chicken').nest.base.scale.y > 1.5);
   ok('hen: the second collects it and finishes her task', view.tapNest() === 'collect' && view.animals.get('chicken').done);
   ok('hen: a third tap does nothing', view.tapNest() === false);
   // The sheep: 3 strokes.
