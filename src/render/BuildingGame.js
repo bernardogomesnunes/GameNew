@@ -28,7 +28,7 @@ export class BuildingGame {
     Object.assign(this, { scene, camera, game, world, remesh, held, slots, selected, select, onLeave, onDone, sound, haptics, reduceMotion, rand });
     this.viewport = viewport ?? (() => ({ w: globalThis.innerWidth, h: globalThis.innerHeight }));
     this.ray = new THREE.Raycaster();
-    const handlers = { onLeave: () => this.leave(), onAct: () => this.act(), onPick: (i) => this.pick(i) };
+    const handlers = { onLeave: () => this.leave(), onAct: () => this.act(), onPick: (i) => this.pick(i), onHold: (on) => this.keyHold(on) };
     this.bar = (makeBar ?? ((h) => new GameBar({ root: uiRoot, ...h })))(handlers);
     this.barEl = this.bar.el;
     this.module = null;
@@ -41,6 +41,7 @@ export class BuildingGame {
     this.restoreFog = null;
     this.hiding = false;
     this.barKey = '';
+    this.holding = false;
     this.onResize = () => this.frame();
   }
 
@@ -154,9 +155,18 @@ export class BuildingGame {
     return ev ?? null;
   }
 
-  pointerDown(x, y) { this.tap(x, y); }
+  /** A press on the picture: a module that is holdable now (the prayer's last step) takes it as a hold, any other as a tap. */
+  pointerDown(x, y) {
+    if (this.module?.holdable?.(this.round) && !this.result) { this.holding = true; return; }
+    this.tap(x, y);
+  }
   pointerMove() {}
-  pointerUp() {}
+  pointerUp() { this.holding = false; }
+
+  /** Space or the action button held (MINI-15): feeds `module.hold` every update while it lasts. */
+  keyHold(on) {
+    this.holding = !!on && !!this.module?.holdable?.(this.round) && !this.result;
+  }
 
   /** Keys 1 to 9 pick a hotbar slot, Space and Enter act. */
   key(code, down) {
@@ -190,6 +200,10 @@ export class BuildingGame {
 
   update(dt) {
     if (!this.round || !this.stage) return;
+    if (this.holding && this.module.hold && !this.result) {
+      const ev = this.module.hold(this.round, null, dt);
+      if (ev) this.play(ev);
+    }
     this.module.update(this.round, dt);
     this.fx?.update(dt);
     if (!this.result && this.module.done(this.round)) this.complete();
@@ -220,6 +234,7 @@ export class BuildingGame {
   /** Removes every mesh and light, disposes what the round made, restores hidden blocks, fog and the camera view offset. */
   release() {
     globalThis.removeEventListener?.('resize', this.onResize);
+    this.holding = false;
     this.fx?.dispose();
     this.fx = null;
     if (this.stage) disposeTree(this.stage.group);

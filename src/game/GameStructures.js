@@ -15,6 +15,8 @@ import { isGround } from '../duilt/Cellar.js';
 import { CELLAR_DEPTH } from '../config/food.js';
 import { SoilMachine } from '../render/SoilMachine.js';
 import { TreeMachine } from '../render/TreeMachine.js';
+import { BuildingGame } from '../render/BuildingGame.js';
+import { prayerGame } from '../games/prayerGame.js';
 import { PenMachine } from '../render/PenMachine.js';
 import { penKinds, penAnimals } from '../duilt/Ranch.js';
 import { ITEMS_BY_ID, BARE_HANDS } from '../config/items.js';
@@ -166,6 +168,32 @@ export function forestTree(world, region, wood = 'oak', near = null) {
     }
   }
   return best;
+}
+
+/**
+ * MINI-15: the temple's praying game on the building shell. Refused like the
+ * panel (staffed, resting). The shell is made once and pointed at today's
+ * game and world on every Start.
+ */
+export function startHandTemple(structure) {
+  if (!this.duilt || structure?.type !== 'temple') return false;
+  this.buildingGame ??= new BuildingGame({ scene: this.scene, camera: this.camera, uiRoot: this.uiRoot, game: this.duilt,
+    world: this.world, remesh: () => this.remeshDirty(), sound: this.sound,
+    held: () => this.selectedItemId, slots: () => this.duilt.inventory.slots.slice(0, 9),
+    selected: () => this.hotbarSelected(), select: (i) => this.selectHotbarSlot(i),
+    reduceMotion: () => !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
+    onLeave: () => this.endMachine(), onDone: () => { this.editedAt = Date.now(); } });
+  const shell = this.buildingGame;
+  shell.game = this.duilt;
+  shell.world = this.world;
+  shell.sound = this.sound;
+  const opened = shell.open(prayerGame, structure);
+  if (!opened.ok) {
+    this.ui.toast({ kind: 'xp', title: opened.reason, body: opened.left ? `${Math.floor(opened.left / 60)}:${String(opened.left % 60).padStart(2, '0')} left` : '' });
+    return false;
+  }
+  this.openMachine(shell, shell.round.altar);
+  return true;
 }
 
 /** MINI-5: which of the 9 hotbar slots is selected (the hotbar's own rule), or -1. */
