@@ -84,7 +84,7 @@ export const quarryGame = {
   hit(round, target, tool, point) {},
   hold?(round, target, seconds) {}, // optional, for holds (cow, darts aim)
   update(round, dt) {},
-  /** What the made list shows now, { item: n }. Leave pays this. */
+  /** What the made list shows now, { item: n }. Paid only when the round finishes; Leave cancels (section 7). */
   made(round) {},
   /** 0 to 1, drives the progress bar. */
   progress(round) {},
@@ -242,7 +242,7 @@ log the same way).
 - Play: one crack shows on one block at a time, lit like the tree's log. Tap
   it until it splits: chips fly, the block drops a chunk and goes dark. 3
   cracks a round (today's 3 swings).
-- Pays today's yields through `yieldFor({ stone: 5, stone_white: 2 }, n)`:
+- Pays `yieldFor({ stone: 8, stone_white: 1, stone_grey: 1, stone_orange: 1, stone_turquoise: 1 }, n)` (section 7):
   after crack 1 the list shows 2 stone and 1 white stone (`round(5/3)`,
   `round(2/3)`), after 2 it shows 3 and 1, after 3 it shows 5 and 2.
 - Rest: n x 90 s (4:30 for 3 cracks at tier 0). Wear 7 for a full round.
@@ -343,7 +343,7 @@ defined by adding 3 tiers built like the temple's:
 | 1 | An Inn | 2 tables, 2 barrels, 2 lights | Skittles |
 | 2 | A Great Hall | 4 tables, 4 barrels, a fireplace, 4 lights | Dice |
 
-Production stays 1 gold a cycle at every tier (open question 3).
+Production is 1, 2 and 3 gold a cycle at Taproom, Inn and Great Hall (section 7).
 
 Each game pays 0 to 3 gold a round. Rest is gold x 300 s (5:00 a gold), the
 item rule; a round with no gold rests `MIN_REST`.
@@ -415,7 +415,7 @@ run in parallel once 4 lands.
    300 rounds matches today's `finish`; rest values 4:30 and 5:00). Small.
 4. MINI-14a, forest onto the shell plus its 4 upgrades; removes
    `TreeMachine`, `TreeBar`. Tests: `tree-view.test.mjs`,
-   `tree-browser.mjs` (notch hit, partial Leave pays `round(10 cut/logs)`).
+   `tree-browser.mjs` (notch hit, Leave cancels, pays nothing, no rest).
    Medium. Proves the shell on a game the owner knows.
 5. MINI-12, quarry 3D; removes the quarry bar. Tests: `quarry-game.test.mjs`
    (face finder on 3 fixtures, yields per crack, wear 7),
@@ -433,20 +433,19 @@ run in parallel once 4 lands.
 
 Every PR runs `npm test`, `npm run test:performance` and its browser tests.
 
-## 7. Open questions for the owner
+## 7. Owner decisions (12 December)
 
-1. Leave mid-round pays what the made list shows (forest pays part of its 10
-   logs). Default: yes, for every game.
-2. Haptics: iPhone Safari has no vibration API, so the phone gets sound and
-   shake only. Default: ship it, with `navigator.vibrate` on Android and
-   desktop where present.
-3. Tavern tiers: should a higher tier also make more gold a cycle? Default: no;
-   tiers only unlock games.
-4. Tavern games: are darts, skittles and dice the right three? Default: yes,
-   darts at Taproom, skittles at Inn, dice at Great Hall.
-5. Quarry yields: keep today's 5 stone and 2 white stone, or show the
-   quarry's full colour mix (4 stone, 1 each of 4 colours, 2 coal)? Default:
-   keep today's yields in this round of work.
+These override anything above that disagrees.
+
+1. Leave cancels the round. It pays nothing, starts no rest timer, charges no
+   tool wear, and the game can be started again at once. Only a finished
+   round pays and starts the rest.
+2. Haptics: ship sound and shake on iPhone; `navigator.vibrate` where present.
+3. Tavern levels make more gold too: Taproom 1, Inn 2, Great Hall 3 gold a
+   cycle, and each level unlocks its game.
+4. Tavern games: darts at Taproom, skittles at Inn, dice at Great Hall.
+5. Quarry pays more blocks and a colour mix: 8 stone plus 1 each of white,
+   grey, orange and turquoise stone a finished round.
 
 ## Appendix A: mechanics outside buildings
 
