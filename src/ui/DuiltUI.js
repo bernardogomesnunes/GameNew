@@ -926,7 +926,7 @@ export class DuiltUI {
     const rest = (n) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
     return `<div class="building-sec hand-work" data-hand>
       <h4>${escapeHtml(g.title)}</h4>
-      ${st.ok && structure.type === 'farm' ? `<p class="dim">Pick a crop sown here, plant it, pick it. 5 food and 1 seed.</p>
+      ${st.ok && structure.type === 'farm' ? `<p class="dim">Sow the 5 holes, water the row, pick each plant. 5 food and 1 seed.</p>
         <button class="primary hand-go" data-hand-farm>Start</button>`
         : st.ok && structure.type === 'forest' ? `<p class="dim">Select your axe, then chop the 10 logs of a tree. 10 logs.</p>
         <button class="primary hand-go" data-hand-tree>Start</button>`
