@@ -930,7 +930,7 @@ export class DuiltUI {
         <button class="primary hand-go" data-hand-farm>Start</button>`
         : st.ok && structure.type === 'forest' ? `<p class="dim">Select your axe, then chop the 10 logs of a tree. 10 logs.</p>
         <button class="primary hand-go" data-hand-tree>Start</button>`
-        : st.ok && structure.type === 'pen' ? `<p class="dim">Tap each animal to tend it: eggs, wool, milk, meat. Hold on the cow to milk it. Then Take.</p>
+        : st.ok && structure.type === 'pen' ? `<p class="dim">Tend each animal: tap the nest twice, swipe the sheep, hold the cow, feed the pig. One round of eggs, wool, milk and meat.</p>
         <button class="primary hand-go" data-hand-pen>Start</button>`
         : st.ok ? `<p class="dim">${escapeHtml(g.hint)} ${SWINGS} swings. ${g.yields ? `Three hits give ${escapeHtml(describeMade(g.yields, (id) => itemName(id)))}.` : 'One item for each hit.'}</p>
         <div class="hand-bar" data-hand-bar hidden><div class="hand-win" data-hand-win></div><div class="hand-mark" data-hand-mark></div></div>

@@ -48,6 +48,9 @@ export class BuildingGame {
 
   get handWork() { return this.game.handWork; }
 
+  /** True while the open game draws its own animals, so Game.js leaves the real herd out (the pen). */
+  get hidesMobs() { return !!this.module?.hidesMobs; }
+
   /** The context a module's plan and finish get. */
   get ctx() { return { game: this.game, world: this.world, structure: this.structure, held: this.held(), rand: this.rand, near: this.near() }; }
 
@@ -110,6 +113,7 @@ export class BuildingGame {
   /** The hit event, played: particles, flash, shake, sound and haptic. */
   play(ev) {
     this.fx?.play(ev);
+    if (ev.voice) this.sound?.animal?.(ev.voice); // a pen animal's task is done: its voice
   }
 
   pick(i) {
@@ -142,6 +146,12 @@ export class BuildingGame {
   act() {
     if (!this.round || this.result || this.module.done(this.round)) return null;
     if (this.wrongTool) { this.bar.flash?.(); return null; }
+    // A game of gestures (swipe, hold) says what the button does for a player who cannot aim.
+    if (this.module.act) {
+      const evs = [this.module.act(this.round)].flat().filter(Boolean);
+      this.raised(evs, null);
+      return evs[0] ?? null;
+    }
     const target = this.module.targets(this.round)[0] ?? null;
     return this.strike(target, target ? target.getWorldPosition(new THREE.Vector3()) : null);
   }

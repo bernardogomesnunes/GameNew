@@ -14,6 +14,8 @@ const MAX_CALLS = 40, MAX_TRIANGLES = 30000, MARGIN = 16;
 const GAMES = [
   { path: '/src/games/blockGame.js', name: 'blockGame' },
   { path: '/src/games/soilGame.js', name: 'soilGame', structure: { type: 'farm', seeds: ['carrot', 'potato', 'pepper'] }, maxGeometries: 36 },
+  // A pen with the four kinds in it (set up below): real models, nest, trough, markers.
+  { path: '/src/games/penGame.js', name: 'penGame', pen: true, maxGeometries: 40 },
 ];
 
 const server = await createServer({ configFile: false, envDir: false,
@@ -45,11 +47,14 @@ try {
       const s = { id: 99911, type: 'quarry', valid: true, locked: true, tier: 0, excludes: [], claimedAt: Date.now(), lastPaidAt: Date.now(),
         region: { minX: at.x - 3, maxX: at.x + 3, minY: at.y, maxY: at.y + 3, minZ: at.z - 3, maxZ: at.z + 3 } };
       game.duilt.structures.structures.push(s);
-      window.budget = { s, at };
+      const pen = { ...s, id: 99912, type: 'pen' };
+      game.duilt.structures.structures.push(pen);
+      ['chicken', 'sheep', 'cow', 'pig'].forEach((k, i) => game.duilt.herd.push({ type: k, x: at.x + i * 0.5, y: at.y, z: at.z, penId: pen.id, facing: 0 }));
+      window.budget = { s, at, pen };
     });
     for (const g of GAMES) {
       const r = await page.evaluate(async ({ g }) => {
-        const game = window.__game, at = window.budget.at, s = { ...window.budget.s, ...(g.structure ?? {}) };
+        const game = window.__game, at = window.budget.at, s = g.pen ? window.budget.pen : { ...window.budget.s, ...(g.structure ?? {}) };
         const { BuildingGame } = await import('/src/render/BuildingGame.js');
         const { projectBox } = await import('/src/render/gameStage.js');
         const mod = (await import(/* @vite-ignore */ g.path))[g.name];
