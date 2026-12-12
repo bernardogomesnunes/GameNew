@@ -55,7 +55,7 @@ export function findAltar(world, region) {
       }
     }
   }
-  return best ?? { x: Math.floor(mx), y: region.minY, z: Math.floor(mz), id: 32 };
+  return best ?? { x: Math.floor(mx), y: region.minY, z: Math.floor(mz), id: 32, bare: true };
 }
 
 /** Where candle `i` stands, relative to the altar's centre: an arc of 5 across the front (+z), 1.25 blocks out. */
@@ -84,7 +84,7 @@ export const prayerGame = {
 
   build(stage, round) {
     const { altar } = round;
-    stage.hide([altar]);
+    if (!altar.bare) stage.hide([altar]);
     const cx = altar.x + 0.5, cz = altar.z + 0.5, y = altar.y;
     const block = BLOCKS.find((b) => b.id === altar.id);
     const stone = new THREE.MeshLambertMaterial({ color: block?.color ?? 0xece4d3 });

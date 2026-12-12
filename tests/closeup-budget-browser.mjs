@@ -10,7 +10,11 @@ import { fileURLToPath } from 'node:url';
 
 const MAX_CALLS = 40, MAX_TRIANGLES = 30000, MARGIN = 16;
 // Each entry: module path, export name. The block game is the shell's own test module.
-const GAMES = [{ path: '/src/games/blockGame.js', name: 'blockGame' }];
+// `type` is the building it opens over, `geoms` the stage's own geometries (including the particle cube).
+const GAMES = [
+  { path: '/src/games/blockGame.js', name: 'blockGame', type: 'quarry', geoms: 2 },
+  { path: '/src/games/prayerGame.js', name: 'prayerGame', type: 'temple', geoms: 6 },
+];
 
 const server = await createServer({ configFile: false, envDir: false,
   define: { 'import.meta.env.VITE_NEON_URL': JSON.stringify('') },
@@ -39,11 +43,13 @@ try {
       const s = { id: 99911, type: 'quarry', valid: true, locked: true, tier: 0, excludes: [], claimedAt: Date.now(), lastPaidAt: Date.now(),
         region: { minX: at.x - 3, maxX: at.x + 3, minY: at.y, maxY: at.y + 3, minZ: at.z - 3, maxZ: at.z + 3 } };
       game.duilt.structures.structures.push(s);
-      window.budget = { s, at };
+      const t = { ...s, id: 99912, type: 'temple' };
+      game.duilt.structures.structures.push(t);
+      window.budget = { s, t, at };
     });
     for (const g of GAMES) {
       const r = await page.evaluate(async ({ g }) => {
-        const game = window.__game, { s, at } = window.budget;
+        const game = window.__game, { at } = window.budget, s = window.budget[g.type === 'temple' ? 't' : 's'];
         const { BuildingGame } = await import('/src/render/BuildingGame.js');
         const { projectBox } = await import('/src/render/gameStage.js');
         const mod = (await import(/* @vite-ignore */ g.path))[g.name];
@@ -55,7 +61,9 @@ try {
             selected: () => game.hotbarSelected(), select: (i) => game.selectHotbarSlot(i), onLeave: () => game.endMachine(), sound: game.sound });
           return sh;
         };
-        // Warm-up: one full open, frame and Leave, so one-off uploads (shaders, textures and chunk meshes seen from either camera) are in the baseline.
+        // Let the game loop finish its chunk streaming, then warm up in the same task as the baseline: one full open,
+        // frame and Leave, so one-off uploads (shaders, textures and chunk meshes seen from either camera) are in the baseline.
+        for (let i = 0; i < 30; i++) await settle();
         const warm = open();
         warm.open(mod, s);
         game.openMachine(warm, at);
@@ -64,7 +72,6 @@ try {
         frame();
         game.endMachine();
         frame();
-        for (let i = 0; i < 30; i++) await settle();
         // Everything from here to the last frame runs in one task, so the game loop's
         // chunk streaming cannot change the counts between baseline and after.
         const baseline = frame();
@@ -101,7 +108,7 @@ try {
       assert.ok(r.withFx.calls - r.during.calls <= 0, `${tag}: particles are already 1 draw call in the stage, glow adds none (added ${r.withFx.calls - r.during.calls})`);
       assert.ok(r.barPx > 60 && r.barPx < r.vp.h / 2, `${tag}: bar measured ${r.barPx} px`);
       assert.ok(r.fit.minX >= MARGIN && r.fit.maxX <= r.vp.w - MARGIN && r.fit.minY >= MARGIN && r.fit.maxY <= r.vp.h - r.barPx - MARGIN, `${tag}: subject fits ${JSON.stringify(r.fit)} in ${r.vp.w}x${r.vp.h} with a ${r.barPx} px bar`);
-      assert.equal(r.during.geometries - r.hidden.geometries, 2, `${tag}: the stage adds 2 geometries (block and particle cube)`);
+      assert.equal(r.during.geometries - r.hidden.geometries, g.geoms, `${tag}: the stage adds ${g.geoms} geometries`);
       assert.equal(r.after.geometries, r.baseline.geometries, `${tag}: geometries back to ${r.baseline.geometries} after Leave (${r.after.geometries})`);
       assert.equal(r.after.textures, r.baseline.textures, `${tag}: textures back to ${r.baseline.textures} after Leave (${r.after.textures})`);
       assert.equal(r.bagAfter, r.bagBefore, `${tag}: Leave gives nothing`);
