@@ -36,7 +36,7 @@ import { inCellar } from './Cellar.js'; // FOOD-7
 import { ITEM_FOR_BLOCK, ITEMS_BY_ID, ITEMS, itemName, isTool, isFood, stackLimit, migrateSavedItems } from '../config/items.js';
 import { MILESTONES } from '../config/skills.js';
 import { STRUCTURES, STRUCTURES_BY_ID, structuresForAge, hasLevels, producesAt, intervalAt, yieldAt, scaleProduce, forestYield, PRODUCTION_PACE, FOREST_WOODS } from '../config/structures.js';
-import { HandWork, isAxeItem, isPickaxeItem, QUARRY_ROUND, QUARRY_CRACKS } from './HandWork.js'; // WORK-2
+import { HandWork, isAxeItem, isPickaxeItem, QUARRY_ROUND, QUARRY_CRACKS, SWINGS } from './HandWork.js'; // WORK-2
 import { AIR, BLOCKS_BY_ID, isFluid, doorPart, stationOf, JAR_BLOCK, SHELF } from '../config/blocks.js';
 import { WEAR_SLOTS, HIT_CAUSES, throughArmour } from '../config/armour.js';
 import { lootFor, LOOT } from './Loot.js';
@@ -1821,13 +1821,6 @@ export class DuiltGame {
     return produces;
   }
 
-  /** WORK-2: a round of hand work at `s` ended with `hits` landed swings. Returns { ok, made, left | reason }. */
-  handWorkRound(s, hits) {
-    const r = this.handWork.finish(s, hits);
-    if (r.ok && Object.keys(r.made).length) this.bus?.emit('structure:produced', { gained: r.made });
-    return r;
-  }
-
   /**
    * MINI-1: a farm close-up ended with `kind` picked. `kind` must be sown in
    * `s.seeds` (it stays there). Gives 5 of its produce, fresh, and 1 new
@@ -1898,24 +1891,47 @@ export class DuiltGame {
   }
 
   /**
-   * MINI-12: a quarry close-up ended with all QUARRY_CRACKS cracks split, the
-   * pickaxe `toolId` selected. Gives QUARRY_ROUND (8 stone, 1 each of white,
-   * grey, orange and turquoise), charges 1 wear an item made after they land,
-   * and rests 3 x secondsPerItem (4:30 at tier 0). A round that is left never
-   * calls this. Returns { ok, made, left, tool, toolId, wearLeft } or { ok:false, reason, left? }.
+   * MINI-12, MINI-13: a pickaxe round paid through `finishMade`: charges 1 wear an item
+   * made after the goods land, rests `items` x secondsPerItem, and adds the card's tool
+   * line (`toolId`, `wearLeft`). A refused round gives, wears and rests nothing.
    */
-  quarryRound(s, toolId) {
-    if (s?.type !== 'quarry') return { ok: false, reason: 'Nothing to work by hand here.' };
+  pickaxeRound(s, toolId, made, { items, credit = null }) {
     if (!isPickaxeItem(toolId) || !this.inventory.findTool(toolId)) return { ok: false, reason: 'You need a pickaxe. Make a Stone Pickaxe from wood and stone.' };
-    const made = { ...QUARRY_ROUND };
     const wear = Object.values(made).reduce((n, v) => n + v, 0);
-    const r = this.handWork.finishMade(s, made, { tool: { id: toolId, wear }, items: QUARRY_CRACKS });
+    const r = this.handWork.finishMade(s, made, { tool: { id: toolId, wear }, items, ...(credit ? { credit } : {}) });
     if (!r.ok) return r;
     r.toolId = toolId;
     r.wearLeft = r.tool === 'worn' ? 0 : Math.max(0, (ITEMS_BY_ID.get(toolId)?.durability ?? 0) - (this.inventory.findTool(toolId)?.slot.wear ?? 0));
     if (r.tool === 'worn') this.bus?.emit('toast', { kind: 'xp', title: `${itemName(toolId)} broke`, body: 'Worn out. Craft another' });
     this.bus?.emit('structure:produced', { gained: r.made });
     return r;
+  }
+
+  /**
+   * MINI-12: a quarry close-up ended with all QUARRY_CRACKS cracks split, the
+   * pickaxe `toolId` selected. Gives QUARRY_ROUND (8 stone, 1 each of white,
+   * grey, orange and turquoise), wears the pickaxe 12, and rests 3 x
+   * secondsPerItem (4:30 at tier 0). A round that is left never calls this.
+   * Returns { ok, made, left, tool, toolId, wearLeft } or { ok:false, reason, left? }.
+   */
+  quarryRound(s, toolId) {
+    if (s?.type !== 'quarry') return { ok: false, reason: 'Nothing to work by hand here.' };
+    return this.pickaxeRound(s, toolId, { ...QUARRY_ROUND }, { items: QUARRY_CRACKS });
+  }
+
+  /**
+   * MINI-13: a mine close-up ended with its `items` (3 ids from `HandWork.planItems`,
+   * each one of what the mine makes) picked out and the pickaxe `toolId` selected.
+   * Gives 1 of each, wears the pickaxe 3, rests 3 x secondsPerItem (5:00 at tier 0), and
+   * saves `credit` (the plan's) so the long-run mix is unchanged. Returns as quarryRound.
+   */
+  mineRound(s, toolId, items, credit = null) {
+    if (s?.type !== 'mine') return { ok: false, reason: 'Nothing to work by hand here.' };
+    const table = this.handProduces(s);
+    if (!Array.isArray(items) || items.length !== SWINGS || !items.every((id) => id in table)) return { ok: false, reason: 'Nothing was picked.' };
+    const made = {};
+    for (const id of items) made[id] = (made[id] ?? 0) + 1;
+    return this.pickaxeRound(s, toolId, made, { items: items.length, credit });
   }
 
   /** WORK-1: whether the old-world grace is still running. */

@@ -31,10 +31,11 @@ export function tapsFor(id) {
  * A real rock face in the quarry's region, or null: a 3 by 3 patch in one
  * vertical plane, with at least FACE_MIN solid rock cells that have air in
  * front (the side facing the player). The one nearest `near` (the player,
- * else the region's centre) wins; ties go to the patch with more rock.
+ * else the region's centre) wins; ties go to the patch with more rock. With `deepest`
+ * (the mine) the lowest patch wins first, then the nearest.
  * Returns { normal {x,z}, cells [{ x, y, z, id, i, j }] (i across, j up), center {x,y,z} } in world cells.
  */
-export function findRockFace(world, region, near = null) {
+export function findRockFace(world, region, near = null, { deepest = false } = {}) {
   const cx = near?.x ?? (region.minX + region.maxX + 1) / 2, cy = near?.y ?? (region.minY + region.maxY + 1) / 2, cz = near?.z ?? (region.minZ + region.maxZ + 1) / 2;
   let best = null, bestScore = Infinity;
   for (const n of NORMALS) {
@@ -55,7 +56,7 @@ export function findRockFace(world, region, near = null) {
           }
           if (cells.length < FACE_MIN) continue;
           const center = { x: (alongX ? u + FACE / 2 : w + 0.5), y: y + FACE / 2, z: (alongX ? w + 0.5 : u + FACE / 2) };
-          const score = (center.x - cx) ** 2 + (center.y - cy) ** 2 + (center.z - cz) ** 2 - cells.length * 0.01;
+          const score = (deepest ? center.y * 1e4 : 0) + (center.x - cx) ** 2 + (center.y - cy) ** 2 + (center.z - cz) ** 2 - cells.length * 0.01;
           if (score >= bestScore) continue;
           bestScore = score;
           best = { normal: n, cells, center };
@@ -66,7 +67,7 @@ export function findRockFace(world, region, near = null) {
   return best;
 }
 
-const CRACK_SEGMENTS = [[-0.18, 0.22, 0.34, 0.5], [0.04, 0.02, 0.34, -0.6], [-0.1, -0.2, 0.3, 0.3], [0.2, -0.32, 0.26, -0.9]];
+export const CRACK_SEGMENTS = [[-0.18, 0.22, 0.34, 0.5], [0.04, 0.02, 0.34, -0.6], [-0.1, -0.2, 0.3, 0.3], [0.2, -0.32, 0.26, -0.9]];
 
 export const quarryGame = {
   kind: 'quarry',

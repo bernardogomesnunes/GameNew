@@ -1,5 +1,6 @@
 import { BuildingGame } from '../render/BuildingGame.js';
 import { quarryGame } from '../games/quarryGame.js';
+import { mineGame } from '../games/mineGame.js';
 
 /** The building games that run on the BuildingGame shell (MINI-11). Bound onto Game in Game.js. */
 
@@ -34,4 +35,10 @@ function startBuildingGame(module, structure) {
 export function startHandQuarry(structure) {
   if (!this.duilt || structure?.type !== 'quarry') return false;
   return startBuildingGame.call(this, quarryGame, structure);
+}
+
+/** MINI-13: the mine's 3D game. */
+export function startHandMine(structure) {
+  if (!this.duilt || structure?.type !== 'mine') return false;
+  return startBuildingGame.call(this, mineGame, structure);
 }

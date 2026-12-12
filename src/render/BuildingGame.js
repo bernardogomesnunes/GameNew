@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { frameSubject, clearFrame, lightRig, backdrop, disposeTree } from './gameStage.js';
+import { frameSubject, clearFrame, lightRig, backdrop, disposeTree, BACKDROPS } from './gameStage.js';
 import { HitFx } from './HitFx.js';
 import { GameBar, refusalText } from '../ui/GameBar.js';
 import { isAxeItem, isPickaxeItem } from '../duilt/HandWork.js';
@@ -100,9 +100,10 @@ export class BuildingGame {
     this.distance = frameSubject(this.camera, this.subject, vp, barPx, this.round?.dir ?? this.module.dir, { tight: !!this.module.tight });
     // The rig and fog follow the camera: rebuild them on every frame call.
     for (const l of this.lights ?? []) { l.target?.removeFromParent(); l.removeFromParent(); l.dispose?.(); }
-    this.lights = lightRig(this.stage, { extra: this.module.pointLight ?? null });
+    this.lights = lightRig(this.stage, { extra: this.round?.pointLight ?? this.module.pointLight ?? null });
     this.restoreFog?.();
     this.restoreFog = backdrop(this.scene, this.module.backdrop, this.distance);
+    this.fogColor = BACKDROPS[this.module.backdrop] ?? null;
   }
 
   /** The hit event, played: particles, flash, shake, sound and haptic. */
@@ -191,9 +192,22 @@ export class BuildingGame {
   update(dt) {
     if (!this.round || !this.stage) return;
     this.module.update(this.round, dt);
+    // The day cycle copies the sky colour into the fog every frame; the backdrop colour is put back after it.
+    if (this.fogColor != null && this.scene.fog) this.scene.fog.color.setHex(this.fogColor);
+    this.flicker(dt);
     this.fx?.update(dt);
     if (!this.result && this.module.done(this.round)) this.complete();
     this.refreshBar();
+  }
+
+  /** A point light with `flicker` (the mine's lantern) wavers around its intensity; still under reduced motion. */
+  flicker(dt) {
+    const pl = this.round?.pointLight ?? this.module?.pointLight;
+    const light = this.lights?.[2];
+    if (!pl?.flicker || !light) return;
+    this.flickerT = (this.flickerT ?? 0) + dt;
+    const wave = this.reduceMotion() ? 0 : Math.sin(this.flickerT * 17) * 0.5 + Math.sin(this.flickerT * 29 + 1) * 0.5;
+    light.intensity = (pl.intensity ?? 1.2) * (1 + pl.flicker * wave);
   }
 
   /** The round is over: pays through the module, glows, shows the result card. */
@@ -227,6 +241,7 @@ export class BuildingGame {
     this.lights = null;
     this.restoreFog?.();
     this.restoreFog = null;
+    this.fogColor = null;
     clearFrame(this.camera);
     if (this.hiding) {
       this.world.restoreHidden();
