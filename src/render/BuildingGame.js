@@ -20,12 +20,13 @@ const TOOL_TEST = { axe: isAxeItem, pickaxe: isPickaxeItem };
  *
  * `game` is the DuiltGame, `held()` the selected hotbar item id, `slots()`
  * the 9 hotbar slots, `selected()` the selected index, `select(i)` picks one.
+ * `near()` is the player's position (a module finds the nearest tree or face by it).
  * `makeBar(handlers)` builds the bottom bar (GameBar; a test passes a fake).
  */
 export class BuildingGame {
   constructor({ scene, camera, uiRoot = null, game, world = null, remesh = () => {}, held = () => null, slots = () => [], selected = () => -1, select = () => {},
-    onLeave = () => {}, onDone = () => {}, sound = null, haptics = () => true, reduceMotion = () => false, viewport = null, rand = Math.random, makeBar = null }) {
-    Object.assign(this, { scene, camera, game, world, remesh, held, slots, selected, select, onLeave, onDone, sound, haptics, reduceMotion, rand });
+    onLeave = () => {}, onDone = () => {}, sound = null, near = () => null, haptics = () => true, reduceMotion = () => false, viewport = null, rand = Math.random, makeBar = null }) {
+    Object.assign(this, { scene, camera, game, world, remesh, held, slots, selected, select, onLeave, onDone, sound, near, haptics, reduceMotion, rand });
     this.viewport = viewport ?? (() => ({ w: globalThis.innerWidth, h: globalThis.innerHeight }));
     this.ray = new THREE.Raycaster();
     const handlers = { onLeave: () => this.leave(), onAct: () => this.act(), onPick: (i) => this.pick(i) };
@@ -47,7 +48,7 @@ export class BuildingGame {
   get handWork() { return this.game.handWork; }
 
   /** The context a module's plan and finish get. */
-  get ctx() { return { game: this.game, world: this.world, structure: this.structure, held: this.held(), rand: this.rand }; }
+  get ctx() { return { game: this.game, world: this.world, structure: this.structure, held: this.held(), rand: this.rand, near: this.near() }; }
 
   /**
    * Checks the building and plans the round. Returns { ok:true } or
@@ -130,6 +131,7 @@ export class BuildingGame {
     if (!this.round || this.result || this.module.done(this.round)) return null;
     if (this.wrongTool) { this.bar.flash?.(); return null; }
     this.camera.updateMatrixWorld(true);
+    this.stage.group.updateMatrixWorld(true); // meshes added since the last frame
     this.ray.setFromCamera({ x: ndcX, y: ndcY }, this.camera);
     const hit = this.ray.intersectObjects(this.module.targets(this.round), false)[0];
     return this.strike(hit?.object ?? null, hit?.point ?? null);
@@ -143,15 +145,19 @@ export class BuildingGame {
     return this.strike(target, target ? target.getWorldPosition(new THREE.Vector3()) : null);
   }
 
+  /**
+   * The module's `hit` returns one event, a list of them (a chip and a leaf
+   * pop), or null. Each is played; the first is returned.
+   */
   strike(target, point) {
-    const ev = this.module.hit(this.round, target, this.held(), point);
-    if (ev) {
+    const evs = [this.module.hit(this.round, target, this.held(), point)].flat().filter(Boolean);
+    for (const ev of evs) {
       ev.at ??= point ?? this.stage.center;
       ev.mesh ??= target;
       this.play(ev);
     }
     this.refreshBar();
-    return ev ?? null;
+    return evs[0] ?? null;
   }
 
   pointerDown(x, y) { this.tap(x, y); }
@@ -173,16 +179,27 @@ export class BuildingGame {
       hint: this.result ? '' : this.wrongTool ? (m.tool === 'pickaxe' ? 'Select your pickaxe.' : 'Select your axe.') : m.hint(r, this.held()),
       progress: m.progress(r),
       made: m.made(r),
-      tool: m.tool ? { slots: this.slots(), selected: this.selected() } : null,
+      tool: m.tool ? { slots: this.toolSlots(), selected: this.selected() } : null,
       verb: m.verb,
       actOff: this.result != null || m.done(r),
       result: this.result,
     };
   }
 
+  /**
+   * The tray's slots with the round's wear so far shown on the selected tool
+   * (`module.wear(round)`), so the wear bar drops on every hit. Display only:
+   * the wear is charged when the round finishes, never on Leave.
+   */
+  toolSlots() {
+    const slots = this.slots(), sel = this.selected(), w = this.module.wear?.(this.round) ?? 0;
+    if (!w || this.result) return slots;
+    return slots.map((s, i) => (i === sel && s ? { ...s, wear: (s.wear ?? 0) + w } : s));
+  }
+
   refreshBar(force = false) {
     const model = this.model();
-    const key = JSON.stringify([model.hint, Math.round(model.progress * 100), model.made, model.tool?.selected, model.actOff, model.result]);
+    const key = JSON.stringify([model.hint, Math.round(model.progress * 100), model.made, model.tool?.selected, model.tool?.slots.map((s) => s?.wear), model.actOff, model.result]);
     if (!force && key === this.barKey) return;
     this.barKey = key;
     this.bar.render(model);
@@ -191,6 +208,8 @@ export class BuildingGame {
   update(dt) {
     if (!this.round || !this.stage) return;
     this.module.update(this.round, dt);
+    // Events a module raises on its own clock (a tree landing): played like a hit's.
+    for (const ev of this.module.drain?.(this.round) ?? []) { ev.at ??= this.stage.center; this.play(ev); }
     this.fx?.update(dt);
     if (!this.result && this.module.done(this.round)) this.complete();
     this.refreshBar();

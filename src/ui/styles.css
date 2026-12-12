@@ -2603,6 +2603,12 @@ body.is-sleeping #building-hint { visibility: hidden; }
 .tree-bar .tree-actions button { min-width: 0; min-height: 56px; margin: 0; font-size: 18px; }
 .tree-bar [data-act][disabled] { opacity: 0.5; }
 
+/* MINI-11, MINI-14: the shell's made list (item chips) and its progress bar. */
+.game-bar .game-chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; min-height: 24px; }
+.game-bar .game-chip { padding: 2px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); font-size: 12px; white-space: nowrap; }
+.game-bar .game-none { opacity: 0.6; }
+.game-bar .research-bar { margin: 4px 0; }
+
 /* WIZ-7: Talk button, under the crosshair hint. */
 #talk-btn {
   position: absolute; top: calc(50% + 74px); left: 50%; transform: translateX(-50%);
