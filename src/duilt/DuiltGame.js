@@ -36,7 +36,7 @@ import { inCellar } from './Cellar.js'; // FOOD-7
 import { ITEM_FOR_BLOCK, ITEMS_BY_ID, ITEMS, itemName, isTool, isFood, stackLimit, migrateSavedItems } from '../config/items.js';
 import { MILESTONES } from '../config/skills.js';
 import { STRUCTURES, STRUCTURES_BY_ID, structuresForAge, hasLevels, producesAt, intervalAt, yieldAt, scaleProduce, forestYield, PRODUCTION_PACE, FOREST_WOODS } from '../config/structures.js';
-import { HandWork, isAxeItem, isPickaxeItem } from './HandWork.js'; // WORK-2
+import { HandWork, isAxeItem, isPickaxeItem, TREE_LOGS } from './HandWork.js'; // WORK-2
 import { TAVERN_MAX_GOLD, tavernUnlocked, lockedText } from '../config/tavern.js'; // MINI-16
 import { afterRound as dartsAfter } from '../games/dartsRules.js'; // MINI-16
 import { AIR, BLOCKS_BY_ID, isFluid, doorPart, stationOf, JAR_BLOCK, SHELF } from '../config/blocks.js';
@@ -133,7 +133,6 @@ export const SKY_GIFT = { sword_sky: 1, armour_sky_head: 1, armour_sky_body: 1, 
 
 /** MINI-1: food a farm close-up picks, and logs a forest close-up cuts. */
 const FARM_ROUND_FOOD = 5;
-const TREE_LOGS = 10;
 
 export class DuiltGame {
   constructor({ world, scene, bus, age = 1, sandbox = false }) {

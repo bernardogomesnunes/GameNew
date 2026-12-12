@@ -18,6 +18,8 @@ import { TAVERN_GAME_IDS } from '../config/tavern.js';
  * while a villager works there.
  */
 export const SWINGS = 3;
+/** Logs a finished forest round makes, and the wear it charges the axe. */
+export const TREE_LOGS = 10;
 /** Shortest rest after a round, in seconds, even for a round with no hit. */
 export const MIN_REST = 5;
 
