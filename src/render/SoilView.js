@@ -27,7 +27,7 @@ export const BED_HEIGHT = 0.3;
 /** Packets stand this far in front of the row, and the plants rise this high. */
 export const PACKET_Z = 1.35;
 
-const SOIL = 0x5b3a22, WET = 0x35210f, HOLE = 0x2a170b, SEED = 0xd9c48a, WEED = 0x4f7a2c, CAN = 0x7d8da0;
+const SOIL = 0x7a4d2c, WET = 0x4d321c, HOLE = 0x2a170b, SEED = 0xd9c48a, WEED = 0x4f7a2c, CAN = 0x7d8da0;
 /** Per stage: leaf height and width. */
 const LEAF = [[0.12, 0.1], [0.22, 0.2], [0.34, 0.3], [0.42, 0.36]];
 /** Per stage: crop size (0 = not there yet). */

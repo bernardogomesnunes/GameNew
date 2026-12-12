@@ -16,7 +16,7 @@ import { CROPS_BY_KIND } from '../config/crops.js';
  * The rules are DuiltGame.farmRound.
  */
 export const WEED_CHANCE = 0.2;
-const WATER = 0x6ab8ff, GOLD = 0xffe08a, SOIL = 0x5b3a22, LEAFY = 0x6ea653;
+const WATER = 0x6ab8ff, GOLD = 0xffe08a, SOIL = 0x7a4d2c, LEAFY = 0x6ea653;
 /** Camera direction: from the player's side, 42 degrees up, so every hole is seen. */
 const DIR = new THREE.Vector3(0, 0.67, 0.74);
 
