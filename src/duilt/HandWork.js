@@ -1,5 +1,6 @@
 import { SETTLERS } from '../config/settlers.js';
 import { ITEMS_BY_ID } from '../config/items.js';
+import { TAVERN_GAME_IDS } from '../config/tavern.js';
 
 /**
  * WORK-2: working a building yourself, before villagers come.
@@ -33,6 +34,7 @@ export const HAND_GAMES = {
   mine: { id: 'mine', verb: 'Pick', title: 'Pick ore', tool: 'pickaxe', speed: 0.6, width: 0.28, hint: 'Tap Pick when the marker is on the seam.' },
   farm: { id: 'farm', verb: 'Plant', title: 'Work the soil', closeUp: 'soil' },
   pen: { id: 'pen', verb: 'Tend', title: 'Tend the animals', closeUp: 'pen' },
+  tavern: { id: 'tavern', verb: 'Throw', title: 'Tavern games', closeUp: 'tavern', games: TAVERN_GAME_IDS }, // MINI-16
 };
 
 /** An axe: the item the forest game's tool needs (glyph axe, fast on wood). */

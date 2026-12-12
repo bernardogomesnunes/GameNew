@@ -52,7 +52,7 @@ for (const spec of LEVELLED) {
 const { world, origin } = generateDuiltWorld({ sizeX: 256, sizeZ: 256, seed: 11 });
 const g = new DuiltGame({ world, scene: new THREE.Scene(), bus: { emit() {} } });
 // What levels ask for — the bag has room for these, not for one of everything.
-const topUp = () => { for (const id of ['planks', 'cobblestone', 'coin', 'iron_ingot', 'lantern', 'chest', 'stone', 'window', 'pillar_stone', 'gold_trim', 'banner_white', 'devotion', 'weapon_rack', 'training_dummy']) g.inventory.add(id, Math.max(0, 300 - g.inventory.countOf(id))); for (const id of ['masons_bench', 'stone_mill']) g.inventory.add(id, Math.max(0, 3 - g.inventory.countOf(id))); };
+const topUp = () => { for (const id of ['planks', 'cobblestone', 'coin', 'iron_ingot', 'lantern', 'chest', 'stone', 'window', 'pillar_stone', 'gold_trim', 'banner_white', 'devotion', 'weapon_rack', 'training_dummy', 'table_oak', 'campfire']) g.inventory.add(id, Math.max(0, 300 - g.inventory.countOf(id))); for (const id of ['masons_bench', 'stone_mill']) g.inventory.add(id, Math.max(0, 3 - g.inventory.countOf(id))); };
 const gy = 40;
 let slot = 0;
 for (const spec of LEVELLED) {
@@ -89,10 +89,10 @@ const saved = JSON.parse(JSON.stringify(g.structures.toJSON()));
 ok('and through a save', Object.keys(saved.structures.find((s) => s.id === store.id)?.credit ?? {}).length > 0);
 
 // --- or build it yourself, and it levels up by itself ---------------------------------
-const tav = g.structures.structures.find((s) => s.type === 'tavern');
+const tav = g.structures.structures.find((s) => s.type === 'kiln');
 topUp();
 const t0 = { ...tav, id: 9001, tier: 0, credit: undefined, paidTo: 0 };
-const design = DESIGN_FOR_STRUCTURE.get('tavern');
+const design = DESIGN_FOR_STRUCTURE.get('kiln');
 const ox = origin.minX + 4, oz = origin.minZ + 4 + 4 * 30;
 for (let x = ox - 2; x < ox + design.extent.x + 3; x++) for (let z = oz - 2; z < oz + design.extent.z + 3; z++) {
   for (let y = gy - 4; y < gy + 30; y++) world.setBlock(x, y, z, y < gy ? 3 : 0);
@@ -100,7 +100,7 @@ for (let x = ox - 2; x < ox + design.extent.x + 3; x++) for (let z = oz - 2; z <
 for (const b of design.blocks) world.setBlock(ox + b.dx, gy + b.dy, oz + b.dz, b.type);
 t0.region = { minX: ox, maxX: ox + design.extent.x, minY: gy - 1, maxY: gy + design.extent.y, minZ: oz, maxZ: oz + design.extent.z };
 g.structures.structures.push(t0);
-ok('a fresh tavern is at its first level', g.structures.climb(t0.id) === 0 && t0.tier === 0);
+ok('a fresh kiln is at its first level', g.structures.climb(t0.id) === 0 && t0.tier === 0);
 const spot = g.fitSpots(t0.region, 'light')[0];
 world.setBlock(spot.x, spot.y, spot.z, ITEMS.find((i) => i.id === 'lantern').block);
 const planks = g.inventory.countOf('planks');
@@ -113,7 +113,7 @@ world.setBlock(spot.x, spot.y, spot.z, ITEMS.find((i) => i.id === 'lantern').blo
 ok('put it back and the level returns — not paid for twice', g.structures.climb(t0.id) === 1 && g.inventory.countOf('planks') === planks - 12);
 
 // --- what the panel shows ----------------------------------------------------------------
-const st = tierStatus(world, t0.region, 'tavern', t0.tier, { credit: t0.credit });
+const st = tierStatus(world, t0.region, 'kiln', t0.tier, { credit: t0.credit });
 ok('each need says what Evolve takes instead', st.next.wants.every((w) => w.fit || w.price));
 const game = ((readFileSync(new URL('../src/Game.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/game/GameStructures.js', import.meta.url), 'utf8')) + readFileSync(new URL('../src/game/GameWar.js', import.meta.url), 'utf8')) + readFileSync(new URL('../src/game/GameBuild.js', import.meta.url), 'utf8');
 ok('editing a building climbs it after each change', (game.match(/this\.climbEditing\(changes\);/g) ?? []).length === 2);

@@ -17,6 +17,9 @@ import { SoilMachine } from '../render/SoilMachine.js';
 import { TreeMachine } from '../render/TreeMachine.js';
 import { PenMachine } from '../render/PenMachine.js';
 import { penKinds, penAnimals } from '../duilt/Ranch.js';
+import { BuildingGame } from '../render/BuildingGame.js';
+import { dartsGame } from '../games/dartsGame.js';
+import { tavernUnlocked, lockedText } from '../config/tavern.js';
 import { ITEMS_BY_ID, BARE_HANDS } from '../config/items.js';
 import { AIR, WATER, quarterTurned, doorPart, doorBlock, isTrapdoor, isOpenTrapdoor, swungTrapdoor, isOpenGate, swungGate } from '../config/blocks.js';
 
@@ -956,4 +959,34 @@ export function doorCells(at) {
   const other = this.world.inBounds(at.x, oy, at.z) ? this.world.getBlock(at.x, oy, at.z) : AIR;
   const op = doorPart(other);
   return op && op.top !== part.top ? [self, { x: at.x, y: oy, z: at.z, block: other }] : [self];
+}
+
+/** MINI-16: the module each tavern game plays. */
+const TAVERN_MODULES = { darts: dartsGame };
+
+/**
+ * MINI-16: a tavern game on the building shell. `id` is one the tavern's level
+ * has opened. Refused like the panel (staffed, resting, locked). The shell is
+ * made once and pointed at today's game and world on every Start.
+ */
+export function startHandTavern(structure, id = 'darts') {
+  if (!this.duilt || structure?.type !== 'tavern') return false;
+  const module = TAVERN_MODULES[id];
+  const toast = (title, left = 0) => this.ui.toast({ kind: 'xp', title, body: left ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')} left` : '' });
+  if (!module) return false;
+  if (!tavernUnlocked(structure.tier ?? 0, id)) { toast(lockedText(id)); return false; }
+  this.buildingGame ??= new BuildingGame({ scene: this.scene, camera: this.camera, uiRoot: this.uiRoot, game: this.duilt,
+    world: this.world, remesh: () => this.remeshDirty(), sound: this.sound,
+    held: () => this.selectedItemId, slots: () => this.duilt.inventory.slots.slice(0, 9),
+    selected: () => this.hotbarSelected(), select: (i) => this.selectHotbarSlot(i),
+    reduceMotion: () => !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
+    onLeave: () => this.endMachine(), onDone: () => { this.editedAt = Date.now(); } });
+  const shell = this.buildingGame;
+  shell.game = this.duilt;
+  shell.world = this.world;
+  shell.sound = this.sound;
+  const opened = shell.open(module, structure);
+  if (!opened.ok) { toast(opened.reason, opened.left); return false; }
+  this.openMachine(shell, shell.round.anchor);
+  return true;
 }
