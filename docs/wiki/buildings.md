@@ -164,10 +164,10 @@ Somewhere the things your buildings make change hands.
 
 | Level | Name | Average output / game day | Storage slots | Level fee |
 | --- | --- | --- | --- | --- |
-| 1 | Humble Market | 2.4 Carrots, 2.4 Apple, 2.4 Oak Planks | — | None |
-| 2 | Tended Market | 4.8 Carrots, 4.8 Apple, 4.8 Oak Planks | — | 12 Oak Planks, 8 Cobblestone |
-| 3 | Thriving Market | 7.2 Carrots, 7.2 Apple, 7.2 Oak Planks | — | 20 Oak Planks, 15 Coins |
-| 4 | Renowned Market | 9.6 Carrots, 9.6 Apple, 9.6 Oak Planks | — | 4 Iron Ingot, 40 Coins |
+| 1 | Humble Market | — | — | None |
+| 2 | Tended Market | — | — | 12 Oak Planks, 8 Cobblestone |
+| 3 | Thriving Market | — | — | 20 Oak Planks, 15 Coins |
+| 4 | Renowned Market | — | — | 4 Iron Ingot, 40 Coins |
 
 ### Town Hall
 
