@@ -1,6 +1,6 @@
-// MINI-10 in a real page: a pen with a hen, a sheep, a cow and a pig. Start in its
-// panel, tap the three tap animals, hold the cow until the bar fills, Take, and the
-// bag holds one pen cycle; the panel then shows the rest. A second world in the same
+// MINI-10, MINI-14 in a real page: a pen with a hen, a sheep, a cow and a pig. Start in its
+// panel, Leave cancels, then the nest twice, three strokes on the sheep, the trough and the pig,
+// a 1.5 s hold on the cow; the finished round puts one pen cycle in the bag and the panel shows the rest. A second world in the same
 // page pays into itself. Phone viewport 390x780, touch.
 import assert from 'node:assert/strict';
 import { createServer } from 'vite';
@@ -59,59 +59,92 @@ try {
   // 2. Four kinds: play the round.
   await setup(5512, ['chicken', 'sheep', 'cow', 'pig']);
   await page.waitForSelector('[data-hand-pen]');
+  assert.match(await page.locator('[data-hand]').textContent(), /Tend each animal/);
   await shot('panel');
-  await page.locator('[data-hand-pen]').tap();
-  await page.waitForSelector('.pen-bar:not([hidden])');
-  assert.equal(await page.evaluate(() => document.querySelectorAll('.pen-chip').length), 4, 'one chip per kind in the pen');
-  assert.equal(await page.evaluate(() => document.querySelector('.pen-bar [data-act]').disabled), true, 'Take is off before a task is done');
-  assert.match(await page.locator('.pen-made').textContent(), /nothing yet/);
-  const row = await page.evaluate(() => [...document.querySelectorAll('.pen-actions button')].map((b) => ({ t: b.textContent, x: b.getBoundingClientRect().x, h: b.getBoundingClientRect().height, r: b.getBoundingClientRect().right })));
-  assert.deepEqual(row.map((b) => b.t), ['Leave', 'Take'], 'Leave left, Take right');
-  assert.equal(row[0].h, row[1].h, 'same height');
-  assert.ok(row[1].r <= 390, 'row fits at 390');
-  await shot('start');
-  // Tap each animal on the picture (their screen spots come from the view).
-  const spot = (kind) => page.evaluate((k) => {
-    const g = window.__game, a = g.penMachine.view.animals.get(k), v = a.hit.getWorldPosition(a.hit.position.clone());
+  // Screen spot of a part of the close-up: an animal's hit box, the nest, the trough.
+  const spot = (what, kind) => page.evaluate(({ what, kind }) => {
+    const g = window.__game, a = g.buildingGame.round.view.animals.get(kind);
+    const m = what === 'nest' ? a.nest.base : what === 'trough' ? a.trough.base : a.hit;
+    const v = m.getWorldPosition(m.position.clone());
+    g.camera.updateMatrixWorld(true);
     v.project(g.camera);
     const r = g.renderer.domElement.getBoundingClientRect();
     return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height];
-  }, kind);
-  for (const k of ['chicken', 'sheep', 'pig']) {
-    const [x, y] = await spot(k);
-    await page.touchscreen.tap(x, y);
-    await page.waitForFunction((kk) => window.__game.penMachine.view.animals.get(kk).done, k);
+  }, { what, kind });
+  const tapPart = async (what, kind) => { const [x, y] = await spot(what, kind); await page.touchscreen.tap(x, y); };
+  // Round 1: lift the hen's straw, then Leave. Nothing is given, nothing rests, and it starts again at once.
+  await page.locator('[data-hand-pen]').tap();
+  await page.waitForSelector('.game-bar:not([hidden])');
+  assert.equal(await page.evaluate(() => document.querySelectorAll('.game-bar [data-slot]').length), 0, 'no tool tray in the pen game');
+  assert.equal(await page.evaluate(() => window.__game.buildingGame.round.view.kinds.length), 4, 'one animal per kind in the pen');
+  await tapPart('nest', 'chicken');
+  assert.equal(await page.evaluate(() => window.__game.buildingGame.round.view.animals.get('chicken').step), 1, 'the first tap lifts the straw');
+  await page.locator('.game-bar [data-leave]').tap();
+  await page.waitForFunction(() => document.querySelector('.game-bar').hidden);
+  assert.deepEqual(await page.evaluate(() => ({ egg: penCheck.bag.countOf('egg'), left: window.__game.duilt.handWork.left(penCheck.s) })), { egg: 0, left: 0 }, 'Leave mid-round: nothing given, no rest');
+  // Round 2: the full play.
+  await page.evaluate(() => window.__game.ui.openBuilding(penCheck.s, window.__game.buildingActions(penCheck.s)));
+  await page.waitForSelector('[data-hand-pen]');
+  await page.locator('[data-hand-pen]').tap();
+  await page.waitForSelector('.game-bar:not([hidden])');
+  // The animals step about; hold them still for the test (the walking is in pen-minigame.test.mjs).
+  await page.evaluate(() => { for (const a of window.__game.buildingGame.round.view.animals.values()) { a.wait = 1e9; a.goal = [a.root.position.x, a.root.position.z]; } });
+  const row = await page.evaluate(() => [...document.querySelectorAll('.game-bar .tree-actions button')].map((b) => ({ t: b.textContent, h: b.getBoundingClientRect().height, r: b.getBoundingClientRect().right })));
+  assert.deepEqual(row.map((b) => b.t), ['Leave', 'Tend'], 'Leave left, the action right');
+  assert.equal(row[0].h, row[1].h, 'same height');
+  assert.ok(row[1].r <= 390, 'row fits at 390');
+  assert.match(await page.locator('.game-bar [data-say]').textContent(), /nest/);
+  assert.match(await page.locator('.game-bar [data-chips]').textContent(), /nothing yet/);
+  await shot('start');
+  // Hen: the nest twice.
+  await tapPart('nest', 'chicken');
+  await tapPart('nest', 'chicken');
+  await page.waitForFunction(() => window.__game.buildingGame.round.view.animals.get('chicken').done);
+  assert.match(await page.locator('.game-bar [data-chips]').textContent(), /2 Egg/i, 'the egg pops into the made list');
+  // Sheep: a plain tap does nothing, three strokes shear it.
+  await tapPart('hit', 'sheep');
+  assert.equal(await page.evaluate(() => window.__game.buildingGame.round.view.animals.get('sheep').step), 0, 'a tap does not shear');
+  for (let k = 1; k <= 3; k++) {
+    const [x, y] = await spot('hit', 'sheep');
+    await page.mouse.move(x - 40, y); await page.mouse.down();
+    for (let i = 1; i <= 10; i++) await page.mouse.move(x - 40 + i * 8, y);
+    await page.mouse.up();
+    assert.equal(await page.evaluate(() => window.__game.buildingGame.round.view.animals.get('sheep').step), k, `stroke ${k} shears a third`);
   }
-  assert.equal(await page.evaluate(() => window.__game.penMachine.view.animals.get('cow').done), false, 'a tap does not milk the cow');
-  const made1 = await page.locator('.pen-made').textContent();
-  assert.match(made1, /egg/);
-  assert.match(made1, /wool/);
-  assert.match(made1, /raw meat/);
-  assert.equal(await page.evaluate(() => document.querySelector('.pen-bar [data-act]').disabled), false, 'Take is on after a task');
-  // Milk: hold on the cow chip; the bar fills over 1.5 s. Letting go early starts over.
-  await page.dispatchEvent('[data-hold="cow"]', 'pointerdown');
+  assert.match(await page.locator('.game-bar [data-chips]').textContent(), /2 Wool/i);
+  // Pig: the trough, then the pig.
+  await tapPart('hit', 'pig');
+  assert.equal(await page.evaluate(() => window.__game.buildingGame.round.view.animals.get('pig').done), false, 'the pig first needs its trough');
+  await tapPart('trough', 'pig');
+  assert.equal(await page.evaluate(() => window.__game.buildingGame.round.view.animals.get('pig').trough.fed), true, 'the trough fills');
+  await page.waitForTimeout(600);
+  await page.evaluate(() => { const a = window.__game.buildingGame.round.view.animals.get('pig'); a.root.position.set(a.trough.x, 0.04, a.trough.z - 0.55); });
+  await tapPart('hit', 'pig');
+  await page.waitForFunction(() => window.__game.buildingGame.round.view.animals.get('pig').done);
+  await shot('three-done');
+  // Cow: hold for 1.5 s. Letting go early starts over.
+  const [cx, cy] = await spot('hit', 'cow');
+  await page.mouse.move(cx, cy); await page.mouse.down();
   await page.waitForTimeout(500);
-  const mid = await page.evaluate(() => window.__game.penMachine.view.progress);
-  assert.ok(mid > 0.1 && mid < 1, `bar part full: ${mid}`);
-  await shot('milking');
-  await page.dispatchEvent('[data-hold="cow"]', 'pointerup');
-  assert.equal(await page.evaluate(() => window.__game.penMachine.view.progress), 0, 'letting go starts over');
-  await page.dispatchEvent('[data-hold="cow"]', 'pointerdown');
-  await page.waitForFunction(() => window.__game.penMachine.view.animals.get('cow').done, null, { timeout: 15_000 });
-  assert.match(await page.locator('.pen-made').textContent(), /milk/);
-  assert.match(await page.locator('.pen-made').textContent(), /hide/);
-  await shot('all-done');
-  await page.locator('.pen-bar [data-act]').tap();
-  await page.waitForFunction(() => /rests/.test(document.querySelector('.pen-bar [data-pen-say]')?.textContent ?? ''), null, { timeout: 10_000 });
-  const done = await page.evaluate(() => ({ say: document.querySelector('.pen-bar [data-pen-say]').textContent, bag: Object.fromEntries(['egg', 'wool', 'milk', 'raw_meat', 'hide'].map((id) => [id, penCheck.bag.countOf(id)])),
+  const mid = await page.evaluate(() => window.__game.buildingGame.round.view.progress);
+  assert.ok(mid > 0.05 && mid < 1, `milk part full: ${mid}`);
+  await page.mouse.up();
+  assert.equal(await page.evaluate(() => window.__game.buildingGame.round.view.progress), 0, 'letting go starts over');
+  assert.equal(await page.evaluate(() => document.querySelector('.game-bar [data-act]').disabled), false);
+  await page.mouse.move(cx, cy); await page.mouse.down();
+  await page.waitForFunction(() => document.querySelector('.game-bar [data-rest]'), null, { timeout: 30_000 });
+  await page.mouse.up();
+  const done = await page.evaluate(() => ({ chips: document.querySelector('.game-bar [data-chips]').textContent, rest: document.querySelector('.game-bar [data-rest]').textContent,
+    bag: Object.fromEntries(['egg', 'wool', 'milk', 'raw_meat', 'hide'].map((id) => [id, penCheck.bag.countOf(id)])),
     full: window.__game.duilt.handWork.fullRest(penCheck.s), left: window.__game.duilt.handWork.left(penCheck.s) }));
   await shot('result');
   assert.deepEqual(done.bag, { egg: 2, wool: 2, milk: 2, raw_meat: 2, hide: 1 }, 'one pen cycle in the bag');
+  assert.match(done.chips, /Milk/i);
   const clock = `${Math.floor(done.full / 60)}:${String(done.full % 60).padStart(2, '0')}`;
-  assert.ok(done.say.includes(`The pen rests ${clock}.`), done.say);
+  assert.equal(done.rest, `Rests ${clock}`);
   assert.equal(done.left, done.full);
-  await page.locator('.pen-bar [data-leave]').tap();
-  await page.waitForFunction(() => document.querySelector('.pen-bar').hidden);
+  await page.locator('.game-bar [data-leave]').tap();
+  await page.waitForFunction(() => document.querySelector('.game-bar').hidden);
   await page.evaluate(() => window.__game.ui.openBuilding(penCheck.s, window.__game.buildingActions(penCheck.s)));
   await page.waitForSelector('[data-hand-wait]');
   assert.match(await page.locator('[data-hand-wait]').textContent(), /^Start \d+:\d\d$/);
@@ -120,15 +153,14 @@ try {
   // 3. A second world in the same page, the same structure id: it pays into itself.
   await setup(5513, ['chicken']);
   await page.locator('[data-hand-pen]').tap();
-  await page.waitForSelector('.pen-bar:not([hidden])');
-  assert.equal(await page.evaluate(() => document.querySelectorAll('.pen-chip').length), 1, 'only the hen is in this pen');
-  const [hx, hy] = await spot('chicken');
-  await page.touchscreen.tap(hx, hy);
-  await page.waitForFunction(() => window.__game.penMachine.view.animals.get('chicken').done);
+  await page.waitForSelector('.game-bar:not([hidden])');
+  assert.equal(await page.evaluate(() => window.__game.buildingGame.round.view.kinds.length), 1, 'only the hen is in this pen');
+  await page.evaluate(() => { for (const a of window.__game.buildingGame.round.view.animals.values()) { a.wait = 1e9; a.goal = [a.root.position.x, a.root.position.z]; } });
+  await tapPart('nest', 'chicken');
+  await tapPart('nest', 'chicken');
+  await page.waitForFunction(() => document.querySelector('.game-bar [data-rest]'), null, { timeout: 10_000 });
   await shot('one-kind');
-  await page.locator('.pen-bar [data-act]').tap();
-  await page.waitForFunction(() => /rests/.test(document.querySelector('.pen-bar [data-pen-say]')?.textContent ?? ''), null, { timeout: 10_000 });
   assert.equal(await page.evaluate(() => penCheck.bag.countOf('egg')), 2, 'world 2 gets its 2 eggs');
   assert.deepEqual(errors, []);
-  console.log('PASS pen game: empty pen refused, tap three, hold the cow, Take, one pen cycle, rest shown, second world');
+  console.log('PASS pen game: empty pen refused, nest, swipes, trough, hold, one pen cycle, Leave cancels, rest shown, second world');
 } finally { await browser?.close(); await server.close(); }
