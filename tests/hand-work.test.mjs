@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { generateDuiltWorld } from '../src/world/StarterWorld.js';
 import { DuiltGame } from '../src/duilt/DuiltGame.js';
-import { HandWork, HAND_GAMES, gameFor, markerAt, landed, nextTarget, yieldFor, describeMade, SWINGS, MIN_REST } from '../src/duilt/HandWork.js';
+import { HandWork, HAND_GAMES, gameFor, markerAt, landed, nextTarget, yieldFor, describeMade, isPickaxeItem, SWINGS, MIN_REST } from '../src/duilt/HandWork.js';
 import { SETTLERS } from '../src/config/settlers.js';
 
 let f = 0;
@@ -135,6 +135,59 @@ const secondsPerItem = (g, s) => {
   const q = new HandWork({ produces: () => ({ stone: 1 }), cycleSeconds: () => 100, deliver: () => false });
   ok('quarry: no room means nothing given and no rest', !q.finish(s, 3).ok && q.left(s) === 0);
   ok('bad saved rows are dropped and rest is capped', junk.state.size === 1 && junk.state.get(3).left === 3600 && !('b' in junk.state.get(3).credit));
+}
+
+// --- MINI-11b: planItems, credit, items rest, the pickaxe check, Leave cancels ----------
+{
+  const { g, mk } = game();
+  const quarry = mk('quarry'), mine = mk('mine');
+  ok('tier 0 full rests: quarry 4:30, mine 5:00', g.handWork.fullRest(quarry) === 270 && g.handWork.fullRest(mine) === 300);
+  const tbl = { copper_ore: 3, stone: 2, coal: 1 };
+  const mkHw = () => new HandWork({ produces: () => tbl, cycleSeconds: () => 450, deliver: () => true });
+  const s = { id: 5, type: 'mine', valid: true };
+  // 300 rounds of 3: the old finish and planItems + finishMade pick the same items.
+  const a = mkHw(), b = mkHw();
+  let same = true, tallyA = {}, tallyB = {};
+  for (let i = 0; i < 300; i++) {
+    const ra = a.finish(s, 3);
+    const plan = b.planItems(s, 3);
+    const made = {};
+    for (const id of plan.items) made[id] = (made[id] ?? 0) + 1;
+    const rb = b.finishMade(s, made, { credit: plan.credit, items: 3 });
+    same &&= JSON.stringify(ra.made) === JSON.stringify(rb.made) && ra.left === rb.left;
+    for (const [k, v] of Object.entries(ra.made)) tallyA[k] = (tallyA[k] ?? 0) + v;
+    for (const [k, v] of Object.entries(rb.made)) tallyB[k] = (tallyB[k] ?? 0) + v;
+    a.state.get(s.id).left = 0; b.state.get(s.id).left = 0;
+  }
+  ok('300 rounds: planItems with finishMade gives the same items and rests as finish', same && JSON.stringify(tallyA) === JSON.stringify(tallyB));
+  ok('the long-run mix follows the table 3:2:1 (450, 300, 150 of 900)', tallyB.copper_ore === 450 && tallyB.stone === 300 && tallyB.coal === 150);
+  const c = mkHw();
+  const p1 = c.planItems(s, 3);
+  ok('planItems saves nothing', c.state.size === 0 && p1.items.length === 3);
+  ok('planItems twice gives the same plan', JSON.stringify(c.planItems(s, 3)) === JSON.stringify(p1));
+  c.finishMade(s, { stone: 3 }, { credit: p1.credit, items: 3 });
+  ok('finishMade saves the credit when it pays', JSON.stringify(c.state.get(s.id).credit) === JSON.stringify(p1.credit));
+  const d = new HandWork({ produces: () => tbl, cycleSeconds: () => 450, deliver: () => false });
+  const refused = d.finishMade(s, { stone: 3 }, { credit: { stone: 9 }, items: 3 });
+  ok('a refusal saves no credit and starts no rest', !refused.ok && d.state.size === 0);
+  ok('items sets the rest: 3 items 4:30 and 0 items MIN_REST at a 90 s item', (() => { const h = new HandWork({ produces: () => ({ stone: 1 }), cycleSeconds: () => 135, deliver: () => true }); return h.finishMade(s, {}, { items: 3 }).left === 270 && h.finishMade({ ...s, id: 6 }, {}, { items: 0 }).left === MIN_REST; })());
+  ok('without items the rest is a full round', (() => { const h = new HandWork({ produces: () => ({ stone: 1 }), cycleSeconds: () => 135, deliver: () => true }); return h.finishMade(s, { stone: 1 }).left === h.fullRest(s); })());
+
+  // The pickaxe check: a close-up quarry or mine needs one; the bar games need none yet.
+  const worn = [];
+  const pk = new HandWork({ produces: () => ({ stone: 1 }), cycleSeconds: () => 135, deliver: () => true, hasPickaxe: () => false, useTool: (id, n) => { worn.push([id, n]); return null; } });
+  const q = { id: 8, type: 'quarry', valid: true };
+  ok('the bar quarry needs no pickaxe', pk.status(q).ok);
+  HAND_GAMES.quarry.closeUp = 'quarry';
+  try {
+    ok('a close-up quarry without a pickaxe says how to make one', !pk.status(q).ok && pk.status(q).reason === 'You need a pickaxe. Make a Stone Pickaxe from wood and stone.');
+    ok('a refused finish wears nothing and rests nothing', !pk.finishMade(q, { stone: 3 }, { tool: { id: 'pickaxe', wear: 7 }, items: 3 }).ok && worn.length === 0 && pk.left(q) === 0);
+    pk.hasPickaxe = () => true;
+    ok('with a pickaxe it can be worked', pk.status(q).ok);
+    ok('a pickaxe round charges 7 wear and rests 4:30', pk.finishMade(q, { stone: 3 }, { tool: { id: 'pickaxe', wear: 7 }, items: 3 }).left === 270 && worn[0][1] === 7);
+  } finally { delete HAND_GAMES.quarry.closeUp; }
+  ok('isPickaxeItem knows the pickaxes and not the axe', isPickaxeItem('pickaxe') && !isPickaxeItem('axe') && !isPickaxeItem('apple'));
+  ok('the game wires a pickaxe check to the bag', (() => { const x = game(); const before = x.g.handWork.hasPickaxe(); x.g.inventory.add('pickaxe', 1); return before === false && x.g.handWork.hasPickaxe() === true; })());
 }
 console.log(f ? `${f} failed` : 'all passed');
 process.exit(f ? 1 : 0);

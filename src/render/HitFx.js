@@ -26,7 +26,7 @@ export const FX = {
 };
 
 const GRAVITY = 9;
-const LIFE = 0.7;
+const LIFE = 0.75; // exact in a Float32Array
 
 export class HitFx {
   constructor({ group, camera, sound = null, haptics = () => true, reduceMotion = () => false, vibrate = null }) {
