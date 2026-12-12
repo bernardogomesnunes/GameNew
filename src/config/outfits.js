@@ -106,5 +106,5 @@ export const JOB_OUTFITS = {
 /** The job a building gives the villager working it (config/structures.js ids). */
 export const JOB_FOR_BUILDING = {
   forest: 'woodcutter', farm: 'farmer', village: 'farmer', quarry: 'miner', mine: 'miner',
-  kiln: 'kiln_worker', pen: 'herder', market: 'trader', townhall: 'clerk', tavern: 'innkeeper', temple: 'acolyte',
+  kiln: 'kiln_worker', pen: 'herder', townhall: 'clerk', tavern: 'innkeeper', temple: 'acolyte',
 };

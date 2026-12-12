@@ -17,6 +17,7 @@ import { ITEMS } from '../src/config/items.js';
  * what they give me."
  */
 
+import { orderSlots, tradersFor } from '../src/config/traders.js';
 let f = 0;
 const ok = (n, c) => { console.log((c ? 'PASS ' : 'FAIL ') + n); if (!c) f++; };
 
@@ -36,6 +37,8 @@ for (const spec of LEVELLED) {
       // IMP-2, IMP-3: barracks and Garrison levels give room, not goods.
       : ['barracks', 'military'].includes(spec.id) ? SOLDIER_CAPS[t] > SOLDIER_CAPS[t - 1]
       // PLAY-11: a Factory's level raises its lines' cap (yield 1, 1.5, 2.5, 3.5).
+      // MINI-17: a Market makes nothing; its levels bring traders and order slots.
+      : spec.id === 'market' ? orderSlots(t) > orderSlots(t - 1) && tradersFor(t).length > tradersFor(t - 1).length
       : spec.id === 'factory' ? yieldAt(spec, t) > yieldAt(spec, t - 1)
       : perDay(spec, t) > perDay(spec, t - 1);
     if (!gain) better = false;
