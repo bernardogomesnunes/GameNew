@@ -43,10 +43,14 @@ export class BuildingGame {
     this.hiding = false;
     this.barKey = '';
     this.holding = false;
+    this.pointer = null;
     this.onResize = () => this.frame();
   }
 
   get handWork() { return this.game.handWork; }
+
+  /** True while the open game draws its own animals, so Game.js leaves the real herd out (the pen). */
+  get hidesMobs() { return !!this.module?.hidesMobs; }
 
   /** The context a module's plan and finish get. */
   get ctx() { return { game: this.game, world: this.world, structure: this.structure, held: this.held(), rand: this.rand, near: this.near() }; }
@@ -110,6 +114,7 @@ export class BuildingGame {
   /** The hit event, played: particles, flash, shake, sound and haptic. */
   play(ev) {
     this.fx?.play(ev);
+    if (ev.voice) this.sound?.animal?.(ev.voice); // a pen animal's task is done: its voice
   }
 
   pick(i) {
@@ -142,6 +147,12 @@ export class BuildingGame {
   act() {
     if (!this.round || this.result || this.module.done(this.round)) return null;
     if (this.wrongTool) { this.bar.flash?.(); return null; }
+    // A game of gestures (swipe, hold) says what the button does for a player who cannot aim.
+    if (this.module.act) {
+      const evs = [this.module.act(this.round)].flat().filter(Boolean);
+      this.raised(evs, null);
+      return evs[0] ?? null;
+    }
     const target = this.module.targets(this.round)[0] ?? null;
     return this.strike(target, target ? target.getWorldPosition(new THREE.Vector3()) : null);
   }
@@ -161,13 +172,64 @@ export class BuildingGame {
     return evs[0] ?? null;
   }
 
-  /** A press on the picture: a module that is holdable now (the prayer's last step) takes it as a hold, any other as a tap. */
+  /** The nearest module target under normalised device coordinates, { object, point } or null. */
+  aim(x, y) {
+    this.camera.updateMatrixWorld(true);
+    this.stage.group.updateMatrixWorld(true);
+    this.ray.setFromCamera({ x, y }, this.camera);
+    return this.ray.intersectObjects(this.module.targets(this.round), false)[0] ?? null;
+  }
+
+  /** Plays the events a module raised (one, a list, or none) at the aimed point. */
+  raised(evs, hit) {
+    for (const ev of [evs].flat().filter(Boolean)) {
+      ev.at ??= hit?.point ?? this.stage.center;
+      ev.mesh ??= hit?.object ?? null;
+      this.play(ev);
+    }
+    this.refreshBar();
+  }
+
+  /** True while a pointer may drag or hold: a round is open and not over. */
+  get live() {
+    return !!this.round && !this.result && !this.module.done(this.round) && !this.wrongTool;
+  }
+
   pointerDown(x, y) {
+    // A module that is holdable now (the prayer's last step) takes the press as a hold.
     if (this.module?.holdable?.(this.round) && !this.result) { this.holding = true; return; }
+    this.pointer = { x, y, target: null, held: 0 };
     this.tap(x, y);
   }
-  pointerMove() {}
-  pointerUp() { this.holding = false; }
+
+  /** A press that moves: `module.drag(round, target, tool, point)` (the watering can). */
+  pointerMove(x, y) {
+    const p = this.pointer;
+    if (!p) return;
+    p.x = x;
+    p.y = y;
+    if (!this.module?.drag || !this.live) return;
+    const hit = this.aim(x, y);
+    this.raised(this.module.drag(this.round, hit?.object ?? null, this.held(), hit?.point ?? null), hit);
+  }
+
+  /** The press ends: `module.release(round)` lets a hold start over. */
+  pointerUp() {
+    this.holding = false;
+    if (!this.pointer) return;
+    this.pointer = null;
+    if (this.round) this.module.release?.(this.round);
+  }
+
+  /** A press that stays: `module.hold(round, target, seconds, point)` each frame, seconds on the same target (the cow). */
+  holdTick(dt) {
+    const p = this.pointer;
+    if (!p || !this.module.hold || !this.live) return;
+    const hit = this.aim(p.x, p.y), target = hit?.object ?? null;
+    if (target !== p.target) { p.target = target; p.held = 0; this.module.release?.(this.round); }
+    p.held += dt;
+    this.raised(this.module.hold(this.round, target, p.held, hit?.point ?? null), hit);
+  }
 
   /** Space or the action button held (MINI-15): feeds `module.hold` every update while it lasts. */
   keyHold(on) {
@@ -221,6 +283,7 @@ export class BuildingGame {
       const ev = this.module.hold(this.round, null, dt);
       if (ev) this.play(ev);
     }
+    this.holdTick(dt);
     this.module.update(this.round, dt);
     // Events a module raises on its own clock (a tree landing): played like a hit's.
     for (const ev of this.module.drain?.(this.round) ?? []) { ev.at ??= this.stage.center; this.play(ev); }
@@ -275,5 +338,6 @@ export class BuildingGame {
     this.round = null;
     this.result = null;
     this.barKey = '';
+    this.pointer = null;
   }
 }
