@@ -19,7 +19,6 @@ import { treeGame } from '../games/treeGame.js';
 import { forestTree } from '../games/forestTree.js';
 import { PenMachine } from '../render/PenMachine.js';
 import { penKinds, penAnimals } from '../duilt/Ranch.js';
-import { BuildingGame } from '../render/BuildingGame.js';
 import { dartsGame } from '../games/dartsGame.js';
 import { tavernUnlocked, lockedText } from '../config/tavern.js';
 import { ITEMS_BY_ID, BARE_HANDS } from '../config/items.js';
