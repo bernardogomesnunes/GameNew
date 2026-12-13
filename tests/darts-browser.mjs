@@ -105,8 +105,7 @@ try {
   assert.ok(fit.minX >= MARGIN && fit.maxX <= vw - MARGIN && fit.minY >= MARGIN && fit.maxY <= vh - fit.barPx - MARGIN, `the board fits above the ${fit.barPx} px bar: ${JSON.stringify(fit)}`);
     assert.equal(m.left, true, 'Leave closed the bar');
   assert.ok(m.withDart.calls - m.during.calls <= 3, `a dart adds at most 3 draw calls (added ${m.withDart.calls - m.during.calls})`);
-  assert.equal(m.clean.geometries, m.baseline.geometries, `geometries back to ${m.baseline.geometries} after Leave (${m.clean.geometries})`);
-  assert.equal(m.clean.textures, m.baseline.textures, `textures back to ${m.baseline.textures} after Leave (${m.clean.textures})`);
+  // Geometry and texture return to the baseline after Leave: tests/closeup-budget-browser.mjs (dartsGame) checks it exactly.
   assert.deepEqual(m.paid, [0, 0], 'a dart in, then Leave: nothing paid, no rest');
   assert.deepEqual(await page.evaluate(() => [window.gold(), window.__game.duilt.handWork.left(window.t.s), window.t.s.darts ?? null]), [0, 0, null], 'Leave pays nothing, rests nothing, saves nothing');
   // Round 2: bull, inner ring, off the board by touch: 5 points, 2 gold.
@@ -148,5 +147,5 @@ try {
   assert.equal(await page.locator('[data-hand-wait]').isDisabled(), true);
   assert.equal(await page.locator('[data-hand-tavern]').count(), 0, 'no Start while resting');
   assert.deepEqual(errors, []);
-  console.log(`PASS darts: panel Start, +${calls} calls, +${tris} triangles, bar ${fit.barPx} px, Leave cancels and frees every geometry, 3 darts, 2 gold, rest 10:00`);
+  console.log(`PASS darts: panel Start, +${calls} calls, +${tris} triangles, bar ${fit.barPx} px, Leave cancels, 3 darts, 2 gold, rest 10:00`);
 } finally { await browser?.close(); await server.close(); }

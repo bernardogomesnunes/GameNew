@@ -17,6 +17,7 @@ const GAMES = [
   // A pen with the four kinds in it (set up below): real models, nest, trough, markers.
   { path: '/src/games/prayerGame.js', name: 'prayerGame', temple: true, maxGeometries: 8 },
   { path: '/src/games/penGame.js', name: 'penGame', pen: true, maxGeometries: 40 },
+  { path: '/src/games/dartsGame.js', name: 'dartsGame', structure: { type: 'tavern', tier: 0 }, maxGeometries: 20 },
 ];
 
 const server = await createServer({ configFile: false, envDir: false,
