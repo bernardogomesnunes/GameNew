@@ -56,6 +56,9 @@ const BED_IDLE = 20;
 /** How long after the first click before the music first plays. */
 const MUSIC_FIRST = 25;
 
+/** MINI-14: pitch of the chime for each pen animal's finished task. */
+const ANIMAL_PITCH = { chicken: 1.5, sheep: 1.2, pig: 0.9, cow: 0.7 };
+
 export class Sound {
   constructor(levels = {}) {
     this.levels = { ...DEFAULT_LEVELS };
@@ -245,6 +248,13 @@ export class Sound {
   click() { this.play(ACTION_SOUNDS.click, { gain: 0.3, jitter: 0.03, gap: 0.05 }); }
   /** An achievement, or a level. */
   chime() { this.play(ACTION_SOUNDS.chime, { gain: 0.5, jitter: 0 }); }
+
+  /**
+   * MINI-14: an animal's task in a pen close-up is done. The sound recipes have
+   * no animal voices yet, so this is the chime at the animal's pitch: the hen
+   * high, the sheep a little lower, the pig lower, the cow lowest.
+   */
+  animal(kind) { this.play(ACTION_SOUNDS.chime, { gain: 0.45, rate: ANIMAL_PITCH[kind] ?? 1, jitter: 0, gap: 0.1 }); }
 
   /** Swinging at something. */
   swing() { this.play(ACTION_SOUNDS.swing, { gain: 0.5, jitter: 0.1 }); }

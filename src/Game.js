@@ -34,7 +34,6 @@ import { restoreWorldSnapshot } from './storage/WorldSnapshot.js';
 import { CloseUp } from './render/CloseUp.js';
 import { CounterMachine } from './render/CounterMachine.js';
 import { CrucibleMachine } from './render/CrucibleMachine.js';
-import { SoilMachine } from './render/SoilMachine.js';
 import { BenchMachine } from './render/BenchMachine.js';
 import * as GameSave from './game/GameSave.js';
 import * as GameLoad from './game/GameLoad.js';
@@ -3137,6 +3136,7 @@ export class Game {
   startHandFarm(...args) { return GameStructures.startHandFarm.apply(this, args); }
   startHandTree(...args) { return GameStructures.startHandTree.apply(this, args); }
   startHandPen(...args) { return GameStructures.startHandPen.apply(this, args); }
+  startHandTemple(...args) { return GameStructures.startHandTemple.apply(this, args); }
   hotbarSelected(...args) { return GameStructures.hotbarSelected.apply(this, args); }
   selectHotbarSlot(...args) { return GameStructures.selectHotbarSlot.apply(this, args); }
   startHandTavern(...args) { return GameStructures.startHandTavern.apply(this, args); }
