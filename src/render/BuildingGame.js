@@ -83,6 +83,8 @@ export class BuildingGame {
     this.bar.show(this.model());
     this.frame();
     globalThis.addEventListener?.('resize', this.onResize);
+    // The bar's height is only final once it is laid out: frame again on the next frame.
+    globalThis.requestAnimationFrame?.(() => { if (this.stage) this.frame(); });
   }
 
   /** Hides world cells with World.hideBlocks for the round; `end` puts them back. */

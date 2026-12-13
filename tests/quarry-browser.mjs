@@ -159,7 +159,7 @@ try {
     return { vp, barPx, minX: Math.min(...pts.map((p) => p.x)), maxX: Math.max(...pts.map((p) => p.x)), minY: Math.min(...pts.map((p) => p.y)), maxY: Math.max(...pts.map((p) => p.y)), blockPx: Math.abs(b[0] - a[0]) };
   });
   assert.ok(fit.minX >= 16 && fit.maxX <= fit.vp.w - 16 && fit.minY >= 16 && fit.maxY <= fit.vp.h - fit.barPx - 16, `the face fits ${JSON.stringify(fit)}`);
-  if (phone) assert.ok(fit.blockPx >= 90, `a block is ${Math.round(fit.blockPx)} px wide, at least 90`);
+  if (phone) assert.ok(fit.blockPx >= 90, `a block is ${Math.round(fit.blockPx)} px wide, at least 90 ${JSON.stringify(fit)}`);
   await shot('open');
   // A pickaxe is not selected (the axe is): taps and Chip do nothing, the hint says so.
   assert.equal(await page.evaluate(() => document.querySelector('.game-bar [data-say]').textContent), 'Select your pickaxe.');
