@@ -20,6 +20,7 @@ import { treeGame } from '../games/treeGame.js';
 import { forestTree } from '../games/forestTree.js';
 import { dartsGame } from '../games/dartsGame.js';
 import { skittlesGame } from '../games/skittlesGame.js';
+import { diceGame } from '../games/diceGame.js';
 import { tavernUnlocked, lockedText } from '../config/tavern.js';
 import { prayerGame } from '../games/prayerGame.js';
 import { ITEMS_BY_ID, BARE_HANDS } from '../config/items.js';
@@ -923,7 +924,7 @@ export function doorCells(at) {
 }
 
 /** MINI-16: the module each tavern game plays. */
-const TAVERN_MODULES = { darts: dartsGame, skittles: skittlesGame };
+const TAVERN_MODULES = { darts: dartsGame, skittles: skittlesGame, dice: diceGame };
 
 /**
  * MINI-16: a tavern game on the building shell. `id` is one the tavern's level
