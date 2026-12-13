@@ -22,8 +22,8 @@ const COLORS = { floor: 0x8a5a33, wall: 0x5a3a24, barrel: 0x7a4a26, hoop: 0x2d2a
  * back wall at `anchor.z - back`. Returns the point light the module hands the
  * shell as `pointLight` (above the middle of the room).
  */
-export function buildRoom(stage, anchor, { back = 1.6 } = {}) {
-  const { w, d, h } = ROOM;
+export function buildRoom(stage, anchor, { back = 1.6, depth = ROOM.d } = {}) {
+  const { w, h } = ROOM, d = depth;
   const mats = Object.fromEntries(Object.entries(COLORS).map(([k, c]) => [k, k === 'lantern' ? new THREE.MeshBasicMaterial({ color: c }) : new THREE.MeshLambertMaterial({ color: c })]));
   const box = (m, sx, sy, sz, x, y, z) => {
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), mats[m]);

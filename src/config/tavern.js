@@ -19,6 +19,7 @@ export const TAVERN_MAX_GOLD = 3;
 /** The tavern's games in unlock order. `tier` is the level that opens it. */
 export const TAVERN_GAMES = [
   { id: 'darts', name: 'Darts', tier: 0, blurb: '3 darts at the board. Tap to throw when the sight is where you want it. 9 points pay 3 gold.' },
+  { id: 'skittles', name: 'Skittles', tier: 1, blurb: '9 pins, 2 balls. Tap the lane: left or right aims, deeper hits harder. 3 pins make a gold.' },
 ];
 
 export const TAVERN_GAME_IDS = TAVERN_GAMES.map((g) => g.id);
