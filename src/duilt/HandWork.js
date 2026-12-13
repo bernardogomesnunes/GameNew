@@ -57,7 +57,7 @@ export const HAND_NONE = {
   kiln: 'No hand game here. Fire brick and glass at the Kiln Oven inside.',
   townhall: 'No hand game here. It collects its coin on its own clock.',
   village: 'No hand game here. It makes wood, food and seed while a farmer works it.',
-  market: 'No hand game here. Talk to a trader inside.',
+  market: 'No hand game here. Traders work inside and it makes nothing. Talk to a trader.',
 };
 
 /** Goods for `hits` finished blocks of a game with `yields`: each count scales by hits / SWINGS, rounded. */
