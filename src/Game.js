@@ -42,6 +42,7 @@ import * as GameBuild from './game/GameBuild.js';
 import * as GameInput from './game/GameInput.js';
 import * as GameWar from './game/GameWar.js';
 import * as GameStructures from './game/GameStructures.js';
+import * as GameHandGames from './game/GameHandGames.js';
 import { newWorldId } from './game/GameLoad.js';
 export { staleAgainst, keepFailure, sendKeptFailures } from './game/GameSave.js';
 export { progressionAhead } from './game/GameLoad.js';
@@ -3136,6 +3137,8 @@ export class Game {
   startHandFarm(...args) { return GameStructures.startHandFarm.apply(this, args); }
   startHandTree(...args) { return GameStructures.startHandTree.apply(this, args); }
   startHandPen(...args) { return GameStructures.startHandPen.apply(this, args); }
+  startHandQuarry(...args) { return GameHandGames.startHandQuarry.apply(this, args); }
+  startHandMine(...args) { return GameHandGames.startHandMine.apply(this, args); }
   startHandTemple(...args) { return GameStructures.startHandTemple.apply(this, args); }
   hotbarSelected(...args) { return GameStructures.hotbarSelected.apply(this, args); }
   selectHotbarSlot(...args) { return GameStructures.selectHotbarSlot.apply(this, args); }

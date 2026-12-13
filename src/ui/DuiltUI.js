@@ -28,7 +28,7 @@ import { CROPS } from '../config/crops.js';
 import { STRUCTURES, STRUCTURES_BY_ID, structuresForAge, PRODUCIBLE_ITEMS, producesAt, intervalAt, PRODUCTION_PACE, FOREST_WOODS, forestYield, makesGoods } from '../config/structures.js';
 import { BLOCKS, stationOf } from '../config/blocks.js';
 import { JOB_FOR_BUILDING, JOB_OUTFITS } from '../config/outfits.js';
-import { SWINGS, markerAt, nextTarget, landed, describeMade } from '../duilt/HandWork.js'; // WORK-2
+import { describeMade } from '../duilt/HandWork.js'; // WORK-2
 import { TAVERN_GAMES, tavernUnlocked, lockedText } from '../config/tavern.js'; // MINI-16
 import { StationWork, usesSpots, batchSeconds } from '../duilt/StationWork.js';
 import { howToGet, RECIPES, RECIPES_BY_ID } from '../config/recipes.js';
@@ -931,15 +931,15 @@ export class DuiltUI {
         <button class="primary hand-go" data-hand-farm>Start</button>`
         : st.ok && structure.type === 'forest' ? `<p class="dim">Select your axe, then chop the 10 logs of a tree. 10 logs.</p>
         <button class="primary hand-go" data-hand-tree>Start</button>`
+        : st.ok && structure.type === 'quarry' ? `<p class="dim">Select your pickaxe, then tap the glowing crack in the rock face. 3 cracks give ${escapeHtml(describeMade(g.yields, (id) => itemName(id)))}.</p>
+        <button class="primary hand-go" data-hand-quarry>Start</button>`
         : st.ok && structure.type === 'temple' ? `<p class="dim">Watch the candles, light them in the same order, then hold Pray. One cycle of devotion.</p>
         <button class="primary hand-go" data-hand-temple>Start</button>`
         : st.ok && structure.type === 'pen' ? `<p class="dim">Tend each animal: tap the nest twice, swipe the sheep, hold the cow, feed the pig. One round of eggs, wool, milk and meat.</p>
         <button class="primary hand-go" data-hand-pen>Start</button>`
         : st.ok && structure.type === 'tavern' ? this.tavernHandHtml(structure)
-        : st.ok ? `<p class="dim">${escapeHtml(g.hint)} ${SWINGS} swings. ${g.yields ? `Three hits give ${escapeHtml(describeMade(g.yields, (id) => itemName(id)))}.` : 'One item for each hit.'}</p>
-        <div class="hand-bar" data-hand-bar hidden><div class="hand-win" data-hand-win></div><div class="hand-mark" data-hand-mark></div></div>
-        <div class="hand-dots" data-hand-dots aria-hidden="true">${'<span></span>'.repeat(SWINGS)}</div>
-        <button class="primary hand-go" data-hand-go>Start</button>`
+        : st.ok && structure.type === 'mine' ? `<p class="dim">Select your pickaxe, then pick the 3 ore blocks out of the rock wall. One item each, from what the mine makes.</p>
+        <button class="primary hand-go" data-hand-mine>Start</button>`
         : `<p class="dim" data-hand-rest>${escapeHtml(st.reason)}${st.left ? ` ${rest(st.left)} left.` : ''}</p>
         ${st.left ? this.barHtml('data-hand-rest-bar', hw.restFraction(structure), 'Rest') : this.handCycleHtml(structure, st)}
         ${g.closeUp && st.left ? `<button class="primary hand-go" data-hand-wait disabled>Start ${rest(st.left)}</button>`
@@ -1008,7 +1008,6 @@ export class DuiltUI {
 
   wireHandWork(body, structure) {
     clearInterval(this.handTimer);
-    cancelAnimationFrame(this.handFrame);
     const root = body.querySelector('[data-hand]');
     const hw = this.duilt?.handWork;
     if (!root || !hw) return;
@@ -1048,6 +1047,22 @@ export class DuiltUI {
       });
       return;
     }
+    // MINI-12: a quarry opens the rock face close-up.
+    const quarryGo = root.querySelector('[data-hand-quarry]');
+    if (quarryGo) {
+      quarryGo.addEventListener('click', () => {
+        if (this.game.startHandQuarry?.(structure)) this.closePanel('panel-building');
+      });
+      return;
+    }
+    // MINI-13: a mine opens the rock wall close-up.
+    const mineGo = root.querySelector('[data-hand-mine]');
+    if (mineGo) {
+      mineGo.addEventListener('click', () => {
+        if (this.game.startHandMine?.(structure)) this.closePanel('panel-building');
+      });
+      return;
+    }
     // MINI-15: a temple opens the prayer close-up.
     const templeGo = root.querySelector('[data-hand-temple]');
     if (templeGo) {
@@ -1067,43 +1082,6 @@ export class DuiltUI {
       }, 500);
       return;
     }
-    const g = st.game;
-    const go = root.querySelector('[data-hand-go]'), bar = root.querySelector('[data-hand-bar]');
-    const win = root.querySelector('[data-hand-win]'), mark = root.querySelector('[data-hand-mark]');
-    const dots = [...root.querySelectorAll('[data-hand-dots] span')];
-    let running = false, swing = 0, hits = 0, target = 0, t0 = 0;
-    const arm = () => {
-      target = nextTarget(g.width);
-      win.style.left = `${(target - g.width / 2) * 100}%`;
-      win.style.width = `${g.width * 100}%`;
-    };
-    const frame = (now) => {
-      if (!root.isConnected) return;
-      mark.style.left = `${markerAt((now - t0) / 1000, g.speed) * 100}%`;
-      this.handFrame = requestAnimationFrame(frame);
-    };
-    go.addEventListener('click', () => {
-      if (!running) {
-        running = true; swing = 0; hits = 0;
-        bar.hidden = false; go.textContent = `${g.verb}!`;
-        arm();
-        t0 = performance.now();
-        this.handFrame = requestAnimationFrame(frame);
-        return;
-      }
-      const hit = landed(markerAt((performance.now() - t0) / 1000, g.speed), target, g.width);
-      dots[swing]?.classList.add(hit ? 'hit' : 'miss');
-      swing++;
-      if (hit) hits++;
-      if (swing < SWINGS) return arm();
-      cancelAnimationFrame(this.handFrame);
-      const r = this.duilt.handWorkRound(structure, hits);
-      const list = describeMade(r.made ?? {}, (id) => itemName(id));
-      this.bus.emit('toast', r.ok
-        ? { kind: list ? 'challenge' : 'xp', title: list ? `Made ${list}` : 'Nothing this time', body: `${hits} of ${SWINGS} swings landed` }
-        : { kind: 'xp', title: r.reason ?? 'Could not work it' });
-      redraw();
-    });
   }
 
   /**
