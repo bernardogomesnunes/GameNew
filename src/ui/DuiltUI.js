@@ -927,11 +927,11 @@ export class DuiltUI {
     const rest = (n) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
     return `<div class="building-sec hand-work" data-hand>
       <h4>${escapeHtml(g.title)}</h4>
-      ${st.ok && structure.type === 'farm' ? `<p class="dim">Pick a crop sown here, plant it, pick it. 5 food and 1 seed.</p>
+      ${st.ok && structure.type === 'farm' ? `<p class="dim">Sow the 5 holes, water the row, pick each plant. 5 food and 1 seed.</p>
         <button class="primary hand-go" data-hand-farm>Start</button>`
         : st.ok && structure.type === 'forest' ? `<p class="dim">Select your axe, then chop the 10 logs of a tree. 10 logs.</p>
         <button class="primary hand-go" data-hand-tree>Start</button>`
-        : st.ok && structure.type === 'pen' ? `<p class="dim">Tap each animal to tend it: eggs, wool, milk, meat. Hold on the cow to milk it. Then Take.</p>
+        : st.ok && structure.type === 'pen' ? `<p class="dim">Tend each animal: tap the nest twice, swipe the sheep, hold the cow, feed the pig. One round of eggs, wool, milk and meat.</p>
         <button class="primary hand-go" data-hand-pen>Start</button>`
         : st.ok && structure.type === 'tavern' ? this.tavernHandHtml(structure)
         : st.ok ? `<p class="dim">${escapeHtml(g.hint)} ${SWINGS} swings. ${g.yields ? `Three hits give ${escapeHtml(describeMade(g.yields, (id) => itemName(id)))}.` : 'One item for each hit.'}</p>

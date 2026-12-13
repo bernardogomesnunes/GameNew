@@ -34,7 +34,6 @@ import { restoreWorldSnapshot } from './storage/WorldSnapshot.js';
 import { CloseUp } from './render/CloseUp.js';
 import { CounterMachine } from './render/CounterMachine.js';
 import { CrucibleMachine } from './render/CrucibleMachine.js';
-import { SoilMachine } from './render/SoilMachine.js';
 import { BenchMachine } from './render/BenchMachine.js';
 import * as GameSave from './game/GameSave.js';
 import * as GameLoad from './game/GameLoad.js';
