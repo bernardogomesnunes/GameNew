@@ -191,5 +191,14 @@ const secondsPerItem = (g, s) => {
   ok('isPickaxeItem knows the pickaxes and not the axe', isPickaxeItem('pickaxe') && !isPickaxeItem('axe') && !isPickaxeItem('apple'));
   ok('the game wires a pickaxe check to the bag', (() => { const x = game(); const before = x.g.handWork.hasPickaxe(); x.g.inventory.add('pickaxe', 1); return before === false && x.g.handWork.hasPickaxe() === true; })());
 }
+// --- MINI-18: no hand game, and the panel says why ----------------------------
+{
+  const { DuiltUI } = await import('../src/ui/DuiltUI.js');
+  const { HAND_NONE } = await import('../src/duilt/HandWork.js');
+  const panel = (type) => DuiltUI.prototype.handWorkHtml.call({ duilt: { handWork: new HandWork({ produces: () => ({}), cycleSeconds: () => 100, deliver: () => false }) } }, { type, id: 1, x: 0, y: 0, z: 0 });
+  ok('four lines: kiln, townhall, village, market', Object.keys(HAND_NONE).join() === 'kiln,townhall,village,market');
+  for (const [type, line] of Object.entries(HAND_NONE)) ok(`${type} panel shows its line and no Start button`, panel(type).includes(line) && !panel(type).includes('hand-go'));
+  ok('a house panel shows nothing', panel('house') === '');
+}
 console.log(f ? `${f} failed` : 'all passed');
 process.exit(f ? 1 : 0);
