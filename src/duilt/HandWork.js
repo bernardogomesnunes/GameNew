@@ -1,5 +1,6 @@
 import { SETTLERS } from '../config/settlers.js';
 import { ITEMS_BY_ID } from '../config/items.js';
+import { TAVERN_GAME_IDS } from '../config/tavern.js';
 
 /**
  * WORK-2: working a building yourself, before villagers come.
@@ -40,6 +41,7 @@ export const HAND_GAMES = {
   mine: { id: 'mine', verb: 'Pick', title: 'Pick ore', tool: 'pickaxe', closeUp: 'mine' },
   farm: { id: 'farm', verb: 'Plant', title: 'Work the soil', closeUp: 'soil' },
   pen: { id: 'pen', verb: 'Tend', title: 'Tend the animals', closeUp: 'pen' },
+  tavern: { id: 'tavern', verb: 'Throw', title: 'Tavern games', closeUp: 'tavern', games: TAVERN_GAME_IDS }, // MINI-16
   temple: { id: 'pray', verb: 'Pray', title: 'Pray', closeUp: 'prayer' },
 };
 

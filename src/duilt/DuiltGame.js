@@ -37,6 +37,8 @@ import { ITEM_FOR_BLOCK, ITEMS_BY_ID, ITEMS, itemName, isTool, isFood, stackLimi
 import { MILESTONES } from '../config/skills.js';
 import { STRUCTURES, STRUCTURES_BY_ID, structuresForAge, hasLevels, producesAt, intervalAt, yieldAt, scaleProduce, forestYield, PRODUCTION_PACE, FOREST_WOODS } from '../config/structures.js';
 import { HandWork, isAxeItem, isPickaxeItem, QUARRY_ROUND, QUARRY_CRACKS, SWINGS, TREE_LOGS } from './HandWork.js'; // WORK-2
+import { TAVERN_MAX_GOLD, tavernUnlocked, lockedText } from '../config/tavern.js'; // MINI-16
+import { afterRound as dartsAfter } from '../games/dartsRules.js'; // MINI-16
 import { AIR, BLOCKS_BY_ID, isFluid, doorPart, stationOf, JAR_BLOCK, SHELF } from '../config/blocks.js';
 import { WEAR_SLOTS, HIT_CAUSES, throughArmour } from '../config/armour.js';
 import { lootFor, LOOT } from './Loot.js';
@@ -1886,6 +1888,31 @@ export class DuiltGame {
     r.broke = r.tool === 'worn';
     if (r.broke) this.bus?.emit('toast', { kind: 'xp', title: `${itemName(toolId)} broke`, body: 'Worn out. Craft another' });
     this.bus?.emit('structure:produced', { gained: r.made });
+    return r;
+  }
+
+  /**
+   * MINI-16: a tavern game was finished with `gold` won (0 to 3, clamped).
+   * `game` must be open at the tavern's level (darts at a Taproom, skittles at
+   * an Inn, dice at a Great Hall). Pays the gold and rests gold x the item
+   * rule (a round with no gold rests MIN_REST). A finished darts round of
+   * `info.points` saves the drift level it opens and the Champion. Leave never
+   * calls this: nothing is paid or rested. Returns { ok, made, left } or
+   * { ok:false, reason, left? }; `champion` is true when darts made one.
+   */
+  tavernRound(s, game, gold, info = {}) {
+    if (s?.type !== 'tavern') return { ok: false, reason: 'Nothing to work by hand here.' };
+    if (!tavernUnlocked(s.tier ?? 0, game)) return { ok: false, reason: lockedText(game) };
+    const n = Math.max(0, Math.min(TAVERN_MAX_GOLD, Math.round(Number(gold)) || 0));
+    const r = this.handWork.finishMade(s, n ? { gold: n } : {}, { items: n });
+    if (!r.ok) return r;
+    if (n) this.bus?.emit('structure:produced', { gained: r.made });
+    if (game === 'darts') {
+      const after = dartsAfter(s.darts, Number(info.points) || 0);
+      s.darts = after.state;
+      r.champion = after.champion;
+      if (r.champion) this.bus?.emit('toast', { kind: 'challenge', title: 'Champion', body: '9 points at the fastest drift' });
+    }
     return r;
   }
 

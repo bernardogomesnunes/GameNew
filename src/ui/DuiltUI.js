@@ -29,6 +29,7 @@ import { STRUCTURES, STRUCTURES_BY_ID, structuresForAge, PRODUCIBLE_ITEMS, produ
 import { BLOCKS, stationOf } from '../config/blocks.js';
 import { JOB_FOR_BUILDING, JOB_OUTFITS } from '../config/outfits.js';
 import { describeMade, HAND_NONE } from '../duilt/HandWork.js'; // WORK-2
+import { TAVERN_GAMES, tavernUnlocked, lockedText } from '../config/tavern.js'; // MINI-16
 import { StationWork, usesSpots, batchSeconds } from '../duilt/StationWork.js';
 import { howToGet, RECIPES, RECIPES_BY_ID } from '../config/recipes.js';
 import { designsForStructure, starterDesign } from '../prefabs/HouseDesigns.js';
@@ -936,6 +937,7 @@ export class DuiltUI {
         <button class="primary hand-go" data-hand-temple>Start</button>`
         : st.ok && structure.type === 'pen' ? `<p class="dim">Tend each animal: tap the nest twice, swipe the sheep, hold the cow, feed the pig. One round of eggs, wool, milk and meat.</p>
         <button class="primary hand-go" data-hand-pen>Start</button>`
+        : st.ok && structure.type === 'tavern' ? this.tavernHandHtml(structure)
         : st.ok && structure.type === 'mine' ? `<p class="dim">Select your pickaxe, then pick the 3 ore blocks out of the rock wall. One item each, from what the mine makes.</p>
         <button class="primary hand-go" data-hand-mine>Start</button>`
         : `<p class="dim" data-hand-rest>${escapeHtml(st.reason)}${st.left ? ` ${rest(st.left)} left.` : ''}</p>
@@ -943,6 +945,20 @@ export class DuiltUI {
         ${g.closeUp && st.left ? `<button class="primary hand-go" data-hand-wait disabled>Start ${rest(st.left)}</button>`
           : structure.type === 'pen' && st.reason === 'No animals in the pen.' ? '<button class="primary hand-go" data-hand-wait disabled>Start</button>' : ''}`}
     </div>`;
+  }
+
+  /**
+   * MINI-16: the tavern's game picker. One button for each game its level has
+   * opened, and a line for each still locked ("Raise the tavern to an Inn to
+   * play Skittles."). A finished round pays up to 3 gold.
+   */
+  tavernHandHtml(structure) {
+    const tier = structure.tier ?? 0;
+    const open = TAVERN_GAMES.filter((g) => tavernUnlocked(tier, g.id));
+    const shut = TAVERN_GAMES.filter((g) => !tavernUnlocked(tier, g.id));
+    return `<p class="dim">Pick a game. A finished round pays up to 3 gold.</p>
+      ${open.map((g) => `<p class="dim">${escapeHtml(g.blurb)}</p><button class="primary hand-go" data-hand-tavern="${escapeAttr(g.id)}">${escapeHtml(g.name)}</button>`).join('')}
+      ${shut.map((g) => `<p class="dim" data-hand-locked="${escapeAttr(g.id)}">${escapeHtml(lockedText(g.id))}</p>`).join('')}`;
   }
 
   /** A progress bar in the Dehydrator's style (research-bar); `attr` marks the fill so a tick can move it. */
@@ -997,6 +1013,16 @@ export class DuiltUI {
     if (!root || !hw) return;
     const redraw = () => this.building?.id === structure.id && this.showBuilding(structure, this.buildingActionsCache);
     const st = hw.status(structure);
+    // MINI-16: a tavern opens the game its button names.
+    const tavernGo = root.querySelectorAll('[data-hand-tavern]');
+    if (tavernGo.length) {
+      for (const b of tavernGo) {
+        b.addEventListener('click', () => {
+          if (this.game.startHandTavern?.(structure, b.dataset.handTavern)) this.closePanel('panel-building');
+        });
+      }
+      return;
+    }
     // MINI-3: a farm opens the 3D close-up instead of the bar.
     const farmGo = root.querySelector('[data-hand-farm]');
     if (farmGo) {

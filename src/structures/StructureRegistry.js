@@ -696,6 +696,8 @@ export class StructureRegistry {
         ...(s.credit ? { credit: s.credit } : {}),
         ...(s.paidTo ? { paidTo: s.paidTo } : {}),
         ...(s.wood && s.wood !== 'oak' ? { wood: s.wood } : {}),
+        // MINI-16: a tavern's darts drift level and Champion.
+        ...(s.darts ? { darts: s.darts } : {}),
         // A market's standing sell orders (PLAY-23).
         ...(s.orders?.length ? { orders: s.orders, nextOrder: s.nextOrder } : {}),
         // PLAY-11: a Factory's lines, { station, recipe, at } each.

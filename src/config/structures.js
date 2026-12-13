@@ -27,6 +27,11 @@ const PILLARS = [165, 166, 167];
 const STONEWORK = [STONE, COBBLE, BRICK, MARBLE, 156, 157, 158, 159, ...PILLARS];
 const ALTARS = [32, GOLD, 180, 181];
 const LIGHTS = [26, 85, 190, 533];
+// The tavern's furnishings (MINI-16): oak and marble tables (the white and dark
+// ones count as oak), chests for barrels, a hearth, chimney or campfire.
+const TABLES = [31, 32];
+const BARRELS = [148, 149, 150, 151];
+const FIREPLACES = [228, 330, 331];
 const WINDOWS = [GLASS, 15, 16, 176, 177, 178, 179];
 const GILDING = [159, GOLD];
 /** A forest's trees, in any of the three woods (IMP-33). */
@@ -832,6 +837,31 @@ export const STRUCTURES = [
     produces: { gold: 1 },
     everySeconds: 8640,
     skill: 'politics',
+    // MINI-16: a tavern climbs from a Taproom to a Great Hall, and each level
+    // opens a game (config/tavern.js) and pays more gold a cycle: 1, 2 and 3.
+    // Built, not bought: the rungs have no bill, like the temple's first.
+    tiers: [
+      { id: 'taproom', name: 'A Taproom', blurb: 'A counter, a hearth and a board on the wall. Darts are played here.', needs: [] },
+      {
+        id: 'inn', name: 'An Inn', blurb: 'Tables to sit at and barrels behind the bar. Skittles are played here.',
+        produces: { gold: 2 },
+        needs: [
+          want(TABLES, 2, 'table_oak', 'table', { fit: ['table_oak', 'table_marble'], floor: true }),
+          want(BARRELS, 2, 'chest', 'barrel', { fit: ['chest'], floor: true }),
+          want(LIGHTS, 2, 'lantern', 'light', { fit: LIGHT_ITEMS }),
+        ],
+      },
+      {
+        id: 'great_hall', name: 'A Great Hall', blurb: 'A fireplace, long tables and lamps all round. Dice are played here.',
+        produces: { gold: 3 },
+        needs: [
+          want(TABLES, 4, 'table_oak', 'table', { fit: ['table_oak', 'table_marble'], floor: true }),
+          want(BARRELS, 4, 'chest', 'barrel', { fit: ['chest'], floor: true }),
+          want(FIREPLACES, 1, 'campfire', 'fireplace', { fit: ['campfire'], floor: true, say: () => 'a fireplace: a chimney, or a campfire on the floor' }),
+          want(LIGHTS, 4, 'lantern', 'light', { fit: LIGHT_ITEMS }),
+        ],
+      },
+    ],
   },
 
   {

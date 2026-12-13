@@ -3142,6 +3142,7 @@ export class Game {
   startHandTemple(...args) { return GameStructures.startHandTemple.apply(this, args); }
   hotbarSelected(...args) { return GameStructures.hotbarSelected.apply(this, args); }
   selectHotbarSlot(...args) { return GameStructures.selectHotbarSlot.apply(this, args); }
+  startHandTavern(...args) { return GameStructures.startHandTavern.apply(this, args); }
 
   endMachine() {
     this.closeUp?.close();

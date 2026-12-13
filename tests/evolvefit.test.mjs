@@ -20,7 +20,8 @@ const ok = (n, c) => { console.log((c ? 'PASS ' : 'FAIL ') + n); if (!c) f++; };
 const { world, origin } = generateDuiltWorld({ sizeX: 128, sizeZ: 128, seed: 7 });
 const g = new DuiltGame({ world, scene: new THREE.Scene(), bus: { emit() {} } });
 
-// A tavern, stamped and claimed (it makes gold, so it has the standard ladder).
+// A kiln (it has the standard ladder), stood in a stamped room.
+// Stood in directly: what is tested is Evolve, not the kiln's site rules, so the roomy tavern design stands in.
 const design = DESIGN_FOR_STRUCTURE.get('tavern');
 const ox = origin.minX + 4, oz = origin.minZ + 4, gy = 40;
 for (let x = ox - 4; x < ox + 14; x++) for (let z = oz - 4; z < oz + 14; z++) {
@@ -29,18 +30,17 @@ for (let x = ox - 4; x < ox + 14; x++) for (let z = oz - 4; z < oz + 14; z++) {
 for (const b of design.blocks) world.setBlock(ox + b.dx, gy + b.dy, oz + b.dz, b.type);
 for (let y = gy; y < gy + 3; y++) world.setBlock(ox - 2, y, oz - 2, 7);
 const region = { minX: ox, maxX: ox + design.extent.x, minY: gy, maxY: gy + design.extent.y, minZ: oz, maxZ: oz + design.extent.z };
-for (const [id, n] of Object.entries(STRUCTURES_BY_ID.get('tavern').cost ?? {})) g.inventory.add(id, n);
-const claim = g.claim(region, 'tavern');
-ok('a tavern claims', claim.ok);
-const s = claim.structure;
+const s = { id: 4001, type: 'kiln', region, valid: true, locked: true, claimedAt: 0, lastPaidAt: 0, excludes: [], tier: 0 };
+g.structures.structures.push(s);
+ok('a kiln stands in the room', g.structures.structures.includes(s));
 
 // --- what it wants, as things ---------------------------------------------------
-const status = tierStatus(world, region, 'tavern', 0);
+const status = tierStatus(world, region, 'kiln', 0);
 const light = status.next.wants.find((w) => w.item === 'lantern');
 ok('its next level wants a light, as a lantern pill', light && light.n === 1 && light.fit?.includes('lantern'));
 
 // --- nothing in the bag: it says what to bring ---------------------------------
-for (const [id, n] of Object.entries(STRUCTURES_BY_ID.get('tavern').tiers[1].cost)) g.inventory.add(id, n);
+for (const [id, n] of Object.entries(STRUCTURES_BY_ID.get('kiln').tiers[1].cost)) g.inventory.add(id, n);
 let plan = g.evolvePlan(s);
 ok('without a lantern it says to bring one', !plan.ok && /lantern/i.test(plan.reason) && /bag/.test(plan.reason));
 
@@ -59,7 +59,7 @@ const r = g.structures.evolve(s.id);
 ok('and then it evolves', r.ok && s.tier === 1);
 
 // --- the next level: two lights and a chest, all from the bag ------------------
-for (const [id, n] of Object.entries(STRUCTURES_BY_ID.get('tavern').tiers[2].cost)) g.inventory.add(id, n);
+for (const [id, n] of Object.entries(STRUCTURES_BY_ID.get('kiln').tiers[2].cost)) g.inventory.add(id, n);
 g.inventory.add('lantern', 1);
 g.inventory.add('chest', 1);
 plan = g.evolvePlan(s);

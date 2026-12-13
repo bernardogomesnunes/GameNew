@@ -18,6 +18,10 @@ import { soilGame } from '../games/soilGame.js';
 import { penGame } from '../games/penGame.js';
 import { treeGame } from '../games/treeGame.js';
 import { forestTree } from '../games/forestTree.js';
+import { dartsGame } from '../games/dartsGame.js';
+import { skittlesGame } from '../games/skittlesGame.js';
+import { diceGame } from '../games/diceGame.js';
+import { tavernUnlocked, lockedText } from '../config/tavern.js';
 import { prayerGame } from '../games/prayerGame.js';
 import { ITEMS_BY_ID, BARE_HANDS } from '../config/items.js';
 import { AIR, WATER, quarterTurned, doorPart, doorBlock, isTrapdoor, isOpenTrapdoor, swungTrapdoor, isOpenGate, swungGate } from '../config/blocks.js';
@@ -917,4 +921,25 @@ export function doorCells(at) {
   const other = this.world.inBounds(at.x, oy, at.z) ? this.world.getBlock(at.x, oy, at.z) : AIR;
   const op = doorPart(other);
   return op && op.top !== part.top ? [self, { x: at.x, y: oy, z: at.z, block: other }] : [self];
+}
+
+/** MINI-16: the module each tavern game plays. */
+const TAVERN_MODULES = { darts: dartsGame, skittles: skittlesGame, dice: diceGame };
+
+/**
+ * MINI-16: a tavern game on the building shell. `id` is one the tavern's level
+ * has opened. Refused like the panel (staffed, resting, locked). The shell is
+ * made once and pointed at today's game and world on every Start.
+ */
+export function startHandTavern(structure, id = 'darts') {
+  if (!this.duilt || structure?.type !== 'tavern') return false;
+  const module = TAVERN_MODULES[id];
+  const toast = (title, left = 0) => this.ui.toast({ kind: 'xp', title, body: left ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')} left` : '' });
+  if (!module) return false;
+  if (!tavernUnlocked(structure.tier ?? 0, id)) { toast(lockedText(id)); return false; }
+  const shell = handShell.call(this);
+  const opened = shell.open(module, structure);
+  if (!opened.ok) { toast(opened.reason, opened.left); return false; }
+  this.openMachine(shell, shell.round.anchor);
+  return true;
 }

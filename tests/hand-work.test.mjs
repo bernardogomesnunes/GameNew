@@ -9,7 +9,7 @@ let f = 0;
 const ok = (n, c) => { console.log((c ? 'PASS ' : 'FAIL ') + n); if (!c) f++; };
 
 // --- the games ----------------------------------------------------------------
-ok('six games: forest, quarry, mine, farm, pen, temple', Object.keys(HAND_GAMES).join() === 'forest,quarry,mine,farm,pen,temple');
+ok('seven games: forest, quarry, mine, farm, pen, tavern, temple', Object.keys(HAND_GAMES).join() === 'forest,quarry,mine,farm,pen,tavern,temple');
 ok('other buildings have none', gameFor('house') === null && gameFor('market') === null && gameFor('pen').closeUp === 'pen');
 ok('every game is a close-up and none has bar fields', HAND_GAMES.forest.closeUp === 'tree' && HAND_GAMES.farm.closeUp === 'soil' && HAND_GAMES.pen.closeUp === 'pen' && HAND_GAMES.mine.closeUp === 'mine' && Object.values(HAND_GAMES).every((g) => ['speed', 'width', 'logs', 'hint'].every((k) => !(k in g))));
 ok('the quarry and the mine are pickaxe close-ups', HAND_GAMES.quarry.closeUp === 'quarry' && HAND_GAMES.mine.closeUp === 'mine' && HAND_GAMES.quarry.tool === 'pickaxe' && HAND_GAMES.mine.tool === 'pickaxe' && !('yields' in HAND_GAMES.mine));
