@@ -154,6 +154,7 @@ try {
     const pts = projectBox(window.__game.camera, sh.subject, vp);
     const lit = sh.module.targets(sh.round)[0];
     const half = new window.__game.camera.position.constructor().copy(lit.position);
+    window.__game.camera.updateMatrixWorld(true);
     const px = (v) => { const p = v.clone().project(window.__game.camera); return [(p.x + 1) / 2 * vp.w, (1 - p.y) / 2 * vp.h]; };
     const n = sh.round.face.normal, right = n.z ? [1, 0, 0] : [0, 0, 1];
     const a = px(half.clone().add({ x: -right[0] / 2, y: 0, z: -right[2] / 2 })), b = px(half.clone().add({ x: right[0] / 2, y: 0, z: right[2] / 2 }));
