@@ -13,12 +13,11 @@ import { starterDesign } from '../prefabs/HouseDesigns.js';
 import { mineStairs } from '../duilt/mineStairs.js';
 import { isGround } from '../duilt/Cellar.js';
 import { CELLAR_DEPTH } from '../config/food.js';
-import { SoilMachine } from '../render/SoilMachine.js';
 import { BuildingGame } from '../render/BuildingGame.js';
+import { soilGame } from '../games/soilGame.js';
+import { penGame } from '../games/penGame.js';
 import { treeGame } from '../games/treeGame.js';
 import { forestTree } from '../games/forestTree.js';
-import { PenMachine } from '../render/PenMachine.js';
-import { penKinds, penAnimals } from '../duilt/Ranch.js';
 import { ITEMS_BY_ID, BARE_HANDS } from '../config/items.js';
 import { AIR, WATER, quarterTurned, doorPart, doorBlock, isTrapdoor, isOpenTrapdoor, swungTrapdoor, isOpenGate, swungGate } from '../config/blocks.js';
 
@@ -64,58 +63,52 @@ export function sowFarm(structure, kind, sow) {
   if (!r.ok) this.ui.toast({ kind: 'xp', title: sow ? "Can't put that in" : "Can't take that out", body: r.reason });
 }
 
-/** The soil cell for a farm game: the first Turned Soil block in the farm, else its centre on the lowest layer. */
-export function farmSoilCell(world, region) {
-  for (let y = region.minY; y <= region.maxY; y++) {
-    for (let x = region.minX; x <= region.maxX; x++) {
-      for (let z = region.minZ; z <= region.maxZ; z++) if (world.getBlock(x, y, z) === 21) return { x, y, z };
-    }
-  }
-  return { x: Math.floor((region.minX + region.maxX) / 2), y: region.minY, z: Math.floor((region.minZ + region.maxZ) / 2) };
+export { farmSoilCell } from '../games/farmSoil.js';
+
+/**
+ * MINI-14: the one shell every building game runs inside (render/BuildingGame.js),
+ * made once and pointed at the current game, world and sound on every Start (MINI-9).
+ */
+export function handShell() {
+  this.buildingGame ??= new BuildingGame({ scene: this.scene, camera: this.camera, uiRoot: this.uiRoot, game: this.duilt,
+    world: this.world, remesh: () => this.remeshDirty(), sound: this.sound,
+    held: () => this.selectedItemId, slots: () => this.duilt.inventory.slots.slice(0, 9),
+    selected: () => this.hotbarSelected(), select: (i) => this.selectHotbarSlot(i),
+    near: () => this.player?.position ?? null,
+    reduceMotion: () => !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
+    onLeave: () => this.endMachine(), onDone: () => { this.editedAt = Date.now(); } });
+  const shell = this.buildingGame;
+  shell.game = this.duilt;
+  shell.world = this.world;
+  shell.sound = this.sound;
+  return shell;
 }
 
-/** MINI-3: the farm's 3D game. Refused like the panel's old bar (staffed, nothing sown, resting). */
+/** MINI-3, MINI-14: the farm's 3D game. Refused like the panel (staffed, nothing sown, resting). */
 export function startHandFarm(structure) {
   if (!this.duilt || structure?.type !== 'farm') return false;
-  const st = this.duilt.handWork.status(structure);
-  if (!st.ok) {
-    this.ui.toast({ kind: 'xp', title: st.reason, body: st.left ? `${Math.floor(st.left / 60)}:${String(st.left % 60).padStart(2, '0')} left` : '' });
+  const shell = handShell.call(this);
+  const opened = shell.open(soilGame, structure);
+  if (!opened.ok) {
+    this.ui.toast({ kind: 'xp', title: opened.reason, body: opened.left ? `${Math.floor(opened.left / 60)}:${String(opened.left % 60).padStart(2, '0')} left` : '' });
     return false;
   }
-  this.soilMachine ??= new SoilMachine({ scene: this.scene, camera: this.camera, uiRoot: this.uiRoot, game: this.duilt,
-    onLeave: () => this.endMachine(), onDone: () => { this.editedAt = Date.now(); } });
-  // A new world has a new DuiltGame: the machine is made once, so it must be pointed at today's.
-  this.soilMachine.game = this.duilt;
-  this.soilMachine.use(structure);
-  this.openMachine(this.soilMachine, farmSoilCell(this.world, structure.region));
+  this.openMachine(shell, shell.round.at);
   return true;
 }
 
-/**
- * MINI-10: where the pen close-up stands and who is in it: the middle of the
- * pen's floor (feet at the animals' average height, else the region's floor)
- * and the kinds standing in the pen now.
- */
-export function penStage(structure, herd) {
-  const r = structure.region, here = penAnimals(structure, herd);
-  const y = here.length ? here.reduce((t, m) => t + m.y, 0) / here.length : r.minY;
-  return { x: (r.minX + r.maxX + 1) / 2, y, z: (r.minZ + r.maxZ + 1) / 2, kinds: penKinds(structure, herd) };
-}
+export { penStage } from '../games/penStage.js';
 
-/** MINI-10: the pen's 3D game. Refused like the panel (staffed, resting, no animals), and it works with no villager. */
+/** MINI-10, MINI-14: the pen's 3D game. Refused like the panel (staffed, resting, no animals), and it works with no villager. */
 export function startHandPen(structure) {
   if (!this.duilt || structure?.type !== 'pen') return false;
-  const st = this.duilt.handWork.status(structure);
-  if (!st.ok) {
-    this.ui.toast({ kind: 'xp', title: st.reason, body: st.left ? `${Math.floor(st.left / 60)}:${String(st.left % 60).padStart(2, '0')} left` : '' });
+  const shell = handShell.call(this);
+  const opened = shell.open(penGame, structure);
+  if (!opened.ok) {
+    this.ui.toast({ kind: 'xp', title: opened.reason, body: opened.left ? `${Math.floor(opened.left / 60)}:${String(opened.left % 60).padStart(2, '0')} left` : '' });
     return false;
   }
-  this.penMachine ??= new PenMachine({ scene: this.scene, camera: this.camera, uiRoot: this.uiRoot, game: this.duilt,
-    onLeave: () => this.endMachine(), onDone: () => { this.editedAt = Date.now(); } });
-  // A new world has a new DuiltGame: the machine is made once, so it must be pointed at today's.
-  this.penMachine.game = this.duilt;
-  this.penMachine.use(structure);
-  this.openMachine(this.penMachine, penStage(structure, this.duilt.herd));
+  this.openMachine(shell, shell.round.at);
   return true;
 }
 
@@ -139,18 +132,7 @@ export function selectHotbarSlot(i) {
 /** MINI-5: the forest's 3D game. Refused like the panel (no axe, staffed, resting). */
 export function startHandTree(structure) {
   if (!this.duilt || structure?.type !== 'forest') return false;
-  // One shell for every building game; it points at the current game and world on every Start (MINI-9).
-  this.buildingGame ??= new BuildingGame({ scene: this.scene, camera: this.camera, uiRoot: this.uiRoot, game: this.duilt,
-    world: this.world, remesh: () => this.remeshDirty(), sound: this.sound,
-    held: () => this.selectedItemId, slots: () => this.duilt.inventory.slots.slice(0, 9),
-    selected: () => this.hotbarSelected(), select: (i) => this.selectHotbarSlot(i),
-    near: () => this.player?.position ?? null,
-    reduceMotion: () => !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
-    onLeave: () => this.endMachine(), onDone: () => { this.editedAt = Date.now(); } });
-  const shell = this.buildingGame;
-  shell.game = this.duilt;
-  shell.world = this.world;
-  shell.sound = this.sound;
+  const shell = handShell.call(this);
   const opened = shell.open(treeGame, structure);
   if (!opened.ok) {
     this.ui.toast({ kind: 'xp', title: opened.reason, body: opened.left ? `${Math.floor(opened.left / 60)}:${String(opened.left % 60).padStart(2, '0')} left` : '' });
