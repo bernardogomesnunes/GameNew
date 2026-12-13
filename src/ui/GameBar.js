@@ -21,13 +21,22 @@ export const refusalText = (reason, left = 0) => `Nothing was given. ${reason}${
  *           verb, actOff, result: { ok, made, left, tool, reason } | null }
  */
 export class GameBar {
-  constructor({ root, onLeave = () => {}, onAct = () => {}, onPick = () => {} }) {
-    Object.assign(this, { onLeave, onAct, onPick });
+  constructor({ root, onLeave = () => {}, onAct = () => {}, onPick = () => {}, onHold = () => {} }) {
+    Object.assign(this, { onLeave, onAct, onPick, onHold });
+    this.pressing = false;
     this.el = document.createElement('div');
     this.el.className = 'counter-bar machine-bar tree-bar game-bar';
     this.el.hidden = true;
     root.append(this.el);
     this.el.addEventListener('click', (e) => this.click(e));
+    // A hold on the action button (the prayer's last step): down starts it, any release ends it.
+    this.el.addEventListener('pointerdown', (e) => {
+      if (!e.target.closest?.('[data-act]:not([disabled])')) return;
+      this.pressing = true;
+      this.onHold(true);
+    });
+    const release = () => { if (!this.pressing) return; this.pressing = false; this.onHold(false); };
+    for (const type of ['pointerup', 'pointercancel']) globalThis.addEventListener?.(type, release);
     this.model = null;
     this.key = '';
   }

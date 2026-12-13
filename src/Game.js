@@ -3136,6 +3136,7 @@ export class Game {
   startHandFarm(...args) { return GameStructures.startHandFarm.apply(this, args); }
   startHandTree(...args) { return GameStructures.startHandTree.apply(this, args); }
   startHandPen(...args) { return GameStructures.startHandPen.apply(this, args); }
+  startHandTemple(...args) { return GameStructures.startHandTemple.apply(this, args); }
   hotbarSelected(...args) { return GameStructures.hotbarSelected.apply(this, args); }
   selectHotbarSlot(...args) { return GameStructures.selectHotbarSlot.apply(this, args); }
   startHandTavern(...args) { return GameStructures.startHandTavern.apply(this, args); }

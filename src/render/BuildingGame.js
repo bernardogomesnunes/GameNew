@@ -29,7 +29,7 @@ export class BuildingGame {
     Object.assign(this, { scene, camera, game, world, remesh, held, slots, selected, select, onLeave, onDone, sound, near, haptics, reduceMotion, rand });
     this.viewport = viewport ?? (() => ({ w: globalThis.innerWidth, h: globalThis.innerHeight }));
     this.ray = new THREE.Raycaster();
-    const handlers = { onLeave: () => this.leave(), onAct: () => this.act(), onPick: (i) => this.pick(i) };
+    const handlers = { onLeave: () => this.leave(), onAct: () => this.act(), onPick: (i) => this.pick(i), onHold: (on) => this.keyHold(on) };
     this.bar = (makeBar ?? ((h) => new GameBar({ root: uiRoot, ...h })))(handlers);
     this.barEl = this.bar.el;
     this.module = null;
@@ -42,6 +42,7 @@ export class BuildingGame {
     this.restoreFog = null;
     this.hiding = false;
     this.barKey = '';
+    this.holding = false;
     this.pointer = null;
     this.onResize = () => this.frame();
   }
@@ -195,6 +196,8 @@ export class BuildingGame {
   }
 
   pointerDown(x, y) {
+    // A module that is holdable now (the prayer's last step) takes the press as a hold.
+    if (this.module?.holdable?.(this.round) && !this.result) { this.holding = true; return; }
     this.pointer = { x, y, target: null, held: 0 };
     this.tap(x, y);
   }
@@ -212,6 +215,7 @@ export class BuildingGame {
 
   /** The press ends: `module.release(round)` lets a hold start over. */
   pointerUp() {
+    this.holding = false;
     if (!this.pointer) return;
     this.pointer = null;
     if (this.round) this.module.release?.(this.round);
@@ -225,6 +229,11 @@ export class BuildingGame {
     if (target !== p.target) { p.target = target; p.held = 0; this.module.release?.(this.round); }
     p.held += dt;
     this.raised(this.module.hold(this.round, target, p.held, hit?.point ?? null), hit);
+  }
+
+  /** Space or the action button held (MINI-15): feeds `module.hold` every update while it lasts. */
+  keyHold(on) {
+    this.holding = !!on && !!this.module?.holdable?.(this.round) && !this.result;
   }
 
   /** Keys 1 to 9 pick a hotbar slot, Space and Enter act. */
@@ -270,6 +279,10 @@ export class BuildingGame {
 
   update(dt) {
     if (!this.round || !this.stage) return;
+    if (this.holding && this.module.hold && !this.result) {
+      const ev = this.module.hold(this.round, null, dt);
+      if (ev) this.play(ev);
+    }
     this.holdTick(dt);
     this.module.update(this.round, dt);
     // Events a module raises on its own clock (a tree landing): played like a hit's.
@@ -303,6 +316,7 @@ export class BuildingGame {
   /** Removes every mesh and light, disposes what the round made, restores hidden blocks, fog and the camera view offset. */
   release() {
     globalThis.removeEventListener?.('resize', this.onResize);
+    this.holding = false;
     this.fx?.dispose();
     this.fx = null;
     if (this.stage) disposeTree(this.stage.group);

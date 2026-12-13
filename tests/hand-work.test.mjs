@@ -9,7 +9,7 @@ let f = 0;
 const ok = (n, c) => { console.log((c ? 'PASS ' : 'FAIL ') + n); if (!c) f++; };
 
 // --- the bar ------------------------------------------------------------------
-ok('six games: forest, quarry, mine, farm, pen, tavern', Object.keys(HAND_GAMES).join() === 'forest,quarry,mine,farm,pen,tavern');
+ok('seven games: forest, quarry, mine, farm, pen, tavern, temple', Object.keys(HAND_GAMES).join() === 'forest,quarry,mine,farm,pen,tavern,temple');
 ok('other buildings have none', gameFor('house') === null && gameFor('market') === null && gameFor('pen').closeUp === 'pen');
 ok('marker sweeps 0 to 1 and back', markerAt(0, 1) === 0 && markerAt(1, 1) === 1 && markerAt(2, 1) === 0 && Math.abs(markerAt(0.5, 1) - 0.5) < 1e-9 && Math.abs(markerAt(1.5, 1) - 0.5) < 1e-9);
 ok('landed is inside half a width either side', landed(0.5, 0.5, 0.2) && landed(0.59, 0.5, 0.2) && !landed(0.61, 0.5, 0.2));
