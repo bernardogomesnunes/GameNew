@@ -926,13 +926,15 @@ export class DuiltUI {
     const rest = (n) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
     return `<div class="building-sec hand-work" data-hand>
       <h4>${escapeHtml(g.title)}</h4>
-      ${st.ok && structure.type === 'farm' ? `<p class="dim">Pick a crop sown here, plant it, pick it. 5 food and 1 seed.</p>
+      ${st.ok && structure.type === 'farm' ? `<p class="dim">Sow the 5 holes, water the row, pick each plant. 5 food and 1 seed.</p>
         <button class="primary hand-go" data-hand-farm>Start</button>`
         : st.ok && structure.type === 'forest' ? `<p class="dim">Select your axe, then chop the 10 logs of a tree. 10 logs.</p>
         <button class="primary hand-go" data-hand-tree>Start</button>`
         : st.ok && structure.type === 'quarry' ? `<p class="dim">Select your pickaxe, then tap the glowing crack in the rock face. 3 cracks give ${escapeHtml(describeMade(g.yields, (id) => itemName(id)))}.</p>
         <button class="primary hand-go" data-hand-quarry>Start</button>`
-        : st.ok && structure.type === 'pen' ? `<p class="dim">Tap each animal to tend it: eggs, wool, milk, meat. Hold on the cow to milk it. Then Take.</p>
+        : st.ok && structure.type === 'temple' ? `<p class="dim">Watch the candles, light them in the same order, then hold Pray. One cycle of devotion.</p>
+        <button class="primary hand-go" data-hand-temple>Start</button>`
+        : st.ok && structure.type === 'pen' ? `<p class="dim">Tend each animal: tap the nest twice, swipe the sheep, hold the cow, feed the pig. One round of eggs, wool, milk and meat.</p>
         <button class="primary hand-go" data-hand-pen>Start</button>`
         : st.ok ? `<p class="dim">${escapeHtml(g.hint)} ${SWINGS} swings. ${g.yields ? `Three hits give ${escapeHtml(describeMade(g.yields, (id) => itemName(id)))}.` : 'One item for each hit.'}</p>
         <div class="hand-bar" data-hand-bar hidden><div class="hand-win" data-hand-win></div><div class="hand-mark" data-hand-mark></div></div>
@@ -953,7 +955,7 @@ export class DuiltUI {
 
   /** While a villager works a forest, quarry, mine or farm: how far it is to the next load. */
   handCycleHtml(structure, st) {
-    if (st.reason !== 'A villager works here.') return '';
+    if (st.reason !== 'A villager works here.' && st.reason !== 'A villager prays here.') return '';
     const now = this.firingProgress(structure, STRUCTURES_BY_ID.get(structure.type));
     if (!now) return '';
     return `<p class="dim" data-prod-left>${escapeHtml(now.text)}</p>${this.barHtml('data-prod-bar', now.ratio, 'Next load')}`;
@@ -1027,6 +1029,14 @@ export class DuiltUI {
     if (quarryGo) {
       quarryGo.addEventListener('click', () => {
         if (this.game.startHandQuarry?.(structure)) this.closePanel('panel-building');
+      });
+      return;
+    }
+    // MINI-15: a temple opens the prayer close-up.
+    const templeGo = root.querySelector('[data-hand-temple]');
+    if (templeGo) {
+      templeGo.addEventListener('click', () => {
+        if (this.game.startHandTemple?.(structure)) this.closePanel('panel-building');
       });
       return;
     }
