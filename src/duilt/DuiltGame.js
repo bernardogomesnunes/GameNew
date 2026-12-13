@@ -1896,6 +1896,21 @@ export class DuiltGame {
     return r;
   }
 
+  /**
+   * MINI-15: a temple's prayer was finished (3 verses, the hold). Pays one
+   * devotion cycle at the temple's level (1, 1, 2, 2, 4) and rests one cycle
+   * / 1.5, the time a villager would take. Returns { ok, made, left } or
+   * { ok:false, reason, left? }.
+   */
+  prayRound(s) {
+    if (s?.type !== 'temple') return { ok: false, reason: 'Nothing to work by hand here.' };
+    const n = this.handProduces(s).devotion ?? 0;
+    if (!(n > 0)) return { ok: false, reason: 'It makes nothing yet.' };
+    const r = this.handWork.finishMade(s, { devotion: n }, { items: n });
+    if (r.ok) this.bus?.emit('structure:produced', { gained: r.made });
+    return r;
+  }
+
   /** WORK-1: whether the old-world grace is still running. */
   get workGrace() {
     return this.workGraceUntil != null && this.days < this.workGraceUntil;

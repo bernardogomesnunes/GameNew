@@ -930,6 +930,8 @@ export class DuiltUI {
         <button class="primary hand-go" data-hand-farm>Start</button>`
         : st.ok && structure.type === 'forest' ? `<p class="dim">Select your axe, then chop the 10 logs of a tree. 10 logs.</p>
         <button class="primary hand-go" data-hand-tree>Start</button>`
+        : st.ok && structure.type === 'temple' ? `<p class="dim">Watch the candles, light them in the same order, then hold Pray. One cycle of devotion.</p>
+        <button class="primary hand-go" data-hand-temple>Start</button>`
         : st.ok && structure.type === 'pen' ? `<p class="dim">Tend each animal: tap the nest twice, swipe the sheep, hold the cow, feed the pig. One round of eggs, wool, milk and meat.</p>
         <button class="primary hand-go" data-hand-pen>Start</button>`
         : st.ok ? `<p class="dim">${escapeHtml(g.hint)} ${SWINGS} swings. ${g.yields ? `Three hits give ${escapeHtml(describeMade(g.yields, (id) => itemName(id)))}.` : 'One item for each hit.'}</p>
@@ -951,7 +953,7 @@ export class DuiltUI {
 
   /** While a villager works a forest, quarry, mine or farm: how far it is to the next load. */
   handCycleHtml(structure, st) {
-    if (st.reason !== 'A villager works here.') return '';
+    if (st.reason !== 'A villager works here.' && st.reason !== 'A villager prays here.') return '';
     const now = this.firingProgress(structure, STRUCTURES_BY_ID.get(structure.type));
     if (!now) return '';
     return `<p class="dim" data-prod-left>${escapeHtml(now.text)}</p>${this.barHtml('data-prod-bar', now.ratio, 'Next load')}`;
@@ -1017,6 +1019,14 @@ export class DuiltUI {
     if (treeGo) {
       treeGo.addEventListener('click', () => {
         if (this.game.startHandTree?.(structure)) this.closePanel('panel-building');
+      });
+      return;
+    }
+    // MINI-15: a temple opens the prayer close-up.
+    const templeGo = root.querySelector('[data-hand-temple]');
+    if (templeGo) {
+      templeGo.addEventListener('click', () => {
+        if (this.game.startHandTemple?.(structure)) this.closePanel('panel-building');
       });
       return;
     }

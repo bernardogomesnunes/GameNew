@@ -35,6 +35,7 @@ export const HAND_GAMES = {
   mine: { id: 'mine', verb: 'Pick', title: 'Pick ore', tool: 'pickaxe', speed: 0.6, width: 0.28, hint: 'Tap Pick when the marker is on the seam.' },
   farm: { id: 'farm', verb: 'Plant', title: 'Work the soil', closeUp: 'soil' },
   pen: { id: 'pen', verb: 'Tend', title: 'Tend the animals', closeUp: 'pen' },
+  temple: { id: 'pray', verb: 'Pray', title: 'Pray', closeUp: 'prayer' },
 };
 
 /** An axe: the item the forest game's tool needs (glyph axe, fast on wood). */
@@ -112,7 +113,7 @@ export class HandWork {
   status(s) {
     const game = gameFor(s?.type);
     if (!game || !s.valid) return { ok: false, reason: 'Nothing to work by hand here.', game: null };
-    if (this.staffed(s)) return { ok: false, reason: 'A villager works here.', game };
+    if (this.staffed(s)) return { ok: false, reason: s.type === 'temple' ? 'A villager prays here.' : 'A villager works here.', game };
     if (!Object.keys(this.produces(s)).length) return { ok: false, reason: s.type === 'farm' ? 'Sow a seed in the farm first.' : s.type === 'pen' ? 'No animals in the pen.' : 'It makes nothing yet.', game };
     if (s.type === 'forest' && this.hasAxe && !this.hasAxe()) return { ok: false, reason: 'You need an axe. Make a Stone Axe from wood and stone.', game };
     if ((s.type === 'quarry' || s.type === 'mine') && game.closeUp && this.hasPickaxe && !this.hasPickaxe()) return { ok: false, reason: 'You need a pickaxe. Make a Stone Pickaxe from wood and stone.', game };
@@ -148,7 +149,7 @@ export class HandWork {
    */
   finishMade(s, made, { tool = null, deliver = null, credit = null, items = null } = {}) {
     const st = this.status(s);
-    if (!st.ok) return { ok: false, reason: st.reason === 'A villager works here.' ? 'A villager works here now.' : st.reason, ...(st.left ? { left: st.left } : {}) };
+    if (!st.ok) return { ok: false, reason: st.reason === 'A villager works here.' ? 'A villager works here now.' : st.reason === 'A villager prays here.' ? 'A villager prays here now.' : st.reason, ...(st.left ? { left: st.left } : {}) };
     if (!(deliver ?? this.deliver)(made)) return { ok: false, reason: 'No room for it in your bag or a storehouse.' };
     const worn = tool && this.useTool ? this.useTool(tool.id, tool.wear) : null;
     const left = items == null ? this.fullRest(s) : Math.max(MIN_REST, Math.round(items * this.secondsPerItem(s)));
