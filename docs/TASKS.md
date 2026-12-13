@@ -1375,7 +1375,7 @@ Owner, 1 December: "Minigames and gameplay mechanics are key for this game. I'd 
 | MINI-15 | **Temple: praying.** A prayer mini game at the temple that pays its devotion. Uses MINI-11. | Medium | in review (#464) |
 | MINI-16 | **Tavern games in levels.** Darts first, more tavern games unlocked by tavern level. Pays the tavern's gold. Uses MINI-11. | Large | planned |
 | MINI-17 | **The market makes nothing.** Owner: "market should not produce anything since there are traders inside". Its 2 h output of vegetables, apple and planks goes; the traders stay. | Small | done (#459) |
-| MINI-18 | **No game for kiln, town hall and village.** Kiln work happens at its oven; town hall and village stay passive. Their panels say so. | Small | in review (#PR) |
+| MINI-18 | **No game for kiln, town hall and village.** Kiln work happens at its oven; town hall and village stay passive. Their panels say so. | Small | in review (#469) |
 
 ## 17. Bag and holders
 
