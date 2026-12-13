@@ -18,6 +18,7 @@ const GAMES = [
   { path: '/src/games/prayerGame.js', name: 'prayerGame', temple: true, maxGeometries: 8 },
   { path: '/src/games/penGame.js', name: 'penGame', pen: true, maxGeometries: 40 },
   { path: '/src/games/dartsGame.js', name: 'dartsGame', structure: { type: 'tavern', tier: 0 }, maxGeometries: 20 },
+  { path: '/src/games/skittlesGame.js', name: 'skittlesGame', structure: { type: 'tavern', tier: 1 }, maxGeometries: 24 },
 ];
 
 const server = await createServer({ configFile: false, envDir: false,

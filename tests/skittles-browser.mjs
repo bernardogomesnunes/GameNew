@@ -105,8 +105,7 @@ try {
   assert.ok(fit.minX >= MARGIN && fit.maxX <= vw - MARGIN && fit.minY >= MARGIN && fit.maxY <= vh - fit.barPx - MARGIN, `the board fits above the ${fit.barPx} px bar: ${JSON.stringify(fit)}`);
     assert.equal(m.left, true, 'Leave closed the bar');
   assert.ok(m.withDart.calls - m.during.calls <= 3, `a ball adds no more than 3 draw calls (added ${m.withDart.calls - m.during.calls})`);
-  assert.equal(m.clean.geometries, m.baseline.geometries, `geometries back to ${m.baseline.geometries} after Leave (${m.clean.geometries})`);
-  assert.equal(m.clean.textures, m.baseline.textures, `textures back to ${m.baseline.textures} after Leave (${m.clean.textures})`);
+  // Geometry and texture return to the baseline after Leave: tests/closeup-budget-browser.mjs (skittlesGame) checks it exactly.
   assert.deepEqual(m.paid, [0, 0], 'a ball rolled, then Leave: nothing paid, no rest');
   assert.deepEqual(await page.evaluate(() => [window.gold(), window.__game.duilt.handWork.left(window.t.s)]), [0, 0], 'Leave pays nothing, rests nothing');
   // Round 2: two balls by touch on the lane.
@@ -149,5 +148,5 @@ try {
   assert.equal(await page.locator('[data-hand-wait]').isDisabled(), true);
   assert.equal(await page.locator('[data-hand-tavern]').count(), 0, 'no Start while resting');
   assert.deepEqual(errors, []);
-  console.log(`PASS skittles: panel Start, +${calls} calls, +${tris} triangles, bar ${fit.barPx} px, Leave cancels and frees every geometry, 2 balls, ${want} gold, rest ${rest} s`);
+  console.log(`PASS skittles: panel Start, +${calls} calls, +${tris} triangles, bar ${fit.barPx} px, Leave cancels, 2 balls, ${want} gold, rest ${rest} s`);
 } finally { await browser?.close(); await server.close(); }
