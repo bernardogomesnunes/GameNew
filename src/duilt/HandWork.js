@@ -4,17 +4,15 @@ import { ITEMS_BY_ID } from '../config/items.js';
 /**
  * WORK-2: working a building yourself, before villagers come.
  *
- * Four small games, one per kind of building. The quarry and the mine are a
- * marker that sweeps a bar; tap in the lit window to land a swing. A round
- * is SWINGS swings, and each landed swing makes one item of what the
- * building makes. The forest, the farm and the pen are 3D close-ups (MINI-3,
- * MINI-5, MINI-10; docs/design/minigames-3d.md) and have no bar: `finishMade` ends them.
- * The building then rests.
+ * Five games, one per kind of building, all 3D close-ups (MINI-3, MINI-5,
+ * MINI-10, MINI-12, MINI-13; docs/design/minigames-3d.md and the building
+ * games spec). `finishMade` ends a finished round, and the building then
+ * rests. A round that is left pays nothing and rests nothing.
  *
  * The rest is what keeps it fair: it lasts as long as a worker, with their
- * bonus, would take to make the same number of swings' worth of items. Hand
- * work is never faster than a villager at that building, and it is refused
- * while a villager works there.
+ * bonus, would take to make the same number of items (SWINGS, 3, in a full
+ * round). Hand work is never faster than a villager at that building, and
+ * it is refused while a villager works there.
  */
 export const SWINGS = 3;
 /** Logs a finished forest round makes, and the wear it charges the axe. */
@@ -23,16 +21,23 @@ export const TREE_LOGS = 10;
 export const MIN_REST = 5;
 
 /**
- * Each game: the building it works and its verb. A bar game has `speed` (bar
- * lengths a second) and `width` (share of the bar); a close-up game has
- * `closeUp`, the machine that plays it. A bar game may have `yields`, the
- * goods a full round of SWINGS hits makes (see `yieldFor`); without it each
- * landed swing makes one item from the building's produce table.
+ * MINI-12 (owner, 12 December): what a finished quarry round pays, 3 cracks of
+ * the rock face: 8 stone and 1 each of white, grey, orange and turquoise stone.
+ * `yieldFor(QUARRY_ROUND, n)` is the live made list after n cracks.
+ */
+export const QUARRY_ROUND = { stone: 8, stone_white: 1, stone_grey: 1, stone_orange: 1, stone_turquoise: 1 };
+/** Cracks a quarry round takes (the rock face's lit blocks). */
+export const QUARRY_CRACKS = 3;
+
+/**
+ * Each game: the building it works, its verb and `closeUp`, the machine that
+ * plays it. A game may have `yields`, the goods a full round makes (see
+ * `yieldFor`); the mine's items come from the building's produce table.
  */
 export const HAND_GAMES = {
   forest: { id: 'wood', verb: 'Chop', title: 'Chop wood', tool: 'axe', closeUp: 'tree' },
-  quarry: { id: 'quarry', verb: 'Chip', title: 'Chip stone', tool: 'pickaxe', speed: 0.55, width: 0.3, yields: { stone: 5, stone_white: 2 }, hint: 'Tap Chip when the marker is on the crack.' },
-  mine: { id: 'mine', verb: 'Pick', title: 'Pick ore', tool: 'pickaxe', speed: 0.6, width: 0.28, hint: 'Tap Pick when the marker is on the seam.' },
+  quarry: { id: 'quarry', verb: 'Chip', title: 'Chip stone', tool: 'pickaxe', closeUp: 'quarry', yields: QUARRY_ROUND },
+  mine: { id: 'mine', verb: 'Pick', title: 'Pick ore', tool: 'pickaxe', closeUp: 'mine' },
   farm: { id: 'farm', verb: 'Plant', title: 'Work the soil', closeUp: 'soil' },
   pen: { id: 'pen', verb: 'Tend', title: 'Tend the animals', closeUp: 'pen' },
   temple: { id: 'pray', verb: 'Pray', title: 'Pray', closeUp: 'prayer' },
@@ -47,7 +52,7 @@ export const isPickaxeItem = (id) => ITEMS_BY_ID.get(id)?.glyph === 'pickaxe';
 /** The game for a building type, or null when it has none. */
 export const gameFor = (type) => HAND_GAMES[type] ?? null;
 
-/** Goods for `hits` landed swings of a game with `yields`: each count scales by hits / SWINGS, rounded. */
+/** Goods for `hits` finished blocks of a game with `yields`: each count scales by hits / SWINGS, rounded. */
 export function yieldFor(yields, hits) {
   const made = {};
   for (const [id, full] of Object.entries(yields)) {
@@ -63,23 +68,9 @@ export function describeMade(made, name = (id) => id) {
   return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : parts[0] ?? '';
 }
 
-/** Where the marker is on the bar (0 to 1) `t` seconds in: it sweeps there and back. */
-export function markerAt(t, speed) {
-  const p = (((t * speed) % 2) + 2) % 2;
-  return p <= 1 ? p : 2 - p;
-}
-
-/** A fresh window centre for a swing, kept inside the bar. `rand` gives 0 to 1. */
-export function nextTarget(width, rand = Math.random) {
-  return width / 2 + rand() * (1 - width);
-}
-
-/** Whether a tap with the marker at `pos` lands in the window around `target`. */
-export const landed = (pos, target, width) => Math.abs(pos - target) <= width / 2;
-
 /**
  * The state of everyone's hand work: how long each building rests, and the
- * weighted pick that decides which item a landed swing makes.
+ * weighted pick that decides which item a round makes.
  *
  * `produces(s)` the goods table one cycle of building `s` makes now ({} for
  * none), `cycleSeconds(s)` how many real seconds that cycle takes,
@@ -116,7 +107,7 @@ export class HandWork {
     if (this.staffed(s)) return { ok: false, reason: s.type === 'temple' ? 'A villager prays here.' : 'A villager works here.', game };
     if (!Object.keys(this.produces(s)).length) return { ok: false, reason: s.type === 'farm' ? 'Sow a seed in the farm first.' : s.type === 'pen' ? 'No animals in the pen.' : 'It makes nothing yet.', game };
     if (s.type === 'forest' && this.hasAxe && !this.hasAxe()) return { ok: false, reason: 'You need an axe. Make a Stone Axe from wood and stone.', game };
-    if ((s.type === 'quarry' || s.type === 'mine') && game.closeUp && this.hasPickaxe && !this.hasPickaxe()) return { ok: false, reason: 'You need a pickaxe. Make a Stone Pickaxe from wood and stone.', game };
+    if ((s.type === 'quarry' || s.type === 'mine') && this.hasPickaxe && !this.hasPickaxe()) return { ok: false, reason: 'You need a pickaxe. Make a Stone Pickaxe from wood and stone.', game };
     const left = this.left(s);
     if (left > 0) return { ok: false, reason: 'Resting.', left, game };
     return { ok: true, left: 0, game };
@@ -129,7 +120,7 @@ export class HandWork {
     return left > 0 && total > 0 ? Math.max(0, Math.min(1, 1 - left / total)) : 1;
   }
 
-  /** Seconds a full 3-swing round rests: what today's bar rests after 3 hits. */
+  /** Seconds a full round of SWINGS items rests (4:30 for a quarry and 5:00 for a mine at tier 0). */
   fullRest(s) {
     return Math.max(MIN_REST, Math.round(SWINGS * this.secondsPerItem(s)));
   }
@@ -160,7 +151,7 @@ export class HandWork {
 
   /**
    * MINI-11b: the `n` items a round will make at `s`, picked now by the same
-   * weighted credit rule `finish` uses, so the long-run mix is unchanged.
+   * weighted credit rule the bar mine used, so the long-run mix is unchanged.
    * Returns { items: [id, ...], credit } and saves nothing; pass `credit` to
    * `finishMade` and it is saved only if the round pays.
    */
@@ -177,29 +168,6 @@ export class HandWork {
       items.push(pick);
     }
     return { items, credit };
-  }
-
-  /**
-   * A round is done with `hits` landed swings (0 to SWINGS). Makes that many
-   * items and starts the rest. Returns { ok, made, left } or { ok:false, reason }.
-   */
-  finish(s, hits) {
-    const st = this.status(s);
-    if (!st.ok) return { ok: false, reason: st.reason };
-    if (st.game.closeUp) return { ok: false, reason: 'Start it from the building panel.' };
-    const n = Math.max(0, Math.min(SWINGS, Math.floor(hits) || 0));
-    let made = {};
-    let credit = { ...(this.state.get(s.id)?.credit ?? {}) };
-    if (st.game.yields) made = yieldFor(st.game.yields, n);
-    else {
-      const plan = this.planItems(s, n);
-      credit = plan.credit;
-      for (const id of plan.items) made[id] = (made[id] ?? 0) + 1;
-    }
-    if (Object.keys(made).length && !this.deliver(made)) return { ok: false, reason: 'No room for it in your bag or a storehouse.' };
-    const left = Math.max(MIN_REST, Math.round(n * this.secondsPerItem(s)));
-    this.state.set(s.id, { left, credit });
-    return { ok: true, made, left };
   }
 
   /** The log a forest makes: whatever it grows most of, oak, white or dark wood. */
