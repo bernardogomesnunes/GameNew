@@ -52,6 +52,14 @@ export const isPickaxeItem = (id) => ITEMS_BY_ID.get(id)?.glyph === 'pickaxe';
 /** The game for a building type, or null when it has none. */
 export const gameFor = (type) => HAND_GAMES[type] ?? null;
 
+/** MINI-18: the line a panel shows where a building has no hand game, and why. */
+export const HAND_NONE = {
+  kiln: 'No hand game here. Fire brick and glass at the Kiln Oven inside.',
+  townhall: 'No hand game here. It collects its coin on its own clock.',
+  village: 'No hand game here. It makes wood, food and seed while a farmer works it.',
+  market: 'No hand game here. Talk to a trader inside.',
+};
+
 /** Goods for `hits` finished blocks of a game with `yields`: each count scales by hits / SWINGS, rounded. */
 export function yieldFor(yields, hits) {
   const made = {};
