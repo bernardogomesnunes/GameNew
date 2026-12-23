@@ -26,6 +26,7 @@ ok('the goals panel says a Creative world has none', /if \(this\.game\.duilt\?\.
 
 // "Sand texture needs to have less noise."
 const { TEXTURES } = await import('../src/config/textures.js');
-ok('sand has a third of the grains it had, and finer speckle', TEXTURES.sand.marks <= 20 && TEXTURES.sand.speck <= 0.02);
+ok('sand has no grain at all now, and the softest lumps of the ground blocks', !TEXTURES.sand.marks && !TEXTURES.sand.speck
+  && ['dirt', 'gravel', 'clay', 'stone'].every((k) => TEXTURES[k].depth > TEXTURES.sand.depth));
 
 process.exit(f ? 1 : 0);

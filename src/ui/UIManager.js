@@ -394,6 +394,9 @@ export class UIManager {
                 <input type="checkbox" id="gfx-ao" /> Soft shadows
               </label>
               <label class="gfx-check">
+                <input type="checkbox" id="gfx-shadows" /> Sun shadows
+              </label>
+              <label class="gfx-check">
                 <input type="checkbox" id="gfx-atmosphere" /> Mist and motes
               </label>
               <label class="gfx-check">
@@ -3012,6 +3015,8 @@ export class UIManager {
     const ao = this.q('#gfx-ao'), air = this.q('#gfx-atmosphere');
     ao.checked = g.ao !== false;
     air.checked = g.atmosphere !== false;
+    const shadows = this.q('#gfx-shadows');
+    shadows.checked = g.shadows !== false;
     const grass = this.q('#gfx-grass');
     grass.checked = g.grass !== false;
 
@@ -3026,6 +3031,7 @@ export class UIManager {
         ao: ao.checked,
         atmosphere: air.checked,
         grass: grass.checked,
+        shadows: shadows.checked,
       });
       const note = this.q('#gfx-note');
       note.hidden = !result?.needsReload;
@@ -3038,6 +3044,7 @@ export class UIManager {
     ao.addEventListener('change', apply);
     air.addEventListener('change', apply);
     grass.addEventListener('change', apply);
+    shadows.addEventListener('change', apply);
     // Not a graphics setting, kept with them in the same store (render/graphics.js).
     const autosave = this.q('#set-autosave');
     autosave.checked = g.autosave !== false;

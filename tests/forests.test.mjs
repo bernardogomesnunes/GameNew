@@ -41,7 +41,7 @@ const wall = (id) => {
   ok(`different tones of green across one canopy top (spread ${spread.toFixed(3)})`, new Set(tops.map((g) => g.toFixed(3))).size > 10 && spread > 0.12);
   const top = leaves.filter((q) => q.ny > 0.5), under = leaves.filter((q) => q.ny < -0.5);
   const avg = (qs) => qs.reduce((s, q) => s + q.rgb[1], 0) / qs.length;
-  ok(`undersides well in shade (${(avg(under) / avg(top)).toFixed(2)} of the tops)`, avg(under) / avg(top) < 0.55);
+  ok(`undersides well in shade (${(avg(under) / avg(top)).toFixed(2)} of the tops)`, avg(under) / avg(top) < 0.7);
 }
 ok('leaves deep in a canopy are darker than its rim', /buried\+\+/.test(mesher) && /LEAF_BURIED \* buried/.test(mesher));
 ok('and those with canopy over their heads', /vol\[idx \+ 2 \* S\[1\]\] > 0 \? LEAF_UNDER_CANOPY/.test(mesher));

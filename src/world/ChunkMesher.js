@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { blockTextureArray, layerFor, topLayerFor, TILE_SIZE } from '../render/BlockTextures.js';
-import { withHeightFog } from '../render/atmosphere.js';
+import { withHeightFog, waterSky } from '../render/atmosphere.js';
 import {
   BLOCKS_BY_ID, AIR, isTransparent, shapeOf, facingOf, isWater, isFlowing, waterLevel, isLava, isLavaFlow, lavaLevel, LAVA,
   roofPart, roofStyle, doorPart, endAxisOf, ID_COUNT,
@@ -50,9 +50,6 @@ for (let id = 1; id < IDS; id++) {
   JOINS_FENCE[id] = shape === 'fence' || shape === 'gate' || shape === 'gate_open' || shape === 'wall'
     || (IS_CUBE[id] && !IS_TRANSPARENT[id]) ? 1 : 0;
 }
-/** Cubes with something drawn over them — the ring ores' crystals (blocks.js `overlay`). */
-const OVERLAY = new Array(IDS).fill(null);
-for (const [id, b] of BLOCKS_BY_ID) if (b.overlay) OVERLAY[id] = b.overlay;
 /**
  * Walls join walls (and solid blocks); a fence or gate beside a wall runs its
  * rails into the wall's post instead (backlog batch 2: the two reaching out
@@ -298,8 +295,23 @@ function bufferKeyFor(blockId) {
  * does — the lighting, the fog that sells the distance — is wanted exactly as
  * it is. A layer of -1 means a material with no recipe, and it is left alone.
  */
-/** How far a texel's slope tilts the surface — how deep the depth looks. */
-const BUMP_STRENGTH = 1.6;
+/**
+ * How strong the surface detail is drawn (owner, 23 December: "most textures
+ * have a weird depth"). Uniforms, shared by every block material, so a tool
+ * can turn them while the game runs.
+ *
+ *   bump    how far a texel's slope tilts the surface. It was 1.6, enough to
+ *           turn a painted leaf edge into a chip of rock.
+ *   detail  how much of a tile's light and dark is kept, up close and far off:
+ *           a wall across the valley is a clean field of colour, not a grid.
+ *   patch   how much broad patches of land, many blocks wide, lean lighter,
+ *           darker, warmer and cooler. This is what joins one tile to the next.
+ */
+export const BLOCK_LOOK = {
+  bump: { value: 0.75 },
+  detail: { value: new THREE.Vector2(0.82, 0.4) },
+  patchTone: { value: 0.075 },
+};
 /** Metal: how tight the highlight is, how bright, and the lift side-on. */
 const SHINE_POWER = 14, SHINE_SPEC = 1.2, SHINE_LIFT = 0.32;
 
@@ -318,10 +330,18 @@ function withBlockTextures(mat) {
   if (!texture) return mat;
   const leafLayers = [...new Set([5, 42, 44, 517].flatMap((id) => [layerFor(id), topLayerFor(id)]))].filter((l) => l != null && l >= 0);
   const isLeaf = leafLayers.length ? leafLayers.map((l) => `abs( layer - ${l.toFixed(1)} ) < 0.5`).join(' || ') : 'false';
+  // Ground with no direction to it: each block's tile is turned over by where
+  // it lies, so a meadow is not one tile stamped in rows (the grid the owner saw).
+  const STREWN = new Set(['Turf', 'Ground', 'Fern Turf', 'Moss', 'Dark Moss', 'Forest Floor', 'Jungle Floor', 'Snow', 'Silt']);
+  const strewn = [...new Set([...BLOCKS_BY_ID.values()].filter((b) => STREWN.has(b.name)).map((b) => topLayerFor(b.id) ?? layerFor(b.id)))].filter((l) => l != null && l >= 0);
+  const isStrewn = strewn.length ? strewn.map((l) => `abs( vLayer - ${l.toFixed(1)} ) < 0.5`).join(' || ') : 'false';
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.blockTiles = { value: texture };
     shader.uniforms.blockBumps = { value: bumps };
     shader.uniforms.wind = WIND;
+    shader.uniforms.lookBump = BLOCK_LOOK.bump;
+    shader.uniforms.lookDetail = BLOCK_LOOK.detail;
+    shader.uniforms.lookPatch = BLOCK_LOOK.patchTone;
     // Our own attribute names and our own varyings. Three only declares `uv`
     // and `vMapUv` for a material that has a `map`, and this one deliberately
     // does not have one — the tiles are an array, which `map` cannot hold. The
@@ -351,12 +371,23 @@ function withBlockTextures(mat) {
       precision highp sampler2DArray;
       uniform sampler2DArray blockTiles;
       uniform sampler2DArray blockBumps;
+      uniform float lookBump, lookPatch;
+      uniform vec2 lookDetail;
       varying vec2 vTileUv;
       varying float vLayer;
+      float landHash( vec3 p ) { p = fract( p * 0.3183099 + 0.1 ); p *= 17.0; return fract( p.x * p.y * p.z * ( p.x + p.y + p.z ) ); }
+      float landNoise( vec3 x ) {
+        vec3 i = floor( x ), f = fract( x );
+        f = f * f * ( 3.0 - 2.0 * f );
+        return mix( mix( mix( landHash( i ), landHash( i + vec3( 1, 0, 0 ) ), f.x ), mix( landHash( i + vec3( 0, 1, 0 ) ), landHash( i + vec3( 1, 1, 0 ) ), f.x ), f.y ),
+                    mix( mix( landHash( i + vec3( 0, 0, 1 ) ), landHash( i + vec3( 1, 0, 1 ) ), f.x ), mix( landHash( i + vec3( 0, 1, 1 ) ), landHash( i + vec3( 1, 1, 1 ) ), f.x ), f.y ), f.z );
+      }
       ${shader.fragmentShader}
     `.replace('#include <normal_fragment_maps>', `
       #include <normal_fragment_maps>
       float blockShine = 0.0;
+      // A leaf lets light through and faces every way: lit half by the sky above it, whichever side of its block it is on.
+      if (${isLeaf.replaceAll('layer', 'vLayer')}) normal = normalize(normal + 0.85 * (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
       // Depth. Requested directly: cobblestone "can you give it some depth
       // or 3d texture like the tiles?" Real stones in the mesh would be
       // thousands of triangles on every cobbled wall and mountainside, so
@@ -372,10 +403,10 @@ function withBlockTextures(mat) {
         vec3 dp1 = dFdx(-vViewPosition), dp2 = dFdy(-vViewPosition);
         vec2 duv1 = dFdx(vTileUv), duv2 = dFdy(vTileUv);
         if (vLayer > -0.5) {
-          vec2 uvT = fract(vTileUv);
+          vec2 uvT = tileAt;
           vec4 here = textureLod(blockBumps, vec3(uvT, vLayer), 0.0);
           blockShine = here.g;
-          if (here.a > 0.5) {
+          if (here.a > 0.5 && !strewn) {
             const float TEXEL = 1.0 / ${TILE_SIZE.toFixed(1)};
             // Fades out once a texel is smaller than a pixel, where per-texel
             // slopes would only sparkle.
@@ -389,19 +420,37 @@ function withBlockTextures(mat) {
             vec3 T = dp2perp * duv1.x + dp1perp * duv2.x;
             vec3 B = dp2perp * duv1.y + dp1perp * duv2.y;
             float invmax = inversesqrt(max(max(dot(T, T), dot(B, B)), 1e-12));
-            normal = normalize(N - (T * hx + B * hy) * invmax * ${BUMP_STRENGTH.toFixed(2)});
+            normal = normalize(N - (T * hx + B * hy) * invmax * lookBump);
           }
         }
       }
     `).replace('#include <color_fragment>', `
       #include <color_fragment>
+      vec2 tileAt = fract(vTileUv);
+      bool strewn = ${isStrewn};
+      if (strewn) {
+        vec2 cell = floor(vMistWorld.xz);
+        float pick = landHash(vec3(cell.x * 1.7, 3.0, cell.y * 2.3)) * 8.0;
+        if (mod(pick, 2.0) >= 1.0) tileAt.x = 1.0 - tileAt.x;
+        if (mod(pick, 4.0) >= 2.0) tileAt.y = 1.0 - tileAt.y;
+        if (pick >= 4.0) tileAt = tileAt.yx;
+      }
       // The mip from the quad's own gradients: fract's jump would blur each seam.
       vec2 tileDx = dFdx(vTileUv), tileDy = dFdy(vTileUv);
       if (vLayer > -0.5) {
-        vec4 tile = textureGrad(blockTiles, vec3(fract(vTileUv), vLayer), tileDx, tileDy);
+        vec4 tile = textureGrad(blockTiles, vec3(tileAt, vLayer), tileDx, tileDy);
         // A leaf's holes: nothing drawn there, so you see through.
         if (tile.a < 0.5) discard;
-        diffuseColor.rgb *= tile.rgb * ${TILE_SCALE.toFixed(1)};
+        // The last mip is the tile's average: draw nearer to it with distance.
+        vec3 plain = textureLod(blockTiles, vec3(0.5, 0.5, vLayer), 9.0).rgb;
+        float away = smoothstep(14.0, 80.0, length(vViewPosition));
+        diffuseColor.rgb *= mix(plain, tile.rgb, mix(lookDetail.x, lookDetail.y, away)) * ${TILE_SCALE.toFixed(1)};
+      }
+      {
+        // Broad patches over the land (vMistWorld is the low mist's world position).
+        float broad = landNoise(vMistWorld * 0.031) - 0.5, small = landNoise(vMistWorld * 0.13 + 7.0) - 0.5;
+        diffuseColor.rgb *= 1.0 + lookPatch * (1.3 * broad + 0.8 * small);
+        diffuseColor.rgb *= vec3(1.0 + lookPatch * 0.55 * broad, 1.0, 1.0 - lookPatch * 0.7 * broad);
       }
     `).replace('#include <opaque_fragment>', `
       // Metal (gold): a highlight off each light — strongest where the
@@ -424,7 +473,7 @@ function withBlockTextures(mat) {
     `);
   };
   // Changing the shader invalidates anything already compiled for it.
-  mat.customProgramCacheKey = () => 'block-tiles-v4';
+  mat.customProgramCacheKey = () => 'block-tiles-v5';
   mat.needsUpdate = true;
   return mat;
 }
@@ -461,18 +510,48 @@ function glowCubes() {
   return glowCubeMaterial;
 }
 
+/**
+ * Water: looked down into, it is its own colour and lets the bed show; looked
+ * along, it takes the sky's, with slow ripples and glints of the sun on them.
+ */
+function withWaterLight(mat) {
+  const before = mat.onBeforeCompile, key = mat.customProgramCacheKey;
+  mat.onBeforeCompile = (shader, renderer) => {
+    before?.call(mat, shader, renderer);
+    shader.uniforms.waterSky = waterSky;
+    shader.uniforms.wind = WIND;
+    shader.fragmentShader = `uniform vec3 waterSky;\nuniform float wind;\n${shader.fragmentShader}`.replace('#include <opaque_fragment>', `
+      {
+        vec3 eyeDir = normalize(cameraPosition - vMistWorld);
+        vec3 w = vec3(vMistWorld.x, wind * 0.35, vMistWorld.z);
+        float a = landNoise(w * vec3(0.9, 1.0, 0.9)), b = landNoise(w * vec3(2.1, 1.7, 2.1) + 5.0);
+        vec3 wave = normalize(vec3((a - 0.5) * 0.34 + (b - 0.5) * 0.2, 1.0, (b - 0.5) * 0.34 - (a - 0.5) * 0.2));
+        float along = pow(1.0 - clamp(dot(eyeDir, wave), 0.0, 1.0), 3.0);
+        outgoingLight = mix(outgoingLight, waterSky, 0.08 + 0.72 * along);
+        diffuseColor.a = mix(diffuseColor.a, 0.96, along);
+        #if NUM_DIR_LIGHTS > 0
+          vec3 sunWorld = normalize((vec4(directionalLights[0].direction, 0.0) * viewMatrix).xyz);
+          outgoingLight += directionalLights[0].color * 0.55 * pow(max(dot(wave, normalize(sunWorld + eyeDir)), 0.0), 220.0);
+        #endif
+      }
+      #include <opaque_fragment>`);
+  };
+  mat.customProgramCacheKey = function () { return `${key.call(this)}|water1`; };
+  return mat;
+}
+
 function getMaterial(key) {
   if (key === OPAQUE_KEY) return opaqueMaterial;
   if (key === GLOW_KEY) return glowCubes();
   if (materialCache.has(key)) return materialCache.get(key);
   const cfg = BLOCKS_BY_ID.get(key);
-  const mat = withHeightFog(withBlockTextures(new THREE.MeshLambertMaterial({
+  const mat = withHeightFog((isWater(key) ? withWaterLight : (m) => m)(withBlockTextures(new THREE.MeshLambertMaterial({
     color: 0xffffff,
     vertexColors: true,
     transparent: true,
     opacity: cfg?.opacity ?? 1,
     depthWrite: false,
-  })));
+  }))));
   materialCache.set(key, mat);
   return mat;
 }
@@ -489,12 +568,16 @@ function getMaterial(key) {
  */
 const LEAFY = new Uint8Array(IDS);
 for (const id of [5, 42, 44, 517]) LEAFY[id] = 1;
-/** Face shade for leaves: the same light, more contrast than stone. */
-const LEAF_SHADE = { side: 0.78, under: 0.42 };
+/**
+ * Face shade for leaves. It used to be harder than stone's, to give a tree a
+ * shape; the sun's own shadow does that now, and white and pink blossom came
+ * out as grey and plum rock.
+ */
+const LEAF_SHADE = { side: 0.94, under: 0.66 };
 /** How much each solid neighbour darkens a leaf, and leaves two above it. */
-const LEAF_BURIED = 0.065, LEAF_UNDER_CANOPY = 0.08;
+const LEAF_BURIED = 0.035, LEAF_UNDER_CANOPY = 0.05;
 /** The faces inside a canopy, between leaf and leaf. */
-const LEAF_INNER = 0.62;
+const LEAF_INNER = 0.72;
 /** The six cells round one, as steps through the padded volume. */
 const NEIGHBOURS = [1, -1, PAD * PAD, -(PAD * PAD), PAD, -PAD];
 
@@ -658,6 +741,9 @@ export class ChunkMesher {
      */
     this.deepNear = null;
     this.origin = [0, 0, 0];
+    /** Counts the chunks near you built again, so the sun's shadow knows when to be taken anew (`shadesNear` says which are near). */
+    this.shadeChanges = 0;
+    this.shadesNear = null;
     /** Shadow where blocks meet — the graphics setting; see AO_LIGHT. */
     this.ao = true;
     this.aoTone = new Float32Array(4);
@@ -856,6 +942,9 @@ export class ChunkMesher {
         mesh.frustumCulled = true;
         mesh.userData.chunk = chunk;
         mesh.userData.deep = deep;
+        // The sun's shadow (render/SunShadows.js): solid blocks throw it, everything takes it.
+        mesh.castShadow = !deep && !isTransparent(key);
+        mesh.receiveShadow = !deep;
         this.scene.add(mesh);
         this.activeMeshes.add(mesh);
         meshes.set(deep ? `deep:${key}` : key, mesh);
@@ -865,6 +954,7 @@ export class ChunkMesher {
     chunk.mesh = meshes;
     chunk.dirty = false;
     this.buildProps(chunk);
+    if (this.shadesNear?.(chunk)) this.shadeChanges++;
   }
 
   /**
@@ -1062,7 +1152,7 @@ export class ChunkMesher {
           if (!(id > 0) || !SLOPED[id] || !roofPart(id)) continue;
           const below = vol[idx - P2];
           if (!solid(below)) continue;
-          const g = slopeGeometry(OVERLAY[id] ?? shapeOf(id), FACING[id], this.slopeCorner(idx, id), { filled: true, style: roofStyle(roofPart(id).mat) });
+          const g = slopeGeometry(shapeOf(id), FACING[id], this.slopeCorner(idx, id), { filled: true, style: roofStyle(roofPart(id).mat) });
           const key = bufferKeyFor(below);
           let buf = byType.get(key);
           if (!buf) { buf = this.takeBuffer(); byType.set(key, buf); }
@@ -1157,8 +1247,8 @@ export class ChunkMesher {
           const idx = (ly + 1) * P2 + (lz + 1) * PAD + lx + 1;
           const id = vol[idx];
           // Running water and lava are drawn with their sources (emitFlowing).
-          if (id <= 0 || (IS_CUBE[id] && !OVERLAY[id]) || IS_FLOWING[id] || IS_LAVA_FLOW[id]) continue;
-          const shape = OVERLAY[id] ?? shapeOf(id);
+          if (id <= 0 || IS_CUBE[id] || IS_FLOWING[id] || IS_LAVA_FLOW[id]) continue;
+          const shape = shapeOf(id);
           if (SLOPED[id]) {
             const at = (dx, dz) => {
               const n = vol[idx + dx + dz * PAD];
@@ -1311,6 +1401,7 @@ export class ChunkMesher {
     mesh.userData.chunk = chunk;
     this.scene.add(mesh);
     this.activeMeshes.add(mesh);
+    mesh.castShadow = mesh.receiveShadow = true;
     chunk.propMesh = mesh;
   }
 
@@ -1448,7 +1539,7 @@ export class ChunkMesher {
     let buried = 0;
     for (let k = 0; k < 6; k++) if (vol[idx + NEIGHBOURS[k]] > 0) buried++;
     const canopy = vol[idx + 2 * S[1]] > 0 ? LEAF_UNDER_CANOPY : 0;
-    const light = face * (1 - LEAF_BURIED * buried - canopy) * (0.8 + 0.4 * hash3(x, y, z));
+    const light = face * (1 - LEAF_BURIED * buried - canopy) * (0.95 + 0.22 * hash3(x, y, z));
     // A lean of hue per tree (near enough: per few blocks), and a little
     // per leaf — warmer here, cooler there.
     const lean = (hashInt(x >> 2, z >> 2) - 0.5) * 0.2 + (hash3(z, x, y) - 0.5) * 0.1;

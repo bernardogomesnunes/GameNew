@@ -32,18 +32,44 @@ function hash01(i, salt) {
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 
+/**
+ * One cloud, about 1 wide, 1 high and 1 deep: a broad base with two heaps on
+ * it, as blocky as the world, lit on top and lilac underneath. It was a
+ * single thin box in one colour, which read as a sheet of paper in the sky.
+ */
+export function puffGeometry() {
+  const pos = [], col = [], idx = [];
+  // [x0, y0, z0, x1, y1, z1], each box standing on the one before it.
+  const boxes = [[-0.5, -0.5, -0.5, 0.5, -0.12, 0.5], [-0.36, -0.12, -0.34, 0.24, 0.24, 0.3], [-0.2, 0.24, -0.2, 0.1, 0.5, 0.16], [0.24, -0.12, -0.26, 0.42, 0.06, 0.2]];
+  const TOP = [1, 1, 1], SIDE = [0.95, 0.945, 0.965], END = [0.92, 0.915, 0.95], UNDER = [0.84, 0.83, 0.9];
+  boxes.forEach(([x0, y0, z0, x1, y1, z1], b) => {
+    const face = (v, c) => { const at = pos.length / 3; pos.push(...v); for (let k = 0; k < 4; k++) col.push(...c); idx.push(at, at + 1, at + 2, at, at + 2, at + 3); };
+    face([x0, y1, z0, x0, y1, z1, x1, y1, z1, x1, y1, z0], TOP);
+    if (!b) face([x0, y0, z0, x1, y0, z0, x1, y0, z1, x0, y0, z1], UNDER);
+    face([x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1], SIDE);
+    face([x0, y0, z0, x0, y1, z0, x1, y1, z0, x1, y0, z0], SIDE);
+    face([x1, y0, z0, x1, y1, z0, x1, y1, z1, x1, y0, z1], END);
+    face([x0, y0, z0, x0, y0, z1, x0, y1, z1, x0, y1, z0], END);
+  });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.setIndex(idx);
+  return g;
+}
+
 export class SkyClouds {
   constructor(scene) {
     const side = RADIUS * 2 + 1;
     this.count = side * side;
-    const geometry = new THREE.BoxGeometry(1, 1, 1);
+    const geometry = puffGeometry();
     // Unlit on purpose: a cloud seen from below or the side is still bright
     // in real daylight, and MeshLambertMaterial's directional shading was
     // turning every face but the sun-facing one a flat, un-cloud-like grey.
     // A little see-through (asked for directly: "they should be transparent
     // or cloudy"), and not writing depth, so one cloud behind another shows
     // through it rather than being cut out of it.
-    const material = new THREE.MeshBasicMaterial({ color: CLOUD_COLOR, transparent: true, opacity: 0.78, depthWrite: false });
+    const material = new THREE.MeshBasicMaterial({ color: CLOUD_COLOR, vertexColors: true, transparent: true, opacity: 0.78, depthWrite: false });
     // Nor tone mapped (render/atmosphere.js): the world is drawn brighter
     // than it was, and a cloud already near white would burn out to a flat
     // white card and lose its sunset colour.
@@ -83,7 +109,7 @@ export class SkyClouds {
     const v = {
       w: 9 + hash01(i, 1) * 11,
       d: 7 + hash01(i, 2) * 9,
-      h: 2 + hash01(i, 3) * 2,
+      h: 4.5 + hash01(i, 3) * 3.5,
       yOff: hash01(i, 4) * 8,
       xJitter: (hash01(i, 5) - 0.5) * CELL * 0.6,
       zJitter: (hash01(i, 6) - 0.5) * CELL * 0.6,

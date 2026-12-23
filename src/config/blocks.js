@@ -444,11 +444,10 @@ BLOCKS.push({
 
 // The ring ores (Phase 7c), decided with the user: each ring needs an ore
 // of its own, "very rare", found "deep in the caves" or in a chest. Rock
-// studded with crystals that glow, so one is seen in the dark of a cave
+// veined with crystal that sheds light, so one is seen in the dark of a cave
 // before it's reached — only ever on a cave wall near the bottom of the
-// world (see ChunkGen.ringOreAt). The rock is an ordinary cube, lit like
-// the cave round it; `overlay` names the crystals drawn on top of it (see
-// ChunkMesher.buildProps), which glow whatever the light.
+// world (see ChunkGen.ringOreAt). The rock is an ordinary cube with the
+// crystal in its texture, and it lights the cave round it (`light`).
 /**
  * Rock as it lies underground (asked for directly: "There should be different
  * rock types, like grey, white, dark grey, marbled, turquoise, and orangey.
@@ -484,11 +483,11 @@ export const SUNSTONE_ORE = 191;
 export const NIGHTSTONE_ORE = 192;
 BLOCKS.push(
   {
-    id: SUNSTONE_ORE, name: 'Sunstone Ore', glyph: 'gravel', color: 0x9a9488, overlay: 'sunstone_ore', material: 'stone',
+    id: SUNSTONE_ORE, name: 'Sunstone Ore', glyph: 'gravel', color: 0x9a9488, material: 'stone',
     light: { color: 0xffd98a, intensity: 2.5, distance: 9, decay: 1, y: 0.5 }, unlock: null,
   },
   {
-    id: NIGHTSTONE_ORE, name: 'Nightstone Ore', glyph: 'gravel', color: 0x403a4c, overlay: 'nightstone_ore', material: 'stone',
+    id: NIGHTSTONE_ORE, name: 'Nightstone Ore', glyph: 'gravel', color: 0x403a4c, material: 'stone',
     light: { color: 0xa77bff, intensity: 2.5, distance: 9, decay: 1, y: 0.5 }, unlock: null,
   },
 );

@@ -28,6 +28,9 @@ export const DEFAULTS = {
   // vertices, so it costs nothing to draw, but it splits big flat quads where
   // they meet a wall: a few more vertices, and a little longer to build a chunk.
   ao: true,
+  // Shadows the sun casts from blocks near you (render/SunShadows.js). Taken a
+  // few times a second at most, then only read.
+  shadows: true,
   // The air (render/atmosphere.js, SkyMist.js): mist lying low, the cloud bank
   // round the Sky Kingdom, motes in the sunlight. Cheap by construction — the
   // mist is a few instructions a pixel, the motes one draw call moved on the

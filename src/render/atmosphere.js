@@ -21,14 +21,28 @@ import { SKY, GRADE } from '../config/palette.js';
  */
 
 /**
- * Neutral tone mapping, not ACES. ACES darkens the middle and pulls bright
- * colours towards white and yellow, which on a pastel palette is exactly the
- * wrong way — the blocks go muddy. Neutral leaves everything below the
- * highlights alone and only rolls the brightest off, so the light can be
- * pushed harder (a stronger sun, deeper shade) and the colours stay the
- * colours they were painted.
+ * A tone mapping of our own (STORYBOOK below), in three's "custom" slot.
+ *
+ * It was three's Neutral, chosen because it leaves the colours alone below
+ * the highlights. It does not: it first takes up to 0.04 off every channel,
+ * to undo the sheen of a glossy material this game does not have. In shade
+ * that is most of a colour. Slate grey (0x4c5068) in shade came out navy,
+ * lavender stone violet, dark wood wine red, white blossom the grey of rock
+ * (owner, 23 December: "things are not connecting well"). This one is
+ * Neutral without that step: every colour keeps its hue however dark it
+ * gets, and only the brightest part rolls off towards white.
  */
-export const TONE_MAPPING = THREE.NeutralToneMapping;
+export const TONE_MAPPING = THREE.CustomToneMapping;
+const STORYBOOK = `vec3 CustomToneMapping( vec3 color ) {
+	const float START = 0.74;
+	color *= toneMappingExposure;
+	float peak = max( color.r, max( color.g, color.b ) );
+	if ( peak < START ) return color;
+	float d = 1.0 - START;
+	float newPeak = 1.0 - d * d / ( peak + d - START );
+	color *= newPeak / peak;
+	return mix( color, vec3( newPeak ), 1.0 - 1.0 / ( 0.15 * ( peak - newPeak ) + 1.0 ) );
+}`;
 /** How much brighter the whole picture is drawn: what turns "pastel" into "fresh" rather than "grey". */
 export const EXPOSURE = GRADE.exposure;
 /** The saturation lift after tone mapping: 1 is none. Small — the palette is meant to stay soft. */
@@ -55,6 +69,8 @@ export function gradeRenderer(renderer) {
   renderer.toneMappingExposure = EXPOSURE;
   if (graded) return;
   graded = true;
+  const pars = THREE.ShaderChunk.tonemapping_pars_fragment;
+  THREE.ShaderChunk.tonemapping_pars_fragment = pars.replace(/vec3 CustomToneMapping\( vec3 color \) \{[^}]*\}/, STORYBOOK);
   THREE.ShaderChunk.tonemapping_fragment = `${THREE.ShaderChunk.tonemapping_fragment}
 #if defined( TONE_MAPPING )
   {
@@ -94,6 +110,8 @@ export const heightFog = {
   mistBase: { value: MIST_BASE },
   mistFalloff: { value: 1 / MIST_DEPTH },
 };
+/** The sky water mirrors, as light (DayCycle sets it, ChunkMesher's water reads it). */
+export const waterSky = { value: new THREE.Color(0x9fc3f2) };
 /** The most of the picture mist ever covers: never a white-out. */
 const MIST_MAX = 0.88;
 

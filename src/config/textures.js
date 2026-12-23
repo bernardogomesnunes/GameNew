@@ -38,22 +38,23 @@
  *   litter    fallen leaves and twigs, N of them
  *   clumps    moss: soft cushions, lit on top
  *   strata    clay: faint layers
- *   cobbles   rounded stones of mixed sizes bedded in earth, `moss` in the gaps
- *   lines     'brick' (courses of bricks), 'ashlar' (big cut blocks), 'planks' (boards)
- *   mortar    the colour of a brick's mortar, as a multiplier of the brick's
+ *   cobbles   round stones of mixed sizes in dark gaps, N across for the big ones
+ *   lines     'ashlar' (big cut blocks), 'planks' (boards)
  *   bark      N furrows wandering up a trunk (with `knots`); `birch` for white bark
  *   rings     growth rings round the middle, every N pixels — a log's end
  *   heart     the colour of the wood inside the bark, as a multiplier
  *   top       a recipe of its own for the top and bottom faces
  *   leaves    a canopy: N little leaves overlapping, `blossom` for flowers among them
- *   veins     marble: N meandering veins, coloured `vein`
  *   plate     a metal block: bevelled plate with a brushed face and a sheen
  *   band      gold trim: rails top and bottom, a groove and studs between
  *   beams     timber framing: dark beams N pixels wide round the edge and across
  *   setts     calçada: little stones about N pixels across, `joint` between them
  *   wave      a band of dark setts swinging across the tile, the calçada's wave
  *   facets    obsidian, amethyst: glassy fractured faces with a `sheen` on them
- *   ore       nuggets of `nugget` colour set in stone
+ *   ore       N of the clods turned to metal of the colour `gem`; with `nugget`
+ *             (a multiplier) N round spots, for mushroom caps
+ *   clods     chunks, the hand every rough block is drawn in (see BlockTextures.clods)
+ *   laid      the same for courses of brick and cut stone
  *   crust     lava: dark crust plates with glowing cracks between
  *   frame     glass: a thin frame and streaks of reflection
  *   bump      how much depth it has, lit by the sun as it moves (0 = flat)
@@ -75,39 +76,39 @@ export const TEXTURES = {
                // Hytale's way (asked for directly, with a picture): clean
                // tufts in two or three tones, no grain, and a few tiny
                // flowers in pink, lilac, white and butter.
-               top: { tufts: 70, flowers: 4, bloom: [[1.5, 1.05, 1.3], [1.25, 1.15, 1.55], [1.45, 1.42, 1.38], [1.5, 1.35, 0.85]], depth: 0.34 } },
+               top: { tufts: 54, flowers: 3, bloom: [[1.5, 1.05, 1.3], [1.25, 1.15, 1.55], [1.45, 1.42, 1.38], [1.5, 1.35, 0.85]], depth: 0.22 } },
   moss:      { clumps: 18, marks: 24, flecks: [[1.15, 1.12, 0.7], [0.82, 0.95, 0.9]], depth: 0.34, mottle: 0.14, speck: 0.06 },
   litter:    { litter: 70, marks: 30, flecks: EARTH_FLECKS, depth: 0.38, mottle: 0.14, speck: 0.08 },
   // Chunky clods with a lit upper edge and a few pebbles, in place of a
   // field of flecks (asked for directly: dirt is next after the grass).
-  dirt:      { clods: 8, stones: 3, depth: 0.24, mottle: 0.06, hue: 0.2, bump: 0.3 },
+  // The owner's favourite, and the pattern for every rough block below.
+  dirt:      { clods: 8, stones: 3, depth: 0.24, mottle: 0.06, hue: 0.2, bump: 0.3, lean: 1 },
   farmland:  { furrows: 8, marks: 30, flecks: EARTH_FLECKS, depth: 0.42, mottle: 0.1, speck: 0.08 },
-  // Quieter (asked for directly: "Sand texture needs to have less noise"):
-  // the ripples stay, a third of the grains, softer and finer speckle.
-  sand:      { ripples: 3, hue: 0.12, marks: 18, flecks: [[0.86, 0.8, 0.74], [1.06, 1.04, 1.02]], depth: 0.14, mottle: 0.04, speck: 0.015 },
-  gravel:    { pebbles: 6, marks: 10, flecks: [[1.06, 1.0, 0.9], [0.9, 0.95, 1.06], [1.14, 1.06, 0.94], [0.72, 0.72, 0.75], [1.12, 1.1, 1.08]], depth: 0.42, speck: 0.05 },
-  clay:      { strata: 4, marks: 16, flecks: [[1.06, 1.0, 0.94], [0.9, 0.94, 1.0]], depth: 0.16, mottle: 0.08, speck: 0.03 },
-  stone:     { rockFaces: 3, fractured: true, hue: 0.12, depth: 0.18, speck: 0.1, rampStep: 0.035, bump: 0.2 },
-  // The first cobblestone, exactly (render/legacyCobble.js): asked for twice.
-  // Painted at the full 32px with the same stones: four times as many to a
-  // face ("more cobble per square").
-  cobble:    { legacy: 'cobble', size: 32, bump: 1 },
-  brick:     { lines: 'brick', mortar: [1.5, 1.62, 1.7], depth: 0.3, speck: 0.05, marks: 18, bump: 0.7 },
-  marble:    { veins: 3, vein: [0.78, 0.76, 0.74], mottle: 0.05, edge: 0.07, depth: 0.2, speck: 0.015 },
+  // Low, soft lumps with hardly a crack, and a shell or two ("Sand texture
+  // needs to have less noise").
+  sand: { clods: 6, clodRows: 9, crack: 0.4, sealed: 0.85, stones: 2, pebble: [[0, 0, 1.08], [1, 0, 1.04], [0, -1, 0.93]], tints: 0.3, depth: 0.1, hue: 0.03, bump: 0.12, rampStep: 0.025 },
+  gravel: { clods: 8, crack: 0.9, sealed: 0.05, lip: 2, tints: 0.4, depth: 0.32, bump: 0.35 },
+  clay: { clods: 5, clodRows: 8, crack: 0.5, sealed: 0.7, tints: 0.4, depth: 0.14, bump: 0.2, rampStep: 0.03 },
+  stone: { clods: 5, clodRows: 6, crack: 0.8, sealed: 0.62, lip: 2, tints: 0.2, depth: 0.19, bump: 0.3, rampStep: 0.035 },
+  // Round stones in dark gaps. It was the very first cobblestone until the owner asked for the dirt's hand here too.
+  cobble: { cobbles: 5, tints: 0.25, depth: 0.3, bump: 0.55 },
+  brick: { laid: { course: 8, block: 16 }, tints: 0.6, depth: 0.34, bump: 0.4 },
+  // Calm slabs. Veins repeated as a diagonal scratch on every block of a wall.
+  marble:    { clods: 3, crack: 0.25, sealed: 0.92, tints: 0.12, edge: 0.05, depth: 0.09, rampStep: 0.02 },
   // Phase 7a. Gold trim: a framed band with a groove through it. Timber:
   // plaster between dark beams (`beams` wide), the beams tinted brown.
   // Backlog batch 2: gold "looks like wood" — so gold shines (`shine`, the
   // whole face; `glints`, bright flecks; see BlockTextures.finish).
   // Still read as wood after that (reported again): the band's rails and
-  // groove are plank lines. It's a polished plate now, like gold itself.
-  trim:      { plate: 2, depth: 0.34, speck: 0.02, bump: 0.5, shine: 1, glints: 6 },
+  // groove are plank lines. It's cast in the dirt's hand now, like gold itself.
+  trim: { clods: 4, crack: 0.5, sealed: 0.9, lip: 1.6, tints: 0.2, edge: 0.13, depth: 0.14, bump: 0.25, rampStep: 0.035, shine: 0.3 },
   timber:    { beams: 4, beamTint: [0.42, 0.3, 0.2], marks: 14, flecks: [[0.94, 0.92, 0.88]], depth: 0.12, mottle: 0.05, cracks: 1, bump: 0.5 },
   // Playtest, P9: calçada portuguesa — setts of limestone in mortar, and
   // the wave of dark basalt through it.
   calcada:      { setts: 5, joint: [0.62, 0.6, 0.57], depth: 0.3, speck: 0.03, bump: 0.6 },
   calcada_wave: { setts: 5, joint: [0.62, 0.6, 0.57], wave: true, depth: 0.3, speck: 0.03, bump: 0.6 },
   snow:      { mottle: 0.05, marks: 18, flecks: [[0.9, 0.94, 1.0], [1.04, 1.04, 1.04]], depth: 0.06, speck: 0.02 },
-  planks:    { lines: 'planks', marks: 4, flecks: [[0.8, 0.7, 0.62]], depth: 0.36, bump: 0.45 },
+  planks:    { lines: 'planks', marks: 4, flecks: [[0.8, 0.7, 0.62]], depth: 0.3, bump: 0.35 },
   // Requested directly: "the wood trunk has similar texture as the planks,
   // we should change it to wooden logs texture." Bark up the sides —
   // wandering furrows, a crack or two, a knot — and growth rings on the cut
@@ -123,12 +124,12 @@ export const TEXTURES = {
   // trees have and be somehow more rounded instead of sharp cubes." `gaps`
   // are real holes you see through, and `bite` takes the corners off each
   // face so a canopy's edge reads soft instead of as a row of squares.
-  leaf:      { leaves: 120, flecks: [[1.1, 1.08, 0.9], [1, 1, 1], [0.9, 0.98, 1.06]], depth: 0.4, speck: 0.04, holes: 6, gaps: 14, bite: 6 },
+  leaf:      { leaves: 120, flecks: [[1.1, 1.08, 0.9], [1, 1, 1], [0.94, 0.99, 1.03]], depth: 0.28, speck: 0.03, holes: 4, gaps: 14, bite: 6 },
   water:     { ripples: 2, mottle: 0.08, depth: 0.08, speck: 0.02 },
   pane:      { frame: 2, depth: 0.22, speck: 0.01 },
   crystal:   { facets: 3, sheen: [1.3, 1.15, 1.4], depth: 0.3, speck: 0.02 },
   obsidian:  { facets: 3, sheen: [1.7, 1.25, 1.88], marks: 10, flecks: [[1.5, 1.2, 1.8]], depth: 0.4, speck: 0.03, bump: 0.3 },
-  gold:      { plate: 3, depth: 0.36, speck: 0.02, bump: 0.5, shine: 1, glints: 6 },
+  gold: { clods: 4, crack: 0.5, sealed: 0.85, lip: 1.6, tints: 0.2, edge: 0.09, depth: 0.16, bump: 0.25, rampStep: 0.035, shine: 0.3 },
   sprout:    { marks: 30, flecks: [[1.1, 1.08, 0.8]], depth: 0.3, mottle: 0.1 },
   seeds:     { marks: 30, depth: 0.28, mottle: 0.1 },
 };
@@ -136,7 +137,7 @@ export const TEXTURES = {
 /**
  * Blocks that share a glyph (the mark drawn in the bag) but not a look. Dark
  * Stone is "stone" to the bag but is cut into blocks for a castle; Dark Brick
- * has darker mortar than red brick; the ores are stone with metal in it.
+ * is laid like red brick; the ores are stone with metal in it.
  * Keyed by block name; each is a whole recipe, not a patch on the glyph's.
  */
 export const BLOCK_TEXTURES = {
@@ -144,17 +145,17 @@ export const BLOCK_TEXTURES = {
   'Wash Tub': { lines: 'planks', band: 3, depth: 0.2, bump: 0.25,
     top: { ripples: 3, mottle: 0.04, depth: 0.12 } },
   // Keep the approved pale stone's quieter surface independent of rough rock.
-  'White Stone': { rockFaces: 3, hue: 0.12, depth: 0.2, bump: 0.2 },
+  'White Stone': { clods: 5, clodRows: 6, crack: 0.8, sealed: 0.65, lip: 2, tints: 0.15, depth: 0.12, bump: 0.25, rampStep: 0.025 },
   // The Stone Kingdom. Four dark materials that used to read as one grey:
-  // big cut blocks with cool flecks; small warm bricks in darker mortar;
+  // big cut blocks; small warm bricks;
   // glassy purple-black with a sheen; and black basalt setts.
   // Big cut stones, squared and coursed (#19) — the dark stone's ashlar in
   // pale grey, quieter.
-  'Stone Brick':   { lines: 'ashlar', hue: 0.1, depth: 0.26, bump: 0.4 },
+  'Stone Brick': { laid: { course: 16, block: 32 }, tints: 0.25, depth: 0.24, bump: 0.35, rampStep: 0.035 },
   // Desert (#33): sandstone in thin wind-laid beds; its bricks in courses
   // with darker joints.
-  'Sandstone':       { strata: 5, marks: 20, flecks: [[1.05, 1.02, 0.95], [0.86, 0.8, 0.74]], depth: 0.5, mottle: 0.06, speck: 0.03, cracks: 1, bump: 0.45 },
-  'Sandstone Brick': { lines: 'brick', mortar: [0.8, 0.77, 0.72], depth: 0.3, speck: 0.03, marks: 14, bump: 0.6 },
+  'Sandstone': { clods: 4, clodRows: 7, crack: 0.6, sealed: 0.6, lip: 1.9, tints: 0.3, depth: 0.16, bump: 0.3, rampStep: 0.03 },
+  'Sandstone Brick': { laid: { course: 8, block: 16 }, tints: 0.35, depth: 0.22, bump: 0.35, rampStep: 0.035 },
   // Stripped logs (#32): the bark off, the pale wood showing its grain —
   // faint furrows down the sides — and the rings on the ends.
   'Stripped Oak Log':   { bark: 3, marks: 8, flecks: [[1.06, 1.02, 0.94]], depth: 0.14, mottle: 0.05, speck: 0.02, bump: 0.25,
@@ -163,27 +164,27 @@ export const BLOCK_TEXTURES = {
                           top: { rings: 3, heart: [0.96, 0.92, 0.84], depth: 0.18, speck: 0.03, lift: 0 } },
   'Stripped Dark Log':  { bark: 3, marks: 8, flecks: [[1.1, 1.04, 0.96]], depth: 0.18, mottle: 0.06, speck: 0.03, bump: 0.3,
                           top: { rings: 2.5, heart: [1.3, 1.22, 1.12], depth: 0.24, speck: 0.03, lift: 0 } },
-  'Dark Stone':    { lines: 'ashlar', hue: 0.12, depth: 0.32, bump: 0.45 },
-  'Dark Brick':    { lines: 'brick', mortar: [0.5, 0.46, 0.46], depth: 0.32, speck: 0.05, marks: 22, bump: 0.8 },
+  'Dark Stone': { laid: { course: 16, block: 32 }, tints: 0.2, depth: 0.32, bump: 0.4, rampStep: 0.05 },
+  'Dark Brick': { laid: { course: 8, block: 16 }, tints: 0.5, depth: 0.36, bump: 0.45 },
   'Dark Calçada':  { setts: 5, joint: [1.85, 1.8, 1.72], depth: 0.3, speck: 0.03, bump: 0.6 },
-  'Sky Marble':    { veins: 2, vein: [0.84, 0.9, 1.06], marks: 10, flecks: [[1.24, 1.08, 0.66]], mottle: 0.04, edge: 0.06, depth: 0.14, speck: 0.012 },
+  'Sky Marble':    { clods: 3, crack: 0.25, sealed: 0.92, tints: 0.2, edge: 0.05, depth: 0.09, rampStep: 0.02 },
   // Birch: white bark with dark dashes. Dark oak: deeper furrows.
   'White Log':     { bark: 4, birch: true, marks: 10, flecks: [[0.6, 0.6, 0.62]], depth: 0.5, speck: 0.03, bump: 0.3,
                      top: { rings: 3, heart: [1.04, 0.98, 0.86], depth: 0.2, speck: 0.03, lift: 0 } },
   'Dark Log':      { strips: 1, dashes: 20, marks: 6, flecks: [[0.86, 0.95, 0.82]], depth: 0.5, bump: 0.7,
                      top: { rings: 2.5, heart: [1.85, 1.7, 1.55], depth: 0.25, speck: 0.04, lift: 0 } },
-  'White Leaves':  { leaves: 100, flecks: [[1.02, 1.02, 1.02], [1, 1, 1], [0.93, 0.95, 0.97]], depth: 0.26, holes: 6, gaps: 14, bite: 6 },
-  'Pink Leaves':   { leaves: 100, blossom: 10, flecks: [[1.06, 0.96, 1.0], [1, 1, 1], [0.96, 1.02, 1.04]], depth: 0.28, holes: 6, gaps: 14, bite: 6 },
-  'Dark Leaves':   { leaves: 140, flecks: [[1.08, 1.1, 0.86], [1, 1, 1], [0.84, 0.98, 1.06]], depth: 0.46, speck: 0.04, holes: 4, gaps: 12, bite: 6 },
-  'Gold Ore':      { mottle: 0.14, marks: 24, flecks: STONE_FLECKS, ore: 6, nugget: [1.55, 1.3, 0.55], depth: 0.32, speck: 0.04, bump: 0.4, shine: 0.1, glints: 10 },
-  'Iron Ore':      { mottle: 0.14, marks: 24, flecks: STONE_FLECKS, ore: 6, nugget: [1.3, 1.02, 0.86], depth: 0.32, speck: 0.04, bump: 0.4 },
-  'Diamond Ore':   { mottle: 0.14, marks: 24, flecks: STONE_FLECKS, ore: 5, nugget: [0.75, 1.45, 1.6], depth: 0.32, speck: 0.04, bump: 0.4, shine: 0.3, glints: 14 },
-  'Ruby Ore':      { mottle: 0.14, marks: 24, flecks: STONE_FLECKS, ore: 5, nugget: [1.7, 0.35, 0.45], depth: 0.32, speck: 0.04, bump: 0.4, shine: 0.25, glints: 12 },
-  'Amethyst Ore':  { mottle: 0.14, marks: 24, flecks: STONE_FLECKS, ore: 5, nugget: [1.35, 0.85, 1.75], depth: 0.32, speck: 0.04, bump: 0.4, shine: 0.3, glints: 12 },
-  'Coal Ore':      { mottle: 0.14, marks: 24, flecks: STONE_FLECKS, ore: 7, nugget: [0.32, 0.31, 0.33], depth: 0.32, speck: 0.04, bump: 0.4, shine: 0.05, glints: 4 },
-  'Copper Ore':    { mottle: 0.14, marks: 24, flecks: STONE_FLECKS, ore: 6, nugget: [1.4, 0.98, 0.62], depth: 0.32, speck: 0.04, bump: 0.4 },
-  'Sunstone Ore':  { mottle: 0.14, marks: 30, flecks: STONE_FLECKS, cracks: 2, depth: 0.32, speck: 0.04 },
-  'Nightstone Ore': { mottle: 0.14, marks: 30, flecks: [[0.9, 0.86, 1.12], [1.1, 1.06, 1.14]], cracks: 2, depth: 0.32, speck: 0.04 },
+  'White Leaves':  { leaves: 100, flecks: [[1.02, 1.02, 1.02], [1, 1, 1], [0.97, 0.98, 1.0]], depth: 0.12, holes: 3, gaps: 14, bite: 6 },
+  'Pink Leaves':   { leaves: 100, blossom: 10, flecks: [[1.06, 0.96, 1.0], [1, 1, 1], [1.0, 0.98, 1.02]], depth: 0.14, holes: 3, gaps: 14, bite: 6 },
+  'Dark Leaves':   { leaves: 140, flecks: [[1.08, 1.1, 0.86], [1, 1, 1], [0.92, 1.0, 1.04]], depth: 0.32, speck: 0.04, holes: 4, gaps: 12, bite: 6 },
+  'Gold Ore': { clods: 8, sealed: 0.5, tints: 0.2, depth: 0.2, bump: 0.3, rampStep: 0.035, ore: 14, gem: 0xcfa13e },
+  'Iron Ore': { clods: 8, sealed: 0.5, tints: 0.2, depth: 0.2, bump: 0.3, rampStep: 0.035, ore: 16, gem: 0xbd8f74 },
+  'Diamond Ore': { clods: 8, sealed: 0.5, tints: 0.2, depth: 0.2, bump: 0.3, rampStep: 0.035, ore: 12, gem: 0x62b4be },
+  'Ruby Ore': { clods: 8, sealed: 0.5, tints: 0.2, depth: 0.2, bump: 0.3, rampStep: 0.035, ore: 12, gem: 0xb0485c },
+  'Amethyst Ore': { clods: 8, sealed: 0.5, tints: 0.2, depth: 0.2, bump: 0.3, rampStep: 0.035, ore: 14, gem: 0x8560b4 },
+  'Coal Ore': { clods: 8, sealed: 0.5, tints: 0.2, depth: 0.2, bump: 0.3, rampStep: 0.035, ore: 17, gem: 0x4a4750 },
+  'Copper Ore': { clods: 8, sealed: 0.5, tints: 0.2, depth: 0.2, bump: 0.3, rampStep: 0.035, ore: 16, gem: 0xbd7348 },
+  'Sunstone Ore': { clods: 8, sealed: 0.5, tints: 0.2, depth: 0.2, bump: 0.3, rampStep: 0.035, ore: 12, gem: 0xdba844 },
+  'Nightstone Ore': { clods: 8, sealed: 0.5, tints: 0.2, depth: 0.2, bump: 0.3, rampStep: 0.035, ore: 12, gem: 0x8a68d0 },
   // A cabinet: boards between brass bands.
   'Storage Controller': { lines: 'planks', band: 4, marks: 6, flecks: [[0.8, 0.7, 0.62]], depth: 0.4, speck: 0.03, bump: 0.6, shine: 0.25 },
   // The Future (world/future.js): pale paving slabs, black tarmac with grit

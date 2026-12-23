@@ -117,9 +117,7 @@ ok('each channel takes the skew differently',
 {
   const names = Object.keys(TEXTURES);
   ok(`${names.length} materials have a recipe`, names.length >= 15);
-  // The cobblestone is the one tile kept from before (render/legacyCobble.js),
-  // with its own depth and marks inside it.
-  const painted = Object.values(TEXTURES).filter((r) => !r.legacy);
+  const painted = Object.values(TEXTURES);
   ok('every recipe darkens by something', painted.every((r) => (r.depth ?? 0) > 0));
   // Tiles multiply the block's colour, so anything approaching black would
   // wipe the palette out rather than shade it. (Depth is in what you see,
@@ -127,7 +125,7 @@ ok('each channel takes the skew differently',
   ok('and none of them so much that the colour is lost',
     Object.values(TEXTURES).every((r) => (r.depth ?? 0) <= 0.55));
   ok('every recipe names something to draw', painted.every((r) =>
-    r.marks || r.lines || r.veins || r.cracks || r.band || r.speck || r.setts || r.tufts || r.clods || r.strips || r.rockFaces));
+    r.marks || r.lines || r.veins || r.cracks || r.band || r.speck || r.setts || r.tufts || r.clods || r.laid || r.cobbles || r.strips || r.rockFaces));
   ok('the glyphs they key off are real',
     names.every((n) => BLOCKS.some((b) => (b.texture ?? b.glyph) === n) || ITEMS.some((i) => i.glyph === n)));
   ok('a material with no recipe is simply flat', textureFor('nonesuch') === null);
@@ -156,7 +154,7 @@ ok('a wall facing east or west has its tile the right way up', /const swap = d =
 ok('and the ends of a log have rings, not more bark — wherever its ends point', /d === END_AXIS\[id\] \? topLayerTable\(\) : layerTable\(\)/.test(mesher));
 // Shading after the vertex colour, so it shades the colour the block ended up.
 ok('the tile shades the varied colour, not the flat registry one',
-  /#include <color_fragment>[\s\S]{0,600}diffuseColor\.rgb \*= tile\.rgb/.test(mesher));
+  /#include <color_fragment>[\s\S]{0,1600}diffuseColor\.rgb \*= mix\(plain, tile\.rgb/.test(mesher));
 ok('and a tile with holes in it (leaves) is see-through there', /if \(tile\.a < 0\.5\) discard;/.test(mesher));
 
 
@@ -224,11 +222,12 @@ ok('and an orientation change is re-measured once it has settled',
   const h = t.height;
   ok('cobblestone has depth: stones stand up out of the earth', !!h && Math.max(...h) > 0.5 && [...h].filter((v) => v === 0).length > 20);
   ok('brick has depth too, its mortar sunk', !!tileFor(9).height);
-  // Dirt has depth since its clods (asked for: dirt reworked after the grass); sand is still flat.
-  ok('and a flat block has none', !tileFor(6).height);
+  // Dirt has depth since its clods (asked for: dirt reworked after the grass); sand too since it is drawn
+  // the same way, only just. Snow is still flat.
+  ok('and a flat block has none', !tileFor(BLOCKS.find((b) => b.name === 'Snow').id).height);
   ok('the depth is lit per texel in the block shader',
     /#include <normal_fragment_maps>[\s\S]{0,2000}blockBumps[\s\S]{0,1200}normal = normalize\(N - \(T \* hx \+ B \* hy\)/.test(mesher));
-  ok('and a layer with no depth costs one lookup, not five', /if \(here\.a > 0\.5\)/.test(mesher));
+  ok('and a layer with no depth costs one lookup, not five', /if \(here\.a > 0\.5 && !strewn\)/.test(mesher));
 }
 
 process.exit(f ? 1 : 0);
