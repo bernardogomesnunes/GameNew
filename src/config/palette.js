@@ -84,7 +84,7 @@ export const BLOCK_COLOURS = {
   // Glass, water, lava, light.
   Glass: 0xd8e2f8, 'Red Glass': 0xec7a92, 'Blue Glass': 0x8a96e8, 'Tinted Glass': 0x5a8fbe,
   Water: P.water, Lava: 0xff7a3a, Lantern: P.lantern, 'Firefly Lantern': 0xe2f2a0, 'Lit Window': 0xffe2a0,
-  Amethyst: 0xb48ae6, 'Way Out': 0xc4a8ff, 'Gold Block': 0xe4b44c, 'Gold Trim': 0xe4b44c, Chandelier: 0x5d5568, Chain: 0x5e5e74,
+  Amethyst: 0xb48ae6, 'Way Out': 0xc4a8ff, 'Gold Block': 0xeac15c, 'Gold Trim': 0xeac15c, Chandelier: 0x5d5568, Chain: 0x5e5e74,
   // Cloth.
   'Red Chair': 0xc75a72, 'Red Rug': 0xc4566e, 'Blue Rug': 0x6c7fd0, 'Green Rug': 0x7fa894, Bed: 0xc4566e,
   'White Banner': 0xf7f2f4, 'Black Banner': 0x2e2a3e, 'War Tent': 0x6e5c5a, 'War Standard': 0xd0a84a,

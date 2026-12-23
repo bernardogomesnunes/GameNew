@@ -38,7 +38,7 @@ const ok = (n, c) => { console.log((c ? 'PASS ' : 'FAIL ') + n); if (!c) f++; };
 }
 {
   const at = (sun) => { const scene = new THREE.Scene(), group = new THREE.Group(); if (sun) scene.add(new THREE.DirectionalLight(0xffffff, sun)); return lightRig({ group, scene, camera: new THREE.PerspectiveCamera() })[0].intensity; };
-  ok('the rig lights a night scene fully and a sunny one only a little', at(0) === MOODS.day.fill[2] && at(1.85) < at(0) / 3);
+  ok('the rig lights a night scene fully and a sunny one only a little', at(0) === MOODS.day.fill[2] && at(3.4) < at(0) / 3);
 }
 {
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(75, 0.5, 0.1, 500), world = new THREE.Mesh();

@@ -14,6 +14,7 @@ import { SUNSTONE_ORE, NIGHTSTONE_ORE, CHEST, isChest, lightOf, BLOCKS_BY_ID } f
 import { ITEMS_BY_ID, ITEM_FOR_BLOCK } from '../src/config/items.js';
 import { RECIPES, FURNITURE_AGE } from '../src/config/recipes.js';
 import { boxesFor } from '../src/world/propShapes.js';
+import { blockTexture } from '../src/config/textures.js';
 
 /**
  * Phase 7c — the Temple and the choice (docs/history/plan-phase7-lore.md), with the
@@ -28,8 +29,8 @@ const game = (readFileSync(new URL('../src/Game.js', import.meta.url), 'utf8') +
 
 // --- the ring ores --------------------------------------------------------------------
 
-ok('Sunstone and Nightstone are blocks of rock with glowing crystals',
-  [SUNSTONE_ORE, NIGHTSTONE_ORE].every((id) => !BLOCKS_BY_ID.get(id).shape && boxesFor(BLOCKS_BY_ID.get(id).overlay).filter((b) => b.glow).length >= 12 && lightOf(id)));
+ok('Sunstone and Nightstone are blocks of rock with crystal in them, and shed light',
+  [SUNSTONE_ORE, NIGHTSTONE_ORE].every((id) => !BLOCKS_BY_ID.get(id).shape && blockTexture(BLOCKS_BY_ID.get(id)).gem && lightOf(id)));
 ok('Sunstone glows gold, Nightstone violet', (lightOf(SUNSTONE_ORE).color >> 16) > (lightOf(SUNSTONE_ORE).color & 0xff)
   && (lightOf(NIGHTSTONE_ORE).color & 0xff) > ((lightOf(NIGHTSTONE_ORE).color >> 8) & 0xff));
 ok('mined, they give the ore', ITEM_FOR_BLOCK.get(SUNSTONE_ORE) === 'sunstone' && ITEM_FOR_BLOCK.get(NIGHTSTONE_ORE) === 'nightstone');

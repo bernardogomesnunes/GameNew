@@ -1,4 +1,3 @@
-import { paintLegacyCobble } from './legacyCobble.js';
 import * as THREE from 'three';
 import { BLOCKS, BLOCKS_BY_ID } from '../config/blocks.js';
 import { blockTexture, TILE_SCALE } from '../config/textures.js';
@@ -90,46 +89,11 @@ export function tileFor(blockId, { top = false } = {}) {
   let recipe = blockTexture(spec);
   if (top && recipe) recipe = recipe.top ?? recipe;
   const tile = !recipe ? null
-    : recipe.legacy === 'cobble' ? legacyTile(paintLegacyCobble(spec.id, undefined, recipe.size ?? 16), spec)
     : finish(paint(recipe, spec, spec.id), recipe, spec);
   tiles.set(key, tile);
   return tile;
 }
 
-/**
- * A tile from before the 32px textures (see render/legacyCobble.js), doubled
- * to fill a layer and written straight through: its level times its tint is
- * what the block's colour is multiplied by, as it was then — no gamma. The
- * one thing done to it is a single even lift so it averages to its block's
- * colour, like every other tile now; the old ones sat at about 0.8 of theirs,
- * and next to blocks that don't it would only read as dimmer.
- */
-function legacyTile({ level, tint, height, size }, spec) {
-  const out = new Uint8Array(TILE * TILE * 4);
-  const h = new Float32Array(TILE * TILE);
-  const f = TILE / size;
-  const col = new THREE.Color(spec?.color ?? 0xffffff);
-  const w = [0.2126 * col.r, 0.7152 * col.g, 0.0722 * col.b];
-  const ws = w[0] + w[1] + w[2] || 1;
-  let sum = 0;
-  for (let i = 0; i < size * size; i++) {
-    const l = Math.max(0, Math.min(1, level[i]));
-    sum += l * (w[0] * tint[i * 3] + w[1] * tint[i * 3 + 1] + w[2] * tint[i * 3 + 2]) / ws;
-  }
-  const k = sum > 0 ? (size * size) / sum : 1;
-  for (let y = 0; y < TILE; y++) {
-    for (let x = 0; x < TILE; x++) {
-      const s = Math.floor(y / f) * size + Math.floor(x / f), o = y * TILE + x;
-      const l = Math.max(0, Math.min(1, level[s])) * k;
-      for (let ch = 0; ch < 3; ch++) out[o * 4 + ch] = Math.round(Math.min(1, (l * tint[s * 3 + ch]) / TILE_SCALE) * 255);
-      out[o * 4 + 3] = 255;
-      h[o] = height[s];
-    }
-  }
-  out.height = h;
-  out.shine = null;
-  return out;
-}
 export const TILE_SIZE = TILE;
 
 /** Which layer a block samples, or -1 for one that stays flat. */
@@ -269,7 +233,8 @@ function paint(recipe, spec, salt) {
   if (recipe.clods) clods(c, recipe, salt, depth);
   if (recipe.laid) laid(c, recipe, salt, depth);
   if (recipe.strips) strips(c, recipe, salt, depth);
-  if (recipe.ore) ore(c, recipe, salt, depth, spec);
+  if (recipe.gem != null) ore(c, recipe, salt, depth, spec);
+  else if (recipe.ore) spots(c, recipe, salt, depth);
   if (recipe.cracks) cracks(c, recipe, salt, depth);
   if (recipe.marks) marks(c, recipe, salt, depth);
   // A fine grain over everything, much quieter than it was (asked for
@@ -1007,17 +972,40 @@ function strips(c, recipe, salt, depth) {
 }
 
 /**
- * Ore: solid lumps of the metal or gem (`gem`, its colour) sitting in the
- * rock, in the clods' hand: each lump a clean tone with a lit upper face, a
- * shaded foot, a corner or two cut, and the rock's shadow under it. `ore` is
- * how many. `nugget` gives the colour as a multiplier instead (mushroom
- * caps' spots).
+ * Ore: the rock's own clods, `ore` of the 64 or so turned to metal or gem
+ * (`gem`, its colour). They keep the lit edges, cracks and tones of the
+ * lumps they are, so ore is broken pixel chunks in the dirt block's hand
+ * and never balls stuck on grey (owner, 23 December). A low noise picks
+ * which, so they run in ragged seams.
+ *
+ * The colours sit close together, as the dirt's browns do ("the browns are
+ * very similar in the dirt and the ores don't"): the metal is mixed into
+ * the rock, more in one clod and less in the next, and the clods round a
+ * seam are stained with it. So `gem` is a dull, earthy version of the
+ * metal, near the rock in brightness.
  */
 function ore(c, recipe, salt, depth, spec) {
-  let nug = recipe.nugget ?? [1.3, 1.3, 1.3];
-  if (recipe.gem != null) nug = [16, 8, 0].map((s) => ((recipe.gem >> s) & 255) / Math.max(24, ((spec?.color ?? 0xffffff) >> s) & 255));
-  const spots = scatter(2, Math.ceil(recipe.ore / 2), 0.3, salt + 5).slice(0, recipe.ore);
-  spots.forEach((s, n) => {
+  const base = spec?.color ?? 0xffffff, ch = (v) => [16, 8, 0].map((s) => (v >> s) & 255);
+  const rock = ch(base), gem = ch(recipe.gem);
+  const mix = (m) => rock.map((v, k) => 1 + (gem[k] / Math.max(24, v) - 1) * m);
+  const pts = scatter(recipe.clods, recipe.clodRows ?? recipe.clods, 0.38, salt + 61);
+  const rank = pts.map((p, k) => ({ p, v: vnoise(p.x, p.y, 4, 4, salt + 83) + hash01(k, 87, salt) * 0.3 })).sort((a, b) => b.v - a.v);
+  const share = new Map();
+  rank.slice(0, recipe.ore * 2).forEach(({ p }, k) => share.set(p, k < recipe.ore ? pick([0.5, 0.64, 0.76, 0.88], hash01(k, 91, salt)) : 0.2));
+  each((x, y, px, py) => {
+    const { p } = nearest(pts, px, py), m = share.get(p);
+    if (m === undefined) return;
+    // A pixel here and there takes less of the metal, so a clod is never one flat patch.
+    const rgb = mix(hash01(x * 31 + y, 93, salt) < 0.16 ? m * 0.6 : m);
+    for (let k = 0; k < 3; k++) c.T[at(x, y) * 3 + k] *= rgb[k];
+  });
+}
+
+/** Spots on a mushroom's cap: `ore` rounded lumps, coloured by the multiplier `nugget`. */
+function spots(c, recipe, salt, depth) {
+  const nug = recipe.nugget;
+  const seeds = scatter(2, Math.ceil(recipe.ore / 2), 0.3, salt + 5).slice(0, recipe.ore);
+  seeds.forEach((s, n) => {
     // Big, small, middling in turn, so no tile is a row of equal dots.
     const r = [3.8, 2.1, 2.5, 3.4, 1.9, 2.9][n % 6] + s.h * 0.5, turn = s.h2 * 6.283;
     // Six corners at uneven reach: an angular lump, wider than it is high.

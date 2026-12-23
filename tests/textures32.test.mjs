@@ -100,13 +100,19 @@ function leanings(id) {
   // it got worse". It is the first cobblestone again: no moss.
   ok(`cobble is plain stones again, no moss (${moss} pixels)`, moss === 0);
   const brick = tileFor(9);
-  let mortar = 0;
-  for (let i = 0; i < brick.length / 4; i++) if (brick[i * 4 + 2] > brick[i * 4] * 0.9 && tileValue(brick[i * 4 + 2]) > 2) mortar++;
-  ok(`red brick has pale mortar between the bricks (${mortar} pixels)`, mortar > 120);
+  // Owner, 23 December: bricks in the dirt block's hand. The joint is a dark
+  // recess; pale mortar lines were the loudest thing on a wall.
+  const bright = (tile, i) => (tileValue(tile[i * 4]) + tileValue(tile[i * 4 + 1]) + tileValue(tile[i * 4 + 2])) / 3;
+  const jointsOf = (tile) => {
+    let inn = 0, face = 0, n = 0, m = 0;
+    for (let i = 0; i < tile.length / 4; i++) if (tile.height[i] === 0) { inn += bright(tile, i); n++; } else { face += bright(tile, i); m++; }
+    return { n, ratio: (inn / n) / (face / m) };
+  };
+  const red = jointsOf(brick);
+  ok(`red brick has dark joints sunk between the bricks (${red.n} pixels at ${red.ratio.toFixed(2)} of the face)`, red.n > 120 && red.ratio < 0.85);
   const dark = tileFor(DARK_BRICK);
-  let joints = 0;
-  for (let i = 0; i < dark.length / 4; i++) if (tileValue(dark[i * 4]) < 0.4) joints++;
-  ok(`dark brick's mortar is darker than its bricks (${joints} pixels)`, joints > 120);
+  const deep = jointsOf(dark);
+  ok(`so has dark brick (${deep.n} pixels at ${deep.ratio.toFixed(2)})`, deep.n > 120 && deep.ratio < 0.85);
   const end = tileFor(4, { top: true }), side = tileFor(4);
   const lum = (t) => { let s = 0; for (let i = 0; i < t.length / 4; i++) s += t[i * 4] + t[i * 4 + 1]; return s; };
   ok('a log\'s cut end is pale wood inside dark bark', lum(end) > lum(side) * 1.6);
@@ -149,7 +155,7 @@ function leanings(id) {
     && [ds, db, ob].every((o) => o.L > dc.L));
   ok('and every one of them is still dark, as befits the dark path', [ds, db, ob, dc].every((o) => o.L < 45));
   // Their textures differ in pattern as well as colour.
-  ok('dark stone and dark brick are laid differently', blockTexture(BLOCKS_BY_ID.get(DARK_STONE)).lines === 'ashlar' && blockTexture(BLOCKS_BY_ID.get(DARK_BRICK)).lines === 'brick');
+  ok('dark stone and dark brick are laid differently', blockTexture(BLOCKS_BY_ID.get(DARK_STONE)).laid.course === 16 && blockTexture(BLOCKS_BY_ID.get(DARK_BRICK)).laid.course === 8);
   ok('obsidian has a sheen', !!blockTexture(BLOCKS_BY_ID.get(14)).sheen);
 }
 {

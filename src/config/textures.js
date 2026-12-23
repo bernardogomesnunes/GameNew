@@ -46,14 +46,16 @@
  *   heart     the colour of the wood inside the bark, as a multiplier
  *   top       a recipe of its own for the top and bottom faces
  *   leaves    a canopy: N little leaves overlapping, `blossom` for flowers among them
- *   veins     marble: N meandering veins, coloured `vein`
+ *   veins     // Calm slabs. Veins repeated as a diagonal scratch on every block of a wall.
+  marble:    { clods: 3, crack: 0.25, sealed: 0.92, tints: 0.12, edge: 0.05, depth: 0.09, rampStep: 0.02 },
  *   plate     a metal block: bevelled plate with a brushed face and a sheen
  *   band      gold trim: rails top and bottom, a groove and studs between
  *   beams     timber framing: dark beams N pixels wide round the edge and across
  *   setts     calçada: little stones about N pixels across, `joint` between them
  *   wave      a band of dark setts swinging across the tile, the calçada's wave
  *   facets    obsidian, amethyst: glassy fractured faces with a `sheen` on them
- *   ore       N lumps set in the rock, in the colour `gem` (or `nugget`, a multiplier)
+ *   ore       N of the clods turned to metal of the colour `gem`; with `nugget`
+ *             (a multiplier) N round spots, for mushroom caps
  *   clods     chunks, the hand every rough block is drawn in (see BlockTextures.clods)
  *   laid      the same for courses of brick and cut stone
  *   crust     lava: dark crust plates with glowing cracks between
@@ -91,17 +93,17 @@ export const TEXTURES = {
   gravel: { clods: 8, crack: 0.9, sealed: 0.05, lip: 2, tints: 0.4, depth: 0.32, bump: 0.35 },
   clay: { clods: 5, clodRows: 8, crack: 0.5, sealed: 0.7, tints: 0.4, depth: 0.14, bump: 0.2, rampStep: 0.03 },
   stone: { clods: 5, clodRows: 6, crack: 0.8, sealed: 0.62, lip: 2, tints: 0.2, depth: 0.19, bump: 0.3, rampStep: 0.035 },
-  // Round stones in dark gaps. It was the very first cobblestone
-  // (render/legacyCobble.js) until the owner asked for the dirt's hand here too.
-  cobble: { cobbles: 5, tints: 0.25, depth: 0.3, bump: 0.5 },
+  // Round stones in dark gaps. It was the very first cobblestone until the owner asked for the dirt's hand here too.
+  cobble: { cobbles: 5, tints: 0.25, depth: 0.3, bump: 0.55 },
   brick: { laid: { course: 8, block: 16 }, tints: 0.6, depth: 0.34, bump: 0.4 },
-  marble:    { veins: 3, vein: [0.78, 0.76, 0.74], mottle: 0.05, edge: 0.07, depth: 0.2, speck: 0.015 },
+  // Calm slabs. Veins repeated as a diagonal scratch on every block of a wall.
+  marble:    { clods: 3, crack: 0.25, sealed: 0.92, tints: 0.12, edge: 0.05, depth: 0.09, rampStep: 0.02 },
   // Phase 7a. Gold trim: a framed band with a groove through it. Timber:
   // plaster between dark beams (`beams` wide), the beams tinted brown.
   // Backlog batch 2: gold "looks like wood" — so gold shines (`shine`, the
   // whole face; `glints`, bright flecks; see BlockTextures.finish).
   // Still read as wood after that (reported again): the band's rails and
-  // groove are plank lines. It's a polished plate now, like gold itself.
+  // groove are plank lines. It's cast in the dirt's hand now, like gold itself.
   trim: { clods: 4, crack: 0.5, sealed: 0.9, lip: 1.6, tints: 0.2, edge: 0.13, depth: 0.14, bump: 0.25, rampStep: 0.035, shine: 0.3 },
   timber:    { beams: 4, beamTint: [0.42, 0.3, 0.2], marks: 14, flecks: [[0.94, 0.92, 0.88]], depth: 0.12, mottle: 0.05, cracks: 1, bump: 0.5 },
   // Playtest, P9: calçada portuguesa — setts of limestone in mortar, and
@@ -168,7 +170,7 @@ export const BLOCK_TEXTURES = {
   'Dark Stone': { laid: { course: 16, block: 32 }, tints: 0.2, depth: 0.32, bump: 0.4, rampStep: 0.05 },
   'Dark Brick': { laid: { course: 8, block: 16 }, tints: 0.5, depth: 0.36, bump: 0.45 },
   'Dark Calçada':  { setts: 5, joint: [1.85, 1.8, 1.72], depth: 0.3, speck: 0.03, bump: 0.6 },
-  'Sky Marble':    { veins: 2, vein: [0.84, 0.9, 1.06], marks: 10, flecks: [[1.24, 1.08, 0.66]], mottle: 0.04, edge: 0.06, depth: 0.14, speck: 0.012 },
+  'Sky Marble':    { clods: 3, crack: 0.25, sealed: 0.92, tints: 0.2, edge: 0.05, depth: 0.09, rampStep: 0.02 },
   // Birch: white bark with dark dashes. Dark oak: deeper furrows.
   'White Log':     { bark: 4, birch: true, marks: 10, flecks: [[0.6, 0.6, 0.62]], depth: 0.5, speck: 0.03, bump: 0.3,
                      top: { rings: 3, heart: [1.04, 0.98, 0.86], depth: 0.2, speck: 0.03, lift: 0 } },
@@ -177,15 +179,15 @@ export const BLOCK_TEXTURES = {
   'White Leaves':  { leaves: 100, flecks: [[1.02, 1.02, 1.02], [1, 1, 1], [0.97, 0.98, 1.0]], depth: 0.12, holes: 3, gaps: 14, bite: 6 },
   'Pink Leaves':   { leaves: 100, blossom: 10, flecks: [[1.06, 0.96, 1.0], [1, 1, 1], [1.0, 0.98, 1.02]], depth: 0.14, holes: 3, gaps: 14, bite: 6 },
   'Dark Leaves':   { leaves: 140, flecks: [[1.08, 1.1, 0.86], [1, 1, 1], [0.92, 1.0, 1.04]], depth: 0.32, speck: 0.04, holes: 4, gaps: 12, bite: 6 },
-  'Gold Ore': { clods: 5, clodRows: 6, crack: 0.8, sealed: 0.62, lip: 2, tints: 0.2, depth: 0.19, bump: 0.35, rampStep: 0.035, ore: 6, gem: 0xf0c04a, shine: 0.3 },
-  'Iron Ore': { clods: 5, clodRows: 6, crack: 0.8, sealed: 0.62, lip: 2, tints: 0.2, depth: 0.19, bump: 0.35, rampStep: 0.035, ore: 6, gem: 0xd9a684 },
-  'Diamond Ore': { clods: 5, clodRows: 6, crack: 0.8, sealed: 0.62, lip: 2, tints: 0.2, depth: 0.19, bump: 0.35, rampStep: 0.035, ore: 6, gem: 0x7fe0ea, shine: 0.3 },
-  'Ruby Ore': { clods: 5, clodRows: 6, crack: 0.8, sealed: 0.62, lip: 2, tints: 0.2, depth: 0.19, bump: 0.35, rampStep: 0.035, ore: 6, gem: 0xd8405a, shine: 0.25 },
-  'Amethyst Ore': { clods: 5, clodRows: 6, crack: 0.8, sealed: 0.62, lip: 2, tints: 0.2, depth: 0.19, bump: 0.35, rampStep: 0.035, ore: 6, gem: 0xa06ae0, shine: 0.3 },
-  'Coal Ore': { clods: 5, clodRows: 6, crack: 0.8, sealed: 0.62, lip: 2, tints: 0.2, depth: 0.19, bump: 0.35, rampStep: 0.035, ore: 6, gem: 0x3a3840 },
-  'Copper Ore': { clods: 5, clodRows: 6, crack: 0.8, sealed: 0.62, lip: 2, tints: 0.2, depth: 0.19, bump: 0.35, rampStep: 0.035, ore: 6, gem: 0xd8834e, shine: 0.1 },
-  'Sunstone Ore': { clods: 5, clodRows: 6, crack: 0.8, sealed: 0.62, lip: 2, tints: 0.2, depth: 0.19, bump: 0.35, rampStep: 0.035, ore: 6, gem: 0xffd060 },
-  'Nightstone Ore': { clods: 5, clodRows: 6, crack: 0.8, sealed: 0.62, lip: 2, tints: 0.2, depth: 0.19, bump: 0.35, rampStep: 0.035, ore: 6, gem: 0x9a74f0 },
+  'Gold Ore': { clods: 8, sealed: 0.5, tints: 0.2, depth: 0.2, bump: 0.3, rampStep: 0.035, ore: 14, gem: 0xcfa13e },
+  'Iron Ore': { clods: 8, sealed: 0.5, tints: 0.2, depth: 0.2, bump: 0.3, rampStep: 0.035, ore: 16, gem: 0xbd8f74 },
+  'Diamond Ore': { clods: 8, sealed: 0.5, tints: 0.2, depth: 0.2, bump: 0.3, rampStep: 0.035, ore: 12, gem: 0x62b4be },
+  'Ruby Ore': { clods: 8, sealed: 0.5, tints: 0.2, depth: 0.2, bump: 0.3, rampStep: 0.035, ore: 12, gem: 0xb0485c },
+  'Amethyst Ore': { clods: 8, sealed: 0.5, tints: 0.2, depth: 0.2, bump: 0.3, rampStep: 0.035, ore: 14, gem: 0x8560b4 },
+  'Coal Ore': { clods: 8, sealed: 0.5, tints: 0.2, depth: 0.2, bump: 0.3, rampStep: 0.035, ore: 17, gem: 0x4a4750 },
+  'Copper Ore': { clods: 8, sealed: 0.5, tints: 0.2, depth: 0.2, bump: 0.3, rampStep: 0.035, ore: 16, gem: 0xbd7348 },
+  'Sunstone Ore': { clods: 8, sealed: 0.5, tints: 0.2, depth: 0.2, bump: 0.3, rampStep: 0.035, ore: 12, gem: 0xdba844 },
+  'Nightstone Ore': { clods: 8, sealed: 0.5, tints: 0.2, depth: 0.2, bump: 0.3, rampStep: 0.035, ore: 12, gem: 0x8a68d0 },
   // A cabinet: boards between brass bands.
   'Storage Controller': { lines: 'planks', band: 4, marks: 6, flecks: [[0.8, 0.7, 0.62]], depth: 0.4, speck: 0.03, bump: 0.6, shine: 0.25 },
   // The Future (world/future.js): pale paving slabs, black tarmac with grit

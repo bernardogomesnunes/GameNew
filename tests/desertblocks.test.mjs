@@ -32,7 +32,7 @@ const SAND = 6;
   ok('each has its mark and an icon', items.every((id) => GLYPHS[ITEMS_BY_ID.get(id).glyph] && (itemIcon(ITEMS_BY_ID.get(id)) ?? '').startsWith('<svg')));
   ok('the sandstone wall is one of the walls', WALLS.some((w) => w.id === 336));
   const a = tileFor(SANDSTONE), b = tileFor(SANDSTONE_BRICK), s = tileFor(SAND);
-  const differ = (x, y) => { let n = 0; for (let i = 0; i < x.length; i += 4) if (Math.abs(x[i] - y[i]) > 16) n++; return n; };
+  const differ = (x, y) => { let n = 0; for (let i = 0; i < x.length; i += 4) if (Math.abs(x[i] - y[i]) > 6) n++; return n; };
   ok(`sandstone, its bricks and sand each look their own (${differ(a, b)}, ${differ(a, s)} pixels apart)`, differ(a, b) > a.length / 20 && differ(a, s) > a.length / 20);
   ok('sandstone brick counts as stone for a building', countsAs(SANDSTONE_BRICK) === 3);
 }

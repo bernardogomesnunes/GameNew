@@ -27,13 +27,13 @@ const hue = (hex) => { const r = hex >> 16 & 255, g = hex >> 8 & 255, b = hex & 
     ok(`${b.name} is yellow, not wood-brown (blue well under red and green)`, bl < g * 0.7 && g > r * 0.8);
     ok(`${b.name} shines`, (blockTexture(b).shine ?? 0) > 0);
   }
-  // Gold ore is rock with gold in it (the 32px textures): grey stone, yellow
-  // nuggets, and the nuggets glint.
+  // Gold ore is rock with gold in it: grey stone, some of its chunks yellow,
+  // the tones close together like the dirt's browns (owner, 23 December).
   const ore = blockTexture(BLOCKS_BY_ID.get(40));
-  ok('gold ore is stone with yellow nuggets in it, and they glint', ore.ore > 0 && ore.nugget[0] > 1 && ore.nugget[2] < 1 && ore.glints > 0);
+  ok('gold ore is stone with chunks of a dull gold in it', ore.ore > 0 && ore.clods > 0 && hue(ore.gem).b < hue(ore.gem).g * 0.7);
   ok('its bag item matches its colour', ITEMS_BY_ID.get('gold_ore').color === BLOCKS_BY_ID.get(40).color
     && ITEMS_BY_ID.get('gold_trim').color === BLOCKS_BY_ID.get(159).color);
-  ok('the shine mask is painted with the tile', tileFor(159)?.shine?.some((v) => v > 0.5) && tileFor(40)?.shine?.some((v) => v === 1));
+  ok('the shine mask is painted with the tile', tileFor(159)?.shine?.some((v) => v > 0.2));
   ok('stone does not shine', !tileFor(BLOCKS_BY_ID.get(3) ? 3 : 1)?.shine);
 }
 

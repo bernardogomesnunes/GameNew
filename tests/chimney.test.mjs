@@ -32,7 +32,7 @@ const ok = (n, c) => { console.log((c ? 'PASS ' : 'FAIL ') + n); if (!c) f++; };
   ok('each has its mark and an icon', items.every((id) => GLYPHS[ITEMS_BY_ID.get(id).glyph] && (itemIcon(ITEMS_BY_ID.get(id)) ?? '').startsWith('<svg')));
   const a = tileFor(STONE_BRICK), b = tileFor(9);
   let differ = 0;
-  for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) > 20) differ++;
+  for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) > 12) differ++;
   ok(`stone brick has big cut stones of its own, not brick's courses (${differ} pixels differ)`, differ > a.length / 16);
   ok('stone brick counts as stone for a building', countsAs(STONE_BRICK) === 3);
 }

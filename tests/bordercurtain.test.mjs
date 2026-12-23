@@ -32,7 +32,7 @@ const b = t.bounds();
 const curtain = t.fence.children.find((c) => c.isMesh);
 const pos = curtain.geometry.attributes.position, alpha = curtain.geometry.attributes.color;
 
-// Every column's quad: its head stands CURTAIN (7) over the ground there.
+// Every column's quad: its head stands CURTAIN (4) over the ground there.
 // Over uneven ground: five blocks of rise, since WORLD-3 made the plains flatter.
 let worst = 0, columns = 0, lo = Infinity, hi = -Infinity;
 for (let q = 0; q < pos.count; q += 4) {
@@ -41,7 +41,7 @@ for (let q = 0; q < pos.count; q += 4) {
   const cx = Math.min(Math.max(x, b.minX), b.maxX), cz = Math.min(Math.max(z, b.minZ), b.maxZ);
   const ground = heightAt(cx, cz);
   lo = Math.min(lo, ground); hi = Math.max(hi, ground);
-  worst = Math.max(worst, Math.abs(pos.getY(q + 2) - 7 - ground));
+  worst = Math.max(worst, Math.abs(pos.getY(q + 2) - 4 - ground));
   columns++;
 }
 ok(`the curtain is one column per block of edge (${columns} for a ${t.size}-block border)`, columns === t.size * 4 && t.gaps === 0);

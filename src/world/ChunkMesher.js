@@ -50,9 +50,6 @@ for (let id = 1; id < IDS; id++) {
   JOINS_FENCE[id] = shape === 'fence' || shape === 'gate' || shape === 'gate_open' || shape === 'wall'
     || (IS_CUBE[id] && !IS_TRANSPARENT[id]) ? 1 : 0;
 }
-/** Cubes with something drawn over them — the ring ores' crystals (blocks.js `overlay`). */
-const OVERLAY = new Array(IDS).fill(null);
-for (const [id, b] of BLOCKS_BY_ID) if (b.overlay) OVERLAY[id] = b.overlay;
 /**
  * Walls join walls (and solid blocks); a fence or gate beside a wall runs its
  * rails into the wall's post instead (backlog batch 2: the two reaching out
@@ -1155,7 +1152,7 @@ export class ChunkMesher {
           if (!(id > 0) || !SLOPED[id] || !roofPart(id)) continue;
           const below = vol[idx - P2];
           if (!solid(below)) continue;
-          const g = slopeGeometry(OVERLAY[id] ?? shapeOf(id), FACING[id], this.slopeCorner(idx, id), { filled: true, style: roofStyle(roofPart(id).mat) });
+          const g = slopeGeometry(shapeOf(id), FACING[id], this.slopeCorner(idx, id), { filled: true, style: roofStyle(roofPart(id).mat) });
           const key = bufferKeyFor(below);
           let buf = byType.get(key);
           if (!buf) { buf = this.takeBuffer(); byType.set(key, buf); }
@@ -1250,8 +1247,8 @@ export class ChunkMesher {
           const idx = (ly + 1) * P2 + (lz + 1) * PAD + lx + 1;
           const id = vol[idx];
           // Running water and lava are drawn with their sources (emitFlowing).
-          if (id <= 0 || (IS_CUBE[id] && !OVERLAY[id]) || IS_FLOWING[id] || IS_LAVA_FLOW[id]) continue;
-          const shape = OVERLAY[id] ?? shapeOf(id);
+          if (id <= 0 || IS_CUBE[id] || IS_FLOWING[id] || IS_LAVA_FLOW[id]) continue;
+          const shape = shapeOf(id);
           if (SLOPED[id]) {
             const at = (dx, dz) => {
               const n = vol[idx + dx + dz * PAD];

@@ -21,8 +21,8 @@ const mesher = readFileSync(new URL('../src/world/ChunkMesher.js', import.meta.u
 {
   const r = { toneMapping: 0, toneMappingExposure: 1 };
   gradeRenderer(r);
-  ok('neutral tone mapping, not ACES (which muddies a pastel palette)', TONE_MAPPING === THREE.NeutralToneMapping && r.toneMapping === TONE_MAPPING);
-  ok('drawn brighter, so the light can be pushed harder', r.toneMappingExposure === EXPOSURE && EXPOSURE > 1);
+  ok('its own tone mapping: ACES muddies a pastel palette, and Neutral turns dark colours violet', TONE_MAPPING === THREE.CustomToneMapping && r.toneMapping === TONE_MAPPING);
+  ok('drawn at the exposure the grade says', r.toneMappingExposure === EXPOSURE && EXPOSURE >= 1);
   ok('a small saturation lift, in every tone-mapped material', SATURATION > 1 && SATURATION < 1.3 && /float lum = dot\( gl_FragColor\.rgb/.test(THREE.ShaderChunk.tonemapping_fragment));
   ok('the game grades its renderer', /gradeRenderer\(this\.renderer\)/.test(game));
 }
@@ -30,7 +30,7 @@ const mesher = readFileSync(new URL('../src/world/ChunkMesher.js', import.meta.u
 // Light with contrast.
 {
   const noon = daylightAt(0.5), night = daylightAt(0);
-  ok('more sun and less fill by day: a lit face and a shaded one differ', noon.sun > 1 && noon.ambient < 0.5);
+  ok('more sun than fill by day: a lit face and a shaded one differ, and the shade keeps its colour', noon.sun > noon.ambient * 1.5 && noon.ambient > 0.6);
   ok('and the night is still night', night.sun === 0 && night.ambient < 0.2);
 }
 
