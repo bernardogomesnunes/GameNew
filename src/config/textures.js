@@ -61,7 +61,7 @@
  *   bump      how much depth it has, lit by the sun as it moves (0 = flat)
  *   lift      what the tile averages to; 1 unless it is a face that should
  *             not follow the block colour (a log's light cut end on dark bark)
- *   gaps, bite, holes   leaves: real holes, corners taken off, light through them
+ *   gaps, bite, holes   real holes, corners taken off, light through them (`leaves` makes its own holes: `open`)
  */
 
 /** Warm and cool flecks for grey stone: river-stone browns, slate blues, a little rust. */
@@ -122,9 +122,10 @@ export const TEXTURES = {
   log:       { strips: 1, dashes: 16, marks: 6, flecks: [[0.9, 0.96, 0.84], [1.1, 1.02, 0.9]], depth: 0.36, bump: 0.45,
                top: { rings: 3, heart: [1.6, 1.52, 1.4], depth: 0.25, speck: 0.04, lift: 0 } },
   // Requested directly: "Leaves block could have small holes in it like
-  // trees have and be somehow more rounded instead of sharp cubes." `gaps`
-  // are real holes you see through, and `bite` takes the corners off each
-  // face so a canopy's edge reads soft instead of as a row of squares.
+  // trees have and be somehow more rounded instead of sharp cubes." Then:
+  // "they do not look like leaves now". So: whole pointed leaves hanging over
+  // one another, real holes where none covers (`open`), and `bite` takes the
+  // corners off each face so a canopy's edge reads soft.
   leaf: { leaves: 64, long: 8, wide: 2.3, flecks: [[1.1, 1.06, 0.82], [1, 1, 1], [0.92, 0.98, 1.0], [1.05, 1.03, 0.9]], deep: [0.8, 0.94, 0.95], depth: 0.27, rampStep: 0.04, open: 0.5, bite: 2 },
   water:     { ripples: 2, mottle: 0.08, depth: 0.08, speck: 0.02 },
   pane:      { frame: 2, depth: 0.22, speck: 0.01 },

@@ -31,18 +31,14 @@ import { BLOCK_LOOK } from '../world/ChunkMesher.js';
  * Game keeps up to date (see setChunkMask), so it only ever fills in where
  * the blocks aren't — past render distance, or a chunk not meshed yet.
  *
- * Two layers, coarser further out. They split along a circle round the
- * player: the fine one draws inside it, the coarse one outside.
+ * Three bands, coarser further out, each a ring round the player.
  *
- * And it's made of blocks. Reported directly: "I still dont like the render
- * distance fake shapes. They should be blocky. Cant we like check for whats
- * rendered, and make a fake image out of it" — the way Minecraft's distant-
- * terrain mods do. It used to be a smooth sheet sloping between samples,
- * coloured by biome. Now every cell is a column: flat on top at the real
- * ground height, square-sided down to its lower neighbours, the colour of
- * the block that's really on top there (grass, sand, snow, the sea), and
- * forests stand up as blocky masses of their own leaves. From a distance
- * it reads as the same world, only bigger blocks.
+ * The nearest is made of blocks. Reported directly: "I still dont like the
+ * render distance fake shapes. They should be blocky." Every cell is a
+ * column: flat on top at the real ground height, square-sided down to its
+ * lower neighbours, the colour of the block that's really on top there, with
+ * the generator's own trees standing in it. The other two are smooth, since
+ * the next report was that the distance is "too blocky": see LAYERS.
  */
 
 /**
@@ -243,10 +239,8 @@ export class FarTerrain {
   }
 
   /**
-   * One square of the world on a fixed grid, in columns of `step` blocks: a
-   * flat top at each column's ground, walls down to any lower neighbour
-   * (including across the tile's edge, so tiles meet without a crack), and
-   * a canopy block wherever the ground is wooded.
+   * One square of the world on a fixed grid, in columns of `step` blocks
+   * (`steps`) or as one smooth sheet (`slopes`), with its woods on it.
    */
   makeTile(layer, tx, tz) {
     const out = new Shape();

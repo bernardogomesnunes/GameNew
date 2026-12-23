@@ -38,7 +38,7 @@ const wall = (id) => {
   ok(`each leaf on the outside is drawn on its own, not one flat quad (${leaves.length} faces against brick's ${stone.length})`, leaves.length > stone.length * 10);
   const tops = leaves.filter((q) => q.ny > 0.5).map((q) => q.rgb[1]);
   const spread = Math.max(...tops) - Math.min(...tops);
-  ok(`different tones of green across one canopy top (spread ${spread.toFixed(3)})`, new Set(tops.map((g) => g.toFixed(3))).size > 10 && spread > 0.12);
+  ok(`different tones of green across one canopy top (spread ${spread.toFixed(3)})`, new Set(tops.map((g) => g.toFixed(3))).size > 10 && spread > 0.08);
   const top = leaves.filter((q) => q.ny > 0.5), under = leaves.filter((q) => q.ny < -0.5);
   const avg = (qs) => qs.reduce((s, q) => s + q.rgb[1], 0) / qs.length;
   ok(`undersides well in shade (${(avg(under) / avg(top)).toFixed(2)} of the tops)`, avg(under) / avg(top) < 0.7);

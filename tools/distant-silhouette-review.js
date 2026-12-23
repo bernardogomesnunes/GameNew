@@ -6,8 +6,8 @@ import { houseDesigns } from '/src/prefabs/HouseDesigns.js';
 import { BIOME_INDEX } from '/src/config/biomes.js';
 import { hash01 } from '/src/world/ChunkGen.js';
 function quad(out,a,b,c,d,n,col){
- const start=out.position.length/3;
- for(const p of[a,b,c,d]){out.position.push(...p);out.normal.push(...n);out.color.push(col.r,col.g,col.b);}
+ const start=out.count;
+ for(const p of[a,b,c,d])out.vertex(...p,...n,col);
  const ab=new THREE.Vector3().subVectors(new THREE.Vector3(...b),new THREE.Vector3(...a)),ac=new THREE.Vector3().subVectors(new THREE.Vector3(...c),new THREE.Vector3(...a));
  if(ab.cross(ac).dot(new THREE.Vector3(...n))>=0)out.index.push(start,start+1,start+2,start,start+2,start+3);else out.index.push(start,start+2,start+1,start,start+3,start+2);
 }
@@ -15,7 +15,8 @@ function box(o,x,z,w,b,t,c){quad(o,[x,t,z],[x,t,z+w],[x+w,t,z+w],[x+w,t,z],[0,1,
 // The two original approximation methods, retained only for this comparison.
 class Before extends FarTerrain {
  column(x,z,step,canopy){const built=this.builtAt(x,z,step);return built??super.column(x,z,step,canopy,false);}
- canopy(out,x,z,step,c){
+ clump(out,x,z,step,top,wood){
+  const c={top,canopy:wood};
   const half=step/2,wooded=[];
   for(let qx=0;qx<2;qx++)for(let qz=0;qz<2;qz++){const xa=x+qx*half,za=z+qz*half;if(hash01(xa,za,c.canopy.seed^0x7ee5)<c.canopy.density)wooded.push([xa,za]);}
   if(wooded.length===4)box(out,x,z,step,c.top+1,c.top+c.canopy.height,c.canopy.colour);

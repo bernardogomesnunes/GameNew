@@ -37,17 +37,20 @@ ok('the water colour actually is the water block\'s colour', waterRgb.getHex() =
 let sawWaterVertex = false, sawLandVertex = false, waterVertexIsFlat = true, anyLandAtWaterHeight = false;
 for (const mesh of far.meshes) {
   const pos = mesh.geometry.attributes.position.array;
-  const col = mesh.geometry.attributes.color.array;
+  const colours = mesh.geometry.attributes.color;
   for (let i = 0; i < pos.length / 3; i++) {
     const x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2];
-    const r = col[i * 3], g = col[i * 3 + 1], b = col[i * 3 + 2];
-    const isWaterColoured = Math.abs(r - waterRgb.r) < 0.001 && Math.abs(g - waterRgb.g) < 0.001 && Math.abs(b - waterRgb.b) < 0.001;
+    const r = colours.getX(i), g = colours.getY(i), b = colours.getZ(i);
+    // In the smooth bands a corner under water says so in its fourth colour,
+    // and the shader paints it; in the near one the face itself is blue.
+    const isWaterColoured = colours.getW(i) === 0
+      || (Math.abs(r - waterRgb.r) < 0.004 && Math.abs(g - waterRgb.g) < 0.004 && Math.abs(b - waterRgb.b) < 0.004);
     if (z < 0) {
       if (isWaterColoured) {
         sawWaterVertex = true;
         if (y !== 40 - SINK) waterVertexIsFlat = false;
       }
-    } else if (!isWaterColoured) {
+    } else if (!isWaterColoured && z > 0) {
       sawLandVertex = true;
       if (y === 40 - SINK) anyLandAtWaterHeight = true;
     }
@@ -116,32 +119,45 @@ ok('dry land never gets pulled down to the water height it is not under', !anyLa
   ok('the split between fine and coarse sits past where real chunks reach', SPLIT > 300);
 }
 
-// --- blocky, from the real world ---------------------------------------------------------
-// Reported directly: "I still dont like the render distance fake shapes. They
-// should be blocky. Cant we like check for whats rendered, and make a fake
-// image out of it?"
+// --- near blocks in blocks, further out smooth --------------------------------------------
+// Reported directly, first: "I still dont like the render distance fake shapes.
+// They should be blocky", and later, once they were: "it's too blocky". So the
+// band that touches the real blocks is in blocks, with the real trees standing
+// in it, and past 256 blocks, where a real block is two pixels wide, the land
+// is one smooth sheet.
 {
   const { ChunkGen } = await import('../src/world/ChunkGen.js');
-  const { BIOMES, surfaceFor } = await import('../src/config/biomes.js');
+  const LEAF_BYTE = Math.round(0.7 * 255); // what marks a leaf for the shader
   const gen = new ChunkGen({ seed: 4242 });
   const t = new FarTerrain(fakeScene);
   t.gen = gen;
-  const mesh = t.makeTile(t.layers[0], 6, 6);
-  const P = mesh.geometry.attributes.position.array, N = mesh.geometry.attributes.normal.array;
+  const near = t.makeTile(t.layers[0], 6, 6).geometry, N = near.attributes.normal, C = near.attributes.color, idx = near.index.array;
   let slanted = 0, faces = 0;
-  for (let i = 0; i < N.length; i += 3) {
-    const ny = Math.abs(N[i + 1]);
-    if (ny !== 0 && ny !== 1) slanted++;
-  }
-  // Every face is either flat or upright — no slopes anywhere.
-  for (let q = 0; q < P.length; q += 12) {
+  for (let q = 0; q < idx.length; q += 3) {
+    if (C.array[idx[q] * 4 + 3] === LEAF_BYTE) continue; // a tree's crown is round
     faces++;
-    const ys = [P[q + 1], P[q + 4], P[q + 7], P[q + 10]];
-    const flat = ys.every((y) => y === ys[0]);
-    const upright = (P[q] === P[q + 3] && P[q + 3] === P[q + 6]) || (P[q + 2] === P[q + 5] && P[q + 5] === P[q + 8]);
-    if (!flat && !upright) slanted++;
+    const n = [0, 1, 2].map((k) => Math.abs(N.getY(idx[q + k])));
+    if (n.some((ny) => ny > 0.02 && ny < 0.98)) slanted++;
   }
-  ok(`far ground is made of flat tops and upright sides, nothing sloping (${faces} faces)`, slanted === 0);
+  ok(`next to the real blocks the ground is flat tops and upright sides (${faces} faces)`, faces > 50 && slanted === 0);
+
+  // The generator's trees, where they really are.
+  let real = 0;
+  for (let z = 384; z < 448; z++) for (let x = 384; x < 448; x++) if (gen.treeAt(x, z)) real++;
+  let tips = 0;
+  for (let i = 0; i < N.count; i++) if (C.array[i * 4 + 3] === LEAF_BYTE && N.getY(i) > 0.99) tips++;
+  ok(`and the real trees stand in it, one crown each (${tips} crowns, ${real} trees)`, real > 0 && tips === real);
+
+  for (const [k, band] of t.layers.entries()) {
+    if (!band.smooth) continue;
+    const at = Math.round(500 * k / band.tile), a = t.makeTile(band, at, 0).geometry, b = t.makeTile(band, at + 1, 0).geometry;
+    const cells = band.tile / band.step, edge = (at + 1) * band.tile;
+    // The ground is the first (cells + 1) squared corners, one shared by every face round it.
+    const row = (g) => { const out = new Map(), p = g.attributes.position, n = g.attributes.normal; for (let i = 0; i < (cells + 1) ** 2; i++) if (p.getX(i) === edge) out.set(p.getZ(i), [p.getY(i), n.array[i * 4], n.array[i * 4 + 1], n.array[i * 4 + 2]].join()); return out; };
+    const ra = row(a), rb = row(b);
+    ok(`the ${band.from}-block band is one sheet with no crack or seam in its light between tiles`, ra.size === cells + 1 && [...ra].every(([z, v]) => rb.get(z) === v));
+  }
+  ok('and it is far fewer triangles than columns with walls', t.layers[2].tiles.values().next().value.geometry.index.count / 3 < (384 / 24) ** 2 * 3);
 }
 {
   const { ChunkGen, FAR_BEACH_PROBES } = await import('../src/world/ChunkGen.js');
@@ -152,13 +168,13 @@ ok('dry land never gets pulled down to the water height it is not under', !anyLa
   // A column far out is the height and the colour of the real one.
   let checked = 0, right = 0, wooded = 0;
   for (let x = 900; x < 2900 && checked < 60; x += 97) {
-    const col = t.column(x, 700, 8);
+    const col = t.column(x, 700, 4);
     if (col.water) continue;
     checked++;
-    const h = gen.heightAt(x + 4, 704), b = BIOMES[gen.biomeIndexAt(x + 4, 704)];
+    const h = gen.heightAt(x + 2, 702), b = BIOMES[gen.biomeIndexAt(x + 2, 702)];
     // Sand only on shore that's by the sea (ChunkGen.beachAt), looked for a
     // little less closely out here than up close.
-    const top = gen.beachAt(x + 4, 704, h, undefined, FAR_BEACH_PROBES) ? 6 : surfaceFor(b, h);
+    const top = gen.beachAt(x + 2, 702, h, undefined, FAR_BEACH_PROBES) ? 6 : surfaceFor(b, h);
     if (col.top === h - SINK && col.colour.getHex() === BLOCKS_BY_ID.get(top).color) right++;
     if (col.canopy) wooded++;
   }
