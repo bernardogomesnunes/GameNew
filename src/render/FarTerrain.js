@@ -5,6 +5,7 @@ import { BIOMES, surfaceFor } from '../config/biomes.js';
 import { BLOCKS_BY_ID } from '../config/blocks.js';
 import { hash01, FAR_BEACH_PROBES } from '../world/ChunkGen.js';
 import { skylineAt, kingdomFor } from '../world/kingdom.js';
+import { BLOCK_LOOK } from '../world/ChunkMesher.js';
 
 /**
  * The country past where the blocks stop.
@@ -45,21 +46,31 @@ import { skylineAt, kingdomFor } from '../world/kingdom.js';
  */
 
 /**
- * Three bands, finer nearer you. Reported directly, of the blocky version:
- * "too blocky, maybe we can make it a little bit flatter to give the sense
- * of infinite." So the first band just past the real chunks is in 4-block
- * steps, close enough to real blocks that the hand-over doesn't jump; the
- * woods stand lower the further out they are (`canopy`, in blocks); and in
- * the last band they're only a colour on the ground — open country out to
- * the horizon rather than a field of giant cubes.
+ * Three bands, finer nearer you.
+ *
+ * The first, just past the real chunks, is in 4-block steps like the land it
+ * carries on from, with the real trees standing where they really stand
+ * (`trees: 'real'`, asked of the generator), so a wood does not change shape
+ * as you walk up to it.
+ *
+ * Past 256 blocks the ground is smooth (`smooth`). Reported directly: the
+ * distance is "too blocky". A real block is two pixels wide out there, so a
+ * real hillside looks smooth, and it was the 12 and 24-block squares that
+ * looked like blocks. Sloping faces between shared corners are also far fewer
+ * triangles than columns with walls. The woods are soft clumps of crowns,
+ * and in the last band only a colour and a swell of the ground.
  */
 const LAYERS = [
   // Right from under your feet: it's hidden under every real chunk that's
   // drawn, and it's what fills in for one that hasn't been yet.
-  { step: 4, tile: 64, from: 0, to: 256, canopy: 3 },
-  { step: 12, tile: 192, from: 256, to: 640, canopy: 2 },
-  { step: 24, tile: 384, from: 640, to: 1536, canopy: 0 },
+  { step: 4, tile: 64, from: 0, to: 256, canopy: 3, trees: 'real' },
+  { step: 8, tile: 192, from: 256, to: 640, canopy: 2, trees: 'clumps', smooth: true },
+  { step: 24, tile: 384, from: 640, to: 1536, canopy: 0, smooth: true },
 ];
+/** Bands hand over in a scatter of pixels this many blocks wide, so no ring shows. */
+const BLEND = 16;
+/** How far the last band's ground swells under a wood, in blocks. */
+const WOOD_SWELL = 7;
 /** Where the fine bands hand over to the coarse one, in blocks from you. */
 export const SPLIT = 640;
 /** How far out the coarse layer reaches — past the fog's far end. */
@@ -95,6 +106,8 @@ export class FarTerrain {
       uMask: { value: null },
       uMaskOrigin: { value: new THREE.Vector2() },
       uMaskBlocks: { value: 1 },
+      uWater: { value: this.waterColour },
+      uPatch: BLOCK_LOOK.patchTone,
     };
     this.ensureMask(40);
     this.layers = LAYERS.map((spec, i) => ({
@@ -125,17 +138,46 @@ export class FarTerrain {
         uniform sampler2D uMask;
         uniform vec2 uMaskOrigin;
         uniform float uMaskBlocks;
+        uniform vec3 uWater;
+        uniform float uPatch;
+        float farHash( vec2 p ) { p = fract( p * vec2( 0.1031, 0.1137 ) ); p += dot( p, p.yx + 33.33 ); return fract( ( p.x + p.y ) * p.y ); }
+        float farNoise( vec2 x ) {
+          vec2 i = floor( x ), f = fract( x );
+          f = f * f * ( 3.0 - 2.0 * f );
+          return mix( mix( farHash( i ), farHash( i + vec2( 1, 0 ) ), f.x ), mix( farHash( i + vec2( 0, 1 ) ), farHash( i + vec2( 1, 1 ) ), f.x ), f.y );
+        }
         ${shader.fragmentShader}`
         .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
         {
           vec2 d = vFarXZ - uCentre;
-          float r2 = dot(d, d);
-          if (r2 < uFrom * uFrom || r2 >= uTo * uTo) discard;
+          // The same scatter for both bands at a hand-over: a pixel is one or the other.
+          // A tree is not scattered: dots in the air are worse than a clean cut.
+          float r = length(d) + (vColor.a > 0.5 && vColor.a < 0.85 ? 0.0 : (farHash(floor(gl_FragCoord.xy)) - 0.5) * BLEND_BLOCKS);
+          if (r < uFrom || r >= uTo) discard;
           vec2 m = (vFarXZ - uMaskOrigin) / uMaskBlocks;
           if (m.x >= 0.0 && m.x < 1.0 && m.y >= 0.0 && m.y < 1.0 && texture2D(uMask, m).r > 0.5) discard;
-        }`);
+        }`)
+        // A vertex's fourth colour is how dry it is, so a shore is a clean line
+        // through a square and never a smear the width of it. Then the land's
+        // broad light and dark patches, as on the real blocks.
+        .replace('#include <color_fragment>', `
+        {
+          float broad = farNoise(vFarXZ * 0.031) - 0.5, small = farNoise(vFarXZ * 0.13 + 7.0) - 0.5;
+          if (vColor.a < 0.35 + small * 0.4) diffuseColor.rgb = uWater;
+          else {
+            // Block by block, a little lighter or darker, the leaves (0.7) more
+            // than the ground (1.0), until a block is smaller than a pixel.
+            float leafy = step(vColor.a, 0.85);
+            vec3 cell = floor(vMistWorld * mix(1.0, 0.6, leafy) + 0.01);
+            float size = length(fwidth(vMistWorld));
+            float speck = farHash(cell.xz + cell.y * vec2(17.3, 9.7)) - 0.5;
+            diffuseColor.rgb *= 1.0 + speck * mix(0.07, 0.62, leafy) * clamp(1.6 - size * 0.7, 0.0, 1.0);
+          }
+          if (vColor.a >= 0.35 + small * 0.4) diffuseColor.rgb *= vColor.rgb * (1.0 + uPatch * (1.6 * broad + 1.2 * small)) * vec3(1.0 + uPatch * 0.55 * broad, 1.0, 1.0 - uPatch * 0.7 * broad);
+        }`)
+        .replaceAll('BLEND_BLOCKS', `min(${BLEND.toFixed(1)}, uFrom + uTo)`);
     };
-    mat.customProgramCacheKey = () => `far-band-${i}-v4`;
+    mat.customProgramCacheKey = () => `far-band-${i}-v5`;
     return mat;
   }
 
@@ -207,6 +249,21 @@ export class FarTerrain {
    * a canopy block wherever the ground is wooded.
    */
   makeTile(layer, tx, tz) {
+    const out = new Shape();
+    if (layer.smooth) this.slopes(out, layer, tx, tz);
+    else this.steps(out, layer, tx, tz);
+    const mesh = new THREE.Mesh(out.geometry(), layer.material);
+    mesh.userData.far = true;
+    mesh.userData.tileX = tx;
+    mesh.userData.tileZ = tz;
+    mesh.visible = !this.tileCovered(layer, tx, tz);
+    this.group.add(mesh);
+    layer.tiles.set(`${tx},${tz}`, mesh);
+    return mesh;
+  }
+
+  /** The near band's ground: flat columns and the walls between them. */
+  steps(out, layer, tx, tz) {
     const { step, tile } = layer;
     const cells = tile / step;
     const x0 = tx * tile, z0 = tz * tile;
@@ -222,7 +279,6 @@ export class FarTerrain {
     }
     const at = (gx, gz) => cols[(gz + 1) * n + gx + 1];
 
-    const out = { position: [], normal: [], color: [], index: [] };
     // Tops first, a run of level ground in one colour as one face — most of
     // the country is flat, and this is most of the saving.
     for (let gz = 0; gz < cells; gz++) {
@@ -259,23 +315,104 @@ export class FarTerrain {
             else quad(out, [a, low, z], [b, low, z], [b, c.top, z], [a, c.top, z], [nx, 0, nz], c.side);
           }
         }
-        if (c.canopy) this.canopy(out, xa, za, step, c);
+        if (c.canopy && layer.trees !== 'real') this.clump(out, xa, za, step, c.top, c.canopy);
       }
     }
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(out.position, 3));
-    geo.setAttribute('normal', new THREE.Float32BufferAttribute(out.normal, 3));
-    geo.setAttribute('color', new THREE.Float32BufferAttribute(out.color, 3));
-    geo.setIndex(out.index);
-    geo.computeBoundingSphere();
-    const mesh = new THREE.Mesh(geo, layer.material);
-    mesh.userData.far = true;
-    mesh.userData.tileX = tx;
-    mesh.userData.tileZ = tz;
-    mesh.visible = !this.tileCovered(layer, tx, tz);
-    this.group.add(mesh);
-    layer.tiles.set(`${tx},${tz}`, mesh);
-    return mesh;
+    if (layer.trees === 'real') this.trees(out, x0, z0, tile);
+  }
+
+  /**
+   * The far bands' ground: one sloping sheet through the real heights at
+   * every `step`, shaded by its slope, with whatever has been built standing
+   * on it in blocks.
+   */
+  slopes(out, layer, tx, tz) {
+    const { step, tile } = layer, cells = tile / step, n = cells + 3;
+    const x0 = tx * tile, z0 = tz * tile, half = step >> 1;
+    const pts = new Array(n * n);
+    // One ring beyond the tile: a corner on its edge takes its slope, and so
+    // its light, from both sides, the same as the next tile's copy of it.
+    for (let gz = 0; gz < n; gz++) {
+      for (let gx = 0; gx < n; gx++) {
+        const c = pts[gz * n + gx] = this.column(x0 + (gx - 1) * step - half, z0 + (gz - 1) * step - half, step, layer.canopy, false);
+        if (c.swell) c.top += c.swell;
+      }
+    }
+    const at = (gx, gz) => pts[(gz + 1) * n + gx + 1];
+    // A stream crossing one corner is a blue spot on a hillside: water is
+    // water only beside other water.
+    for (let gz = 0; gz <= cells; gz++) {
+      for (let gx = 0; gx <= cells; gx++) {
+        const c = at(gx, gz);
+        if (!c.water) continue;
+        const round = [at(gx - 1, gz), at(gx + 1, gz), at(gx, gz - 1), at(gx, gz + 1)];
+        c.puddle = round.filter((o) => o.water).length < 2 && round.find((o) => !o.water);
+      }
+    }
+    const base = out.count, mixed = new THREE.Color();
+    for (let gz = 0; gz <= cells; gz++) {
+      for (let gx = 0; gx <= cells; gx++) {
+        const c = at(gx, gz), wet = c.water && !c.puddle, land = c.puddle || c;
+        const sx = (at(gx - 1, gz).top - at(gx + 1, gz).top) / (2 * step), sz = (at(gx, gz - 1).top - at(gx, gz + 1).top) / (2 * step);
+        const l = 1 / Math.hypot(sx, 1, sz);
+        // Steps seen from far off: the steeper, the more of their sides.
+        if (!wet) mixed.copy(land.colour).lerp(land.side, Math.min(0.6, Math.max(0, Math.hypot(sx, sz) - 0.2) * 0.9));
+        else mixed.copy(colourOf(SAND)); // what shows on the dry half of a shore
+        const tone = wet ? 1 : 0.95 + 0.1 * hash01(x0 + gx * step, z0 + gz * step, 0x51a7);
+        out.vertex(x0 + gx * step, c.top, z0 + gz * step, wet ? 0 : sx * l, wet ? 1 : l, wet ? 0 : sz * l, mixed, tone, wet ? 0 : 1);
+      }
+    }
+    const w = cells + 1;
+    for (let gz = 0; gz < cells; gz++) {
+      for (let gx = 0; gx < cells; gx++) {
+        const a = base + gz * w + gx, b = a + 1, c = a + w, d = c + 1;
+        // Split along the flatter diagonal, so a ridge is a ridge.
+        if (Math.abs(at(gx, gz).top - at(gx + 1, gz + 1).top) <= Math.abs(at(gx + 1, gz).top - at(gx, gz + 1).top)) out.index.push(a, c, d, a, d, b);
+        else out.index.push(a, c, b, b, c, d);
+      }
+    }
+    const ground = (gx, gz) => Math.min(at(gx, gz).top, at(gx + 1, gz).top, at(gx, gz + 1).top, at(gx + 1, gz + 1).top);
+    const built = new Map();
+    const builtCell = (gx, gz) => {
+      const key = gz * 1024 + gx;
+      if (!built.has(key)) built.set(key, this.builtAt(x0 + gx * step, z0 + gz * step, step) ? this.column(x0 + gx * step, z0 + gz * step, step, 0) : null);
+      return built.get(key);
+    };
+    for (let gz = 0; gz < cells; gz++) {
+      for (let gx = 0; gx < cells; gx++) {
+        const xa = x0 + gx * step, za = z0 + gz * step, here = builtCell(gx, gz);
+        if (here?.detail) {
+          const low = ground(gx, gz);
+          this.detail(out, xa, za, step, { detail: here.detail }, (dx, dz) => (inTile(gx + dx, gz + dz, cells) && builtCell(gx + dx, gz + dz)) || { top: low }, low);
+          continue;
+        }
+        const c = at(gx, gz);
+        if (c.canopy && layer.trees === 'clumps') this.clump(out, xa, za, step, c.top, c.canopy);
+      }
+    }
+  }
+
+  /** Whether the chunk at (x, z) is loaded and has been changed: its trees may be felled. */
+  changed(x, z) {
+    const world = this.world;
+    return !!world?.hasChunk?.(x >> 4, z >> 4) && !!world.getChunk(x >> 4, z >> 4)?.touched;
+  }
+
+  /** The real trees of a tile, one rounded crown and a trunk each. */
+  trees(out, x0, z0, tile) {
+    const gen = this.gen;
+    if (!gen.treeAt) return;
+    for (let z = z0; z < z0 + tile; z++) {
+      for (let x = x0; x < x0 + tile; x++) {
+        const tree = gen.treeAt(x, z);
+        if (!tree || this.changed(x, z)) continue;
+        const big = tree.giant, foot = tree.ground - SINK, top = foot + tree.trunk;
+        const { r, below, above } = crownSize(tree);
+        const at = big ? 1 : 0.5;
+        post(out, x + at, z + at, big ? 1 : 0.5, foot, top - below * 0.5, colourOf(tree.style.wood));
+        crown(out, x + at, top, z + at, r, below, above, colourOf(tree.style.leaves), hash01(x, z, 0x33c1), 6, CROWN_RINGS);
+      }
+    }
   }
 
   /**
@@ -311,7 +448,9 @@ export class FarTerrain {
     const beach = gen.beachAt ? gen.beachAt(cx, cz, h, undefined, FAR_BEACH_PROBES) : h <= SEA_LEVEL + BEACH_BAND;
     const topId = biome ? (beach ? SAND : surfaceFor(biome, h)) : null;
     const colour = topId != null ? colourOf(topId) : (this.colours[index] ?? this.colours[0]);
-    const side = biome ? colourOf(beach ? SAND : biome.surface.under) : colour;
+    // Half the earth's colour down the sides: a real grass block has turf
+    // hanging over it, and dark brown walls drew a line round every step.
+    const side = biome ? colour.clone().lerp(colourOf(beach ? SAND : biome.surface.under), 0.45) : colour;
     const col = { top: h - SINK, water: false, colour, side, canopy: null };
     // Woods: each column is wooded as often as its biome grows trees, so a
     // forest is a solid roof of leaves and a meadow has a lone clump here
@@ -321,10 +460,13 @@ export class FarTerrain {
       const density = Math.min(1, trees.chance * 28);
       const leaves = colourOf(trees.leaves);
       if (canopyHeight > 0) {
-        col.canopy = { density, height: canopyHeight, colour: leaves, seed: gen.seed ?? 0 };
+        col.canopy = { density, height: canopyHeight, colour: leaves, pink: trees.leaves === WHITE_LEAVES, seed: gen.seed ?? 0 };
+        // The floor of a dense wood, glimpsed between the crowns, is in their shade.
+        if (step > 4) col.colour = col.colour.clone().lerp(leaves, density * 0.5).multiplyScalar(1 - density * 0.25);
       } else {
         // Out at the horizon the woods are only the colour of the ground.
-        col.colour = col.colour.clone().lerp(leaves, density * 0.85);
+        col.colour = col.colour.clone().lerp(leaves, density * 0.85).multiplyScalar(1 - density * 0.12);
+        col.swell = density * WOOD_SWELL;
       }
     }
     return col;
@@ -379,9 +521,10 @@ export class FarTerrain {
   }
 
   /** Fine columns only within a built coarse cell, sharing the same tile/mask. */
-  detail(out, x, z, step, c, neighbour) {
+  detail(out, x, z, step, c, neighbour, floor = -Infinity) {
     const n = Math.round(step / c.detail[0].size);
     for (const d of c.detail) {
+      if (d.top <= floor + 1.5) continue; // the smooth ground already stands here
       const xa = x + d.dx * d.size, za = z + d.dz * d.size, xb = xa + d.size, zb = za + d.size;
       quad(out, [xa,d.top,za], [xa,d.top,zb], [xb,d.top,zb], [xb,d.top,za], [0,1,0], d.colour);
       if (d.water) continue;
@@ -395,7 +538,7 @@ export class FarTerrain {
           other = across.detail?.[((gz+n)%n)*n + ((gx+n)%n)] ?? across;
         }
         if (other.top >= d.top) continue;
-        const low = other.top;
+        const low = Math.max(other.top, floor);
         if (dx) {
           const xx = dx > 0 ? xb : xa;
           quad(out,[xx,low,za],[xx,d.top,za],[xx,d.top,zb],[xx,low,zb],[dx,0,0],d.side);
@@ -404,30 +547,18 @@ export class FarTerrain {
           quad(out,[xa,low,zz],[xb,low,zz],[xb,d.top,zz],[xa,d.top,zz],[0,0,dz],d.side);
         }
       }
-      if (d.canopy) this.canopy(out,xa,za,d.size,d);
+      if (d.canopy) this.clump(out, xa, za, d.size, d.top, d.canopy);
     }
   }
 
-  /** A column's woods, as leaf blocks over whichever quarters of it are wooded. */
-  canopy(out, x0, z0, step, c) {
-    const half = step / 2, top = c.top + c.canopy.height, bottom = c.top + 1, col = c.canopy.colour;
-    const wooded = [];
-    for (let qx = 0; qx < 2; qx++) {
-      for (let qz = 0; qz < 2; qz++) {
-        const xa = x0 + qx * half, za = z0 + qz * half;
-        if (hash01(xa, za, c.canopy.seed ^ 0x7ee5) < c.canopy.density) wooded.push([xa, za]);
-      }
-    }
-    // Keep little crowns even in dense woods. Broad flat slabs read as giant
-    // rectangular buildings; a low shoulder and smaller cap retain tree shape.
-    for (const [xa, za] of wooded) {
-      const variation = hash01(xa, za, c.canopy.seed ^ 0x19f3);
-      const shoulder = bottom + Math.max(0.5, (top - bottom) * 0.55);
-      const crownTop = Math.max(shoulder + 0.5, top + Math.floor(variation * 3) - 1);
-      const inset = Math.min(1, half / 4);
-      leafBox(out, xa, za, xa + half, za + half, bottom, shoulder, col);
-      leafBox(out, xa + inset, za + inset, xa + half - inset, za + half - inset, shoulder, crownTop, col);
-    }
+  /** A square's woods: one soft clump of crowns, or none, as often as the biome grows trees. */
+  clump(out, x, z, step, top, wood) {
+    const roll = hash01(x, z, wood.seed ^ 0x7ee5);
+    if (roll >= wood.density) return;
+    const a = hash01(x, z, wood.seed ^ 0x19f3), b = hash01(x, z, wood.seed ^ 0x2b11), size = step / 8;
+    const colour = wood.pink && hash01(x >> 3, z >> 3, wood.seed ^ 0x4b10) < 0.4 ? colourOf(PINK_LEAVES) : wood.colour;
+    const tall = (2.4 + 2.2 * a + wood.height * 0.5) * (0.5 + size * 0.5);
+    crown(out, x + step * (0.3 + 0.4 * b), top + 1.5 + tall, z + step * (0.3 + 0.4 * a), step * (0.56 + 0.14 * b), tall, tall * 1.15, colour, roll / wood.density, 5, CLUMP_RINGS);
   }
 
   /** A square mask of `size` chunks a side; remade only if the size changes. */
@@ -535,7 +666,7 @@ function farToTile(x, z, tx, tz, size) {
   return Math.hypot(dx, dz);
 }
 
-const SAND = 6;
+const SAND = 6, WHITE_LEAVES = 42, PINK_LEAVES = 517;
 /** The same shoreline ChunkGen draws: dry ground this close to the sea is sand. */
 const SEA_LEVEL = 100, BEACH_BAND = 4;
 const blockColours = new Map();
@@ -548,16 +679,43 @@ function colourOf(id) {
   return c;
 }
 
-/**
- * One flat face, its corners in any order round it; wound to face `n`.
- */
-function quad(out, a, b, c, d, n, colour) {
-  const base = out.position.length / 3;
-  for (const p of [a, b, c, d]) {
-    out.position.push(p[0], p[1], p[2]);
-    out.normal.push(n[0], n[1], n[2]);
-    out.color.push(colour.r, colour.g, colour.b);
+const inTile = (gx, gz, cells) => gx >= 0 && gz >= 0 && gx < cells && gz < cells;
+
+/** Geometry being gathered: corners, their normals and colours (the fourth: 1 dry, 0 water), and faces. */
+class Shape {
+  constructor() {
+    this.position = [];
+    this.normal = [];
+    this.color = [];
+    this.index = [];
   }
+
+  get count() {
+    return this.position.length / 3;
+  }
+
+  vertex(x, y, z, nx, ny, nz, colour, tone = 1, dry = 1) {
+    this.position.push(x, y, z);
+    this.normal.push(nx, ny, nz, 0);
+    this.color.push(colour.r * tone, colour.g * tone, colour.b * tone, dry);
+  }
+
+  /** Normals and colours in bytes: 20 bytes a corner where it was 36. */
+  geometry() {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(this.position, 3));
+    geo.setAttribute('normal', new THREE.BufferAttribute(Int8Array.from(this.normal, (v) => Math.round(v * 127)), 4, true));
+    geo.setAttribute('color', new THREE.BufferAttribute(Uint8Array.from(this.color, (v) => Math.round(Math.min(1, v) * 255)), 4, true));
+    geo.setIndex(this.index);
+    geo.computeBoundingSphere();
+    return geo;
+  }
+}
+
+/** One flat face, its corners in any order round it; wound to face `n`. */
+function quad(out, a, b, c, d, n, colour) {
+  const base = out.count;
+  for (const p of [a, b, c, d]) out.vertex(p[0], p[1], p[2], n[0], n[1], n[2], colour);
   // Which way round the corners go decides which side is the front.
   const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
   const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
@@ -566,11 +724,62 @@ function quad(out, a, b, c, d, n, colour) {
   else out.index.push(base, base + 2, base + 1, base, base + 3, base + 2);
 }
 
-/** A box of leaves: its top and four sides (never seen from below). */
-function leafBox(out, xa, za, xb, zb, bottom, top, col) {
-  quad(out, [xa, top, za], [xa, top, zb], [xb, top, zb], [xb, top, za], [0, 1, 0], col);
-  quad(out, [xb, bottom, za], [xb, top, za], [xb, top, zb], [xb, bottom, zb], [1, 0, 0], col);
-  quad(out, [xa, bottom, zb], [xa, top, zb], [xa, top, za], [xa, bottom, za], [-1, 0, 0], col);
-  quad(out, [xa, bottom, zb], [xb, bottom, zb], [xb, top, zb], [xa, top, zb], [0, 0, 1], col);
-  quad(out, [xb, bottom, za], [xa, bottom, za], [xa, top, za], [xb, top, za], [0, 0, -1], col);
+/** A crown's fourth colour: dry, and marked as leaves for the shader. */
+const LEAFY = 0.7;
+/** Where a crown's rings lie from its bottom (-1) to its top (1). */
+const CROWN_RINGS = [-0.8, -0.05, 0.62], CLUMP_RINGS = [-0.62, 0.42];
+
+/**
+ * A crown of leaves as a rounded lump: rings of `sides` corners and a point
+ * on top, no two the same, the light running round it. Open underneath,
+ * which is never seen from out here. A box of leaves cost 10 faces of its
+ * own; this is 15 to 30 triangles for a whole tree.
+ */
+function crown(out, x, y, z, r, below, above, colour, salt, sides, rings) {
+  const base = out.count, turn = salt * 6.283, tone = 0.78 + ((salt * 7.3) % 1) * 0.2;
+  rings.forEach((t, k) => {
+    const wide = r * Math.sqrt(1 - t * t), h = y + t * (t < 0 ? below : above);
+    for (let i = 0; i < sides; i++) {
+      const a = turn + ((i + k * 0.5) / sides) * 6.283, bump = 0.8 + ((salt * 53 + i * 0.37 + k * 0.61) % 1) * 0.42;
+      const nx = Math.cos(a), nz = Math.sin(a), ny = t + 0.45, l = 1 / Math.hypot(nx, ny, nz);
+      out.vertex(x + nx * wide * bump, h, z + nz * wide * bump, nx * l, ny * l, nz * l, colour, tone * (0.8 + 0.2 * (t + 1) * 0.75), LEAFY);
+    }
+  });
+  out.vertex(x, y + above * 0.88, z, 0, 1, 0, colour, tone * 1.06, LEAFY);
+  const tip = base + rings.length * sides;
+  for (let i = 0; i < sides; i++) {
+    const j = (i + 1) % sides;
+    for (let k = 0; k < rings.length - 1; k++) {
+      const a = base + k * sides + i, b = base + k * sides + j, c = a + sides, d = b + sides;
+      out.index.push(a, c, b, b, c, d);
+    }
+    const last = base + (rings.length - 1) * sides;
+    out.index.push(last + i, tip, last + j);
+  }
+}
+
+/** A trunk, three-sided. */
+function post(out, x, z, half, bottom, top, colour) {
+  const base = out.count;
+  for (let i = 0; i < 3; i++) {
+    const nx = Math.cos(i * 2.094), nz = Math.sin(i * 2.094);
+    out.vertex(x + nx * half, bottom, z + nz * half, nx, 0, nz, colour, 0.85);
+    out.vertex(x + nx * half, top, z + nz * half, nx, 0, nz, colour, 0.7);
+  }
+  for (let i = 0; i < 3; i++) {
+    const a = base + i * 2, b = base + ((i + 1) % 3) * 2;
+    out.index.push(a, a + 1, b, b, a + 1, b + 1);
+  }
+}
+
+/** How wide and deep the real tree's leaves are round the top of its trunk (ChunkGen's treeShape and plantGiant). */
+function crownSize(tree) {
+  if (tree.giant) {
+    if (tree.form === 'spire') return { r: tree.crown * 0.85, below: tree.trunk * 0.5, above: 6 };
+    if (tree.form === 'tiered') return { r: tree.crown, below: tree.trunk * 0.4, above: 5 };
+    return { r: tree.crown + 1, below: 5, above: 5 };
+  }
+  const canopy = tree.canopy ?? 2;
+  if (tree.size === 'tall' || tree.size === 'towering') return { r: canopy + 0.9, below: canopy, above: canopy * 0.8 + 1.6 };
+  return { r: canopy + 0.8, below: 1.2, above: 3 };
 }

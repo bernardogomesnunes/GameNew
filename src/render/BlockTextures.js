@@ -711,40 +711,56 @@ function litter(c, recipe, salt, depth) {
 }
 
 /**
- * Leaves: a canopy of little leaves overlapping, each lit on its upper side,
- * coloured from `flecks` — yellow-green in the sun, blue-green in shade —
- * over the dark of the canopy behind them. `blossom` scatters flowers among
- * them; `holes` lets a pixel of light through.
+ * A canopy: `leaves` pointed leaves hanging over one another like shingles,
+ * each `long` pixels, with a lit half, a shaded half and its own shadow on the
+ * leaf under it, coloured from `flecks`, over the dark of the crown behind.
+ * They used to be round dabs in one tone, which from ten blocks off was a
+ * flat colour (owner: "they do not look like leaves now. Specially the pink
+ * ones they look like a big block"). `blossom` lays that many little
+ * flowers over them, in `petals` colours. Where nothing hangs, the odd pixel
+ * is a real gap.
  */
 function leaves(c, recipe, salt, depth) {
-  const fl = recipe.flecks ?? [[1, 1, 1]];
-  each((x, y) => { const i = at(x, y); c.L[i] = 1 - depth * 0.8; setTint(c, x, y, [0.86, 0.96, 0.92]); });
-  for (let l = 0; l < recipe.leaves; l++) {
-    const cx = hash01(l, 3, salt) * TILE, cy = hash01(l, 5, salt) * TILE;
-    const rx = 1.3 + hash01(l, 7, salt) * 1.1, ry = 0.9 + hash01(l, 9, salt) * 0.8, turn = hash01(l, 11, salt) < 0.5;
-    const t = pick(fl, hash01(l, 13, salt)), tone = 0.9 + hash01(l, 15, salt) * 0.24;
-    for (let dy = -3; dy <= 3; dy++) {
-      for (let dx = -3; dx <= 3; dx++) {
-        const ex = turn ? dy : dx, ey = turn ? dx : dy;
-        if ((ex / rx) ** 2 + (ey / ry) ** 2 > 1) continue;
-        const i = at(cx + dx, cy + dy);
-        c.L[i] = tone * (dy > 0 ? 1.12 : dy < 0 ? 0.92 : 1);
+  const fl = recipe.flecks ?? [[1, 1, 1]], long = recipe.long ?? 7, wide = recipe.wide ?? 2.2;
+  // Shadows lie over one another only so far: past this a gap reads as a dark speck.
+  const cover = new Uint8Array(TILE * TILE), dark = 1 - depth * 1.75;
+  each((x, y) => { c.L[at(x, y)] = 1 - depth * (1.35 + 0.3 * hash01(x >> 1, y >> 1, salt)); setTint(c, x, y, recipe.deep ?? [0.86, 0.96, 0.94]); });
+  const hang = Array.from({ length: recipe.leaves }, (_, l) => ({ l, x: hash01(l, 3, salt) * TILE, y: ((l + hash01(l, 5, salt)) / recipe.leaves) * TILE }));
+  for (const { l, x, y } of hang) { // from the foot up, so the upper lies over the lower
+    const a = -1.571 + (hash01(l, 7, salt) - 0.5) * 2.3, ca = Math.cos(a), sa = Math.sin(a);
+    const len = long * (0.8 + hash01(l, 9, salt) * 0.4), w = wide * (0.85 + hash01(l, 11, salt) * 0.3);
+    const t = pick(fl, hash01(l, 13, salt)), tone = 1 + (hash01(l, 15, salt) - 0.5) * depth * 1.1, lit = ca >= 0 ? 1 : -1;
+    const across = (dx, dy) => {
+      const u = (dx * ca + dy * sa) / len, v = -dx * sa + dy * ca;
+      return u >= 0 && u <= 1 && Math.abs(v) <= w * Math.sin(Math.PI * u ** 0.75) + 0.15 ? { u, v: v * lit } : null;
+    };
+    const R = Math.ceil(len) + 1;
+    for (let dy = -R; dy <= R; dy++) {
+      for (let dx = -R; dx <= R; dx++) {
+        const i = at(x + dx, y + dy), here = across(dx, dy);
+        if (!here) { if (across(dx, dy + 1)) c.L[i] = Math.max(dark, c.L[i] * (1 - depth * 0.8)); continue; }
+        c.L[i] = tone * (here.v > 0.35 ? 1 + depth * 0.6 : here.v < -0.35 ? 1 - depth * 0.45 : 1 - depth * 0.1) * (here.u > 0.82 ? 1 + depth * 0.3 : 1);
         c.T[i * 3] = t[0]; c.T[i * 3 + 1] = t[1]; c.T[i * 3 + 2] = t[2];
+        cover[i] = 1;
       }
     }
   }
+  const petals = recipe.petals ?? [[1.2, 1.2, 1.2]];
   for (let b = 0; b < (recipe.blossom ?? 0); b++) {
-    const x = Math.floor(hash01(b, 19, salt) * TILE), y = Math.floor(hash01(b, 23, salt) * TILE);
-    for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) {
-      const i = at(x + dx, y + dy);
-      c.L[i] = dx || dy ? 1.25 : 1.1;
-      setTint(c, x + dx, y + dy, dx || dy ? [1.3, 1.0, 1.55] : [1.4, 1.25, 0.6]);
+    const x = Math.floor(hash01(b, 19, salt) * TILE), y = Math.floor(((b + hash01(b, 23, salt)) / recipe.blossom) * TILE), t = pick(petals, hash01(b, 27, salt));
+    for (let dy = -3; dy <= 2; dy++) {
+      for (let dx = -2; dx <= 2; dx++) {
+        const i = at(x + dx, y + dy), out = Math.abs(dx) + Math.abs(dy);
+        if (out > 2) { if (Math.abs(dx) + Math.abs(dy + 1) <= 2) c.L[i] = Math.max(dark, c.L[i] * (1 - depth * 0.7)); continue; } // its shadow
+        c.L[i] = out === 0 ? 0.92 : 1 + depth * (dy > 0 ? 0.4 : dy < 0 ? -0.25 : 0.1);
+        const col = out === 0 ? recipe.heart ?? [1.1, 0.7, 0.6] : t;
+        c.T[i * 3] = col[0]; c.T[i * 3 + 1] = col[1]; c.T[i * 3 + 2] = col[2];
+        cover[i] = 1;
+      }
     }
   }
-  for (let h = 0; h < (recipe.holes ?? 0); h++) {
-    const x = Math.floor(hash01(h, 37, salt) * TILE), y = Math.floor(hash01(h, 41, salt) * TILE);
-    c.L[at(x, y)] = 1.3;
-  }
+  const open = recipe.open ?? 0.5;
+  each((x, y) => { if (!cover[at(x, y)] && Math.min(x, y, TILE - 1 - x, TILE - 1 - y) > 1 && hash01(x >> 1, y >> 1, salt + 9) < open) c.A[at(x, y)] = 0; });
 }
 
 /** Grass from above: short blades, some lit, some in the shade of others. */
@@ -1031,7 +1047,7 @@ function cutouts(c, recipe, salt) {
   }
   const bite = recipe.bite ?? 0;
   each((x, y) => {
-    if (Math.min(x, n - 1 - x) + Math.min(y, n - 1 - y) < bite) c.A[y * n + x] = 0;
+    if (Math.min(x, n - 1 - x) + Math.min(y, n - 1 - y) < bite + (hash01(x, y, salt + 3) < 0.4 ? 1 : 0)) c.A[y * n + x] = 0;
   });
   // What a hole shows when it is blurred into the next mip down: canopy shadow.
   for (let i = 0; i < n * n; i++) if (!c.A[i]) c.L[i] = 0.5;

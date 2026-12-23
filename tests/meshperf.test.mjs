@@ -68,6 +68,29 @@ function deepAndSurface(chunk) {
   ok(`a sealed cave at a chunk's corner is deep, not open to the sky (${s.deep} deep quads)`, s.deep === 4 && s.surface === 1);
 }
 
+// --- a wood whose crowns meet is no cave roof --------------------------------
+// Leaves over every column of a chunk sealed the ground below them, and from
+// 80 blocks away there was a hole to the sky between the trunks.
+
+{
+  const world = new World({ sizeX: 48, sizeZ: 48, height: 32 });
+  for (let x = 0; x < 48; x++) for (let z = 0; z < 48; z++) {
+    for (let y = 0; y < 10; y++) world.setBlock(x, y, z, STONE);
+    for (let y = 18; y < 21; y++) world.setBlock(x, y, z, 5);
+  }
+  const mesher = new ChunkMesher(scene);
+  const chunk = world.getChunk(1, 1);
+  mesher.rebuild(world, chunk);
+  const s = deepAndSurface(chunk);
+  let floor = false;
+  for (const m of chunk.mesh.values()) {
+    const p = m.geometry.attributes.position, n = m.geometry.attributes.normal;
+    if (!m.userData.deep) for (let i = 0; i < p.count; i++) if (p.getY(i) === 10 && n.getY(i) > 0) floor = true;
+  }
+  ok('the ground under a closed roof of leaves is drawn from any distance', floor);
+  ok(`the faces inside the leaves are still only drawn up close (${s.deep} deep quads)`, s.deep > 0 && s.surface <= 16 * 16 * 2 + 1);
+}
+
 // --- a real world: most of the triangles are sealed, and it builds fast ------
 
 {

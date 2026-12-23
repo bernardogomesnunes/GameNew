@@ -198,6 +198,16 @@ export class ChunkGen {
 
   /** The ground height at a column, before anything is planted on it. */
   heightAt(x, z) {
+    // Its sea, its river and its stream each ask for a column's height over again.
+    if (this.lastX !== x || this.lastZ !== z) {
+      this.lastHeight = this.heightOfColumn(x, z);
+      this.lastX = x;
+      this.lastZ = z;
+    }
+    return this.lastHeight;
+  }
+
+  heightOfColumn(x, z) {
     // The Future's city stands on level ground (world/future.js).
     if (inFuture(x, this.biomes.centreX)) return FUTURE_GROUND;
     const { weights: biomeWeights, terrainWeights, massif } = this.biomes.weigh(x, z);

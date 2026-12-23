@@ -152,6 +152,16 @@ export class BiomeMap {
    * separate so mountain biomes cannot create a second height blob.
    */
   weigh(x, z) {
+    // One column is asked about several times running (its height, its biome,
+    // its river, its stream), so the last answer is kept. Read it, never write it.
+    const last = this.lastWeigh;
+    if (last !== undefined && last.x === x && last.z === z && last.centreX === this.centreX && last.centreZ === this.centreZ) return last.answer;
+    const answer = this.weighColumn(x, z);
+    this.lastWeigh = { x, z, centreX: this.centreX, centreZ: this.centreZ, answer };
+    return answer;
+  }
+
+  weighColumn(x, z) {
     const { temp, wet } = this.climate(x, z);
     // The Past (world/past.js) and the Future (world/future.js): their own
     // biomes there, and only there.

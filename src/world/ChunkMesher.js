@@ -324,6 +324,8 @@ const SHINE_POWER = 14, SHINE_SPEC = 1.2, SHINE_LIFT = 0.32;
 export const WIND = { value: 0 };
 /** How far a leaf sways, in blocks. */
 const SWAY = 0.045;
+/** How far a leaf block's corners are pushed about, in blocks, end to end. */
+const RUFFLE = 0.5;
 
 function withBlockTextures(mat) {
   const { texture, bumps } = blockTextureArray();
@@ -359,6 +361,12 @@ function withBlockTextures(mat) {
       vLayer = layer;
       if ( ${isLeaf} ) {
         vec3 wp = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;
+        // Every corner of the leaves is pushed out of its square by where it is
+        // in the world, so blocks still meet but a crown has no straight
+        // edges. No triangle is added for it.
+        vec3 cn = mod( floor( wp + 0.5 ), 61.0 );
+        vec3 push = fract( sin( vec3( dot( cn, vec3( 12.99, 78.23, 37.72 ) ), dot( cn, vec3( 39.35, 11.14, 83.16 ) ), dot( cn, vec3( 73.16, 52.24, 9.15 ) ) ) ) * 43758.5453 ) - 0.5;
+        transformed += push * vec3( ${RUFFLE.toFixed(2)}, ${(RUFFLE * 0.8).toFixed(2)}, ${RUFFLE.toFixed(2)} );
         float t = wind * 1.3 + wp.x * 0.35 + wp.z * 0.27;
         transformed.x += ${SWAY.toFixed(3)} * sin( t ) + ${(SWAY * 0.4).toFixed(3)} * sin( t * 2.3 + wp.y );
         transformed.z += ${(SWAY * 0.7).toFixed(3)} * cos( t * 0.8 + wp.y * 0.5 );
@@ -427,7 +435,7 @@ function withBlockTextures(mat) {
     `).replace('#include <color_fragment>', `
       #include <color_fragment>
       vec2 tileAt = fract(vTileUv);
-      bool strewn = ${isStrewn};
+      bool strewn = ${isStrewn}, leafy = ${isLeaf.replaceAll('layer', 'vLayer')};
       if (strewn) {
         vec2 cell = floor(vMistWorld.xz);
         float pick = landHash(vec3(cell.x * 1.7, 3.0, cell.y * 2.3)) * 8.0;
@@ -444,12 +452,13 @@ function withBlockTextures(mat) {
         // The last mip is the tile's average: draw nearer to it with distance.
         vec3 plain = textureLod(blockTiles, vec3(0.5, 0.5, vLayer), 9.0).rgb;
         float away = smoothstep(14.0, 80.0, length(vViewPosition));
-        diffuseColor.rgb *= mix(plain, tile.rgb, mix(lookDetail.x, lookDetail.y, away)) * ${TILE_SCALE.toFixed(1)};
+        diffuseColor.rgb *= mix(plain, tile.rgb, leafy ? mix(1.0, 0.7, away) : mix(lookDetail.x, lookDetail.y, away)) * ${TILE_SCALE.toFixed(1)};
       }
       {
         // Broad patches over the land (vMistWorld is the low mist's world position).
-        float broad = landNoise(vMistWorld * 0.031) - 0.5, small = landNoise(vMistWorld * 0.13 + 7.0) - 0.5;
-        diffuseColor.rgb *= 1.0 + lookPatch * (1.3 * broad + 0.8 * small);
+        float broad = landNoise(vMistWorld * 0.031) - 0.5, small = landNoise(vMistWorld * (leafy ? 0.62 : 0.13) + 7.0) - 0.5;
+        // On leaves the small patches are clumps of a crown, lit and shaded across its blocks.
+        diffuseColor.rgb *= 1.0 + lookPatch * (1.3 * broad + (leafy ? 7.0 : 0.8) * small);
         diffuseColor.rgb *= vec3(1.0 + lookPatch * 0.55 * broad, 1.0, 1.0 - lookPatch * 0.7 * broad);
       }
     `).replace('#include <opaque_fragment>', `
@@ -473,7 +482,7 @@ function withBlockTextures(mat) {
     `);
   };
   // Changing the shader invalidates anything already compiled for it.
-  mat.customProgramCacheKey = () => 'block-tiles-v5';
+  mat.customProgramCacheKey = () => 'block-tiles-v6';
   mat.needsUpdate = true;
   return mat;
 }
@@ -868,7 +877,7 @@ export class ChunkMesher {
               if (face && LEAFY[self] && other === AIR) face |= EXPOSED;
               if (!face) { mask[n] = 0; continue; }
               const f = idx + step;
-              if (!sky[f]) face |= DEEP;
+              if (sky[f] !== 1) face |= DEEP;
               // Sealed caves go without: they are most of a chunk's faces,
               // seen only from inside them, and splitting them for shadow
               // would cost more than everything on the surface. So do faces
@@ -1030,6 +1039,11 @@ export class ChunkMesher {
    * this can't reach go in a separate deep mesh, which Game only draws
    * near the player (see DEEP_RANGE there). A cave that opens to the
    * surface is reached, so its walls stay in the ordinary mesh.
+   *
+   * Leaves let the sky through (2, where open cells are 1): under a wood
+   * whose crowns meet, the ground counted as a sealed cave, and from more
+   * than DEEP_RANGE away there was a hole to the sky between the trunks. The
+   * faces inside a crown, leaf against leaf, are still deep.
    */
   skyFill(top) {
     const P2 = PAD * PAD;
@@ -1043,7 +1057,7 @@ export class ChunkMesher {
     const seedRow = (top + 2) * P2;
     for (let idx = seedRow; idx < seedRow + P2; idx++) {
       const id = vol[idx];
-      if (id >= 0 && OPEN[id]) { sky[idx] = 1; stack[sp++] = idx; }
+      if (id >= 0 && (OPEN[id] || CUTOUT[id])) { sky[idx] = OPEN[id] ? 1 : 2; stack[sp++] = idx; }
     }
     while (sp) {
       const idx = stack[--sp];
@@ -1062,12 +1076,12 @@ export class ChunkMesher {
     function visit(n, at) {
       if (sky[n]) return at;
       const id = vol[n];
-      if (id < 0 || !OPEN[id]) return at;
+      if (id < 0 || !(OPEN[id] || CUTOUT[id])) return at;
       // fillPadded copies edge neighbours, but not the four corner columns.
       // Their empty padding must not connect sealed caves to the sky.
       const cx = n % PAD, cz = ((n / PAD) | 0) % PAD;
       if ((cx === 0 || cx === PAD - 1) && (cz === 0 || cz === PAD - 1)) return at;
-      sky[n] = 1;
+      sky[n] = OPEN[id] ? 1 : 2;
       stack[at] = n;
       return at + 1;
     }
@@ -1539,10 +1553,10 @@ export class ChunkMesher {
     let buried = 0;
     for (let k = 0; k < 6; k++) if (vol[idx + NEIGHBOURS[k]] > 0) buried++;
     const canopy = vol[idx + 2 * S[1]] > 0 ? LEAF_UNDER_CANOPY : 0;
-    const light = face * (1 - LEAF_BURIED * buried - canopy) * (0.95 + 0.22 * hash3(x, y, z));
+    const light = face * (1 - LEAF_BURIED * buried - canopy) * (1.02 + 0.08 * hash3(x, y, z));
     // A lean of hue per tree (near enough: per few blocks), and a little
     // per leaf — warmer here, cooler there.
-    const lean = (hashInt(x >> 2, z >> 2) - 0.5) * 0.2 + (hash3(z, x, y) - 0.5) * 0.1;
+    const lean = (hashInt(x >> 2, z >> 2) - 0.5) * 0.13 + (hash3(z, x, y) - 0.5) * 0.05;
     const t = this.tone;
     t[0] = col.r * light * (1 + lean); t[1] = col.g * light * (1 + lean * 0.25); t[2] = col.b * light * (1 - lean);
     return t;
