@@ -38,16 +38,13 @@
  *   litter    fallen leaves and twigs, N of them
  *   clumps    moss: soft cushions, lit on top
  *   strata    clay: faint layers
- *   cobbles   rounded stones of mixed sizes bedded in earth, `moss` in the gaps
- *   lines     'brick' (courses of bricks), 'ashlar' (big cut blocks), 'planks' (boards)
- *   mortar    the colour of a brick's mortar, as a multiplier of the brick's
+ *   cobbles   round stones of mixed sizes in dark gaps, N across for the big ones
+ *   lines     'ashlar' (big cut blocks), 'planks' (boards)
  *   bark      N furrows wandering up a trunk (with `knots`); `birch` for white bark
  *   rings     growth rings round the middle, every N pixels — a log's end
  *   heart     the colour of the wood inside the bark, as a multiplier
  *   top       a recipe of its own for the top and bottom faces
  *   leaves    a canopy: N little leaves overlapping, `blossom` for flowers among them
- *   veins     // Calm slabs. Veins repeated as a diagonal scratch on every block of a wall.
-  marble:    { clods: 3, crack: 0.25, sealed: 0.92, tints: 0.12, edge: 0.05, depth: 0.09, rampStep: 0.02 },
  *   plate     a metal block: bevelled plate with a brushed face and a sheen
  *   band      gold trim: rails top and bottom, a groove and studs between
  *   beams     timber framing: dark beams N pixels wide round the edge and across
@@ -140,7 +137,7 @@ export const TEXTURES = {
 /**
  * Blocks that share a glyph (the mark drawn in the bag) but not a look. Dark
  * Stone is "stone" to the bag but is cut into blocks for a castle; Dark Brick
- * has darker mortar than red brick; the ores are stone with metal in it.
+ * is laid like red brick; the ores are stone with metal in it.
  * Keyed by block name; each is a whole recipe, not a patch on the glyph's.
  */
 export const BLOCK_TEXTURES = {
@@ -150,7 +147,7 @@ export const BLOCK_TEXTURES = {
   // Keep the approved pale stone's quieter surface independent of rough rock.
   'White Stone': { clods: 5, clodRows: 6, crack: 0.8, sealed: 0.65, lip: 2, tints: 0.15, depth: 0.12, bump: 0.25, rampStep: 0.025 },
   // The Stone Kingdom. Four dark materials that used to read as one grey:
-  // big cut blocks with cool flecks; small warm bricks in darker mortar;
+  // big cut blocks; small warm bricks;
   // glassy purple-black with a sheen; and black basalt setts.
   // Big cut stones, squared and coursed (#19) — the dark stone's ashlar in
   // pale grey, quieter.

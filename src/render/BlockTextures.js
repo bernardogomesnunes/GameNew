@@ -206,7 +206,6 @@ function paint(recipe, spec, salt) {
   if (recipe.furrows) furrows(c, recipe, salt, depth);
   if (recipe.pebbles) pebbles(c, recipe, salt, depth);
   if (recipe.cobbles) cobbles(c, recipe, salt, depth);
-  if (recipe.lines === 'brick') bricks(c, recipe, salt, depth);
   if (recipe.lines === 'ashlar') ashlar(c, recipe, salt, depth);
   if (recipe.lines === 'planks') planks(c, recipe, salt, depth);
   if (recipe.bark) (recipe.birch ? birch : bark)(c, recipe, salt, depth);
@@ -219,7 +218,6 @@ function paint(recipe, spec, salt) {
     // meeting itself at the edges, so a pavement of them runs on unbroken.
     if (recipe.wave) wave(c);
   }
-  if (recipe.veins) veins(c, recipe, salt, depth);
   if (recipe.plate) plate(c, recipe, salt, depth);
   if (recipe.band) trimBand(c, recipe, salt, depth);
   if (recipe.facets) facets(c, recipe, salt, depth);
@@ -374,40 +372,6 @@ function cobbles(c, recipe, salt, depth) {
     shade(c, x, y, f);
     lift(c, x, y, 0.35 + 0.65 * Math.sqrt(Math.max(0, 1 - bestT * bestT)));
     tint(c, x, y, best.hue < 0.25 ? WARM : best.hue > 0.8 ? COOL : [1, 1, 1], recipe.tints ?? 1);
-  });
-}
-
-/**
- * Brick: courses of bricks 16 long and 8 high, the joints staggered, two
- * pixels of mortar under and beside each. Each brick is fired a shade and a
- * hue of its own — a little orange, a little burnt — with its top edge
- * catching the light and its foot in shadow. The mortar is its own colour
- * (`mortar`): pale on red brick, darker than the brick on the Dark Brick.
- */
-function bricks(c, recipe, salt, depth) {
-  const CH = 8, BL = 16, M = 2;
-  const mortar = recipe.mortar ?? [1.4, 1.4, 1.4];
-  each((x, y, px, py) => {
-    const course = Math.floor(y / CH), off = course % 2 ? BL / 2 : 0;
-    const bx = (x + off) % BL, by = y % CH;
-    if (by < M || bx < M) {
-      const f = by === M - 1 && bx >= M ? 0.8 : 1;   // the brick above shades the joint's top
-      shade(c, x, y, f * (0.94 + hash01(x, y, salt + 61) * 0.12));
-      setTint(c, x, y, mortar);
-      lift(c, x, y, 0);
-      return;
-    }
-    const id = course * 7 + Math.floor((x + off) / BL) % (TILE / BL);
-    const h = hash01(id, 1, salt), h2 = hash01(id, 2, salt);
-    let f = 0.86 + h * 0.26;
-    if (by === CH - 1) f *= 1.12;
-    else if (by === M) f *= 0.8;
-    if (bx === M) f *= 1.05;
-    else if (bx === BL - 1) f *= 0.88;
-    f *= 1 + (vnoise(px, py, 16, 16, salt + 3) - 0.5) * 0.14;
-    shade(c, x, y, f);
-    tint(c, x, y, h2 < 0.22 ? [1.08, 0.92, 0.84] : h2 < 0.4 ? [0.9, 0.86, 0.9] : h2 < 0.5 ? [1.05, 1.0, 0.88] : [1, 1, 1]);
-    lift(c, x, y, by === CH - 1 || by === M || bx === M || bx === BL - 1 ? 0.75 : 1);
   });
 }
 
@@ -593,28 +557,6 @@ function wave(c) {
     const mid = n / 2 + Math.sin((p.x / n) * Math.PI * 2) * n * 0.22;
     if (Math.abs(wrapd(p.y - mid)) > n * 0.2) continue;
     c.T[i * 3] = WAVE_STONE[0]; c.T[i * 3 + 1] = WAVE_STONE[1]; c.T[i * 3 + 2] = WAVE_STONE[2];
-  }
-}
-
-/**
- * Marble: veins that meander diagonally across the slab and meet themselves
- * at its edges, a soft main vein and a fainter one, coloured `vein`.
- */
-function veins(c, recipe, salt, depth) {
-  const vein = recipe.vein ?? [0.8, 0.8, 0.8];
-  for (let v = 0; v < recipe.veins; v++) {
-    // All one way, as marble's veins are — two directions cross into crazy paving.
-    const k = 1, dir = -1, off = v / recipe.veins + hash01(v, 7, salt) * 0.2;
-    const strength = v === 0 ? 0.8 : 0.4;
-    each((x, y, px, py) => {
-      const warp = (fbm(px, py, salt + v * 13, 2, 3) - 0.5) * 22;
-      const phase = ((px + dir * py + warp) * k) / TILE + off;
-      const dist = Math.abs(((phase % 1) + 1) % 1 - 0.5) * (TILE / k);
-      // Thick where the warp bunches the vein up, wisp-thin where it stretches.
-      const width = 0.35 + 1.1 * fbm(px, py, salt + v * 17 + 5, 2, 2);
-      if (dist < width) { shade(c, x, y, 1 - depth * strength); tint(c, x, y, vein, strength); }
-      else if (dist < width + 1.4) { shade(c, x, y, 1 - depth * strength * 0.35); tint(c, x, y, vein, strength * 0.35); }
-    });
   }
 }
 
