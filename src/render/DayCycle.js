@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { SKY } from '../config/palette.js';
-import { SkyDome, heightFog, mistAt } from './atmosphere.js';
+import { SkyDome, heightFog, mistAt, waterSky } from './atmosphere.js';
 
 /**
  * Day and night. Requested directly: "night and day is pretty standard, and
@@ -104,12 +104,12 @@ export function daylightAt(time) {
     // Less fill and more sun than before tone mapping came in (see
     // atmosphere.js): the contrast between a lit face and a shaded one is
     // most of what makes a wall read as solid.
-    ambient: 0.15 + 0.33 * day,
+    ambient: 0.15 + 0.77 * day,
     // Up quickly at sunrise and late to go at sunset, so the low gold light
     // gets a real share of the day.
-    sun: 1.3 * smooth(-0.05, 0.12, e),
+    sun: 1.75 * smooth(-0.05, 0.12, e),
     moon: 0.3 * (1 - day),
-    hemi: 0.08 + 0.42 * day,
+    hemi: 0.08 + 0.67 * day,
     // Out as soon as the sky starts going dark, not once it's black.
     // Reported directly: "Stars should start appearing in the sky as soon
     // as the sky goes dark."
@@ -168,6 +168,8 @@ export class DayCycle {
     this.atmosphere = true;
 
     this.sky = new THREE.Color();
+    /** Toward the sun, unit length (render/SunShadows.js). */
+    this.sunDir = new THREE.Vector3(0, 1, 0);
     this.zenith = new THREE.Color();
     this.cloudColor = new THREE.Color();
     this.apply();
@@ -197,7 +199,7 @@ export class DayCycle {
     this.moonLight.intensity = l.moon;
     this.hemi.intensity = this.nightSight ? Math.max(l.hemi, NIGHT_SIGHT_HEMI) : l.hemi;
     // The shade is lit by the sky overhead, not the pale horizon: cool.
-    this.hemi.color.copy(this.sky).lerp(this.zenith, 0.55);
+    this.hemi.color.copy(this.sky).lerp(this.zenith, 0.3);
     this.hemi.groundColor.copy(GROUND_NIGHT).lerp(GROUND_DAY, l.day);
     this.cloudColor.copy(CLOUD_NIGHT).lerp(CLOUD_DAY, l.day).lerp(CLOUD_DUSK, l.dusk * 0.7);
     this.clouds?.setColor?.(this.cloudColor);
@@ -206,11 +208,15 @@ export class DayCycle {
     const a = (this.time - 0.25) * Math.PI * 2;
     const dir = new THREE.Vector3(Math.cos(a), Math.sin(a), 0.35).normalize();
 
+    this.sunDir.copy(dir);
+
     const dome = this.dome.uniforms;
     dome.horizon.value.copy(this.sky);
     dome.zenith.value.copy(this.zenith);
     dome.mid.value.copy(MID_NIGHT).lerp(MID_DAY, l.day).lerp(MID_DUSK, l.dusk * 0.75);
     dome.wash.value.copy(WASH_NIGHT).lerp(WASH_DAY, l.day).lerp(WASH_DUSK, l.dusk * 0.8);
+    // What water mirrors: the sky a little above the horizon. Divided back out of the exposure's reach by eye.
+    waterSky.value.copy(this.sky).lerp(dome.mid.value, 0.55).multiplyScalar(0.8);
     dome.night.value = 1 - l.day;
     // Sun rays: faint by day, strong as it rises and sets.
     dome.rays.value = 0.25 + 0.9 * l.dusk;

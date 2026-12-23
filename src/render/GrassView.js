@@ -58,7 +58,7 @@ function tuftGeometry() {
       bx + lx * bend, tall, bz + lz * bend,
     );
     const tip = 1.2 + rnd() * 0.15;
-    col.push(0.62, 0.66, 0.6, 0.62, 0.66, 0.6, 0.98, 1, 0.95, 0.98, 1, 0.95, tip, tip * 1.02, tip * 0.82);
+    col.push(0.8, 0.86, 0.76, 0.8, 0.86, 0.76, 1, 1.02, 0.95, 1, 1.02, 0.95, tip, tip * 1.02, tip * 0.82);
     idx.push(b, b + 1, b + 2, b, b + 2, b + 3, b + 3, b + 2, b + 4);
   }
   const g = new THREE.BufferGeometry();
@@ -91,12 +91,18 @@ export class GrassView {
             transformed.x += sway * 0.05 * bendY;
             transformed.z += sway * 0.035 * bendY;
           #endif`);
+      // Lit from above on both sides. A double-sided material turns the
+      // normal over on the back of a blade, which lit half of them from
+      // below: nearly black against their own turf.
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize( vNormal );');
     };
     this.material = material;
     this.geometry = tuftGeometry();
     this.mesh = new THREE.InstancedMesh(this.geometry, material, MAX_TUFTS);
     this.mesh.count = 0;
     this.mesh.frustumCulled = false;
+    this.mesh.receiveShadow = true;
     this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     this.mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(MAX_TUFTS * 3), 3);
     scene.add(this.mesh);

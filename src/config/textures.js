@@ -75,7 +75,7 @@ export const TEXTURES = {
                // Hytale's way (asked for directly, with a picture): clean
                // tufts in two or three tones, no grain, and a few tiny
                // flowers in pink, lilac, white and butter.
-               top: { tufts: 70, flowers: 4, bloom: [[1.5, 1.05, 1.3], [1.25, 1.15, 1.55], [1.45, 1.42, 1.38], [1.5, 1.35, 0.85]], depth: 0.34 } },
+               top: { tufts: 54, flowers: 3, bloom: [[1.5, 1.05, 1.3], [1.25, 1.15, 1.55], [1.45, 1.42, 1.38], [1.5, 1.35, 0.85]], depth: 0.22 } },
   moss:      { clumps: 18, marks: 24, flecks: [[1.15, 1.12, 0.7], [0.82, 0.95, 0.9]], depth: 0.34, mottle: 0.14, speck: 0.06 },
   litter:    { litter: 70, marks: 30, flecks: EARTH_FLECKS, depth: 0.38, mottle: 0.14, speck: 0.08 },
   // Chunky clods with a lit upper edge and a few pebbles, in place of a
@@ -87,7 +87,7 @@ export const TEXTURES = {
   sand:      { ripples: 3, hue: 0.12, marks: 18, flecks: [[0.86, 0.8, 0.74], [1.06, 1.04, 1.02]], depth: 0.14, mottle: 0.04, speck: 0.015 },
   gravel:    { pebbles: 6, marks: 10, flecks: [[1.06, 1.0, 0.9], [0.9, 0.95, 1.06], [1.14, 1.06, 0.94], [0.72, 0.72, 0.75], [1.12, 1.1, 1.08]], depth: 0.42, speck: 0.05 },
   clay:      { strata: 4, marks: 16, flecks: [[1.06, 1.0, 0.94], [0.9, 0.94, 1.0]], depth: 0.16, mottle: 0.08, speck: 0.03 },
-  stone:     { rockFaces: 3, fractured: true, hue: 0.12, depth: 0.18, speck: 0.1, rampStep: 0.035, bump: 0.2 },
+  stone:     { rockFaces: 3, fractured: true, hue: 0.12, depth: 0.13, speck: 0.06, rampStep: 0.035, bump: 0.2 },
   // The first cobblestone, exactly (render/legacyCobble.js): asked for twice.
   // Painted at the full 32px with the same stones: four times as many to a
   // face ("more cobble per square").
@@ -123,7 +123,7 @@ export const TEXTURES = {
   // trees have and be somehow more rounded instead of sharp cubes." `gaps`
   // are real holes you see through, and `bite` takes the corners off each
   // face so a canopy's edge reads soft instead of as a row of squares.
-  leaf:      { leaves: 120, flecks: [[1.1, 1.08, 0.9], [1, 1, 1], [0.9, 0.98, 1.06]], depth: 0.4, speck: 0.04, holes: 6, gaps: 14, bite: 6 },
+  leaf:      { leaves: 120, flecks: [[1.1, 1.08, 0.9], [1, 1, 1], [0.94, 0.99, 1.03]], depth: 0.28, speck: 0.03, holes: 4, gaps: 14, bite: 6 },
   water:     { ripples: 2, mottle: 0.08, depth: 0.08, speck: 0.02 },
   pane:      { frame: 2, depth: 0.22, speck: 0.01 },
   crystal:   { facets: 3, sheen: [1.3, 1.15, 1.4], depth: 0.3, speck: 0.02 },
@@ -172,9 +172,9 @@ export const BLOCK_TEXTURES = {
                      top: { rings: 3, heart: [1.04, 0.98, 0.86], depth: 0.2, speck: 0.03, lift: 0 } },
   'Dark Log':      { strips: 1, dashes: 20, marks: 6, flecks: [[0.86, 0.95, 0.82]], depth: 0.5, bump: 0.7,
                      top: { rings: 2.5, heart: [1.85, 1.7, 1.55], depth: 0.25, speck: 0.04, lift: 0 } },
-  'White Leaves':  { leaves: 100, flecks: [[1.02, 1.02, 1.02], [1, 1, 1], [0.93, 0.95, 0.97]], depth: 0.26, holes: 6, gaps: 14, bite: 6 },
-  'Pink Leaves':   { leaves: 100, blossom: 10, flecks: [[1.06, 0.96, 1.0], [1, 1, 1], [0.96, 1.02, 1.04]], depth: 0.28, holes: 6, gaps: 14, bite: 6 },
-  'Dark Leaves':   { leaves: 140, flecks: [[1.08, 1.1, 0.86], [1, 1, 1], [0.84, 0.98, 1.06]], depth: 0.46, speck: 0.04, holes: 4, gaps: 12, bite: 6 },
+  'White Leaves':  { leaves: 100, flecks: [[1.02, 1.02, 1.02], [1, 1, 1], [0.97, 0.98, 1.0]], depth: 0.12, holes: 3, gaps: 14, bite: 6 },
+  'Pink Leaves':   { leaves: 100, blossom: 10, flecks: [[1.06, 0.96, 1.0], [1, 1, 1], [1.0, 0.98, 1.02]], depth: 0.14, holes: 3, gaps: 14, bite: 6 },
+  'Dark Leaves':   { leaves: 140, flecks: [[1.08, 1.1, 0.86], [1, 1, 1], [0.92, 1.0, 1.04]], depth: 0.32, speck: 0.04, holes: 4, gaps: 12, bite: 6 },
   'Gold Ore':      { mottle: 0.14, marks: 24, flecks: STONE_FLECKS, ore: 6, nugget: [1.55, 1.3, 0.55], depth: 0.32, speck: 0.04, bump: 0.4, shine: 0.1, glints: 10 },
   'Iron Ore':      { mottle: 0.14, marks: 24, flecks: STONE_FLECKS, ore: 6, nugget: [1.3, 1.02, 0.86], depth: 0.32, speck: 0.04, bump: 0.4 },
   'Diamond Ore':   { mottle: 0.14, marks: 24, flecks: STONE_FLECKS, ore: 5, nugget: [0.75, 1.45, 1.6], depth: 0.32, speck: 0.04, bump: 0.4, shine: 0.3, glints: 14 },

@@ -124,6 +124,7 @@ import { TRADERS_BY_ID } from './config/traders.js';
 import { momentForPlace } from './config/moments.js';
 import { MobView } from './render/MobView.js';
 // The showcase (docs/history/plan-look-and-sound.md, section 1): see openShowcase.
+import { SunShadows } from './render/SunShadows.js';
 import { ShowcaseView } from './render/ShowcaseView.js';
 import { TITLE_SEED, TITLE_SITE, TITLE_TIME, TITLE_HERDS, titlePlaceBlocks, orbitPose, orbitHeight, messengerPath } from './world/titleScene.js';
 import { SHOWCASE_SEED, SHOWCASE_TIMES, SHOWCASE_SPOTS_BY_ID, SHOWCASE_BUILDINGS, SHOWCASE_FIGURES, findShowcaseSite, flattenShowcase, placeBlocks, showcaseLabels, spotPose } from './world/showcase.js';
@@ -366,6 +367,10 @@ export class Game {
     this.clouds = new SkyClouds(this.scene);
     // Those three lights, the sky and the clouds all follow the time of day.
     this.dayCycle = new DayCycle(this.scene, { ambient, sun, hemi, clouds: this.clouds });
+    // Shadows from the sun over the blocks near you (graphics setting).
+    this.sunShadows = new SunShadows(this.renderer, this.scene, sun, { coarse });
+    this.sunShadows.set(this.graphics.shadows !== false);
+    this.mesher.shadesNear = (chunk) => this.chunkDistSq(chunk) <= (this.sunShadows.reach + 24) ** 2;
     // The air: pollen in the sun, and mist and cloud round the Sky Kingdom.
     this.motes = new Motes(this.scene);
     this.skyMist = new SkyMist(this.scene);
@@ -4115,6 +4120,7 @@ export class Game {
     this.camera.far = this.horizon + 200;
     this.onResize();
     this.setAtmosphere(this.graphics.atmosphere !== false);
+    this.sunShadows.set(this.graphics.shadows !== false);
     // Shadow where blocks meet is baked into the meshes, so it needs them rebuilt.
     const ao = this.graphics.ao !== false;
     if (ao !== this.mesher.ao) {
@@ -4129,6 +4135,14 @@ export class Game {
     this.dayCycle.atmosphere = on;
     this.motes.enabled = on;
     this.skyMist.enabled = on;
+  }
+
+  /** The middle of the ground that gets sun shadows: ahead of you, since what is behind you is not on the screen. */
+  shadeCentre() {
+    const p = this.player?.position ?? this.camera.position, at = this.shadeAt ??= new THREE.Vector3();
+    this.camera.getWorldDirection(at).setY(0);
+    const flat = at.length();
+    return at.multiplyScalar(flat > 0.01 ? (this.sunShadows.reach * 0.5) / Math.max(flat, 0.5) : 0).add(p);
   }
 
   /** Motes round you, and the cloud round the Sky Kingdom, by the time of day. */
@@ -4341,6 +4355,7 @@ export class Game {
       this.duilt.tickMarches();  // PLAY-12
     }
     this.dayCycle.apply(this.camera, this.horizon);
+    this.sunShadows.update(this.shadeCentre(), this.dayCycle.sunDir, this.mesher.shadeChanges);
     this.updateAir(dt);
     this.updateMinimap();
     if (this.closeUp?.active) {

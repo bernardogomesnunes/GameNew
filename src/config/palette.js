@@ -144,8 +144,8 @@ export const SKY = {
  * the palette near the colours it's painted, with the faintest lift.
  */
 export const GRADE = {
-  exposure: 1.16, saturation: 1.04,
+  exposure: 1.0, saturation: 1.06,
   // Split toning (asked for: shader packs like Complementary as inspiration):
   // shade leans lavender, light leans warm peach.
-  shadowTint: 0x8a7ad8, shadowAmount: 0.14, lightTint: 0xffd9b8, lightAmount: 0.12,
+  shadowTint: 0x8a7ad8, shadowAmount: 0.05, lightTint: 0xffd9b8, lightAmount: 0.08,
 };

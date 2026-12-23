@@ -91,7 +91,7 @@ export const MOODS = {
   chapel: { fill: [0xc3bdf5, 0x5a5078, 1.2], key: [0xffe6c4, 0.8] },
 };
 /** The world's light at noon (ambient, sun and hemisphere, render/DayCycle.js), which the `day` mood measures against. */
-const NOON = 1.85;
+const NOON = 3.42;
 
 /**
  * One hemisphere light and one directional light from camera left and up,

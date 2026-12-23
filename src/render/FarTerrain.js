@@ -107,7 +107,11 @@ export class FarTerrain {
   /** A band's material: Lambert, drawn only inside its own ring, and never over a real chunk. */
   material(band, i) {
     const mat = withHeightFog(new THREE.MeshLambertMaterial({ vertexColors: true, fog: true }));
-    mat.onBeforeCompile = (shader) => {
+    // On top of the mist's own patch. This used to replace it, so the far land
+    // stood clear and hard behind misty near land.
+    const mist = mat.onBeforeCompile;
+    mat.onBeforeCompile = (shader, renderer) => {
+      mist.call(mat, shader, renderer);
       Object.assign(shader.uniforms, this.uniforms, {
         uFrom: { value: band.from }, uTo: { value: band.to },
       });
@@ -131,7 +135,7 @@ export class FarTerrain {
           if (m.x >= 0.0 && m.x < 1.0 && m.y >= 0.0 && m.y < 1.0 && texture2D(uMask, m).r > 0.5) discard;
         }`);
     };
-    mat.customProgramCacheKey = () => `far-band-${i}-v3`;
+    mat.customProgramCacheKey = () => `far-band-${i}-v4`;
     return mat;
   }
 
