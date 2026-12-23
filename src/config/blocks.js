@@ -1095,7 +1095,7 @@ quad(COMPOST_BIN, { name: 'Compost Bin', glyph: 'moss', color: 0x76523b, shape: 
 
 // Separate blossom from white foliage without renumbering saved blocks.
 export const PINK_LEAVES = 517;
-BLOCKS.push({ id: PINK_LEAVES, name: 'Pink Leaves', glyph: 'leaf', color: 0xf2b6cf, material: 'plant', cost: { wood: 1 }, unlock: null });
+BLOCKS.push({ id: PINK_LEAVES, name: 'Pink Leaves', glyph: 'leaf', color: 0xf7cddc, material: 'plant', cost: { wood: 1 }, unlock: null });
 
 // Owner, 15 November: iron blocks, and torches. A torch is a small light: it
 // counts where a building wants one, and reaches less far than a lantern.

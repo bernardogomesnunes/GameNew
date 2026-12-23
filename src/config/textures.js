@@ -44,7 +44,8 @@
  *   rings     growth rings round the middle, every N pixels — a log's end
  *   heart     the colour of the wood inside the bark, as a multiplier
  *   top       a recipe of its own for the top and bottom faces
- *   leaves    a canopy: N little leaves overlapping, `blossom` for flowers among them
+ *   leaves    a canopy: N pointed leaves, `long` and `wide`, hanging over one another;
+ *             `blossom` flowers of `petals` over them, `deep` the dark behind, `open` how gappy
  *   plate     a metal block: bevelled plate with a brushed face and a sheen
  *   band      gold trim: rails top and bottom, a groove and studs between
  *   beams     timber framing: dark beams N pixels wide round the edge and across
@@ -60,7 +61,7 @@
  *   bump      how much depth it has, lit by the sun as it moves (0 = flat)
  *   lift      what the tile averages to; 1 unless it is a face that should
  *             not follow the block colour (a log's light cut end on dark bark)
- *   gaps, bite, holes   leaves: real holes, corners taken off, light through them
+ *   gaps, bite, holes   real holes, corners taken off, light through them (`leaves` makes its own holes: `open`)
  */
 
 /** Warm and cool flecks for grey stone: river-stone browns, slate blues, a little rust. */
@@ -121,10 +122,11 @@ export const TEXTURES = {
   log:       { strips: 1, dashes: 16, marks: 6, flecks: [[0.9, 0.96, 0.84], [1.1, 1.02, 0.9]], depth: 0.36, bump: 0.45,
                top: { rings: 3, heart: [1.6, 1.52, 1.4], depth: 0.25, speck: 0.04, lift: 0 } },
   // Requested directly: "Leaves block could have small holes in it like
-  // trees have and be somehow more rounded instead of sharp cubes." `gaps`
-  // are real holes you see through, and `bite` takes the corners off each
-  // face so a canopy's edge reads soft instead of as a row of squares.
-  leaf:      { leaves: 120, flecks: [[1.1, 1.08, 0.9], [1, 1, 1], [0.94, 0.99, 1.03]], depth: 0.28, speck: 0.03, holes: 4, gaps: 14, bite: 6 },
+  // trees have and be somehow more rounded instead of sharp cubes." Then:
+  // "they do not look like leaves now". So: whole pointed leaves hanging over
+  // one another, real holes where none covers (`open`), and `bite` takes the
+  // corners off each face so a canopy's edge reads soft.
+  leaf: { leaves: 64, long: 8, wide: 2.3, flecks: [[1.1, 1.06, 0.82], [1, 1, 1], [0.92, 0.98, 1.0], [1.05, 1.03, 0.9]], deep: [0.8, 0.94, 0.95], depth: 0.27, rampStep: 0.04, open: 0.5, bite: 2 },
   water:     { ripples: 2, mottle: 0.08, depth: 0.08, speck: 0.02 },
   pane:      { frame: 2, depth: 0.22, speck: 0.01 },
   crystal:   { facets: 3, sheen: [1.3, 1.15, 1.4], depth: 0.3, speck: 0.02 },
@@ -173,9 +175,9 @@ export const BLOCK_TEXTURES = {
                      top: { rings: 3, heart: [1.04, 0.98, 0.86], depth: 0.2, speck: 0.03, lift: 0 } },
   'Dark Log':      { strips: 1, dashes: 20, marks: 6, flecks: [[0.86, 0.95, 0.82]], depth: 0.5, bump: 0.7,
                      top: { rings: 2.5, heart: [1.85, 1.7, 1.55], depth: 0.25, speck: 0.04, lift: 0 } },
-  'White Leaves':  { leaves: 100, flecks: [[1.02, 1.02, 1.02], [1, 1, 1], [0.97, 0.98, 1.0]], depth: 0.12, holes: 3, gaps: 14, bite: 6 },
-  'Pink Leaves':   { leaves: 100, blossom: 10, flecks: [[1.06, 0.96, 1.0], [1, 1, 1], [1.0, 0.98, 1.02]], depth: 0.14, holes: 3, gaps: 14, bite: 6 },
-  'Dark Leaves':   { leaves: 140, flecks: [[1.08, 1.1, 0.86], [1, 1, 1], [0.92, 1.0, 1.04]], depth: 0.32, speck: 0.04, holes: 4, gaps: 12, bite: 6 },
+  'White Leaves': { leaves: 74, long: 7, wide: 2.1, flecks: [[1.02, 1.01, 0.98], [1, 1, 1], [0.97, 0.98, 1.0], [1.01, 1.02, 0.96]], deep: [0.95, 0.97, 0.97], depth: 0.12, rampStep: 0.03, open: 0.5, bite: 2 },
+  'Pink Leaves': { leaves: 40, long: 7, wide: 2.3, flecks: [[1, 0.94, 0.97], [0.99, 0.9, 0.94], [1, 0.97, 0.98]], deep: [0.95, 0.82, 0.88], blossom: 40, petals: [[1.01, 1.07, 1.05], [1.01, 1.03, 1.02], [1, 0.98, 0.99]], heart: [1, 0.8, 0.82], depth: 0.13, rampStep: 0.03, open: 0.5, bite: 2 },
+  'Dark Leaves': { leaves: 90, long: 8, wide: 1.6, flecks: [[1.1, 1.1, 0.85], [1, 1, 1], [0.92, 0.98, 1.02]], deep: [0.8, 0.94, 0.95], depth: 0.32, rampStep: 0.05, open: 0.45, bite: 2 },
   'Gold Ore': { clods: 8, sealed: 0.5, tints: 0.2, depth: 0.2, bump: 0.3, rampStep: 0.035, ore: 14, gem: 0xcfa13e },
   'Iron Ore': { clods: 8, sealed: 0.5, tints: 0.2, depth: 0.2, bump: 0.3, rampStep: 0.035, ore: 16, gem: 0xbd8f74 },
   'Diamond Ore': { clods: 8, sealed: 0.5, tints: 0.2, depth: 0.2, bump: 0.3, rampStep: 0.035, ore: 12, gem: 0x62b4be },

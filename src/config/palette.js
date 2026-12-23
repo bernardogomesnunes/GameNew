@@ -52,7 +52,7 @@ export const BLOCK_COLOURS = {
   Gravel: 0xa09da4, Clay: 0xc2988a, Silt: 0x8f9a8a, 'Sand Path': 0xe2c290,
   // Trees.
   'Oak Log': P.plumwood, Leaves: P.teal, Sapling: 0x9cc08e,
-  'White Log': 0xefe6ea, 'White Leaves': 0xeeeef0, 'Pink Leaves': 0xf2b6cf, 'Dark Log': 0x4e3646, 'Dark Leaves': P.deepTeal,
+  'White Log': 0xefe6ea, 'White Leaves': 0xeeeef0, 'Pink Leaves': 0xf7cddc, 'Dark Log': 0x4e3646, 'Dark Leaves': P.deepTeal,
   'Stripped Oak Log': 0xd6a87e, 'Stripped White Log': 0xf2e8ee, 'Stripped Dark Log': 0x8a5e6a,
   // Stone.
   Stone: P.stone, Cobblestone: 0xb4b0ba, 'Stone Brick': 0xaeabb6, 'Stone Mill': 0x9c99a6,
