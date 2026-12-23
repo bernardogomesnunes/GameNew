@@ -73,8 +73,8 @@ const ok = (n, c) => { console.log((c ? 'PASS ' : 'FAIL ') + n); if (!c) f++; };
   ok('a target at the right edge is hit from the left, so the tool stays on the screen', t.root.position.x < 1.8);
 }
 {
-  const shapes = new Set(CROPS.map((c) => plantGeometry(c.kind, 3)).map((g) => `${g.leaf.attributes.position.count}:${g.fruit?.attributes.position.count}`));
-  ok(`every crop has ripe fruit and a shape of its own (${shapes.size} of ${CROPS.length})`, shapes.size === CROPS.length && CROPS.every((c) => plantGeometry(c.kind, 3).fruit && !plantGeometry(c.kind, 0).fruit));
+  const shapes = new Set(CROPS.map((c) => plantGeometry(c.kind, 3)).map((g) => `${g.leaf.attributes.position.count}:${g.crop?.attributes.position.count}`));
+  ok(`every crop has ripe fruit and a shape of its own (${shapes.size} of ${CROPS.length})`, shapes.size === CROPS.length && CROPS.every((c) => plantGeometry(c.kind, 3).crop && !plantGeometry(c.kind, 0).crop));
 }
 {
   const card = crackCard(), at = (k) => { setCrack(card, k); return Math.round(card.material.map.offset.x * CRACK_STEPS); };

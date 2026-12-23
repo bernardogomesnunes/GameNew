@@ -260,8 +260,8 @@ export class SoilView {
     p.leaf.geometry.dispose();
     p.fruit.geometry.dispose();
     p.leaf.geometry = g.leaf;
-    p.fruit.geometry = g.fruit ?? new THREE.BufferGeometry();
-    p.bears = !!g.fruit;
+    p.fruit.geometry = g.crop ?? new THREE.BufferGeometry();
+    p.bears = !!g.crop;
   }
 
   /** Poses plot `p`'s plant for `stage` (0 to 3) with `lift` (extra height), `scale` (1 whole, 0 gone) and fruit `glow`. */

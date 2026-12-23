@@ -36,7 +36,7 @@ function fan(k, n, h, lean, w, color, { y = 0, salt = 0, curl = 0.5, r = 0.03 } 
   }
 }
 
-/** The leaves and the fruit of `kind` at `stage` (0 sprout to 3 ripe), standing on y = 0. Returns { leaf, fruit }; fruit null before stage 2. */
+/** The leaves and the fruit of `kind` at `stage` (0 sprout to 3 ripe), standing on y = 0. Returns { leaf, crop }; crop null before stage 2. */
 export function plantGeometry(kind, stage) {
   const c = CROPS_BY_KIND.get(kind), L = new Kit(), F = new Kit();
   if (stage === 0) {
@@ -44,7 +44,7 @@ export function plantGeometry(kind, stage) {
       L.box(tone(c.leaf, 0.8), [0.03, 0.13, 0.03], [s * 0.05, 0.065, 0], { rot: [0, 0, -s * 0.3] });
       L.box(tone(c.leaf, 1.15), [0.13, 0.03, 0.09], [s * 0.12, 0.145, 0], { rot: [0, 0, s * 0.35] });
     }
-    return { leaf: against(L.geometry(), c.leaf), fruit: null };
+    return { leaf: against(L.geometry(), c.leaf), crop: null };
   }
   const g = [0, 0.5, 0.78, 1][stage], ripe = stage === 3;
   let own = true;
@@ -107,7 +107,7 @@ export function plantGeometry(kind, stage) {
     F.boxes(parts.filter(isFruit), [0, 0, 0], { scale: 0.95, ao: 0.15 });
     if (ripe) fan(L, 6, 0.3, 0.8, 0.09, c.leaf, { salt: 11 });
   }
-  return { leaf: against(L.geometry(), c.leaf), fruit: F.idx.length ? against(F.geometry(), c.crop) : null };
+  return { leaf: against(L.geometry(), c.leaf), crop: F.idx.length ? against(F.geometry(), c.crop) : null };
 }
 
 /** The weed that sprouts in the bed: spiky dark leaves and two thistle heads. In its own colours. */
@@ -132,8 +132,8 @@ export function packetKit(kind) {
   k.box(c?.crop ?? 0xcccccc, [0.745, 0.06, 0.075], [0, -0.41, 0], { ao: 0 });
   k.box(0xfffaf0, [0.6, 0.56, 0.075], [0, -0.07, 0], { ao: 0 });
   if (!c) return k;
-  const { leaf, fruit } = plantGeometry(kind, 3);
-  for (const [g, hex] of [[leaf, c.leaf], [fruit, c.crop]]) {
+  const { leaf, crop } = plantGeometry(kind, 3);
+  for (const [g, hex] of [[leaf, c.leaf], [crop, c.crop]]) {
     if (!g) continue;
     // The plant pressed flat, so it reads as a picture printed on the paper.
     const col = g.attributes.color, h = new THREE.Color(hex);
