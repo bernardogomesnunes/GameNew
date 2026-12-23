@@ -156,7 +156,7 @@ ok('a wall facing east or west has its tile the right way up', /const swap = d =
 ok('and the ends of a log have rings, not more bark — wherever its ends point', /d === END_AXIS\[id\] \? topLayerTable\(\) : layerTable\(\)/.test(mesher));
 // Shading after the vertex colour, so it shades the colour the block ended up.
 ok('the tile shades the varied colour, not the flat registry one',
-  /#include <color_fragment>[\s\S]{0,600}diffuseColor\.rgb \*= tile\.rgb/.test(mesher));
+  /#include <color_fragment>[\s\S]{0,1600}diffuseColor\.rgb \*= mix\(plain, tile\.rgb/.test(mesher));
 ok('and a tile with holes in it (leaves) is see-through there', /if \(tile\.a < 0\.5\) discard;/.test(mesher));
 
 
@@ -228,7 +228,7 @@ ok('and an orientation change is re-measured once it has settled',
   ok('and a flat block has none', !tileFor(6).height);
   ok('the depth is lit per texel in the block shader',
     /#include <normal_fragment_maps>[\s\S]{0,2000}blockBumps[\s\S]{0,1200}normal = normalize\(N - \(T \* hx \+ B \* hy\)/.test(mesher));
-  ok('and a layer with no depth costs one lookup, not five', /if \(here\.a > 0\.5\)/.test(mesher));
+  ok('and a layer with no depth costs one lookup, not five', /if \(here\.a > 0\.5 && !strewn\)/.test(mesher));
 }
 
 process.exit(f ? 1 : 0);

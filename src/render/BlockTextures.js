@@ -267,8 +267,9 @@ function paint(recipe, spec, salt) {
   if (recipe.blades) blades(c, recipe, salt, depth);
   if (recipe.tufts) tufts(c, recipe, salt, depth);
   if (recipe.clods) clods(c, recipe, salt, depth);
+  if (recipe.laid) laid(c, recipe, salt, depth);
   if (recipe.strips) strips(c, recipe, salt, depth);
-  if (recipe.ore) ore(c, recipe, salt, depth);
+  if (recipe.ore) ore(c, recipe, salt, depth, spec);
   if (recipe.cracks) cracks(c, recipe, salt, depth);
   if (recipe.marks) marks(c, recipe, salt, depth);
   // A fine grain over everything, much quieter than it was (asked for
@@ -373,45 +374,27 @@ function pebbles(c, recipe, salt, depth) {
 }
 
 /**
- * Cobbles: rounded stones of mixed sizes and shades bedded in earth.
- * Requested directly, with a photo of a cobbled street: the old blotches
- * "look awful". Stones are thrown onto the tile one at a time and kept only
- * where they don't crowd a neighbour — big ones first, then small ones into
- * the holes — wrapping round the edges so walls tile without a seam. Each is
- * a rounded oval of its own tone, lit along the top and shadowed along the
- * bottom; one in three is warm or cool the way river stones are; and what's
- * left between them is earth, with moss growing in it.
- *
- * `plain`: the first cobblestone, as it was before the 32px textures — pale
- * grey stones packed close, only the odd one warm or cool, plain earth
- * between and no moss. Requested directly: "Cobble was fine as it was ...
- * the only one I think it got worse".
+ * Cobbles: round stones of mixed sizes, packed close with a dark gap, in the
+ * clods' hand: a clean tone each, the top lit, the foot shaded, no grain.
+ * Stones are thrown onto the tile one at a time and kept only where they
+ * don't crowd a neighbour, big ones first, then small ones into the holes,
+ * wrapping round the edges so a wall tiles without a seam.
  */
 function cobbles(c, recipe, salt, depth) {
-  const n = TILE, stones = [], plain = !!recipe.plain;
-  const gap = plain ? 0.2 : 0.6;
+  const n = TILE, stones = [];
+  const tones = [1 - depth * 0.24, 1 - depth * 0.08, 1 + depth * 0.04, 1 + depth * 0.14];
   let k = 0;
-  for (const [tries, rlo, rhi] of [[recipe.cobbles * 40, 5.4, 8.6], [220, 3.2, 5.2], [220, 2, 3]]) {
+  for (const [tries, rlo, rhi] of [[recipe.cobbles * 40, 4.2, 5.6], [260, 2.8, 3.8], [260, 1.8, 2.4]]) {
     for (let t = 0; t < tries; t++, k++) {
       const st = {
         x: hash01(k, 107, salt) * n, y: hash01(k, 109, salt) * n,
         r: rlo + hash01(k, 113, salt) * (rhi - rlo),
-        sx: 0.85 + hash01(k, 127, salt) * 0.3, sy: 0.85 + hash01(k, 131, salt) * 0.3,
+        sx: 0.94 + hash01(k, 127, salt) * 0.2, sy: 0.9 + hash01(k, 131, salt) * 0.16,
+        tone: pick(tones, hash01(k, 137, salt)), hue: hash01(k, 101, salt),
       };
-      if (!stones.every((o) => Math.hypot(wrapd(st.x - o.x), wrapd(st.y - o.y)) >= st.r + o.r + gap)) continue;
-      const w = hash01(k, 101, salt);
-      if (plain) {
-        st.tone = 0.88 + hash01(k, 137, salt) * 0.1;
-        st.tint = w < 0.1 ? [1, 0.93, 0.84] : w < 0.25 ? [0.95, 0.97, 1] : [1, 1, 1];
-        stones.push(st);
-        continue;
-      }
-      st.tone = 0.88 + hash01(k, 137, salt) * 0.2;
-      st.tint = w < 0.16 ? [1.1, 0.98, 0.84] : w < 0.32 ? [0.9, 0.96, 1.1] : w < 0.42 ? [1.08, 1.04, 0.9] : [1, 1, 1];
-      stones.push(st);
+      if (stones.every((o) => Math.hypot(wrapd(st.x - o.x), wrapd(st.y - o.y)) >= (st.r + o.r) * 0.98)) stones.push(st);
     }
   }
-  const moss = recipe.moss ?? 0;
   each((x, y, px, py) => {
     let best = null, bestT = Infinity, bdy = 0;
     for (const st of stones) {
@@ -419,23 +402,13 @@ function cobbles(c, recipe, salt, depth) {
       const t = Math.hypot(dx / st.sx, dy / st.sy) / st.r;
       if (t < bestT) { bestT = t; best = st; bdy = dy / st.sy / st.r; }
     }
-    lift(c, x, y, bestT > 1 ? 0 : Math.sqrt(1 - bestT * bestT) * (0.55 + 0.45 * Math.min(1, best.r / 8)));
-    const mossy = moss && fbm(px, py, salt + 41, 4, 2) < moss * 0.95;
-    if (bestT > 1) {
-      // Earth between the stones, or moss where it is damp.
-      if (plain) { shade(c, x, y, 1 - depth * (0.8 + 0.2 * hash01(x, y, salt + 17))); setTint(c, x, y, [1, 0.95, 0.86]); }
-      else if (mossy) { shade(c, x, y, 1 - depth * (0.45 + 0.25 * hash01(x, y, salt + 17))); setTint(c, x, y, [0.74, 1.08, 0.56]); }
-      else { shade(c, x, y, 1 - depth * (0.85 + 0.15 * hash01(x, y, salt + 17))); setTint(c, x, y, [1.02, 0.9, 0.76]); }
-      return;
-    }
+    if (bestT > 1.04) { shade(c, x, y, 1 - depth * (bestT > 1.3 ? 0.75 : 0.95)); lift(c, x, y, 0); return; }
     let f = best.tone;
-    if (bestT > 0.5 && bdy > 0.25) f = plain ? 1 : f * 1.14;         // lit top
-    else if (bestT > 0.5 && bdy < -0.2) f *= 1 - depth * 0.4;         // shadowed foot
-    if (hash01(x, y, salt + 29) < 0.1) f *= 1 - depth * 0.2;
+    if (bestT > 0.55 && bdy > 0.3) f *= 1 + depth * 0.2;
+    else if (bestT > 0.5 && bdy < -0.3) f *= 1 - depth * 0.36;
     shade(c, x, y, f);
-    setTint(c, x, y, best.tint);
-    // Moss creeping up out of the gaps onto the foot of a stone.
-    if (mossy && bestT > 0.78 && bdy < 0.1) tint(c, x, y, [0.8, 1.06, 0.66], 0.8);
+    lift(c, x, y, 0.35 + 0.65 * Math.sqrt(Math.max(0, 1 - bestT * bestT)));
+    tint(c, x, y, best.hue < 0.25 ? WARM : best.hue > 0.8 ? COOL : [1, 1, 1], recipe.tints ?? 1);
   });
 }
 
@@ -519,24 +492,16 @@ function planks(c, recipe, salt, depth) {
     let f = 0.9 + hash01(b * 2 + piece, 3, salt) * 0.16;
     // Grain: thin dark lines along the board, wandering a little.
     const g = 0.5 + 0.5 * Math.sin(py * 2.4 + h * 9 + (vnoise(px, py, 4, 8, salt + b) - 0.5) * 7);
-    f *= 1 - depth * 0.45 * g ** 6;
+    f *= 1 - depth * 0.28 * g ** 6;
     if (by === BH - 1) f *= 1.08;
     else if (by === 1) f *= 0.88;
     if (x === (jx + 1) % TILE) f *= 1.06;
     // Nails beside the joint.
-    if ((by === 2 || by === BH - 3) && (x === (jx + 2) % TILE || x === (jx - 2 + TILE) % TILE)) f *= 1 - depth * 0.9;
+    if ((by === 2 || by === BH - 3) && (x === (jx + 2) % TILE || x === (jx - 2 + TILE) % TILE)) f *= 1 - depth * 0.5;
     shade(c, x, y, f);
-    tint(c, x, y, h2 < 0.3 ? [1.05, 0.98, 0.9] : h2 < 0.5 ? [0.95, 0.94, 0.96] : [1, 1, 1]);
+    tint(c, x, y, h2 < 0.3 ? [1.02, 0.99, 0.95] : h2 < 0.5 ? [0.98, 0.975, 0.98] : [1, 1, 1]);
     lift(c, x, y, by === 1 || by === BH - 1 ? 0.7 : 1);
   });
-  // A knot in one board.
-  const kb = Math.floor(hash01(9, 9, salt) * 4), kx = Math.floor(hash01(9, 10, salt) * TILE), ky = kb * BH + 4;
-  for (let dy = -2; dy <= 2; dy++) {
-    for (let dx = -3; dx <= 3; dx++) {
-      const d = Math.hypot(dx / 3, dy / 2);
-      if (d <= 1) shade(c, kx + dx, ky + dy, d > 0.6 ? 1 - depth * 0.5 : d < 0.3 ? 1 - depth * 0.7 : 1.04);
-    }
-  }
 }
 
 /**
@@ -931,31 +896,84 @@ function tufts(c, recipe, salt, depth) {
 }
 
 /**
- * Earth as chunky clods: each lump one clean tone, lit along its upper edge
- * and shaded along its lower one, dark cracks between, and a few pebbles.
+ * Chunks: the hand every rough block is drawn in (owner, 23 December: "My
+ * favourite block is the dirt block. Can we use similar style for the
+ * rest"). Each lump is one clean tone, lit along its upper edge and shaded
+ * along its lower one, with dark cracks between, and no grain. The recipe
+ * says how big and how broken:
+ *
+ *   clods     lumps across (and `clodRows` down; the same if left out)
+ *   crack     how wide the dark gap is, in pixels
+ *   sealed    the share of lumps with no gap, that run into their neighbour
+ *   lip       how far in from its edge a lump is lit or shaded
+ *   even      0..1, how near the lumps sit to a regular grid
+ *   tints     how far the odd lump leans warm or cool: 1 on earth, little on stone
+ *   stones    pebbles lying on top
  */
+const WARM = [1.05, 0.98, 0.92], COOL = [0.95, 0.96, 1.04];
 function clods(c, recipe, salt, depth) {
-  const pts = scatter(recipe.clods, recipe.clods, 0.38, salt + 61);
+  const { crack = 0.7, sealed = 0.35, lip = 1.8, even = 0, tints = 1 } = recipe;
+  const pts = scatter(recipe.clods, recipe.clodRows ?? recipe.clods, 0.38 * (1 - even), salt + 61);
   const tones = [1 - depth * 0.35, 1 - depth * 0.1, 1 + depth * 0.1, 1 + depth * 0.25];
   each((x, y, px, py) => {
     const { d1, d2, p, dy } = nearest(pts, px, py);
     const edge = d2 - d1;
     let f = pick(tones, p.h);
-    if (edge < 0.7 && p.h2 > 0.35) f = 1 - depth * 0.55;
-    else if (edge < 1.8) f *= dy > 0 ? 1 + depth * 0.3 : 1 - depth * 0.2;
+    if (edge < crack && p.h2 >= sealed) f = 1 - depth * 0.55;
+    else if (edge < crack + lip - 0.7) f *= dy > 0 ? 1 + depth * 0.3 : 1 - depth * 0.2;
     shade(c, x, y, f);
-    lift(c, x, y, edge < 0.7 ? 0.2 : 0.6 + p.h * 0.4);
-    if (p.h2 < 0.3) tint(c, x, y, [1.05, 0.98, 0.92]);
-    else if (p.h2 > 0.8) tint(c, x, y, [0.95, 0.96, 1.04]);
+    lift(c, x, y, edge < crack ? 0.2 : 0.6 + p.h * 0.4);
+    if (p.h2 < 0.3) tint(c, x, y, WARM, tints);
+    else if (p.h2 > 0.8) tint(c, x, y, COOL, tints);
   });
   for (let k = 0; k < (recipe.stones ?? 0); k++) {
     const x = Math.floor(hash01(k, 71, salt) * TILE), y = Math.floor(hash01(k, 73, salt) * TILE);
-    for (const [dx, dy, f] of [[0, 0, 1.3], [1, 0, 1.2], [0, -1, 1.05], [1, -1, 0.9]]) {
+    for (const [dx, dy, f] of recipe.pebble ?? [[0, 0, 1.3], [1, 0, 1.2], [0, -1, 1.05], [1, -1, 0.9]]) {
       const i = at(x + dx, y + dy);
       c.L[i] = f;
       setTint(c, x + dx, y + dy, [1.08, 1.06, 1.14]);
     }
   }
+}
+
+/**
+ * Laid stone and brick in the same hand as the clods: courses `course` high
+ * of blocks `block` long, every other one shifted half a block. A block is a
+ * clean tone of its own, broken into a few chips a shade apart, its upper
+ * edge lit, its foot shaded, a corner knocked off here and there. The joint
+ * is a dark recess, never a pale line.
+ */
+function laid(c, recipe, salt, depth) {
+  const { course, block, joint = 1, chips = 8, cut = 0.45 } = recipe.laid;
+  const pts = scatter(chips, chips, 0.38, salt + 61);
+  const tones = [1 - depth * 0.3, 1 - depth * 0.08, 1 + depth * 0.08, 1 + depth * 0.22];
+  const across = TILE / block;
+  each((x, y, px, py) => {
+    const row = Math.floor(y / course), off = row % 2 ? block / 2 : 0;
+    const bx = (x + off) % block, by = y % course, id = row * 17 + (Math.floor((x + off) / block) % across);
+    // A corner gone: the joint's dark reaches one or two pixels into the block.
+    const corner = hash01(id, 5, salt) < cut ? 1 + (hash01(id, 6, salt) < 0.4 ? 1 : 0) : 0;
+    const left = hash01(id, 7, salt) < 0.5, top = hash01(id, 8, salt) < 0.5;
+    const inX = left ? bx - joint : block - 1 - bx, inY = top ? course - 1 - by : by - joint;
+    const gone = corner && inX >= 0 && inY >= 0 && inX + inY < corner;
+    if (by < joint || bx < joint || gone) {
+      shade(c, x, y, 1 - depth * (by === joint - 1 && bx >= joint ? 0.95 : 0.75));
+      lift(c, x, y, 0);
+      return;
+    }
+    let f = pick(tones, hash01(id, 1, salt));
+    const { p } = nearest(pts, px, py);
+    f *= p.h < 0.3 ? 1 - depth * 0.13 : p.h > 0.72 ? 1 + depth * 0.1 : 1;
+    if (by === course - 1) f *= 1 + depth * 0.34;
+    else if (by === joint) f *= 1 - depth * 0.3;
+    else if (bx === block - 1) f *= 1 - depth * 0.14;
+    else if (bx === joint) f *= 1 + depth * 0.12;
+    shade(c, x, y, f);
+    lift(c, x, y, by === course - 1 || by === joint || bx === joint || bx === block - 1 ? 0.7 : 1);
+    const h2 = hash01(id, 2, salt);
+    if (h2 < 0.3) tint(c, x, y, WARM, recipe.tints ?? 1);
+    else if (h2 > 0.75) tint(c, x, y, COOL, recipe.tints ?? 1);
+  });
 }
 
 /**
@@ -988,29 +1006,41 @@ function strips(c, recipe, salt, depth) {
   }
 }
 
-/** Ore: nuggets of metal (`nugget`) set in stone, with a dark rim and a glint. */
-function ore(c, recipe, salt, depth) {
-  const nug = recipe.nugget ?? [1.3, 1.3, 1.3];
-  for (let o = 0; o < recipe.ore; o++) {
-    const cx = hash01(o, 3, salt) * TILE, cy = hash01(o, 5, salt) * TILE;
-    const bits = 2 + Math.floor(hash01(o, 7, salt) * 3);
-    for (let b = 0; b < bits; b++) {
-      const bx = cx + (hash01(o * 7 + b, 9, salt) - 0.5) * 4, by = cy + (hash01(o * 7 + b, 11, salt) - 0.5) * 4;
-      const r = 1 + hash01(o * 7 + b, 13, salt) * 0.9;
-      for (let dy = -3; dy <= 3; dy++) {
-        for (let dx = -3; dx <= 3; dx++) {
-          const x = Math.floor(bx) + dx, y = Math.floor(by) + dy;
-          const d = Math.hypot(x + 0.5 - bx, y + 0.5 - by);
-          const i = at(x, y);
-          if (d <= r) {
-            c.L[i] = (1.05 + hash01(x, y, salt + 3) * 0.2) * (y + 0.5 > by ? 1.12 : 0.92);
-            setTint(c, x, y, nug);
-            lift(c, x, y, 1);
-          } else if (d <= r + 0.9 && c.T[i * 3] !== nug[0]) c.L[i] *= 1 - depth * 0.7;
+/**
+ * Ore: solid lumps of the metal or gem (`gem`, its colour) sitting in the
+ * rock, in the clods' hand: each lump a clean tone with a lit upper face, a
+ * shaded foot, a corner or two cut, and the rock's shadow under it. `ore` is
+ * how many. `nugget` gives the colour as a multiplier instead (mushroom
+ * caps' spots).
+ */
+function ore(c, recipe, salt, depth, spec) {
+  let nug = recipe.nugget ?? [1.3, 1.3, 1.3];
+  if (recipe.gem != null) nug = [16, 8, 0].map((s) => ((recipe.gem >> s) & 255) / Math.max(24, ((spec?.color ?? 0xffffff) >> s) & 255));
+  const spots = scatter(2, Math.ceil(recipe.ore / 2), 0.3, salt + 5).slice(0, recipe.ore);
+  spots.forEach((s, n) => {
+    // Big, small, middling in turn, so no tile is a row of equal dots.
+    const r = [3.8, 2.1, 2.5, 3.4, 1.9, 2.9][n % 6] + s.h * 0.5, turn = s.h2 * 6.283;
+    // Six corners at uneven reach: an angular lump, wider than it is high.
+    const reach = Array.from({ length: 6 }, (_, k) => r * (0.74 + 0.4 * hash01(s.k * 7 + k, 21, salt)));
+    const inside = (x, y) => {
+      const a = ((Math.atan2(y * 1.2, x) + turn) / 6.283 % 1 + 1) % 1 * 6, k = Math.floor(a), f = a - k;
+      return Math.hypot(x, y * 1.2) <= reach[k % 6] * (1 - f) + reach[(k + 1) % 6] * f;
+    };
+    const R = Math.ceil(r * 1.2) + 1, cx = Math.round(s.x), cy = Math.round(s.y);
+    for (let y = -R; y <= R; y++) {
+      for (let x = -R; x <= R; x++) {
+        const px = cx + x, py = cy + y, i = at(px, py);
+        if (inside(x, y)) {
+          const lit = !inside(x, y + 1) || !inside(x - 1, y + 1), foot = !inside(x, y - 1) || !inside(x + 1, y - 1);
+          c.L[i] = lit ? 1.16 : foot ? 0.74 : x + y > r * 0.2 ? 0.92 : 1.03;
+          setTint(c, px, py, nug);
+          lift(c, px, py, 1);
+        } else if (inside(x, y + 1) || inside(x - 1, y) || inside(x + 1, y)) {
+          c.L[i] = Math.min(c.L[i], 1 - depth * (inside(x, y + 1) ? 1.5 : 0.8));
         }
       }
     }
-  }
+  });
 }
 
 /** Cracks: short wandering lines, a lit lip above each. */
@@ -1093,6 +1123,8 @@ function cutouts(c, recipe, salt) {
  */
 /** How much of each recipe's fine grain is kept (see paint). */
 const GRAIN = 0.3;
+/** How much a tone's hue moves with its brightness (see ramp), against what it was at first: at full strength stone's cracks were violet and its lights yellow. */
+const LEAN = 0.4;
 /** The tone ramp's step: every pixel snaps to a multiple of this off the block's colour. */
 const RAMP_STEP = 0.075;
 
@@ -1105,13 +1137,13 @@ const RAMP_STEP = 0.075;
  */
 function ramp(c, recipe) {
   if (recipe.ramp === false) return;
-  const step = recipe.rampStep ?? RAMP_STEP;
+  const step = recipe.rampStep ?? RAMP_STEP, lean = recipe.lean ?? LEAN;
   for (let i = 0; i < TILE * TILE; i++) {
     const q = 1 + Math.round((c.L[i] - 1) / step) * step;
     c.L[i] = q;
     const d = q - 1;
     const m = d < 0 ? [1 + 0.32 * d, 1 + 0.12 * d, 1 - 0.38 * d] : [1 + 0.16 * d, 1 + 0.1 * d, 1 - 0.3 * d];
-    for (let ch = 0; ch < 3; ch++) c.T[i * 3 + ch] *= Math.max(0.2, m[ch]);
+    for (let ch = 0; ch < 3; ch++) c.T[i * 3 + ch] *= Math.max(0.2, 1 + (m[ch] - 1) * lean);
   }
 }
 

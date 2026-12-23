@@ -25,6 +25,8 @@ const MOVED = 5, TURNED = 0.007;
 const EDIT_MS = 120, IDLE_MS = 400;
 /** The sun lower than this throws no shadow: they would be longer than the picture. */
 const LOWEST = 0.1;
+/** Seconds of slow play before the shadows go (tooSlow). */
+export const SLOW_S = 8;
 /** How much of the sun a shadow takes away at most: a little always finds its way in. */
 const STRENGTH = 0.86;
 
@@ -73,6 +75,13 @@ export class SunShadows {
     this.sun.castShadow = this.enabled;
     this.took = -Infinity;
     this.centre.x = Infinity;
+  }
+
+  /** True once the game has been slow for SLOW_S seconds on end with the resolution already at its lowest (automatic quality only). */
+  tooSlow(dt, quality) {
+    const slow = this.enabled && quality?.enabled && quality.index === 0 && quality.frameMs > 34;
+    this.slow = slow ? (this.slow ?? 0) + Math.min(dt, 0.5) : 0;
+    return this.slow > SLOW_S;
   }
 
   /** True when the picture no longer fits where you stand, the hour or the blocks. */

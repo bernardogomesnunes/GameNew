@@ -30,8 +30,8 @@ const EDGE = 0xf0c674;
 /** How far above a block's top face the edge stroke floats, to avoid z-fighting. */
 const LIFT = 0.03;
 /** How high the border's curtain stands over the ground, and how strong it is at its foot. */
-const CURTAIN = 7;
-const CURTAIN_ALPHA = 0.5;
+const CURTAIN = 4;
+const CURTAIN_ALPHA = 0.3;
 /** How often a border with gaps in it looks again for the ground. */
 const REFRESH_MS = 2000;
 

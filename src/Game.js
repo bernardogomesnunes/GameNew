@@ -4226,6 +4226,8 @@ export class Game {
 
     if (playing) {
       this.quality.tick(dt);
+      // A phone already at its lowest resolution and still slow goes without sun shadows until the next visit.
+      if (this.sunShadows.tooSlow(dt, this.quality)) this.sunShadows.set(false);
       const wasAt = { x: this.player.position.x, z: this.player.position.z };
       const wasSwimming = this.player.swimming;
       if (this.sleeping) this.player.syncCamera(); else this.player.update(dt);

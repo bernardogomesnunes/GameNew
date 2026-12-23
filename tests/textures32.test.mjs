@@ -44,8 +44,8 @@ const bytes = arr.layers * 32 * 32 * 4 * (2 + 1 / 3);
 // The layer count only has to fit the byte the mesher sends it in; the bytes are the budget.
 ok(`the whole atlas is phone-sized (${Math.round(bytes / 1024)} KB, ${arr.layers} layers)`, bytes < 1.5 * 1024 * 1024 && arr.layers <= 255);
 ok('mipmapped for the distance, crisp up close', arr.texture.generateMipmaps && /LinearMipmapLinear/.test(painter) && /magFilter = THREE\.NearestFilter/.test(painter));
-ok('sampled with the quad\'s own gradients, so tile seams do not blur', /textureGrad\(blockTiles, vec3\(fract\(vTileUv\), vLayer\), tileDx, tileDy\)/.test(mesher));
-ok('and scaled back up by the tile scale in the shader', /diffuseColor\.rgb \*= tile\.rgb \* \$\{TILE_SCALE/.test(mesher));
+ok('sampled with the quad\'s own gradients, so tile seams do not blur', /textureGrad\(blockTiles, vec3\(tileAt, vLayer\), tileDx, tileDy\)/.test(mesher));
+ok('and scaled back up by the tile scale in the shader', /diffuseColor\.rgb \*= mix\(plain, tile\.rgb, [^;]*\) \* \$\{TILE_SCALE/.test(mesher));
 ok('the depth reads its neighbours a 32nd of a tile away', /TEXEL = 1\.0 \/ \$\{TILE_SIZE/.test(mesher));
 ok('and fades where texels are smaller than pixels, so it does not sparkle far off', /float fade = clamp\(2\.0 - max\(length\(duv1\), length\(duv2\)\)/.test(mesher));
 

@@ -33,7 +33,7 @@ export const PALETTE = {
   // Greens and teals.
   spring: 0xa8d48a, sage: 0x9fbf98, moss: 0x92b48a, mint: 0xa8d8c4, teal: 0x86b4a0, deepTeal: 0x527f84,
   // Wood and stone.
-  honey: 0xdcb48a, cocoa: 0x9a6a58, plumwood: 0xa07a5a, stone: 0xb8b2c6, slate: 0x7a74a8,
+  honey: 0xdcb48a, cocoa: 0x9a6a58, plumwood: 0xa07a5a, stone: 0xb0adb6, slate: 0x7a74a8,
   // Sky and water.
   cloud: 0xfff7f2, powder: 0xa9cdf2, water: 0x6aa8de,
 };
@@ -47,29 +47,29 @@ const P = PALETTE;
  */
 export const BLOCK_COLOURS = {
   // The ground.
-  Turf: P.spring, Ground: P.spring, Dirt: P.cocoa, 'Turned Soil': 0x7a4c40, Sand: 0xf0dca2, Snow: 0xf6f4fb,
+  Turf: P.spring, Ground: P.spring, Dirt: P.cocoa, 'Turned Soil': 0x7a4c40, Sand: 0xe9d7a6, Snow: 0xf6f4fb,
   Moss: P.moss, 'Dark Moss': 0x66806e, 'Forest Floor': 0x6e5a52, 'Jungle Floor': 0x586e56, 'Fern Turf': 0xa6c288,
-  Gravel: 0xa7a0b4, Clay: 0xc2988a, Silt: 0x8f9a8a, 'Sand Path': 0xe2c290,
+  Gravel: 0xa09da4, Clay: 0xc2988a, Silt: 0x8f9a8a, 'Sand Path': 0xe2c290,
   // Trees.
   'Oak Log': P.plumwood, Leaves: P.teal, Sapling: 0x9cc08e,
   'White Log': 0xefe6ea, 'White Leaves': 0xeeeef0, 'Pink Leaves': 0xf2b6cf, 'Dark Log': 0x4e3646, 'Dark Leaves': P.deepTeal,
   'Stripped Oak Log': 0xd6a87e, 'Stripped White Log': 0xf2e8ee, 'Stripped Dark Log': 0x8a5e6a,
   // Stone.
-  Stone: P.stone, Cobblestone: 0xc6bdd6, 'Stone Brick': 0xb2abc2, 'Stone Mill': 0xa29cb2,
+  Stone: P.stone, Cobblestone: 0xb4b0ba, 'Stone Brick': 0xaeabb6, 'Stone Mill': 0x9c99a6,
   'Stone Pillar': P.stone, 'Stone Roof Tiles': P.slate,
-  'White Stone': 0xebe5ec, 'Turquoise Stone': 0x6cc0b6, 'Orange Stone': 0xe8986a, 'Dark Grey Stone': 0x6e6a7e,
+  'White Stone': 0xe8e5e6, 'Turquoise Stone': 0x6cc0b6, 'Orange Stone': 0xe8986a, 'Dark Grey Stone': 0x6c6a74,
   // The Stone Kingdom stays dark and clearly four materials: slate-blue stone,
   // wine-red brick, purple-black obsidian, true-black calçada.
-  'Dark Stone': 0x4c5068, 'Dark Pillar': 0x4c5068, Obsidian: 0x2b1d45, Godstone: 0x7a6aa0,
-  Sandstone: 0xe3c08e, 'Sandstone Brick': 0xe8c896,
+  'Dark Stone': 0x565a68, 'Dark Pillar': 0x565a68, Obsidian: 0x2b1d45, Godstone: 0x7a6aa0,
+  Sandstone: 0xd9bd92, 'Sandstone Brick': 0xdfc59a,
   Marble: 0xf3ecee, 'Marble Pillar': 0xf3ecee, 'Marble Table': 0xf3ecee, 'Sky Marble': 0xeef0fb,
   Calçada: 0xf5efe8, 'Calçada Wave': 0xf5efe8,
-  // Ores: a little of the stone's lavender in each.
-  'Iron Ore': 0xb0a8b8, 'Copper Ore': 0xb49a8c, 'Gold Ore': 0xb8ac90, 'Coal Ore': 0x948c96,
-  'Diamond Ore': 0xa2b0bc, 'Ruby Ore': 0xaa8a96, 'Sunstone Ore': 0xa8a090, 'Nightstone Ore': 0x433a5e,
+  // Ores: the same stone, a breath of the metal in it. The lumps carry the colour (config/textures.js).
+  'Iron Ore': 0xb0aaae, 'Copper Ore': 0xb0a8a8, 'Gold Ore': 0xb1aca6, 'Coal Ore': 0xa5a2aa, 'Amethyst Ore': 0xaca5b4,
+  'Diamond Ore': 0xacb0b7, 'Ruby Ore': 0xafa7ad, 'Sunstone Ore': 0xb1aba2, 'Nightstone Ore': 0x5c5670,
   // Brick and roofs.
-  Brick: P.terracotta, 'Brick Chimney': P.terracotta, 'Brick Roof Tiles': 0xd98a8c,
-  'Dark Brick': 0x6a3a40, 'Stone Brick Chimney': 0xb2abc2,
+  Brick: 0xab6550, 'Brick Chimney': 0xab6550, 'Brick Roof Tiles': 0xd98a8c,
+  'Dark Brick': 0x6a3a40, 'Stone Brick Chimney': 0xaeabb6,
   // Wood worked.
   'Oak Planks': P.honey, 'Oak Table': P.honey, 'Oak Chair': P.honey, 'Wood Panel': P.honey, 'Patterned Panel': P.honey,
   'Two-tone Panel': 0xe0bf96, Fence: 0xc08a5e, Gate: 0xa47452, Door: 0xb07a56, Trapdoor: 0xb07a56,
@@ -84,7 +84,7 @@ export const BLOCK_COLOURS = {
   // Glass, water, lava, light.
   Glass: 0xd8e2f8, 'Red Glass': 0xec7a92, 'Blue Glass': 0x8a96e8, 'Tinted Glass': 0x5a8fbe,
   Water: P.water, Lava: 0xff7a3a, Lantern: P.lantern, 'Firefly Lantern': 0xe2f2a0, 'Lit Window': 0xffe2a0,
-  Amethyst: 0xb48ae6, 'Way Out': 0xc4a8ff, 'Gold Block': 0xf6cf5a, 'Gold Trim': 0xf6cf5a, Chandelier: 0x5d5568, Chain: 0x5e5e74,
+  Amethyst: 0xb48ae6, 'Way Out': 0xc4a8ff, 'Gold Block': 0xe4b44c, 'Gold Trim': 0xe4b44c, Chandelier: 0x5d5568, Chain: 0x5e5e74,
   // Cloth.
   'Red Chair': 0xc75a72, 'Red Rug': 0xc4566e, 'Blue Rug': 0x6c7fd0, 'Green Rug': 0x7fa894, Bed: 0xc4566e,
   'White Banner': 0xf7f2f4, 'Black Banner': 0x2e2a3e, 'War Tent': 0x6e5c5a, 'War Standard': 0xd0a84a,
@@ -144,8 +144,8 @@ export const SKY = {
  * the palette near the colours it's painted, with the faintest lift.
  */
 export const GRADE = {
-  exposure: 1.0, saturation: 1.06,
-  // Split toning (asked for: shader packs like Complementary as inspiration):
-  // shade leans lavender, light leans warm peach.
-  shadowTint: 0x8a7ad8, shadowAmount: 0.05, lightTint: 0xffd9b8, lightAmount: 0.08,
+  exposure: 1.0, saturation: 1.04,
+  // Split toning: a breath of warmth in the light, nothing in the shade (a
+  // lavender shade turned stone and earth violet, and the owner saw it).
+  shadowTint: 0x8a7ad8, shadowAmount: 0, lightTint: 0xffd9b8, lightAmount: 0.05,
 };
