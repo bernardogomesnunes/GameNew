@@ -15,9 +15,9 @@ import { penStage } from './penStage.js';
  * (owner, 12 December). The real herd is not drawn while this is open.
  */
 const PRODUCT = { chicken: 0xf5ecd0, sheep: 0xf4f4f0, cow: 0xe6efff, pig: 0xd9707a };
-const STRAW = 0xc9a24a, FEED = 0x8a9a3a;
-/** Camera direction: from the player's side, 42 degrees up, so the back row is seen over the front one. */
-const DIR = new THREE.Vector3(0, 0.67, 0.74);
+const STRAW = 0xe0bc5e, FEED = 0x8a9a3a;
+/** Camera direction: from the player's side, 35 degrees up, so the back row is seen over the front one. */
+const DIR = new THREE.Vector3(0, 0.62, 0.9);
 /** Blocks a stroke must cover along x across the sheep to count. */
 export const SWIPE_REACH = 0.45;
 /** Seconds between milk drips while the cow is held. */
@@ -41,9 +41,8 @@ function finished(view, kind) {
 
 export const penGame = {
   kind: 'pen',
-  title: 'Tend the animals', verb: 'Tend', backdrop: 'leaf',
+  title: 'Tend the animals', verb: 'Tend', backdrop: null,
   tool: null,
-  hidesMobs: true,
   dir: DIR,
 
   plan(ctx) {
@@ -88,7 +87,7 @@ export const penGame = {
     }
     if (part === 'trough') {
       if (!v.feed()) return null;
-      const at = v.animals.get('pig').trough.base.getWorldPosition(new THREE.Vector3()).setY(v.group.position.y + 0.4);
+      const at = v.animals.get('pig').trough.base.getWorldPosition(new THREE.Vector3()).setY(v.group.position.y + 0.45);
       return [{ fx: 'chip', at, color: FEED, sound: 'dirt', mesh: target }, { fx: 'pop', at, color: FEED, silent: true }];
     }
     // The animal itself.

@@ -1,11 +1,13 @@
 import * as THREE from 'three';
 import { BLOCKS_BY_ID, WHITE_STONE, TURQUOISE_STONE, ORANGE_STONE, GREY_STONE, AIR } from '../config/blocks.js';
+import { rockMesh, holeGeometry, crackCard, setCrack, hash } from '../render/RockView.js';
+import { targetFrame, Glows } from '../render/gameKit.js';
 import { yieldFor, QUARRY_ROUND, QUARRY_CRACKS } from '../duilt/HandWork.js';
 
 /**
  * MINI-12: the quarry's 3D game (spec docs/superpowers/specs/2026-12-12-building-minigames-3d-design.md,
  * section 2, with the owner's 12 December yields). A real 3 by 3 rock face from the quarry's region is
- * drawn at 1 block a cell; one block at a time is lit and cracked, tap it until it splits, 3 blocks a
+ * drawn at 1 block a cell in its own block tiles (render/RockView.js); one block at a time is lit and cracked, tap it until it splits, 3 blocks a
  * round. Needs a pickaxe selected. Pays QUARRY_ROUND only when the third block splits; Leave cancels.
  */
 
@@ -15,7 +17,7 @@ export const ROCK_IDS = new Set([3, 8, WHITE_STONE, TURQUOISE_STONE, ORANGE_STON
 export const FACE = 3, FACE_MIN = 6;
 const NORMALS = [{ x: 0, z: 1 }, { x: 0, z: -1 }, { x: 1, z: 0 }, { x: -1, z: 0 }];
 /** How far the camera looks down on the face. */
-const LOOK_DOWN = Math.PI / 7.2;
+const LOOK_DOWN = Math.PI / 10;
 
 /**
  * Taps a block takes: Stone Pickaxe 3, Iron 2, Gold, Sky, Dark and Diamond 1
@@ -67,13 +69,10 @@ export function findRockFace(world, region, near = null, { deepest = false } = {
   return best;
 }
 
-export const CRACK_SEGMENTS = [[-0.18, 0.22, 0.34, 0.5], [0.04, 0.02, 0.34, -0.6], [-0.1, -0.2, 0.3, 0.3], [0.2, -0.32, 0.26, -0.9]];
-
 export const quarryGame = {
   kind: 'quarry',
-  title: 'Chip stone', verb: 'Chip', backdrop: 'dust',
+  title: 'Chip stone', verb: 'Chip', backdrop: null,
   tool: 'pickaxe',
-  tight: true,
 
   plan(ctx) {
     const s = ctx.structure;
@@ -95,52 +94,47 @@ export const quarryGame = {
 
   build(stage, round) {
     const { face } = round;
-    const n = new THREE.Vector3(face.normal.x, 0, face.normal.z);
+    const n = round.out = new THREE.Vector3(face.normal.x, 0, face.normal.z);
+    const q = round.turn = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), n);
     stage.hide(face.cells);
-    const geo = new THREE.BoxGeometry(0.97, 0.97, 0.97);
-    const dark = new THREE.MeshStandardMaterial({ color: 0x5a544e, flatShading: true, roughness: 1 });
-    round.dark = dark;
     face.cells.forEach((c, k) => {
-      const base = new THREE.Color(BLOCKS_BY_ID.get(c.id)?.color ?? 0xbab8b3);
-      // A little tone drift so the face reads as separate rock, not one flat colour.
-      base.multiplyScalar(0.82).offsetHSL(0, 0, ((((c.x * 7 + c.y * 13 + c.z * 5) % 5) - 2) * 0.012));
-      const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: base, flatShading: true, roughness: 0.95 }));
-      mesh.position.set(c.x + 0.5, c.y + 0.5, c.z + 0.5);
-      mesh.userData = { k, split: false, home: mesh.position.clone(), color: base.getHex() };
+      const mesh = rockMesh(c.id, 0.95 + 0.1 * hash(c.x + c.z, c.y));
+      mesh.quaternion.copy(q);
+      // Hewn rock: no two blocks stand quite flush.
+      mesh.position.set(c.x + 0.5, c.y + 0.5, c.z + 0.5).addScaledVector(n, 0.02 + 0.09 * hash(c.x + c.z, c.y, 3));
+      mesh.userData = { k, id: c.id, split: false, home: mesh.position.clone(), color: BLOCKS_BY_ID.get(c.id)?.color ?? 0xbab8b3 };
       stage.group.add(mesh);
       round.blocks[k] = mesh;
     });
-    // The crack: thin dark bars on the lit block's front, shown one more per hit.
-    const bar = new THREE.BoxGeometry(1, 0.07, 0.03);
-    const mat = new THREE.MeshBasicMaterial({ color: 0x1b1612 });
-    const crack = new THREE.Group();
-    CRACK_SEGMENTS.forEach(([x, y, len, rot]) => {
-      const seg = new THREE.Mesh(bar, mat);
-      seg.scale.x = len;
-      seg.position.set(x, y, 0);
-      seg.rotation.z = rot;
-      crack.add(seg);
-    });
-    crack.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), n);
-    stage.group.add(crack);
-    round.crack = crack;
+    // On the lit block: the crack, the gold corners every game marks its target with, and a warm glow behind them.
+    round.crack = crackCard();
+    round.frame = targetFrame(1.02);
+    for (const m of [round.crack, round.frame]) { m.quaternion.copy(q); stage.group.add(m); }
+    round.glow = new Glows(stage.group, 1, stage.camera);
+    round.glow.mesh.renderOrder = 1; // under the crack, so the crack stays dark on it
     this.light(round);
     return new THREE.Box3(
       new THREE.Vector3(face.center.x - (face.normal.z ? 1.5 : 0.5), face.center.y - 1.5, face.center.z - (face.normal.z ? 0.5 : 1.5)),
       new THREE.Vector3(face.center.x + (face.normal.z ? 1.5 : 0.5), face.center.y + 1.5, face.center.z + (face.normal.z ? 0.5 : 1.5)));
   },
 
-  /** Puts the crack on the lit block and shows as many bars as it has had hits (at least one). */
+  /** The middle of the lit block's front. */
+  front(round, out = 0.5) {
+    return round.blocks[round.order[round.lit]].userData.home.clone().addScaledVector(round.out, out);
+  },
+
+  /** Where the pickaxe is drawn: at the lit block, put away once the round is over. */
+  toolAt(round) { return this.done(round) ? null : this.front(round, 0.55); },
+
+  /** Puts the crack and the gold corners on the lit block, the crack as far as its hits have run it. */
   light(round) {
     const mesh = round.blocks[round.order[round.lit]];
     if (!round.crack) return;
-    round.crack.visible = !!mesh && !this.done(round);
+    round.crack.visible = round.frame.visible = !!mesh && !this.done(round);
     if (!mesh) return;
-    const n = round.face.normal;
-    round.crack.position.copy(mesh.position).addScaledVector(new THREE.Vector3(n.x, 0, n.z), 0.5 + 0.02);
-    const need = tapsFor(round.tool ?? 'pickaxe');
-    const shown = Math.max(1, Math.ceil((CRACK_SEGMENTS.length * round.hits) / need));
-    round.crack.children.forEach((seg, i) => { seg.visible = i < shown; });
+    round.crack.position.copy(this.front(round, 0.505));
+    round.frame.position.copy(this.front(round, 0.53));
+    setCrack(round.crack, 0.4 + (0.6 * round.hits) / tapsFor(round.tool ?? 'pickaxe'));
   },
 
   targets: (round) => (round.cracks >= QUARRY_CRACKS ? [] : [round.blocks[round.order[round.lit]]]),
@@ -154,15 +148,17 @@ export const quarryGame = {
     const need = tapsFor(tool);
     const at = lit.position.clone().addScaledVector(new THREE.Vector3(round.face.normal.x, 0, round.face.normal.z), 0.5);
     const color = lit.userData.color;
+    round.knock = 1;
     if (round.hits < need) { this.light(round); return { fx: 'chip', at, color, sound: 'stone', mesh: lit }; }
-    // The block splits: it drops a chunk and goes dark, set back into the rock.
+    // The block splits: a hollow with its rubble is left in the rock.
     round.hits = 0;
     round.cracks++;
-    lit.material.dispose();
-    lit.material = round.dark;
+    lit.geometry.dispose();
+    lit.geometry = holeGeometry(lit.userData.id, 1, lit.userData.k + 1);
+    lit.material.emissive.setHex(0);
     lit.userData.split = true;
-    lit.scale.setScalar(0.9);
-    lit.position.copy(lit.userData.home).addScaledVector(new THREE.Vector3(round.face.normal.x, 0, round.face.normal.z), -0.3);
+    lit.scale.setScalar(0.98);
+    lit.position.copy(lit.userData.home);
     if (round.lit < QUARRY_CRACKS - 1) round.lit++;
     this.light(round);
     return { fx: 'crack', at, color, sound: 'stone' };
@@ -171,9 +167,14 @@ export const quarryGame = {
   update(round, dt) {
     round.t = (round.t ?? 0) + dt;
     const lit = round.blocks[round.order[round.lit]];
-    if (!lit || round.cracks >= QUARRY_CRACKS || lit.userData.split) return;
-    // The lit block pulses a warm glow, like the tree's lit log.
-    lit.material.emissive.setHex(0x9a7418).multiplyScalar(0.65 + 0.35 * Math.sin(round.t * 5));
+    const on = lit && round.cracks < QUARRY_CRACKS && !lit.userData.split;
+    const beat = 0.5 + 0.5 * Math.sin(round.t * 5);
+    round.glow.set(0, this.front(round, 0.6), on ? 1.9 : 0, 0xffb84a, 0.12 + 0.1 * beat);
+    if (!on) return;
+    round.frame.scale.setScalar(1 + 0.025 * beat);
+    // A hit knocks the block back a little; it settles forward again.
+    round.knock = Math.max(0, (round.knock ?? 0) - dt * 8);
+    lit.position.copy(lit.userData.home).addScaledVector(round.out, -0.06 * round.knock);
   },
 
   made: (round) => yieldFor(QUARRY_ROUND, round.cracks),

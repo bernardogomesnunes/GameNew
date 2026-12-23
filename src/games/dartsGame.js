@@ -1,5 +1,7 @@
 import * as THREE from 'three';
-import { roomAnchor, buildRoom, lambert } from './tavernRoom.js';
+import { roomAnchor, buildRoom } from './tavernRoom.js';
+import { Kit, LOOKS, look, barrel, mug, Shadows } from '../render/gameKit.js';
+import { gameMaterial } from '../world/ChunkMesher.js';
 import { DARTS, BOARD, LEVELS, sightAt, pointsAt, dartsGold, levelOf } from './dartsRules.js';
 
 /**
@@ -20,12 +22,60 @@ export const FLIGHT = 0.14, SETTLE = 0.5;
 /** The board's centre above the floor, and how far its face stands from the wall. */
 const BOARD_Y = 2.1, FACE = 0.12;
 
-const RING_COLORS = { edge: 0x2a1c14, outer: 0xe8d8b0, inner: 0x2f7a3a, bull: 0xc0392b };
+const RING_COLORS = { edge: 0x1d1a1e, outer: 0xf0e0ba, inner: 0x2f8a48, bull: 0xd23a2e };
+/** The board is 20 slices, in the order round a real one, the top slice first. */
+const NUMBERS = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
+/** 3 by 5 digits, a row of bits each from the top. */
+const DIGITS = { 0: [7, 5, 5, 5, 7], 1: [2, 6, 2, 2, 7], 2: [7, 1, 7, 4, 7], 3: [7, 1, 7, 1, 7], 4: [5, 5, 7, 1, 1], 5: [7, 4, 7, 1, 7], 6: [7, 4, 7, 5, 7], 7: [7, 1, 1, 2, 2], 8: [7, 5, 7, 5, 7], 9: [7, 5, 7, 1, 7] };
+
+/** A flat ring facing +z from radius `r0` to `r1`, its 20 slices painted turn about in colours `a` and `b`. */
+function slices(kit, r0, r1, a, b, z) {
+  const geo = new THREE.RingGeometry(r0, r1, 80, 1).toNonIndexed(), P = geo.attributes.position;
+  const color = (i) => {
+    const t = Math.floor(i / 3) * 3; // one colour a triangle, by where its middle is
+    const x = (P.getX(t) + P.getX(t + 1) + P.getX(t + 2)) / 3, y = (P.getY(t) + P.getY(t + 1) + P.getY(t + 2)) / 3;
+    return Math.floor((Math.atan2(y, x) + Math.PI / 20 + Math.PI * 4) / (Math.PI / 10)) % 2 ? a : b;
+  };
+  kit.shape(geo, null, [0, 0, z], { paint: (x, y, zz, i) => color(i) });
+}
+
+/** The board's face without its two scoring middles: rim, number ring, outer slices, wires. Facing +z, middle at the origin. */
+function boardKit() {
+  const k = new Kit(), wire = 0xd6d9df;
+  k.shape(new THREE.CylinderGeometry(BOARD.edge + 0.16, BOARD.edge + 0.2, FACE + 0.02, 40), look(7, 0x6a3f26), [0, 0, -FACE / 2 - 0.01], { rot: [Math.PI / 2, 0, 0], rep: [8, 0.4] });
+  k.shape(new THREE.CylinderGeometry(BOARD.edge + 0.1, BOARD.edge + 0.1, FACE, 40), RING_COLORS.edge, [0, 0, -FACE / 2 + 0.01], { rot: [Math.PI / 2, 0, 0] });
+  slices(k, BOARD.inner, BOARD.outer, 0x3a3640, RING_COLORS.outer, 0.014);
+  for (const r of [BOARD.outer, BOARD.inner, BOARD.bull]) k.shape(new THREE.TorusGeometry(r, 0.009, 4, 48), wire, [0, 0, 0.02 + (r < BOARD.outer ? 0.02 : 0) + (r < BOARD.inner ? 0.015 : 0)]);
+  for (let i = 0; i < 20; i++) {
+    const a = Math.PI / 2 + (i + 0.5) * (Math.PI / 10), mid = (BOARD.outer + BOARD.inner) / 2;
+    k.box(wire, [BOARD.outer - BOARD.inner, 0.012, 0.012], [Math.cos(a) * mid, Math.sin(a) * mid, 0.02], { rot: [0, 0, a], ao: 0 });
+    // The numbers stand upright round the rim, as blocks.
+    const b = Math.PI / 2 - i * (Math.PI / 10), text = String(NUMBERS[i]), px = 0.023, cx = Math.cos(b) * (BOARD.edge - 0.03), cy = Math.sin(b) * (BOARD.edge - 0.03);
+    [...text].forEach((ch, n) => DIGITS[ch].forEach((row, y) => { for (let x = 0; x < 3; x++) if (row & (4 >> x)) k.box(0xf2ead8, [px, px, 0.012], [cx + (n * 4 + x - (text.length * 4 - 2) / 2) * px, cy + (2 - y) * px, 0.02], { ao: 0, skip: [0, 1, 2, 3, 5] }); }));
+  }
+  return k;
+}
+
+/** A dart along z, its point at the origin and its flights toward +z. */
+function dartGeometry() {
+  const k = new Kit(), flight = 0xe23b34;
+  k.shape(new THREE.CylinderGeometry(0.006, 0.018, 0.16, 6), LOOKS.steel, [0, 0, 0.08], { rot: [-Math.PI / 2, 0, 0] });
+  k.shape(new THREE.CylinderGeometry(0.036, 0.03, 0.2, 8), LOOKS.brass, [0, 0, 0.24], { rot: [Math.PI / 2, 0, 0] });
+  for (const z of [0.18, 0.24, 0.3]) k.shape(new THREE.CylinderGeometry(0.041, 0.041, 0.02, 8), 0xa87a2c, [0, 0, z], { rot: [Math.PI / 2, 0, 0] });
+  k.shape(new THREE.CylinderGeometry(0.016, 0.016, 0.2, 6), 0x2b2a30, [0, 0, 0.43], { rot: [Math.PI / 2, 0, 0] });
+  for (const r of [Math.PI / 4, -Math.PI / 4]) {
+    k.box(flight, [0.24, 0.014, 0.16], [0, 0, 0.55], { rot: [0, 0, r], ao: 0 });
+    k.box(0xf7efdf, [0.24, 0.016, 0.035], [0, 0, 0.57], { rot: [0, 0, r], ao: 0 });
+  }
+  return k.geometry();
+}
 
 export const dartsGame = {
   kind: 'darts',
   title: 'Darts', verb: 'Throw', backdrop: 'ember',
   tool: null,
+  mood: 'tavern',
+  closed: true,
   // Nearly square on to the board, a little above it.
   dir: new THREE.Vector3(0, 0.14, 1),
   pointLight: null,
@@ -43,47 +93,58 @@ export const dartsGame = {
 
   build(stage, round) {
     const { anchor } = round;
-    this.pointLight = buildRoom(stage, anchor);
     const cx = anchor.x, cy = anchor.y + BOARD_Y, wallZ = anchor.z - 1.6;
+    round.room = buildRoom(stage, anchor, {
+      waist: 0.62,
+      lamps: [{ x: 1.52, z: -0.75, drop: 0.35, s: 0.95 }, { x: -1.52, z: -0.75, drop: 0.35, s: 0.95 }],
+      dress(k) {
+        // Behind the board: a square of dark boards in a frame, so a stray dart finds wood.
+        k.box(LOOKS.deepPlank(), [2.9, 2.75, 0.05], [0, BOARD_Y, -1.6 + 0.025], { ao: 0.1 });
+        for (const s of [-1, 1]) k.box(LOOKS.beam(), [0.1, 2.85, 0.1], [s * 1.45, BOARD_Y, -1.55]);
+        for (const y of [-1, 1]) k.box(LOOKS.beam(), [3, 0.1, 0.1], [0, BOARD_Y + y * 1.4, -1.55]);
+        // Under it: a barrel table with two mugs, a stool and a stack of barrels.
+        barrel(k, [-1.0, 0, -0.55], 0.72, 0.34);
+        k.shape(new THREE.CylinderGeometry(0.46, 0.46, 0.07, 16), LOOKS.darkPlank(), [-1.0, 0.75, -0.55], { rep: [1, 1] });
+        mug(k, [-1.13, 0.785, -0.48], 0.9);
+        mug(k, [-0.83, 0.785, -0.62], 0.9);
+        barrel(k, [1.25, 0, -0.95], 0.95, 0.4);
+        barrel(k, [0.55, 0, -1.08], 0.8, 0.33);
+      },
+    });
+    this.pointLight = round.room.light;
+    round.shade = new Shadows(stage.group, 4, { opacity: 0.55 });
+    [[-1, -0.55, 1.3], [1.25, -0.95, 1.4], [0.55, -1.08, 1.15]].forEach(([x, z, w], i) => round.shade.set(i, anchor.x + x, anchor.y + 0.012, anchor.z + z, w));
     round.face = wallZ + FACE;
     round.centre = new THREE.Vector3(cx, cy, round.face);
-    // The board: stacked discs, each a little proud of the one under it.
-    const disc = (r, h, color, z) => {
-      const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 28), lambert(color));
-      m.rotation.x = Math.PI / 2;
-      m.position.set(cx, cy, z);
-      stage.group.add(m);
-      return m;
-    };
-    round.board = disc(BOARD.edge, FACE, RING_COLORS.edge, wallZ + FACE / 2);
-    disc(BOARD.outer, 0.02, RING_COLORS.outer, round.face + 0.01);
-    round.innerMesh = disc(BOARD.inner, 0.04, RING_COLORS.inner, round.face + 0.02);
-    round.bullMesh = disc(BOARD.bull, 0.06, RING_COLORS.bull, round.face + 0.03);
-    // The sight: a ring with a dot, in front of the board.
-    round.sight = new THREE.Group();
-    const lit = new THREE.MeshBasicMaterial({ color: 0xfff4c8, depthTest: false, transparent: true, opacity: 0.95 });
-    const ring = new THREE.Mesh(new THREE.RingGeometry(0.08, 0.115, 24), lit);
-    const dot = new THREE.Mesh(new THREE.CircleGeometry(0.02, 8), lit);
-    ring.renderOrder = dot.renderOrder = 5;
-    round.sight.add(ring, dot);
+    const put = (kit, z = round.face) => { const m = kit.mesh(); m.position.set(cx, cy, z); stage.group.add(m); return m; };
+    round.board = put(boardKit());
+    // The two scoring middles are their own meshes, so each can light up when it is hit.
+    const inner = new Kit(), bull = new Kit();
+    slices(inner, BOARD.bull, BOARD.inner, 0xb8352c, RING_COLORS.inner, 0.03);
+    bull.shape(new THREE.CylinderGeometry(BOARD.bull, BOARD.bull, 0.045, 24), RING_COLORS.bull, [0, 0, 0.03], { rot: [Math.PI / 2, 0, 0] });
+    bull.shape(new THREE.CylinderGeometry(BOARD.bull * 0.42, BOARD.bull * 0.42, 0.05, 20), 0xffd34a, [0, 0, 0.034], { rot: [Math.PI / 2, 0, 0] });
+    round.innerMesh = put(inner);
+    round.bullMesh = put(bull);
+    // The sight: a bright ring with four ticks and a dot, always in front.
+    const eye = new Kit(), gold = 0xfff0b0;
+    eye.shape(new THREE.TorusGeometry(0.13, 0.014, 6, 28), gold);
+    eye.shape(new THREE.CircleGeometry(0.026, 12), 0xff5a4a, [0, 0, 0.002]);
+    for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) eye.box(gold, x ? [0.09, 0.022, 0.01] : [0.022, 0.09, 0.01], [x * 0.185, y * 0.185, 0], { ao: 0 });
+    round.sight = eye.mesh({ lit: false, depthTest: false, transparent: true, fog: false });
+    round.sight.renderOrder = 5;
     round.sight.position.set(cx, cy, round.face + 0.12);
     stage.group.add(round.sight);
     // 3 darts, built once and parked out of sight until thrown.
-    const shaft = new THREE.CylinderGeometry(0.025, 0.025, 0.42, 6), flight = new THREE.BoxGeometry(0.14, 0.02, 0.1);
-    const steel = lambert(0xb8bcc2), red = lambert(0xc0392b);
+    const geo = dartGeometry();
     for (let i = 0; i < DARTS; i++) {
-      const d = new THREE.Group();
-      const s = new THREE.Mesh(shaft, steel);
-      s.rotation.x = Math.PI / 2;
-      const f = new THREE.Mesh(flight, red);
-      f.position.z = 0.2;
-      d.add(s, f);
+      const d = new THREE.Mesh(geo, gameMaterial());
+      d.scale.setScalar(1.35);
       d.visible = false;
       stage.group.add(d);
       round.darts.push(d);
     }
     this.place(round);
-    return new THREE.Box3(new THREE.Vector3(cx - 1.35, cy - 1.35, wallZ - 0.1), new THREE.Vector3(cx + 1.35, cy + 1.35, wallZ + 0.7));
+    return new THREE.Box3(new THREE.Vector3(cx - 1.25, cy - 1.25, wallZ), new THREE.Vector3(cx + 1.25, cy + 1.25, wallZ + 0.4));
   },
 
   /** The board is the one target; a tap anywhere throws, as the sight, not the finger, aims. */
@@ -120,11 +181,20 @@ export const dartsGame = {
       f.t = Math.min(FLIGHT, f.t + dt);
       const k = f.t / FLIGHT;
       f.dart.position.lerpVectors(f.from, f.to, k);
+      f.dart.rotation.set(0.12 * k, 0, k * 2.5);
       if (k >= 1) {
         round.flying.splice(round.flying.indexOf(f), 1);
-        f.dart.position.z += 0.1; // the shaft stands out of the board
+        f.dart.rotation.set(0.16, (f.to.x - round.centre.x) * 0.18, 2.5);
+        f.shiver = 0.35;
+        round.stuck = f;
       } else f.dart.position.y += Math.sin(k * Math.PI) * 0.35;
     }
+    // A dart that has just stuck shivers and stills.
+    if (round.stuck?.shiver > 0) {
+      round.stuck.shiver -= dt;
+      round.stuck.dart.rotation.x = 0.16 + 0.12 * Math.max(0, round.stuck.shiver) * Math.sin(round.t * 70);
+    }
+    round.room?.glow(round.t);
     if (round.thrown >= DARTS && !round.flying.length) round.settle += dt;
     this.place(round);
   },

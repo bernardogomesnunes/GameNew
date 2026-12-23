@@ -126,16 +126,7 @@ export { forestTree } from '../games/forestTree.js';
  */
 export function startHandTemple(structure) {
   if (!this.duilt || structure?.type !== 'temple') return false;
-  this.buildingGame ??= new BuildingGame({ scene: this.scene, camera: this.camera, uiRoot: this.uiRoot, game: this.duilt,
-    world: this.world, remesh: () => this.remeshDirty(), sound: this.sound,
-    held: () => this.selectedItemId, slots: () => this.duilt.inventory.slots.slice(0, 9),
-    selected: () => this.hotbarSelected(), select: (i) => this.selectHotbarSlot(i),
-    reduceMotion: () => !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
-    onLeave: () => this.endMachine(), onDone: () => { this.editedAt = Date.now(); } });
-  const shell = this.buildingGame;
-  shell.game = this.duilt;
-  shell.world = this.world;
-  shell.sound = this.sound;
+  const shell = handShell.call(this);
   const opened = shell.open(prayerGame, structure);
   if (!opened.ok) {
     this.ui.toast({ kind: 'xp', title: opened.reason, body: opened.left ? `${Math.floor(opened.left / 60)}:${String(opened.left % 60).padStart(2, '0')} left` : '' });

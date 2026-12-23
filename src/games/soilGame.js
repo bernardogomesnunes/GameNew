@@ -6,10 +6,10 @@ import { CROPS_BY_KIND } from '../config/crops.js';
 /**
  * MINI-14: the farm game on the building shell (render/BuildingGame.js), spec
  * docs/superpowers/specs/2026-12-12-building-minigames-3d-design.md section 3.
- * A row of 5 holes in a raised bed. Pick a crop (seed packets, only when the
+ * 5 holes in a raised bed. Pick a crop (seed packets, only when the
  * farm has sown more than one; never the bag's seeds), tap each hole to drop a
- * seed, drag the watering can across the row (watered plants ripen in 2 s,
- * dry ones in 3 s), pull the weed if one sprouts (1 round in 5; the row grows
+ * seed, drag the watering can across the bed (watered plants ripen in 2 s,
+ * dry ones in 3 s), pull the weed if one sprouts (1 round in 5; the bed grows
  * 1 s slower until it is out), then pick plant by plant. Each pick adds 1 food
  * to the made list and the fifth also drops the seed: 5 food and 1 seed, as
  * before. Leave cancels: nothing is paid and no rest starts (owner, 12 December).
@@ -18,14 +18,14 @@ import { CROPS_BY_KIND } from '../config/crops.js';
 export const WEED_CHANCE = 0.2;
 const WATER = 0x6ab8ff, GOLD = 0xffe08a, SOIL = 0x7a4d2c, LEAFY = 0x6ea653;
 /** Camera direction: from the player's side, 42 degrees up, so every hole is seen. */
-const DIR = new THREE.Vector3(0, 0.67, 0.74);
+const DIR = new THREE.Vector3(0, 0.72, 0.8);
 
 const plotOf = (round, target) => (target?.userData?.plot != null ? target.userData.plot : -1);
-const above = (view, i, lift = 0.5) => new THREE.Vector3(view.group.position.x + view.plots[i].x, view.group.position.y + BED_HEIGHT + lift, view.group.position.z);
+const above = (view, i, lift = 0.5) => new THREE.Vector3(view.group.position.x + view.plots[i].x, view.group.position.y + BED_HEIGHT + lift, view.group.position.z + view.plots[i].z);
 
 export const soilGame = {
   kind: 'soil',
-  title: 'Work the soil', verb: 'Plant', backdrop: 'leaf',
+  title: 'Work the soil', verb: 'Plant', backdrop: null,
   tool: null,
   dir: DIR,
 
@@ -37,17 +37,18 @@ export const soilGame = {
     return { at, kinds, view: null, weed: ctx.rand() < WEED_CHANCE, pickedFirst: false };
   },
 
-  /** Hides what stands on the bed's cells, draws the row, and returns the box the camera frames. */
+  /** Hides what stands on the bed's cells, draws the bed, and returns the box the camera frames. */
   build(stage, round) {
     const { at } = round;
     const cells = [];
-    for (let dx = -Math.floor(PLOTS / 2); dx <= Math.floor(PLOTS / 2); dx++) {
-      const c = { x: at.x + dx, y: at.y + 1, z: at.z };
+    for (let dx = -2; dx <= 2; dx++) for (let dz = -1; dz <= 1; dz++) {
+      const c = { x: at.x + dx, y: at.y + 1, z: at.z + dz };
       if (stage.world?.getBlock(c.x, c.y, c.z)) cells.push(c);
     }
     if (cells.length) stage.hide(cells);
     round.view = new SoilView({ scene: stage.group });
     round.view.start({ at, kinds: round.kinds, weed: round.weed });
+    round.view.glowOn(stage.camera);
     return round.view.box;
   },
 
@@ -127,12 +128,19 @@ export const soilGame = {
     return ctx.game.farmRound(ctx.structure, round.view.kind);
   },
 
+  /** The button says what it does next. */
+  verbOf(round) {
+    const v = round.view;
+    if (!v?.active) return 'Plant';
+    return v.weedOn ? 'Pull' : v.choosing ? 'Choose' : v.plots.some((p) => p.phase === 'ripe') ? 'Pick' : !v.allSown ? 'Plant' : v.plots.some((p) => p.phase === 'growing' && !p.watered) ? 'Water' : 'Wait';
+  },
+
   hint(round) {
     const v = round.view;
     if (v.choosing) return 'Tap a seed packet to choose the crop.';
     if (v.weedOn) return 'A weed! Tap it to pull it. Until then every plant grows 1 s slower.';
     if (v.plots.some((p) => p.phase === 'ripe')) return 'Tap each glowing plant to pick it.';
     if (!v.allSown) return `Tap a hole to drop a seed. ${PLOTS - v.sown} to go.`;
-    return 'Drag across the row to water it. Wet plants ripen sooner.';
+    return 'Drag across the bed to water it. Wet plants ripen sooner.';
   },
 };

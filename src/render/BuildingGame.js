@@ -1,9 +1,12 @@
 import * as THREE from 'three';
-import { frameSubject, clearFrame, lightRig, backdrop, disposeTree, BACKDROPS } from './gameStage.js';
+import { frameSubject, clearFrame, lightRig, backdrop, disposeTree, sightCells, BACKDROPS } from './gameStage.js';
+import { HeldTool } from './gameKit.js';
 import { HitFx } from './HitFx.js';
 import { GameBar, refusalText } from '../ui/GameBar.js';
 import { isAxeItem, isPickaxeItem } from '../duilt/HandWork.js';
 
+/** The camera layer a closed set is drawn on: the camera then sees only the set, not the world round it. */
+const SET_LAYER = 5;
 const TOOL_TEST = { axe: isAxeItem, pickaxe: isPickaxeItem };
 
 /**
@@ -40,6 +43,7 @@ export class BuildingGame {
     this.fx = null;
     this.subject = null;
     this.restoreFog = null;
+    this.tool = null; // the axe or pickaxe in hand, drawn beside the target
     this.hiding = false;
     this.barKey = '';
     this.holding = false;
@@ -49,8 +53,11 @@ export class BuildingGame {
 
   get handWork() { return this.game.handWork; }
 
-  /** True while the open game draws its own animals, so Game.js leaves the real herd out (the pen). */
-  get hidesMobs() { return !!this.module?.hidesMobs; }
+  /** The world's animals are not drawn while a game is open: one that wandered in stood on the altar (MINI-19). */
+  get hidesMobs() { return !!this.module; }
+
+  /** Grass blades are left out too, but for a game played on the open ground (`module.grass`). */
+  get hidesGrass() { return !!this.module && !this.module.grass; }
 
   /** The context a module's plan and finish get. */
   get ctx() { return { game: this.game, world: this.world, structure: this.structure, held: this.held(), rand: this.rand, near: this.near() }; }
@@ -84,9 +91,11 @@ export class BuildingGame {
     this.subject = m.build(this.stage, this.round);
     this.subject.getCenter(this.stage.center);
     this.fx = new HitFx({ group, camera: this.camera, sound: this.sound, haptics: this.haptics, reduceMotion: this.reduceMotion });
+    if (m.tool) this.tool = new HeldTool(group, this.camera, m.toolScale);
     this.result = null;
     this.bar.show(this.model());
     this.frame();
+    if (m.closed) this.camera.layers.set(SET_LAYER); else this.clearSight();
     globalThis.addEventListener?.('resize', this.onResize);
     // The bar's height is only final once it is laid out: frame again on the next frame.
     globalThis.requestAnimationFrame?.(() => { if (this.stage) this.frame(); });
@@ -100,15 +109,23 @@ export class BuildingGame {
     this.remesh();
   }
 
+  /** Hides whatever of the world stands between the camera and the game. */
+  clearSight() {
+    if (!this.world?.getBlock) return;
+    const cells = sightCells(this.world, this.camera, this.subject);
+    if (cells.length) this.hide(cells);
+  }
+
   /** Frames the subject above the bar, then lights it and sets the fog. */
   frame() {
     if (!this.stage || !this.subject) return;
     const vp = this.viewport();
     const barPx = this.bar.height ?? 0;
-    this.distance = frameSubject(this.camera, this.subject, vp, barPx, this.round?.dir ?? this.module.dir, { tight: !!this.module.tight });
+    this.distance = frameSubject(this.camera, this.subject, vp, barPx, this.round?.dir ?? this.module.dir);
     // The rig and fog follow the camera: rebuild them on every frame call.
     for (const l of this.lights ?? []) { l.target?.removeFromParent(); l.removeFromParent(); l.dispose?.(); }
-    this.lights = lightRig(this.stage, { extra: this.round?.pointLight ?? this.module.pointLight ?? null });
+    this.lights = lightRig(this.stage, { extra: this.round?.pointLight ?? this.module.pointLight ?? null, mood: this.module.mood });
+    if (this.module.closed) this.stage.group.traverse((o) => o.layers.enable(SET_LAYER));
     this.restoreFog?.();
     this.restoreFog = backdrop(this.scene, this.module.backdrop, this.distance);
     this.fogColor = BACKDROPS[this.module.backdrop] ?? null;
@@ -171,6 +188,7 @@ export class BuildingGame {
       ev.mesh ??= target;
       this.play(ev);
     }
+    if (evs.length) this.tool?.swing();
     this.refreshBar();
     return evs[0] ?? null;
   }
@@ -255,7 +273,7 @@ export class BuildingGame {
       progress: m.progress(r),
       made: m.made(r),
       tool: m.tool ? { slots: this.toolSlots(), selected: this.selected() } : null,
-      verb: m.verb,
+      verb: m.verbOf?.(r) ?? m.verb,
       actOff: this.result != null || m.done(r),
       result: this.result,
     };
@@ -274,7 +292,7 @@ export class BuildingGame {
 
   refreshBar(force = false) {
     const model = this.model();
-    const key = JSON.stringify([model.hint, Math.round(model.progress * 100), model.made, model.tool?.selected, model.tool?.slots.map((s) => s?.wear), model.actOff, model.result]);
+    const key = JSON.stringify([model.hint, Math.round(model.progress * 100), model.made, model.tool?.selected, model.tool?.slots.map((s) => s?.wear), model.actOff, model.verb, model.result]);
     if (!force && key === this.barKey) return;
     this.barKey = key;
     this.bar.render(model);
@@ -288,14 +306,22 @@ export class BuildingGame {
     }
     this.holdTick(dt);
     this.module.update(this.round, dt);
-    // The day cycle copies the sky colour into the fog every frame; the backdrop colour is put back after it.
-    if (this.fogColor != null && this.scene.fog) this.scene.fog.color.setHex(this.fogColor);
+    this.holdAir();
     this.flicker(dt);
+    if (this.tool) {
+      this.tool.set(this.wrongTool ? null : this.held());
+      this.tool.update(dt, this.result ? null : this.module.toolAt?.(this.round) ?? null);
+    }
     // Events a module raises on its own clock (a tree landing): played like a hit's.
     for (const ev of this.module.drain?.(this.round) ?? []) { ev.at ??= this.stage.center; this.play(ev); }
     this.fx?.update(dt);
     if (!this.result && this.module.done(this.round)) this.complete();
     this.refreshBar();
+  }
+
+  /** The day cycle sets the fog's colour every frame; the game's own is put back after it. */
+  holdAir() {
+    if (this.fogColor != null && this.scene.fog) this.scene.fog.color.setHex(this.fogColor);
   }
 
   /** A point light with `flicker` (the mine's lantern) wavers around its intensity; still under reduced motion. */
@@ -337,11 +363,13 @@ export class BuildingGame {
     this.fx = null;
     if (this.stage) disposeTree(this.stage.group);
     this.stage = null;
+    this.tool = null;
     this.lights = null;
     this.restoreFog?.();
     this.restoreFog = null;
     this.fogColor = null;
     clearFrame(this.camera);
+    this.camera.layers.set(0);
     if (this.hiding) {
       this.world.restoreHidden();
       this.hiding = false;

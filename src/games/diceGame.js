@@ -1,5 +1,7 @@
 import * as THREE from 'three';
-import { roomAnchor, buildRoom, lambert } from './tavernRoom.js';
+import { roomAnchor, buildRoom } from './tavernRoom.js';
+import { Kit, LOOKS, look, roundedBox, mug, flameGeometry, Shadows, Glows } from '../render/gameKit.js';
+import { gameMaterial } from '../world/ChunkMesher.js';
 import { DICE, rollDice, reroll, total, diceGold } from './diceRules.js';
 
 /**
@@ -19,42 +21,23 @@ export const TUMBLE = 0.7, SETTLE = 0.9;
 const SIZE = 0.5;
 /** The face of each value, as the outward normal of the box side that shows it (3 on +x, 4 on -x, 1 on +y, 6 on -y, 2 on +z, 5 on -z). */
 const FACE = { 1: [0, 1, 0], 6: [0, -1, 0], 2: [0, 0, 1], 5: [0, 0, -1], 3: [1, 0, 0], 4: [-1, 0, 0] };
-/** BoxGeometry builds its sides in this order: +x, -x, +y, -y, +z, -z. */
-const SIDE_VALUE = [3, 4, 1, 6, 2, 5];
+/** Where the pips of each value sit on its face, -1 to 1 across and up. */
+const PIPS = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, 1], [-1, 1], [1, -1]], 5: [[-1, -1], [1, 1], [-1, 1], [1, -1], [0, 0]], 6: [[-1, -1], [-1, 0], [-1, 1], [1, -1], [1, 0], [1, 1]] };
 
-/** The atlas of 6 faces, 3 across and 2 down, or null where there is no canvas (a test in node). */
-function pipAtlas() {
-  if (typeof document === 'undefined') return null;
-  const c = document.createElement('canvas');
-  c.width = 192; c.height = 128;
-  const g = c.getContext('2d');
-  const spots = { 1: [[0.5, 0.5]], 2: [[0.28, 0.28], [0.72, 0.72]], 3: [[0.28, 0.28], [0.5, 0.5], [0.72, 0.72]], 4: [[0.28, 0.28], [0.72, 0.28], [0.28, 0.72], [0.72, 0.72]],
-    5: [[0.28, 0.28], [0.72, 0.28], [0.5, 0.5], [0.28, 0.72], [0.72, 0.72]], 6: [[0.28, 0.25], [0.72, 0.25], [0.28, 0.5], [0.72, 0.5], [0.28, 0.75], [0.72, 0.75]] };
-  for (let v = 1; v <= 6; v++) {
-    const x = ((v - 1) % 3) * 64, y = Math.floor((v - 1) / 3) * 64;
-    g.fillStyle = '#f4ecd8'; g.fillRect(x, y, 64, 64);
-    g.strokeStyle = '#c9bd9c'; g.lineWidth = 3; g.strokeRect(x + 1.5, y + 1.5, 61, 61);
-    g.fillStyle = v === 1 ? '#b3261e' : '#1c1a18';
-    for (const [px, py] of spots[v]) { g.beginPath(); g.arc(x + px * 64, y + py * 64, v === 1 ? 9 : 6.5, 0, Math.PI * 2); g.fill(); }
-  }
-  const t = new THREE.CanvasTexture(c);
-  t.magFilter = THREE.NearestFilter;
-  if (THREE.SRGBColorSpace) t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-}
-
-/** A die box whose 6 sides sample the atlas cell of their value. */
-function dieGeometry() {
-  const geo = new THREE.BoxGeometry(SIZE, SIZE, SIZE);
-  const uv = geo.attributes.uv;
-  SIDE_VALUE.forEach((v, side) => {
-    const col = (v - 1) % 3, row = Math.floor((v - 1) / 3);
-    for (let i = 0; i < 4; i++) {
-      const k = side * 4 + i;
-      uv.setXY(k, (col + uv.getX(k)) / 3, (1 - row + uv.getY(k)) / 2);
+/** A bone die with rounded edges and sunk round pips, the 1 in red. `ink` is the pips' colour. */
+function dieGeometry(bone, ink) {
+  const k = new Kit(), half = SIZE / 2, up = new THREE.Vector3(0, 0, 1);
+  k.shape(roundedBox(SIZE, SIZE, SIZE, SIZE * 0.16, 3), bone);
+  for (const [v, n] of Object.entries(FACE)) {
+    const q = new THREE.Quaternion().setFromUnitVectors(up, new THREE.Vector3(...n)), e = new THREE.Euler().setFromQuaternion(q), rot = [e.x, e.y, e.z];
+    const r = v === '1' ? 0.085 : 0.052;
+    for (const [px, py] of PIPS[v]) {
+      const at = (z) => new THREE.Vector3(px * SIZE * 0.25, py * SIZE * 0.25, half + z).applyQuaternion(q).toArray();
+      k.shape(new THREE.CircleGeometry(r * 1.16, 14), 0xcdbf9f, at(0.002), { rot });
+      k.shape(new THREE.CircleGeometry(r, 14), v === '1' ? 0xc22d24 : ink, at(0.004), { rot });
     }
-  });
-  return geo;
+  }
+  return k.geometry();
 }
 
 /** The orientation that shows `value` on top. */
@@ -64,8 +47,10 @@ export const diceGame = {
   kind: 'dice',
   title: 'Dice', verb: 'Roll', backdrop: 'ember',
   tool: null,
+  mood: 'tavern',
+  closed: true,
   // Down at the table from the player's side.
-  dir: new THREE.Vector3(0, 0.95, 0.6),
+  dir: new THREE.Vector3(0, 0.95, 0.72),
   pointLight: null,
 
   plan(ctx) {
@@ -81,33 +66,64 @@ export const diceGame = {
 
   build(stage, round) {
     const { anchor } = round;
-    this.pointLight = buildRoom(stage, anchor, { back: 3.2, depth: 12 });
     const ax = anchor.x, ay = anchor.y, az = anchor.z;
-    const wood = lambert(0x6b4426), felt = lambert(0x2f6b3d);
-    const top = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.12, 2.8), wood);
-    top.position.set(ax, ay + 0.9, az);
-    round.tray = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.04, 2.4), felt);
+    round.room = buildRoom(stage, anchor, {
+      back: 3.2, depth: 12, shelf: 1.9, barrels: [[-2.5, -2.6, true], [2.5, -2.6, true]],
+      lamps: [{ x: -1.3, z: -2.2, drop: 0.7 }, { x: 1.3, z: -2.2, drop: 0.7 }],
+      dress(k, lit) {
+        // The table: planks, a raised rail with brass corners, felt with a gold line, four turned legs.
+        k.box(LOOKS.darkPlank(), [3.3, 0.14, 3.5], [0, 0.88, 0], { ao: 0.2 });
+        for (const s of [-1, 1]) {
+          k.box(LOOKS.beam(), [0.2, 0.2, 3.5], [s * 1.55, 0.99, 0], { ao: 0.2 });
+          k.box(LOOKS.beam(), [2.9, 0.2, 0.2], [0, 0.99, s * 1.65], { ao: 0.2 });
+          for (const z of [-1, 1]) {
+            k.box(LOOKS.brass, [0.23, 0.22, 0.23], [s * 1.55, 0.99, z * 1.65], { ao: 0.2 });
+            k.box(LOOKS.beam(), [0.24, 0.85, 0.24], [s * 1.4, 0.42, z * 1.5], { ao: 0.4 });
+          }
+          k.box(0xd9b65a, [2.6, 0.004, 0.02], [0, 0.993, s * 1.36], { ao: 0 });
+          k.box(0xd9b65a, [0.02, 0.004, 2.72], [s * 1.3, 0.993, 0], { ao: 0 });
+        }
+        // The line between you and the barkeep.
+        k.box(0xd9b65a, [2.6, 0.004, 0.025], [0, 0.993, -0.06], { ao: 0 });
+        for (const x of [-0.12, 0, 0.12]) k.box(0xd9b65a, [0.06, 0.005, 0.06], [x, 0.994, -0.06], { rot: [0, Math.PI / 4, 0], ao: 0 });
+        // On it: a mug each, a stack of the house's coins, a leather cup.
+        mug(k, [1.08, 0.99, 1.16], 1.05);
+        mug(k, [-1.06, 0.99, -1.18], 1.05);
+        for (let i = 0; i < 9; i++) k.shape(new THREE.CylinderGeometry(0.085, 0.085, 0.032, 12), i % 2 ? 0xf0c04a : 0xd9a437, [0.98 + (i > 5 ? 0.2 : 0) + ((i * 7) % 3) * 0.006, 1.006 + (i > 5 ? i - 6 : i) * 0.033, -1.16 + (i > 5 ? 0.1 : 0)]);
+        k.shape(new THREE.CylinderGeometry(0.2, 0.16, 0.36, 14, 1, true), look(4, 0x8a4f30), [-1.02, 1.17, 1.12], { rep: [3, 0.5] });
+        k.shape(new THREE.CylinderGeometry(0.17, 0.14, 0.3, 14), 0x2a1710, [-1.02, 1.14, 1.12]);
+        for (const y of [1.02, 1.33]) k.shape(new THREE.TorusGeometry(y > 1.2 ? 0.2 : 0.17, 0.018, 6, 18), 0xc98f4a, [-1.02, y, 1.12], { rot: [Math.PI / 2, 0, 0] });
+        // Two stools drawn up on the near side.
+        for (const x of [-0.75, 0.75]) {
+          k.shape(new THREE.CylinderGeometry(0.36, 0.34, 0.1, 14), LOOKS.barrel(), [x, 0.62, 2.35], { rep: [1, 1] });
+          for (const [lx, lz] of [[-0.2, -0.2], [0.2, -0.2], [-0.2, 0.2], [0.2, 0.2]]) k.box(LOOKS.beam(), [0.07, 0.6, 0.07], [x + lx, 0.3, 2.35 + lz], { ao: 0.4 });
+        }
+        // A candle in a dish at the back.
+        k.shape(new THREE.CylinderGeometry(0.17, 0.13, 0.05, 14), LOOKS.brass, [0, 1.015, -1.2]);
+        k.shape(new THREE.CylinderGeometry(0.06, 0.065, 0.24, 10), 0xf6ecd2, [0, 1.15, -1.2]);
+      },
+    });
+    this.pointLight = round.room.light;
+    round.tray = new THREE.Mesh(new Kit().box(look(1, 0x2f7d4c), [2.9, 0.04, 3.1], [0, 0, 0], { rep: 0.7, ao: 0 }).geometry(), gameMaterial());
     round.tray.position.set(ax, ay + 0.97, az);
-    const legGeo = new THREE.BoxGeometry(0.2, 0.9, 0.2);
-    stage.group.add(top, round.tray);
-    for (const [x, z] of [[-1.5, -1.2], [1.5, -1.2], [-1.5, 1.2], [1.5, 1.2]]) {
-      const leg = new THREE.Mesh(legGeo, wood);
-      leg.position.set(ax + x, ay + 0.45, az + z);
-      stage.group.add(leg);
-    }
-    const atlas = pipAtlas();
-    const geo = dieGeometry();
+    stage.group.add(round.tray);
+    round.flame = new THREE.Mesh(flameGeometry(0.17), new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }));
+    round.flame.position.set(ax, ay + 1.27, az - 1.2);
+    stage.group.add(round.flame);
+    round.glows = new Glows(stage.group, 1 + DICE, stage.camera);
+    round.shade = new Shadows(stage.group, DICE * 2 + 4, { opacity: 0.6 });
+    [[1.08, 1.16, 0.6], [-1.06, -1.18, 0.6], [1.03, -1.13, 0.6], [-1.02, 1.12, 0.75]].forEach(([x, z, w], i) => round.shade.set(DICE * 2 + i, ax + x, ay + 0.996, az + z, w));
     this.surface = ay + 0.99 + SIZE / 2;
     const mk = (list, z, mine) => {
+      const geo = mine ? dieGeometry(0xfaf3e0, 0x231d1b) : dieGeometry(0x9c3a34, 0xf6ead2);
       for (let i = 0; i < DICE; i++) {
-        const mat = new THREE.MeshLambertMaterial({ color: mine ? 0xffffff : 0xe8d8d0, map: atlas ?? null });
-        const d = new THREE.Mesh(geo, mat);
+        const d = new THREE.Mesh(geo, gameMaterial());
         d.userData.die = mine ? i : -1;
-        d.position.set(ax + (i - 1) * 0.85, this.surface, az + z);
+        d.position.set(ax + (i - 1) * 0.8, this.surface, az + z);
         d.quaternion.copy(showing(1));
         stage.group.add(d);
         list.push(d);
-        round.spin.push({ axis: new THREE.Vector3(1, 0.4, 0.2).normalize(), turns: 0, from: d.quaternion.clone() });
+        round.spin.push({ axis: new THREE.Vector3(1, 0.4 - i * 0.3, 0.2 + i * 0.3).normalize(), turns: 0, from: d.quaternion.clone() });
       }
     };
     mk(round.dice, 0.55, true);
@@ -115,7 +131,7 @@ export const diceGame = {
     round.barkeep.forEach((d) => { d.scale.setScalar(0.9); });
     round.home = [...round.dice, ...round.barkeep].map((d) => d.position.clone());
     this.paint(round);
-    return new THREE.Box3(new THREE.Vector3(ax - 1.7, ay + 0.8, az - 1.4), new THREE.Vector3(ax + 1.7, ay + 1.7, az + 1.4));
+    return new THREE.Box3(new THREE.Vector3(ax - 1.62, ay + 0.85, az - 1.6), new THREE.Vector3(ax + 1.62, ay + 1.35, az + 1.6));
   },
 
   /** The table first (the Roll button rolls it), then your dice (a tap holds one). */
@@ -129,7 +145,7 @@ export const diceGame = {
       if (round.phase !== 'hold') return null;
       round.held[die] = !round.held[die];
       this.paint(round);
-      return { fx: 'pop', at: round.dice[die].position.clone(), color: round.held[die] ? 0xffd34a : 0xcccccc };
+      return { fx: 'pop', at: round.dice[die].position.clone().setY(this.surface + SIZE * 0.7), color: round.held[die] ? 0xffd34a : 0xcccccc };
     }
     if (target !== round.tray) return null;
     if (round.phase === 'ready') {
@@ -148,6 +164,8 @@ export const diceGame = {
   },
 
   update(round, dt) {
+    round.clock = (round.clock ?? 0) + dt;
+    this.air(round);
     if (round.phase === 'tumble' || round.phase === 'reveal') {
       round.t += dt;
       const k = Math.min(1, round.t / TUMBLE);
@@ -172,6 +190,16 @@ export const diceGame = {
     }
   },
 
+  /** The candle's flame, the light round a held die, and the shadows, which shrink as a die leaves the felt. */
+  air(round) {
+    const t = round.clock ?? 0, f = round.flame;
+    round.room.glow(t);
+    f.scale.set(1 + 0.08 * Math.sin(t * 13), 1 + 0.12 * Math.sin(t * 9) + 0.05 * Math.sin(t * 23), 1);
+    round.glows.set(0, { x: f.position.x, y: f.position.y + 0.08, z: f.position.z }, 1.3, 0xffa552, 0.5 + 0.05 * Math.sin(t * 17));
+    round.dice.forEach((d, i) => round.glows.set(1 + i, d.position, round.held[i] && round.phase === 'hold' ? 1.35 : 0, 0xffc23a, 0.4 + 0.12 * Math.sin(t * 5)));
+    [...round.dice, ...round.barkeep].forEach((d, i) => { const up = Math.max(0, d.position.y - this.surface); round.shade.set(i, d.position.x + 0.03, this.surface - SIZE / 2 + 0.006, d.position.z + 0.04, SIZE * 1.75 * (1 - up * 0.45)); });
+  },
+
   /** One die mid-tumble: spins to its face, bouncing on the felt. */
   tumble(round, d, slot, value, k) {
     const home = round.home[slot];
@@ -188,7 +216,7 @@ export const diceGame = {
   paint(round) {
     round.dice.forEach((d, i) => {
       const held = round.held[i] && round.phase === 'hold';
-      d.material.emissive.setHex(held ? 0x6b5200 : 0x000000);
+      d.material.emissive.setHex(held ? 0x4a3300 : 0x000000);
       d.position.y = round.home[i].y + (held ? 0.18 : 0);
     });
   },
