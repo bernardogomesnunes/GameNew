@@ -74,6 +74,15 @@ export const penGame = {
     return [...lit, ...v.meshes.filter((m) => !lit.includes(m) && open(m))];
   },
 
+  /**
+   * The nest or the trough under the finger, even with an animal walked in
+   * front of it: a tap does nothing to the sheep and the cow, so they only
+   * swallowed the tap that was meant for the nest.
+   */
+  choose(round, hits) {
+    return hits.find((h) => partOf(h.object) !== 'animal' && !(partOf(h.object) === 'trough' && round.view.animals.get('pig')?.trough.fed)) ?? null;
+  },
+
   hit(round, target, tool, point) {
     const v = round.view;
     if (!target) return { fx: 'miss', at: point ?? v.group.position };
