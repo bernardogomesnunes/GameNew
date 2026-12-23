@@ -58,17 +58,17 @@ try {
   // The panel: the temple's game with its text and a Start button.
   assert.match(await page.locator('[data-hand]').textContent(), /Pray/);
   assert.match(await page.locator('[data-hand]').textContent(), /candles/);
-  // Round 1, left mid-round: the altar block is hidden while open, back after Leave; nothing paid, no rest.
+  // Round 1, left mid-round: the world's altar block stays; nothing paid, no rest.
   await page.locator('[data-hand-temple]').tap();
   await page.waitForSelector('.game-bar:not([hidden])');
   assert.equal(await page.evaluate(() => !!window.__game.closeUp?.active), true, 'the close-up is open');
-  assert.equal(await page.evaluate(() => window.altarBlock()), 0, 'the altar block is hidden while the round is open');
+  assert.equal(await page.evaluate(() => window.altarBlock()), 32, 'the chapel is a set of its own: the world keeps its altar block');
   assert.equal(await page.evaluate(() => document.querySelector('.game-bar [data-act]').textContent), 'Pray');
   assert.equal(await page.evaluate(() => document.querySelector('.game-bar [data-say]').textContent), 'Watch verse 1 of 3.');
   await shot('watch');
   await page.locator('.game-bar [data-leave]').tap();
   await page.waitForFunction(() => document.querySelector('.game-bar').hidden);
-  assert.equal(await page.evaluate(() => window.altarBlock()), 32, 'Leave puts the altar block back');
+  assert.equal(await page.evaluate(() => window.altarBlock()), 32, 'the altar block is still there after Leave');
   assert.deepEqual(await page.evaluate(() => [window.devotion(), window.__game.duilt.handWork.left(window.pray.s)]), [0, 0], 'Leave pays nothing and rests nothing');
   // Round 2: play.
   await page.evaluate(() => window.open());

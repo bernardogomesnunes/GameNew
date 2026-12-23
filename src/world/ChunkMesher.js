@@ -430,6 +430,15 @@ function withBlockTextures(mat) {
 }
 
 /**
+ * A material of its own that draws the block tiles as the world does, for the
+ * close-up games' pieces (render/gameKit.js): the geometry carries `tileUv`,
+ * `layer` and `color` like a chunk's. The caller disposes it.
+ */
+export function gameMaterial(opts = {}) {
+  return withHeightFog(withBlockTextures(new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true, ...opts })));
+}
+
+/**
  * Whole blocks that shine by their own light (the Future's neon, screens and
  * lit windows): the terrain material, textured and lit like any block, with
  * its own colour added back on top — so at night, when the sun's gone, the

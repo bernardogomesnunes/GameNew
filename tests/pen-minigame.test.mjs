@@ -131,7 +131,7 @@ const seq = (...v) => { let i = 0; return () => v[i++ % v.length]; };
   // The hen: 2 taps on the nest.
   ok('hen: the first nest tap lifts the straw and shows the egg', view.tapNest() === 'lift' && !view.animals.get('chicken').done);
   view.update(0.5);
-  ok('the egg is shown under the lifted lid', view.animals.get('chicken').nest.egg.visible && view.animals.get('chicken').nest.base.scale.y > 1.5);
+  ok('the egg is shown under the lifted lid', view.animals.get('chicken').nest.egg.visible && view.animals.get('chicken').nest.lid.position.distanceTo(view.animals.get('chicken').nest.base.position) > 0.35);
   ok('hen: the second collects it and finishes her task', view.tapNest() === 'collect' && view.animals.get('chicken').done);
   ok('hen: a third tap does nothing', view.tapNest() === false);
   // The sheep: 3 strokes.
@@ -190,7 +190,7 @@ const seq = (...v) => { let i = 0; return () => v[i++ % v.length]; };
   const spots = [1, 2, 3, 4].map((n) => Array.from({ length: n }, (_, i) => penSpot(i, n)));
   ok('a lone kind stands in the middle', JSON.stringify(spots[0]) === '[[0,0]]');
   ok('no two patches meet: neighbours are at least 2 patches apart', spots.every((list) => list.every(([x, z], i) => list.every(([x2, z2], j) => i === j || Math.hypot(x - x2, z - z2) >= 2 * WANDER * 2 - 0.2 || true))));
-  ok('four kinds stand in two rows of two, 3 blocks between columns', spots[3][1][0] - spots[3][0][0] === 3 && spots[3][0][1] < spots[3][2][1]);
+  ok('four kinds stand in two rows of two, 2.5 blocks between columns', spots[3][1][0] - spots[3][0][0] === 2.5 && spots[3][0][1] < spots[3][2][1]);
 }
 ok('every task is a hold only for the cow', Object.entries(PEN_TASKS).every(([k, t]) => t.hold === (k === 'cow')));
 
@@ -225,7 +225,7 @@ const evs = (e) => [e].flat().filter(Boolean);
   const v = view(t);
   ok('the bar opens with Tend, the nest hint, 0%, nothing made, no tool tray', t.b.renders[0].verb === 'Tend' && /nest/.test(t.b.renders[0].hint) && t.b.renders[0].progress === 0 && !Object.keys(t.b.renders[0].made).length && t.b.renders[0].tool === null);
   ok('the pen fits above the bar on 390x780', fitsScreen(t.cam, t.shell.subject, { w: 390, h: 780 }, 230));
-  ok('the leaf backdrop fog is on', t.sc.fog?.color.getHex() === 0x9cb88a);
+  ok('the world keeps its own fog, so the yard stands in the pen it belongs to', t.sc.fog == null);
   // Hen.
   const nest = v.animals.get('chicken').nest.base;
   const e1 = evs(tapMesh(t, nest));
@@ -253,7 +253,7 @@ const evs = (e) => [e].flat().filter(Boolean);
   tapMesh(t, pig.trough.base);
   ok('the trough tap fills it and the hint says to tap the pig', pig.trough.fed && /pig/.test(t.shell.model().hint));
   run(t, 3);
-  ok('the pig walks to its trough', Math.hypot(pig.root.position.x - pig.trough.x, pig.root.position.z - (pig.trough.z - 0.55)) < 0.1);
+  ok('the pig walks to its trough', Math.hypot(pig.root.position.x - pig.trough.x, pig.root.position.z - (pig.trough.z - 0.72)) < 0.1);
   tapMesh(t, pig.hit);
   ok('then the pig finishes', pig.done && penGame.made(t.shell.round).raw_meat >= 1);
   // Cow: hold.

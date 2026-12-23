@@ -31,8 +31,11 @@ const GOLD = 0xffe08a;
 
 export const treeGame = {
   kind: 'tree',
-  title: 'Chop wood', verb: 'Chop', backdrop: 'leaf',
+  title: 'Chop wood', verb: 'Chop', backdrop: null,
   tool: 'axe',
+  toolScale: 1.25,
+  grass: true, // a tree stands on the open ground
+  dir: new THREE.Vector3(0, 0.3, 1),
 
   plan(ctx) {
     const { structure } = ctx;
@@ -53,6 +56,9 @@ export const treeGame = {
       new THREE.Vector3(tree.x + 2, Math.max(top.y + 1, round.view.canopyBox.max.y), tree.z + 2),
     );
   },
+
+  /** Where the axe is drawn: at the cut in the lit log. */
+  toolAt: (round) => (round.view?.litLog ? round.view.notch.position : null),
 
   /** The lit log first (the action button hits it plain), then the notch, then the other standing logs. */
   targets(round) {
@@ -99,7 +105,7 @@ export const treeGame = {
     const v = round.view;
     v.update(dt);
     // The lit log glows a little so the eye finds it.
-    v.logs.forEach((m, i) => m.material.emissive.setHex(i === v.lit && !v.felled[i] ? 0x3a2c0a : 0));
+    v.logs.forEach((m, i) => m.material.emissive.setHex(i === v.lit && !v.felled[i] ? 0x241804 : 0));
     for (const q of round.queue) q.after -= dt;
   },
 

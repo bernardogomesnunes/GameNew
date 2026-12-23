@@ -118,7 +118,7 @@ try {
   await tapPart('trough', 'pig');
   assert.equal(await page.evaluate(() => window.__game.buildingGame.round.view.animals.get('pig').trough.fed), true, 'the trough fills');
   await page.waitForTimeout(600);
-  await page.evaluate(() => { const a = window.__game.buildingGame.round.view.animals.get('pig'); a.root.position.set(a.trough.x, 0.04, a.trough.z - 0.55); });
+  await page.evaluate(() => { const a = window.__game.buildingGame.round.view.animals.get('pig'); a.root.position.set(a.trough.x, 0.04, a.trough.z - 0.72); });
   await tapPart('hit', 'pig');
   await page.waitForFunction(() => window.__game.buildingGame.round.view.animals.get('pig').done);
   await shot('three-done');

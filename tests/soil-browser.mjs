@@ -86,14 +86,15 @@ try {
   assert.equal(await page.evaluate(() => window.__game.buildingGame.round.view.sown), 0);
   for (let i = 0; i < 5; i++) await tapAt('plot', i);
   assert.equal(await page.evaluate(() => window.__game.buildingGame.round.view.sown), 5, '5 taps sow 5 holes');
-  await page.waitForFunction(() => /Drag across the row/.test(document.querySelector('.game-bar [data-say]').textContent), null, { timeout: 10_000 });
-  // Water: press on the first plant and drag along the row.
-  const a = await px('plot', 0), z = await px('plot', 4);
+  await page.waitForFunction(() => /Drag across the bed/.test(document.querySelector('.game-bar [data-say]').textContent), null, { timeout: 10_000 });
+  // Water: press on the first plant and drag through all five: three behind, two before.
+  const path = []; for (let i = 0; i < 5; i++) path.push(await px('plot', i));
+  const a = path[0];
   await page.mouse.move(a.x, a.y); await page.mouse.down();
-  for (let k = 1; k <= 12; k++) await page.mouse.move(a.x + ((z.x - a.x) * k) / 12, a.y + ((z.y - a.y) * k) / 12);
+  for (let i = 1; i < 5; i++) for (let k = 1; k <= 4; k++) await page.mouse.move(path[i - 1].x + ((path[i].x - path[i - 1].x) * k) / 4, path[i - 1].y + ((path[i].y - path[i - 1].y) * k) / 4);
   await page.mouse.up();
   await page.evaluate(() => { delete window.__game.buildingGame.round.view.need; });
-  assert.equal(await page.evaluate(() => window.__game.buildingGame.round.view.plots.every((p) => p.watered)), true, `one drag waters the row ${await page.evaluate(() => JSON.stringify(window.__game.buildingGame.round.view.plots.map((p) => [p.phase, p.watered])))} ${JSON.stringify([a, z])}`);
+  assert.equal(await page.evaluate(() => window.__game.buildingGame.round.view.plots.every((p) => p.watered)), true, `one drag waters the row ${await page.evaluate(() => JSON.stringify(window.__game.buildingGame.round.view.plots.map((p) => [p.phase, p.watered])))} ${JSON.stringify(path)}`);
   await shot('watered');
   const bar = () => page.evaluate(() => { const b = document.querySelector('.game-bar [data-progress]'); return b && { w: b.firstElementChild.getBoundingClientRect().width, of: b.clientWidth, right: b.getBoundingClientRect().right }; });
   const b1 = await bar();

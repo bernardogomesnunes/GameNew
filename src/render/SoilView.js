@@ -1,17 +1,22 @@
 import * as THREE from 'three';
 import { CROPS_BY_KIND } from '../config/crops.js';
+import { Kit, LOOKS, look, Shadows, Glows } from './gameKit.js';
+import { gameMaterial } from '../world/ChunkMesher.js';
+import { plantGeometry, weedKit, packetKit, canKit } from './plants.js';
+import { hash } from './RockView.js';
 
 /**
  * MINI-2, MINI-14: the farm close-up picture and its clocks (docs/design/minigames-3d.md,
  * spec docs/superpowers/specs/2026-12-12-building-minigames-3d-design.md section 3).
- * A raised bed of 5 plots in a row, each with a hole on top. A seed dropped in a
+ * A raised, timber-framed bed of 5 plots, 3 behind and 2 before (MINI-19: a row
+ * of 5 left each plot 70 px wide on a phone, this gives 110), each with a hole on top. A seed dropped in a
  * hole lands in 0.3 s and the plant grows through 4 stages (sprout, 1, 2, ripe).
  * An unwatered plant ripens in 3 s, a watered one in 2 s, and a weed in the
  * row adds 1 s to every plant until it is pulled. A ripe plant bobs and glows,
  * and a pick pulls it up in 0.5 s. The camera, light and fog are the shell's.
  * Rules (what it gives, the rest) live in games/soilGame.js and DuiltGame.farmRound.
  *
- * At most 35 meshes: 5 plots of 5, a weed, a can, and up to 6 seed packets.
+ * At most 37 meshes: 5 plots of 5, the bed, a weed, a can, glows, shadows, and up to 6 seed packets.
  */
 export const PLOTS = 5;
 export const DROP_SECONDS = 0.3;
@@ -21,20 +26,18 @@ export const WEED_SECONDS = 1;
 export const PULL_SECONDS = 0.5;
 export const CAN_SECONDS = 0.45;
 export const RIPE_STAGE = 3;
-/** Plots stand 1 block apart, 0.92 wide, 0.3 high. */
-export const SPACING = 1;
+/** Plots are 1 block wide; along x each stands half a block from the last, behind and before in turn. */
+export const SPACING = 0.5;
 export const BED_HEIGHT = 0.3;
-/** Packets stand this far in front of the row, and the plants rise this high. */
-export const PACKET_Z = 1.35;
+/** Seeds fall from this high. */
+const SEED_FROM = 1.6;
 
-const SOIL = 0x7a4d2c, WET = 0x4d321c, HOLE = 0x2a170b, SEED = 0xd9c48a, WEED = 0x4f7a2c, CAN = 0x7d8da0;
-/** Per stage: leaf height and width. */
-const LEAF = [[0.12, 0.1], [0.22, 0.2], [0.34, 0.3], [0.42, 0.36]];
-/** Per stage: crop size (0 = not there yet). */
-const FRUIT = [0, 0, 0.12, 0.2];
+/** What watering does to the soil's colour. */
+const WET = 0x8f7a80;
 
-/** Plot x offsets from the middle of the row. */
+/** Plot offsets from the middle of the bed. */
 export const plotX = (i) => (i - (PLOTS - 1) / 2) * SPACING;
+export const plotZ = (i) => (i % 2 ? 0.5 : -0.5);
 
 export class SoilView {
   constructor({ scene }) {
@@ -107,8 +110,8 @@ export class SoilView {
   }
 
   /**
-   * Builds the bed at soil cell `at` ({x, y, z}; the row runs along x over its
-   * top face). `kinds` are the crops sown in the farm: one is planted at once,
+   * Builds the bed at soil cell `at` ({x, y, z}; its middle is over the
+   * cell's top face). `kinds` are the crops sown in the farm: one is planted at once,
    * more show as seed packets to tap. `weed` says a weed sprouts once every
    * plot is sown. Box of the picture, in world units, is `box`.
    */
@@ -123,51 +126,73 @@ export class SoilView {
     this.crop = null;
     const g = this.group = new THREE.Group();
     g.position.set(at.x + 0.5, at.y + 1, at.z + 0.5);
-    const mesh = (w, h, d, color, x, y, z, extra = {}) => {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({ color, ...extra }));
+    const add = (geo, x, y, z, mat = {}) => {
+      const m = new THREE.Mesh(geo, gameMaterial(mat));
       m.position.set(x, y, z);
       g.add(m);
       return m;
     };
+    const soil = look(21), bare = { ...soil, color: 0xffffff };
     this.plots = Array.from({ length: PLOTS }, (_, i) => {
-      const x = plotX(i);
-      const block = mesh(0.92, BED_HEIGHT, 0.92, SOIL, x, BED_HEIGHT / 2, 0, { emissive: 0x000000 });
+      const x = plotX(i), z = plotZ(i), y = BED_HEIGHT;
+      const block = add(new Kit().box(bare, [0.98, y, 0.98], [0, 0, 0], { ao: 0.3, shift: 0 }).geometry(), x, y / 2, z, { color: soil.color });
       block.userData.plot = i;
-      const hole = mesh(0.5, 0.02, 0.5, HOLE, x, BED_HEIGHT + 0.011, 0);
-      const seed = mesh(0.1, 0.06, 0.06, SEED, x, 1.6, 0);
-      const leaf = mesh(1, 1, 1, 0x6ea653, x, BED_HEIGHT, 0);
-      const fruit = mesh(1, 1, 1, 0xe8873a, x, BED_HEIGHT, 0, { emissive: 0xe8873a, emissiveIntensity: 0 });
+      // The hole: a dark hollow with the dug earth heaped round it.
+      const h = new Kit();
+      h.shape(new THREE.CircleGeometry(0.2, 14), 0x23120c, [0, 0.012, 0], { rot: [-Math.PI / 2, 0, 0] });
+      for (let k = 0; k < 11; k++) { const a = (k / 11) * Math.PI * 2, s = 0.09 + 0.06 * hash(k, i); h.box(soil, [s * 1.3, s, s], [Math.cos(a) * 0.26, s * 0.3, Math.sin(a) * 0.26], { rot: [hash(k, i, 1), a, 0.3], ao: 0.35 }); }
+      const hole = add(h.geometry(), x, y, z);
+      const seed = add(new Kit().box(0xe9d7a0, [0.12, 0.07, 0.08], [0, 0, 0], { ao: 0.3 }).geometry(), x, SEED_FROM, z);
+      const leaf = add(new THREE.BufferGeometry(), x, y, z), fruit = add(new THREE.BufferGeometry(), x, y, z);
       seed.visible = leaf.visible = fruit.visible = false;
-      return { i, x, block, hole, seed, leaf, fruit, phase: 'empty', t: 0, p: 0, watered: false };
+      return { i, x, z, block, hole, seed, leaf, fruit, shape: -1, phase: 'empty', t: 0, p: 0, watered: false };
     });
-    // The weed: one tuft at the front of the row, shown when the row is sown.
-    this.weedMesh = mesh(0.5, 0.42, 0.5, WEED, plotX(1) + 0.15, BED_HEIGHT + 0.21, 0.62);
+    // The bed: a frame of split logs pegged at the corners, earth in the two corners the front plots leave, a little straw.
+    const bed = new Kit(), wood = LOOKS.beam(), long = 3.3, deep = 2.3, high = BED_HEIGHT + 0.09;
+    for (const s of [-1, 1]) {
+      bed.box(wood, [long, high, 0.14], [0, high / 2, s * (deep / 2 - 0.02)], { ao: 0.4, turn: true });
+      bed.box(wood, [0.14, high, deep], [s * (long / 2 - 0.05), high / 2, 0], { ao: 0.4, turn: true });
+      for (const z of [-1, 1]) bed.box(wood, [0.22, high + 0.12, 0.22], [s * (long / 2 - 0.05), (high + 0.12) / 2, z * (deep / 2 - 0.02)], { ao: 0.4 });
+      bed.box(soil, [0.56, BED_HEIGHT - 0.03, 1], [s * 1.27, (BED_HEIGHT - 0.03) / 2, 0.5], { ao: 0.2 });
+    }
+    bed.box(soil, [3.1, 0.24, 2.1], [0, 0.12, 0], { ao: 0 });
+    for (let k = 0; k < 26; k++) {
+      const side = k % 2 ? 1 : -1;
+      bed.box(k % 3 ? 0xd9b65a : 0xc19a44, [0.2, 0.014, 0.022], [side * (1.12 + 0.36 * hash(k, 1)), BED_HEIGHT - 0.01, 0.12 + 0.85 * hash(k, 2)], { rot: [0, hash(k, 3) * 3, 0.1], ao: 0 });
+    }
+    g.add(bed.mesh());
+    this.shade = new Shadows(g, 1, { opacity: 0.5 });
+    this.shade.set(0, 0, 0.012, 0.05, 4.1, 3.1);
+    // The weed: a thistle in the front of the bed, shown when every plot is sown.
+    this.weedMesh = add(weedKit().geometry(), 0, BED_HEIGHT, 0.86);
     this.weedMesh.visible = false;
-    // The can: a body and a spout that tip over the plot being watered.
-    this.can = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.26, 0.26), new THREE.MeshLambertMaterial({ color: CAN }));
-    const spout = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.07, 0.07), new THREE.MeshLambertMaterial({ color: CAN }));
-    spout.position.set(-0.3, 0.06, 0);
-    this.can.add(body, spout);
+    // The can tips over the plot being watered.
+    this.can = add(canKit().geometry(), 0, 0, 0);
     this.can.visible = false;
-    g.add(this.can);
-    // Packets, when there is a choice.
+    // Packets, when there is a choice: held up in front of the bed, 3 to a row.
     this.packets = [];
-    if (kinds.length === 1) this.choose(kinds[0]);
-    else {
+    if (kinds.length > 1) {
+      const rows = Math.ceil(kinds.length / 3);
       kinds.forEach((kind, k) => {
-        const crop = CROPS_BY_KIND.get(kind);
-        const m = mesh(0.62, 0.42, 0.12, crop?.crop ?? 0xcccccc, (k - (kinds.length - 1) / 2) * 0.82, 0.24, PACKET_Z, { emissive: 0x000000 });
-        m.rotation.x = -0.35;
+        const row = Math.floor(k / 3), n = Math.min(3, kinds.length - row * 3), up = (rows - 1) / 2 - row;
+        const m = add(packetKit(kind).geometry(), ((k % 3) - (n - 1) / 2) * 0.95, 0.95 + up * 0.75, 0.55 - up * 0.7, { emissive: 0x000000 });
+        m.rotation.x = -0.72; // square on to the camera
         m.userData.kind = kind;
+        m.userData.y = m.position.y;
         this.packets.push(m);
       });
     }
     this.scene.add(g);
+    if (kinds.length === 1) this.choose(kinds[0]);
     this.box = new THREE.Box3(
-      new THREE.Vector3(g.position.x - (PLOTS * SPACING) / 2, g.position.y, g.position.z - 0.5),
-      new THREE.Vector3(g.position.x + (PLOTS * SPACING) / 2, g.position.y + 1.1, g.position.z + (this.packets.length ? PACKET_Z + 0.3 : 0.9)),
+      new THREE.Vector3(g.position.x - long / 2, g.position.y, g.position.z - deep / 2),
+      new THREE.Vector3(g.position.x + long / 2, g.position.y + 0.85, g.position.z + deep / 2),
     );
+  }
+
+  /** The ripe plants' glow, made by the game once it has the camera to face. */
+  glowOn(camera) {
+    this.glows = new Glows(this.group, PLOTS, camera);
   }
 
   /** Picks the crop to sow: its colours go on every plant, the packets go away. Only once. */
@@ -201,8 +226,8 @@ export class SoilView {
     const p = this.plots[i];
     if (!p || p.phase !== 'growing' || p.watered) return false;
     p.watered = true;
-    p.block.material.color.setHex(WET);
-    this.can.position.set(p.x - 0.1, BED_HEIGHT + 0.85, 0.1);
+    p.block.material.color.multiply(new THREE.Color(WET));
+    this.can.position.set(p.x + 0.42, BED_HEIGHT + 0.8, p.z + 0.1);
     this.can.rotation.z = 0.5;
     this.can.visible = true;
     this.canT = CAN_SECONDS;
@@ -226,27 +251,46 @@ export class SoilView {
     return true;
   }
 
+  /** Gives plot `p`'s plant the shape of `stage` (0 to 3); the old shape is freed. */
+  shape(p, stage) {
+    if (p.shape === stage) return;
+    p.shape = stage;
+    p.pop = 0.22; // it springs up a little as it changes
+    const g = plantGeometry(this.kind, stage);
+    p.leaf.geometry.dispose();
+    p.fruit.geometry.dispose();
+    p.leaf.geometry = g.leaf;
+    p.fruit.geometry = g.crop ?? new THREE.BufferGeometry();
+    p.bears = !!g.crop;
+  }
+
   /** Poses plot `p`'s plant for `stage` (0 to 3) with `lift` (extra height), `scale` (1 whole, 0 gone) and fruit `glow`. */
   place(p, stage, lift = 0, scale = 1, glow = 0) {
-    const [lh, lw] = LEAF[stage], f = FRUIT[stage], base = BED_HEIGHT + lift;
-    p.leaf.scale.set(lw * scale, lh * scale, lw * scale);
-    p.leaf.position.y = base + (lh * scale) / 2;
-    p.fruit.visible = f > 0 && scale > 0;
-    p.fruit.scale.set(f * scale, f * scale, f * scale);
-    p.fruit.position.y = base + lh * scale + (f * scale) / 2;
+    this.shape(p, stage);
+    const spring = 1 + 0.25 * Math.sin((p.pop / 0.22) * Math.PI);
+    for (const m of [p.leaf, p.fruit]) {
+      m.scale.set(scale / Math.sqrt(spring), scale * spring, scale / Math.sqrt(spring));
+      m.position.y = BED_HEIGHT + lift;
+      m.rotation.set(0.03 * Math.sin(this.t * 1.7 + p.i), p.i * 1.3, 0.04 * Math.sin(this.t * 1.3 + p.i * 2));
+    }
+    p.fruit.visible = p.bears && scale > 0;
     p.fruit.material.emissiveIntensity = glow;
+    this.glows?.set(p.i, { x: p.x, y: BED_HEIGHT + 0.3 + lift, z: p.z + 0.1 }, glow > 0 ? 1.5 * scale : 0, 0xffd76a, glow * 0.28);
   }
 
   update(dt) {
     if (!this.active) return;
     this.t += dt;
+    this.packets.forEach((m, k) => { m.position.y = m.userData.y + 0.03 * Math.sin(this.t * 2.4 + k); });
     for (const p of this.plots) {
+      p.pop = Math.max(0, (p.pop ?? 0) - dt);
       if (p.phase === 'dropping') {
         p.t += dt;
         const k = Math.min(1, p.t / DROP_SECONDS);
-        p.seed.position.y = 1.6 - (1.6 - BED_HEIGHT) * k * k;
+        p.seed.position.y = SEED_FROM - (SEED_FROM - BED_HEIGHT) * k * k;
+        p.seed.rotation.set(k * 5, k * 3, 0);
         if (k >= 1) {
-          p.seed.visible = false;
+          p.seed.visible = p.hole.visible = false;
           p.leaf.visible = true;
           p.phase = 'growing';
           p.p = 0;
@@ -258,14 +302,16 @@ export class SoilView {
           if (p.p >= 1) p.phase = 'ripe';
         }
         const ripe = p.phase === 'ripe';
-        this.place(p, this.stageOf(p.i), ripe ? 0.02 * Math.sin(this.t * 6 + p.i) : 0, 1, ripe ? 0.5 + 0.3 * Math.sin(this.t * 5 + p.i) : 0);
+        this.place(p, this.stageOf(p.i), ripe ? 0.02 * Math.sin(this.t * 6 + p.i) : 0, 1, ripe ? 0.32 + 0.2 * Math.sin(this.t * 5 + p.i) : 0);
       } else if (p.phase === 'pulling') {
         p.t += dt;
         const k = Math.min(1, p.t / PULL_SECONDS);
-        this.place(p, RIPE_STAGE, 0.6 * k, 1 - k, 0.8);
+        this.place(p, RIPE_STAGE, 0.9 * k, k < 0.6 ? 1 : (1 - k) / 0.4, 0.5);
         if (k >= 1) {
           p.leaf.visible = p.fruit.visible = false;
           p.phase = 'gone';
+          p.hole.visible = true;
+          this.glows?.set(p.i, p, 0, 0);
         }
       }
     }

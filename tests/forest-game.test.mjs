@@ -72,7 +72,7 @@ const hitLit = (t) => { const e = t.shell.act(); t.shell.update(0.3); return e; 
   ok('open finds the real tree and says ok', t.shell.open(treeGame, t.s).ok && t.shell.round.tree.logs.length === 4);
   t.shell.start();
   ok('the world cells of the tree are hidden', [...t.t.logs, ...t.t.leaves].every((c) => t.world.getBlock(c.x, c.y, c.z) === 0) && t.remeshed.n === 1);
-  ok('the camera is framed with a view offset and the leaf fog is on', t.camera.view?.enabled === true && t.scene.fog?.color.getHex() === 0x9cb88a);
+  ok('the camera is framed with a view offset and the world keeps its own fog', t.camera.view?.enabled === true && t.scene.fog == null);
   ok('bar: Chop, hint names the notch, 0%, tool tray', t.bar.renders[0].verb === 'Chop' && /notch/.test(t.bar.renders[0].hint) && t.bar.renders[0].progress === 0 && !!t.bar.renders[0].tool);
   const sub = new THREE.Box3().setFromObject(t.shell.stage.group);
   ok('the tree is in the stage group', sub.min.y <= 5 && sub.max.y >= 10);

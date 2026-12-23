@@ -4343,7 +4343,12 @@ export class Game {
     this.dayCycle.apply(this.camera, this.horizon);
     this.updateAir(dt);
     this.updateMinimap();
-    this.mobView.update(this.closeUp?.active && this.closeUp.machine.hidesMobs ? [] : this.mobs?.list ?? []); // MINI-10: the pen close-up draws its own animals
+    if (this.closeUp?.active) {
+      // The game waits behind a close-up, but its leaves still stir; no grass blade pokes through the set (MINI-19).
+      WIND.value = performance.now() / 1000;
+      if (this.closeUp.machine.hidesGrass) this.grass.mesh.visible = false;
+    }
+    this.mobView.update(this.closeUp?.active && this.closeUp.machine.hidesMobs ? [] : this.mobs?.list ?? []); // MINI-19: no animal walks through a close-up
     if (this.player) this.updateYou(dt, playing);
     // What's heard here: the place and the hour, archers loosing, the music.
     if (this.world) hear(this, dt, playing);

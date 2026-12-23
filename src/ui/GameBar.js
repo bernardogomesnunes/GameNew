@@ -45,7 +45,12 @@ export class GameBar {
   hide() { this.el.hidden = true; this.el.replaceChildren(); this.key = ''; }
 
   /** Height in pixels the bar takes now: the `barPx` the camera framing needs. */
-  get height() { return this.el.hidden ? 0 : Math.ceil(this.el.getBoundingClientRect().height); }
+  /** Pixels of the screen the bar takes from below: its own height and the gap under it. */
+  get height() {
+    if (this.el.hidden) return 0;
+    const r = this.el.getBoundingClientRect();
+    return Math.ceil(Math.max(r.height, (globalThis.innerHeight ?? 0) - r.top));
+  }
 
   chips(made) {
     const parts = Object.entries(made ?? {}).filter(([, n]) => n > 0);

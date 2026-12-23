@@ -85,7 +85,7 @@ const playVerse = (shell) => { untilInput(shell); for (const i of shell.round.ve
   ok('open says ok', t.shell.open(prayerGame, s).ok === true);
   t.shell.start();
   const r = t.shell.round;
-  ok('the stage draws the altar (2 boxes), 5 candles, 5 flames, a halo and the particle mesh: 14 meshes', geoms(t.sc) === 14);
+  ok('the stage draws the chapel (3 meshes), the altar a tap meets, 5 candles, 5 flames, their glows and shadows, a halo and the particle mesh: 18 meshes', geoms(t.sc) === 3 + 1 + 5 + 5 + 2 + 1 + 1);
   ok('the bar opens with Pray, nothing made, 0%', t.bar.renders[0].verb === 'Pray' && t.bar.renders[0].progress === 0 && Object.keys(t.bar.renders[0].made).length === 0);
   ok('the first thing is a watch: taps do nothing', r.phase === 'show' && tapCandle(t.shell, 0) === null && r.entered === 0);
   // The show lights candle by candle, in the verse's order.

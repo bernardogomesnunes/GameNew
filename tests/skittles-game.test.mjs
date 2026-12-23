@@ -93,7 +93,7 @@ const rollAt = (shell, x, z) => {
   ok('open says ok at an Inn', t.shell.open(skittlesGame, s).ok === true);
   t.shell.start();
   const r = t.shell.round;
-  ok('9 pins, a ball, a lane, a marker: the stage has the room (9 meshes), 3 lane slabs, marker, ball, 9 pins and the particle mesh: 24', geoms(t.sc) === 9 + 3 + 1 + 1 + 9 + 1);
+  ok('9 pins, a ball, a lane, a marker: the stage has the room (3 meshes), the lane a tap meets, marker, ball, 9 pins, shadows and the particle mesh: 17', geoms(t.sc) === 3 + 1 + 1 + 1 + 9 + 1 + 1);
   ok('the bar opens with Roll, nothing made', t.bar.renders[0].verb === 'Roll' && Object.keys(t.bar.renders[0].made).length === 0 && t.shell.lights.length === 3);
   ok('the Roll button aims at the marker, the middle of the diamond', skittlesGame.targets(r)[0] === r.marker);
   const ev = t.shell.act();

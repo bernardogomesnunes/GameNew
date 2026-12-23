@@ -117,7 +117,7 @@ const throwAt = (shell, pts) => { waitFor(shell, pts); const ev = shell.act(); r
   t.shell.start();
   const r = t.shell.round;
   ok('the room is above the tavern roof, in the middle of its region', JSON.stringify(r.anchor) === JSON.stringify(roomAnchor(s)) && r.anchor.y === 43 + 8 && r.anchor.x === 3 && r.anchor.z === 3);
-  ok('the stage is 9 room meshes, 4 board discs, a sight of 2, 3 darts of 2 and the particle mesh: 24 meshes', geoms(t.sc) === 9 + 4 + 2 + 6 + 1);
+  ok('the stage is 3 room meshes (room, lit glass, glow), shadows, the board and its 2 middles, a sight, 3 darts and the particle mesh: 12 meshes', geoms(t.sc) === 3 + 1 + 3 + 1 + 3 + 1);
   ok('the bar opens with Throw, nothing made, 0%', t.bar.renders[0].verb === 'Throw' && t.bar.renders[0].progress === 0 && Object.keys(t.bar.renders[0].made).length === 0);
   ok('the point light is the tavern lantern', t.shell.lights.length === 3);
   ok('the first level is the slow drift and the hint says so', r.level === 0 && /Slow drift/.test(dartsGame.hint(r)) && /Dart 1 of 3/.test(dartsGame.hint(r)));

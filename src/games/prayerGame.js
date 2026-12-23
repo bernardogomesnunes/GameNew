@@ -1,11 +1,14 @@
 import * as THREE from 'three';
-import { BLOCKS } from '../config/blocks.js';
+import { buildChapel, candleGeometry } from '../render/ChapelSet.js';
+import { Glows, Shadows, falloff, flameGeometry } from '../render/gameKit.js';
+import { gameMaterial } from '../world/ChunkMesher.js';
 
 /**
  * MINI-15: the temple's praying game on the building shell (render/BuildingGame.js),
  * spec docs/superpowers/specs/2026-12-12-building-minigames-3d-design.md section 4.
  *
- * The temple's real altar block with 5 candles set in an arc in front of it.
+ * An altar in a chapel at dusk (render/ChapelSet.js) with 5 candles set in an
+ * arc in front of it.
  * Three verses: the candles light in an order (3, then 4, then 5), then dim;
  * tap them in the same order. A wrong candle puts the verse out and it is
  * shown again, with no penalty but time. After verse 3, hold Pray for 2
@@ -26,6 +29,10 @@ export const ALTAR_IDS = [32, 13, 180, 181];
 export const PRAYER_STEPS = VERSES.reduce((a, b) => a + b, 0) + HOLD_SECONDS;
 
 const FLAME_ON = 0xffd34a, FLAME_OFF = 0x3a3340, FLAME_OUT = 0x8a4a2a;
+/** How high each candle's stand is: the outer ones taller, so all 5 are seen past each other. */
+const STANDS = [0.52, 0.3, 0.1, 0.3, 0.52];
+/** A candle's wick above its stand, and seconds between the sparks that rise while Pray is held. */
+const WICK = 0.42, SPARK = 0.12;
 
 /** `n` distinct candle indexes in a random order; `rand` gives 0 to 1. */
 export function verseSequence(rand, n) {
@@ -68,6 +75,9 @@ export const prayerGame = {
   kind: 'prayer',
   title: 'Pray', verb: 'Pray', backdrop: 'candle',
   tool: null,
+  mood: 'chapel',
+  closed: true,
+  dir: new THREE.Vector3(0, 0.32, 1),
 
   plan(ctx) {
     const { structure, game, world } = ctx;
@@ -84,38 +94,38 @@ export const prayerGame = {
 
   build(stage, round) {
     const { altar } = round;
-    if (!altar.bare) stage.hide([altar]);
     const cx = altar.x + 0.5, cz = altar.z + 0.5, y = altar.y;
-    const block = BLOCKS.find((b) => b.id === altar.id);
-    const stone = new THREE.MeshLambertMaterial({ color: block?.color ?? 0xece4d3 });
-    const base = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.55, 0.8), stone);
-    base.position.set(cx, y + 0.275, cz);
-    const top = new THREE.Mesh(new THREE.BoxGeometry(1, 0.2, 1), stone);
-    top.position.set(cx, y + 0.65, cz);
-    round.altarMesh = top;
-    stage.group.add(base, top);
-    const wax = new THREE.MeshLambertMaterial({ color: 0xf1e8d2 });
-    const bodyGeo = new THREE.CylinderGeometry(0.17, 0.17, 0.5, 10), flameGeo = new THREE.SphereGeometry(0.1, 8, 6);
+    const spots = STANDS.map((up, i) => { const c = candleSpot(i); return { x: c.x, y: up + WICK + 0.1, z: c.z + 0.12 }; });
+    const set = buildChapel(altar.id, spots);
+    for (const m of [set.mesh, set.lit, set.rays]) { m.position.set(cx, y, cz); stage.group.add(m); }
+    round.rays = set.rays;
+    round.camera = stage.camera;
+    // What a tap or the Pray button holds at the end: the altar's body.
+    round.altarMesh = new THREE.Mesh(new THREE.BoxGeometry(1.75, 1.05, 0.95), new THREE.MeshBasicMaterial({ visible: false }));
+    round.altarMesh.position.set(cx, y + 0.52, cz - 0.25);
+    stage.group.add(round.altarMesh);
+    const flameGeo = flameGeometry(0.24), shade = new Shadows(stage.group, CANDLES, { opacity: 0.5 });
+    round.glows = new Glows(stage.group, CANDLES, stage.camera);
     for (let i = 0; i < CANDLES; i++) {
-      const spot = candleSpot(i);
-      const body = new THREE.Mesh(bodyGeo, wax);
-      body.position.set(cx + spot.x, y + 0.25, cz + spot.z);
+      const spot = spots[i];
+      const body = new THREE.Mesh(candleGeometry(STANDS[i], i + 1), gameMaterial());
+      body.position.set(cx + spot.x, y, cz + spot.z);
       body.userData.candle = i;
-      const flame = new THREE.Mesh(flameGeo, new THREE.MeshBasicMaterial({ color: FLAME_OFF }));
-      flame.position.set(body.position.x, y + 0.6, body.position.z);
-      flame.scale.setScalar(0.6);
+      const flame = new THREE.Mesh(flameGeo, new THREE.MeshBasicMaterial({ color: FLAME_OFF, vertexColors: true, fog: false }));
+      flame.position.set(body.position.x, y + STANDS[i] + WICK - 0.01, body.position.z);
       stage.group.add(body, flame);
+      shade.set(i, body.position.x, y + 0.045, body.position.z, 0.62);
       round.candles.push(body);
       round.flames.push(flame);
     }
-    // The light that rises from the altar while Pray is held: one soft sphere that grows and brightens.
-    round.halo = new THREE.Mesh(new THREE.SphereGeometry(0.9, 14, 10), new THREE.MeshBasicMaterial({ color: FLAME_ON, transparent: true, opacity: 0, depthWrite: false }));
-    round.halo.position.set(cx, y + 1.1, cz);
-    round.halo.scale.setScalar(0.2);
+    // The light that rises from the altar while Pray is held: a soft glow that grows and brightens.
+    round.halo = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: falloff(1.6), color: 0xffd98a, transparent: true, opacity: 0, depthWrite: false, fog: false, blending: THREE.AdditiveBlending }));
+    round.halo.position.set(cx, y + 1.35, cz - 0.1);
+    round.halo.renderOrder = 4;
     stage.group.add(round.halo);
-    round.center = new THREE.Vector3(cx, y + 0.6, cz);
+    round.center = new THREE.Vector3(cx, y + 0.9, cz + 0.4);
     this.paint(round);
-    return new THREE.Box3(new THREE.Vector3(cx - 1.55, y, cz - 0.6), new THREE.Vector3(cx + 1.55, y + 1.6, cz + 1.75));
+    return new THREE.Box3(new THREE.Vector3(cx - 1.45, y, cz - 0.6), new THREE.Vector3(cx + 1.45, y + 1.7, cz + 1.6));
   },
 
   /** The candle to tap next first (the Pray button taps it), then the others; the altar while praying. */
@@ -159,7 +169,11 @@ export const prayerGame = {
     round.held = Math.min(HOLD_SECONDS, round.held + seconds);
     if (round.held >= HOLD_SECONDS) round.phase = 'done';
     this.paint(round);
-    return null;
+    // Sparks rise from the altar as the light does.
+    round.spark = (round.spark ?? 0) + seconds;
+    if (round.spark < SPARK || !round.halo) return null;
+    round.spark = 0;
+    return { fx: 'spark', at: round.halo.position.clone().setY(round.halo.position.y - 0.25), color: 0xffe08a, silent: true };
   },
 
   update(round, dt) {
@@ -190,11 +204,19 @@ export const prayerGame = {
       if (round.phase === 'pray' || round.phase === 'done') on = true;
       const dead = round.phase === 'out';
       f.material.color.setHex(on ? FLAME_ON : dead ? FLAME_OUT : FLAME_OFF);
-      f.scale.setScalar(on ? 1 : 0.6);
+      // An unlit candle shows only the ember on its wick; a lit one leans and flickers.
+      const t = round.time * 9 + i * 1.7, live = on ? 1 : dead ? 0.35 : 0.16;
+      f.scale.set(live * (1 + 0.1 * Math.sin(t * 1.3)), live * (1 + 0.16 * Math.sin(t) + 0.06 * Math.sin(t * 2.7)), live);
+      f.rotation.z = on ? 0.08 * Math.sin(t * 0.7) : 0;
+      const body = round.candles[i];
+      body.material.emissive.setHex(on ? 0x5a3410 : 0x000000);
+      round.glows.set(i, { x: f.position.x, y: f.position.y + 0.12, z: f.position.z + 0.05 }, on ? 1.45 + 0.06 * Math.sin(t) : dead ? 0.5 : 0, on ? 0xffb04a : 0xff5a2a, on ? 0.62 - 0.27 * (round.held / HOLD_SECONDS) : 0.3);
     });
     const k = round.held / HOLD_SECONDS;
-    round.halo.material.opacity = 0.55 * k;
-    round.halo.scale.setScalar(0.2 + 1.3 * k);
+    round.halo.material.opacity = 0.42 * k;
+    round.halo.scale.setScalar(0.8 + 3.4 * k);
+    if (round.camera) round.halo.quaternion.copy(round.camera.quaternion);
+    round.rays.material.opacity = 0.28 + 0.05 * Math.sin(round.time * 0.8) + 0.3 * k;
   },
 
   made: (round) => (round.phase === 'done' ? { devotion: round.devotion } : {}),

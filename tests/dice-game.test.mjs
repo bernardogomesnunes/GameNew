@@ -77,7 +77,7 @@ const V = { 1: 0.01, 2: 0.18, 3: 0.35, 4: 0.52, 5: 0.69, 6: 0.86 };
   ok('open says ok at a Great Hall', t.shell.open(diceGame, s).ok === true);
   t.shell.start();
   const r = t.shell.round;
-  ok('the stage: room 9, table top, felt, 4 legs, 6 dice, particle mesh: 21 meshes', geoms(t.sc) === 9 + 2 + 4 + 6 + 1);
+  ok('the stage: room 3, felt, candle flame, glows, shadows, 6 dice, particle mesh: 14 meshes', geoms(t.sc) === 3 + 1 + 1 + 1 + 1 + 6 + 1);
   ok('the bar opens with Roll, nothing made', t.bar.renders[0].verb === 'Roll' && Object.keys(t.bar.renders[0].made).length === 0 && t.shell.lights.length === 3);
   ok('the Roll button rolls the table; your dice come after it as targets', diceGame.targets(r)[0] === r.tray && diceGame.targets(r).slice(1).join() === r.dice.join());
   ok('before the first roll a tap on a die does nothing', t.shell.strike(r.dice[0], null) === null && r.held.every((h) => !h));

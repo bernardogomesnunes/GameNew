@@ -5,6 +5,7 @@
 // restore of its blocks. The camera is the shell's (tests/building-game.test.mjs).
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
+import { BLOCKS_BY_ID } from '../src/config/blocks.js';
 import { TreeView, plainTree, SWING_SECONDS, FALL_SECONDS, TIP_SECONDS, SWAY, SWAY_SECONDS, STUMP_HEIGHT } from '../src/render/TreeView.js';
 import { BuildingGame } from '../src/render/BuildingGame.js';
 import { forestTree } from '../src/game/GameStructures.js';
@@ -69,7 +70,7 @@ check('chop order: the trunk from the top log down to the bottom log', () => {
   assert.equal(view.litCell, null);
 });
 
-check('meshes: logs + canopy + notch + stump + crack + 2 axe, all removed on end', () => {
+check('meshes: logs + canopy + notch + target frame + stump + shadow + crack, all removed on end', () => {
   const { view, scene } = setup();
   const before = meshes(scene);
   view.start(K, TREE);
@@ -142,11 +143,17 @@ check('hits already made stay when the hits per block change', () => {
   assert.equal(view.hit().felled, true, 'one more hit fells a half-cut log');
 });
 
-check('the canopy fades while it hides the top log and drops with that log, not later', () => {
+check('no leaf hangs between the camera and the trunk, the canopy is solid, and it drops with the top log, not later', () => {
   const { view } = setup();
   view.start(K, TREE);
   view.update(1);
-  assert.ok(view.canopy.material.opacity < 0.5, `faded over the lit top log: ${view.canopy.material.opacity}`);
+  assert.equal(view.canopy.material.opacity, 1, 'solid, not a ghost');
+  const pos = view.canopy.geometry.getAttribute('position'), top = TREE.logs[0];
+  for (let i = 0; i < pos.count; i += 6) {
+    // The middle of each face: none lies in front of the trunk at or below the top log's leaves.
+    const mid = [0, 1, 2].map((a) => (pos.getComponent(i, a) + pos.getComponent(i + 2, a)) / 2);
+    assert.ok(!(mid[2] > top.z + 1.01 && mid[0] > top.x - 0.99 && mid[0] < top.x + 1.99 && mid[1] < top.y + 1.99), `a leaf in the way at ${mid}`);
+  }
   view.hit(); view.update(SWING_SECONDS + 0.01);
   assert.equal(view.canopy.visible, true, 'a cracked log keeps the canopy');
   view.hit();
@@ -216,7 +223,7 @@ check('the last log tips away behind a 0.3 block stump and lies there; the other
   assert.equal(view.stump.visible, false, 'not before the last log');
   chop(view);
   assert.equal(view.stump.visible, true);
-  assert.ok(Math.abs(view.stump.geometry.parameters.height - STUMP_HEIGHT) < 1e-9 && view.stump.position.y === base.y + STUMP_HEIGHT / 2);
+  assert.ok((view.stump.geometry.computeBoundingBox(), Math.abs(view.stump.geometry.boundingBox.max.y - STUMP_HEIGHT / 2) < 1e-6) && view.stump.position.y === base.y + STUMP_HEIGHT / 2);
   const m = view.logs[3];
   view.update(TIP_SECONDS / 2);
   assert.ok(m.rotation.x < -0.1 && m.rotation.x > -Math.PI / 2 + 0.01, `tipping: ${m.rotation.x}`);
@@ -265,7 +272,7 @@ check('end disposes every geometry and material the view made', () => {
 });
 
 check('log and leaf colours follow the tree wood', () => {
-  for (const [wood, log, leaf] of [['oak', 0x93704c, 0x5dab45], ['white', 0xe4dfd4, 0xc6dc80], ['dark', 0x553826, 0x2f6a3a]]) {
+  for (const [wood, log, leaf] of [['oak', 4, 5], ['white', 41, 42], ['dark', 43, 44]].map(([w, l, f]) => [w, BLOCKS_BY_ID.get(l).color, BLOCKS_BY_ID.get(f).color])) {
     const { view } = setup(1, 'oak'); view.start(K, plainTree(10, 5, 20, 4, wood));
     assert.equal(view.logs[0].material.color.getHex(), log);
     assert.equal(view.canopy.material.color.getHex(), leaf);
