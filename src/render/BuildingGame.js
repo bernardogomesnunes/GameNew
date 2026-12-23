@@ -152,14 +152,15 @@ export class BuildingGame {
     return !(TOOL_TEST[need]?.(id) && this.game.inventory?.findTool?.(id));
   }
 
-  /** A tap at normalised device coordinates: the nearest target is hit. Returns the hit event or null. */
+  /** A tap at normalised device coordinates: the nearest target is hit, or the one the module chooses. Returns the hit event or null. */
   tap(ndcX, ndcY) {
     if (!this.round || this.result || this.module.done(this.round)) return null;
     if (this.wrongTool) { this.bar.flash?.(); return null; }
     this.camera.updateMatrixWorld(true);
     this.stage.group.updateMatrixWorld(true); // meshes added since the last frame
     this.ray.setFromCamera({ x: ndcX, y: ndcY }, this.camera);
-    const hit = this.ray.intersectObjects(this.module.targets(this.round), false)[0];
+    const hits = this.ray.intersectObjects(this.module.targets(this.round), false);
+    const hit = this.module.choose?.(this.round, hits) ?? hits[0]; // `choose`: a tap may mean something behind the nearest
     return this.strike(hit?.object ?? null, hit?.point ?? null);
   }
 

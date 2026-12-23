@@ -252,6 +252,12 @@ const evs = (e) => [e].flat().filter(Boolean);
   ok('a tap on the pig before the trough is a miss', evs(tapMesh(t, pig.hit))[0]?.fx === 'miss' && !pig.done);
   tapMesh(t, pig.trough.base);
   ok('the trough tap fills it and the hint says to tap the pig', pig.trough.fed && /pig/.test(t.shell.model().hint));
+  {
+    const hit = (kind, part) => ({ object: { userData: { kind, part } } }), view = t.shell.round.view, r = t.shell.round;
+    ok('a cow standing in front of the nest does not take its tap', penGame.choose(r, [hit('cow', 'animal'), hit('chicken', 'nest')]).object.userData.part === 'nest');
+    ok('but a full trough never hides the pig, and an animal alone is the nearest thing', view.animals.get('pig').trough.fed
+      && penGame.choose(r, [hit('pig', 'animal'), hit('pig', 'trough')]) === null && penGame.choose(r, [hit('cow', 'animal')]) === null);
+  }
   run(t, 3);
   ok('the pig walks to its trough', Math.hypot(pig.root.position.x - pig.trough.x, pig.root.position.z - (pig.trough.z - 0.72)) < 0.1);
   tapMesh(t, pig.hit);
