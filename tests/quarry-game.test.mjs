@@ -76,7 +76,8 @@ const strike = (shell, n) => { let ev; for (let i = 0; i < n; i++) ev = shell.ac
   const o = t.shell.open(quarryGame, t.s);
   ok('a quarry with a face and a pickaxe opens', o.ok);
   t.shell.start();
-  ok('the world cells of the face are hidden for the round', world.getBlock(base.x + 2, base.y + 2, base.z + 2) === 0 && world.hidden?.size === 9);
+  ok('the world cells of the face are hidden for the round', world.getBlock(base.x + 2, base.y + 2, base.z + 2) === 0 && [...world.hidden.values()].filter((c) => c.z === base.z + 2).length === 9);
+  ok('and beyond them only what stood between the face and the camera', [...world.hidden.values()].every((c) => c.z >= base.z + 2));
   ok('the camera looks at the face from +z and above', t.shell.round.dir.z > 0.8 && t.shell.round.dir.y > 0.3);
   ok('9 blocks of real stone, one lit target', t.shell.round.blocks.length === 9 && quarryGame.targets(t.shell.round).length === 1);
   ok('the bar opens at 0%, nothing made, verb Chip', t.bar.renders[0].verb === 'Chip' && t.bar.renders[0].progress === 0 && Object.keys(t.bar.renders[0].made).length === 0);

@@ -67,7 +67,7 @@ ok('the bed stands on the first Turned Soil block', (() => { const w = fakeWorld
   ok('the world cell above the bed is hidden for the round and the world re-meshed', t.world.hidden.has('11,6,10') && t.remeshed.n === 1);
   ok('the bar opens with Plant, the sow hint, 0% and an empty made list', t.bar.renders[0].verb === 'Plant' && /Tap a hole/.test(t.bar.renders[0].hint) && t.bar.renders[0].progress === 0 && Object.keys(t.bar.renders[0].made).length === 0 && t.bar.renders[0].tool === null);
   ok('the soil row fits above the bar on 390x780', fitsScreen(t.camera, t.shell.subject, { w: 390, h: 780 }, 230));
-  ok('the leaf backdrop fog is on', t.scene.fog?.color.getHex() === 0x9cb88a);
+  ok('the world keeps its own fog', t.scene.fog == null);
   ok('a tap on nothing is a miss', t.shell.tap(-0.99, 0.99)?.fx === 'miss');
   const e0 = events(tapPlot(t, 0));
   ok('a tap on a hole drops a seed: a dirt chip', e0[0]?.fx === 'chip' && v.plots[0].phase === 'dropping');
@@ -75,7 +75,7 @@ ok('the bed stands on the first Turned Soil block', (() => { const w = fakeWorld
   for (let i = 1; i < PLOTS; i++) tapPlot(t, i);
   ok('5 taps sow 5 holes', v.sown === PLOTS);
   run(t, 0.4);
-  ok('the hint now says to water', /Drag across the row/.test(t.bar.renders.at(-1).hint));
+  ok('the hint now says to water', /Drag across the bed/.test(t.bar.renders.at(-1).hint));
   ok('a dry round shows no goods yet', Object.keys(soilGame.made(t.shell.round)).length === 0);
   run(t, 2.9);
   ok('dry plants ripen 3 s after the seed lands: all ripe', v.allRipe && /glowing/.test(t.shell.model().hint));
@@ -156,7 +156,7 @@ ok('the bed stands on the first Turned Soil block', (() => { const w = fakeWorld
   t.shell.open(soilGame, t.s); t.shell.start();
   const v = t.shell.round.view;
   ok('with 3 sown crops the round opens on 3 packets and a choose hint', v.choosing && v.packets.length === 3 && /packet/.test(t.shell.model().hint));
-  ok('a tap on a hole before the choice drops nothing', (() => { tapPlot(t, 0); return v.sown === 0; })());
+  ok('a tap on a hole before the choice drops nothing', t.shell.strike(v.plots[0].block, null) === null && v.sown === 0);
   t.camera.updateMatrixWorld(true);
   const pk = v.packets[1].getWorldPosition(new THREE.Vector3()).project(t.camera);
   const e = t.shell.tap(pk.x, pk.y);

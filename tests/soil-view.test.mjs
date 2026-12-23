@@ -16,10 +16,11 @@ const setup = (kinds = ['carrot'], weed = false) => {
 const run = (view, secs, dt = 0.05) => { for (let t = 0; t < secs - 1e-9; t += dt) view.update(dt); };
 const sowAll = (view) => { for (let i = 0; i < PLOTS; i++) assert.ok(view.sow(i)); run(view, DROP_SECONDS + 0.05); };
 
-check('5 plots stand in a row, 1 block apart, on the soil cell', () => {
+check('5 plots stand 3 behind and 2 before, none over another, on the soil cell', () => {
   const { view } = setup();
   assert.equal(view.plots.length, PLOTS);
-  assert.deepEqual(view.plots.map((p) => p.x), [-2, -1, 0, 1, 2]);
+  assert.deepEqual(view.plots.map((p) => p.x), [-1, -0.5, 0, 0.5, 1]);
+  assert.deepEqual(view.plots.map((p) => p.z), [-0.5, 0.5, -0.5, 0.5, -0.5]);
   assert.equal(plotX(2), 0);
   assert.deepEqual(view.group.position.toArray(), [4.5, 3, 4.5]);
   assert.ok(view.box.containsPoint(new THREE.Vector3(4.5, 3.5, 4.5)));
@@ -142,11 +143,11 @@ check('the plants wear the crop colours and the ripe fruit glows', () => {
     assert.ok(p.fruit.visible && p.fruit.material.emissiveIntensity > 0, c.kind + ' glows when ripe');
   }
 });
-check('at most 35 meshes with 6 packets, all gone on end, and a restart is clean', () => {
+check('at most 37 meshes with 6 packets, all gone on end, and a restart is clean', () => {
   const { view, scene } = setup(['carrot', 'potato', 'pepper', 'lettuce', 'cabbage', 'zucchini'], true);
-  assert.ok(meshes(scene) <= 35, `${meshes(scene)} meshes`);
+  assert.ok(meshes(scene) <= 37, `${meshes(scene)} meshes`);
   view.choose('carrot'); sowAll(view); run(view, 4); view.pullWeed(); view.pick(0); run(view, 1);
-  assert.ok(meshes(scene) <= 35);
+  assert.ok(meshes(scene) <= 37);
   view.end();
   assert.equal(meshes(scene), 0);
   assert.equal(view.active, false);

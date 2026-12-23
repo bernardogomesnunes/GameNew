@@ -229,7 +229,9 @@ export class Glows extends Cards {
 
   /** Glow `i` at `at` ({x, y, z}), `size` blocks across, `color` times `level`. */
   set(i, at, size, color, level = 1) {
-    this.mesh.setMatrixAt(i, this.m.compose(this.p.set(at.x, at.y, at.z), this.camera.quaternion, this.s.setScalar(Math.max(0, size))));
+    // Held a little toward the camera, so what it lights does not cut into it.
+    this.p.setFromMatrixColumn(this.camera.matrixWorld, 2).multiplyScalar(size * 0.16);
+    this.mesh.setMatrixAt(i, this.m.compose(this.p.set(this.p.x + at.x, this.p.y + at.y, this.p.z + at.z), this.camera.quaternion, this.s.setScalar(Math.max(0, size))));
     this.mesh.setColorAt(i, this.c.set(color).multiplyScalar(level));
     this.mesh.instanceMatrix.needsUpdate = true;
     this.mesh.instanceColor.needsUpdate = true;

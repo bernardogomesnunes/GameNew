@@ -239,6 +239,16 @@ export class PenView {
     return m;
   }
 
+  /** The unseen box a finger hits for a small piece: larger than the piece, so a tap between two straws counts. */
+  reach(piece, kind, part, w, h, d) {
+    const hit = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ visible: false }));
+    hit.position.y = h / 2;
+    hit.userData.kind = kind;
+    hit.userData.part = part;
+    piece.add(hit);
+    return hit;
+  }
+
   /** The hen's nest: a woven ring of straw, a loose heap over it that lifts off, and the egg under that. Beside her spot, toward the middle. */
   buildNest(a) {
     const [hx, hz] = a.home, x = hx + (hx > 0 ? -0.75 : 0.75), z = hz + 0.6;
@@ -252,9 +262,7 @@ export class PenView {
     eggs.shape(new THREE.SphereGeometry(0.1, 12, 9).scale(0.86, 1.15, 0.86), EGG, [0, 0.1, 0]);
     const base = this.piece(ring, x, 0.03, z), lid = this.piece(heap, x, 0.19, z), egg = this.piece(eggs, x, 0.1, z);
     egg.visible = false;
-    base.userData.kind = 'chicken';
-    base.userData.part = 'nest';
-    a.nest = { base, lid, egg, x, z, lift: 0, eggT: 0 };
+    a.nest = { hit: this.reach(base, 'chicken', 'nest', 0.9, 0.5, 0.8), base, lid, egg, x, z, lift: 0, eggT: 0 };
     this.shade.set(this.shade.mesh.count - 2, x, 0.05, z, 1.1, 1);
   }
 
@@ -271,9 +279,7 @@ export class PenView {
     for (let i = 0; i < 26; i++) { const c = [0xc9a24a, 0x9aa63e, 0xd8803a, 0xb98a4a][i % 4], s = 0.07 + 0.05 * hash(i, 1); mash.box(c, [s * 1.3, s, s], [(hash(i, 2) - 0.5) * 0.74, 0.02 + 0.05 * hash(i, 3), (hash(i, 4) - 0.5) * 0.26], { rot: [hash(i, 5), hash(i, 6) * 3, 0], ao: 0.2 }); }
     const base = this.piece(k, x, 0.02, z), feed = this.piece(mash, x, 0.24, z);
     feed.visible = false;
-    base.userData.kind = 'pig';
-    base.userData.part = 'trough';
-    a.trough = { base, feed, x, z, fed: false };
+    a.trough = { hit: this.reach(base, 'pig', 'trough', 1.1, 0.55, 0.7), base, feed, x, z, fed: false };
     this.shade.set(this.shade.mesh.count - 1, x, 0.05, z, 1.5, 0.95);
   }
 
@@ -310,7 +316,7 @@ export class PenView {
   /** What a ray can reach, nearest first is the caller's job: every animal's hit mesh, the nest and the trough. */
   get meshes() {
     const out = [];
-    for (const a of this.animals.values()) out.push(a.hit, ...(a.nest ? [a.nest.base] : []), ...(a.trough ? [a.trough.base] : []));
+    for (const a of this.animals.values()) out.push(a.hit, ...(a.nest ? [a.nest.hit] : []), ...(a.trough ? [a.trough.hit] : []));
     return out;
   }
 
@@ -447,7 +453,9 @@ export class PenView {
       this.shade.set(a.marker.index, p.x, 0.052, p.z, a.girth * 2.1, a.length * 1.75);
       a.body.rotation.z = a.holding && !a.done ? Math.sin(this.t * 30) * 0.05 : 0;
       a.body.scale.y = a.body.scale.x * (1 - (a.pulse > 0 ? 0.12 * Math.sin((a.pulse / 0.25) * Math.PI) : 0));
-      this.mark.compose(new THREE.Vector3(p.x, p.y + a.marker.y + 0.05 * Math.sin(this.t * 3 + a.phase), p.z), this.markQ.setFromAxisAngle(this.up, this.t * 2), this.one);
+      // The marker floats over the thing to tap: the hen's nest and the empty trough before their animals.
+      const goal = a.done ? null : a.nest ?? (a.trough && !a.trough.fed ? a.trough : null);
+      this.mark.compose(new THREE.Vector3(goal?.x ?? p.x, (goal ? 0.72 : p.y + a.marker.y) + 0.05 * Math.sin(this.t * 3 + a.phase), goal?.z ?? p.z), this.markQ.setFromAxisAngle(this.up, this.t * 2), this.one);
       this.markers.setMatrixAt(a.marker.index, this.mark);
       if (a.nest) this.updateNest(a, dt);
     }

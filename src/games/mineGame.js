@@ -100,7 +100,7 @@ export const mineGame = {
     for (const m of [round.crack, round.frame]) { m.quaternion.copy(q); stage.group.add(m); }
     round.pointLight = { at: round.lamp.clone().addScaledVector(n, 0.5), color: 0xffa850, intensity: 2.6, distance: 9, flicker: 0.14 };
     for (const p of round.picks) this.refresh(round, p);
-    const x = new THREE.Vector3(Math.abs(right.x), 0, Math.abs(right.z)).multiplyScalar(1.82), z = new THREE.Vector3(Math.abs(n.x), 0, Math.abs(n.z)).multiplyScalar(0.5);
+    const x = new THREE.Vector3(Math.abs(right.x), 0, Math.abs(right.z)).multiplyScalar(1.54), z = new THREE.Vector3(Math.abs(n.x), 0, Math.abs(n.z)).multiplyScalar(0.5);
     return new THREE.Box3(mid.clone().sub(x).sub(z).setY(mid.y - 1.5), mid.clone().add(x).add(z).setY(mid.y + 2.1));
   },
 
