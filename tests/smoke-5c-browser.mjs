@@ -80,7 +80,7 @@ try {
   assert.equal(out.asked, null, 'Give ends the ask');
   assert.equal(out.weapon, 'sword_iron', 'Give weapon arms the villager');
   assert.match(out.row, /Level 1 of 10/, 'Town panel shows the level');
-  assert.match(out.farmPanel, /Makes nothing until a villager works here|villager works here/, 'building says if it is staffed');
+  assert.match(out.farmPanel, /Nobody works here|works here/, 'building says if it is staffed');
   console.log('PASS villagers: sleep, ask bubble, Wants X, Give, level line, Give weapon');
 
   // Explorer, fruit, forests.

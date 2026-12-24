@@ -3,7 +3,7 @@ import { ease, drift, fall } from './bodies.js';
 import { roofPart } from '../config/blocks.js';
 import { doorWise } from '../duilt/settlerNavigation.js'; // VIL-1
 import { bedsIn, bedPlace, bedKey, LIE_SECONDS } from '../duilt/sleepSpots.js'; // VIL-1
-import { UNITS_BY_ID, LEGACY_UNIT, SOLDIER_CAPS, unitStats, towerArcherStats } from '../config/soldiers.js';
+import { UNITS_BY_ID, LEGACY_UNIT, SOLDIER_CAPS, unitStats, towerArcherStats, TOWER_ARCHER } from '../config/soldiers.js';
 
 /**
  * Your side of the war (the defence buildings — config/structures.js): the
@@ -30,7 +30,7 @@ import { UNITS_BY_ID, LEGACY_UNIT, SOLDIER_CAPS, unitStats, towerArcherStats } f
  * blocks out. They should come and attack my soldiers" (were 28 and 44).
  */
 export const SOLDIER = { hp: 24, hits: 4, reach: 1.9, every: 1.1, speed: 3.2, range: 16, leash: 22 };
-export const TOWER_ARCHER = { range: 26, every: 2.2, damage: 3 };
+export { TOWER_ARCHER };
 /** A barracks trains a soldier in this much of a game day. Melee stats for a soldier of no unit (the showcase's). */
 export const TRAIN_DAYS = 0.15;
 /** The most any one barracks holds (its top level; config/soldiers.js SOLDIER_CAPS). */

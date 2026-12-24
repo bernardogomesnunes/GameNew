@@ -25,9 +25,10 @@ import { TRAIN_DAYS, MAX_SOLDIERS, ORDERS } from '../world/Defenders.js';
 import { GAME_DAY_SECONDS, gameDaysText } from '../render/DayCycle.js';
 import { stationName } from '../duilt/Crafting.js';
 import { CROPS } from '../config/crops.js';
-import { STRUCTURES, STRUCTURES_BY_ID, structuresForAge, PRODUCIBLE_ITEMS, producesAt, intervalAt, PRODUCTION_PACE, FOREST_WOODS, forestYield, makesGoods } from '../config/structures.js';
+import { STRUCTURES, STRUCTURES_BY_ID, structuresForAge, PRODUCIBLE_ITEMS, producesAt, intervalAt, PRODUCTION_PACE, FOREST_WOODS, forestYield, isStore, holdsAt } from '../config/structures.js';
+import { maxLines } from '../structures/Factory.js';
 import { BLOCKS, stationOf } from '../config/blocks.js';
-import { JOB_FOR_BUILDING, JOB_OUTFITS } from '../config/outfits.js';
+import { STANDS_FOR, workerLine, goesToLine, counted } from '../config/buildingWords.js';
 import { describeMade, HAND_NONE } from '../duilt/HandWork.js'; // WORK-2
 import { TAVERN_GAMES, tavernUnlocked, lockedText } from '../config/tavern.js'; // MINI-16
 import { StationWork, usesSpots, batchSeconds } from '../duilt/StationWork.js';
@@ -132,7 +133,7 @@ function rateText(produces, everySeconds) {
   const daily = everySeconds > 300;
   const makes = Object.entries(produces)
     // Per game day, at the pace buildings actually work (PRODUCTION_PACE).
-    .map(([k, v]) => `${daily ? Math.max(1, Math.round(v * PRODUCTION_PACE * 86400 / everySeconds)) : v} ${itemName(k).toLowerCase()}`)
+    .map(([k, v]) => counted(daily ? Math.max(1, Math.round(v * PRODUCTION_PACE * 86400 / everySeconds)) : v, itemName(k)))
     .join(', ');
   return `Makes ${makes} a ${daily ? 'day' : 'minute'}`;
 }
@@ -868,6 +869,18 @@ export class DuiltUI {
       <select data-forest-wood aria-label="Which wood this forest grows">${open.map(([k, w]) => `<option value="${k}" ${k === now ? 'selected' : ''}>${escapeHtml(w.name)}</option>`).join('')}</select></label>`;
   }
 
+  /** What the next level gives, for a building whose level isn't told by what it makes. */
+  nextLevelHtml(structure, spec, level) {
+    const next = level.next, tier = (level.tier ?? 0) + 1;
+    const say = structure.type === 'market' ? `${tradersFor(tier).length} traders and ${orderSlots(tier)} sell orders`
+      : structure.type === 'factory' ? `${maxLines(tier)} lines at once, each making ${next.yield}× as much as at first`
+      : structure.type === 'barracks' || structure.type === 'military' ? `room for ${SOLDIER_CAPS[tier]}`
+      : spec?.fromCrops ? `room for ${farmSeedSlots({ tier })} crops, and ${next.yield}× as much as at first`
+      : isStore(spec) ? `${holdsAt(spec, tier)} slots`
+      : next.yield > 1 ? `${next.yield}× as much as at first` : '';
+    return say ? `<p class="dim">Then: ${say}.</p>` : '';
+  }
+
   buildingBodyHtml(structure, spec, locked) {
     const d = this.duilt;
     const summary = d?.storeSummary(structure) ?? null;
@@ -882,7 +895,7 @@ export class DuiltUI {
         <div class="building-sec-head"><h4>Level</h4><span class="level-pill">${escapeHtml(level.name)}</span></div>
         ${!next ? '<p class="dim">Top level.</p>' : `
           <p class="level-next">Next: <strong>${escapeHtml(next.name)}</strong></p>
-          ${nextMade ? this.makesHtml(nextMade, 'Then makes') : next.yield > 1 ? `<p class="dim">Then: ${next.yield}× as much.</p>` : ''}
+          ${nextMade ? this.makesHtml(nextMade, 'Then makes') : this.nextLevelHtml(structure, spec, level)}
           ${this.evolveHtml(structure, next)}`}
       </div>`;
     return `
@@ -902,7 +915,7 @@ export class DuiltUI {
       ${structure.type === 'barracks' || structure.type === 'military' ? this.barracksHtml(structure) : ''}
       ${structure.type === 'workshop' || structure.type === 'foundry' || structure.type === 'kiln' ? this.workshopHtml(structure) : ''}
       ${structure.type === 'kiln' ? this.firingHtml(structure, spec) : ''}
-      ${structure.type === 'market' ? `<div class="building-sec"><h4>Standing sell orders</h4>${this.ordersHtml(structure)}<p class="dim">Talk to a trader to add one.</p></div>` : ''}
+      ${structure.type === 'market' ? `<div class="building-sec">${this.sellOrdersHtml(structure)}</div>` : ''}
       ${structure.type === 'sanctuary_white' || structure.type === 'sanctuary_black' ? this.cubeHtml() : ''}
       ${levelSec}
       ${structure.type === 'factory' ? this.factoryLinesHtml(structure) : '' /* PLAY-11 */}
@@ -935,18 +948,18 @@ export class DuiltUI {
     const rest = (n) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
     return `<div class="building-sec hand-work" data-hand>
       <h4>${escapeHtml(g.title)}</h4>
-      ${st.ok && structure.type === 'farm' ? `<p class="dim">Sow the 5 holes, water the row, pick each plant. 5 food and 1 seed.</p>
+      ${st.ok && structure.type === 'farm' ? `<p class="dim">Sow the 5 holes, water the row, then pick each plant. It pays 5 food and 1 seed.</p>
         <button class="primary hand-go" data-hand-farm>Start</button>`
-        : st.ok && structure.type === 'forest' ? `<p class="dim">Select your axe, then chop the 10 logs of a tree. 10 logs.</p>
+        : st.ok && structure.type === 'forest' ? `<p class="dim">Select your axe, then cut down a tree here. It pays 10 logs.</p>
         <button class="primary hand-go" data-hand-tree>Start</button>`
         : st.ok && structure.type === 'quarry' ? `<p class="dim">Select your pickaxe, then tap the glowing crack in the rock face. 3 cracks give ${escapeHtml(describeMade(g.yields, (id) => itemName(id)))}.</p>
         <button class="primary hand-go" data-hand-quarry>Start</button>`
-        : st.ok && structure.type === 'temple' ? `<p class="dim">Watch the candles, light them in the same order, then hold Pray. One cycle of devotion.</p>
+        : st.ok && structure.type === 'temple' ? `<p class="dim">Watch the candles, light them in the same order, then hold Pray. It pays one load of devotion.</p>
         <button class="primary hand-go" data-hand-temple>Start</button>`
-        : st.ok && structure.type === 'pen' ? `<p class="dim">Tend each animal: tap the nest twice, swipe the sheep, hold the cow, feed the pig. One round of eggs, wool, milk and meat.</p>
+        : st.ok && structure.type === 'pen' ? `<p class="dim">Tend each animal: tap the nest twice, swipe the sheep, hold the cow, feed the pig. It pays one load of what your animals give.</p>
         <button class="primary hand-go" data-hand-pen>Start</button>`
         : st.ok && structure.type === 'tavern' ? this.tavernHandHtml(structure)
-        : st.ok && structure.type === 'mine' ? `<p class="dim">Select your pickaxe, then pick the 3 ore blocks out of the rock wall. One item each, from what the mine makes.</p>
+        : st.ok && structure.type === 'mine' ? `<p class="dim">Select your pickaxe, then pick the 3 ore blocks out of the rock wall. It pays the 3 things you pick out.</p>
         <button class="primary hand-go" data-hand-mine>Start</button>`
         : `<p class="dim" data-hand-rest>${escapeHtml(st.reason)}${st.left ? ` ${rest(st.left)} left.` : ''}</p>
         ${st.left ? this.barHtml('data-hand-rest-bar', hw.restFraction(structure), 'Rest') : this.handCycleHtml(structure, st)}
@@ -1389,7 +1402,7 @@ export class DuiltUI {
       </div>`).join('');
     return `<div class="building-sec workshop-stations">
         <h4>Stations here</h4>
-        ${rows ? `<div class="train-queue">${rows}</div>` : (structure.type === 'foundry' ? '<p class="dim">No crucible inside yet.</p>' : structure.type === 'kiln' ? '<p class="dim">No Kiln Oven inside yet. Place one to fire clay and sand.</p>' : '<p class="dim">Place a Carpenter\'s Table, a Planing Bench, a Wood Mill or a Forge inside to work them from here.</p>')}
+        ${rows ? `<div class="train-queue">${rows}</div>` : (structure.type === 'foundry' ? '<p class="dim">No Crucible inside yet. Place one to melt and pour ore.</p>' : structure.type === 'kiln' ? '<p class="dim">No Kiln Oven inside yet. Place one to fire clay and sand.</p>' : '<p class="dim">Place a Carpenter\'s Table, a Planing Bench, a Wood Mill or a Forge inside to work them from here.</p>')}
       </div>`;
   }
 
@@ -1410,7 +1423,7 @@ export class DuiltUI {
             <div class="research-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(now.ratio * 100)}"><i style="width:${Math.round(now.ratio * 100)}%"></i></div>
           </div>
         </div>
-        <p class="dim">It needs sand or earth within 6 blocks. What it makes goes to your bag, or a storehouse when the bag is full.</p>
+        <p class="dim">It needs sand or earth within 6 blocks.</p>
       </div>`;
   }
 
@@ -1480,40 +1493,34 @@ export class DuiltUI {
    */
   buildingDoes(structure, spec, level, summary) {
     const out = [];
-    if (spec?.fromCrops && !Object.keys(this.duilt?.producesFor(structure) ?? {}).length) out.push('Plant seeds below and it grows them.');
-    if (spec?.fromAnimals && !Object.keys(penProduce(structure, this.duilt?.herd ?? [])).length) out.push('Lead sheep, cows or chickens in. They give wool, milk, eggs and meat, and cows a little hide.');
-    if (spec?.fromAnimals && this.duilt?.cellarChests?.().length) out.push('Meat, eggs and milk go to your cellar chests first.');
+    if (spec?.fromCrops && !Object.keys(this.duilt?.producesFor(structure) ?? {}).length) out.push('Put seeds in below and it grows them.');
+    if (spec?.fromAnimals && !Object.keys(penProduce(structure, this.duilt?.herd ?? [])).length) out.push('Lead sheep, cows, pigs or chickens in with food in your hand, then shut the gate. They give wool, milk, eggs, meat and hide.');
     if (spec?.grantsCapacity) out.push(`Home for ${spec.grantsCapacity === 1 ? 'one family' : `${spec.grantsCapacity} families`}.`);
-    if (spec?.station === 'university') out.push('Research skills and engineering here.');
+    if (STANDS_FOR[structure.type]) out.push(STANDS_FOR[structure.type]);
+    else if (spec?.station === 'university') out.push('Research skills and engineering here.');
     else if (spec?.station) {
-      const made = [...new Set(RECIPES.filter((r) => r.station === spec.station && r.output?.id).map((r) => itemName(r.output.id).toLowerCase()))];
+      const open = (r) => this.duilt?.age == null || this.duilt.sandbox || (r.age ?? 1) <= this.duilt.age;
+      const made = [...new Set(RECIPES.filter((r) => r.station === spec.station && r.output?.id && open(r)).map((r) => itemName(r.output.id).toLowerCase()))];
       if (made.length) out.push(`Make ${made.length > 3 ? `${made.slice(0, 3).join(', ')} and more` : made.join(' and ')} here.`);
     }
     if (summary?.granary) out.push(summary.items ? `${summary.items} things, ${summary.used} kind${summary.used === 1 ? '' : 's'}. No limit.` : 'Empty. Keeps all your farms grow, with no limit.');
     else if (summary) out.push(summary.items ? `${summary.items} things in ${summary.used} of ${summary.size} slots.` : `Empty — ${summary.size} slots.`);
     if (spec?.stores) out.push('Reach every storehouse from here.');
-    // Jobs come with the Work Hall (owner, 31 October): say so where it matters.
-    if (JOB_FOR_BUILDING[structure.type] && this.duilt?.settlers && !this.duilt.settlers.jobsOpen) out.push('Build a Work Hall and a villager will come to work here, in work clothes.');
-    else if (JOB_FOR_BUILDING[structure.type]) {
-      const worker = this.duilt?.settlers?.people.find((p) => p.workId === structure.id);
-      if (worker) out.push(`${worker.name ?? 'A villager'} works here as a ${JOB_OUTFITS[JOB_FOR_BUILDING[structure.type]].name.toLowerCase()}.`);
-    }
-    // WORK-1: nothing is made without somebody working here.
-    if (spec && makesGoods(spec) && this.duilt?.workedIds && !this.duilt.sandbox) {
-      if (this.duilt.workGrace) out.push('Works on its own for a few more days. After that it needs a villager.');
-      else if (this.duilt.workedIds()?.has(structure.id)) out.push('A villager works here, so it makes goods.');
-      else out.push('Makes nothing until a villager works here. Build a house and a Work Hall.');
-    }
+    // Who works it and where its goods go (config/buildingWords.js).
+    const worker = workerLine(this.duilt, structure, spec), goes = goesToLine(this.duilt, spec);
+    if (worker) out.push(worker);
+    if (goes) out.push(goes);
+    if (goes && spec.fromAnimals && this.duilt.cellarChests?.().length) out.push('Meat, eggs and milk go to your cellar chests first.');
     const tax = this.duilt?.skyTaxRate?.() ?? 0;
     // The Sky Kingdom's share, after a lost attack on it (duilt/SkyWar.js).
     if (tax > 0 && this.makesOf(structure, spec, level)) out.push(`Taxes: the Sky Kingdom takes ${Math.round(tax * 100)}% of what it makes, until it falls.`);
     if (structure.type === 'barracks') out.push('Trains soldiers who go out to fight anything that comes at your land.');
     if (structure.type === 'armoury') out.push('Research arms here, one piece at a time. Every soldier you have gets stronger.');  // PLAY-12
-    if (structure.type === 'war_hall') out.push('Every company in one list. Give orders, or send one to march on a rival city.');  // PLAY-12
-    if (structure.type === 'military') out.push('Train spear guards here; they defend your land when enemies come.');
+    if (structure.type === 'war_hall') out.push('Every company of soldiers in one list. Give orders here, or send one to march on a rival city.');  // PLAY-12
+    if (structure.type === 'military') out.push('Train spear guards here. They defend your land when enemies come.');
     if (structure.type === 'work_hall') out.push('Give villagers building and carrying jobs, and leave supplies for them to carry.');
     if (structure.type === 'factory') out.push('Each kind of machine inside runs one recipe on its own. It takes the materials from your storehouses.'); // PLAY-11
-    if (!out.length && !this.makesOf(structure, spec, level)) out.push('Makes nothing. It counts toward your age goals.');
+    if (!out.length && !this.makesOf(structure, spec, level)) out.push(spec?.blurb ?? 'Makes nothing.');
     return out;
   }
 
@@ -3360,12 +3367,13 @@ export class DuiltUI {
    * is true of exactly one.
    */
   whatItGivesYou(spec) {
+    if (spec.fromCrops) return 'Grows the seeds you put in it';
     const rate = rateText(producesAt(spec, 0), intervalAt(spec, 0));
     if (rate) return rate;
-    if (spec.station === 'workshop') return 'Lets you make things here that your hands cannot';
-    if (spec.station === 'foundry') return 'Lets you smelt ore into something a recipe wants';
-    if (spec.grantsCapacity) return 'Somebody moves in — the first one is yours';
-    if (spec.id === 'monument') return 'Builds nothing and makes nothing. It is the point of the game';
+    if (spec.station === 'workshop') return 'Make things here that your hands cannot';
+    if (spec.station === 'foundry') return 'Melt ore into metal, in a Crucible';
+    if (spec.grantsCapacity > 1) return `Home for ${spec.grantsCapacity} families`;
+    if (spec.grantsCapacity) return 'Home for one family. The first one is yours';
     return ''; // its blurb says it: a cellar or a barracks is far from nothing
   }
 
@@ -3588,7 +3596,7 @@ export class DuiltUI {
   }
 
   /** A market's standing orders, one row each: the trader's Sell tab and the market's own panel. */
-  ordersHtml(market) {
+  sellOrdersHtml(market) {
     const d = this.duilt;
     const orders = d.sellOrders(market.id);
     const slots = orderSlots(market.tier ?? 0);
@@ -3606,7 +3614,7 @@ export class DuiltUI {
         <button class="secondary" data-order-cancel="${o.id}">Cancel</button>
       </div>`;
     }).join('');
-    return `<div class="trade-orders"><div class="trade-orders-head"><strong>Standing orders</strong><span data-order-count>(${orders.length} of ${slots})</span></div>${rows || '<p class="dim">None yet. Press Repeat on a tile to set one.</p>'}</div>`;
+    return `<div class="trade-orders"><div class="trade-orders-head"><strong>Sell orders</strong><span data-order-count>(${orders.length} of ${slots})</span></div>${rows || '<p class="dim">None yet. Talk to a trader, open Sell and press Repeat to sell the same thing every day.</p>'}</div>`;
   }
 
   wireOrderCancel(root, marketId, rerender) {
@@ -3640,7 +3648,7 @@ export class DuiltUI {
     });
     const orders = this.q('#trade-orders');
     if (market) {
-      orders.innerHTML = this.ordersHtml(market);
+      orders.innerHTML = this.sellOrdersHtml(market);
       this.wireOrderCancel(orders, market.id, () => this.showTrader(person));
     }
     const rows = buysFor(t).map(([id, lot, coins]) => {
@@ -3807,21 +3815,22 @@ export class DuiltUI {
     const d = this.duilt;
     if (!d || !spec?.station) return '';
     // CRAFT3D-3: the foundry melts in a crucible placed inside it.
-    if (spec.station === 'foundry') return '<div class="building-sec"><p class="building-line">Place a Crucible inside to melt and pour.</p></div>';
+    if (spec.station === 'foundry') return '';
     const near = this.game.player?.position;
     // IMP-15: a foundry's transformations go through its spots.
     const spots = structure && structure.valid ? this.spotHtml(`s:${structure.id}`, spec.station) : '';
     const recipes = d.crafting.available(d.age, { station: spec.station, near, atStations: d.stationsNear(near) })
       .filter((r) => !(spots && usesSpots(r)));
     if (spots && !recipes.length) return spots;
+    const study = spec.station === 'university' || spec.station === 'armoury';
     const body = recipes.length
       ? `<div class="recipe-grid">${this.recipeGridHtml(recipes)}</div>`
-      : '<p class="dim">Nothing to make here yet. More comes next age.</p>';
+      : `<p class="dim">Nothing to ${study ? 'research' : 'make'} here yet. More comes next age.</p>`;
     // PLAY-12: the Armoury lists what it has learnt above its research.
     const learnt = spec.station === 'armoury' ? learntNames(d.research) : [];
     const learntLine = spec.station === 'armoury'
       ? `<p class="building-line armoury-learnt">${learnt.length ? `Learnt: ${escapeHtml(learnt.join(', '))}` : 'Nothing learnt yet.'}</p>` : '';
-    return `${spots}<div class="building-sec building-make"><h4>${spec.station === 'university' || spec.station === 'armoury' ? 'Research' : 'Make here'}</h4>${learntLine}${body}</div>`;
+    return `${spots}<div class="building-sec building-make"><h4>${study ? 'Research' : 'Make here'}</h4>${learntLine}${body}</div>`;
   }
 
   /**

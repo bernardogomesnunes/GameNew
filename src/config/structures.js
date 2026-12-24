@@ -231,7 +231,7 @@ export const STRUCTURES = [
     name: 'Farm',
     icon: '🌾',
     age: 1,
-    blurb: 'Turned soil beside fresh water. Put a seed in for each crop you want — up to four — and it grows them.',
+    blurb: 'Turned soil beside fresh water. Put a seed in for each crop you want, up to four at first, and it grows them.',
     minSize: 2,
     maxSize: 16,
     requires: [

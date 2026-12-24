@@ -7,6 +7,7 @@
 // lazily (TECH-7).
 import { castVoxelRay } from '../interaction/VoxelRaycast.js';
 import { warTrack } from '../duilt/warTracker.js';
+import { REINFORCED } from '../config/buildingWords.js';
 import { GAME_DAY_SECONDS } from '../render/DayCycle.js';
 import { soundOf } from '../audio/Sound.js';
 import { newWorldId } from './GameLoad.js';
@@ -48,8 +49,6 @@ const DRAGON_AXE_BLOW = 100000;
 const WAND_EVERY_MS = 350, WAND_BEAM_SPEED = 70, WAND_BEAM_DAMAGE = 12;
 /** The war only comes on while you're this near home — it's your settlement they want. */
 const WAR_HOME_RANGE = 220;
-/** Blows a block of a claimed wall, gatehouse or watchtower takes before it breaks. */
-const REINFORCED = 3;
 /** How often the defence buildings' posts are brought in line with what's standing. */
 const DEFENCE_SYNC_MS = 1000;
 // Between blows on an animal. Held Break repeats faster than this for
