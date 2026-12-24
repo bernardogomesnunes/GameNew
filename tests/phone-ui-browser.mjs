@@ -97,6 +97,8 @@ try {
     await page.evaluate(() => { window.__game.ui.closeAllPanels(); window.__game.ui.openPanel('panel-buildings'); });
     const rows = await page.locator('[data-building-row]').count();
     assert.ok(rows >= 4);
+    // Every row has its building's own picture, drawn a few a frame.
+    await page.waitForFunction((n) => [...document.querySelectorAll('#buildings-list .building-art')].filter((i) => i.src && i.naturalWidth === 52).length === n, rows, { timeout: 20_000 });
     assert.equal(await page.locator('#buildings-list [data-stamp]').count(), 0, 'all closed');
     assert.equal(await page.locator('[data-building-row]').first().getAttribute('data-building-row'), 'farm', 'the one you can build is first');
     await tap('[data-building-row="farm"]');

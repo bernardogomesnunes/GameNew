@@ -32,6 +32,7 @@ import { describeMade, HAND_NONE } from '../duilt/HandWork.js'; // WORK-2
 import { TAVERN_GAMES, tavernUnlocked, lockedText } from '../config/tavern.js'; // MINI-16
 import { StationWork, usesSpots, batchSeconds } from '../duilt/StationWork.js';
 import { howToGet, RECIPES, RECIPES_BY_ID } from '../config/recipes.js';
+import { fillPictures, pictureHtml } from './buildingArt.js';
 import { designsForStructure, starterDesign } from '../prefabs/HouseDesigns.js';
 import { MAX_HUNGER } from '../survival/Hunger.js';
 import { WEAR_SLOTS, SLOT_NAMES, ARMOUR_PER_POINT } from '../config/armour.js';
@@ -3257,14 +3258,14 @@ export class DuiltUI {
       const state = !design ? '' : canStamp ? '<span class="row-state ok">Ready</span>' : `<span class="row-state">${lacking} missing</span>`;
       const row = rows ? `
           <button class="building-row" data-building-row="${spec.id}" aria-expanded="${open}">
-            <span class="row-icon" aria-hidden="true">${spec.icon ?? ''}</span>
+            ${pictureHtml(design, spec.id)}
             <span class="row-text"><strong>${spec.name}</strong><em>${this.whatItGivesYou(spec) || spec.blurb}</em></span>
             <span class="row-side">${state}${built ? `<span class="row-built">${built} built</span>` : ''}</span>
           </button>` : '';
       if (!open) return `<div class="building-card closed">${row}</div>`;
       return `
         <div class="building-card${rows ? ' opened' : ''}">${row}
-          <div class="building-head">
+          <div class="building-head">${rows ? '' : pictureHtml(design, spec.id)}
             <div class="building-title">
               <strong>${spec.name}</strong>
               <em>${spec.blurb}</em>
@@ -3288,6 +3289,7 @@ export class DuiltUI {
           </div>` : ''}
         </div>`;
     }).join('');
+    fillPictures(this.q('#buildings-list'), selectedDesign);
 
     this.q('#buildings-list').querySelectorAll('[data-building-row]').forEach((b) =>
       b.addEventListener('click', () => {
