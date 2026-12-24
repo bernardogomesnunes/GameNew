@@ -57,7 +57,7 @@ export const MENU = [
     id: 'menu-controls',
     name: 'Controls & sound',
     icon: 'sliders',
-    blurb: 'Change the keys, field of view, mouse speed and volume.',
+    blurb: 'Buttons and keys, field of view, look speed and volume.',
   },
   // PLAY-3 (owner, 22 November): Files (export and import) left Settings.
   {

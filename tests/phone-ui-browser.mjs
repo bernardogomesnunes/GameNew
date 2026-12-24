@@ -35,6 +35,7 @@ try {
       for (const [id, n] of [['stone', 40], ['oak_planks', 20], ['farmland', 32], ['apple', 5]]) inv.add(id, n);
       g.ui.buildHotbar();
       g.duilt.hunger.value = 100;
+      g.renderer.render = () => {}; // the HUD is what is under test; drawing the world is most of the time
     });
     const tap = async (sel, nth = 0) => {
       const el = page.locator(sel).nth(nth);
