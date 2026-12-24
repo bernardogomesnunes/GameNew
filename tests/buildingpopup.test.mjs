@@ -26,7 +26,7 @@ ok('a quarry makes stone at its level', makes('quarry', { level: { rate: { produ
 ok('a house says who lives there', /^Home for one family\.$/.test(does('house')[0]));
 ok('a workshop says what you make there', /^Make .+ here\.$/.test(does('workshop')[0]));
 ok('a storehouse says what it holds', /^Empty — 20 slots\.$/.test(does('storehouse', { summary: { items: 0, used: 0, size: 20 } }).join()));
-ok('an empty pen says what to do', /Lead sheep, cows or chickens in/.test(does('pen')[0]));
+ok('an empty pen says what to do', /Lead sheep, cows, pigs or chickens in/.test(does('pen')[0]));
 ok('a pen with sheep in it makes wool', makes('pen', { herd: [{ type: 'sheep', penId: 's1', x: 2, y: 1, z: 2 }] })?.wool >= 1);
 ok('a monument says it makes nothing, plainly', /^Makes nothing\./.test(does('monument')[0]));
 ok('a university says what you do there', does('university').includes('Research skills and engineering here.'));

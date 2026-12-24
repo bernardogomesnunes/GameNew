@@ -86,12 +86,12 @@ ok('the switch buttons are at least 44px tall', /\.trade-switch button \{[^}]*mi
   const { d, ui, market } = make();
   d.addSellOrder(market.id, 'stonemonger', 'stone', 4, 1);
   d.addSellOrder(market.id, 'stonemonger', 'apple', 2, 2);
-  const html = ui.ordersHtml(market);
+  const html = ui.sellOrdersHtml(market);
   ok('the orders block says (2 of 2) and has a Cancel per order', /\(2 of 2\)/.test(html) && (html.match(/data-order-cancel="/g) || []).length === 2);
   ok('a row says amount, item, every and trader', /128 stone every day to Grub/.test(html) && /24 apple every 2 days to Grub/.test(html));
   ok('a row names the next run and the last result', /next in 1 day/.test(html) && /not run yet/.test(html));
   market.orders[0].last = { day: 1, lots: 2, coins: 6, short: 'stock' };
-  ok('a short result says why', /short of stone: sold 2 of 4/.test(ui.ordersHtml(market)));
+  ok('a short result says why', /short of stone: sold 2 of 4/.test(ui.sellOrdersHtml(market)));
   let cancelled = null, rerendered = false;
   const real = d.cancelSellOrder.bind(d);
   d.cancelSellOrder = (m, o) => { cancelled = [m, o]; return real(m, o); };
@@ -99,7 +99,7 @@ ok('the switch buttons are at least 44px tall', /\.trade-switch button \{[^}]*mi
   const button = { dataset: { orderCancel: String(firstId) }, addEventListener: (_, fn) => fn() };
   ui.wireOrderCancel({ querySelectorAll: () => [button] }, market.id, () => { rerendered = true; });
   ok('pressing Cancel calls cancelSellOrder and redraws', cancelled?.[0] === market.id && cancelled[1] === firstId && d.sellOrders(market.id).length === 1 && rerendered);
-  ok('the building panel lists a market\'s orders, with "Talk to a trader"', /structure\.type === 'market'[^\n]*ordersHtml\(structure\)[^\n]*Talk to a trader to add one/.test(src) && /wireOrderCancel\(body, structure\.id/.test(src));
+  ok('the building panel lists a market\'s orders, with "Talk to a trader"', /structure\.type === 'market'[^\n]*sellOrdersHtml\(structure\)/.test(src) && /None yet\. Talk to a trader, open Sell and press Repeat/.test(src) && /wireOrderCancel\(body, structure\.id/.test(src));
 }
 
 // Repeat form

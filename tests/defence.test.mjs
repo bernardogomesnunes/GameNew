@@ -9,6 +9,7 @@ import { ITEMS_BY_ID, ITEM_FOR_BLOCK } from '../src/config/items.js';
 import { RECIPES } from '../src/config/recipes.js';
 import { itemIcon } from '../src/config/cubes.js';
 import { Defenders, SOLDIER, TRAIN_DAYS, MAX_SOLDIERS } from '../src/world/Defenders.js';
+import { REINFORCED } from '../src/config/buildingWords.js';
 import { Wanderers } from '../src/world/Wanderers.js';
 
 /**
@@ -163,7 +164,7 @@ for (const [block, shape] of [[WEAPON_RACK, 'weapon_rack'], [TRAINING_DUMMY, 'tr
 
 // --- in the game -----------------------------------------------------------------------------------
 
-ok('claimed defences are built to take it: three blows a block', /const REINFORCED = 3;/.test(game)
+ok('claimed defences are built to take it: three blows a block', REINFORCED === 3
   && /STRUCTURES_BY_ID\.get\(s\.type\)\?\.defence[\s\S]{0,300}blows < REINFORCED/.test(game));
 ok('  for the wall, the gatehouse and the watchtower', KINDS.slice(0, 3).every((k) => STRUCTURES_BY_ID.get(k).defence) && !STRUCTURES_BY_ID.get('barracks').defence);
 ok('a gatehouse shuts its gate when a round is coming', /if \(what === 'warn'\) \{\s*const shut = this\.shutGates\(\)/.test(game) && /doorBlock\(\{ \.\.\.part, open: false \}\)/.test(game));

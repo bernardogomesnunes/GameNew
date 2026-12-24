@@ -86,7 +86,9 @@ export function unitCost(unit, inventory, research = null) {
   if (food < unit.food) short.push(`${unit.food - food} food`);
   for (const [id, n] of Object.entries(unit.gear)) {
     const have = inventory.countOf(id);
-    if (have < n) short.push(`${n - have > 1 ? `${n - have} ` : ''}${ITEMS.find((i) => i.id === id)?.name.toLowerCase() ?? id}`);
+    if (have >= n) continue;
+    const name = ITEMS.find((i) => i.id === id)?.name.toLowerCase() ?? id;
+    short.push(n - have > 1 ? `${n - have} ${name}${name.endsWith('s') || name === 'stone' ? '' : 's'}` : name);
   }
   return { ok: !short.length, short };
 }
@@ -135,6 +137,9 @@ export function unitStats(unit, research) {
   if (unit.id === 'crew' && has('siege_works')) set({ siege: { ...unit.siege, every: 4.5, setup: 2.5 } });
   return out;
 }
+
+/** One of the two archers a watchtower posts: how far it shoots, how often (seconds), how hard. */
+export const TOWER_ARCHER = { range: 26, every: 2.2, damage: 3 };
 
 /** A watchtower's archer with Fletching: the same +1 damage and +4 range an archer gets. */
 export function towerArcherStats(base, research) {

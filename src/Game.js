@@ -4269,7 +4269,7 @@ export class Game {
       this.grass.update(this.world, this.player.position, performance.now(), { enabled: this.graphics.grass !== false });
       // The wind in the leaves (ChunkMesher's WIND).
       WIND.value = performance.now() / 1000;
-      this.mobs.tick(dt, this.player.position, { lure: LURES.has(this.selectedItemId) });
+      this.mobs.tick(dt, this.player.position, { lure: LURES.has(this.selectedItemId), look: { x: -Math.sin(this.player.yaw), z: -Math.cos(this.player.yaw) } });
       this.tamePens();
       if (this.world.gen) {
         this.world.gen.sky = this.skyOpen();

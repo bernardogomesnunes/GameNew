@@ -29,7 +29,8 @@ assert.equal(DuiltUI.prototype.firingHtml.call(ui, { valid: false, lastPaidAt: 0
 console.log('PASS the kiln panel shows each firing and its bar');
 
 // CRAFT3D-3: the foundry melts in its crucible; its panel no longer lists ore.
-assert.equal(DuiltUI.prototype.stationRecipesHtml.call({ duilt: {} }, foundry).includes('Crucible'), true);
+assert.equal(DuiltUI.prototype.stationRecipesHtml.call({ duilt: {} }, foundry), '', 'the crucible is named once, under Stations here');
+assert.match(DuiltUI.prototype.workshopHtml.call({ workshopStations: () => [] }, { type: 'foundry' }), /Crucible/);
 console.log('PASS the foundry panel points to its crucible');
 
 // PLAY-6: the foundry's shell hint counts what is missing and names cobblestone, like the kiln's.

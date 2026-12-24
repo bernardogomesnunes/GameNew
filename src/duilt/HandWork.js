@@ -56,10 +56,10 @@ export const gameFor = (type) => HAND_GAMES[type] ?? null;
 
 /** MINI-18: the line a panel shows where a building has no hand game, and why. */
 export const HAND_NONE = {
-  kiln: 'No hand game here. Fire brick and glass at the Kiln Oven inside.',
-  townhall: 'No hand game here. It collects its coin on its own clock.',
-  village: 'No hand game here. It makes wood, food and seed while a farmer works it.',
-  market: 'No hand game here. Traders work inside and it makes nothing. Talk to a trader.',
+  kiln: 'No mini game here. Fire brick and glass at the Kiln Oven inside.',
+  townhall: 'No mini game here. A clerk collects its coins.',
+  village: 'No mini game here. A farmer makes its wood, food and seeds.',
+  market: 'No mini game here. It makes no goods of its own.',
 };
 
 /** Goods for `hits` finished blocks of a game with `yields`: each count scales by hits / SWINGS, rounded. */

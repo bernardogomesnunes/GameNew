@@ -23,6 +23,17 @@ const SPAWN_EVERY = 1.2;    // seconds between attempts to bring a herd in
 const SPAWN_MIN = 24;       // never pop into view right beside you...
 const SPAWN_MAX = 60;       // ...nor so far out you'll never meet them
 const DESPAWN = 96;         // gone once you're this far away
+// The animals round you change while you stay (owner, 24 December: the 24
+// near home were the same ones for good, so a sheep or a horse might never
+// come). Once a minute a herd you can't see moves on and another comes,
+// a kind that isn't about before one that is.
+const TURNOVER = 60;        // seconds between one herd leaving and the next
+const TURNOVER_FULL = 0.6;  // only once the land is this full of the cap
+const LEAVE_MIN = 36;       // a herd nearer than this stays
+const HERD_SPREAD = 24;     // animals of a kind this close together go together
+const IN_VIEW = 0.35;       // cosine of the half angle that counts as in front of you
+const FROM_AFAR = 0.5;      // how often the newcomers come from country further off
+const AFAR = [60, 260];     // and how far off that country is
 const SCARE = 7;            // how close a skittish animal lets you come
 const FLEE_TIME = 4;        // seconds of running after a scare or a hit
 const GRAVITY = 22;
@@ -77,12 +88,14 @@ export class Mobs {
     this.list = [];
     this.nextId = 1;
     this.sinceSpawn = SPAWN_EVERY;
+    this.sinceTurnover = 0;
   }
 
   /**
    * @param lure  whether you're holding something a farm animal will follow
+   * @param look  { x, z }: the way you face, so no herd comes or goes in front of you
    */
-  tick(dt, player, { lure = false } = {}) {
+  tick(dt, player, { lure = false, look = null } = {}) {
     // Your own animals (penId) are never forgotten, however far you go; nor
     // are the showcase's (`still` — world/showcase.js), which stand where
     // they were put and do nothing at all, so a picture of them is the same
@@ -102,6 +115,8 @@ export class Mobs {
       this.sinceSpawn = 0;
       this.trySpawn(player);
     }
+    this.sinceTurnover += dt;
+    if (this.sinceTurnover >= TURNOVER) { this.sinceTurnover = 0; this.turnOver(player, look); }
     for (const m of this.list) {
       if (m.still) continue;
       // POT-7/8: a burn eats a hit point a second; ice holds it where it stands.
@@ -160,15 +175,79 @@ export class Mobs {
 
   // ---- arriving -----------------------------------------------------------
 
-  /** One try at bringing a herd in somewhere out of sight but not too far. */
-  trySpawn(player) {
+  /** Whether (x, z) is in front of you, by the way you face. Without one, everything is. */
+  inView(x, z, player, look) {
+    if (!look) return true;
+    const dx = x - player.x, dz = z - player.z, d = Math.hypot(dx, dz) || 1, l = Math.hypot(look.x, look.z) || 1;
+    return (dx * look.x + dz * look.z) / (d * l) > IN_VIEW;
+  }
+
+  /**
+   * One herd moves on and another comes. The one that goes is of the kind
+   * there is most of, out of your sight, and doing nothing with you: not
+   * hurt, hunting, burning, yours, or a dragon at its nest. Returns
+   * { left, came } or null when nothing could go.
+   */
+  turnOver(player, look = null) {
+    if (!(this.cap > 0) || this.wild() < this.cap * TURNOVER_FULL) return null;
+    const about = this.kindsAbout();
+    const free = this.list.filter((m) => {
+      const spec = MOBS_BY_ID.get(m.type);
+      return spec && !spec.flies && !m.nest && !m.penId && !m.owned && !m.still && !m.ridden && !m.follow && !m.chasing
+        && !m.dead && !(m.dying > 0) && !(m.angryFor > 0) && !(m.burning > 0) && !(m.frozen > 0) && m.hp >= spec.hp
+        && Math.hypot(m.x - player.x, m.z - player.z) > LEAVE_MIN && !(look && this.inView(m.x, m.z, player, look));
+    });
+    if (!free.length) return null;
+    const most = Math.max(...free.map((m) => about.get(m.type)));
+    const lead = free.find((m) => about.get(m.type) === most);
+    const going = new Set(free.filter((m) => m.type === lead.type && Math.hypot(m.x - lead.x, m.z - lead.z) <= HERD_SPREAD)
+      .slice(0, MOBS_BY_ID.get(lead.type).herd[1]));
+    this.list = this.list.filter((m) => !going.has(m));
+    const kinds = this.rand() < FROM_AFAR ? this.kindsAfar(player) : null;
+    let came = 0;
+    for (let i = 0; i < 16 && !came; i++) came = this.trySpawn(player, { look, kinds: i < 8 ? kinds : null, not: lead.type });
+    return { left: going.size, came };
+  }
+
+  /** How many wild animals of each kind are about. */
+  kindsAbout() {
+    const n = new Map();
+    for (const m of this.list) if (!m.penId && !m.owned && !m.still) n.set(m.type, (n.get(m.type) ?? 0) + 1);
+    return n;
+  }
+
+  /**
+   * The kinds you can keep or ride that live in the country further off and
+   * aren't here: a home deep in a forest still gets a visit from the sheep
+   * of the plains beyond it. Null when there are none.
+   */
+  kindsAfar(player) {
+    const gen = this.world.gen;
+    if (!gen?.biomeIndexAt) return null;
+    const about = this.kindsAbout(), kinds = new Set();
+    for (let i = 0; i < 12; i++) {
+      const a = this.rand() * Math.PI * 2, r = AFAR[0] + this.rand() * (AFAR[1] - AFAR[0]);
+      const biome = BIOMES[gen.biomeIndexAt(Math.floor(player.x + Math.cos(a) * r), Math.floor(player.z + Math.sin(a) * r))]?.id;
+      for (const spec of mobsForBiome(biome)) if ((spec.farm || spec.id === 'horse') && !about.has(spec.id)) kinds.add(spec);
+    }
+    return kinds.size ? [...kinds] : null;
+  }
+
+  /**
+   * One try at bringing a herd in somewhere out of sight but not too far.
+   *
+   * @param kinds  only these, wherever they land; else what lives there
+   * @param not    a kind that has just left
+   */
+  trySpawn(player, { look = null, kinds = null, not = null } = {}) {
     const a = this.rand() * Math.PI * 2;
     const r = SPAWN_MIN + this.rand() * (SPAWN_MAX - SPAWN_MIN);
     const x = Math.floor(player.x + Math.cos(a) * r);
     const z = Math.floor(player.z + Math.sin(a) * r);
     if (this.avoid?.(x, z) || !this.loaded(x, z)) return 0;
+    if (look && this.inView(x, z, player, look)) return 0;
     const biome = BIOMES[this.world.biomeIndex(x, z)]?.id;
-    const spec = this.choose(mobsForBiome(biome));
+    const spec = this.choose((kinds ?? mobsForBiome(biome)).filter((k) => k.id !== not));
     if (!spec) return 0;
     const ground = this.surfaceAt(x, z);
     if (ground == null) return 0;
@@ -242,14 +321,32 @@ export class Mobs {
   /** A species picked by weight, or null for a biome nothing lives in. */
   choose(options) {
     if (!options.length) return null;
+    // A kind that is about already is less likely to come again.
+    const about = this.kindsAbout(), weigh = (o) => (o.weight ?? 1) / (1 + (about.get(o.id) ?? 0));
     let total = 0;
-    for (const o of options) total += o.weight ?? 1;
+    for (const o of options) total += weigh(o);
     let roll = this.rand() * total;
     for (const o of options) {
-      roll -= o.weight ?? 1;
+      roll -= weigh(o);
       if (roll < 0) return o;
     }
     return options[options.length - 1];
+  }
+
+  /**
+   * Whether an animal's mouth can get to you: nothing solid on the line from
+   * its head to your chest. Without it a raptor bit through a wall.
+   */
+  reaches(m, player, spec) {
+    const y0 = m.y + Math.min(2, spec.leg + spec.body.h * 0.6), y1 = player.y + 1.1;
+    const dx = player.x - m.x, dy = y1 - y0, dz = player.z - m.z;
+    const n = Math.max(1, Math.ceil(Math.hypot(dx, dy, dz) / 0.2));
+    for (let i = 1; i < n; i++) {
+      const t = i / n, x = m.x + dx * t, y = y0 + dy * t, z = m.z + dz * t;
+      const box = this.world.collisionBoxAt(Math.floor(x), Math.floor(y), Math.floor(z));
+      if (box && y >= box.minY && y <= box.maxY) return false;
+    }
+    return true;
   }
 
   // ---- ground -------------------------------------------------------------
@@ -313,7 +410,7 @@ export class Mobs {
         if (m.target) { m.target.x = player.x; m.target.z = player.z; } else m.target = { x: player.x, z: player.z };
         m.speed = spec.run;
       } else { m.target = null; m.speed = 0; m.facing = turnTo(m.facing, Math.atan2(-dx, -dz), TURN_FAST * dt); }
-      if (d <= attack.reach && m.biteIn <= 0) {
+      if (d <= attack.reach && m.biteIn <= 0 && this.reaches(m, player, spec)) {
         m.biteIn = attack.every;
         this.onBite?.(m, attack.damage);
       }
