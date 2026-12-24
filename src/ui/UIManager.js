@@ -19,6 +19,7 @@ import { ago } from '../duilt/Notices.js';
 import { LORE, loreKnowledge } from '../config/lore.js';
 import { GIVERS } from '../config/quests.js';
 import { MOMENTS } from '../config/moments.js';
+import { touchWords } from './touchWords.js';
 import { ITEMS_BY_ID, itemName, isFood, BARE_HANDS } from '../config/items.js';
 import { RECIPES } from '../config/recipes.js';
 import { PLAYABLE_SLOTS } from '../items/Inventory.js';
@@ -102,25 +103,20 @@ function fmtTime(ts) {
 }
 
 /**
- * A little phone, sideways, showing where the sticks and buttons will be:
- * W for walking, A for aiming, and the button column beside whichever
- * thumb it goes with.
+ * A little phone, sideways: the walking stick, the Jump and Sneak pair, and
+ * the More column beside whichever thumb it goes with.
  */
 function touchLayoutPreview(c) {
   const walkLeft = c.walkSide !== 'right';
-  const withWalk = c.actionSide !== 'look';
-  const buttonsLeft = walkLeft === withWalk;
-  const stick = (x, label) => `<circle cx="${x}" cy="44" r="11" class="pv-stick"/><text x="${x}" y="48" class="pv-label">${label}</text>`;
-  const column = (x) => [14, 22, 30].map((y) => `<rect x="${x - 4}" y="${y - 4}" width="8" height="7" rx="2" class="pv-btn"/>`).join('');
-  const aimX = walkLeft ? 96 : 24, walkX = walkLeft ? 22 : 98;
-  const jumpX = walkLeft ? 112 : 8;
-  const breakX = withWalk ? (walkLeft ? walkX + 18 : walkX - 18) : (walkLeft ? aimX - 18 : aimX + 18);
-  return `<svg viewBox="0 0 120 64" width="120" height="64">
+  const columnLeft = walkLeft === (c.actionSide !== 'look');
+  const walkX = walkLeft ? 24 : 96, jumpX = walkLeft ? 108 : 12;
+  const r = { small: 9, large: 14 }[c.touchSize] ?? 11, b = { small: 7, large: 11 }[c.touchSize] ?? 9;
+  const btn = (x, y, cls = '') => `<rect x="${x - b / 2}" y="${y - b / 2}" width="${b}" height="${b}" class="pv-btn${cls}"/>`;
+  return `<svg viewBox="0 0 120 64" width="120" height="64" class="pv-${c.touchSee ?? 'normal'}">
     <rect x="1" y="1" width="118" height="62" rx="8" class="pv-phone"/>
-    ${stick(walkX, 'W')}${stick(aimX, 'A')}
-    <rect x="${jumpX - 4}" y="40" width="8" height="8" rx="2" class="pv-btn"/>
-    <rect x="${breakX - 4}" y="40" width="8" height="8" rx="2" class="pv-btn pv-act"/>
-    ${column(buttonsLeft ? 10 : 110)}
+    <circle cx="${walkX}" cy="44" r="${r}" class="pv-stick"/>
+    ${btn(jumpX, 36)}${btn(jumpX, 36 + b + 3)}
+    ${btn(columnLeft ? 12 : 108, 14)}
   </svg>`;
 }
 
@@ -290,6 +286,10 @@ export class UIManager {
           one turns it — so without this there was no way off a roof at all
           except the key a phone does not have.
         -->
+        <!-- A phone has no wheel, so the height of a claim has two buttons. -->
+        <div id="tool-size" hidden>
+          <button data-tool-size="-1">Lower</button><button data-tool-size="1">Taller</button>
+        </div>
         <button id="tool-cancel">Put it away</button>
       </div>
 
@@ -419,9 +419,21 @@ export class UIManager {
                   </div>
                 </div>
                 <div class="ctl-seg-row">
-                  <span>Break, Place, Fly &amp; More</span>
+                  <span>More and Fly buttons</span>
                   <div class="ctl-seg" data-seg="actionSide">
                     <button data-val="walk">By walking</button><button data-val="look">By aiming</button>
+                  </div>
+                </div>
+                <div class="ctl-seg-row">
+                  <span>Button size</span>
+                  <div class="ctl-seg" data-seg="touchSize">
+                    <button data-val="small">Small</button><button data-val="normal">Normal</button><button data-val="large">Large</button>
+                  </div>
+                </div>
+                <div class="ctl-seg-row">
+                  <span>See through the buttons</span>
+                  <div class="ctl-seg" data-seg="touchSee">
+                    <button data-val="faint">More</button><button data-val="normal">Normal</button><button data-val="solid">Less</button>
                   </div>
                 </div>
               </div>
@@ -437,7 +449,7 @@ export class UIManager {
               <label>Field of view <b id="ctl-fov-val"></b>
                 <input type="range" id="ctl-fov" min="${FOV_RANGE[0]}" max="${FOV_RANGE[1]}" step="1" />
               </label>
-              <label>Mouse speed <b id="ctl-sens-val"></b>
+              <label>${'ontouchstart' in window ? 'Look speed' : 'Mouse speed'} <b id="ctl-sens-val"></b>
                 <input type="range" id="ctl-sens" min="${SENSITIVITY_RANGE[0]}" max="${SENSITIVITY_RANGE[1]}" step="0.05" />
               </label>
               <label>Volume <b id="ctl-vol-val"></b>
@@ -749,6 +761,8 @@ export class UIManager {
           <button class="touch-btn small" id="t-break">${icon('mine')}<span>Break</span></button>
         </div>
         <div class="stick-side paired" id="side-right">
+          <!-- What the thing in front of you is for: Talk, Open, Trade, Eat. There only when there is one (Game.actHere). -->
+          <button class="touch-btn small" id="act-btn" hidden>${icon('place')}<span id="act-label"></span></button>
           <button class="touch-btn small" id="t-jump">${icon('up')}<span id="t-jump-label">Jump</span></button>
           <button class="touch-btn small" id="t-down">${icon('down')}<span id="t-down-label">Sneak</span></button>
         </div>
@@ -945,6 +959,10 @@ export class UIManager {
     });
 
     this.q('#talk-btn').addEventListener('click', () => this.cb.onTalk?.());
+    this.q('#act-btn').addEventListener('click', () => this.cb.onAct?.());
+    for (const b of this.root.querySelectorAll('[data-tool-size]')) {
+      b.addEventListener('click', () => this.cb.onToolSize?.(Number(b.dataset.toolSize)));
+    }
 
     for (const sel of ['#btn-fullscreen', '#t-screen']) {
       const fsBtn = this.q(sel);
@@ -1598,6 +1616,7 @@ export class UIManager {
    */
   toast({ kind, title, body, action = null, duration = null, full = null }) {
     const stack = this.q('#toast-stack');
+    if (this.isTouch) { title = touchWords(title); body = touchWords(body); full = touchWords(full); }
     // Every one is kept with the world for the notification centre — the
     // whole of it, where the toast only had room for the start (`full`).
     const notices = this.game?.duilt?.notices;
@@ -1856,7 +1875,7 @@ export class UIManager {
     // A door or a gate on its own isn't a building: nothing to manage.
     const verb = typeof manage === 'string' ? manage : 'manage';
     const extra = manage ? html`<span>${this.isTouch ? 'Tap' : 'C'} to ${verb}</span>` : '';
-    const wanted = String(html`<b>${text}</b>${extra}`);
+    const wanted = String(html`<b>${this.isTouch ? touchWords(text) : text}</b>${extra}`);
     if (el.innerHTML !== wanted) el.innerHTML = wanted;
     el.hidden = false;
   }
@@ -1873,7 +1892,7 @@ export class UIManager {
     if (!el) return;
     if (!name) { el.hidden = true; el.classList.remove('bad'); return; }
     // Tapping the strip turns it (Game.turnMove); R does on a keyboard.
-    const how = this.isTouch ? 'Tap here to turn it · Place to drop it' : 'R to turn it · click to drop it · Escape to cancel';
+    const how = this.isTouch ? 'Tap here to turn it · tap the ground to drop it' : 'R to turn it · click to drop it · Escape to cancel';
     el.innerHTML = html`<b>Moving the ${name.toLowerCase()}</b><span>${reason ?? how}</span>`;
     el.classList.toggle('bad', !!reason);
     el.hidden = false;
@@ -1917,7 +1936,7 @@ export class UIManager {
     if (this.editingBanner) return;
     const el = this.q('#building-hint');
     if (!el) return;
-    el.innerHTML = html`<b>${name}</b><span>${doing}</span>`;
+    el.innerHTML = html`<b>${name}</b><span>${this.isTouch ? touchWords(doing) : doing}</span>`;
     el.classList.remove('bad');
     el.hidden = false;
   }
@@ -1929,6 +1948,19 @@ export class UIManager {
     this.talkName = name;
     b.hidden = !name;
     if (name) b.textContent = `Talk to ${name}`;
+  }
+
+  /**
+   * The one button above Jump that changes with what is in front of you.
+   * `act` is { label, icon } or null for nothing to do.
+   */
+  setAct(act) {
+    const b = this.q('#act-btn');
+    const key = act ? `${act.icon}:${act.label}` : null;
+    if (!b || this.actKey === key) return;
+    this.actKey = key;
+    b.hidden = !act;
+    if (act) b.innerHTML = `${icon(act.icon)}<span id="act-label">${escapeHtml(act.label)}</span>`;
   }
 
   isPanelOpen(id) {
@@ -3281,6 +3313,7 @@ export class UIManager {
       ? (state.onBuild ? `takes ${n} block${n === 1 ? '' : 's'}` : 'nothing there')
       : (state.onBuild ? 'here' : 'aim at the ground');
 
+    this.q('#tool-size').hidden = !(touch && state.sizes);
     if (state.claim) {
       this.q('#tool-hint').textContent = state.hint ?? '';
       this.setActionLabels('Corner', 'Cancel');

@@ -52,6 +52,10 @@ export const DEFAULT_CONTROLS = {
   // and More sit beside. See UIManager.applyTouchLayout.
   walkSide: 'left',   // 'left' | 'right'
   actionSide: 'walk', // 'walk' | 'look'
+  // How big the buttons and the stick are, and how much of the picture shows
+  // through them.
+  touchSize: 'normal', // 'small' | 'normal' | 'large'
+  touchSee: 'normal',  // 'faint' | 'normal' | 'solid'
   // Walking into a block a step high hops you onto it (asked for directly:
   // "we can add auto jump as an option in controls"). See PlayerController.
   autoJump: 'off',    // 'on' | 'off'
@@ -77,6 +81,10 @@ export function touchLayoutClasses(controls) {
   return {
     'touch-walk-right': controls?.walkSide === 'right',
     'touch-act-look': controls?.actionSide === 'look',
+    'touch-size-small': controls?.touchSize === 'small',
+    'touch-size-large': controls?.touchSize === 'large',
+    'touch-see-faint': controls?.touchSee === 'faint',
+    'touch-see-solid': controls?.touchSee === 'solid',
   };
 }
 

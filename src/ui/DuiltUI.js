@@ -32,6 +32,7 @@ import { describeMade, HAND_NONE } from '../duilt/HandWork.js'; // WORK-2
 import { TAVERN_GAMES, tavernUnlocked, lockedText } from '../config/tavern.js'; // MINI-16
 import { StationWork, usesSpots, batchSeconds } from '../duilt/StationWork.js';
 import { howToGet, RECIPES, RECIPES_BY_ID } from '../config/recipes.js';
+import { fillPictures, pictureHtml } from './buildingArt.js';
 import { designsForStructure, starterDesign } from '../prefabs/HouseDesigns.js';
 import { MAX_HUNGER } from '../survival/Hunger.js';
 import { WEAR_SLOTS, SLOT_NAMES, ARMOUR_PER_POINT } from '../config/armour.js';
@@ -60,6 +61,8 @@ import { LEVELS } from '../config/levels.js';
  */
 
 const HOLD_MS = 420;
+/** A phone's bench folds its tiles up once there are more than this many. */
+const SLIM_OVER = 8;
 /** Press and hold this long on a touch screen to pick a slot up (BAG-2). */
 const LIFT_MS = 450;
 /** A press that drifts this far is a scroll, not a hold. */
@@ -391,11 +394,14 @@ export class DuiltUI {
             the only thing that works for a hole: a quarry has no wall to point
             at, and the fill will not go below the ground it started at.
           -->
-          <button class="secondary claim-column" id="btn-claim-column">Claim what I framed</button>
-          <div class="export-note">Point at a wall you built. Scroll to set how tall, then press Break.</div>
-          <button class="secondary claim-area" id="btn-claim-area">Claim an area</button>
-          <div class="export-note">Tap one corner of it and then the opposite corner. Use this for anything you dug out — a quarry, a mine, a farm.</div>
+          <div class="claim-ways">
+            <div><button class="secondary claim-column" id="btn-claim-column">Claim what I framed</button>
+            <div class="export-note"><span class="for-mouse">Point at a wall you built. Scroll to set how tall, then press Break.</span><span class="for-touch">Point at a wall you built, set how tall, then tap it.</span></div></div>
+            <div><button class="secondary claim-area" id="btn-claim-area">Claim an area</button>
+            <div class="export-note"><span class="for-mouse">Tap one corner of it and then the opposite corner. Use this for anything you dug out — a quarry, a mine, a farm.</span><span class="for-touch">Tap two opposite corners. For a quarry, a mine or a farm.</span></div></div>
+          </div>
           <input id="buildings-search" class="panel-search" type="search" placeholder="Search — a farm, stone, settlers…" autocomplete="off" enterkeyhint="search">
+          <div id="buildings-show" class="show-row" role="group" aria-label="Which buildings"></div>
           <div id="buildings-list"></div>`,
         'panel-bench': `
           <div id="bench-station" class="export-note" hidden></div>
@@ -588,8 +594,10 @@ export class DuiltUI {
     if (id === 'panel-bag') this.renderBag();
     if (id === 'panel-store') this.renderStore();
     if (id === 'panel-skills') this.renderSkills();
-    if (id === 'panel-buildings') this.renderBuildings();
-    if (id === 'panel-bench') this.renderBench();
+    // Ready ones first, in the order they were in when it opened: a list that
+    // re-sorts itself as you make things moves what is under your thumb.
+    if (id === 'panel-buildings') { this.buildFirst = this.buildOpen = null; this.renderBuildings(); }
+    if (id === 'panel-bench') { this.benchFirst = this.benchOpen = null; this.renderBench(); }
     if (id === 'panel-finish') this.renderFinish();
     if (id === 'panel-town') this.openTownPanel(); // PLAY-13
   }
@@ -2049,7 +2057,7 @@ export class DuiltUI {
     for (const g of [hotbarGrid, grid]) {
       g.querySelectorAll('[data-slot]').forEach((btn) => this.bindSlot(btn));
       g.querySelectorAll('[data-discard]').forEach((btn) =>
-        btn.addEventListener('click', (e) => { e.stopPropagation(); this.discardSlot(Number(btn.dataset.discard)); }));
+        btn.addEventListener('click', (e) => { e.stopPropagation(); this.askDiscard(Number(btn.dataset.discard)); }));
     }
     this.q('#bag-sub').textContent = this.held != null
       ? `Holding ${itemName(slots[this.held]?.id ?? '')} — tap a slot to put it down.`
@@ -2159,8 +2167,18 @@ export class DuiltUI {
     this.renderBag();
   }
 
+  /** Asks first, as a storehouse does: a thrown stack does not come back. */
+  async askDiscard(i) {
+    const inv = this.duilt?.inventory, slot = inv?.slots[i];
+    if (!slot) return;
+    const what = `${slot.count > 1 ? `${slot.count} ` : ''}${itemName(slot.id).toLowerCase()}`;
+    if (!await this.confirm({ title: `Throw away ${what}?`, body: slot.count > 1 ? 'They\'re gone for good.' : 'It\'s gone for good.', ok: 'Throw away', danger: true })) return;
+    // Still the same stack: the bag may have moved while you decided.
+    if (inv.slots[i] === slot) this.discardSlot(i);
+  }
+
   /**
-   * The trash icon on a slot — thrown out on the spot, no lift-and-drop
+   * The trash icon on a slot (askDiscard asks first), no lift-and-drop
    * needed. Reported directly: with how fast the bag fills up, every slot
    * eventually has *something* in it, and there was no way to clear space
    * except crafting it away or handing it to a storehouse that is also full.
@@ -2280,7 +2298,12 @@ export class DuiltUI {
         <strong>${itemName(slot.id)}</strong>
         <span>${slot.count}</span>
       </div>
-      <div class="sub" style="margin:4px 0 0">${this.itemBits(slot, spec).join(' · ')}</div>`;
+      <div class="sub" style="margin:4px 0 0">${this.itemBits(slot, spec).join(' · ')}</div>
+      ${this.held != null && !inv.endless ? '<button class="secondary danger" id="btn-throw-held">Throw away</button>' : ''}`;
+    // On a phone this is the way to throw something out: lift it, then press
+    // it here. The cross on the slot was 18px beside the tap that lifts.
+    box.classList.toggle('lifted', this.held != null);
+    this.q('#btn-throw-held')?.addEventListener('click', () => this.askDiscard(this.held));
   }
 
   /** The hungry notice's button: feed whoever's hungry now, and say how it went. */
@@ -3186,12 +3209,20 @@ export class DuiltUI {
       search.addEventListener('input', () => this.renderBuildings());
     }
     const query = search?.value ?? '';
-    const offered = (d.sandbox ? STRUCTURES : structuresForAge(d.age)).filter((spec) => matchesSearch(query, [
+    let offered = (d.sandbox ? STRUCTURES : structuresForAge(d.age)).filter((spec) => matchesSearch(query, [
       spec.name, spec.blurb, this.whatItGivesYou(spec),
       ...designsForStructure(spec.id).flatMap(design => [design.name, design.description ?? '', ...Object.keys(design.cost).map(itemName)]),
     ]));
+    // On a phone every card was open and the list ran to fourteen screens. There
+    // it is a row a building, ready ones first, and a tap opens one.
+    const rows = this.touch;
+    if (rows) offered = this.buildingRows(offered, (spec) => {
+      const design = selectedDesign(spec.id);
+      return !!design && (d.sandbox || d.inventory.hasAll(design.cost));
+    });
     if (!offered.length) {
-      this.q('#buildings-list').innerHTML = `<div class="sub" style="margin:8px 0">No building matches “${escapeHtml(query.trim())}”.</div>`;
+      this.q('#buildings-list').innerHTML = `<div class="sub" style="margin:8px 0">${query.trim() ? `No building matches “${escapeHtml(query.trim())}”.`
+        : this.buildShow === 'built' ? 'Nothing built yet.' : 'Nothing you can put up with what is in your bag.'}</div>`;
       return;
     }
     this.q('#buildings-list').innerHTML = offered.map((spec) => {
@@ -3222,18 +3253,28 @@ export class DuiltUI {
       // hand. Building by hand still gets the real, readable version of
       // each one ("Needs 2 more dirt") the moment you try — see openClaim —
       // so this was noise repeated on every card rather than information.
+      const open = !rows || this.buildOpen === spec.id;
+      const lacking = Object.keys(shortfall).filter((id) => shortfall[id] > 0).length;
+      const state = !design ? '' : canStamp ? '<span class="row-state ok">Ready</span>' : `<span class="row-state">${lacking} missing</span>`;
+      const row = rows ? `
+          <button class="building-row" data-building-row="${spec.id}" aria-expanded="${open}">
+            ${pictureHtml(design, spec.id)}
+            <span class="row-text"><strong>${spec.name}</strong><em>${this.whatItGivesYou(spec) || spec.blurb}</em></span>
+            <span class="row-side">${state}${built ? `<span class="row-built">${built} built</span>` : ''}</span>
+          </button>` : '';
+      if (!open) return `<div class="building-card closed">${row}</div>`;
       return `
-        <div class="building-card">
-          <div class="building-head">
+        <div class="building-card${rows ? ' opened' : ''}">${row}
+          <div class="building-head">${rows ? '' : pictureHtml(design, spec.id)}
             <div class="building-title">
               <strong>${spec.name}</strong>
               <em>${spec.blurb}</em>
             </div>
             ${built ? `<span class="building-count">${built} built</span>` : ''}
           </div>
-          <div class="building-meta">
+          ${this.whatItGivesYou(spec) ? `<div class="building-meta">
             <span>${this.whatItGivesYou(spec)}</span>
-          </div>
+          </div>` : ''}
           ${design ? `
           ${variants.length > 1 ? `<label class="building-line">House design
             <select data-building-design="${spec.id}" aria-label="${escapeHtml(spec.name)} design">${variants.map(v => `<option value="${v.id}" ${v.id === design.id ? 'selected' : ''}>${escapeHtml(v.name)} — ${v.footprint}</option>`).join('')}</select>
@@ -3248,7 +3289,15 @@ export class DuiltUI {
           </div>` : ''}
         </div>`;
     }).join('');
+    fillPictures(this.q('#buildings-list'), selectedDesign);
 
+    this.q('#buildings-list').querySelectorAll('[data-building-row]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const id = b.dataset.buildingRow;
+        this.buildOpen = this.buildOpen === id ? null : id;
+        this.renderBuildings();
+        this.keepInView(this.q(`[data-building-row="${id}"]`)?.parentElement);
+      }));
     this.q('#buildings-list').querySelectorAll('[data-stamp]').forEach((b) =>
       b.addEventListener('click', () => {
         this.closePanel('panel-buildings');
@@ -3270,6 +3319,36 @@ export class DuiltUI {
       () => this.renderBuildings(), '[data-craft-for]');
   }
 
+  /** A phone or a tablet: lists fold up there. */
+  get touch() { return !!this.game.ui?.isTouch; }
+
+  /** The phone's list of buildings: All, Ready or Built, and the ready ones first. */
+  buildingRows(offered, ready) {
+    this.buildFirst ??= new Set(offered.filter(ready).map((s) => s.id));
+    const first = this.buildFirst, built = (s) => this.duilt.structures.countOf(s.id) > 0;
+    const kinds = { all: () => true, ready: (s) => first.has(s.id), built };
+    this.buildShow = kinds[this.buildShow] ? this.buildShow : 'all';
+    const bar = this.q('#buildings-show');
+    if (bar) {
+      bar.innerHTML = Object.entries({ all: 'All', ready: 'Ready', built: 'Built' }).map(([k, name]) =>
+        `<button class="tab-btn${this.buildShow === k ? ' active' : ''}" data-show="${k}" aria-pressed="${this.buildShow === k}">${name} ${offered.filter(kinds[k]).length}</button>`).join('');
+      bar.querySelectorAll('[data-show]').forEach((b) => b.addEventListener('click', () => { this.buildShow = b.dataset.show; this.renderBuildings(); }));
+    }
+    const shown = offered.filter(kinds[this.buildShow]);
+    return [...shown.filter((s) => first.has(s.id)), ...shown.filter((s) => !first.has(s.id))];
+  }
+
+  /** Scrolls a list just enough to show all of what a tap has opened. */
+  keepInView(el) {
+    const panel = el?.closest('.panel');
+    if (!panel) return;
+    const head = panel.querySelector('.panel-head')?.offsetHeight ?? 0;
+    const p = panel.getBoundingClientRect(), r = el.getBoundingClientRect();
+    const over = r.bottom - (p.bottom - 12), under = r.top - (p.top + head + 8);
+    if (under < 0) panel.scrollTop += under;
+    else if (over > 0) panel.scrollTop += Math.min(over, under);
+  }
+
   /**
    * The one line saying why you would want this building.
    *
@@ -3286,7 +3365,8 @@ export class DuiltUI {
     if (spec.station === 'workshop') return 'Lets you make things here that your hands cannot';
     if (spec.station === 'foundry') return 'Lets you smelt ore into something a recipe wants';
     if (spec.grantsCapacity) return 'Somebody moves in — the first one is yours';
-    return 'Builds nothing and makes nothing. It is the point of the game';
+    if (spec.id === 'monument') return 'Builds nothing and makes nothing. It is the point of the game';
+    return ''; // its blurb says it: a cellar or a barracks is far from nothing
   }
 
   // ---- the workbench ----
@@ -3343,9 +3423,20 @@ export class DuiltUI {
     // (owner, 1 November), so the Carpenter's Table or a Forge is not lost among the rest.
     const machines = only === 'workbench' ? recipes.filter(isMachine) : [];
     const rest = machines.length ? recipes.filter((r) => !isMachine(r)) : recipes;
+    // A long list on a phone: small tiles, what you can make first. A tap on
+    // one opens it, with what goes in.
+    const slim = this.touch && recipes.length > SLIM_OVER;
+    if (slim) this.benchFirst ??= new Set(all.filter((r) => r.ok).map((r) => r.id));
+    const order = (rs) => (slim ? [...rs.filter((r) => this.benchFirst.has(r.id)), ...rs.filter((r) => !this.benchFirst.has(r.id))] : rs);
     list.innerHTML = spots
-      + (machines.length ? `<div class="bench-machines"><h4 class="bench-group">Machines</h4><div class="recipe-grid">${this.recipeGridHtml(machines)}</div></div>` : '')
-      + (rest.length ? `${machines.length ? '<h4 class="bench-group">Everything else</h4>' : ''}<div class="recipe-grid">${this.recipeGridHtml(rest)}</div>` : '');
+      + (machines.length ? `<div class="bench-machines"><h4 class="bench-group">Machines</h4><div class="recipe-grid">${this.recipeGridHtml(order(machines), { slim })}</div></div>` : '')
+      + (rest.length ? `${machines.length ? '<h4 class="bench-group">Everything else</h4>' : ''}<div class="recipe-grid">${this.recipeGridHtml(order(rest), { slim })}</div>` : '');
+    list.querySelectorAll('[data-open-recipe]').forEach((b) => b.addEventListener('click', () => {
+      const id = b.dataset.openRecipe;
+      this.benchOpen = this.benchOpen === id ? null : id;
+      this.renderBench();
+      this.keepInView(list.querySelector(`[data-open-recipe="${id}"]`)?.closest('.recipe-tile'));
+    }));
     if (spots) this.wireSpot(list, spotKey, () => this.renderBench(), 'panel-bench');
     this.wireCraft(list, () => this.renderBench());
   }
@@ -3359,9 +3450,14 @@ export class DuiltUI {
    * The blurb rides on the big icon as its card — hovered with a mouse,
    * tapped on a phone — so a tile stays small enough for two to a row.
    */
-  recipeGridHtml(recipes) {
+  recipeGridHtml(recipes, { slim = false } = {}) {
     const d = this.duilt;
+    // Four ways to a stone are four tiles called Stone: small, each says from what.
+    const named = {};
+    if (slim) for (const r of recipes) if (!r.study) named[r.output.id] = (named[r.output.id] ?? 0) + 1;
     return recipes.map((r) => {
+      const from = !r.study && named[r.output.id] > 1 ? `from ${Object.keys(r.inputs).slice(0, 2).map((id) => itemName(id).toLowerCase()).join(', ')}` : '';
+      const opened = slim && this.benchOpen === r.id;
       const inputs = Object.entries(r.inputs).map(([id, n]) => {
         const have = d.inventory.countOf(id);
         return itemChip(id, n, { have, short: !d.sandbox && have < n });
@@ -3386,11 +3482,24 @@ export class DuiltUI {
         </div>`;
       }
       const verb = r.study ? 'Research' : 'Make';
+      if (slim && !opened) {
+        return `
+        <div class="recipe-tile slim ${r.ok ? '' : 'blocked'}">
+          <button class="recipe-open" data-open-recipe="${r.id}" aria-expanded="false" aria-label="${escapeAttr(name)}${r.ok ? '' : ', something missing'}">
+            <span class="recipe-icon">${icon}${count}</span>
+            <strong class="recipe-name">${escapeHtml(name)}</strong>${from ? `<span class="recipe-from">${escapeHtml(from)}</span>` : ''}
+          </button>
+          ${r.ok ? `<button class="secondary" data-craft="${r.id}" data-times="1">${verb}</button>` : ''}
+        </div>`;
+      }
       const takes = r.study && !d.sandbox ? `<span class="research-takes">Takes ${gameDaysText(this.duilt.constructor.researchDays(r))}</span>` : '';
       return `
-        <div class="recipe-tile ${r.ok ? '' : 'blocked'}">
-          <span class="recipe-icon" role="button" tabindex="0" data-tip="${escapeAttr(name)}" data-tip-info="${escapeAttr(r.blurb ?? '')}">${icon}${count}</span>
-          <strong class="recipe-name">${escapeHtml(name)}</strong>
+        <div class="recipe-tile ${r.ok ? '' : 'blocked'}${opened ? ' opened' : ''}">
+          ${opened ? `<button class="recipe-open" data-open-recipe="${r.id}" aria-expanded="true">
+            <span class="recipe-icon">${icon}${count}</span><strong class="recipe-name">${escapeHtml(name)}</strong>
+          </button>${r.blurb ? `<span class="recipe-blurb">${escapeHtml(r.blurb)}</span>` : ''}`
+          : `<span class="recipe-icon" role="button" tabindex="0" data-tip="${escapeAttr(name)}" data-tip-info="${escapeAttr(r.blurb ?? '')}">${icon}${count}</span>
+          <strong class="recipe-name">${escapeHtml(name)}</strong>`}
           ${r.station !== 'hand' ? `<span class="recipe-station${r.atStation ? ' at' : ''}">${stationName(r.station)}</span>` : ''}
           <span class="recipe-cost">${inputs}</span>
           ${takes}

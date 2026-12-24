@@ -661,7 +661,8 @@ export function beginClaimColumn() {
   this.ui.toast({
     kind: 'challenge',
     title: 'Claim what I framed',
-    body: 'Point at a wall — scroll to set how tall, then Break to claim',
+    body: this.ui.isTouch ? 'Point at a wall, set how tall with the two buttons, then tap the wall to claim it'
+      : 'Point at a wall — scroll to set how tall, then Break to claim',
   });
   return true;
 }
@@ -679,7 +680,8 @@ export function updateClaimColumnPreview() {
   const hit = this.toolAim();
   const height = this.pendingClaimColumn.height;
   if (!hit) {
-    this.ui.setToolReadout({ claim: 'Claim what I framed', target: 'Point at a wall', hint: 'Scroll to set how tall' });
+    this.ui.setToolReadout({ claim: 'Claim what I framed', target: 'Point at a wall', sizes: true,
+      hint: this.ui.isTouch ? `${height} tall` : 'Scroll to set how tall' });
     this.selection.hide();
     return;
   }
@@ -694,7 +696,8 @@ export function updateClaimColumnPreview() {
   this.ui.setToolReadout({
     claim: 'Claim what I framed',
     target: `${w} × ${d} · ${height} tall`,
-    hint: 'Scroll to change height · Break to claim',
+    sizes: true,
+    hint: this.ui.isTouch ? 'Tap the wall to claim it' : 'Scroll to change height · Break to claim',
   });
   const key = `col:${hit.x},${hit.y},${hit.z}:${height}`;
   if (key === this.claimColumnKey) return;

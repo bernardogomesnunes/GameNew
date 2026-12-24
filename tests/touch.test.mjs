@@ -224,7 +224,7 @@ ok('pressing one brings it forward', /\.touch-btn:active \{[^}]*rgba\(13, 17, 23
 ok('and a queued tool still reads as lit', /\.touch-btn\.active \{[^}]*border-color: var\(--accent\)/.test(css));
 // Inside the sheet there is nothing to see through — it is on a solid panel —
 // and hiding would only make them harder to read.
-ok('the ones in the sheet stay solid', /\.touch-tray \.touch-btn \{ background: rgba\(255, 255, 255/.test(css));
+ok('the ones in the sheet stay solid, in the panels\' own paper', /\.touch-tray \.touch-btn \{ background: var\(--px-paper-2\)/.test(css));
 
 // --- how fast the camera turns ------------------------------------------------
 
@@ -269,7 +269,7 @@ ok('a dragged pixel turns you a set amount, scaled by your sensitivity, like the
   ok('the XP bar goes, being what you can most afford to lose',
     /body\.touch #hud-top \{ display: none; \}/.test(short));
   ok('the hunger bar stays, since running out of it stops you working',
-    /body\.touch #vitals \{ top: 8px; left: 64px; \}/.test(short));
+    /body\.touch #vitals \{ top: 8px; left: calc\(64px \+ var\(--sal\)\);/.test(short));
 
   // The column used to be anchored 230px up: three 62px buttons on it need
   // 436, and a landscape phone has about 390. It ran off the top of the screen.
@@ -322,7 +322,7 @@ ok('a dragged pixel turns you a set amount, scaled by your sensitivity, like the
     esc.indexOf('this.clearPending(); return;') < esc.indexOf("openPanel('panel-menu')"));
 }
 
-// Two 36px buttons and a gap is 77px, which is under half of even a 320px
+// One 44px button is 56px with its inset, which is under half of even a 320px
 // screen — so the corner never wraps, and the bar keeps the rest of the line.
 {
   const phone = css.slice(css.indexOf('@media (max-width: 640px), (pointer: coarse)'));
@@ -330,8 +330,8 @@ ok('a dragged pixel turns you a set amount, scaled by your sensitivity, like the
   const bar = Number(phone.match(/#hud-top \{[^}]*width: (\d+)%/)[1]);
   ok(`the toolbar is capped at ${cap}% and the bar takes ${bar}%`, cap + bar <= 100);
   for (const w of [320, 360, 393, 430]) {
-    const need = 36 * 2 + 5 + 12;          // two buttons, the gap, the right inset
-    ok(`at ${w}px both buttons fit in ${Math.round(w * cap / 100)}px without wrapping`,
+    const need = 44 + 12;          // Settings, and the right inset
+    ok(`at ${w}px Settings fits in ${Math.round(w * cap / 100)}px without wrapping`,
       w * cap / 100 >= need);
     ok(`  and clear the xp bar by ${Math.round(w - need - (12 + w * bar / 100))}px`,
       w - need > 12 + w * bar / 100);

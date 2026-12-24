@@ -80,7 +80,8 @@ import { CrackView } from './render/CrackView.js';
 import { LEAVES, leafHeld, orphanLeaves } from './world/leafDecay.js';
 import { talkLine } from './config/talk.js';
 import { cubeSite, cubeDesign, WAY_OUT, CUBE_SIZE } from './world/godCube.js';
-import { TOOL_FOR, ITEMS_BY_ID, itemName, BARE_HANDS, FRUITS, JAR_PORTIONS } from './config/items.js';
+import { isFood, TOOL_FOR, ITEMS_BY_ID, itemName, BARE_HANDS, FRUITS, JAR_PORTIONS } from './config/items.js';
+import { MAX_HUNGER } from './survival/Hunger.js';
 
 import { Jars, isJarItem, fillsJar } from './duilt/Jars.js';
 import { freshnessText } from './ui/freshness.js';
@@ -1359,6 +1360,8 @@ export class Game {
       onBreakHold: (held, opts) => this.setBreaking(held, opts),
       onPlaceTap: () => this.secondaryAction(),
       onPlaceHold: (held) => this.setPlacing(held),
+      onAct: () => this.doAct(),
+      onToolSize: (step) => this.adjustClaimColumnHeight(step),
       onTalk: () => { const t = this.talkTarget(); if (t) this.talkTo(t); }, // WIZ-7
       onTap: (at) => this.tapAction(at),
       // The bow, under a thumb: down draws it, up looses (UIManager.bindLookSurface).
@@ -4256,6 +4259,7 @@ export class Game {
         if (this.duilt.boosted('p_jump')) this.player.jumpScale *= JUMP_POTION; // POT-5
       }
       this.updateHover();
+      this.refreshAct();
       this.updateCracks();
       this.lights.update(this.world, this.player.position, { enabled: this.graphics.lights !== false, look: this.player.lookDirection(), night: 1 - (this.dayCycle?.light?.day ?? 1) });
       this.flames.update(this.world, this.player.position);
@@ -4583,6 +4587,44 @@ export class Game {
     this.crackView.update(live ? d : null, live ? (now - d.startedAt) / d.ms : 0);
   }
 
+  /**
+   * What the thing in front of you is for, on a phone: the button above Jump.
+   * Every one of these is also a tap on the picture. The button says which it
+   * is, and is under the thumb that is already there.
+   */
+  actHere() {
+    if (this.armed || this.moving || this.sleeping || this.manning || !this.duilt) return null;
+    const hit = this.hoverHit;
+    const place = () => this.secondaryAction();
+    const talker = this.talkTarget(hit);
+    if (talker) return { label: 'Talk', icon: 'person', run: () => this.talkTo(talker) };
+    if (this.kingTarget(hit) || this.hermitTarget(hit)) return { label: 'Talk', icon: 'person', run: place };
+    if (this.traderTarget(hit)) return { label: 'Trade', icon: 'bag', run: place };
+    const horse = this.horseTarget(hit);
+    if (horse?.owned) return { label: horse.cart ? 'Open' : 'Ride', icon: 'up', run: place };
+    const swing = hit ? swingLabel(hit.block) : null;
+    if (swing) return { label: swing, icon: 'place', run: place };
+    if (hit && this.duilt.structures.at(hit.x, hit.y, hit.z)) return { label: 'Open', icon: 'home', run: () => this.openClaim() };
+    if (isFood(this.selectedItemId) && this.duilt.hunger.value < MAX_HUNGER - 1 && !this.duilt.sandbox) {
+      return { label: 'Eat', icon: 'plus', run: () => this.eatSelected() };
+    }
+    return null;
+  }
+
+  /** Eight times a second is as fast as anybody reads a button. */
+  refreshAct() {
+    if (!this.ui?.isTouch) return;
+    const now = performance.now();
+    if (now - (this.actAt ?? 0) < 120) return;
+    this.actAt = now;
+    this.ui.setAct(this.actHere());
+  }
+
+  doAct() {
+    this.actHere()?.run();
+    this.actAt = 0; // the next frame says what it is now: Open turns to Close
+  }
+
   updateHover() {
     const hit = this.raycast();
     this.hoverHit = hit;
@@ -4684,7 +4726,7 @@ export class Game {
     const guardian = !this.armed && this.guardianTarget(hit);
     if (guardian) {
       this.hoverBox.visible = false;
-      const how = this.ui?.isTouch ? 'tap Place' : 'right click';
+      const how = this.ui?.isTouch ? 'tap' : 'right click';
       this.ui?.setPersonHint(guardian.name, `${guardian.spec.about} — ${MODE_WORDS[guardian.mode]} · ${how} to change`);
       return;
     }

@@ -28,7 +28,7 @@ try {
     const { RECIPES } = await import('/src/config/recipes.js');
     game.ui.openBench('', 'forge');
     const title = document.querySelector('#bench-title')?.textContent;
-    const tiles = [...document.querySelectorAll('#bench-list [data-craft], #bench-list .recipe')].length;
+    const tiles = [...document.querySelectorAll('#bench-list .recipe-tile')].length;
     const forgeRecipes = RECIPES.filter((r) => r.station === 'forge').length;
     const showAll = !!document.querySelector('#bench-all');
     game.ui.closeAllPanels();

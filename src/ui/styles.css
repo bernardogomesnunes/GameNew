@@ -38,6 +38,11 @@
   /* A panel's own padding, as variables rather than numbers so .panel-head
      can cancel exactly this much of it to bleed to the edges — see .panel
      and .panel-head below — and the two never drift apart on a phone. */
+  /* What the phone's own furniture covers: the clock and the Dynamic Island, the
+     home bar, the notch on its side. Named here so every edge reads the same. */
+  --sat: env(safe-area-inset-top, 0px); --sar: env(safe-area-inset-right, 0px);
+  --sab: env(safe-area-inset-bottom, 0px); --sal: env(safe-area-inset-left, 0px);
+  --hud-top: max(12px, calc(var(--sat) + 4px)); /* the first line of the HUD */
   --panel-pad-t: 18px;
   --panel-pad-x: 20px;
   --panel-pad-b: 22px;
@@ -131,7 +136,7 @@ button.danger { background: rgba(224,85,79,0.18); color: #ff8b85; border: 1px so
 
 /* Top HUD: level + xp bar */
 #hud-top {
-  position: absolute; top: 12px; left: 12px; right: 12px; display: flex; align-items: center; gap: 10px;
+  position: absolute; top: var(--hud-top); left: calc(12px + var(--sal)); right: 12px; display: flex; align-items: center; gap: 10px;
   pointer-events: none; max-width: 420px;
 }
 #level-badge {
@@ -179,7 +184,7 @@ button.danger { background: rgba(224,85,79,0.18); color: #ff8b85; border: 1px so
 #tool-cancel:hover { background: rgba(35,42,45,0.15); }
 #tool-cancel:active { background: rgba(35,42,45,0.22); }
 
-#top-buttons { position: absolute; top: 12px; right: 12px; display: flex; gap: 6px; pointer-events: auto; }
+#top-buttons { position: absolute; top: var(--hud-top); right: calc(12px + var(--sar)); display: flex; gap: 6px; pointer-events: auto; }
 
 /* The corner instrument — desktop only, see Minimap.js's own note. */
 #minimap {
@@ -321,13 +326,14 @@ body.touch #minimap { display: none; }
 /* Generic overlay panels */
 .overlay {
   position: absolute; inset: 0; background: rgba(4,7,10,0.7); display: flex; align-items: center; justify-content: center;
-  pointer-events: auto; padding: 16px;
+  pointer-events: auto;
+  padding: max(16px, var(--sat)) max(16px, var(--sar)) max(16px, var(--sab)) max(16px, var(--sal));
 }
 .overlay[hidden] { display: none; }
 .panel {
   background: var(--panel-solid); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
   border: 1px solid var(--panel-border); border-radius: 16px; width: 100%; max-width: 560px;
-  max-height: 86vh; overflow-y: auto; padding: var(--panel-pad-t) var(--panel-pad-x) var(--panel-pad-b);
+  max-height: min(86vh, 100%); overflow-y: auto; padding: var(--panel-pad-t) var(--panel-pad-x) var(--panel-pad-b);
 }
 /* Cancels exactly the panel's own top/side padding via negative margin, so it
    bleeds flush to the edges (the panel's own rounded corners and overflow:auto
@@ -425,7 +431,7 @@ body.touch #minimap { display: none; }
 .mode-btn span { font-size: 11.5px; color: var(--text-dim); line-height: 1.35; }
 
 /* Mobile touch controls */
-#touch-controls { position: absolute; inset: 0; pointer-events: none; display: none; }
+#touch-controls { position: absolute; inset: 0 var(--sar) 0 var(--sal); pointer-events: none; display: none; }
 body.touch #touch-controls { display: block; }
 
 /*
@@ -476,7 +482,7 @@ body.touch #hotbar-wrap { bottom: calc(14px + env(safe-area-inset-bottom)); }
 /* The picture is the camera now (UIManager.bindLookSurface): under the stick
    and the buttons, over the world. No look stick, and no Break button — a
    tap on the picture is Break. */
-#look-zone { position: absolute; inset: 0; z-index: 1; pointer-events: auto; touch-action: none; }
+#look-zone { position: absolute; inset: 0 calc(-1 * var(--sar)) 0 calc(-1 * var(--sal)); z-index: 1; pointer-events: auto; touch-action: none; }
 #stick-right, #t-break { display: none !important; }
 .touch-buttons { z-index: 3; }
 #hud-top, #top-buttons, #hotbar-wrap { z-index: 5; }
@@ -605,13 +611,13 @@ body.touch-act-look.touch-walk-right #touch-buttons-left { right: auto; left: 12
  * — two columns of controls, which is the thing one column was for avoiding.
  * A sheet holds however many tools the game grows, each with its name on it. */
 .touch-tray {
-  position: fixed; left: 8px; right: 8px;
+  position: fixed; left: calc(8px + var(--sal)); right: calc(8px + var(--sar));
   bottom: calc(84px + env(safe-area-inset-bottom));
   display: grid; grid-template-columns: repeat(auto-fit, minmax(74px, 1fr));
   gap: 8px; padding: 10px;
-  background: rgba(13, 17, 23, 0.96); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); /* kept dark on purpose */
-  border: 1px solid rgba(255,255,255,0.18); border-radius: 16px;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+  /* Paper and wood, as every panel it opens is. */
+  background: var(--px-paper); border: 4px solid var(--px-wood-dark);
+  box-shadow: inset 0 0 0 3px var(--px-paper-2), 0 10px 30px rgba(0,0,0,0.45);
   pointer-events: auto; z-index: 7;
 }
 .touch-tray .touch-btn { width: 100%; height: 58px; border-radius: 12px; }
@@ -631,8 +637,8 @@ body.touch-act-look.touch-walk-right #touch-buttons-left { right: auto; left: 12
 }
 .touch-btn .icon { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.8)); }
 .touch-btn span {
-  font-size: 9px; letter-spacing: 0.05em; text-transform: uppercase; font-weight: 600;
-  color: rgba(238, 242, 246, 0.82); line-height: 1;
+  font-size: 11px; letter-spacing: 0.02em; text-transform: uppercase; font-weight: 600;
+  color: rgba(238, 242, 246, 0.95); line-height: 1;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
 }
 /* Pressed, it comes forward — with no hover on a phone this is the only
@@ -642,8 +648,11 @@ body.touch-act-look.touch-walk-right #touch-buttons-left { right: auto; left: 12
 .touch-btn.active span { color: var(--accent); }
 /* Inside the sheet they are on a solid panel already, so there is nothing to
    see through and hiding would only make them harder to read. */
-.touch-tray .touch-btn { background: rgba(255, 255, 255, 0.05); }
-.touch-tray .touch-btn:active { background: rgba(255, 255, 255, 0.14); }
+.touch-tray .touch-btn { background: var(--px-paper-2); color: var(--px-text); }
+.touch-tray .touch-btn .icon { filter: none; }
+.touch-tray .touch-btn span { color: var(--px-text); text-shadow: none; }
+.touch-tray .touch-btn:active { background: var(--px-paper-3); }
+.touch-tray .touch-btn.active { background: #d9ecb9; color: var(--px-grass-dark); }
 .touch-btn[hidden] { display: none; }
 .touch-btn.wide { width: auto; padding: 0 16px; border-radius: 28px; font-size: 13px; }
 
@@ -658,13 +667,12 @@ body.touch-act-look.touch-walk-right #touch-buttons-left { right: auto; left: 12
      the Help panel names every control instead. */
   /* One button — Settings — so there is nothing left up here to wrap, and the
      XP bar gets the rest of the line back. */
-  #top-buttons { top: 12px; flex-wrap: wrap; justify-content: flex-end; max-width: 30%; gap: 5px; }
-  .icon-btn { min-width: 0; width: 36px; height: 36px; padding: 0; border-radius: 9px; }
+  #top-buttons { top: var(--hud-top); flex-wrap: wrap; justify-content: flex-end; max-width: 30%; gap: 5px; }
+  .icon-btn { min-width: 0; width: 44px; height: 44px; padding: 0; justify-content: center; border-radius: 9px; }
   .icon-btn span { display: none; }
-  .icon-btn.panel-close { width: 30px; height: 30px; }
+  .icon-btn.panel-close { width: 44px; height: 44px; }
   .touch-btn { width: 64px; height: 64px; border-radius: 16px; }
   .touch-btn.small { border-radius: 14px; }
-  .touch-btn span { font-size: 8.5px; }
   .ach-grid { grid-template-columns: 1fr; }
 }
 
@@ -1051,7 +1059,7 @@ body.touch-act-look.touch-walk-right #touch-buttons-left { right: auto; left: 12
  * which on a 390px screen is not a heads-up display, it is a wall.
  */
 @media (max-width: 720px), (pointer: coarse) {
-  #vitals { top: 48px; left: 10px; }
+  #vitals { top: calc(var(--hud-top) + 38px); left: calc(10px + var(--sal)); max-width: calc(100vw - 20px - var(--sal) - var(--sar)); }
   .vital-track { width: 62px; }
   #bag-hotbar-grid, #bag-grid { grid-template-columns: repeat(5, 1fr); gap: 6px; }
   #bag-grid { max-height: 42vh; }
@@ -1114,7 +1122,7 @@ body.touch-act-look.touch-walk-right #touch-buttons-left { right: auto; left: 12
 .building-actions .cannot { opacity: 0.6; }
 .evolve-cost { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .building-note { display: flex; flex-direction: column; gap: 3px; font-size: 11.5px; color: var(--text-dim); }
-.building-note .warn { color: #e0a052; }
+.building-note .warn { color: var(--px-warn); }
 
 /* --- workbench --- */
 /* Recipes as tiles, two to a row on a phone — the bench and every station's
@@ -1159,7 +1167,7 @@ body.touch-act-look.touch-walk-right #touch-buttons-left { right: auto; left: 12
 .recipe-actions button { min-height: 38px; min-width: 58px; touch-action: manipulation; }
 .recipe-actions button:disabled { opacity: 0.45; cursor: not-allowed; }
 .recipe-why { font-size: 11px; line-height: 1.3; }
-.recipe-why.warn { color: #e0a052; }
+.recipe-why.warn { color: var(--px-warn); }
 
 @media (max-width: 620px) {
   .building-actions button { min-width: 0; }
@@ -1206,7 +1214,10 @@ body.touch #top-buttons .touch-moved { display: none !important; }
   --px-red-dark: #7a2a20;
   --px-gold: #f1c84b;
   --px-text: #2b1d12;
-  --px-text-dim: #6b5236;
+  --px-text-dim: #5d452b;
+  --px-warn: #7d3f08;       /* what is missing, in words, on the paper */
+  --px-leaf: #3f8229;       /* a green button: white reads on it */
+  --px-slate: #696d72;      /* a grey button: the same */
 }
 /* A rectangle with its corners stepped off by `--px-cut`. */
 .px-panel, .px-btn, .px-card {
@@ -1514,7 +1525,7 @@ body.at-home #blocker { align-items: stretch; padding: 0; }
  */
 @media (max-width: 640px), (pointer: coarse) {
   #toast-stack {
-    top: 94px; left: 12px; right: 12px; max-width: none;
+    top: calc(var(--hud-top) + 84px); left: calc(12px + var(--sal)); right: calc(12px + var(--sar)); max-width: none;
     align-items: stretch; max-height: 86px; overflow: hidden;
   }
   /* A story moment is a few lines, and is read once: the band makes room for
@@ -1545,7 +1556,6 @@ body.at-home #blocker { align-items: stretch; padding: 0; }
   body.touch .stick-knob { --knob: 30px; }
   body.touch .touch-btn { width: 50px; height: 50px; border-radius: 11px; }
   body.touch .touch-btn.small { border-radius: 11px; }
-  body.touch .touch-btn span { font-size: 7px; }
   body.touch .touch-buttons { gap: 5px; }
   body.touch .stick-side { gap: 5px; }
   /* Sideways there is no room under the pair — the hotbar is right there — so
@@ -1565,7 +1575,7 @@ body.at-home #blocker { align-items: stretch; padding: 0; }
   /* Clear of the column's 12..54, so the shortest screen there is — an SE
      sideways with the browser bar showing, about 276px — still has the top of
      the column to itself rather than sharing it with the hunger bar. */
-  body.touch #vitals { top: 8px; left: 64px; }
+  body.touch #vitals { top: 8px; left: calc(64px + var(--sal)); max-width: calc(100vw - 128px - var(--sal) - var(--sar)); }
   body.touch #top-buttons { top: 8px; }
   body.touch #hotbar-wrap { bottom: calc(4px + env(safe-area-inset-bottom)); }
   /* The sheet would be most of the screen at this height, so it scrolls. */
@@ -1573,7 +1583,7 @@ body.at-home #blocker { align-items: stretch; padding: 0; }
     bottom: calc(54px + env(safe-area-inset-bottom));
     max-height: calc(100dvh - 104px); overflow-y: auto;
   }
-  body.touch .touch-tray .touch-btn { height: 44px; }
+  body.touch .touch-tray .touch-btn { width: 100%; height: 48px; }
   /* The toast band comes down with everything else, and stays narrow: it is
      across the top of a picture that is now mostly sky. */
   body.touch #toast-stack { top: 40px; max-height: 48px; }
@@ -1668,7 +1678,7 @@ body.editing-building #building-hint {
 .building-costs { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 2px; }
 .cost-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px 2px 4px; border-radius: 999px; border: 1px solid var(--panel-border); background: rgba(35,42,45,0.05); font-size: 13px; }
 .cost-chip b { font-weight: 700; }
-.cost-chip.short { border-color: #d27a6a; background: rgba(210,122,106,0.14); color: #b8513f; }
+.cost-chip.short { border-color: #d27a6a; background: rgba(210,122,106,0.14); color: var(--px-red-dark); }
 /* A panel with a search in it keeps its height while you search. Played on a
    phone: "when searching for an item in the bench pop up, the pop up reduces
    a lot its size if it shows only one item — would be nice to have it fixed
@@ -1869,13 +1879,13 @@ body.touch .ctl-keys { display: none; }
   --panel: var(--px-paper-2);
   --panel-border: rgba(74, 46, 25, 0.45);
   --panel-border-strong: var(--px-wood-dark);
-  --accent: #3f8a2a;
+  --accent: #2c6420;
   --accent-dim: rgba(90, 165, 58, 0.2);
   --accent-2: #a8761c;
   --text: var(--px-text);
   --text-dim: var(--px-text-dim);
   --danger: var(--px-red);
-  --good: #3f8a2a;
+  --good: #2c6420;
   --radius: 0px;
   --blur: none;
 }
@@ -1926,9 +1936,9 @@ button.primary, button.secondary, button.danger {
   border: 3px solid var(--px-ink); color: #fff; text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35);
   transition: transform 0.05s steps(1), filter 0.1s;
 }
-button.primary { background: var(--px-grass); box-shadow: inset 0 -4px 0 var(--px-grass-dark), inset 0 3px 0 rgba(255, 255, 255, 0.3); }
-button.secondary { background: var(--px-stone); box-shadow: inset 0 -4px 0 var(--px-stone-dark), inset 0 3px 0 rgba(255, 255, 255, 0.3); }
-button.danger { background: var(--px-red); box-shadow: inset 0 -4px 0 var(--px-red-dark), inset 0 3px 0 rgba(255, 255, 255, 0.25); }
+button.primary { background: var(--px-leaf); box-shadow: inset 0 -4px 0 var(--px-grass-dark), inset 0 3px 0 rgba(255, 255, 255, 0.3); }
+button.secondary { background: var(--px-slate); box-shadow: inset 0 -4px 0 var(--px-stone-dark), inset 0 3px 0 rgba(255, 255, 255, 0.3); }
+button.danger, button.secondary.danger, button.primary.danger { color: #fff; background: var(--px-red); box-shadow: inset 0 -4px 0 var(--px-red-dark), inset 0 3px 0 rgba(255, 255, 255, 0.25); }
 button.primary:active, button.secondary:active, button.danger:active { transform: translateY(2px); box-shadow: none; }
 button.primary:disabled, button.secondary:disabled { filter: grayscale(0.6) brightness(0.9); }
 
@@ -2032,7 +2042,7 @@ button.primary:disabled, button.secondary:disabled { filter: grayscale(0.6) brig
   border: 3px solid var(--px-wood-dark); box-shadow: inset 0 -3px 0 var(--px-paper-3);
 }
 .tab-btn.active, .tab-btn[aria-selected="true"], .mode-btn.active, .ctl-seg button.active, .routing-chip:not(.off) {
-  background: var(--px-grass); color: #fff; border-color: var(--px-ink);
+  background: var(--px-leaf); color: #fff; border-color: var(--px-ink);
   text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.35); box-shadow: inset 0 -3px 0 var(--px-grass-dark);
 }
 .routing-chip.off { background: var(--px-paper-3); color: var(--px-text-dim); text-decoration: line-through; }
@@ -2143,7 +2153,7 @@ button.primary:disabled, button.secondary:disabled { filter: grayscale(0.6) brig
   box-shadow: inset 0 -3px 0 var(--px-paper-3);
 }
 .tool-btn:active { transform: translateY(2px); box-shadow: none; }
-.tool-btn.danger { color: var(--px-red-dark); }
+.tool-btn.danger { color: #fff; }
 /* The confirm dialog: a cross in the corner instead of a Cancel button. */
 .confirm-card { position: relative; padding-right: 48px; }
 .confirm-close { position: absolute; top: 10px; right: 10px; width: 30px; height: 30px; font-size: 18px; line-height: 1; padding: 0; cursor: pointer; }
@@ -2305,7 +2315,7 @@ button.busy { cursor: progress; opacity: 0.92; }
   .drag-source { opacity: 0.45; }
 }
 
-.recipe-tools { font-size: 11px; line-height: 1.4; color: var(--dim, #827568); }
+.recipe-tools { font-size: 11px; line-height: 1.4; color: var(--px-text-dim); }
 .recipe-tile:has(.craft-work) { grid-column: 1 / -1; }
 .craft-work { width: 100%; display: grid; gap: 8px; padding: 10px; border: 1px solid #b7a48e; border-radius: 8px; box-sizing: border-box; background: #f8f1e5; }
 .craft-work p { margin: 0; font-size: 12px; overflow-wrap: anywhere; }
@@ -2348,8 +2358,8 @@ button.busy { cursor: progress; opacity: 0.92; }
 /* CRAFT3D-1: the bar over the carpentry counter's close-up. Low on the
    screen, so the counter top stays in view; the picture under it takes drags. */
 .counter-bar {
-  position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 40;
-  width: min(560px, calc(100vw - 32px)); box-sizing: border-box; padding: 10px 12px;
+  position: fixed; left: 50%; bottom: max(16px, var(--sab)); transform: translateX(-50%); z-index: 40;
+  width: min(560px, calc(100vw - 32px - var(--sal) - var(--sar))); box-sizing: border-box; padding: 10px 12px;
   background: var(--panel-bg, #f3e6c8); border: 2px solid var(--panel-border, #4a3220); border-radius: 10px;
   pointer-events: auto;
 }
@@ -2622,3 +2632,144 @@ body.is-sleeping #building-hint { visibility: hidden; }
 .game-bar .game-chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 6px; font-size: 13px; }
 .game-bar .game-chip { padding: 2px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.18); }
 .game-bar .game-none { opacity: 0.6; }
+
+/* --- UI-PHONE: the phone pass ---------------------------------------------
+ *
+ * Lines written twice: the mouse's words and the thumb's. */
+.for-touch { display: none; }
+body.touch .for-touch { display: inline; }
+body.touch .for-mouse { display: none; }
+
+/* The button above Jump that is there only while it can do something
+   (Game.actHere). Gold, so it is found without being looked for. */
+#act-btn { background: rgba(241, 200, 75, 0.92); color: var(--px-ink); }
+#act-btn .icon { filter: none; }
+#act-btn span { color: var(--px-ink); text-shadow: none; }
+#act-btn:active { background: var(--px-gold); }
+body.touch #talk-btn { display: none; } /* the same thing, over the middle of the picture */
+
+/* How tall a claim is: a phone has no wheel. */
+#tool-size { display: flex; gap: 8px; margin-top: 7px; pointer-events: auto; }
+#tool-size[hidden] { display: none; }
+#tool-size button { flex: 1; min-height: 44px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+  background: var(--px-paper-3); color: var(--px-text); border: 2px solid var(--px-wood-dark); }
+
+/* The two ways to claim, side by side. */
+.claim-ways { display: grid; gap: 8px; margin-bottom: 12px; }
+.claim-ways button { width: 100%; }
+.claim-ways .export-note { margin-top: 5px; }
+
+/* Buildings as rows, and which of them to show. */
+.show-row { display: none; }
+body.touch .show-row { display: flex; gap: 6px; margin-bottom: 10px; }
+.show-row .tab-btn { flex: 1; }
+.building-row {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 0; margin: 0;
+  background: none; border: 0; color: var(--px-text); font: inherit; text-align: left; cursor: pointer;
+}
+/* The building itself, drawn small in square pixels (ui/buildingArt.js). */
+.building-art { flex: none; width: 52px; height: 52px; image-rendering: pixelated; }
+.building-row .row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.building-row strong { font-size: 15px; }
+.building-row em { font-style: normal; font-size: 12px; line-height: 1.25; color: var(--px-text-dim);
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.building-row .row-side { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; font-size: 12px; }
+.row-state { color: var(--px-text-dim); }
+.row-state.ok { padding: 1px 7px 2px; background: var(--px-leaf); color: #fff; font-weight: 600; }
+.row-built { color: var(--px-grass-dark); }
+.building-card.closed { padding: 4px 10px; }
+.building-card.opened { padding: 4px 10px 12px; }
+body.touch #buildings-list { gap: 7px; }
+.building-card.opened .building-head strong, .building-card.opened .building-head .building-count,
+.building-card.opened .building-meta { display: none; } /* the row above says them */
+
+/* The bench's small tiles: a picture, a name and Make. */
+.recipe-open { display: flex; flex-direction: column; align-items: center; gap: 5px; width: 100%; min-height: 44px;
+  padding: 0; background: none; border: 0; color: var(--px-text); font: inherit; cursor: pointer; }
+.recipe-tile.slim { padding: 8px 4px; justify-content: space-between; }
+.recipe-tile.slim .recipe-name { font-size: 12.5px; overflow-wrap: anywhere; }
+.recipe-tile.slim > button.secondary { width: 100%; min-height: 40px; padding: 6px 4px; font-size: 14px; }
+.recipe-tile.opened { grid-column: 1 / -1; border-color: var(--px-gold); }
+.recipe-tile.opened .recipe-cost .cost-chip { font-size: 14px; }
+.recipe-blurb { font-size: 12.5px; line-height: 1.35; color: var(--px-text-dim); }
+.recipe-grid:has(.recipe-open) { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; grid-auto-flow: dense; }
+.recipe-from { font-size: 11px; line-height: 1.2; color: var(--px-text-dim); overflow-wrap: anywhere; }
+
+/* Throwing out: on a phone, from the card of what you have lifted. */
+#btn-throw-held { width: 100%; min-height: 44px; margin-top: 8px; }
+body.touch #panel-bag .slot-discard { display: none; }
+body.touch #bag-detail.lifted { position: sticky; bottom: calc(-1 * var(--panel-pad-b)); z-index: 2; background: var(--px-paper);
+  margin: 0 calc(-1 * var(--panel-pad-x)); padding: 10px var(--panel-pad-x) 12px; }
+
+@media (max-width: 640px), (pointer: coarse) {
+  body.touch :is(button.primary, button.secondary, button.danger, .tab-btn, .ctl-seg button, .tool-btn) { min-height: 44px; }
+  body.touch .panel > :is(.panel-head) { min-height: 74px; } /* room for the cross, with or without a line under the name */
+  body.touch .store-fold { min-height: 44px; }
+  body.touch .menu-back { min-height: 44px; padding: 0 12px 0 0; font-size: 14px; }
+  body.touch :is(.ctl-sliders, .gfx-grid) input[type="range"] { height: 36px; }
+  body.touch .gfx-grid .gfx-check { min-height: 44px; padding-bottom: 0; }
+  body.touch .gfx-grid .gfx-check input { width: 24px; height: 24px; }
+  body.touch .confirm-close { width: 44px; height: 44px; top: 4px; right: 4px; }
+  body.touch .cost-chip { min-height: 30px; }
+  body.touch .slot-discard { width: 26px; height: 26px; }
+  body.touch .hotbar-slot .key { display: none; } /* there is no key 6 */
+  body.touch :is(.hotbar-slot .cost, .recipe-station, .bag-skill em) { font-size: 11px; }
+  body.touch .tab-row { flex-wrap: nowrap; gap: 4px; }
+  body.touch .tab-row .tab-btn { flex: 1 1 auto; padding: 6px 4px; }
+  /* All nine slots across a phone held upright. Longer bars still scroll. */
+  body.touch #hotbar:not(:has(.hotbar-slot:nth-child(10))):has(.hotbar-slot) { width: min(96vw, 440px); gap: 3px; padding: 5px; }
+  body.touch #hotbar:not(:has(.hotbar-slot:nth-child(10))) .hotbar-slot { flex: 1 1 0; width: auto; min-width: 0; }
+}
+body.touch .claim-ways { grid-template-columns: 1fr 1fr; }
+@media (max-width: 480px) { .claim-ways button { padding: 8px 6px; font-size: 13px; } }
+/* Over the picture it needs a ground of its own. */
+body.touch .vital-eat { background: var(--px-paper); color: var(--px-text); border: 3px solid var(--px-ink); min-height: 32px; }
+.menu-card-text .notice-badge { color: #fff; }
+
+/* Settings, Controls: how big, and how see-through. */
+@media (pointer: coarse) {
+  body.touch-size-small { --side-btn: 50px; --stick-size: 112px; }
+  body.touch-size-small .touch-buttons .touch-btn { width: 48px; height: 48px; }
+  body.touch-size-large { --side-btn: 68px; --stick-size: 144px; }
+  body.touch-size-large .touch-buttons .touch-btn { width: 66px; height: 66px; }
+  body.touch-size-large .touch-buttons .touch-btn span, body.touch-size-large #side-right span { font-size: 12.5px; }
+}
+@media (max-height: 560px) and (pointer: coarse) {
+  body.touch.touch-size-small { --side-btn: 44px; --stick-size: 64px; }
+  body.touch.touch-size-small .touch-buttons .touch-btn { width: 44px; height: 44px; }
+  body.touch.touch-size-large { --side-btn: 56px; --stick-size: 92px; }
+  body.touch.touch-size-large .touch-buttons .touch-btn { width: 56px; height: 56px; }
+  body.touch:is(.touch-size-small, .touch-size-large) .stick-side .touch-btn { width: var(--side-btn); height: var(--side-btn); }
+}
+body.touch-see-faint .touch-buttons .touch-btn, body.touch-see-faint .stick-side .touch-btn:not(#act-btn) { background: rgba(13, 17, 23, 0.12); opacity: 0.75; }
+body.touch-see-faint .stick-base:not(.active) { opacity: 0.24; }
+body.touch-see-solid .touch-buttons .touch-btn, body.touch-see-solid .stick-side .touch-btn:not(#act-btn) { background: rgba(13, 17, 23, 0.72); }
+body.touch-see-solid .stick-base { opacity: 0.8; }
+.pv-faint .pv-btn { opacity: 0.25 !important; }
+.pv-solid .pv-btn { opacity: 1 !important; }
+
+/* A phone on its side: a panel's heading on one line, and the map beside its buttons. */
+@media (max-height: 560px) and (pointer: coarse) {
+  body.touch .overlay { padding-top: 8px; padding-bottom: max(8px, var(--sab)); }
+  body.touch .panel { max-height: 100%; --panel-pad-t: 8px; }
+  body.touch .panel > :is(.panel-head) { padding-bottom: 6px; margin-bottom: 8px; min-height: 60px; }
+  body.touch .panel-head h2 { font-size: 17px; margin: 0; }
+  body.touch .panel-head .sub { font-size: 12px; line-height: 1.25; }
+  /* Your things first: what you wear and your skills are further down. */
+  body.touch #panel-bag > .panel { display: flex; flex-direction: column; }
+  body.touch #panel-bag > .panel > * { flex: 0 0 auto; }
+  body.touch #bag-loadout { display: contents; }
+  body.touch #bag-loadout[hidden] { display: none; }
+  body.touch #panel-bag :is(.bag-skills, #bag-wear-grid, .bag-section-head:has(#armour-sum)) { order: 2; }
+  body.touch #bag-detail { order: 3; }
+  body.touch #bag-detail.lifted { display: grid; grid-template-columns: 1fr auto; column-gap: 14px; align-items: center; padding: 6px var(--panel-pad-x) 8px; }
+  body.touch #bag-detail.lifted .bag-detail-row { justify-content: flex-start; }
+  body.touch #btn-throw-held { grid-column: 2; grid-row: 1 / span 2; width: auto; margin: 0; }
+  body.touch #bag-grid { max-height: none; }
+  body.touch #panel-map > .panel { display: grid; grid-template-columns: auto 1fr; column-gap: 12px; align-content: start; max-width: 720px; }
+  body.touch #panel-map .panel > :first-child { grid-column: 1 / -1; }
+  body.touch #panel-map #map-wrap { grid-row: 2 / span 5; }
+  body.touch #panel-map #map-canvas { width: calc(100dvh - 116px); }
+}
+#stores-list > :not(.recipe-tile) { grid-column: 1 / -1; }
+.evolve-cost .recipe-cost { display: contents; } /* the pills wrap in the line, so "a day" follows the last one */
