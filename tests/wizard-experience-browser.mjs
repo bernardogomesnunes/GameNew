@@ -46,15 +46,15 @@ try {
     await page.waitForTimeout(400);
   };
 
-  await page.waitForSelector('#talk-btn:not([hidden])', { timeout: 10_000 });
-  assert.equal((await page.locator('#talk-btn').textContent()).trim(), 'Talk to the wizard');
+  await page.waitForSelector('#act-btn:not([hidden])', { timeout: 10_000 });
+  assert.equal((await page.locator('#act-label').textContent()).trim(), 'Talk');
   pass('a Talk button shows while facing the wizard');
-  const tb = await page.locator('#talk-btn').boundingBox();
+  const tb = await page.locator('#act-btn').boundingBox();
   assert.ok(tb.height >= 40 && tb.x >= 0 && tb.x + tb.width <= 390, 'finger-sized and inside the screen');
   pass('it is at least 40px high and inside 390px');
 
   assert.equal(await page.evaluate(() => window.__game.duilt.inventory.countOf('wizard_wand')), 0);
-  await tapSel('#talk-btn');
+  await tapSel('#act-btn');
   await page.locator('#panel-wizard').waitFor({ state: 'visible' });
   assert.equal(await page.evaluate(() => window.__game.duilt.inventory.countOf('wizard_wand')), 1);
   pass('tapping Talk opens the wizard and gives the wand');
