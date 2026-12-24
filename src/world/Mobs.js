@@ -35,9 +35,12 @@ const DROP = 3;             // the furthest drop it will walk off
 const ACCEL = 14, BRAKE = 18, WEIGH = 0.08;
 const SLOWEST = 0.6;        // braking into a destination never drops below this
 const TURN = 3, TURN_FAST = 9; // radians a second: at a walk, and running for it
+const GIVE_UP = 2.5;        // seconds of getting no nearer before it goes somewhere else
 const SWIM_SLOW = 0.6;      // how much of its speed an animal keeps in water
 
 const LEAVES = new Set([5, 42, 44, 517]);
+/** The trunks of wild trees. */
+const TRUNKS = new Set([4, 41, 43]);
 
 /** IMP-45: how often nests are looked at, how near you must be, and how long a fallen nest's dragon takes to come back. */
 const NEST_EVERY = 3, NEST_NEAR = 160, NEST_RESPAWN_MS = 20 * 60 * 1000;
@@ -103,7 +106,8 @@ export class Mobs {
       if (m.still) continue;
       // POT-7/8: a burn eats a hit point a second; ice holds it where it stands.
       if (this.suffer(m, dt)) continue;
-      if (m.frozen > 0) { m.target = null; m.speed = 0; continue; }
+      // One killed while frozen topples like any other.
+      if (m.frozen > 0 && !(m.dying > 0)) { m.target = null; m.speed = 0; continue; }
       // Being ridden: where it goes is where you go (Game.tickRide).
       if (m.ridden) continue;
       if (MOBS_BY_ID.get(m.type)?.flies) { this.fly(m, dt, player); continue; }
@@ -227,6 +231,7 @@ export class Mobs {
     m.hp -= 1;
     m.hurt = HURT_FLASH;
     if (m.hp > 0) return false;
+    if (m.nest) this.nestSlain.set(m.nest, Date.now());
     m.dying = DYING_TIME;
     m.target = null;
     m.speed = 0;
@@ -382,12 +387,15 @@ export class Mobs {
           const distance = Math.hypot(other.x - m.x, other.z - m.z);
           if (distance < nearest) { companion = other; nearest = distance; }
         }
-        if (companion && nearest > 7) {
+        // One it can't get to (across a cliff or a river) is left for now:
+        // heading for it again at once held an animal shaking at the edge.
+        if (companion && nearest > 7 && !m.balked) {
           const travel = Math.min(r, nearest - 4);
           m.target = { x: m.x + (companion.x - m.x) / nearest * travel,
             z: m.z + (companion.z - m.z) / nearest * travel };
         }
       }
+      m.balked = false;
       m.speed = spec.walk;
       m.grazing = false;
       m.timer = 3 + this.rand() * 4;
@@ -409,6 +417,11 @@ export class Mobs {
         // The route is complete; make the next roaming decision now. The
         // decision itself may choose a normal grazing pause.
         m.timer = 0;
+      } else if (this.held(m, dist, dt)) {
+        m.target = null;
+        m.speed = 0;
+        m.balked = true;
+        m.timer = 0.4 + this.rand() * 0.8;
       } else {
         // Up to speed and down again over a few steps, not in one frame: it
         // brakes into where it's going, goes slower in water, and slower
@@ -423,12 +436,14 @@ export class Mobs {
         let ground = this.footing(m, nx, nz, spec);
         // Blocked head-on: slide along whatever's in the way, one axis at a
         // time, rather than stopping dead against it. It's what lets an
-        // animal being led work its way along a fence to the gate.
-        if (ground == null && Math.abs(dx) > 0.05) {
+        // animal being led work its way along a fence to the gate. Only while
+        // there is a whole step to go that way: one more took it past, the
+        // next back again, and it trod on the spot against the wall for good.
+        if (ground == null && Math.abs(dx) > step) {
           const g = this.footing(m, m.x + Math.sign(dx) * step, m.z, spec);
           if (g != null) { nx = m.x + Math.sign(dx) * step; nz = m.z; ground = g; }
         }
-        if (ground == null && Math.abs(dz) > 0.05) {
+        if (ground == null && Math.abs(dz) > step) {
           const g = this.footing(m, m.x, m.z + Math.sign(dz) * step, spec);
           if (g != null) { nx = m.x; nz = m.z + Math.sign(dz) * step; ground = g; }
         }
@@ -448,11 +463,12 @@ export class Mobs {
           m.detour = 1;
           m.pace = 0;
         } else if (ground == null) {
-          // A wall, a cliff, water, or unmade land: give up on that way and
-          // think again next frame.
+          // A wall, a cliff, water, or unmade land: give up on that way, stand
+          // a moment, and choose another. Running, it chooses at once.
           m.target = null;
           m.speed = 0;
-          m.timer = 0;
+          m.balked = true;
+          m.timer = m.fleeFor > 0 ? 0 : 0.4 + this.rand() * 0.8;
           m.pace = 0;
         } else {
           if (step > 1e-6) { m.hx = (nx - m.x) / step; m.hz = (nz - m.z) / step; }
@@ -473,6 +489,18 @@ export class Mobs {
       else { m.x = nx; m.z = nz; m.stride += step; }
     }
     this.fall(m, dt, spec);
+  }
+
+  /**
+   * Whether one out for a wander has been getting no nearer: two that met
+   * head on pushed each other to a standstill and walked on the spot for
+   * minutes, since a walk ended only on arriving.
+   */
+  held(m, dist, dt) {
+    if (m.chasing || m.follow || m.owned || m.fleeFor > 0) { m.wentFor = null; return false; }
+    if (m.wentFor !== m.target || dist < m.closest - 0.2) { m.wentFor = m.target; m.closest = dist; m.heldFor = 0; return false; }
+    m.heldFor += dt;
+    return m.heldFor > GIVE_UP;
   }
 
   /**
@@ -568,7 +596,7 @@ export class Mobs {
    */
   fall(m, dt, spec) {
     const swim = spec.swims ?? 0;
-    const ground = this.groundAt(m.x, m.z, m.y + (m.swimming ? swim : 0), spec, swim);
+    const ground = this.groundAt(m.x, m.z, m.y + (m.swimming ? swim : 0), spec, swim) ?? this.dugOut(m, spec, swim);
     if (swim) {
       m.swimming = ground != null && isFluid(this.world.getBlock(Math.floor(m.x), Math.floor(ground), Math.floor(m.z)));
       // Afloat it bobs to its level, up as well as down.
@@ -579,6 +607,23 @@ export class Mobs {
     m.vy -= GRAVITY * dt;
     m.y += m.vy * dt;
     if (m.y <= ground) { m.y = ground; m.vy = 0; }
+  }
+
+  /**
+   * Nowhere to stand, because it is inside something: a swimmer that came up
+   * under the lip of the next pool of a stream, or an animal a block was put
+   * on. The first place over it with room, three blocks up at most, or null.
+   */
+  dugOut(m, spec, swim) {
+    const bx = Math.floor(m.x), by = Math.floor(m.y + 0.05), bz = Math.floor(m.z);
+    const box = this.world.collisionBoxAt?.(bx, by, bz);
+    // A fence or a shut gate is taller than its block: over one is out of the pen.
+    if (!box || box.maxY < m.y + 0.05 || box.maxY > by + 1) return null;
+    for (let up = 1; up <= 3; up++) {
+      const g = this.groundAt(m.x, m.z, by + up, spec, swim);
+      if (g != null && g > m.y) return g;
+    }
+    return null;
   }
 
   // ---- hunting ------------------------------------------------------------
@@ -654,19 +699,25 @@ export function isLoaded(world, x, z) {
 }
 
 /**
- * The ground at the top of a column, or null for water, treetops, or a
- * column not generated yet. Where something walking first lands.
+ * The ground at the top of a column, or null for water, treetops, a tree's
+ * trunk, or a column not generated yet. Where something walking first lands.
+ *
+ * The search starts 8 blocks over the land, which in a tall tree is inside
+ * its trunk: animals and raiders were put there, in the wood, for good.
  */
 export function surfaceAt(world, x, z) {
   if (!isLoaded(world, x, z)) return null;
-  const start = Math.min(world.height - 1, (world.surfaceHeight(x, z) | 0) + 8);
+  const land = world.surfaceHeight(x, z) | 0;
+  const start = Math.min(world.height - 1, land + 8);
   for (let y = start; y >= 0; y--) {
     const id = world.getBlock(x, y, z);
     if (id === 0) continue;
     if (isFluid(id) || LEAVES.has(id)) return null;
+    // A log lying on the ground can be stood on; a trunk or a bough cannot.
+    if (TRUNKS.has(id) && y > land) return null;
     const box = world.collisionBoxAt(x, y, z);
     if (!box) continue;
-    return box.maxY;
+    return world.collisionBoxAt(x, y + 1, z) ? null : box.maxY;
   }
   return null;
 }
