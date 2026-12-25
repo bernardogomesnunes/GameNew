@@ -31,7 +31,7 @@ import { MODE_WORDS } from '../world/Guardian.js';
 import { compass } from '../world/Wanderers.js';
 import { UNITS_BY_ID, soldierCap } from '../config/soldiers.js';
 import { blowOf, ORDERS } from '../world/Defenders.js';
-import { FALL_DAYS } from '../duilt/Rivals.js';
+import { FALL_DAYS, LAST_GOLD } from '../duilt/Rivals.js';
 import { rivalSites, RIVAL_HEX } from '../world/rivals.js';
 import { skyFor, skyAt, chainAt } from '../world/skyKingdom.js';
 import { CHAINS, SINK_DAYS } from '../duilt/SkyWar.js';
@@ -768,7 +768,7 @@ export function battleWelcome() {
   const names = rivalSites(this.world.gen).map((r) => `${r.name} to the ${compass(r.x - home.x, r.z - home.z)}`);
   this.ui.toast({
     kind: 'challenge', title: 'Battle: three rivals',
-    body: `${names.join(', ')} — about 5,000 blocks out, on your map. Build up: once you've a barracks, their armies come. Take a city's standard to break its strength.`,
+    body: `${names.join(', ')} — about 5,000 blocks out, on your map. Build up: once you've a barracks, their armies come. Take a city's standard to break its strength. Take all three and the last battle comes.`,
     duration: 10000,
   });
 }
@@ -795,7 +795,8 @@ export function tickRivals() {
     this.ui?.toast({ kind: 'challenge', title: 'Your barracks is up — and the rivals have seen it', body: 'Their armies will come for you now, one city at a time. Raise soldiers, build walls.', duration: 8000 });
   }
   const party = this.wanderers.rivalParty;
-  if (party) return void this.watchRivals(party);
+  if (party) return void (party.last ? this.watchLastBattle(party) : this.watchRivals(party));
+  if (b.last.stage === 'fighting') return void this.sendLastBattle();
   const fighting = b.fighting();
   if (fighting) return void this.sendRivals(fighting);
   if (this.wanderers.warParty) return; // the Stone Kingdom's round first
@@ -803,6 +804,16 @@ export function tickRivals() {
   if (Math.hypot(p.x - home.x, p.z - home.z) > WAR_HOME_RANGE) return;
   const due = b.tick(d.days);
   if (!due) return;
+  this.editedAt = Date.now();
+  if (due.what === 'gather') {
+    return void this.ui?.toast({ kind: 'challenge', title: 'All three cities have fallen to you', body: 'Their three armies are gathering to march on you together. Beat them and the battle is yours.', duration: 9000 });
+  }
+  if (due.what === 'lastWarn') {
+    this.sound?.horn();
+    this.shutGates();
+    return void this.ui?.toast({ kind: 'challenge', title: 'The last battle', body: 'Three armies are marching on you, one from each city. They\'ll be at your border in about a minute.', duration: 9000 });
+  }
+  if (due.what === 'lastStart') return void this.sendLastBattle();
   const site = rivalSites(this.world.gen)[due.rival.id];
   if (due.what === 'warn') {
     this.sound?.horn();
@@ -825,6 +836,35 @@ export function sendRivals(r) {
   this.ui?.toast({ kind: 'challenge', title: `${site.name}'s army is here`, body: `Coming in from the ${compass(band[0].x - home.x, band[0].z - home.z)}. Beat them back.` });
 }
 
+/** The last battle: all three armies at once, each from its own side and in its own colour. */
+export function sendLastBattle() {
+  const home = this.settlementCentre(), sites = rivalSites(this.world.gen), all = [];
+  for (const { rival, who } of this.duilt.battle.lastArmies()) {
+    const band = this.wanderers.sendWarband(home, sites[rival.id], this.duilt.territory.size / 2, who, 0);
+    if (!band) { // nowhere loaded on that side yet: take back the others and try next frame
+      this.wanderers.list = this.wanderers.list.filter((q) => !all.includes(q));
+      return;
+    }
+    for (const q of band) { q.rival = rival.id; if (!WANDERERS[q.kind].siege) q.colour = rivalColour(rival.id); }
+    all.push(...band);
+  }
+  this.wanderers.rivalParty = { last: true, band: all, died: false };
+  this.ui?.toast({ kind: 'challenge', title: 'The last battle is here', body: `${all.length} of them, from three sides. Beat them all.` });
+}
+
+/** Whether the last battle is over. Won, the result screen opens; the world goes on after it. */
+export function watchLastBattle(party) {
+  if (party.band.some((q) => !q.dead && !q.done)) return;
+  this.wanderers.rivalParty = null;
+  const d = this.duilt, b = d.battle;
+  const res = b.resolveLast(!party.died && !party.band.some((q) => q.escaped), d.days);
+  this.editedAt = Date.now();
+  if (res !== 'won') return void this.ui?.toast({ kind: 'xp', title: 'The last battle is lost', body: 'They went home with what they came for. They are gathering to come again.' });
+  d.collect({ gold: LAST_GOLD });
+  this.sound?.lift?.();
+  this.bus?.emit('duilt:battleWon', { ...b.tally });
+}
+
 /** Whether a rival's army is done with, and how it went. */
 export function watchRivals(party) {
   if (party.band.some((q) => !q.dead && !q.done)) return;
@@ -832,10 +872,10 @@ export function watchRivals(party) {
   const d = this.duilt, b = d.battle, r = b.list[party.rival];
   const site = rivalSites(this.world.gen)[r.id];
   const won = !party.died && !party.band.some((q) => q.escaped);
+  const gold = b.reward(r);
   b.resolve(r, won, d.days);
   this.editedAt = Date.now();
   if (!won) return void this.ui?.toast({ kind: 'xp', title: `${site.name} got the better of you`, body: 'They went home with what they came for — and a little stronger for it.' });
-  const gold = 2 + Math.round(r.strength);
   d.collect({ gold });
   this.ui?.toast({ kind: 'achievement', title: `${site.name}'s army is beaten`, body: `+${gold} gold. They're weaker for it — for now.` });
 }
@@ -860,7 +900,7 @@ export function takeStandard(aimed) {
   d.collect({ gold });
   this.editedAt = Date.now();
   this.sound?.lift?.();
-  this.ui.toast({ kind: 'achievement', title: `You took ${site.name}`, body: `+${gold} gold in tribute. Their strength is broken in half, and no army comes from them while they rebuild — about ${FALL_DAYS} days.`, duration: 8000 });
+  this.ui.toast({ kind: 'achievement', title: `You took ${site.name}`, body: `+${gold} gold in tribute. Their strength is broken in half, and no army comes from them while they rebuild — about ${FALL_DAYS} days.${b.last.stage !== 'none' || b.taken === b.list.length ? '' : ` ${b.taken} of ${b.list.length} cities taken: take them all and the last battle comes.`}`, duration: 8000 });
 }
 
 /**

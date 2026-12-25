@@ -880,6 +880,8 @@ export class Game {
   tickRivals(...args) { return GameWar.tickRivals.apply(this, args); }
   sendRivals(...args) { return GameWar.sendRivals.apply(this, args); }
   watchRivals(...args) { return GameWar.watchRivals.apply(this, args); }
+  sendLastBattle(...args) { return GameWar.sendLastBattle.apply(this, args); }
+  watchLastBattle(...args) { return GameWar.watchLastBattle.apply(this, args); }
   takeStandard(...args) { return GameWar.takeStandard.apply(this, args); }
   siegeBreak(...args) { return GameWar.siegeBreak.apply(this, args); }
   enemyThrows(...args) { return GameWar.enemyThrows.apply(this, args); }
