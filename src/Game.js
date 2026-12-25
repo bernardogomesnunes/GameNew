@@ -29,7 +29,7 @@ import { TemplateLibrary } from './prefabs/TemplateLibrary.js';
 import { SymmetryTool } from './tools/SymmetryTool.js';
 import { GamificationEngine } from './gamification/GamificationEngine.js';
 import { SyncState } from './storage/WorldSync.js';
-import { LocalWorlds } from './storage/LocalWorlds.js';
+import { LocalWorlds, keepOnDevice } from './storage/LocalWorlds.js';
 import { restoreWorldSnapshot } from './storage/WorldSnapshot.js';
 import { CloseUp } from './render/CloseUp.js';
 import { CounterMachine } from './render/CounterMachine.js';
@@ -1449,8 +1449,11 @@ export class Game {
     this.worldId = newWorldId();
     // Signed in means the account; anyone else means this browser — see
     // HomeScreen's whereToLive, which already tells the player this before
-    // they press Create. Decided once, here, not re-asked on every save.
-    this.worldIsLocal = !this.cloud?.signedIn;
+    // they press Create. Decided once, here, not re-asked on every save. An
+    // account that is not answering counts as this browser too: the next
+    // start moves it up (adoptLocalWorlds).
+    this.worldIsLocal = !this.cloud?.signedIn || !!this.ui?.home?.cloudError;
+    if (this.worldIsLocal && !scenery) keepOnDevice();
     // A brand new world has never been anywhere, so it counts as played: it
     // has to go up the first time, and nothing has agreed anything about it.
     this.editedAt = Date.now();

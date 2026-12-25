@@ -11,6 +11,7 @@ import { earnedLines } from '../duilt/Notices.js';
 import { itemName } from '../config/items.js';
 import { MORNING } from '../render/DayCycle.js';
 import { restoreWorldSnapshot } from '../storage/WorldSnapshot.js';
+import { keepOnDevice } from '../storage/LocalWorlds.js';
 import { loadingShow, loadingProgress, loadingDone, nextPaint, followDrawing } from '../ui/loading.js';
 // Game.js imports this file and this file imports Game.js: both only use each
 // other inside functions, after both modules have loaded.
@@ -310,6 +311,7 @@ export async function restoreFromLocal(id, { silent = false } = {}) {
   const data = await this.local.restore(id);
   const world = restoreWorldSnapshot(data.world);
   this.worldIsLocal = true;
+  keepOnDevice();
   this.loadFromData({
     world,
     mode: data.mode,

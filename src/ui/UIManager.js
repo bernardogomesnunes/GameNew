@@ -30,7 +30,7 @@ import { blockIcon, itemIcon } from '../config/cubes.js';
 import { goalBands, secretGoals, ACHIEVEMENTS_BY_ID } from '../config/achievements.js';
 import { ageIntro } from '../config/ages.js';
 import { CHALLENGES_BY_ID } from '../config/challenges.js';
-import { menuFor, MENU_BY_ID, HAS_DEV_SECTIONS } from '../config/menu.js';
+import { menuFor, MENU_BY_ID, workshopAllowed } from '../config/menu.js';
 import { ACTIONS, DEFAULT_CONTROLS, FOV_RANGE, SENSITIVITY_RANGE, rebind, keyLabel, touchLayoutClasses, SOUND_PARTS } from '../config/controls.js';
 import { VIEWS, SKINS, HAIRS, CLOTHES, DEFAULT_LOOK } from '../config/avatar.js';
 import { ROOFS, roofProfileSvg } from '../config/roofs.js';
@@ -1783,7 +1783,7 @@ export class UIManager {
     // One switch at the bottom for the workshop end of the menu. Folded away
     // rather than removed: the render settings and the file import are worth
     // keeping and are not what anybody opens this menu to do.
-    const toggle = HAS_DEV_SECTIONS ? `
+    const toggle = workshopAllowed() ? `
       <button class="menu-dev-toggle ${this.devOpen ? 'open' : ''}" id="btn-menu-dev">
         ${this.devOpen ? 'Hide' : 'Show'} the workshop tools
       </button>` : '';

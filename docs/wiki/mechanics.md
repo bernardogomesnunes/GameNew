@@ -14,19 +14,22 @@
 - Starving never kills you. It only slows you.
 - You cannot eat when you are not hungry.
 
+<!-- food:start -->
 | Food | Feeds |
-|---|---|
-| Cooked Meat | 32 |
-| Carrots | 22 |
-| Potatoes | 20 |
-| Cabbage, Broccoli | 18 |
-| Zucchini | 16 |
-| Peppers | 14 |
-| Milk | 14 |
-| Fruit, Lettuce | 12 |
-| Egg | 10 |
-| Raw Meat | 5 |
-| Coffee Beans | 4 |
+| --- | --- |
+| Hunter's Stew | 95 |
+| Forest Broth, Mushroom Dumplings | 90 |
+| Mushroom Soup | 85 |
+| Carrot Stew, Potato Stew, Cabbage Stew, Pepper Stew, Zucchini Stew, Broccoli Stew | 40 |
+| Cooked Meat | 28 |
+| Carrots | 10 |
+| Apple, Grapes, Raspberries, Passion Fruit, Milk | 8 |
+| Cabbage, Broccoli | 7 |
+| Potatoes, Peppers, Zucchini | 6 |
+| Lettuce | 5 |
+| Raw Meat, Egg | 4 |
+| Acorn | 1 |
+<!-- food:end -->
 
 ## Health and death
 
@@ -73,7 +76,7 @@ See [Buildings](buildings.md). In short: build the thing, point at it, press **C
 - Haulers collect supplies deposited at the Work Hall, carry up to 32 items per trip, and walk to a valid store with room. Store exclusions and granary restrictions still apply. Carried items and work queues save with the world.
 - Hungry workers pause their jobs until fed; an unreachable path or changed construction site pauses progress.
 - Once a game day each settler eats one food, the cheapest first.
-- Hungry settlers do not give their building the +50%. Nobody starves or leaves.
+- Hungry settlers do not give their building the +50%. Nobody starves. Hunger lowers a villager's mood, and one who stays furious for a day leaves town.
 - Soldiers live in town, sleep in the barracks and eat the same way.
 - Use Compost on a growing crop to move it forward one stage, or Add compost in a Farm panel to advance every growing crop there. Farm seed slots rise from four to seven as it evolves.
 

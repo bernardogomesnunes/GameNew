@@ -4,6 +4,10 @@
 import '@fontsource/pixelify-sans/400.css';
 import '@fontsource/pixelify-sans/600.css';
 import '@fontsource/pixelify-sans/700.css';
+// The reading font, shipped too: Google Fonts would be sent every player's address.
+import '@fontsource/ibm-plex-sans/latin-400.css';
+import '@fontsource/ibm-plex-sans/latin-600.css';
+import '@fontsource/ibm-plex-sans/latin-700.css';
 import './ui/styles.css';
 import { Game } from './Game.js';
 import { loadingProgress, loadingDone, nextPaint, followDrawing } from './ui/loading.js';

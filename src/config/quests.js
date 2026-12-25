@@ -12,7 +12,7 @@
  *   - No quest needs another. Each opens at its age on its own; there are no
  *     chains to get stuck halfway along.
  *   - Each can be done with what its age can reach. The border keeps you in
- *     until Age 6, so nothing before then asks you to go anywhere; nothing
+ *     until Age 10, so nothing before then asks you to go anywhere; nothing
  *     asks for an item before the age that makes it (tests/quests.test).
  *   - What it asks is read off the world, not caught as it happens: what's
  *     in your bag, what you've claimed, where you've been. A count (animals

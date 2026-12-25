@@ -47,7 +47,7 @@ Standing trees that keep giving, instead of a stump you cut once.
 
 ### Farm
 
-Turned soil beside fresh water. Put a seed in for each crop you want — up to four — and it grows them.
+Turned soil beside fresh water. Put a seed in for each crop you want, up to four at first, and it grows them.
 
 - Available from Age 1; claim region 2–16 blocks on a side.
 - Claim fee: None.
@@ -202,10 +202,9 @@ Somewhere to eat, drink and hear the news. Small coin changes hands too.
 
 | Level | Name | Average output / game day | Storage slots | Level fee |
 | --- | --- | --- | --- | --- |
-| 1 | Humble Tavern | 2 Gold Ingot | — | None |
-| 2 | Tended Tavern | 4 Gold Ingot | — | 12 Oak Planks, 8 Cobblestone |
-| 3 | Thriving Tavern | 6 Gold Ingot | — | 20 Oak Planks, 15 Coins |
-| 4 | Renowned Tavern | 8 Gold Ingot | — | 4 Iron Ingot, 40 Coins |
+| 1 | A Taproom | 2 Gold Ingot | — | None |
+| 2 | An Inn | 4 Gold Ingot | — | None |
+| 3 | A Great Hall | 6 Gold Ingot | — | None |
 
 ### Foundry
 

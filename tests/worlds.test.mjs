@@ -63,13 +63,15 @@ ok('and so does a Data API call', /keepTrying\(\(\) => this\.send/.test(
 
 // --- and what it offers you while it cannot reach the account ----------------
 //
-// Nothing that would be thrown away. Worlds are kept on the account and
-// nowhere else, so "New world" while the account is unreachable is an offer to
-// spend an evening on something that has nowhere to be saved.
-ok('no New world card while the account cannot be reached',
-  // Not on the menu, and not as the list's own empty-state button either.
-  /\$\{this\.cloudError \? '' : `<button class="px-btn px-big" data-new="1">/.test(home)
-  && /: \(failed \? '' : this\.cloudWorlds == null/.test(home));
+// A new world, always (LAUNCH-5: a paused database locked every new player
+// out). It is kept on this device and moves up at the next start.
+ok('a new world can be made while the account cannot be reached',
+  /<div class="home-menu">\s*<button class="px-btn px-big" data-new="1">/.test(home));
+ok('and it says where that world is kept', /This world is saved on this device and moves to your account/.test(home));
+{
+  const game = readFileSync(new URL('../src/Game.js', import.meta.url), 'utf8');
+  ok('and it is kept there', /this\.worldIsLocal = !this\.cloud\?\.signedIn \|\| !!this\.ui\?\.home\?\.cloudError;/.test(game));
+}
 ok('but the retry is still there', /data-retry="1"/.test(home));
 
 // Signing out is the other place a stale promise was dangerous.
