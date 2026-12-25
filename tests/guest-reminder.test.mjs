@@ -1,4 +1,5 @@
 import { remindGuest } from '../src/game/GameSave.js';
+import { ownAuthUrl } from '../src/net/cloudConfig.js';
 
 /** LAUNCH-3: a guest is told, now and then, that the world lives only in this browser. */
 let f = 0;
@@ -21,6 +22,12 @@ g.said[0].action.onClick();
 ok('  with a way to sign in', g.opened[0] === 'panel-account');
 ok('  and not again the same day', !remindGuest.call(g, T + DAY));
 ok('  but again after three', remindGuest.call(g, T + 3 * DAY + 1));
+
+// LAUNCH-2: a deployed game signs in through its own address (tests/neon-auth.test.mjs).
+const site = { protocol: 'https:', origin: 'https://duilt.test' };
+ok('a deployed game signs in through its own address', ownAuthUrl({ PROD: true }, site) === 'https://duilt.test/neon-auth');
+ok('  a local or test build goes straight to the service', ownAuthUrl({ PROD: false }, site) === undefined
+  && ownAuthUrl({ PROD: true }, { protocol: 'http:', origin: 'http://localhost' }) === undefined && ownAuthUrl({}, undefined) === undefined);
 
 console.log(f ? `\n${f} failed` : '\nall passed');
 process.exit(f ? 1 : 0);
