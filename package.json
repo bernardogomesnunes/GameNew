@@ -10,6 +10,7 @@
     "dev": "vite",
     "dev:offline": "VITE_NEON_URL= vite",
     "build": "vite build",
+    "build:portal": "vite build --mode poki && vite build --mode crazygames",
     "preview": "vite preview",
     "test": "node tests/run.mjs",
     "test:browser": "node tests/browser-smoke.mjs && node tests/inventory-search-browser.mjs",
