@@ -330,7 +330,7 @@ export class DuiltGame {
     // VIL-7: villagers ask only for what can be had at the current Age (all items in a sandbox).
     this.settlers.asksAllowed = (id) => allowedAt(this.age, this.sandbox)(id);
     // VIL-1: bedtime follows the day clock (Game keeps dayTime), except in a battle.
-    this.settlers.night = () => isBedtime(this.dayTime) && this.war?.stage !== 'fighting';
+    this.settlers.night = () => isBedtime(this.dayTime) && this.war?.live.stage !== 'fighting';
     this.jobs = new VillagerJobs({world,settlers:this.settlers,structures:this.structures,inventory:this.inventory,bus});
     this.lastCollect = Date.now();
   }

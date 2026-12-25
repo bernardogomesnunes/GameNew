@@ -6,7 +6,7 @@ import { War } from '../src/duilt/War.js';
 import { Wanderers } from '../src/world/Wanderers.js';
 import { Fireflies } from '../src/world/Fireflies.js';
 import { WANDERERS } from '../src/config/wanderers.js';
-import { ROUNDS, LAST_ROUND, FIRST_ROUND_DAYS, ROUND_GAP_DAYS, WARN_DAYS, RETRY_DAYS, companyWords } from '../src/config/war.js';
+import { ROUNDS, LAST_ROUND, FIRST_ROUND_DAYS, ROUND_GAP_DAYS, WARN_DAYS, RETRY_DAYS, companyWords, roundWho, roundName, roundToughness, ROUND_GOLD, MOST, TOUGHEST } from '../src/config/war.js';
 import { AGES, FINAL_AGE, WAR_AGE } from '../src/config/ages.js';
 import { ITEMS_BY_ID } from '../src/config/items.js';
 import { RECIPES } from '../src/config/recipes.js';
@@ -48,6 +48,12 @@ ok(`each bigger than the last, or as big (${ROUNDS.map((_, i) => size(i + 1)).jo
 // come "a couple of minutes in game after killing one batch".
 ok(`round 10 brings 20 (${size(10)}), each round more than the last`, size(10) === 20 && ROUNDS.every((_, i) => i === 0 || size(i + 1) > size(i)));
 ok(`the next round about 3 minutes after one is won (${ROUND_GAP_DAYS} of a ~20-minute day)`, ROUND_GAP_DAYS * 20 <= 4 && ROUND_GAP_DAYS > WARN_DAYS);
+const past = Array.from({ length: 60 }, (_, i) => i + 11), many = (n) => roundWho(n).reduce((t, [, c]) => t + c, 0);
+ok(`past the tenth it keeps growing: ${past.slice(0, 9).map(many).join(', ')}`, many(11) === 22 && past.every((n) => many(n) >= many(n - 1) && many(n) <= MOST));
+ok('then tougher instead of more', past.every((n) => many(n) > many(n - 1) || roundToughness(n) > roundToughness(n - 1) || roundToughness(n) === TOUGHEST) && roundToughness(18) === 1 && roundToughness(19) === 1.1);
+ok('the ten rounds are as they were', ROUNDS.every((r, i) => roundWho(i + 1) === r.who && roundToughness(i + 1) === 1));
+ok('the gold stops at 60', ROUND_GOLD(10) === 24 && ROUND_GOLD(11) === 26 && ROUND_GOLD(200) === 60);
+ok('named by the ten, then by number', roundName(3) === 'Round 3 of 10' && roundName(12) === 'Round 12');
 ok('everyone in them is someone who can be fought', ROUNDS.every((r) => r.who.every(([k]) => WANDERERS[k]?.hp > 0)));
 ok('and told in words', companyWords(4, WANDERERS) === '5 bandits, 3 archers and a battering ram'
   && companyWords(10, WANDERERS).startsWith('the Warlord on his black beast'));
@@ -74,6 +80,24 @@ ok('hurt by the army is its own cause, and armour takes it', HIT_CAUSES.has('arm
   for (let n = 2; n < LAST_ROUND; n++) { w.resolve(true, 60); w.tick(100); w.tick(101); }
   ok('the tenth', w.round === 10 && w.stage === 'fighting');
   ok('won: victory, and it\'s over for good', w.resolve(true, 102) === 'victory' && w.stage === 'won' && !w.atWar && !w.horn(102));
+
+  // LAUNCH-37: rounds past the tenth, only when a horn calls them.
+  ok('won, nothing comes by itself', w.live === w && w.live.tick(500) === null && w.best === 0);
+  ok('a horn calls round 11, a minute off, and the war stays won', w.callBack(500) && w.stage === 'won' && w.live !== w && w.live.round === 11 && w.live.atWar && !w.callBack(500));
+  ok('it is warned, then sets out', w.live.tick(500) === 'warn' && w.live.tick(500 + WARN_DAYS) === 'start' && w.live.stage === 'fighting');
+  const mid = new War();
+  mid.loadJSON(JSON.parse(JSON.stringify(w.toJSON())));
+  ok('saved mid-round, round 11 comes again and the war is still won', mid.stage === 'won' && mid.live.round === 11 && mid.live.stage === 'waiting');
+  ok('beaten: round 12 is next, and nobody comes until the horn', w.live.resolve(true, 501) === 'won' && w.best === 11 && w.live === w && w.after.round === 12 && w.after.tick(900) === null);
+  w.callBack(501); w.live.tick(501); w.live.tick(502);
+  ok('lost: the same round, when you call it', w.live.resolve(false, 502) === 'lost' && w.best === 11 && w.live === w && w.callBack(503) && w.live.round === 12);
+  const kept = new War();
+  kept.loadJSON(JSON.parse(JSON.stringify(w.toJSON())));
+  ok('the best round is saved', kept.best === 11 && kept.after.round === 12);
+  const plain = new War();
+  plain.loadJSON({ stage: 'won', round: 10, due: 3, lost: 0 });
+  ok('a world won before this can call them too', plain.best === 0 && plain.callBack(4) && plain.live.round === 11);
+  ok('nobody to call before the war is won', !new War().callBack(1));
 
   const s = new War();
   s.declare(0); s.tick(1); s.tick(1);

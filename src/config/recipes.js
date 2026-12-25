@@ -1496,7 +1496,7 @@ RECIPES.push(
   { id: 'campfire', name: 'Campfire', station: 'hand', age: 3, inputs: { planks: 2, stone: 2 }, output: { id: 'campfire', count: 1 }, batch: 4, blurb: 'A ring of stones and a fire in it.' },
   { id: 'sky_lift', name: 'Sky Lift', station: 'hand', age: 10, inputs: { gold: 2, chain: 2, planks: 2 }, output: { id: 'sky_lift', count: 1 }, batch: 1, blurb: 'A winch in gold, as the Sky Kingdom makes them. Only the ones at its anchor towers go anywhere.' },
   { id: 'chain', name: 'Chain', station: 'hand', age: 5, inputs: { iron_ingot: 1 }, output: { id: 'chain', count: 4 }, batch: 4, blurb: 'Iron links, a block of them at a time. Hang a lantern from it.' },
-  { id: 'war_horn', name: 'War Horn', station: 'hand', age: 10, inputs: { hide: 2, gold: 1, planks: 1 }, output: { id: 'war_horn', count: 1 }, blurb: 'Sound it and the Stone Kingdom\'s next round comes now, not when it likes.' },
+  { id: 'war_horn', name: 'War Horn', station: 'hand', age: 10, inputs: { hide: 2, gold: 1, planks: 1 }, output: { id: 'war_horn', count: 1 }, blurb: 'Sound it and the Stone Kingdom\'s next round comes now, not when it likes. After the war is won, it calls rounds past the tenth.' },
   { id: 'holy_water', name: 'Holy Water', station: 'temple', tier: 1, age: 4, inputs: { glass: 1, devotion: 1 }, output: { id: 'holy_water', count: 2 }, batch: 4, blurb: 'Blessed at a chapel or better. Drink it to heal four hearts.' },
   // CRAFT3D-5 (owner: "Crafting the dark and white ring would be nice to have
   // this mechanic too in the forge"): the same rings hammered at a forge, once
