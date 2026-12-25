@@ -13,16 +13,8 @@ import { starterDesign } from '../prefabs/HouseDesigns.js';
 import { mineStairs } from '../duilt/mineStairs.js';
 import { isGround } from '../duilt/Cellar.js';
 import { CELLAR_DEPTH } from '../config/food.js';
-import { BuildingGame } from '../render/BuildingGame.js';
-import { soilGame } from '../games/soilGame.js';
-import { penGame } from '../games/penGame.js';
-import { treeGame } from '../games/treeGame.js';
-import { forestTree } from '../games/forestTree.js';
-import { dartsGame } from '../games/dartsGame.js';
-import { skittlesGame } from '../games/skittlesGame.js';
-import { diceGame } from '../games/diceGame.js';
+import { miniGames } from './miniGames.js';
 import { tavernUnlocked, lockedText } from '../config/tavern.js';
-import { prayerGame } from '../games/prayerGame.js';
 import { ITEMS_BY_ID, BARE_HANDS } from '../config/items.js';
 import { AIR, WATER, quarterTurned, doorPart, doorBlock, isTrapdoor, isOpenTrapdoor, swungTrapdoor, isOpenGate, swungGate } from '../config/blocks.js';
 
@@ -68,14 +60,12 @@ export function sowFarm(structure, kind, sow) {
   if (!r.ok) this.ui.toast({ kind: 'xp', title: sow ? "Can't put that in" : "Can't take that out", body: r.reason });
 }
 
-export { farmSoilCell } from '../games/farmSoil.js';
-
 /**
  * MINI-14: the one shell every building game runs inside (render/BuildingGame.js),
  * made once and pointed at the current game, world and sound on every Start (MINI-9).
  */
-export function handShell() {
-  this.buildingGame ??= new BuildingGame({ scene: this.scene, camera: this.camera, uiRoot: this.uiRoot, game: this.duilt,
+export function handShell(games) {
+  this.buildingGame ??= new games.BuildingGame({ scene: this.scene, camera: this.camera, uiRoot: this.uiRoot, game: this.duilt,
     world: this.world, remesh: () => this.remeshDirty(), sound: this.sound,
     held: () => this.selectedItemId, slots: () => this.duilt.inventory.slots.slice(0, 9),
     selected: () => this.hotbarSelected(), select: (i) => this.selectHotbarSlot(i),
@@ -92,8 +82,10 @@ export function handShell() {
 /** MINI-3, MINI-14: the farm's 3D game. Refused like the panel (staffed, nothing sown, resting). */
 export function startHandFarm(structure) {
   if (!this.duilt || structure?.type !== 'farm') return false;
-  const shell = handShell.call(this);
-  const opened = shell.open(soilGame, structure);
+  const games = miniGames(this, () => this.startHandFarm(structure));
+  if (!games) return false;
+  const shell = handShell.call(this, games);
+  const opened = shell.open(games.soilGame, structure);
   if (!opened.ok) {
     this.ui.toast({ kind: 'xp', title: opened.reason, body: opened.left ? `${Math.floor(opened.left / 60)}:${String(opened.left % 60).padStart(2, '0')} left` : '' });
     return false;
@@ -101,14 +93,14 @@ export function startHandFarm(structure) {
   this.openMachine(shell, shell.round.at);
   return true;
 }
-
-export { penStage } from '../games/penStage.js';
 
 /** MINI-10, MINI-14: the pen's 3D game. Refused like the panel (staffed, resting, no animals), and it works with no villager. */
 export function startHandPen(structure) {
   if (!this.duilt || structure?.type !== 'pen') return false;
-  const shell = handShell.call(this);
-  const opened = shell.open(penGame, structure);
+  const games = miniGames(this, () => this.startHandPen(structure));
+  if (!games) return false;
+  const shell = handShell.call(this, games);
+  const opened = shell.open(games.penGame, structure);
   if (!opened.ok) {
     this.ui.toast({ kind: 'xp', title: opened.reason, body: opened.left ? `${Math.floor(opened.left / 60)}:${String(opened.left % 60).padStart(2, '0')} left` : '' });
     return false;
@@ -116,8 +108,6 @@ export function startHandPen(structure) {
   this.openMachine(shell, shell.round.at);
   return true;
 }
-
-export { forestTree } from '../games/forestTree.js';
 
 /**
  * MINI-15: the temple's praying game on the building shell. Refused like the
@@ -126,8 +116,10 @@ export { forestTree } from '../games/forestTree.js';
  */
 export function startHandTemple(structure) {
   if (!this.duilt || structure?.type !== 'temple') return false;
-  const shell = handShell.call(this);
-  const opened = shell.open(prayerGame, structure);
+  const games = miniGames(this, () => this.startHandTemple(structure));
+  if (!games) return false;
+  const shell = handShell.call(this, games);
+  const opened = shell.open(games.prayerGame, structure);
   if (!opened.ok) {
     this.ui.toast({ kind: 'xp', title: opened.reason, body: opened.left ? `${Math.floor(opened.left / 60)}:${String(opened.left % 60).padStart(2, '0')} left` : '' });
     return false;
@@ -154,8 +146,10 @@ export function selectHotbarSlot(i) {
 /** MINI-5: the forest's 3D game. Refused like the panel (no axe, staffed, resting). */
 export function startHandTree(structure) {
   if (!this.duilt || structure?.type !== 'forest') return false;
-  const shell = handShell.call(this);
-  const opened = shell.open(treeGame, structure);
+  const games = miniGames(this, () => this.startHandTree(structure));
+  if (!games) return false;
+  const shell = handShell.call(this, games);
+  const opened = shell.open(games.treeGame, structure);
   if (!opened.ok) {
     this.ui.toast({ kind: 'xp', title: opened.reason, body: opened.left ? `${Math.floor(opened.left / 60)}:${String(opened.left % 60).padStart(2, '0')} left` : '' });
     return false;
@@ -917,8 +911,8 @@ export function doorCells(at) {
   return op && op.top !== part.top ? [self, { x: at.x, y: oy, z: at.z, block: other }] : [self];
 }
 
-/** MINI-16: the module each tavern game plays. */
-const TAVERN_MODULES = { darts: dartsGame, skittles: skittlesGame, dice: diceGame };
+/** MINI-16: the module each tavern game plays, by its name in games/all.js. */
+const TAVERN_MODULES = { darts: 'dartsGame', skittles: 'skittlesGame', dice: 'diceGame' };
 
 /**
  * MINI-16: a tavern game on the building shell. `id` is one the tavern's level
@@ -931,8 +925,10 @@ export function startHandTavern(structure, id = 'darts') {
   const toast = (title, left = 0) => this.ui.toast({ kind: 'xp', title, body: left ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')} left` : '' });
   if (!module) return false;
   if (!tavernUnlocked(structure.tier ?? 0, id)) { toast(lockedText(id)); return false; }
-  const shell = handShell.call(this);
-  const opened = shell.open(module, structure);
+  const games = miniGames(this, () => this.startHandTavern(structure, id));
+  if (!games) return false;
+  const shell = handShell.call(this, games);
+  const opened = shell.open(games[module], structure);
   if (!opened.ok) { toast(opened.reason, opened.left); return false; }
   this.openMachine(shell, shell.round.anchor);
   return true;
