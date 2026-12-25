@@ -25,7 +25,7 @@ At the top of the Temple you forge **one ring**. That choice is final for that w
 | How you win | Beat the Ten Rounds of the Stone army | Take the Sky Kingdom with 1,000 warriors |
 | Your ending | The dark army broken, fireflies bless your land | Lord of the Sky |
 
-If you forge neither ring, the war still comes at Age 10 and you must still beat it. Forging the Black Ring during the war calls the war off.
+Age 7 ends when you forge a ring, so everyone who reaches Age 10 has chosen.
 
 ## The gods
 
@@ -143,7 +143,7 @@ Each god is huge, slow and hits hard, raising heavy blows where you can see them
 
 | Who | Role |
 |---|---|
-| The hermit | Another exile who fell from the sky long before you. Lives alone in a hut. Keeps to themself but knows more than anyone will tell you |
+| The hermit | Another child of the sky, who fell long before you. Lives alone in a hut. Keeps to themself but knows more than anyone will tell you |
 | The Stone King | Rules the Stone Kingdom from a throne in the red keep. Wants the sky |
 | The Sky King | Rules the Sky Kingdom from a golden throne. Will not give it up |
 | The Warlord (Vorhak) | The Stone army's general. Rides a black beast. Leads round 10 |
@@ -187,7 +187,7 @@ Messengers bring a line of the story about half the time. The hermit tells you t
 | Age 3 or later | "The Stone Kingdom hauled on the island's chains the day I fell, too. It has wanted the sky for longer than I've been alive." |
 | Age 4 or later, no ring | "Build a temple, and feed it. Sunstone for the white god, Nightstone for the dark, you'll find both deep down, if you dig." |
 | Great Temple or higher, no ring | "Your temple is nearly high enough. Forge one ring, only one. There is no going back from it, whatever they tell you." |
-| You wear the White Ring | "The White Ring, on an exile's hand. The sky folk would weep to see it. The Stone army will come for it, be ready." |
+| You wear the White Ring | "The White Ring, on the hand of one who fell. The sky folk would weep to see it. The Stone army will come for it, be ready." |
 | You wear the Black Ring | "The Black Ring. So you do want to go home after all, with an army behind you." |
 | You have a guardian | "That beast of yours is the god's own. It will keep you as long as your Sanctuary stands." |
 | You have sworn, the sky stands | "Four chains hold the island up, each from a tower on the ground. Cut them all and even the Sky King would have to come down." |

@@ -957,7 +957,7 @@ export class DuiltUI {
         <button class="primary hand-go" data-hand-tree>Start</button>`
         : st.ok && structure.type === 'quarry' ? `<p class="dim">Select your pickaxe, then tap the glowing crack in the rock face. 3 cracks give ${escapeHtml(describeMade(g.yields, (id) => itemName(id)))}.</p>
         <button class="primary hand-go" data-hand-quarry>Start</button>`
-        : st.ok && structure.type === 'temple' ? `<p class="dim">Watch the candles, light them in the same order, then hold Pray. It pays one load of devotion.</p>
+        : st.ok && structure.type === 'temple' ? `<p class="dim">Watch the candles, light them in the same order, then hold Pray. It pays one load of devotion, and half as much again if you light no wrong candle.</p>
         <button class="primary hand-go" data-hand-temple>Start</button>`
         : st.ok && structure.type === 'pen' ? `<p class="dim">Tend each animal: tap the nest twice, swipe the sheep, hold the cow, feed the pig. It pays one load of what your animals give.</p>
         <button class="primary hand-go" data-hand-pen>Start</button>`

@@ -18,6 +18,8 @@ import { TAVERN_GAME_IDS } from '../config/tavern.js';
 export const SWINGS = 3;
 /** Logs a finished forest round makes, and the wear it charges the axe. */
 export const TREE_LOGS = 10;
+/** What a prayer pays: a temple's load, and half as much again (rounded up) with no wrong candle. */
+export const prayerPays = (load, clean) => load + (clean ? Math.ceil(load / 2) : 0);
 /** Shortest rest after a round, in seconds, even for a round with no hit. */
 export const MIN_REST = 5;
 
@@ -57,7 +59,7 @@ export const gameFor = (type) => HAND_GAMES[type] ?? null;
 /** MINI-18: the line a panel shows where a building has no hand game, and why. */
 export const HAND_NONE = {
   kiln: 'No mini game here. Fire brick and glass at the Kiln Oven inside.',
-  townhall: 'No mini game here. A clerk collects its coins.',
+  townhall: 'No mini game here. A clerk collects its coins and gold.',
   village: 'No mini game here. A farmer makes its wood, food and seeds.',
   market: 'No mini game here. It makes no goods of its own.',
 };

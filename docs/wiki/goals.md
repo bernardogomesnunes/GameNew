@@ -31,7 +31,7 @@ The game is a ladder of twelve **ages**. Each age has a few goals. Finish every 
 
 ### Age 1: Exile
 
-*Thrown down from the sky with nothing but an axe and a bucket. Chop a tree, fetch water, and make yourself a pickaxe.*
+*You fell from the sky with nothing but an axe and a bucket. Chop a tree, fetch water, and make yourself a pickaxe.*
 
 Land: **32 by 32 blocks**.
 

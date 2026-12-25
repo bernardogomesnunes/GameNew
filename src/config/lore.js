@@ -95,7 +95,7 @@ export const LORE = [
     id: 'hermit', title: 'The hermit', icon: '⌂',
     known: (k) => k.hermit,
     hint: 'Somebody lives alone in a hut, far from anywhere. Go and talk to them.',
-    text: () => 'Another exile, who fell from the sky long before you did. They keep to themself, but they know more than anyone else will tell you.',
+    text: () => 'Another child of the sky, who fell long before you did. They keep to themself, but they know more than anyone else will tell you.',
   },
   {
     id: 'guardian', title: 'Your guardian', icon: '❖',

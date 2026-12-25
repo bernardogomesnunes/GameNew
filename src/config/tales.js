@@ -62,7 +62,7 @@ export const TALES = [
   { id: 'h_choose', who: 'hermit', when: (s) => s.temple >= 3 && !s.ring, learn: 'gods',
     line: 'Your temple is nearly high enough. Forge one ring — only one. There is no going back from it, whatever they tell you.' },
   { id: 'h_white', who: 'hermit', when: white, learn: 'white_god',
-    line: 'The White Ring, on an exile\'s hand. The sky folk would weep to see it. The Stone army will come for it — be ready.' },
+    line: 'The White Ring, on the hand of one who fell. The sky folk would weep to see it. The Stone army will come for it — be ready.' },
   { id: 'h_black', who: 'hermit', when: dark, learn: 'dark_god',
     line: 'The Black Ring. So you do want to go home after all — with an army behind you.' },
   { id: 'h_guardian', who: 'hermit', when: (s) => s.guardian, learn: 'guardian',
