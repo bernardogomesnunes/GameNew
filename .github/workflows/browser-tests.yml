@@ -1,0 +1,27 @@
+name: Browser tests
+# Every browser test, each night (LAUNCH-21). GitHub emails the repository
+# watchers when a run fails. Can also be started by hand from the Actions tab.
+on:
+  schedule:
+    - cron: '43 2 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    name: Part ${{ matrix.part }} of 6
+    runs-on: ubuntu-24.04  # Playwright 1.56 has no Chromium for ubuntu-latest (26.04)
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/run-browser.mjs --shard ${{ matrix.part }}/6

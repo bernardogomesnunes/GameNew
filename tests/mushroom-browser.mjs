@@ -74,8 +74,9 @@ try {
     for (const [id, n] of Object.entries({ raw_meat: 2, vegetables: 1, potato: 1, dried_pale: 1 })) bag.add(id, n);
     g.startCauldron(at);
   });
-  await page.waitForSelector('.crucible-bar:not([hidden]) [data-load="hunters_stew"]');
-  await page.locator('[data-load="hunters_stew"]').click();
+  await page.waitForSelector('.crucible-bar:not([hidden]) [data-pick="hunters_stew"]');
+  await page.locator('[data-pick="hunters_stew"]').click();
+  await page.locator('[data-cook]').click();
   assert.equal(await page.evaluate(() => window.mush.bag.countOf('raw_meat')), 0, 'the meat went into the pot');
   assert.equal(await page.locator('.crucible-bar [data-mould]').count(), 0, 'a cauldron has no ingot or coin mould');
   await page.evaluate(() => window.__game.duilt.cauldrons.tick(40.1));

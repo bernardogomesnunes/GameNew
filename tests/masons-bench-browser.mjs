@@ -30,7 +30,7 @@ async function open(context, name) {
     game.ui.hideBlocker();
     const { Inventory } = await import('/src/items/Inventory.js');
     const bag = new Inventory();
-    bag.add('stone', 6); bag.add('cobblestone', 3);
+    bag.add('stone', 6); bag.add('cobblestone', 3); bag.add('carpentry_chisel', 1);
     game.duilt.inventory = bag;
     game.duilt.crafting.inventory = bag;
     const p = game.player.position;

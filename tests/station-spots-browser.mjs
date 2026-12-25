@@ -28,7 +28,7 @@ try {
     game.ui.hideBlocker();
     const { Inventory } = await import('/src/items/Inventory.js');
     const bag = new Inventory();
-    bag.add('wood', 10);
+    bag.add('wood', 10); bag.add('hammer_stone', 1);
     game.duilt.inventory = bag;
     game.duilt.crafting.inventory = bag;
     const p = game.player.position;

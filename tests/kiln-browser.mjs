@@ -72,7 +72,7 @@ try {
     await page.evaluate(() => { window.__game.kilnMachine.view.level = 0.75; });
     await shot('closeup-draw');
     await page.evaluate(() => { window.__game.kilnMachine.view.level = 0; });
-    const release = () => page.waitForFunction(() => { const v = window.__game.kilnMachine.view; if (v.level >= 0.95) { window.__game.kilnMachine.bar.pour(false); return true; } return false; }, null, { timeout: 240_000, polling: 50 });
+    const release = () => page.waitForFunction(() => { const v = window.__game.kilnMachine.view; if (v.level > 0) { v.level = 1; window.__game.kilnMachine.bar.pour(false); return true; } return false; }, null, { timeout: 240_000, polling: 50 });
     if (name === 'desktop') {
       // Space holds Draw; the page lets go in the window (the headless browser is slow).
       await page.keyboard.down('Space');

@@ -124,7 +124,7 @@ try {
   console.log('PASS the order is cancelled');
 
   // The market's own panel lists orders too.
-  await page.evaluate(() => { const d = window.__game.duilt; d.addSellOrder(window.sellCheck.marketId, 'stonemonger', 'fruit', 1, 1); });
+  await page.evaluate(() => { const d = window.__game.duilt; d.addSellOrder(window.sellCheck.marketId, 'stonemonger', 'apple', 1, 1); });
   await page.evaluate(() => { const g = window.__game, s = g.duilt.structures.structures.find((x) => x.id === window.sellCheck.marketId); g.ui.openBuilding(s, g.buildingActions(s)); });
   await page.waitForSelector('#building-body .order-row');
   assert.match(await page.textContent('#building-body'), /Talk to a trader to add one/);

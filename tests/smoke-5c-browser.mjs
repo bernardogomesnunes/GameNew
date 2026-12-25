@@ -224,9 +224,8 @@ try {
     d.structures.structures.push(f);
     d.inventory.add('axe', 1);
     g.ui.openBuilding(f, g.buildingActions(f));
-    const go = document.querySelector('[data-hand-go]');
+    const go = document.querySelector('[data-hand-tree]');
     R.hand = !!go;
-    if (go) { go.click(); for (let i = 0; i < 3; i++) go.click(); }
     R.rest = document.querySelector('[data-hand]')?.innerText.replace(/\n+/g, ' ') ?? '';
     R.overflow = document.documentElement.scrollWidth <= document.documentElement.clientWidth;
     return R;
@@ -240,7 +239,8 @@ try {
   assert.match(wiz.chip, /\d:\d\d/, 'a potion shows a timer');
   assert.ok(wiz.hat, 'the hat goes on');
   assert.ok(wiz.grace && wiz.graceToast === 1, 'old world: grace and one notice');
-  assert.ok(wiz.hand && /Resting/.test(wiz.rest), `hand work round ends in a rest (${wiz.rest})`);
+  // The forest's work is the tree itself now: Start sends you to cut it.
+  assert.ok(wiz.hand && /cut down a tree/i.test(wiz.rest), `hand work says what to do (${wiz.rest})`);
   assert.ok(wiz.overflow, 'no sideways scroll at 390 px');
   console.log('PASS wizard, shop, wand, cauldron, potion timer, hat, grace notice, hand work');
 

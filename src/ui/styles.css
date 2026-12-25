@@ -2723,6 +2723,7 @@ body.touch #bag-detail.lifted { position: sticky; bottom: calc(-1 * var(--panel-
 
 @media (max-width: 640px), (pointer: coarse) {
   body.touch :is(button.primary, button.secondary, button.danger, .tab-btn, .ctl-seg button, .tool-btn) { min-height: 44px; }
+  body.touch .counter-bar .counter-actions button { min-height: 56px; }
   body.touch .panel > :is(.panel-head) { min-height: 74px; } /* room for the cross, with or without a line under the name */
   body.touch .store-fold { min-height: 44px; }
   body.touch .menu-back { min-height: 44px; padding: 0 12px 0 0; font-size: 14px; }
