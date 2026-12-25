@@ -7,6 +7,8 @@ import { HomeScreen } from './HomeScreen.js';
 import { Panels } from './Panels.js';
 import { isDesktop } from './desktop.js';
 import { bindPanelWindows } from './PanelWindows.js';
+import { bindMenuZoom } from './menuZoom.js';
+import { TEXT_SIZES, COLOUR_SETS, applyReading } from '../config/reading.js';
 import { INTRO, ENDINGS, endingFor } from './StoryText.js';
 import { LazyStoryView } from './LazyStoryView.js';
 import { html, escapeHtml } from './html.js';
@@ -233,6 +235,7 @@ export class UIManager {
     this.panels.onOpen(() => this.updateHudVisibility());
     this.panels.onClose((id) => this.duiltUI?.onPanelClosed(id));
     this.panels.onClose(() => this.updateHudVisibility());
+    bindMenuZoom(root, this.panels);
     // The illustrated intro and endings: a panel of their own (ui/Story.js).
     this.story = new LazyStoryView(root, this.panels, {
       world: () => this.game.world,
@@ -482,6 +485,24 @@ export class UIManager {
             <div class="field-row" style="margin-top:10px">
               <button class="secondary" id="ctl-reset">Back to the defaults</button>
             </div>
+          </div>
+
+          <!-- LAUNCH-43 (config/reading.js). The buttons are .ctl-seg, so wireControls runs them. -->
+          <div class="menu-section" id="menu-reading" hidden>
+            <button class="menu-back" data-menu-back="1">${icon('chevron', 14)}<span>Menu</span></button>
+            <div class="ctl-seg-row"><span>Text size</span>
+              <div class="ctl-seg" data-seg="text">${TEXT_SIZES.map((t) => `<button data-val="${t.id}">${t.name}</button>`).join('')}</div>
+            </div>
+            <div class="ctl-seg-row"><span>Colours</span>
+              <div class="ctl-seg" data-seg="colours">${COLOUR_SETS.map((t) => `<button data-val="${t.id}">${t.name}</button>`).join('')}</div>
+            </div>
+            <div class="read-sample">
+              <span class="building-state good">Ready</span>
+              <span class="building-state bad">Raided</span>
+              <span class="cost-chip">4 Dirt</span>
+              <span class="cost-chip short">2 Iron</span>
+            </div>
+            <p class="dim for-touch">Pull two fingers apart on any menu to make it bigger. It goes back when you close it.</p>
           </div>
 
           <!-- The showcase (world/showcase.js): a workshop tool, behind the switch. -->
@@ -3210,7 +3231,7 @@ export class UIManager {
         if (b) apply({ [seg.dataset.seg]: b.dataset.val });
       });
     }
-    this.q('#ctl-reset').addEventListener('click', () => { this.waitingFor = null; apply(structuredClone(DEFAULT_CONTROLS)); });
+    this.q('#ctl-reset').addEventListener('click', () => { this.waitingFor = null; const { text, colours, ...rest } = structuredClone(DEFAULT_CONTROLS); apply(rest); }); // text and colours have their own page
     // Waiting for a key: the next one pressed is the new binding. Escape
     // cancels, and is never itself bound — it's how you get out of things.
     window.addEventListener('keydown', (e) => {
@@ -3229,6 +3250,7 @@ export class UIManager {
    * — only classes on the body; styles.css moves everything.
    */
   applyTouchLayout(controls) {
+    applyReading(controls);
     for (const [cls, on] of Object.entries(touchLayoutClasses(controls))) document.body.classList.toggle(cls, on);
   }
 

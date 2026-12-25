@@ -59,6 +59,13 @@ export const MENU = [
     icon: 'sliders',
     blurb: 'Buttons and keys, field of view, look speed and volume.',
   },
+  // LAUNCH-43.
+  {
+    id: 'menu-reading',
+    name: 'Reading & colours',
+    icon: 'text',
+    blurb: 'Bigger text, and colours that work with colour blindness.',
+  },
   // PLAY-3 (owner, 22 November): Files (export and import) left Settings.
   {
     id: 'menu-profile',

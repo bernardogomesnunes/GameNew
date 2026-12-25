@@ -87,7 +87,7 @@ All movement keys can be changed in Settings, Controls and sound.
 | Claim ("What is this?") | C | Point at something you built and name it |
 | Buildings | B | Place a ready-made building |
 
-Other screens: Settings (Notifications, World details, Graphics, Controls and sound, Files), Designs (save and stamp your own builds), Roofs, Clear, and each trader's stall.
+Other screens: Settings (Notifications, World details, Graphics, Controls and sound, Reading and colours, Profile), Designs (save and stamp your own builds), Roofs, Clear, and each trader's stall.
 
 ### Phones and tablets
 
@@ -102,3 +102,12 @@ Other screens: Settings (Notifications, World details, Graphics, Controls and so
 - Tap an item to lift it, tap a slot to put it down, hold to split a stack.
 - Tools show a bar on the hotbar: green, amber, then red as they wear out.
 - Press F5 to see yourself in third person. You can change how your character looks in Settings.
+
+### Easier to read
+
+Settings, Reading & colours has two choices, kept on your device.
+
+- Text size: Normal, Large (15% bigger) or Largest (30% bigger). Words on the play screen grow by a third of that, so they stay inside their buttons.
+- Colours: Colour-blind safe shows yes in blue with a tick, and no in orange with a cross. Worn out tools and very low food turn striped.
+
+On a phone, pull two fingers apart on any menu to make it up to twice as big. It goes back to its size when you close it.

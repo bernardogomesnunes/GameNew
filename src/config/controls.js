@@ -61,6 +61,9 @@ export const DEFAULT_CONTROLS = {
   autoJump: 'off',    // 'on' | 'off'
   // The next goal, written on the play screen (LAUNCH-1).
   goalLine: 'on',     // 'on' | 'off'
+  // LAUNCH-43: text size and colours — see config/reading.js.
+  text: 'normal',     // 'normal' | 'large' | 'largest'
+  colours: 'normal',  // 'normal' | 'safe'
   // How you see the world, and how you look in it (playtest, P3) — see
   // config/avatar.js.
   view: 'first',      // 'first' | 'behind' | 'front'

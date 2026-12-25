@@ -1517,7 +1517,7 @@ More people can find and play it.
 
 | ID | Task | Who | Size | Status |
 |---|---|---|---|---|
-| LAUNCH-43 | **Text size, colour-blind mode, zoom in menus.**  | Claude | Medium | to do |
+| LAUNCH-43 | **Text size, colour-blind mode, zoom in menus.**  | Claude | Medium | done (#493): Settings, Reading & colours; three text sizes, blue and orange signals, two-finger zoom up to 2× |
 | LAUNCH-44 | **Gamepad.**  | Claude | Medium | to do |
 | LAUNCH-45 | **Portuguese and Spanish.** All texts move to one file first. | Claude, owner read them | Large | to do |
 | LAUNCH-46 | **A book of tales and secrets.** Shows found and missing pages of 23 tales and 9 secrets. | Claude | Medium | to do |

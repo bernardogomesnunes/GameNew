@@ -44,6 +44,7 @@ import { TRADERS, TRADERS_BY_ID, goodsFor, restockIn, tradersFor, buysFor, sellP
 import { icon } from './icons.js';
 import { pixelIcon } from './pixelIcons.js';
 import { bindSlotDrag } from './SlotDrag.js';
+import { rectOf } from './menuZoom.js';
 
 /** Two taps this close on one slot move the whole stack. */
 const DOUBLE_TAP_MS = 300;
@@ -2335,7 +2336,7 @@ export class DuiltUI {
     const info = btn.dataset.tipInfo;
     this.tip.innerHTML = `<strong>${escapeHtml(btn.dataset.tip)}</strong>${info ? `<span>${escapeHtml(info)}</span>` : ''}`;
     this.tip.hidden = false;
-    const r = btn.getBoundingClientRect();
+    const r = rectOf(btn);
     const t = this.tip.getBoundingClientRect();
     const left = Math.max(8, Math.min(window.innerWidth - t.width - 8, r.left + r.width / 2 - t.width / 2));
     const top = r.top - t.height - 8 >= 8 ? r.top - t.height - 8 : r.bottom + 8;
@@ -3417,7 +3418,7 @@ export class DuiltUI {
     const panel = el?.closest('.panel');
     if (!panel) return;
     const head = panel.querySelector('.panel-head')?.offsetHeight ?? 0;
-    const p = panel.getBoundingClientRect(), r = el.getBoundingClientRect();
+    const p = panel.getBoundingClientRect(), r = rectOf(el);
     const over = r.bottom - (p.bottom - 12), under = r.top - (p.top + head + 8);
     if (under < 0) panel.scrollTop += under;
     else if (over > 0) panel.scrollTop += Math.min(over, under);
