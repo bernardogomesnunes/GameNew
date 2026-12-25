@@ -265,7 +265,14 @@ export async function saveToCloud(name, { quiet = false, revision } = {}) {
 export async function restoreFromCloud(id, { silent = false } = {}) {
   if (!this.cloud) throw new Error('This build has no cloud configured.');
   if (!await this.takeWorldSession(id)) return false;
-  const data = await this.cloud.restore(id);
+  let data = await this.cloud.restore(id);
+  // LAUNCH-25: the last minutes before a crash, if the account still holds the
+  // save this device built them on. Saved elsewhere since: the newer save wins.
+  const kept = await this.local?.checkpointOf?.(id) ?? null;
+  const agreed = this.syncState.agreedFor(id);
+  if (kept && agreed && Number(agreed.revision) === Number(data.revision ?? 0)) {
+    try { data = { ...data, ...kept, world: restoreWorldSnapshot(kept.world), fromCheckpoint: true }; } catch { /* the account's copy it is */ }
+  } else if (kept) this.local.dropCheckpoint(id);
   this.worldIsLocal = false;
   this.loadFromData({
     world: data.world,
@@ -308,7 +315,7 @@ export async function restoreFromCloud(id, { silent = false } = {}) {
 
 /** The local half of restoreFromCloud — see openWorld for how the two get told apart. */
 export async function restoreFromLocal(id, { silent = false } = {}) {
-  const data = await this.local.restore(id);
+  const data = await this.local.restoreNewest(id);
   const world = restoreWorldSnapshot(data.world);
   this.worldIsLocal = true;
   keepOnDevice();

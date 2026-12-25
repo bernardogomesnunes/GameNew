@@ -22,6 +22,7 @@ import {LocalWorldWorker} from './LocalWorldWorker.js';
 
 const INDEX_KEY = 'voxelgame:local:index';
 const PROGRESSION_KEY = 'voxelgame:local:progression';
+const checkpointKey = (id) => `checkpoint:${id}`;
 const worldKey = (id) => `voxelgame:local:world:${id}`;
 
 let askedToKeep = false;
@@ -120,6 +121,32 @@ export class LocalWorlds {
     return { revision: payload.revision };
   }
 
+  /**
+   * LAUNCH-25: what changed since the last save, kept each minute, so a crash
+   * loses one minute. For any world, an account's too. It stands beside the
+   * real save: leaving without saving, saving and deleting throw it away.
+   * False when the store is busy or missing; the next minute tries again.
+   */
+  checkpoint(id, { world, name, mode, player, duilt, economy }) {
+    if(!this.store||this.storageError||this.store.busy)return false;
+    this.lastStamp=Math.max(Date.now(),(this.lastStamp??0)+1);
+    const state=structuredClone({mode,name:name||'Untitled world',
+      player:player?{x:player.position.x,y:player.position.y,z:player.position.z,yaw:player.yaw,pitch:player.pitch}:null,
+      duilt:duilt??null,economy:economy?.toJSON?.()??{},updatedAt:this.lastStamp});
+    this.checkpointed=id;
+    return this.store.request('checkpoint',{id:checkpointKey(id),payload:{...state,world:captureWorldSnapshot(world)}})
+      .then(()=>true,()=>false);
+  }
+  /** The checkpoint of a world, or null. */
+  checkpointOf(id){
+    if(!this.store||this.storageError)return Promise.resolve(null);
+    return this.store.request('load',{id:checkpointKey(id)}).then(data=>data?.world?data:null,()=>null);
+  }
+  dropCheckpoint(id){
+    if(!id||!this.store||this.storageError)return Promise.resolve(false);
+    return this.store.request('delete',{id:checkpointKey(id)}).then(()=>true,()=>false);
+  }
+
   // Browsers may stop workers during navigation or mobile suspension. Retain
   // the old synchronous best-effort checkpoint on those lifecycle events.
   // Normal gameplay saves never use this potentially expensive path.
@@ -127,6 +154,12 @@ export class LocalWorlds {
     const result=this.save(id,state,true);
     if(state.gamification)this.saveProgression(state.gamification.toJSON?.()??state.gamification);
     return result;
+  }
+
+  /** The newest of the save and the checkpoint: where you were a minute before a crash. */
+  async restoreNewest(id) {
+    const [data,kept]=[await this.restore(id),await this.checkpointOf(id)];
+    return kept&&kept.updatedAt>(data.updatedAt??0)?{...kept,fromCheckpoint:true}:data;
   }
 
   /** The full payload back, or throws — the same contract CloudWorlds.restore keeps. */
@@ -141,6 +174,7 @@ export class LocalWorlds {
     const newer=()=>ifUnchangedSince!==null&&(this.list().some(row=>row.id===id&&row.updatedAt>ifUnchangedSince)
       ||readLegacy(id)?.updatedAt>ifUnchangedSince);
     if(newer())return false;
+    this.dropCheckpoint(id);
     if(this.store&&this.storageError)throw new Error('Local storage is unavailable. Try deleting the world again when access is restored.');
     if(this.store&&!this.storageError)return this.store.request('delete',{id,ifUnchangedSince}).then(deleted=>{
       if(!deleted||newer())return false;

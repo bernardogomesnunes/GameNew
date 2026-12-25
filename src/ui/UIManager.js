@@ -40,6 +40,7 @@ import { nextPaint } from './loading.js';
 import { SHOWCASE_SPOTS, SHOWCASE_TIMES } from '../world/showcase.js';
 import { inPast } from '../world/past.js';
 import { isTurnstileEnabled, mountTurnstile } from '../net/turnstile.js';
+import { reportsOn, setReports } from '../net/reports.js';
 import { inFuture } from '../world/future.js';
 /** How far the map reaches in the Past or the Future, where it is read off loaded blocks. */
 const ERA_MAP_RADIUS = 150;
@@ -401,6 +402,9 @@ export class UIManager {
               </label>
               <label class="gfx-check">
                 <input type="checkbox" id="gfx-grass" /> Grass tufts
+              </label>
+              <label class="gfx-check">
+                <input type="checkbox" id="gfx-reports" /> Send anonymous crash and speed counts
               </label>
             </div>
             <div class="export-note" id="gfx-note" hidden></div>
@@ -3057,6 +3061,9 @@ export class UIManager {
     shadows.checked = g.shadows !== false;
     const grass = this.q('#gfx-grass');
     grass.checked = g.grass !== false;
+    const counts = this.q('#gfx-reports');
+    counts.checked = reportsOn();
+    counts.onchange = () => setReports(counts.checked);
 
     const apply = () => {
       const resolution = res.value === 'auto' ? 'auto' : Number(res.value);
