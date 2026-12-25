@@ -957,7 +957,7 @@ export class DuiltUI {
         <button class="primary hand-go" data-hand-tree>Start</button>`
         : st.ok && structure.type === 'quarry' ? `<p class="dim">Select your pickaxe, then tap the glowing crack in the rock face. 3 cracks give ${escapeHtml(describeMade(g.yields, (id) => itemName(id)))}.</p>
         <button class="primary hand-go" data-hand-quarry>Start</button>`
-        : st.ok && structure.type === 'temple' ? `<p class="dim">Watch the candles, light them in the same order, then hold Pray. It pays one load of devotion.</p>
+        : st.ok && structure.type === 'temple' ? `<p class="dim">Watch the candles, light them in the same order, then hold Pray. It pays one load of devotion, and half as much again if you light no wrong candle.</p>
         <button class="primary hand-go" data-hand-temple>Start</button>`
         : st.ok && structure.type === 'pen' ? `<p class="dim">Tend each animal: tap the nest twice, swipe the sheep, hold the cow, feed the pig. It pays one load of what your animals give.</p>
         <button class="primary hand-go" data-hand-pen>Start</button>`
@@ -1951,17 +1951,48 @@ export class DuiltUI {
         'The Stone King has named you Lord of the Sky. The dark god has what he wanted — and so, for now, do you.']
       : d.war?.stage === 'won'
         ? ['The Ten Rounds are over.', 'Ten times the Stone Kingdom came for you, and ten times it went home with nothing. Your walls stand; your people sleep easy.',
-          'Above your settlement at night, the white god\'s fireflies drift — his blessing on the land you held.']
+          'Above your settlement at night, the white god\'s fireflies drift — his blessing on the land you held.',
+          d.war.best ? `The King\'s captains have come back for you since. The highest round you have beaten is ${d.war.best}.` : 'The King\'s captains would still like a word. Sound a war horn if you want them back.']
         : null;
     if (!story) return '';
     const [head, ...rest] = story;
     return `<div class="finish-story"><p class="finish-line"><strong>${head}</strong></p>${rest.map((l) => `<p class="finish-line">${l}</p>`).join('')}</div>`;
   }
 
+  /** LAUNCH-38: what a Battle world's last battle came to. */
+  battleResultHtml(d) {
+    const t = d.battle.tally, n = (v, one, many = `${one}s`) => `${v} ${v === 1 ? one : many}`;
+    const rows = [
+      ['Days played', Math.max(1, Math.ceil(d.days))],
+      ['Armies beaten', t.won], ['Armies that beat you', t.lost],
+      ...d.battle.list.map((r) => [`${d.rivalName(r.id)} taken`, n(r.falls, 'time')]),
+      ['Gold won', t.gold],
+    ];
+    return `<div class="finish-story"><p class="finish-line"><strong>You won the battle.</strong></p>
+        <p class="finish-line">Three cities fell to you, and their three armies broke at your walls together.</p></div>
+      <ul class="finish-list" data-battle-result>${rows.map(([k, v]) => `<li>${escapeHtml(k)}<span class="finish-n">${v}</span></li>`).join('')}</ul>
+      <p class="finish-line dim">The world stays as it is. The rivals rebuild, and their armies will come again one at a time.</p>
+      <div class="building-actions">
+        <button class="primary" data-keep>Keep playing</button>
+        <button class="secondary" data-leave>Back to the worlds</button>
+      </div>`;
+  }
+
+  finishButtons(body) {
+    body.querySelector('[data-keep]').addEventListener('click', () => this.closePanel('panel-finish'));
+    body.querySelector('[data-leave]').addEventListener('click', () => this.onLeave?.());
+  }
+
   renderFinish() {
     const d = this.duilt;
     if (!d) return this.noWorld('#finish-body');
     const body = this.q('#finish-body');
+    if (d.battle?.last.stage === 'won' && this.battleResult) {
+      const sub = this.q('#finish-sub');
+      if (sub) sub.textContent = 'The last battle, won.';
+      body.innerHTML = this.battleResultHtml(d);
+      return void this.finishButtons(body);
+    }
     const sub = this.q('#finish-sub');
     const dark = d.skyFallen && d.ring === 'black';
     if (sub) sub.textContent = dark ? 'The dark path, to its end.' : d.war?.stage === 'won' ? 'The white path, to its end.' : 'Six ages, from thirty-two blocks to the whole map.';
@@ -1994,8 +2025,7 @@ export class DuiltUI {
         <button class="secondary" data-leave>Back to the worlds</button>
       </div>`;
 
-    body.querySelector('[data-keep]').addEventListener('click', () => this.closePanel('panel-finish'));
-    body.querySelector('[data-leave]').addEventListener('click', () => this.onLeave?.());
+    this.finishButtons(body);
   }
 
   // ---- the bag ----

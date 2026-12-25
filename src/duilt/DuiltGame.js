@@ -36,7 +36,7 @@ import { inCellar } from './Cellar.js'; // FOOD-7
 import { ITEM_FOR_BLOCK, ITEMS_BY_ID, ITEMS, itemName, isTool, isFood, stackLimit, migrateSavedItems } from '../config/items.js';
 import { MILESTONES } from '../config/skills.js';
 import { STRUCTURES, STRUCTURES_BY_ID, structuresForAge, hasLevels, producesAt, intervalAt, yieldAt, scaleProduce, forestYield, PRODUCTION_PACE, FOREST_WOODS } from '../config/structures.js';
-import { HandWork, isAxeItem, isPickaxeItem, QUARRY_ROUND, QUARRY_CRACKS, SWINGS, TREE_LOGS } from './HandWork.js'; // WORK-2
+import { HandWork, isAxeItem, isPickaxeItem, QUARRY_ROUND, QUARRY_CRACKS, SWINGS, TREE_LOGS, prayerPays } from './HandWork.js'; // WORK-2
 import { TAVERN_MAX_GOLD, tavernUnlocked, lockedText } from '../config/tavern.js'; // MINI-16
 import { afterRound as dartsAfter } from '../games/dartsRules.js'; // MINI-16
 import { AIR, BLOCKS_BY_ID, isFluid, doorPart, stationOf, JAR_BLOCK, SHELF } from '../config/blocks.js';
@@ -330,7 +330,7 @@ export class DuiltGame {
     // VIL-7: villagers ask only for what can be had at the current Age (all items in a sandbox).
     this.settlers.asksAllowed = (id) => allowedAt(this.age, this.sandbox)(id);
     // VIL-1: bedtime follows the day clock (Game keeps dayTime), except in a battle.
-    this.settlers.night = () => isBedtime(this.dayTime) && this.war?.stage !== 'fighting';
+    this.settlers.night = () => isBedtime(this.dayTime) && this.war?.live.stage !== 'fighting';
     this.jobs = new VillagerJobs({world,settlers:this.settlers,structures:this.structures,inventory:this.inventory,bus});
     this.lastCollect = Date.now();
   }
@@ -1963,14 +1963,15 @@ export class DuiltGame {
   /**
    * MINI-15: a temple's prayer was finished (3 verses, the hold). Pays one
    * devotion cycle at the temple's level (1, 1, 2, 2, 4) and rests one cycle
-   * / 1.5, the time a villager would take. Returns { ok, made, left } or
-   * { ok:false, reason, left? }.
+   * / 1.5, the time a villager would take. A prayer with no wrong candle
+   * (`clean`, LAUNCH-34) pays half as much again, rounded up, for the same
+   * rest. Returns { ok, made, left } or { ok:false, reason, left? }.
    */
-  prayRound(s) {
+  prayRound(s, clean = false) {
     if (s?.type !== 'temple') return { ok: false, reason: 'Nothing to work by hand here.' };
     const n = this.handProduces(s).devotion ?? 0;
     if (!(n > 0)) return { ok: false, reason: 'It makes nothing yet.' };
-    const r = this.handWork.finishMade(s, { devotion: n }, { items: n });
+    const r = this.handWork.finishMade(s, { devotion: prayerPays(n, clean) }, { items: n });
     if (r.ok) this.bus?.emit('structure:produced', { gained: r.made });
     return r;
   }

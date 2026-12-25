@@ -5,10 +5,11 @@
  * the ring — it will be harder to beat because you need to craft it while
  * you are being attacked").
  *
- * So the war is declared the moment you reach the last age, whatever ring
- * you bear or don't. Forge the Black Ring and the Stone King calls it off —
- * you're his now. Otherwise it's ten rounds at your walls, each one bigger,
- * and the tenth brings the Warlord.
+ * Since then Age 7 asks for a ring, so you bear one by Age 10. With the White
+ * Ring the war is declared as you reach it: ten rounds at your walls, each
+ * one bigger, and the tenth brings the Warlord. With the Black Ring the Stone
+ * King is your ally and none comes. (A world from before that rule may still
+ * be without a ring: it gets the war, and the Black Ring calls it off.)
  *
  * Times are in game days (DuiltGame.days: one turn of the clock, ~20
  * minutes of play). Each round is announced first — how many, and from
@@ -27,8 +28,8 @@ export const ROUND_GAP_DAYS = 0.15;
 export const WARN_DAYS = 0.05;
 /** A round lost comes again, this soon. */
 export const RETRY_DAYS = 0.25;
-/** What a round won is worth, in gold — more for the later ones. */
-export const ROUND_GOLD = (n) => 4 + n * 2;
+/** What a round won is worth, in gold: more for the later ones, up to 60. */
+export const ROUND_GOLD = (n) => Math.min(60, 4 + n * 2);
 
 /**
  * Who comes, round by round. `who` is [kind, count] — kinds from
@@ -57,9 +58,40 @@ export const ROUNDS = [
 
 export const LAST_ROUND = ROUNDS.length;
 
+/**
+ * LAUNCH-37: past the tenth round. The war is won and stays won, but a war
+ * horn calls the King's captains back, one round at a time. Each brings 2
+ * more than the last, from 22 at round 11 up to MOST at round 18 (a phone
+ * draws and moves every one of them); from there each round is a tenth
+ * tougher instead, up to TOUGHEST times the health.
+ */
+export const MOST = 36;
+export const TOUGHEST = 3;
+
+/** Who comes in round `n`, however far past the tenth: [[kind, count], ...]. */
+export function roundWho(n) {
+  if (n <= LAST_ROUND) return ROUNDS[n - 1].who;
+  const past = n - LAST_ROUND;
+  const total = Math.min(MOST, 20 + past * 2);
+  const catapults = Math.min(3, 1 + Math.floor(past / 3));
+  const archers = Math.floor((total - catapults - 1) / 3);
+  return [['soldier', total - catapults - 1 - archers], ['archer', archers], ['siege_catapult', catapults], ['ram', 1]];
+}
+
+/** How many times their usual health the people of round `n` have. */
+export function roundToughness(n) {
+  const past = n - LAST_ROUND - (MOST - 20) / 2;
+  return past <= 0 ? 1 : Math.min(TOUGHEST, 1 + past * 0.1);
+}
+
+/** "Round 3 of 10", or "Round 12" once the ten are behind you. */
+export function roundName(n) {
+  return n <= LAST_ROUND ? `Round ${n} of ${LAST_ROUND}` : `Round ${n}`;
+}
+
 /** How a round's company reads in a sentence: "3 bandits, 2 archers and a battering ram". */
 export function companyWords(n, names) {
-  const parts = ROUNDS[n - 1].who
+  const parts = roundWho(n)
     .filter(([kind]) => kind !== 'warbeast')
     .map(([kind, count]) => {
       const { one, many } = names[kind];

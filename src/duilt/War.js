@@ -13,9 +13,16 @@ import { FIRST_ROUND_DAYS, ROUND_GAP_DAYS, WARN_DAYS, RETRY_DAYS, LAST_ROUND } f
  *   fighting  round `round` is at your walls
  *   won       all ten beaten — the war is over, for good
  *   truce     you forged the Black Ring; the King called his army home
+ *
+ * Once it is won it stays won: the endings, the gifts and the cube all read
+ * `stage`. The rounds a horn calls after that (LAUNCH-37) are kept by a
+ * second War in `after`, which rests in 'peace' between them. `live` is
+ * whichever of the two has a round coming or at your walls.
  */
 export class War {
-  constructor() {
+  constructor({ after = false } = {}) {
+    this.isAfter = after;
+    this.after = after ? null : new War({ after: true });
     this.stage = 'peace';
     this.round = 1;     // the round coming next, or being fought
     this.due = 0;       // the day it sets out
@@ -24,6 +31,26 @@ export class War {
 
   get atWar() {
     return this.stage === 'waiting' || this.stage === 'warned' || this.stage === 'fighting';
+  }
+
+  /** The war with a round on or coming: the ten, or the ones called after them. */
+  get live() {
+    return this.after?.atWar ? this.after : this;
+  }
+
+  /** The highest round beaten after the ten, or 0. */
+  get best() {
+    return this.after && this.after.round > LAST_ROUND + 1 ? this.after.round - 1 : 0;
+  }
+
+  /** The horn after the war is won: the next round past the tenth is called. */
+  callBack(days) {
+    const a = this.after;
+    if (this.stage !== 'won' || !a || a.atWar) return false;
+    a.round = Math.max(a.round, LAST_ROUND + 1);
+    a.stage = 'waiting';
+    a.due = days + WARN_DAYS;
+    return true;
   }
 
   /** The last age reached: war, unless the Black Ring has already made you his. */
@@ -72,6 +99,11 @@ export class War {
   /** The round's over, one way or the other. Returns 'victory' after the tenth. */
   resolve(won, days) {
     if (this.stage !== 'fighting') return null;
+    if (this.isAfter) { // one round at a time: the next waits for the horn
+      if (won) this.round++; else this.lost++;
+      this.stage = 'peace';
+      return won ? 'won' : 'lost';
+    }
     if (!won) {
       this.lost++;
       this.stage = 'waiting';
@@ -97,17 +129,18 @@ export class War {
   }
 
   toJSON() {
-    return { stage: this.stage, round: this.round, due: this.due, lost: this.lost };
+    return { stage: this.stage, round: this.round, due: this.due, lost: this.lost, ...(this.after && this.after.round > LAST_ROUND ? { after: this.after.toJSON() } : {}) };
   }
 
   loadJSON(data) {
     const stages = ['peace', 'waiting', 'warned', 'fighting', 'won', 'truce'];
     this.stage = stages.includes(data?.stage) ? data.stage : 'peace';
-    this.round = Number.isInteger(data?.round) ? Math.min(Math.max(data.round, 1), LAST_ROUND) : 1;
+    this.round = Number.isInteger(data?.round) ? Math.min(Math.max(data.round, 1), this.isAfter ? 999 : LAST_ROUND) : 1;
     this.due = Number.isFinite(data?.due) ? data.due : 0;
     this.lost = Number.isInteger(data?.lost) ? data.lost : 0;
     // Nobody who was at your walls is saved, so a round you left mid-fight
     // comes again — announced, and soon.
     if (this.stage === 'fighting' || this.stage === 'warned') this.stage = 'waiting';
+    this.after?.loadJSON(this.stage === 'won' ? data.after : null);
   }
 }

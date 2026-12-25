@@ -118,7 +118,7 @@ import { SkyMist } from './render/SkyMist.js';
 import { MODE_WORDS as ARMY_WORDS } from './world/Army.js';
 import { INTRO } from './ui/StoryText.js';
 import { SOLDIER } from './world/Defenders.js';
-import { LAST_ROUND } from './config/war.js';
+import { roundName } from './config/war.js';
 import { WaterFlow, LavaFlow } from './world/WaterFlow.js';
 import { WANDERERS, NEWS } from './config/wanderers.js';
 import { TRADERS_BY_ID } from './config/traders.js';
@@ -881,6 +881,8 @@ export class Game {
   tickRivals(...args) { return GameWar.tickRivals.apply(this, args); }
   sendRivals(...args) { return GameWar.sendRivals.apply(this, args); }
   watchRivals(...args) { return GameWar.watchRivals.apply(this, args); }
+  sendLastBattle(...args) { return GameWar.sendLastBattle.apply(this, args); }
+  watchLastBattle(...args) { return GameWar.watchLastBattle.apply(this, args); }
   takeStandard(...args) { return GameWar.takeStandard.apply(this, args); }
   siegeBreak(...args) { return GameWar.siegeBreak.apply(this, args); }
   enemyThrows(...args) { return GameWar.enemyThrows.apply(this, args); }
@@ -3667,7 +3669,7 @@ export class Game {
     const d = this.duilt;
     if (!d || !this.dayCycle || this.sleeping) return false;
     if (daylightAt(this.dayCycle.time).day > 0.35) return void this.ui.toast({ kind: 'xp', title: 'You can only sleep at night' });
-    if (d.war?.stage === 'fighting') return void this.ui.toast({ kind: 'xp', title: 'No sleeping through a battle' });
+    if (d.war?.live.stage === 'fighting') return void this.ui.toast({ kind: 'xp', title: 'No sleeping through a battle' });
     const part = aimed && bedPart(aimed.block);
     if (!part) return false;
     d.firsts.add('slept');
@@ -4274,7 +4276,7 @@ export class Game {
         this.ui?.duiltUI?.renderMagic();
         this.ui?.duiltUI?.renderTraining();
         this.ui?.duiltUI?.renderGoalLine();
-        this.ui?.duiltUI?.renderWar(this.warTracking(), this.duilt.war.round, this.warComing());
+        this.ui?.duiltUI?.renderWar(this.warTracking(), this.duilt.war.live.round, this.warComing());
         this.ui?.duiltUI?.renderArmy();
         this.player.jumpScale = white ? WHITE_RING_JUMP : 1;
         if (this.duilt.boosted('p_jump')) this.player.jumpScale *= JUMP_POTION; // POT-5
@@ -4732,7 +4734,7 @@ export class Game {
         : !fights ? `${spec.about}${TALKERS.has(stranger.kind) ? ` · ${this.ui?.isTouch ? 'tap' : 'right click'} to talk` : ''}`
         : stranger.hp <= spec.fleeBelow ? `${spec.noun} — running for it`
           : stranger.hp < spec.hp ? `${spec.noun} — hurt, keep at it`
-            : stranger.war ? `${spec.about} — round ${stranger.round} of ${LAST_ROUND}, hit to fight`
+            : stranger.war ? `${spec.about} — ${roundName(stranger.round).toLowerCase()}, hit to fight`
               : stranger.raider ? 'a bandit, raiding — hit to fight' : spec.aboutHostile);
       return;
     }

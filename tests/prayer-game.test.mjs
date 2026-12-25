@@ -47,6 +47,12 @@ ok('findAltar takes an altar block in the region, else the floor middle', (() =>
     ok(`${names[tier]}: pays ${devotion} devotion and rests ${rest}`, r.ok && r.made.devotion === devotion && bag(g) - before === devotion && restText(r.left) === rest && g.handWork.left(s) === r.left);
   });
 }
+// LAUNCH-34: no wrong candle pays half as much again, for the same rest.
+[[2, 750], [2, 500], [3, 750], [3, 500], [6, 750]].forEach(([devotion, left], tier) => {
+  const { g, mk } = mkGame();
+  const r = g.prayRound(mk({ tier }), true);
+  ok(`level ${tier + 1} with no wrong candle: ${devotion} devotion, the same rest`, r.ok && r.made.devotion === devotion && bag(g) === devotion && r.left === left);
+});
 {
   const { g, mk } = mkGame();
   const s = mk();
@@ -135,6 +141,19 @@ const playVerse = (shell) => { untilInput(shell); for (const i of shell.round.ve
   ok('after the card Leave only closes and removes every mesh', t.events.left === 1 && geoms(t.sc) === 0 && bag(g) === 2);
 }
 
+{
+  const { g, mk } = mkGame();
+  const s = mk({ tier: 2 });
+  const t = mkShell(g);
+  t.shell.open(prayerGame, s);
+  t.shell.start();
+  for (let v = 0; v < 3; v++) playVerse(t.shell);
+  t.shell.keyHold(true);
+  run(t.shell, HOLD_SECONDS + 0.2);
+  ok('a round played with no wrong candle pays 3 at a Temple, and says 3', bag(g) === 3 && t.shell.result.made.devotion === 3 && prayerGame.made(t.shell.round ?? { phase: 'done', devotion: 2, mistakes: 0 }).devotion === 3);
+  t.shell.leave();
+}
+
 // --- Leave cancels, at once again ---------------------------------------------------
 {
   const { g, mk } = mkGame();
@@ -178,7 +197,7 @@ const playVerse = (shell) => { untilInput(shell); for (const i of shell.round.ve
   ok('a press in the hold phase holds; release lets go', t.shell.holding === true && (t.shell.pointerUp(), t.shell.holding === false));
   t.shell.pointerDown(0, 0);
   run(t.shell, HOLD_SECONDS + 0.2);
-  ok('4 devotion at the High Temple, rest 12:30', bag(g) === 4 && restText(g.handWork.left(t.shell.structure)) === '12:30');
+  ok('6 devotion at the High Temple with no wrong candle, rest 12:30', bag(g) === 6 && restText(g.handWork.left(t.shell.structure)) === '12:30');
 }
 {
   const { g, mk } = mkGame();

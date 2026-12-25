@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { buildChapel, candleGeometry } from '../render/ChapelSet.js';
 import { Glows, Shadows, falloff, flameGeometry } from '../render/gameKit.js';
 import { gameMaterial } from '../world/ChunkMesher.js';
+import { prayerPays } from '../duilt/HandWork.js';
 
 /**
  * MINI-15: the temple's praying game on the building shell (render/BuildingGame.js),
@@ -11,10 +12,11 @@ import { gameMaterial } from '../world/ChunkMesher.js';
  * arc in front of it.
  * Three verses: the candles light in an order (3, then 4, then 5), then dim;
  * tap them in the same order. A wrong candle puts the verse out and it is
- * shown again, with no penalty but time. After verse 3, hold Pray for 2
+ * shown again. After verse 3, hold Pray for 2
  * seconds while light rises from the altar. A finished round pays one cycle of
- * the temple's tier as devotion (DuiltGame.prayRound). Leave cancels: nothing
- * is paid or rested (owner, 12 December).
+ * the temple's tier as devotion (DuiltGame.prayRound), and half as much again
+ * with no wrong candle (LAUNCH-34). Leave cancels: nothing is paid or rested
+ * (owner, 12 December).
  */
 export const CANDLES = 5;
 /** Candles in each verse. */
@@ -219,10 +221,10 @@ export const prayerGame = {
     round.rays.material.opacity = 0.28 + 0.05 * Math.sin(round.time * 0.8) + 0.3 * k;
   },
 
-  made: (round) => (round.phase === 'done' ? { devotion: round.devotion } : {}),
+  made: (round) => (round.phase === 'done' ? { devotion: prayerPays(round.devotion, !round.mistakes) } : {}),
   progress: (round) => (round.verses.slice(0, round.verse).reduce((n, v) => n + v.length, 0) + round.entered + round.held) / PRAYER_STEPS,
   done: (round) => round.phase === 'done',
-  finish: (ctx, round) => ctx.game.prayRound(ctx.structure),
+  finish: (ctx, round) => ctx.game.prayRound(ctx.structure, !round.mistakes),
 
   hint(round) {
     switch (round.phase) {

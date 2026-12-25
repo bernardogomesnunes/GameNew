@@ -1467,9 +1467,13 @@ export class UIManager {
     // The end of a path: its illustrated ending first, then what you built.
     this.bus.on('duilt:won', () => {
       const which = endingFor(this.game.duilt);
+      this.duiltUI.battleResult = false;
       if (!which) return void this.openPanel('panel-finish');
       this.story.play(ENDINGS[which], { last: 'Continue', onDone: () => this.openPanel('panel-finish') });
     });
+
+    // LAUNCH-38: a Battle world's last battle won.
+    this.bus.on('duilt:battleWon', () => { this.duiltUI.battleResult = true; this.openPanel('panel-finish'); });
 
     this.bus.on('xp:gain', ({ amount, reason }) => {
       this.updateXp();
