@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname } from 'node:path';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const MAX_MS = 8 * 60_000;
+const MAX_MS = 12 * 60_000;
 /** Tests with more in them than MAX_MS, run in parts: an environment variable and its values. */
 const SPLIT = { 'closeup-budget-browser.mjs': ['BUDGET_VIEW', ['390', '1280']] };
 

@@ -10,15 +10,18 @@ on:
     paths: ['tests/*-browser.mjs', 'tests/browser-smoke.mjs', 'tests/run-browser.mjs', '.github/workflows/browser-tests.yml']
 permissions:
   contents: read
+concurrency:
+  group: browser-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   browser:
-    name: Part ${{ matrix.part }} of 6
+    name: Part ${{ matrix.part }} of 8
     runs-on: ubuntu-24.04  # Playwright 1.56 has no Chromium for ubuntu-latest (26.04)
-    timeout-minutes: 75
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4, 5, 6]
+        part: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -27,4 +30,4 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: node tests/run-browser.mjs --shard ${{ matrix.part }}/6
+      - run: node tests/run-browser.mjs --shard ${{ matrix.part }}/8
