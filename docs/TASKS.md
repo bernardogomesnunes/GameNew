@@ -86,7 +86,7 @@ formations (#264, raiders still count as enemies).
 | IMP-10 | Crafting interfaces, one per station (below). Step 1 (stations open their own recipes) is in `main`. Steps 3, 4 and 5 merged 31 October (#268, #269, #270). Code freeze for testing from 31 October. | in progress |
 | IMP-12 | Working logic: villagers working and building, building first (below). | answered 29 October: "Working logic is villagers working yes, and building. Building requires more attention I think." Start with villagers building; after IMP-10 |
 | TECH-WH | **PR #255, the Work Hall panel**, is open from before the rollback. Merge current `main` into it and recheck before merging. | done, merged 31 October as #255 |
-| SAVE-6a | Atomic saves (migration 0006): validated on the Neon branch `atomic-saves-validation`, not applied. Needs the owner's go, `VITE_ATOMIC_SAVES=true` in Vercel, a redeploy, then the migration. | waiting on the owner |
+| SAVE-6a | Atomic saves (migration 0006): validated on the Neon branch `atomic-saves-validation`, not applied. Needs the owner's go, `VITE_ATOMIC_SAVES=true` in Vercel, a redeploy, then the migration. | done: live since 25 December 2026 (migration 0006, `VITE_ATOMIC_SAVES=true` in `.env`) |
 | HOUSE-1 | Delete the old branches on GitHub's Branches page, `claude/voxel-sandbox-game-heuhyq` included. | owner action |
 
 Data change made during the incident: the cloud world "Testing new migration and
@@ -119,7 +119,7 @@ that an agent's later checkout has passed them. Re-fetch/recheck before work.
 | CRAFT-8 | done: the Counter's 3D sawing and dragging (CRAFT3D-1) and the bench close-ups with a timed hold (CRAFT3D-2 to 7) are the chosen interaction |
 | Partial: model-backed Battle | OLD-3; ASK-3 | Local LM Studio strategies work. Finish a separately configured authenticated hosted/mobile connection only after the owner supplies/chooses the endpoint arrangement; see `docs/local-ai.md`. |
 | Partial: multiplayer Battle | OLD-4 | Direct/LAN building and positions work. Remaining scope is combat/game-state synchronization and internet connectivity/relay. Do not present current co-op as complete Battle multiplayer. |
-| Blocked on database approval | TECH-1, TECH-5, TECH-14; ASK-5 | Review the prepared atomic-save/server-enforcement rollout and scaling work. Migration 0006 is not applied; atomic saves default off. Do not run migrations or activate production features without the owner's explicit approval. |
+| Database scaling | TECH-14; ASK-5 | Migrations 0001 to 0012 are live since 25 December 2026, checked saves included; the scaling work remains. Do not run migrations or activate production features without the owner's explicit approval. |
 | Owner / playtest decisions | OLD-5, TECH-16, HOUSE-1, HOUSE-3; sections 9–10 | Battle balance, any paid always-on database choice, optional Cline setup and approved branch cleanup remain. Physical-device checks include crafting, mobile world creation, inventory search and Storage Remote. ASK-1 is conditional on another save failure, not a current authentication blocker. |
 
 **Start safely:** read `AGENTS.md`, fetch main, check worktrees/status and open
@@ -682,11 +682,11 @@ supersede that historical review; do not repeat its already completed work.
 
 | ID | What | Who | Size | Status |
 |---|---|---|---|---|
-| TECH-1 | **Two devices overwrite each other.** Saving the same world from two devices: the last one wins, chunk by chunk, with no check. Matters as soon as you play one world on phone and computer. | Claude | M | migration 0006 and gated transport tested; 29 October: applied to a Neon copy of production, where the API role, the four save functions and the blocked direct writes checked out (a real signed-in save is untested). Production waits: set `VITE_ATOMIC_SAVES=true` in Vercel, redeploy, then apply 0006 within a minute or two of it (the live build has no fallback) |
+| TECH-1 | **Two devices overwrite each other.** Saving the same world from two devices: the last one wins, chunk by chunk, with no check. Matters as soon as you play one world on phone and computer. | Claude | M | done: live since 25 December 2026: an older copy is refused by the database. The first save with a real sign-in still has to be seen |
 | TECH-2 | **Check imported world files before loading.** Bound file size (128 MB), expanded terrain, light/smoke records, building footprints, inventories and designs. Reject malformed loader records and excessive stack expansion before replacing the open world. Keep valid version 1/2 exports, null train loads, omitted wear and large Granary crop counts compatible. Verified rejected imports preserve the world and real exports import via Chromium. | ChatGPT | S | done; integrated into main 21 October |
 | TECH-3 | **A security header for the site** (Content-Security-Policy, set in Vercel's config): only our own scripts and Neon may run or be called. | Claude | S | done; integrated into main 21 October |
 | TECH-4 | **Text put on screen escaped by default.** About 70 places write HTML; the ones that show your text are escaped by hand. One helper that always escapes, so a future change can't slip. | Claude | M | done; integrated into main 21 October |
-| TECH-5 | **Limit how often a client can write to the database.** | Claude | S | bounded client queue implemented; server enforcement prepared in 0006, not activated |
+| TECH-5 | **Limit how often a client can write to the database.** | Claude | S | done: live since 25 December 2026: 40 writes at once, then 4 a second for each account |
 | TECH-6 | **Make land in the background** (a Web Worker): background terrain generation and a bounded main-thread fallback are implemented. Meshing, uploads and rendering still require profiling; the worker does not establish that all streaming stutter is solved. | Claude | L | done for worker generation; integrated into main 21 October; remaining stalls are TECH-18/TECH-8 |
 | TECH-7 | **Smaller first download**: the game loads as one large file (1.4 MB on 6 October, more now). Load the war, story, Sky Kingdom and map code only when needed. Faster start-up. | Claude | M | map/story artwork load lazily; war/Sky module split remains |
 | TECH-8 | **Profile a long session and a war round** (30 minutes, a big settlement), fix the top three slowdowns or memory leaks. | Any agent; desktop measurements by ChatGPT in #241/#242 | M | partial: 30-minute baseline and three hot-path fixes #241; background local persistence #242 passes an 11-minute hardware run with two confirmed autosaves/restore. Repeat full 30 minutes on the new pipeline; remaining submission/meshing spikes and physical-iPhone profiling remain |
@@ -1295,7 +1295,7 @@ From `analysis-accounts.md`. ACCT-1 to ACCT-8 come before a public launch.
 | ACCT-15 | Teams (Neon Auth organization plugin) stay on for multiplayer (owner, 17 November). Safe once ACCT-4 is required. | decided |
 | ACCT-12 | Auth webhook and log export, alerts, an admin lookup for support. | done (#368, #369; Neon webhook on for user.created, endpoint answers 401 unsigned); owner setup left: GitHub secret ALERTS_DATABASE_URL and one test sign-up (`docs/analysis-accounts.md`, section ACCT-12 setup): `api/auth-webhook.js` (user.created, signature checked, one log line, no database writes); `scripts/check-save-failures.mjs` plus a daily GitHub Action (fails over 10 rows in 24 h); `scripts/admin-lookup.mjs` (email or id to worlds, chunks, last save, failures, chosen name). Log export is not available on this plan (`get_neon_auth_config` returns `logs_export` null), so it is skipped. Nothing works until the owner sets the Vercel variable, the GitHub secret and the Neon webhook |
 | ACCT-13 | Database capacity: compute awake, higher CU ceiling, `world_chunks.player_id`, region. | open, needs database approval |
-| ACCT-14 | Revision check so two devices on one world do not overwrite each other. | open |
+| ACCT-14 | Revision check so two devices on one world do not overwrite each other. | done: live since 25 December 2026 (migration 0006) |
 
 ## 14. Playtest notes (22 November)
 
@@ -1435,9 +1435,9 @@ No world is lost and nobody is signed out.
 | ID | Task | Who | Size | Status |
 |---|---|---|---|---|
 | LAUNCH-2 | **iPhone keeps the sign-in.** Sign-in runs through the game's own address. Same as PLAY-1. | Claude, owner test on your iPhone | Medium | done: `api/neon-auth.js` passes sign-in on, checked on the live site; everyone signs in once more. The owner confirms on the iPhone after a week |
-| LAUNCH-4 | **Two devices cannot overwrite each other.** Checked saves and write limits, migration 0006. Same as TECH-1 and ACCT-14. | Owner approve, Claude applies | Medium | waiting on the owner |
+| LAUNCH-4 | **Two devices cannot overwrite each other.** Checked saves and write limits, migration 0006. Same as TECH-1 and ACCT-14. | Owner approve, Claude applies | Medium | done: live since 25 December 2026. Five faults were fixed first; one also kept worlds made without an account from moving to it at sign-in |
 | LAUNCH-10 | **Newer sign-in library.** Neon library 0.7 to 0.9, then every sign-in path retested. | Claude | Medium | done: Neon library 0.9; every sign-in path retested against a stand-in server |
-| LAUNCH-19 | **Player names are filtered.** A blocked-word list, checked when a name is saved. | Claude | Small | done in the game (`src/net/nameWords.js`); the database half, migration 0011, waits on the owner |
+| LAUNCH-19 | **Player names are filtered.** A blocked-word list, checked when a name is saved. | Claude | Small | done: in the game (`src/net/nameWords.js`) and in the database (migration 0011, live since 25 December 2026) |
 | LAUNCH-20 | **Test addresses switched off.** The live sign-in stops accepting localhost. Same as ACCT-8. | Owner approve, Claude applies | Small | waiting on the owner |
 
 ### Stage D: See problems, earn trust
@@ -1446,7 +1446,7 @@ Faults reach us, and the legal pages exist.
 
 | ID | Task | Who | Size | Status |
 |---|---|---|---|---|
-| LAUNCH-6 | **Crash and speed reports.** Anonymous crash, frame rate and Age-reached counts. | Claude | Medium | done (#486): silent until the owner allows migration 0012 |
+| LAUNCH-6 | **Crash and speed reports.** Anonymous crash, frame rate and Age-reached counts. | Claude | Medium | done (#486), and migration 0012 is live since 25 December 2026: a test count from the live site arrived |
 | LAUNCH-7 | **Privacy page, terms and age check.** Same as ACCT-6. The reports in LAUNCH-6 are described there. | Claude drafts, owner approve | Medium | drafted (#485): waits on the owner for a name, a country, a contact email and a yes |
 | LAUNCH-21 | **Browser tests every night.** All 53 files run on GitHub. Tests older than the current game are updated. | Claude | Medium | done: `.github/workflows/browser-tests.yml`, 02:43 UTC, eight parts; also on a pull request that changes a browser test |
 | LAUNCH-22 | **Numbers from a real phone.** Speed, heat and memory on your iPhone. Same as TECH-18. | Owner, ten minutes | Small | waiting on the owner |

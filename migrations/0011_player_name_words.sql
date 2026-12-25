@@ -1,4 +1,4 @@
--- LAUNCH-19. Not applied to production yet: it waits for the owner.
+-- LAUNCH-19. Approved by the owner and applied on 25 December 2026.
 --
 -- Refuses player names that hold a blocked word. The game already refuses
 -- them (src/net/nameWords.js); this makes the database refuse them too, so a

@@ -54,10 +54,8 @@ being possible for a real row to be read as emptier than it actually is.
 
 ## Files
 
-The proposed, **unapplied** `0006_atomic_world_saves.sql` has a gated client and
-an explicit [review and deployment guide](atomic-saves.md). The already-live
-0005 size limits are currently missing from this folder and must be recovered
-before reviewing/application of 0006. No live migration was run for this work.
+`0001` to `0012` are all applied to the live database (25 December 2026).
+`scripts/check-migrations.mjs` checks this.
 
 - `0001_baseline.sql` — documents the schema as it already existed before
   this folder existed. **Do not run this against the live database** — it
@@ -79,17 +77,20 @@ before reviewing/application of 0006. No live migration was run for this work.
   the database instead of only by a player noticing and reporting it.
 
 - `0005_cloud_limits.sql` through `0007_world_sessions.sql`: see each file's header.
-- `0008_world_chunks_player_id.sql` — TECH-14, **not applied yet**. Adds
+- `0008_world_chunks_player_id.sql` — TECH-14. Adds
   `world_chunks.player_id` (filled by a trigger from the owning world), an
   index, and a second select policy. Old builds keep working unchanged.
-- `0009_delete_my_account_data.sql` — ACCT-5, **not applied yet**. One function,
+- `0009_delete_my_account_data.sql` — ACCT-5. One function,
   `delete_my_account_data(p_dry_run)`, that deletes the caller's worlds,
   chunks, progression, designs and player row. It takes no user id: it acts
   on `auth.user_id()` from the caller's own JWT.
-- `0010_player_names.sql` — ACCT-11, **not applied yet**. Table `player_names`
+- `0010_player_names.sql` — ACCT-11. Table `player_names`
   (keyed by auth user id, unique ignoring case) and functions
   `claim_player_name`, `my_player_name`, `player_name_available`. Writes go
   only through the claim function.
+- `0006_atomic_world_saves.sql` — checked saves and a write limit, see [atomic-saves.md](atomic-saves.md).
+- `0011_player_name_words.sql` — LAUNCH-19. A trigger that refuses names with a blocked word.
+- `0012_game_reports.sql` — LAUNCH-6. Daily counts of crashes, load times and speed.
 
 ## Checking the live database
 

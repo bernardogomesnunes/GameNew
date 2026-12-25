@@ -19,7 +19,7 @@ const env = import.meta.env ?? {};
 
 export const CLOUD = {
   neonUrl: (env.VITE_NEON_URL || '').replace(/\/$/, ''),
-  // Enable only after the reviewed 0006 migration has been applied.
+  // Checked saves (migrations/0006). A database without them gets the older kind.
   atomicSaves: env.VITE_ATOMIC_SAVES === 'true',
 };
 

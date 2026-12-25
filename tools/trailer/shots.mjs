@@ -18,7 +18,7 @@ export const CUT = [
   { id: 'sky', seconds: 4.4, text: 'And your old home is still up there', world: 'showcase' },
 ];
 /** The last card, made without the game: the name over the sky city, darkened. */
-export const END = { seconds: 2.4, title: 'DUILT', text: 'Free, in your browser' };
+export const END = { seconds: 2.4, title: 'DUILT', text: 'Play it in your browser' };
 
 /** Pictures for a store page: a shot and how far through it. */
 export const STILLS = [
