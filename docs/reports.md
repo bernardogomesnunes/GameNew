@@ -4,7 +4,7 @@ The deployed game counts five things: worlds started and Ages reached, load time
 Each count is a day, a kind, a label and a number. No account, address or device id is kept, and a day is deleted after 180 days.
 
 The path is `src/net/reports.js`, then `api/report.js`, then `add_game_reports()` from migration 0012.
-Until 0012 is applied the reports are dropped.
+Migration 0012 is live since 25 December 2026.
 
 Settings, Graphics has the switch "Send anonymous crash and speed counts".
 

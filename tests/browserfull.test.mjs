@@ -28,7 +28,7 @@ for(const succeeds of [true,false]){
     gamification:{toJSON:()=>({})},bus:{emit(){}},forgetCloudList(){},
     saveLocally(){return Game.prototype.saveLocally.call(this);},
     migrateLocalWorlds(){return Game.prototype.migrateLocalWorlds.call(this);},
-    cloud:{signedIn:true,async save(id,{world:saved}){
+    cloud:{signedIn:true,async list(){return[];},async save(id,{world:saved}){
       ok('local original remains until upload commits',store.has(id));
       ok('migration includes the current open-world edits',saved.getBlock(1,2,3)===4);
       uploaded++;if(!succeeds)throw new Error('Synthetic upload failure');return{revision:1};
@@ -48,7 +48,7 @@ delete globalThis.localStorage;
   const store=new LocalWorlds(),world=new World({sizeX:16,sizeZ:16,height:16});
   world.setBlock(1,2,3,4);store.save('changed',{world,name:'Before',mode:'creative'});
   const g={worldId:'changed',world,worldIsLocal:true,local:store,gamification:{toJSON:()=>({})},
-    cloud:{signedIn:true,async save(){world.setBlock(1,2,3,5);store.save('changed',{world,name:'After',mode:'creative'});return{revision:1};}}};
+    cloud:{signedIn:true,async list(){return[];},async save(){world.setBlock(1,2,3,5);store.save('changed',{world,name:'After',mode:'creative'});return{revision:1};}}};
   const moved=await Game.prototype.migrateLocalWorlds.call(g);
   ok('a newer local save during upload is retained rather than deleted',moved===0&&store.has('changed')&&store.restore('changed').name==='After'&&g.worldIsLocal);
   delete globalThis.localStorage;

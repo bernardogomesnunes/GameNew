@@ -2035,19 +2035,26 @@ export class Game {
     if (!this.cloud?.signedIn) return 0;
     if(this.worldIsLocal&&this.saving)await this.saving;
     await this.local.refresh?.();
-    let moved = 0;
+    let moved = 0, held = null;
     for (const row of this.local.list()) {
       try {
+        // The account checks the number: one past what it holds, 1 for a new world.
+        held ??= await this.cloud.list();
         const data = await this.local.restoreNewest(row.id);
         const world = restoreWorldSnapshot(data.world);
         const uploaded=await this.cloud.save(row.id, {
-          world, name: data.name, mode: data.mode, player: data.player,
-          gamification: this.gamification, economy: data.economy, duilt: data.duilt,
+          world, name: data.name, mode: data.mode, duilt: data.duilt, gamification: this.gamification,
+          // Written down as plain numbers; a save expects the live player and economy.
+          player: Number.isFinite(data.player?.y)
+            ? { position: { x: data.player.x, y: data.player.y, z: data.player.z }, yaw: data.player.yaw, pitch: data.player.pitch }
+            : null,
+          economy: { toJSON: () => data.economy ?? {} },
+          revision: (held.find((w) => w.id === row.id)?.revision ?? 0) + 1,
         });
         if(!uploaded||await this.local.delete(row.id,{ifUnchangedSince:data.updatedAt})===false)continue;
         if (this.worldId === row.id) this.worldIsLocal = false;
         moved++;
-      } catch { /* stays local; retried on the next sign-in */ }
+      } catch (err) { console.warn('[duilt] a world stays on this device for now', err); /* retried on the next sign-in */ }
     }
     return moved;
   }

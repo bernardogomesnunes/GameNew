@@ -55,6 +55,7 @@ try {
   const failedSave='00000000-0000-0000-0000-000000000014';
   await rpc('begin_world_save',[failedSave,world,2,1,metadata('Must roll back')]);
   await assert.rejects(rpc('stage_world_save',[failedSave,[{cx:0,cz:0,rle:bytesToHex(packRle([4,4095]))}]]),/Invalid saved chunk/);
+  await assert.rejects(rpc('stage_world_save',[failedSave,[{cx:0,cz:0,rle:'\\x'+'00'.repeat(2200000)}]]),error=>error.code==='PT413');
   await rpc('stage_world_save',[failedSave,chunk(4)]);
   await assert.rejects(rpc('commit_world_save',[failedSave]),/test_publish_limit/);
   const unchanged=(await db.query('select name,revision from public.worlds where id=$1',[world])).rows[0];
@@ -70,6 +71,18 @@ try {
   await rpc('delete_world_atomic',[world,2]);
   await assert.rejects(rpc('begin_world_save',['00000000-0000-0000-0000-000000000098',world,3,0,metadata('Resurrect')]),/deleted/);
   console.log('PASS SQL rejects cross-account access and null-revision deletes; deleted worlds cannot be resurrected');
+  // Lost connections leave unfinished saves behind; a fifth must still begin.
+  await db.exec("reset role; update public.player_write_budgets set tokens = 40; set role authenticated;");
+  const later='00000000-0000-0000-0000-000000000020';
+  for(let i=0;i<6;i++) assert.equal((await rpc('begin_world_save',[`00000000-0000-0000-0000-00000000003${i}`,later,0,0,metadata('Dropped')])).committed,false);
+  await db.exec('reset role;');
+  assert.equal((await db.query('select count(*)::int as n from public.world_save_sessions where committed_revision is null')).rows[0].n,4);
+  // An account is deleted the way 0009 does it: the player row first, the rest by cascade.
+  await db.query('insert into public.save_failures(player_id,message) values($1,$2)',[playerB,'mine']);
+  await db.exec("set test.user_id = 'B';");
+  await db.query('delete from public.players where id=$1',[playerB]);
+  await db.exec("set test.user_id = 'A'; set role authenticated;");
+  console.log('PASS SQL lets a fifth save begin after four were cut off, and an account be deleted');
   // Exhaust the server-side token bucket using valid auxiliary table writes.
   let limited=false;
   for(let i=0;i<80;i++) {
