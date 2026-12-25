@@ -482,6 +482,7 @@ export class UIManager {
             </div>
             <!-- Playtest, P3: how you see the world, and how you look in it. -->
             <div class="ctl-look" id="ctl-look"></div>
+            <div class="ctl-keys" id="ctl-pad" hidden></div>
             <div class="ctl-keys" id="ctl-keys"></div>
             <div class="field-row" style="margin-top:10px">
               <button class="secondary" id="ctl-reset">Back to the defaults</button>
@@ -1795,7 +1796,7 @@ export class UIManager {
       // refuses any other), so the button shows only there.
       this.renderHardness();
       const invite = this.q('#btn-invite-battle');
-      if (invite) invite.hidden = !this.game.duilt?.battle;
+      if (invite) invite.hidden = !this.game.duilt?.battle || !!import.meta.env?.VITE_PORTAL; // a games site allows no other servers
       // Always back at the index: reopening the menu and landing in whatever
       // section you left is a small mystery every time.
       this.showMenuSection(null);
@@ -3262,6 +3263,13 @@ export class UIManager {
       show();
     }, true);
     show();
+  }
+
+  /** LAUNCH-44: what the controller's buttons do, in Controls & sound. */
+  showPadHelp(rows) {
+    const el = this.q('#ctl-pad');
+    el.hidden = false;
+    el.innerHTML = rows.map(([name, does]) => `<div class="ctl-key"><b>${escapeHtml(name)}</b><span>${escapeHtml(does)}</span></div>`).join('');
   }
 
   /**

@@ -44,9 +44,11 @@ export function progressionAhead(a, b) {
 export async function withLoading(label, work, { world = true } = {}) {
   // SAVE-7: an unsent copy waits until this is done (sendUnsent).
   this.loadingWorld = (this.loadingWorld ?? 0) + 1;
+  this.portal?.hold(true);
   loadingShow(label, { world });
   await nextPaint();
   try {
+    if (world) await this.portal?.betweenWorlds((quiet) => this.sound.setLevels(quiet ? { volume: 0 } : this.controls)); // LAUNCH-48
     const ok = await work();
     if (ok === false) return ok;
     loadingProgress(50, 'Drawing the land…');
@@ -58,6 +60,7 @@ export async function withLoading(label, work, { world = true } = {}) {
     this.booting = false;
     loadingDone();
     this.loadingWorld -= 1;
+    this.portal?.hold(this.loadingWorld > 0);
   }
 }
 
