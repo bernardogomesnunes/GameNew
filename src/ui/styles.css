@@ -1869,6 +1869,10 @@ body.touch .ctl-keys { display: none; }
 .lore-page.locked { opacity: 0.6; border-style: dashed; }
 .lore-page.moment { border-left: 3px solid #e8c24a; }
 .lore-page.locked p { font-family: inherit; font-style: italic; color: var(--text-dim); }
+.lore-page.now { opacity: 1; border-color: var(--accent); }
+.lore-page.tale + .lore-count, .lore-page + .lore-count { margin-top: 16px; }
+.goal-band.secrets .ach-card .goal-band-count { margin-left: auto; font-size: 12px; font-family: inherit; }
+.lore-foot { font-size: 12.5px; }
 .lore-replay { margin-top: 8px; font-size: 12.5px; padding: 6px 12px; }
 
 /* The game's own yes/no (ui/Confirm.js): over everything, panels included. */

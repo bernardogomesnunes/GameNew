@@ -19,6 +19,7 @@ import { BOOK, BOOK_GROUPS, bookGroup } from '../duilt/Collection.js';
 import { TRADERS, CITY_TRADERS, buysFor } from '../config/traders.js';
 import { ago } from '../duilt/Notices.js';
 import { LORE, loreKnowledge } from '../config/lore.js';
+import { talesBook } from '../config/tales.js';
 import { GIVERS } from '../config/quests.js';
 import { MOMENTS } from '../config/moments.js';
 import { touchWords } from './touchWords.js';
@@ -2138,7 +2139,7 @@ export class UIManager {
         <div class="goal-band-head"><span>Secrets</span><span class="goal-band-count">${found} / ${secrets.length}</span></div>
         ${secrets.map((g) => (done.has(g.id)
           ? `<div class="ach-card done"><div class="ach-icon">${g.icon}</div><div class="ach-body"><div class="ach-name">${escapeHtml(g.name)}</div><div class="ach-desc">${escapeHtml(g.description)}</div></div><span class="ach-done" aria-label="Done">✓</span></div>`
-          : `<div class="ach-card locked secret"><div class="ach-icon">?</div><div class="ach-body"><div class="ach-name">A secret</div><div class="ach-desc">${escapeHtml(g.hint)}</div></div></div>`)).join('')}
+          : `<div class="ach-card locked secret"><div class="ach-icon">?</div><div class="ach-body"><div class="ach-name">A secret</div><div class="ach-desc">${escapeHtml(g.hint)}</div></div>${this.secretCount(g)}</div>`)).join('')}
       </div>`;
   }
 
@@ -2231,6 +2232,24 @@ export class UIManager {
     }));
   }
 
+  /** How far a secret has come, once it has started: "3 / 7". */
+  secretCount(g) {
+    const [n, of] = g.count?.({ duilt: this.game.duilt }) ?? [0, 0];
+    return n > 0 && n < of ? `<span class="goal-band-count">${n} / ${of}</span>` : '';
+  }
+
+  /** The tales (config/tales.js): the ones you've been told, word for word, and where the others are (LAUNCH-46). */
+  talesHtml(d) {
+    const book = talesBook(d.storyState(), d.heard);
+    const now = { messenger: 'A messenger is carrying this one. They stop at your settlement.', hermit: 'The hermit has this one for you now.' };
+    return [['messenger', 'Tales of the road'], ['hermit', 'The hermit\'s tales']].map(([who, title]) => {
+      const mine = book.filter((t) => t.who === who);
+      return `<div class="lore-count">${title}: ${mine.filter((t) => t.status === 'heard').length} of ${mine.length}</div>${mine.map((t) => (t.status === 'heard'
+        ? `<div class="lore-page tale"><p>${escapeHtml(t.line)}</p></div>`
+        : `<div class="lore-page tale locked${t.status === 'now' ? ' now' : ''}"><p>${escapeHtml(t.status === 'now' ? now[who] : t.hint)}</p></div>`)).join('')}`;
+    }).join('') + '<p class="dim lore-foot">One world never hears them all. Some belong to the white path, and some to the dark.</p>';
+  }
+
   renderLore() {
     const d = this.game.duilt;
     const tab = this.q('#lore-tab'), list = this.q('#lore-list');
@@ -2255,7 +2274,7 @@ export class UIManager {
         : `<div class="lore-page locked">
             <div class="lore-head"><span class="lore-icon">?</span>Unknown</div>
             <p>${escapeHtml(page.hint ?? '')}</p>
-          </div>`)).join('');
+          </div>`)).join('') + this.talesHtml(d);
     for (const b of list.querySelectorAll('[data-replay]')) {
       b.addEventListener('click', () => {
         const scenes = b.dataset.replay === 'intro' ? INTRO : ENDINGS[k.ending];

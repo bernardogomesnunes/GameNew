@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { readFileSync } from 'node:fs';
 import { World } from '../src/world/World.js';
 import { DuiltGame } from '../src/duilt/DuiltGame.js';
-import { TALES, pickTale } from '../src/config/tales.js';
+import { TALES, pickTale, talesBook } from '../src/config/tales.js';
 import { WANDERERS } from '../src/config/wanderers.js';
 
 /**
@@ -63,5 +63,16 @@ ok('but the hermit tells it again, in turn', new Set(again).size >= 3);
 
 ok('Place on the hermit: they talk', /if \(this\.hermitTarget\(\)\) return void this\.speakToHermit\(\);/.test(game) && /tap to speak/.test(WANDERERS.hermit.about));
 ok('a messenger brings the story half the time, while there\'s more to tell', /body: this\.messengerTale\(\) \?\? line/.test(game) && /if \(!d \|\| d\.sandbox \|\| Math\.random\(\) < 0\.5\) return null;\s*const t = d\.tale\('messenger'\);/.test(game));
+
+// --- in the book (LAUNCH-46) ---------------------------------------------------------------------
+
+{
+  const book = talesBook(at({ age: 3 }), new Set(['h_fell']));
+  const of = (id) => book.find((t) => t.id === id).status;
+  ok('every tale has its place in the book, and a hint', book.length === 23 && book.every((t) => t.hint?.endsWith('.')));
+  ok('heard, there to hear now, or still to come', of('h_fell') === 'heard' && of('h_gods') === 'now' && of('m_won') === 'later');
+  const ui = readFileSync(new URL('../src/ui/UIManager.js', import.meta.url), 'utf8');
+  ok('a tale not heard yet shows its hint, never its line', /t\.status === 'now' \? now\[who\] : t\.hint/.test(ui));
+}
 
 process.exit(f ? 1 : 0);
