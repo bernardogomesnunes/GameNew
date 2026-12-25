@@ -537,6 +537,23 @@ export function fitInsideLand(anchor, extent) {
   };
 }
 
+/** How far out a block still counts as the one you meant (LAUNCH-16). */
+const MEANT_REACH = 24;
+/** Not said again for this long: a held break asks many times a second. */
+const TOO_FAR_MS = 6000;
+
+/** Break with nothing in reach: if something is in line further out, says to step closer. */
+export function sayTooFar(now = performance.now()) {
+  if (now < (this.tooFarUntil ?? 0) || ITEMS_BY_ID.get(this.selectedItemId)?.weapon) return false;
+  const far = this.raycast(MEANT_REACH);
+  if (!far || isFluid(far.block)) return false;
+  this.tooFarUntil = now + TOO_FAR_MS;
+  const p = this.player.eyePosition();
+  const away = Math.round(Math.hypot(far.x + 0.5 - p.x, far.y + 0.5 - p.y, far.z + 0.5 - p.z));
+  this.ui.toast({ kind: 'xp', title: 'Too far, step closer', body: `It is ${away} blocks away. You reach ${REACH}.` });
+  return true;
+}
+
 export function raycast(reach = REACH) {
   const origin = this.player.eyePosition();
   const dir = this.player.lookDirection();
@@ -640,7 +657,7 @@ export function breakBlock() {
   if (this.hitBandit(hit)) return;
   if (this.catchFireflies(hit)) return;
   if (this.hitMob(hit)) return;
-  if (!hit || isFluid(hit.block)) { this.digTarget = null; return; }
+  if (!hit || isFluid(hit.block)) { this.digTarget = null; if (!hit) this.sayTooFar(); return; }
 
   let wornBy = null;
   if (this.duilt) {

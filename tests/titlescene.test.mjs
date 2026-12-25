@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { generateEndlessWorld } from '../src/world/StarterWorld.js';
 import { BIOMES } from '../src/config/biomes.js';
+import { DESIGN_FOR_STRUCTURE } from '../src/config/starterDesigns.js';
 import { MOBS_BY_ID } from '../src/config/mobs.js';
 import {
-  TITLE_SEED, TITLE_SITE, TITLE_HERDS, ORBIT, titlePlaceBlocks, orbitPose, orbitHeight, messengerPath,
+  TITLE_SEED, TITLE_SITE, TITLE_HERDS, ORBIT, titlePlaceBlocks, titleTownBlocks, TOWN, TOWNSFOLK, orbitPose, orbitHeight, messengerPath,
 } from '../src/world/titleScene.js';
 
 /**
@@ -38,6 +39,22 @@ const { blocks, places } = titlePlaceBlocks(site, (x, z) => gen.heightAt(x, z));
 ok('an old mine and a bandit camp are laid', places.map((p) => p.kind).sort().join() === 'camp,mine');
 ok('both close enough to be in the picture', places.every((p) => Math.hypot(p.x - site.x, p.z - site.z) < ORBIT.radius - 8));
 ok('and they come with their blocks', blocks.length > 300);
+
+// --- a finished town in the middle (LAUNCH-18) ------------------------------------
+const town = titleTownBlocks(site, (x, z) => gen.heightAt(x, z));
+const size = (b) => { const { blocks: bs } = DESIGN_FOR_STRUCTURE.get(b.structure); return [Math.max(...bs.map((c) => c.dx)), Math.max(...bs.map((c) => c.dz))]; };
+const boxes = [
+  ...TOWN.map((b) => { const [w, d] = size(b); return { id: b.structure, x0: b.dx, z0: b.dz, x1: b.dx + w, z1: b.dz + d }; }),
+  ...places.map((p) => ({ id: p.kind, x0: p.x - site.x - p.half, z0: p.z - site.z - p.half, x1: p.x - site.x + p.half, z1: p.z - site.z + p.half })),
+];
+const clash = [];
+boxes.forEach((a, i) => boxes.slice(i + 1).forEach((b) => { if (a.x0 <= b.x1 && b.x0 <= a.x1 && a.z0 <= b.z1 && b.z0 <= a.z1) clash.push(`${a.id}/${b.id}`); }));
+ok(`nothing stands in anything else (${clash.join(' ') || 'none'})`, !clash.length);
+ok('the town hall is in it, and homes', ['townhall', 'house', 'townhouse', 'market'].every((id) => TOWN.some((b) => b.structure === id)));
+ok('all of it inside the camera\'s circle', boxes.slice(0, TOWN.length).every((b) => Math.hypot(b.x0 / 2 + b.x1 / 2, b.z0 / 2 + b.z1 / 2) < ORBIT.radius - 4));
+const cells = new Map(town.blocks.map(([x, y, z, id]) => [`${x},${y},${z}`, id]));
+ok(`townsfolk stand on open ground (${TOWNSFOLK.length})`, TOWNSFOLK.every(([dx, dz]) => dz > 1 || !cells.get(`${site.x + dx},${town.y},${Math.floor(site.z + dz)}`)));
+ok(`and it is light to build (${cells.size} cells)`, cells.size < 40000);
 
 // --- animals, and who they are ------------------------------------------------
 ok('herds of real animals graze it', TITLE_HERDS.every((h) => MOBS_BY_ID.has(h.type)) && TITLE_HERDS.reduce((s, h) => s + h.n, 0) >= 10);

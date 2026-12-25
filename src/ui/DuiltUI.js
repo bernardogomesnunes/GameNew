@@ -50,6 +50,7 @@ const DOUBLE_TAP_MS = 300;
 import { isDesktop } from './desktop.js';
 import { progress as levelProgress, attackOf } from '../duilt/Levels.js'; // VIL-4, VIL-6
 import { LEVELS } from '../config/levels.js';
+import { guideStep, WALKED } from '../duilt/guide.js';
 
 /**
  * The Duilt interface: the bag, the stomach, the claim menu and the goal list.
@@ -265,6 +266,8 @@ export class DuiltUI {
           <span class="vital-count" id="people-count">0</span>
           <span class="people-dot" id="people-dot" hidden></span><!-- PLAY-13 -->
         </button>
+        <!-- LAUNCH-1: the next thing to do (duilt/guide.js). A tap opens Goals. -->
+        <button type="button" id="goal-line" title="Goals" hidden><b></b><span></span><em></em></button>
       </div>
 
       ${renderPanels('duilt', {
@@ -1735,6 +1738,40 @@ export class DuiltUI {
         const names = all.map((id) => UNITS_BY_ID.get(id)?.name.toLowerCase()).filter(Boolean);
         this.bus.emit('toast', { kind: 'xp', title: `Training ${names.length === 1 ? 'a soldier' : `${names.length} soldiers`}`, body: names.join(', ') });
       });
+    }
+  }
+
+  /**
+   * The goal line (LAUNCH-1). Looked at twice a second, drawn only when what
+   * it says has changed.
+   */
+  renderGoalLine(now = performance.now()) {
+    const box = this.q('#goal-line');
+    const d = this.duilt;
+    if (!box || now < (this.goalLineAt ?? 0)) return;
+    this.goalLineAt = now + 500;
+    const p = this.game.player?.position;
+    if (d && p && d.age === 1 && !d.firsts.has('walked')) {
+      if (this.walkFrom?.d !== d) this.walkFrom = { d, x: p.x, z: p.z };
+      if (Math.hypot(p.x - this.walkFrom.x, p.z - this.walkFrom.z) >= WALKED) d.firsts.add('walked');
+    }
+    const step = this.game.controls?.goalLine === 'off' ? null : guideStep(d, { touch: this.touch, selected: this.game.selectedItemId });
+    const count = step?.need ? `${step.have} of ${step.need}` : '';
+    const key = step ? `${step.id}|${step.text}|${count}` : '';
+    if (key === this.goalLineKey) return;
+    const fresh = step && step.id !== this.goalLineId;
+    this.goalLineKey = key;
+    this.goalLineId = step?.id;
+    box.hidden = !step;
+    document.body.classList.toggle('has-goal-line', !!step);
+    if (!step) return;
+    box.children[0].textContent = `Age ${step.age}`;
+    box.children[1].textContent = step.text;
+    box.children[2].textContent = count;
+    if (fresh) { box.classList.remove('fresh'); void box.offsetWidth; box.classList.add('fresh'); }
+    if (!box.dataset.wired) {
+      box.dataset.wired = '1';
+      box.addEventListener('click', () => this.game.ui.openPanel('panel-stats'));
     }
   }
 
@@ -3435,7 +3472,12 @@ export class DuiltUI {
     // one opens it, with what goes in.
     const slim = this.touch && recipes.length > SLIM_OVER;
     if (slim) this.benchFirst ??= new Set(all.filter((r) => r.ok).map((r) => r.id));
-    const order = (rs) => (slim ? [...rs.filter((r) => this.benchFirst.has(r.id)), ...rs.filter((r) => !this.benchFirst.has(r.id))] : rs);
+    // LAUNCH-17: Age 1's pickaxe first until you have one, then what you can
+    // make, and turning one stone into another last.
+    const lesson = d.age === 1 && !d.sandbox && !d.noted('pickaxe') ? 'pickaxe' : null;
+    const made = (r) => recipes.some((o) => o !== r && o.output.id === r.output.id && !o.study && !r.study);
+    const rank = (r) => (r.id === lesson ? 0 : slim && this.benchFirst.has(r.id) ? 1 : slim && made(r) ? 3 : 2);
+    const order = (rs) => rs.map((r) => [rank(r), r]).sort((a, b) => a[0] - b[0]).map(([, r]) => r);
     list.innerHTML = spots
       + (machines.length ? `<div class="bench-machines"><h4 class="bench-group">Machines</h4><div class="recipe-grid">${this.recipeGridHtml(order(machines), { slim })}</div></div>` : '')
       + (rest.length ? `${machines.length ? '<h4 class="bench-group">Everything else</h4>' : ''}<div class="recipe-grid">${this.recipeGridHtml(order(rest), { slim })}</div>` : '');
@@ -3462,9 +3504,12 @@ export class DuiltUI {
     const d = this.duilt;
     // Four ways to a stone are four tiles called Stone: small, each says from what.
     const named = {};
-    if (slim) for (const r of recipes) if (!r.study) named[r.output.id] = (named[r.output.id] ?? 0) + 1;
+    for (const r of recipes) if (!r.study) named[r.output.id] = (named[r.output.id] ?? 0) + 1;
     return recipes.map((r) => {
-      const from = !r.study && named[r.output.id] > 1 ? `from ${Object.keys(r.inputs).slice(0, 2).map((id) => itemName(id).toLowerCase()).join(', ')}` : '';
+      const many = !r.study && named[r.output.id] > 1;
+      // A recipe with a name of its own ("Empty the bucket") says that.
+      const own = many && !r.name.startsWith(itemName(r.output.id)) ? r.name : null;
+      const from = many && !own ? `from ${Object.keys(r.inputs).slice(0, 2).map((id) => itemName(id).toLowerCase()).join(', ')}` : '';
       const opened = slim && this.benchOpen === r.id;
       const inputs = Object.entries(r.inputs).map(([id, n]) => {
         const have = d.inventory.countOf(id);
@@ -3478,7 +3523,7 @@ export class DuiltUI {
       // long it takes, Research rather than Make — and while it's going, a
       // bar and the time left instead of a button.
       const count = r.study ? `<b>Lv ${r.level}</b>` : r.output.count > 1 ? `<b>×${r.output.count}</b>` : '';
-      const name = r.study ? r.result : itemName(r.output.id);
+      const name = r.study ? r.result : own ?? itemName(r.output.id);
       const going = r.study ? d.researchProgress?.(r.station) : null;
       if (going && going.id === r.id) {
         return `
