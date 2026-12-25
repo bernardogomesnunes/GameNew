@@ -44,6 +44,17 @@ You can save worlds in your browser, export them to a file, or sync them to your
 
 Battle worlds add three rival computer cities. Their armies begin after your first Barracks; see [Battle worlds](combat-and-war.md#battle-worlds).
 
+## Calm, Normal and Hard
+
+Pick one when you name a new world. Change it any time in Menu, World. Creative has no difficulty.
+
+| | Calm | Normal | Hard |
+|---|---|---|---|
+| Hunger | Half as fast | Usual | 1.4 times as fast |
+| What a blow takes | 0.6 times | Usual | 1.4 times |
+| Bandit raids | 35% of nights, 1 or 2 raiders | 70% of nights, 2 or 3 | Every night, 3 or 4 |
+| Attackers in a war round | 0.7 times | 20 in round 10 | 1.25 times |
+
 ## Controls
 
 ### Keyboard and mouse
@@ -56,6 +67,7 @@ All movement keys can be changed in Settings, Controls and sound.
 | Jump, swim up, fly up | Space |
 | Run, or fly faster | Left Ctrl (or double-tap forward) |
 | Sneak, swim down, fly down | Left Shift |
+| Sidestep, in a fight | Tap Left Shift |
 | Fly on and off | F |
 | Turn a roof or saved design | R |
 | Change view (your eyes, behind, in front) | F5 |
