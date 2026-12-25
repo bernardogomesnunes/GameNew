@@ -75,7 +75,7 @@ try {
 
   // The right code: signed in, panel closed.
   await page.fill('#cloud-code', '123456');
-  await page.waitForFunction(() => !document.querySelector('#panel-account')?.classList.contains('open')
+  await page.waitForFunction(() => document.querySelector('#panel-account').hidden
     && window.__game.cloudAuth.summary()?.email === 'new@duilt.test', null, { timeout: 15_000 });
 
   // Signing in to an unconfirmed account asks for the code too.
