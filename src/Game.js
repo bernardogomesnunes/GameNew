@@ -202,7 +202,7 @@ const EDIT_REBUILD_NOW = 4; // chunks an edit rebuilds on the spot; see remeshDi
  * thing. Leaving saves too, and so does putting the page away, so five minutes
  * is the most you can lose and only by a crash.
  */
-const AUTOSAVE_INTERVAL_MS = 5 * 60_000;
+const AUTOSAVE_INTERVAL_MS = 5 * 60_000, CHECKPOINT_INTERVAL_MS = 60_000;
 // The corner instrument doesn't need to track every step — a couple of
 // blocks of walking is never a new biome. Desktop only anyway (see
 // Minimap.js's own note), so this is dead weight on a phone regardless.
@@ -649,7 +649,7 @@ export class Game {
 
     this.wireInput();
     this.wireSaveOnLeave();
-    this.lastAutosave = performance.now();
+    this.lastAutosave = this.lastCheckpoint = performance.now();
     this.clock = new THREE.Clock();
     // What's behind the worlds screen the game opens on — see openTitle.
     this.openTitle();
@@ -741,6 +741,7 @@ export class Game {
   }
 
   wireSaveOnLeave(...args) { return GameSave.wireSaveOnLeave.apply(this, args); }
+  keepCheckpoint(...args) { return GameSave.keepCheckpoint.apply(this, args); }
   discardCurrentWorld(...args) { return GameSave.discardCurrentWorld.apply(this, args); }
   leaveWorld(...args) { return GameSave.leaveWorld.apply(this, args); }
   saveAndWait(...args) { return GameSave.saveAndWait.apply(this, args); }
@@ -1105,6 +1106,7 @@ export class Game {
         if (id === this.worldId) { this.discarded = true; this.pendingSave = false; }
         // Its unsent copy goes too, or the next startup uploads it again.
         this.dropSafeCopy(id);
+        this.local.dropCheckpoint?.(id);
         this.syncState.forget(id);
         if (this.local.has(id)) {
           await this.local.delete(id);
@@ -2013,7 +2015,7 @@ export class Game {
     let moved = 0;
     for (const row of this.local.list()) {
       try {
-        const data = await this.local.restore(row.id);
+        const data = await this.local.restoreNewest(row.id);
         const world = restoreWorldSnapshot(data.world);
         const uploaded=await this.cloud.save(row.id, {
           world, name: data.name, mode: data.mode, player: data.player,
@@ -4335,6 +4337,7 @@ export class Game {
       this.tickBow();
       this.gamification.tick(performance.now());
       if (this.autosaveOn() && performance.now() - this.lastAutosave > AUTOSAVE_INTERVAL_MS) this.saveNow();
+      else if (this.autosaveOn() && performance.now() - this.lastCheckpoint > CHECKPOINT_INTERVAL_MS) this.keepCheckpoint();
     }
 
     if (!playing) this.player.releaseKeys();
