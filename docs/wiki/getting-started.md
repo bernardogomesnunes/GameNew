@@ -95,6 +95,23 @@ Other screens: Settings (Notifications, World details, Graphics, Controls and so
 - Tap the world to break, attack or fill a bucket.
 - Place and Jump are on the right. You can swap sides in Settings.
 
+### Controller
+
+Connect it and press any button. Names are as on an Xbox pad.
+
+| Button | What it does |
+|---|---|
+| Left stick | Walk; press it to run |
+| Right stick | Look; press it to fly |
+| RT / LT | Break, hit, shoot, eat / place, open, talk |
+| A / B | Jump / sneak, or dodge in a fight |
+| X / Y | The action offered / bag |
+| LB, RB | Hotbar |
+| View / Menu | Every screen / Settings |
+| Up / left, right | Change view / turn what you are placing |
+
+In a menu the sticks and arrows move a highlight, A presses, B goes back, LB and RB change tabs, and the right stick scrolls. In the bag, X lifts a stack and A puts it down. At a crafting table or a mini game, the stick moves a pointer and A is your finger.
+
 ### Bag and hotbar
 
 - The first 9 bag slots are the hotbar.
