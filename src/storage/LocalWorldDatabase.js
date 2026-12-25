@@ -40,6 +40,11 @@ export async function localWorldOperation(type,args,yieldWork=null){
     };
     return()=>deleted;
   });
+  // LAUNCH-25: beside the world, never in the list. Only changed chunks: the
+  // rest of the land is made again from the seed.
+  if(type==='checkpoint'){
+    await transaction(['worlds'],'readwrite',tx=>tx.objectStore('worlds').put(args.payload,args.id));return true;
+  }
   if(type!=='save')throw new Error('Unknown local storage operation.');
   const {id,payload}=args;
   const previous=payload.world.chunks.some(c=>!c.data)
