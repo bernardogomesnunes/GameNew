@@ -79,7 +79,7 @@ try {
   await page.locator('[data-cook]').click();
   assert.equal(await page.evaluate(() => window.mush.bag.countOf('raw_meat')), 0, 'the meat went into the pot');
   assert.equal(await page.locator('.crucible-bar [data-mould]').count(), 0, 'a cauldron has no ingot or coin mould');
-  await page.evaluate(() => window.__game.duilt.cauldrons.tick(120.1));
+  await page.evaluate(() => window.__game.duilt.cauldrons.tick(300.1));
   await page.waitForSelector('.crucible-bar [data-pour]:not([disabled])');
   const served = await page.evaluate(() => {
     const m = window.__game.cauldronMachine, v = m.view;
@@ -87,7 +87,7 @@ try {
     return { stew: window.mush.bag.countOf('hunters_stew'), say: document.querySelector('.crucible-bar .counter-say').textContent };
   });
   assert.equal(served.stew, 2, `two Hunter's Stew in the bag (${served.say})`);
-  console.log("PASS a Cauldron cooked Hunter's Stew in 2 minutes and served 2 into the bag");
+  console.log("PASS a Cauldron cooked Hunter's Stew in 5 minutes and served 2 into the bag");
 
   assert.deepEqual(errors, []);
 } finally { await browser?.close(); await server.close(); }

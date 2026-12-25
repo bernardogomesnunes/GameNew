@@ -16,6 +16,8 @@ import { dirname } from 'node:path';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const MAX_MS = 8 * 60_000;
+/** Tests with more in them than MAX_MS, run in parts: an environment variable and its values. */
+const SPLIT = { 'closeup-budget-browser.mjs': ['BUDGET_VIEW', ['390', '1280']] };
 
 const args = process.argv.slice(2);
 const at = args.indexOf('--shard');
@@ -23,10 +25,11 @@ const [part, of] = at >= 0 ? args.splice(at, 2)[1].split('/').map(Number) : [1, 
 if (!(part >= 1 && part <= of)) { console.error('Use --shard 2/6'); process.exit(2); }
 const files = readdirSync(HERE).filter((f) => f.endsWith('-browser.mjs') || f === 'browser-smoke.mjs').sort()
   .filter((f) => !args.length || args.includes(f.replace('-browser.mjs', '')))
+  .flatMap((file) => { const [name, values] = SPLIT[file] ?? []; return name ? values.map((v) => ({ file, env: { [name]: v } })) : [{ file, env: {} }]; })
   .filter((_, i) => i % of === part - 1);
 
-const once = (file) => new Promise((done) => {
-  const child = spawn(process.execPath, [`${HERE}/${file}`], { cwd: dirname(HERE) });
+const once = ({ file, env }) => new Promise((done) => {
+  const child = spawn(process.execPath, ['--import', `${HERE}/browser-patience.mjs`, `${HERE}/${file}`], { cwd: dirname(HERE), env: { ...process.env, ...env } });
   let out = '';
   child.stdout.on('data', (d) => { out += d; });
   child.stderr.on('data', (d) => { out += d; });
@@ -35,11 +38,12 @@ const once = (file) => new Promise((done) => {
 });
 
 const failed = [];
-for (const file of files) {
+for (const test of files) {
+  const file = [test.file, ...Object.values(test.env)].join(' ');
   const t0 = Date.now();
-  let r = await once(file);
+  let r = await once(test);
   const again = !r.ok;
-  if (again) r = await once(file);
+  if (again) r = await once(test);
   const secs = Math.round((Date.now() - t0) / 1000);
   console.log(`${r.ok ? 'ok  ' : 'FAIL'} ${file} ${secs}s${again && r.ok ? ' (second try)' : ''}`);
   if (!r.ok) { failed.push(file); console.log(r.out.split('\n').filter((l) => !/THREE\.Clock/.test(l)).slice(-40).join('\n')); }
