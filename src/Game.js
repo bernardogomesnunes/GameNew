@@ -119,6 +119,8 @@ import { MODE_WORDS as ARMY_WORDS } from './world/Army.js';
 import { INTRO } from './ui/StoryText.js';
 import { SOLDIER } from './world/Defenders.js';
 import { roundName } from './config/war.js';
+import { RainView } from './render/RainView.js';
+import * as GameEvents from './game/GameEvents.js';
 import { DODGE_CAUSES } from './config/armour.js';
 import { difficulty as hardnessOf } from './config/difficulty.js';
 import { WaterFlow, LavaFlow } from './world/WaterFlow.js';
@@ -459,6 +461,7 @@ export class Game {
     this.markerView = new MarkerView(this.scene);
     this.projectileView = new ProjectileView(this.scene);
     this.fireflyView = new FireflyView(this.scene);
+    this.rainView = new RainView(this.scene); // LAUNCH-39
     this.guardianView = new GuardianView(this.scene);
     // The Stone Kingdom's rams, catapults and beast, and its arrows.
     this.armyView = new ArmyView(this.scene);
@@ -887,6 +890,8 @@ export class Game {
   tickRivals(...args) { return GameWar.tickRivals.apply(this, args); }
   sendRivals(...args) { return GameWar.sendRivals.apply(this, args); }
   watchRivals(...args) { return GameWar.watchRivals.apply(this, args); }
+  tickAgeEvents(...args) { return GameEvents.tickAgeEvents.apply(this, args); }
+  showAgeEvent(...args) { return GameEvents.showAgeEvent.apply(this, args); }
   fightNear(...args) { return GameWar.fightNear.apply(this, args); }
   dodgeTip(...args) { return GameWar.dodgeTip.apply(this, args); }
   sendLastBattle(...args) { return GameWar.sendLastBattle.apply(this, args); }
@@ -4401,6 +4406,7 @@ export class Game {
       this.duilt.finishResearch();
       this.duilt.tickMarches();  // PLAY-12
     }
+    this.tickAgeEvents(dt, playing);
     this.dayCycle.apply(this.camera, this.horizon);
     this.sunShadows.update(this.shadeCentre(), this.dayCycle.sunDir, this.mesher.shadeChanges);
     this.updateAir(dt);

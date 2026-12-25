@@ -72,6 +72,7 @@ export function placeFor(game, { paused = false } = {}) {
     island,
     kingdom,
     underground,
+    rain: game.rainView?.level ?? 0,
     // The dark path: the Black Ring taken.
     darkPath: !!(d && !d.sandbox && d.ring === 'black'),
     paused,

@@ -41,6 +41,7 @@ import { TAVERN_MAX_GOLD, tavernUnlocked, lockedText } from '../config/tavern.js
 import { afterRound as dartsAfter } from '../games/dartsRules.js'; // MINI-16
 import { AIR, BLOCKS_BY_ID, isFluid, doorPart, stationOf, JAR_BLOCK, SHELF } from '../config/blocks.js';
 import { WEAR_SLOTS, HIT_CAUSES, DODGE_CAUSES, FOE_CAUSES, throughArmour } from '../config/armour.js';
+import { AgeEvents, billFor } from './AgeEvents.js';
 import { DEFAULT_DIFFICULTY, difficulty } from '../config/difficulty.js';
 import { lootFor, LOOT } from './Loot.js';
 import { tradersFor, TRADERS_BY_ID, GOBLIN_SKIN, goodsFor, PURSE, sellPrice, buysFor, orderSlots, wornCoins } from '../config/traders.js';
@@ -190,6 +191,7 @@ export class DuiltGame {
     this.difficulty = DEFAULT_DIFFICULTY; // LAUNCH-36 (config/difficulty.js)
     this.dodging = () => false; // LAUNCH-35: Game says when you are mid sidestep
     this.dodgeTipTold = false;
+    this.ageEvents = new AgeEvents(); // LAUNCH-39
     this.foodTipTold = false; // FOOD-2: the once-only tip, told the first time food passes half its life
     // WORK-1: buildings make goods only while a villager works there. Worlds
     // saved before that get WORK_GRACE_DAYS of the old way (days to end on).
@@ -2859,6 +2861,33 @@ export class DuiltGame {
     return { ok: true };
   }
 
+  /** LAUNCH-39: this Age's event if it is due, else null. Never in Creative. */
+  ageEventDue() {
+    return this.sandbox ? null : this.ageEvents.next(this.age, this.days);
+  }
+
+  /** Whether you can pay for an answer ({ cost }) to an event. */
+  canAnswer(choice) {
+    return !!billFor(choice?.cost, this.inventory);
+  }
+
+  /**
+   * An event answered with `choice` (its `yes` or `no`, or null for a storm
+   * with neither): the cost goes, what it gives comes. { ok, gained } or
+   * { ok: false, reason } with nothing changed.
+   */
+  answerAgeEvent(event, choice) {
+    const bill = billFor(choice?.cost, this.inventory);
+    if (!bill) return { ok: false, reason: 'You don\'t have that with you.' };
+    this.inventory.spend(bill);
+    const gained = choice?.gives ? this.collect(choice.gives) : {};
+    if (choice?.mood) for (const p of this.settlers.people) if (Number.isFinite(p.mood)) p.mood = Math.min(100, p.mood + choice.mood);
+    if (event.crops) for (const c of this.crops.planted.values()) this.crops.compost(c.x, c.y, c.z);
+    this.ageEvents.finish(event.id);
+    this.bus?.emit('duilt:ageEvent', { event, choice, gained });
+    return { ok: true, gained };
+  }
+
   /** The numbers of this world's difficulty. */
   get hardness() {
     return difficulty(this.difficulty);
@@ -3371,6 +3400,7 @@ export class DuiltGame {
       foodTipTold: this.foodTipTold,
       difficulty: this.difficulty,
       dodgeTipTold: this.dodgeTipTold,
+      ageEvents: this.ageEvents.toJSON(),
       purses: { day: this.purses.day, spent: { ...this.purses.spent } },
       marketDay: this.marketDay,
       savedAt: Date.now(),
@@ -3494,6 +3524,7 @@ export class DuiltGame {
     this.foodTipTold = data.foodTipTold === true;
     this.difficulty = difficulty(data.difficulty).id;
     this.dodgeTipTold = data.dodgeTipTold === true;
+    this.ageEvents.loadJSON(data.ageEvents);
     // WORK-1: a save from before the rule has no mark: its buildings run on
     // their own for WORK_GRACE_DAYS more, with a notice. Later saves keep theirs.
     if (data.staffedWork === true) {
