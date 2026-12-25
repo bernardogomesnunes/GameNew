@@ -1,6 +1,6 @@
 import { BIOMES } from '../config/biomes.js';
 import { DESIGN_FOR_STRUCTURE } from '../config/starterDesigns.js';
-import { CALCADA, CALCADA_DARK } from '../config/blocks.js';
+import { CALCADA } from '../config/blocks.js';
 import { landmarkDesigns, landmarksFor } from './landmarks.js';
 
 /**
@@ -204,9 +204,7 @@ export function titleTownBlocks(site, heightAt) {
   const y = level(site.x + s.minX, site.z + s.minZ, site.x + s.maxX, site.z + s.maxZ);
   for (let dx = s.minX; dx <= s.maxX; dx++) {
     for (let dz = s.minZ; dz <= s.maxZ; dz++) {
-      // Pale stone with a small dark diamond every eight blocks.
-      const dark = Math.abs((dx + 64) % 8 - 4) + Math.abs(dz * 2 + 3) === 2;
-      out.push([site.x + dx, y - 1, site.z + dz, dark ? CALCADA_DARK : CALCADA]);
+      out.push([site.x + dx, y - 1, site.z + dz, CALCADA]);
     }
   }
   for (const b of TOWN) {
