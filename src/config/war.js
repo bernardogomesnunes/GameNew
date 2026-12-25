@@ -5,10 +5,11 @@
  * the ring — it will be harder to beat because you need to craft it while
  * you are being attacked").
  *
- * So the war is declared the moment you reach the last age, whatever ring
- * you bear or don't. Forge the Black Ring and the Stone King calls it off —
- * you're his now. Otherwise it's ten rounds at your walls, each one bigger,
- * and the tenth brings the Warlord.
+ * Since then Age 7 asks for a ring, so you bear one by Age 10. With the White
+ * Ring the war is declared as you reach it: ten rounds at your walls, each
+ * one bigger, and the tenth brings the Warlord. With the Black Ring the Stone
+ * King is your ally and none comes. (A world from before that rule may still
+ * be without a ring: it gets the war, and the Black Ring calls it off.)
  *
  * Times are in game days (DuiltGame.days: one turn of the clock, ~20
  * minutes of play). Each round is announced first — how many, and from

@@ -2,7 +2,7 @@
 
 Everything in the game, in lists. Look up an item, a building, a goal, a creature or a piece of the story.
 
-Duilt is a settlement game in a world of blocks. You are an exile from a kingdom that floats in the sky. You start on a small plot of land, build a settlement, and push back the border through twelve ages. Two kingdoms and two gods decide how your story ends.
+Duilt is a settlement game in a world of blocks. You fell from a kingdom that floats in the sky. You start on a small plot of land, build a settlement, and push back the border through twelve ages. Two kingdoms and two gods decide how your story ends.
 
 ## Pages
 

@@ -81,7 +81,7 @@ Raiders break blocks for real. A claimed building that loses blocks stops workin
 
 ## The war: the Ten Rounds
 
-The war begins the moment you reach **Age 10**, whichever ring you bear. The wall comes down and the Stone Kingdom declares war.
+The war begins the moment you reach **Age 10** with the **White Ring**. The wall comes down and the Stone Kingdom declares war. With the **Black Ring** no war comes: the Stone King is your ally, and your road leads to the Sky Kingdom.
 
 - The game cannot be finished while the war is on.
 - The first round comes half a game day after the declaration. The next comes about 3 minutes after you win one.
@@ -91,7 +91,6 @@ The war begins the moment you reach **Age 10**, whichever ring you bear. The wal
 - Villagers have 10 health and heal once a fight has passed them by. A villager who is killed is gone, and their bed waits for the next to come.
 - A round you lose (you fall) comes again about 5 minutes later. There is no game over. Raiders loot a share of your storehouses.
 - A round you win pays gold: 6 for round 1, up to 24 for round 10.
-- Forge the **Black Ring** and the Stone King calls his army home. The war is off. That is the dark path.
 
 | Round | Who comes |
 |---|---|
