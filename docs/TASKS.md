@@ -1521,7 +1521,7 @@ More people can find and play it.
 | LAUNCH-44 | **Gamepad.**  | Claude | Medium | done (#495): play, menus and mini games by controller; its file is only downloaded when one is connected |
 | LAUNCH-45 | **Portuguese and Spanish.** All texts move to one file first. | Claude, owner read them | Large | to do |
 | LAUNCH-46 | **A book of tales and secrets.** Shows found and missing pages of 23 tales and 9 secrets. | Claude | Medium | done (#494): the Lore tab lists all 23 tales, heard or with a hint; secrets count how far they are |
-| LAUNCH-47 | **Trailer and store pictures.** 30 seconds: axe, town, war, sky city. | Claude, owner approve | Medium | to do |
+| LAUNCH-47 | **Trailer and store pictures.** 30 seconds: axe, town, war, sky city. | Claude, owner approve | Medium | made: `node tools/trailer.mjs --out DIR` films it in the game and joins it, with nine store pictures; waits on the owner's yes |
 | LAUNCH-48 | **Portal build.** For Poki and CrazyGames, without sign-in. | Claude | Medium | built (#496): `npm run build:portal`; the owner opens the developer accounts (docs/portals.md) |
 | LAUNCH-49 | **Age rating forms.** Dice, beer and fighting are declared. | Owner, Claude prepares | Small | waiting on the owner |
 | LAUNCH-50 | **Name check.** A trademark search for "Duilt". | Owner | Small | waiting on the owner |
