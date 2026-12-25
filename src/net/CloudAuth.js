@@ -1,4 +1,4 @@
-import { CLOUD, isCloudConfigured } from './cloudConfig.js';
+import { CLOUD, isCloudConfigured, ownAuthUrl } from './cloudConfig.js';
 import { isOurBug, keepTrying } from './retry.js';
 import { captchaOptions } from './turnstile.js';
 
@@ -62,8 +62,10 @@ export class CloudAuth {
     if (this.client) return this.client;
     if (!this.configured) throw new Error('Cloud sync is not configured for this build.');
     const { createClient } = await import('@neondatabase/neon-js');
-    // One URL derives both the auth service and the Data API.
-    this.client = createClient(CLOUD.neonUrl);
+    // One URL derives both the auth service and the Data API. A deployed game
+    // reaches the auth service through its own address (see ownAuthUrl).
+    const url = ownAuthUrl();
+    this.client = createClient(CLOUD.neonUrl, url ? { auth: { url } } : undefined);
     return this.client;
   }
 

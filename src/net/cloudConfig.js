@@ -28,6 +28,17 @@ export function isCloudConfigured() {
 }
 
 /**
+ * LAUNCH-2: sign-in goes through the game's own address (api/neon-auth.js
+ * passes it on). The sign-in cookie then belongs to the site
+ * the player is on. From another site's address Safari drops it, and an
+ * iPhone was signed out between visits. Only a deployed build has the route:
+ * undefined elsewhere, and the library works the address out itself.
+ */
+export function ownAuthUrl(e = env, where = globalThis.location) {
+  return e.PROD && where?.protocol === 'https:' ? `${where.origin}/neon-auth` : undefined;
+}
+
+/**
  * Mirrors Neon's own derivation: `<endpoint>/<db>` becomes the auth host and the
  * Data API host by inserting a subdomain. Kept here rather than imported so the
  * Data API URL is available without pulling in the auth SDK.
