@@ -6,6 +6,7 @@ The game is a ladder of twelve **ages**. Each age has a few goals. Finish every 
 - Every goal counts. Goals from later ages stay locked until you reach them.
 - You cannot walk past your border until **Age 10**, when the wall comes down and the Stone Kingdom declares war.
 - The game cannot be finished while the war is on, and on the dark path it cannot be finished until the Sky Kingdom has fallen.
+- The play screen shows the next thing to do, under your hearts. Tap it to open Goals. Controls has a switch to hide it.
 - Open the Goals panel with **G** to see your current goals, with progress.
 
 ## All ages at a glance

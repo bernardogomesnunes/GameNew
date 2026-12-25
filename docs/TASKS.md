@@ -1422,11 +1422,11 @@ A new player always knows the next step.
 
 | ID | Task | Who | Size | Status |
 |---|---|---|---|---|
-| LAUNCH-1 | **A goal line on the play screen.** One line such as "Cut 5 logs: 2 of 5". A tap opens Goals. | Claude | Medium | next |
-| LAUNCH-15 | **Five first-day prompts.** Move, hold to break, open the bench, build shelter, sleep. Each leaves once done. | Claude | Medium | next |
-| LAUNCH-16 | **"Too far, step closer".** A message when the target is out of reach. | Claude | Small | next |
-| LAUNCH-17 | **A bench list that helps.** What you can make now comes first. The double Stone and Bucket entries get clear names. | Claude | Small | next |
-| LAUNCH-18 | **A better title scene.** A finished town or the sky city behind the menu. | Claude | Medium | next |
+| LAUNCH-1 | **A goal line on the play screen.** One line such as "Cut 5 logs: 2 of 5". A tap opens Goals. | Claude | Medium | done |
+| LAUNCH-15 | **Five first-day prompts.** Move, hold to break, open the bench, build shelter, sleep. Each leaves once done. | Claude | Medium | done |
+| LAUNCH-16 | **"Too far, step closer".** A message when the target is out of reach. | Claude | Small | done |
+| LAUNCH-17 | **A bench list that helps.** What you can make now comes first. The double Stone and Bucket entries get clear names. | Claude | Small | done |
+| LAUNCH-18 | **A better title scene.** A finished town or the sky city behind the menu. | Claude | Medium | done |
 
 ### Stage C: Sign-in and saves
 
@@ -1434,10 +1434,10 @@ No world is lost and nobody is signed out.
 
 | ID | Task | Who | Size | Status |
 |---|---|---|---|---|
-| LAUNCH-2 | **iPhone keeps the sign-in.** Sign-in runs through the game's own address. Same as PLAY-1. | Claude, owner test on your iPhone | Medium | to do |
+| LAUNCH-2 | **iPhone keeps the sign-in.** Sign-in runs through the game's own address. Same as PLAY-1. | Claude, owner test on your iPhone | Medium | next |
 | LAUNCH-4 | **Two devices cannot overwrite each other.** Checked saves and write limits, migration 0006. Same as TECH-1 and ACCT-14. | Owner approve, Claude applies | Medium | waiting on the owner |
-| LAUNCH-10 | **Newer sign-in library.** Neon library 0.7 to 0.9, then every sign-in path retested. | Claude | Medium | to do |
-| LAUNCH-19 | **Player names are filtered.** A blocked-word list, checked when a name is saved. | Claude | Small | to do |
+| LAUNCH-10 | **Newer sign-in library.** Neon library 0.7 to 0.9, then every sign-in path retested. | Claude | Medium | next |
+| LAUNCH-19 | **Player names are filtered.** A blocked-word list, checked when a name is saved. | Claude | Small | next |
 | LAUNCH-20 | **Test addresses switched off.** The live sign-in stops accepting localhost. Same as ACCT-8. | Owner approve, Claude applies | Small | waiting on the owner |
 
 ### Stage D: See problems, earn trust

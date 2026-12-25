@@ -1,0 +1,57 @@
+/**
+ * The goal line on the play screen (LAUNCH-1, LAUNCH-15): the one next thing
+ * to do, in a few words. Age 1 is taught a step at a time, down to which
+ * button; from Age 2 it is the first goal of your age still open. At night it
+ * says how to sleep, until you have done it once.
+ *
+ * Pure: it reads the settlement and returns { id, text, have, need, age }, or
+ * null when there is nothing to say. DuiltUI.renderGoalLine draws it.
+ */
+import { RECIPES_BY_ID } from '../config/recipes.js';
+import { isBedtime } from './sleepSpots.js';
+
+/** Blocks walked before the first prompt goes. */
+export const WALKED = 4;
+
+/** A goal's label without its explanation: "Raise a storehouse — your bag is not big enough". */
+const short = (label) => label.split(' — ')[0];
+
+/** Any tree counts as a first tree. Only oak logs make the first tools. */
+export const felled = (d) => ['wood', 'white_wood', 'dark_wood'].some((id) => d.noted(id));
+
+function lesson(d, touch, selected) {
+  const has = (id) => d.inventory.countOf(id);
+  if (!d.firsts.has('walked') && !felled(d)) {
+    return { id: 'walk', text: touch ? 'Drag the round stick to walk' : 'Walk with W, A, S and D' };
+  }
+  if (!felled(d)) {
+    return { id: 'wood', text: touch ? 'Aim the cross at a tree trunk and hold' : 'Aim at a tree trunk and hold the mouse button' };
+  }
+  if (!d.noted('pickaxe')) {
+    const { wood, stone } = RECIPES_BY_ID.get('pickaxe').inputs;
+    if (has('wood') < wood) return { id: 'logs', text: 'Cut oak logs, the brown trunks', have: has('wood'), need: wood };
+    if (has('stone') < stone) return { id: 'stone', text: 'Dig under the dirt for stone', have: has('stone'), need: stone };
+    return { id: 'pickaxe', text: touch ? 'Tap More, then Bench, and make a Stone Pickaxe' : 'Press E and make a Stone Pickaxe' };
+  }
+  if (!d.noted('water')) {
+    return { id: 'water', text: selected !== 'bucket' ? 'Pick the bucket in your bar, then find water'
+      : touch ? 'Aim at water and tap to fill the bucket' : 'Aim at water and click to fill the bucket' };
+  }
+  return null;
+}
+
+export function guideStep(d, { touch = false, selected = null } = {}) {
+  if (!d || d.sandbox) return null;
+  if (d.age === 1) {
+    const step = lesson(d, touch, selected);
+    if (step) return { age: 1, ...step };
+  }
+  if (d.age <= 4 && !d.firsts.has('slept') && isBedtime(d.dayTime) && d.structures.countOf('house') > 0) {
+    return { id: 'sleep', age: d.age, text: touch ? 'It is night: tap a bed to sleep' : 'It is night: right click a bed to sleep' };
+  }
+  const goals = d.ageGoals();
+  const next = goals.find((g) => !g.done);
+  if (!next) return null;
+  const [have, need] = (next.progress ?? '').split('/').map(Number);
+  return { id: `goal:${d.age}:${next.id}`, age: d.age, text: short(next.label), ...(need > 0 ? { have, need } : {}) };
+}

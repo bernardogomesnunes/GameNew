@@ -127,7 +127,7 @@ import { MobView } from './render/MobView.js';
 // The showcase (docs/history/plan-look-and-sound.md, section 1): see openShowcase.
 import { SunShadows } from './render/SunShadows.js';
 import { ShowcaseView } from './render/ShowcaseView.js';
-import { TITLE_SEED, TITLE_SITE, TITLE_TIME, TITLE_HERDS, titlePlaceBlocks, orbitPose, orbitHeight, messengerPath } from './world/titleScene.js';
+import { TITLE_SEED, TITLE_SITE, TITLE_TIME, TITLE_HERDS, titlePlaceBlocks, titleTownBlocks, TOWNSFOLK, orbitPose, orbitHeight, messengerPath } from './world/titleScene.js';
 import { SHOWCASE_SEED, SHOWCASE_TIMES, SHOWCASE_SPOTS_BY_ID, SHOWCASE_BUILDINGS, SHOWCASE_FIGURES, findShowcaseSite, flattenShowcase, placeBlocks, showcaseLabels, spotPose } from './world/showcase.js';
 import { Defenders } from './world/Defenders.js';
 import { WorldSession } from './storage/WorldSession.js';
@@ -808,6 +808,8 @@ export class Game {
   clearOfPlayer(...args) { return GameBuild.clearOfPlayer.apply(this, args); }
   fitInsideLand(...args) { return GameBuild.fitInsideLand.apply(this, args); }
   raycast(...args) { return GameBuild.raycast.apply(this, args); }
+
+  sayTooFar(...args) { return GameBuild.sayTooFar.apply(this, args); }
   toolAim(...args) { return GameBuild.toolAim.apply(this, args); }
   pointInFront(...args) { return GameBuild.pointInFront.apply(this, args); }
   blockAvailability(...args) { return GameBuild.blockAvailability.apply(this, args); }
@@ -2579,7 +2581,8 @@ export class Game {
     const gen = this.world.gen;
     const site = { ...TITLE_SITE, y: gen.heightAt(TITLE_SITE.x, TITLE_SITE.z) };
     const { blocks, places } = titlePlaceBlocks(site, (x, z) => gen.heightAt(x, z));
-    for (const [x, y, z, id] of blocks) if (this.world.getBlock(x, y, z) !== id) this.world.setBlock(x, y, z, id);
+    const town = titleTownBlocks(site, (x, z) => gen.heightAt(x, z));
+    for (const [x, y, z, id] of [...blocks, ...town.blocks]) if (this.world.getBlock(x, y, z) !== id) this.world.setBlock(x, y, z, id);
     this.syncMobs();
     // Herds out to graze, wandering as any herd does.
     for (const h of TITLE_HERDS) {
@@ -2601,6 +2604,12 @@ export class Game {
         this.wanderers.list.push(this.wanderers.person('bandit', x, camp.y, z, { landmark: lm, home: { x: camp.x + 0.5, z: camp.z + 0.5 } }));
       }
     }
+    // Townsfolk about the street, each near their own door.
+    TOWNSFOLK.forEach(([dx, dz], i) => {
+      const x = site.x + dx, z = site.z + dz;
+      const y = dz < 1 ? town.y : gen.heightAt(Math.floor(x), Math.floor(z));
+      this.wanderers.list.push(this.wanderers.person('citizen', x + 0.5, y, z + 0.5, { home: { x: x + 0.5, z: z + 0.5 }, n: i }));
+    });
     // Nobody comes for you here: no raids, no explorers of its own — the
     // messengers are sent by tickTitle, across the view.
     this.wanderers.untilExplorer = Infinity;
@@ -3654,6 +3663,7 @@ export class Game {
     if (d.war?.stage === 'fighting') return void this.ui.toast({ kind: 'xp', title: 'No sleeping through a battle' });
     const part = aimed && bedPart(aimed.block);
     if (!part) return false;
+    d.firsts.add('slept');
     // The bed's two halves, foot to head along its facing.
     const [dx, dz] = FACING_STEP[part.facing];
     const foot = part.head ? { x: aimed.x - dx, z: aimed.z - dz } : { x: aimed.x, z: aimed.z };
@@ -4256,6 +4266,7 @@ export class Game {
         this.ui?.duiltUI?.renderBoosts();
         this.ui?.duiltUI?.renderMagic();
         this.ui?.duiltUI?.renderTraining();
+        this.ui?.duiltUI?.renderGoalLine();
         this.ui?.duiltUI?.renderWar(this.warTracking(), this.duilt.war.round, this.warComing());
         this.ui?.duiltUI?.renderArmy();
         this.player.jumpScale = white ? WHITE_RING_JUMP : 1;

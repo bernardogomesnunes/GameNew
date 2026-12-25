@@ -440,6 +440,12 @@ export class UIManager {
               <div class="ctl-touch-preview" id="ctl-touch-preview" aria-hidden="true"></div>
             </div>
             <div class="ctl-seg-row ctl-autojump">
+              <span>Next goal on the play screen</span>
+              <div class="ctl-seg" data-seg="goalLine">
+                <button data-val="off">Off</button><button data-val="on">On</button>
+              </div>
+            </div>
+            <div class="ctl-seg-row ctl-autojump">
               <span>Auto jump: walking into a block hops you onto it</span>
               <div class="ctl-seg" data-seg="autoJump">
                 <button data-val="off">Off</button><button data-val="on">On</button>

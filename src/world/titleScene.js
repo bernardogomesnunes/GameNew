@@ -1,4 +1,6 @@
 import { BIOMES } from '../config/biomes.js';
+import { DESIGN_FOR_STRUCTURE } from '../config/starterDesigns.js';
+import { CALCADA, CALCADA_DARK } from '../config/blocks.js';
 import { landmarkDesigns, landmarksFor } from './landmarks.js';
 
 /**
@@ -10,10 +12,12 @@ import { landmarkDesigns, landmarksFor } from './landmarks.js';
  * whatever the spawn happened to be — usually the inside of a tree, blurred
  * under the panel.
  *
- * So: one fixed seed, and in it a meadow with water and woods in view. An
- * old mine is laid on one side of it and a bandit camp on the other, the
- * way world/landmarks.js lays them out in the wild; herds graze, bandits
- * sit round their fire, and messengers cross on their way somewhere. The
+ * So: one fixed seed, and in it a meadow with water and woods in view. A
+ * finished town stands in the middle (LAUNCH-18), in the game's own
+ * buildings: the first thing seen is what a player can build. An old mine is
+ * laid on one side of it and a bandit camp on the other, the way
+ * world/landmarks.js lays them out in the wild; herds graze, townsfolk walk
+ * the street, and messengers cross on their way somewhere. The
  * camera circles it slowly, high enough to see it all. It is scenery, not
  * a save — the same seed builds it again every time.
  *
@@ -44,17 +48,44 @@ export const ORBIT = { radius: 32, height: 16, clearance: 9, lapSeconds: 240 };
 
 /** Where the places stand, from the meadow's middle (x east, z south). */
 const PLACES = [
-  { kind: 'mine', dx: 17, dz: -9 },
-  { kind: 'camp', dx: -16, dz: 10 },
+  { kind: 'mine', dx: 20, dz: -12 },
+  { kind: 'camp', dx: -20, dz: 12 },
 ];
+
+/**
+ * The town: a building's own corner, from the meadow's middle. Every design
+ * has its door on its north side, so the row along the south of the street
+ * faces it.
+ */
+export const TOWN = [
+  { structure: 'house', dx: -11, dz: 2 },
+  { structure: 'townhall', dx: -3, dz: 1 },
+  { structure: 'townhouse', dx: 7, dz: 2 },
+  { structure: 'tavern', dx: 18, dz: 2 },
+  { structure: 'market', dx: -23, dz: -15 },
+  { structure: 'workshop', dx: -10, dz: -11 },
+  { structure: 'university', dx: 1, dz: -12 },
+  { structure: 'watchtower', dx: 12, dz: 14 },
+  { structure: 'pen', dx: -8, dz: 14, up: 1 },
+  { structure: 'farm', dx: 0, dz: 14 },
+  { structure: 'farm', dx: 5, dz: 14 },
+  { structure: 'farm', dx: 0, dz: 19 },
+  { structure: 'farm', dx: 5, dz: 19 },
+];
+/** The street, west to east, and the square in front of the town hall. */
+const STREET = { minX: -22, maxX: 25, minZ: -3, maxZ: 0 };
+/** Townsfolk, each walking about near where they start. */
+export const TOWNSFOLK = [[-16, -2], [-9, -1], [-1, -2], [1, -1], [5, -2], [11, -1], [20, -1], [3, 12.5]];
+/** Air cleared over a building: the watchtower is 18 high. */
+const CLEAR = 20;
 
 /** Animals put out to graze when it opens; more wander in after, as anywhere. */
 export const TITLE_HERDS = [
-  { type: 'sheep', n: 4, dx: 4, dz: 6 },
-  { type: 'cow', n: 3, dx: -6, dz: -6 },
-  { type: 'deer', n: 2, dx: 10, dz: 8 },
-  { type: 'chicken', n: 3, dx: -3, dz: 2 },
-  { type: 'pig', n: 2, dx: 6, dz: -3 },
+  { type: 'sheep', n: 4, dx: -6, dz: 24 },
+  { type: 'cow', n: 3, dx: -6, dz: -20 },
+  { type: 'deer', n: 2, dx: 6, dz: -22 },
+  { type: 'chicken', n: 3, dx: 13, dz: 24 },
+  { type: 'pig', n: 2, dx: 24, dz: 14 },
 ];
 
 const OPEN = new Set(['plains']);
@@ -147,6 +178,47 @@ export function titlePlaceBlocks(site, heightAt) {
     places.push({ kind: p.kind, x: cx, y, z: cz, half: d.half });
   }
   return { blocks: out, places };
+}
+
+/**
+ * The town, as [x, y, z, id]: a paved street, and each building on ground
+ * levelled to the land's middle height under it, its floor set in the ground
+ * so the door is level with the street.
+ */
+export function titleTownBlocks(site, heightAt) {
+  const out = [];
+  const level = (x0, z0, x1, z1) => {
+    const hs = [];
+    for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) hs.push(heightAt(x, z));
+    hs.sort((a, b) => a - b);
+    const y = hs[hs.length >> 1];
+    for (let x = x0; x <= x1; x++) {
+      for (let z = z0; z <= z1; z++) {
+        for (let gy = Math.min(heightAt(x, z), y - 1); gy < y; gy++) out.push([x, gy, z, gy === y - 1 ? 1 : 2]);
+        for (let gy = y; gy < y + CLEAR; gy++) out.push([x, gy, z, 0]);
+      }
+    }
+    return y;
+  };
+  const s = STREET;
+  const y = level(site.x + s.minX, site.z + s.minZ, site.x + s.maxX, site.z + s.maxZ);
+  for (let dx = s.minX; dx <= s.maxX; dx++) {
+    for (let dz = s.minZ; dz <= s.maxZ; dz++) {
+      // Pale stone with a small dark diamond every eight blocks.
+      const dark = Math.abs((dx + 64) % 8 - 4) + Math.abs(dz * 2 + 3) === 2;
+      out.push([site.x + dx, y - 1, site.z + dz, dark ? CALCADA_DARK : CALCADA]);
+    }
+  }
+  for (const b of TOWN) {
+    const { blocks } = DESIGN_FOR_STRUCTURE.get(b.structure);
+    const w = Math.max(...blocks.map((c) => c.dx)), d = Math.max(...blocks.map((c) => c.dz));
+    const x = site.x + b.dx, z = site.z + b.dz;
+    const by = level(x, z, x + w, z + d);
+    // One floor for the street and what stands on it; the rest sits on its own.
+    const floor = (b.dz <= STREET.maxZ + 2 && Math.abs(by - y) <= 2 ? y : by) - 1 + (b.up ?? 0);
+    for (const c of blocks) out.push([x + c.dx, floor + c.dy, z + c.dz, c.type]);
+  }
+  return { blocks: out, y };
 }
 
 /**
