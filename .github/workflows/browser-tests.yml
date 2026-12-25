@@ -1,10 +1,11 @@
 name: Browser tests
-# Every browser test, each night (LAUNCH-21). GitHub emails the repository
+# Every browser test, each Sunday (LAUNCH-21). GitHub emails the repository
 # watchers when a run fails. Can also be started by hand from the Actions tab,
 # and runs on a pull request that changes a browser test.
 on:
   schedule:
-    - cron: '43 2 * * *'
+    # Weekly: one run takes 166 of the 2,000 free minutes a private repository gets a month.
+    - cron: '43 2 * * 0'
   workflow_dispatch:
   pull_request:
     paths: ['tests/*-browser.mjs', 'tests/browser-smoke.mjs', 'tests/run-browser.mjs', '.github/workflows/browser-tests.yml']
