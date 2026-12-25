@@ -745,6 +745,7 @@ export class Game {
   leaveWorld(...args) { return GameSave.leaveWorld.apply(this, args); }
   saveAndWait(...args) { return GameSave.saveAndWait.apply(this, args); }
   saveNow(...args) { return GameSave.saveNow.apply(this, args); }
+  remindGuest(...args) { return GameSave.remindGuest.apply(this, args); }
   saveLocally(...args) { return GameSave.saveLocally.apply(this, args); }
   flush(...args) { return GameSave.flush.apply(this, args); }
   uploadFailed(...args) { return GameSave.uploadFailed.apply(this, args); }
@@ -2604,12 +2605,6 @@ export class Game {
         this.wanderers.list.push(this.wanderers.person('bandit', x, camp.y, z, { landmark: lm, home: { x: camp.x + 0.5, z: camp.z + 0.5 } }));
       }
     }
-    // Townsfolk about the street, each near their own door.
-    TOWNSFOLK.forEach(([dx, dz], i) => {
-      const x = site.x + dx, z = site.z + dz;
-      const y = dz < 1 ? town.y : gen.heightAt(Math.floor(x), Math.floor(z));
-      this.wanderers.list.push(this.wanderers.person('citizen', x + 0.5, y, z + 0.5, { home: { x: x + 0.5, z: z + 0.5 }, n: i }));
-    });
     // Nobody comes for you here: no raids, no explorers of its own — the
     // messengers are sent by tickTitle, across the view.
     this.wanderers.untilExplorer = Infinity;
@@ -2619,7 +2614,7 @@ export class Game {
       for (let y = this.world.height - 1; y > 0; y--) if (this.world.getBlock(x, y, z) !== AIR) return y;
       return 0;
     };
-    this.title = { site, eyeY: orbitHeight(site, topAt), t: 0, sent: 0, untilMessenger: 2 };
+    this.title = { site, town: town.y, eyeY: orbitHeight(site, topAt), t: 0, sent: 0, untilMessenger: 2 };
     this.showcaseTime(TITLE_TIME);
     this.tickTitle(0);
     return true;
@@ -2645,6 +2640,16 @@ export class Game {
     const far = { x: pose.eye.x, y: pose.eye.y + 40, z: pose.eye.z };
     this.mobs?.tick(dt, far);
     const middle = { x: tl.site.x, y: tl.site.y + 40, z: tl.site.z };
+    // Townsfolk about the street, each near their own door: once the loading
+    // screen has gone, which their figures would hold up.
+    if (!tl.peopled && dt > 0 && !this.booting && this.wanderers) {
+      tl.peopled = true;
+      for (const [dx, dz] of TOWNSFOLK) {
+        const x = tl.site.x + dx, z = tl.site.z + dz;
+        const y = dz < 1 ? tl.town : this.world.gen.heightAt(Math.floor(x), Math.floor(z));
+        this.wanderers.list.push(this.wanderers.person('citizen', x + 0.5, y, z + 0.5, { home: { x: x + 0.5, z: z + 0.5 } }));
+      }
+    }
     // A messenger on the road every so often, two at most.
     tl.untilMessenger -= dt;
     if (this.wanderers && tl.untilMessenger <= 0 && this.wanderers.count('messenger') < 2) {

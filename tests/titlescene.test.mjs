@@ -57,6 +57,7 @@ ok(`townsfolk stand on open ground (${TOWNSFOLK.length})`, TOWNSFOLK.every(([dx,
 ok(`and it is light to build (${cells.size} cells)`, cells.size < 40000);
 
 // --- animals, and who they are ------------------------------------------------
+ok('townsfolk come once the loading screen has gone', /if \(!tl\.peopled && dt > 0 && !this\.booting/.test(readFileSync(new URL('../src/Game.js', import.meta.url), 'utf8')));
 ok('herds of real animals graze it', TITLE_HERDS.every((h) => MOBS_BY_ID.has(h.type)) && TITLE_HERDS.reduce((s, h) => s + h.n, 0) >= 10);
 
 // --- the camera -----------------------------------------------------------------
