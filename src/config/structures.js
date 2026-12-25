@@ -709,7 +709,7 @@ export const STRUCTURES = [
     // actual item as requirement." So the hall costs a storage controller's
     // parts (CONTROLLER_PARTS, the same object the recipe reads) and hands
     // one over, built, once it stands — see DuiltGame.payGifts. Its own
-    // panel opens the stores too. Optional: no age goal asks for one.
+    // panel opens the stores too.
     id: 'townhall',
     name: 'Town Hall',
     icon: '🔔',
@@ -749,10 +749,12 @@ export const STRUCTURES = [
         say: () => 'Build it among your town, not out in a field',
       },
     ],
-    // The town's dues: a coin or so every couple of hours, the 12-a-day
-    // ceiling every building keeps to.
-    produces: { coin: 1 },
-    everySeconds: 7200,
+    // The town's dues (LAUNCH-33): 6 gold and 12 coins a day, under the
+    // ceiling every building keeps to. Struck at a foundry that is 72 coins,
+    // against 100 from a tavern, which needs its games played. At the last
+    // levels it is 282 against 300. Before this a hall paid 12 coins.
+    produces: { gold: 1, coin: 2 },
+    everySeconds: 14400,
     skill: 'politics',
   },
 

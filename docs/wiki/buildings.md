@@ -178,10 +178,10 @@ Where the town keeps its accounts. Comes with a storage controller that reaches 
 
 | Level | Name | Average output / game day | Storage slots | Level fee |
 | --- | --- | --- | --- | --- |
-| 1 | Humble Town Hall | 2.4 Coins | — | None |
-| 2 | Tended Town Hall | 4.8 Coins | — | 12 Oak Planks, 8 Cobblestone |
-| 3 | Thriving Town Hall | 7.2 Coins | — | 20 Oak Planks, 15 Coins |
-| 4 | Renowned Town Hall | 9.6 Coins | — | 4 Iron Ingot, 40 Coins |
+| 1 | Humble Town Hall | 1.2 Gold Ingot, 2.4 Coins | — | None |
+| 2 | Tended Town Hall | 2.4 Gold Ingot, 3.6 Coins | — | 12 Oak Planks, 8 Cobblestone |
+| 3 | Thriving Town Hall | 3.6 Gold Ingot, 6 Coins | — | 20 Oak Planks, 15 Coins |
+| 4 | Renowned Town Hall | 4.8 Gold Ingot, 8.4 Coins | — | 4 Iron Ingot, 40 Coins |
 
 ### Townhouse
 
