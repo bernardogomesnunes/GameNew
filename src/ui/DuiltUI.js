@@ -1951,7 +1951,8 @@ export class DuiltUI {
         'The Stone King has named you Lord of the Sky. The dark god has what he wanted — and so, for now, do you.']
       : d.war?.stage === 'won'
         ? ['The Ten Rounds are over.', 'Ten times the Stone Kingdom came for you, and ten times it went home with nothing. Your walls stand; your people sleep easy.',
-          'Above your settlement at night, the white god\'s fireflies drift — his blessing on the land you held.']
+          'Above your settlement at night, the white god\'s fireflies drift — his blessing on the land you held.',
+          d.war.best ? `The King\'s captains have come back for you since. The highest round you have beaten is ${d.war.best}.` : 'The King\'s captains would still like a word. Sound a war horn if you want them back.']
         : null;
     if (!story) return '';
     const [head, ...rest] = story;

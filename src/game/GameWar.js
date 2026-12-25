@@ -37,7 +37,7 @@ import { skyFor, skyAt, chainAt } from '../world/skyKingdom.js';
 import { CHAINS, SINK_DAYS } from '../duilt/SkyWar.js';
 import { AMBUSH } from '../duilt/Suspicion.js';
 import { MODE_WORDS as ARMY_WORDS, MARCH_DAYS } from '../world/Army.js';
-import { ROUNDS, LAST_ROUND, ROUND_GOLD, companyWords } from '../config/war.js';
+import { LAST_ROUND, ROUND_GOLD, companyWords, roundWho, roundName, roundToughness } from '../config/war.js';
 import { WANDERERS } from '../config/wanderers.js';
 // Game.js imports this file and this file imports Game.js: these are only read
 // inside functions, after both modules have loaded.
@@ -633,7 +633,7 @@ export function kingdomDirection() {
 export function tickWar() {
   const d = this.duilt;
   if (!d || d.sandbox || !this.wanderers) return;
-  const war = d.war;
+  const war = d.war.live;
   if (war.stage === 'fighting') {
     if (this.wanderers.warParty) this.watchRound();
     else this.sendRound();
@@ -651,7 +651,7 @@ export function tickWar() {
     this.ui?.toast({
       kind: 'challenge',
       title: `War horns to the ${dir}`,
-      body: `Round ${war.round} of ${LAST_ROUND}: ${companyWords(war.round, WANDERERS)}. They'll be at your border in about a minute.`,
+      body: `${roundName(war.round)}: ${companyWords(war.round, WANDERERS)}. They'll be at your border in about a minute.`,
     });
   } else if (what === 'start') {
     this.sendRound();
@@ -660,7 +660,7 @@ export function tickWar() {
 
 /** Between rounds: { seconds, away } until the next one sets out, or null. */
 export function warComing() {
-  const d = this.duilt, war = d?.war;
+  const d = this.duilt, war = d?.war?.live;
   if (!war || d.sandbox || war.stage === 'fighting') return null;
   const left = war.daysToNext(d.days);
   if (left == null) return null;
@@ -671,7 +671,7 @@ export function warComing() {
 
 /** IMP-22: the round's attackers from where you are, for the HUD; null when no round is on. */
 export function warTracking() {
-  const band = this.duilt?.war.stage === 'fighting' ? this.wanderers?.warParty?.band : null;
+  const band = this.duilt?.war.live.stage === 'fighting' ? this.wanderers?.warParty?.band : null;
   if (!band || !this.player) return null;
   // Flat look direction from the yaw (lookDirection() makes a new vector each call).
   const yaw = this.player.yaw;
@@ -682,17 +682,19 @@ export function warTracking() {
 
 /** The round that's due, at the edge of your land on the Stone Kingdom's side. */
 export function sendRound() {
-  const war = this.duilt.war;
+  const war = this.duilt.war.live;
   const home = this.settlementCentre();
   const k = this.wanderers.landmarks.find((l) => l.kind === 'kingdom');
   const towards = k ? { x: k.x, z: k.z } : { x: home.x, z: home.z - 1000 };
-  const band = this.wanderers.sendWarband(home, towards, this.duilt.territory.size / 2, ROUNDS[war.round - 1].who, war.round);
+  const band = this.wanderers.sendWarband(home, towards, this.duilt.territory.size / 2, roundWho(war.round), war.round);
   if (!band) return; // nowhere loaded to gather yet — next frame
+  const tough = roundToughness(war.round);
+  if (tough > 1) for (const p of band) p.hp = Math.round(p.hp * tough);
   this.wanderers.warParty = { round: war.round, band, died: false };
   const dir = compass(band[0].x - home.x, band[0].z - home.z);
   this.ui?.toast({
     kind: 'challenge',
-    title: `Round ${war.round} of ${LAST_ROUND} — they're here`,
+    title: `${roundName(war.round)}: they're here`,
     body: `${companyWords(war.round, WANDERERS)}, coming in from the ${dir}. Beat them back.`,
   });
 }
@@ -702,14 +704,15 @@ export function watchRound() {
   const party = this.wanderers.warParty;
   if (party.band.some((p) => !p.dead && !p.done)) return;
   this.wanderers.warParty = null;
-  const d = this.duilt, war = d.war, n = party.round;
+  const d = this.duilt, war = d.war.live, n = party.round, after = war.isAfter;
   const won = !party.died && !party.band.some((p) => p.escaped);
   const res = war.resolve(won, d.days);
   if (res === 'lost') {
     this.ui?.toast({
       kind: 'xp',
       title: `Round ${n} lost`,
-      body: party.died ? 'They beat you, and went home with what they came for. They\'ll be back.'
+      body: after ? 'They went home with what they came for. Sound a war horn to call the same round again.'
+        : party.died ? 'They beat you, and went home with what they came for. They\'ll be back.'
         : 'Some of them got away with what they took. They\'ll be back — the round comes again.',
     });
     return;
@@ -720,10 +723,19 @@ export function watchRound() {
     this.ui?.toast({
       kind: 'achievement',
       title: 'The dark army is broken',
-      body: `All ten rounds beaten, the Warlord with them. The raids are over for good — the white god's light is on your land. +${gold} gold`,
+      body: `All ten rounds beaten, the Warlord with them. The raids are over for good, and the white god's light is on your land. +${gold} gold. If you ever miss the fight, a war horn calls round ${LAST_ROUND + 1}.`,
     });
     d.endWhitePath();
     d.checkAgeAdvance();
+    this.editedAt = Date.now();
+    return;
+  }
+  if (after) {
+    this.ui?.toast({
+      kind: 'achievement',
+      title: `Round ${n} won, your best yet`,
+      body: `+${gold} gold. Round ${n + 1} brings ${companyWords(n + 1, WANDERERS)}. Sound a war horn when you're ready.`,
+    });
     this.editedAt = Date.now();
     return;
   }
@@ -1365,9 +1377,15 @@ export function blowHorn() {
   const d = this.duilt;
   if (!d || d.sandbox) return;
   this.sound?.horn();
-  const war = d.war;
+  if (d.war.callBack(d.days)) {
+    const n = d.war.after.round;
+    this.ui?.toast({ kind: 'challenge', title: 'The King\'s captains answer', body: `${roundName(n)}: ${companyWords(n, WANDERERS)}. They'll come in about a minute.` });
+    this.editedAt = Date.now();
+    return;
+  }
+  const war = d.war.live;
   if (!war.atWar) {
-    this.ui?.toast({ kind: 'xp', title: 'Your horn sounds over the hills', body: war.stage === 'won' ? 'Nobody answers. The war is over.' : 'Nobody answers — the Stone Kingdom isn\'t at war with you.' });
+    this.ui?.toast({ kind: 'xp', title: 'Your horn sounds over the hills', body: 'Nobody answers — the Stone Kingdom isn\'t at war with you.' });
     return;
   }
   if (war.stage === 'fighting') {
@@ -1375,7 +1393,7 @@ export function blowHorn() {
     return;
   }
   if (war.horn(d.days)) {
-    this.ui?.toast({ kind: 'challenge', title: 'You sounded the war horn', body: `Round ${war.round} of ${LAST_ROUND} answers. They'll come in about a minute.` });
+    this.ui?.toast({ kind: 'challenge', title: 'You sounded the war horn', body: `${roundName(war.round)} answers. They'll come in about a minute.` });
   } else {
     this.ui?.toast({ kind: 'xp', title: 'They\'re already coming', body: `Round ${war.round} is on its way` });
   }
