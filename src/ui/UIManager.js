@@ -40,6 +40,7 @@ import { nextPaint } from './loading.js';
 import { SHOWCASE_SPOTS, SHOWCASE_TIMES } from '../world/showcase.js';
 import { inPast } from '../world/past.js';
 import { isTurnstileEnabled, mountTurnstile } from '../net/turnstile.js';
+import { ACCOUNT_AGE, ageFromYear } from '../net/accountAge.js';
 import { reportsOn, setReports } from '../net/reports.js';
 import { inFuture } from '../world/future.js';
 /** How far the map reaches in the Past or the Future, where it is read off loaded blocks. */
@@ -576,6 +577,10 @@ export class UIManager {
             <div class="field-row">
               <input type="password" id="cloud-password" placeholder="Password" autocomplete="current-password" />
             </div>
+            <!-- LAUNCH-7: asked only when an account is made. The answer is checked here and sent nowhere. -->
+            <div class="field-row" id="cloud-birth-row" hidden>
+              <input type="text" id="cloud-birth" inputmode="numeric" maxlength="4" autocomplete="bday-year" placeholder="Year you were born" aria-label="Year you were born" />
+            </div>
             <!-- Right above the button, red and read out: a wrong password used
                  to show as small grey text under "Create an account instead",
                  where a phone's keyboard covers it (owner, 17 November). -->
@@ -587,7 +592,8 @@ export class UIManager {
             </div>
             <div class="export-note">
               <button class="home-link acct-link" id="btn-cloud-forgot">Forgot password?</button><br>
-              New here? <button class="home-link" id="btn-account-switch">Create an account instead</button>
+              <span id="account-new-lead">New here?</span> <button class="home-link" id="btn-account-switch">Create an account instead</button>
+              <br><span id="cloud-legal"><span id="cloud-legal-lead" hidden>By creating an account you accept the terms.<br></span><a href="/terms.html" target="_blank" rel="noopener">Terms</a> · <a href="/privacy.html" target="_blank" rel="noopener">Privacy</a></span>
             </div>
           </div>
 
@@ -2290,7 +2296,7 @@ export class UIManager {
       return [email, password];
     };
     // Typing again clears the red: the message was about what was there before.
-    for (const id of ['#cloud-email', '#cloud-password']) {
+    for (const id of ['#cloud-email', '#cloud-password', '#cloud-birth']) {
       this.q(id).addEventListener('input', () => this.clearAccountError());
     }
     // Enter in either box does what the button does.
@@ -2312,6 +2318,9 @@ export class UIManager {
       this.q('#btn-cloud-signin').textContent = creating ? 'Create account' : 'Sign in';
       this.q('#btn-account-switch').textContent = creating
         ? 'I already have an account' : 'Create an account instead';
+      this.q('#cloud-birth-row').hidden = !creating;
+      this.q('#cloud-legal-lead').hidden = !creating;
+      this.q('#account-new-lead').hidden = creating;
       this.q('#cloud-password').setAttribute('autocomplete', creating ? 'new-password' : 'current-password');
     };
     this.applyAccountMode = applyAccountMode;
@@ -2343,6 +2352,7 @@ export class UIManager {
     };
     this.q('#btn-cloud-signin').addEventListener('click', (e) => busy(e.currentTarget, async () => {
       const [email, password] = creds();
+      if (this.accountMode === 'create') this.checkBirthYear();
       // '' with the switch off, and then nothing extra is sent.
       const captcha = this.captcha?.token() ?? '';
       if (this.captchaStarted && !captcha) {
@@ -2785,12 +2795,25 @@ export class UIManager {
     void box.offsetWidth;
     box.classList.add('shake');
     const which = field ?? (/password|match/i.test(message) ? 'password' : /email/i.test(message) ? 'email' : null);
-    for (const f of ['email', 'password', 'code']) {
+    for (const f of ['email', 'password', 'code', 'birth']) {
       this.q(`#cloud-${f}`)?.setAttribute('aria-invalid', String(f === which));
     }
     const input = which && this.q(`#cloud-${which}`);
     if (input) { input.focus(); input.select?.(); }
     box.scrollIntoView?.({ block: 'nearest' });
+  }
+
+  /**
+   * LAUNCH-7: an account needs an age of 16. Neutral on purpose: it asks the
+   * year and does not say which answer opens the door. An answer that is too
+   * young holds until the page is loaded again.
+   */
+  checkBirthYear() {
+    const age = this.tooYoung ? 'young' : ageFromYear(this.q('#cloud-birth').value);
+    if (age === null) throw Object.assign(new Error('Type the year you were born, such as 1990.'), { field: 'birth' });
+    if (age !== 'young' && age >= ACCOUNT_AGE) return;
+    this.tooYoung = true;
+    throw Object.assign(new Error('You cannot make an account yet. You can play everything without one, and your worlds stay on this device.'), { field: 'birth' });
   }
 
   clearAccountError() {

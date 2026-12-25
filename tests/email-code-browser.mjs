@@ -53,6 +53,16 @@ try {
   await page.evaluate(() => { window.__game.ui.setAccountMode('create'); window.__game.ui.openPanel('panel-account'); });
   await page.fill('#cloud-email', user.email);
   await page.fill('#cloud-password', 'longenough1');
+  // LAUNCH-7: too young is refused before anything is sent, and stays refused.
+  await page.fill('#cloud-birth', String(new Date().getFullYear() - 10));
+  await page.click('#btn-cloud-signin');
+  await page.waitForSelector('#cloud-error:not([hidden])');
+  assert.match(await page.textContent('#cloud-error'), /play everything without one/);
+  await page.fill('#cloud-birth', '1990');
+  await page.click('#btn-cloud-signin');
+  await page.waitForSelector('#cloud-error:not([hidden])');
+  assert.equal(calls.includes('/sign-up/email'), false, 'nothing went to the sign-in service');
+  await page.evaluate(() => { window.__game.ui.tooYoung = false; });
   await page.click('#btn-cloud-signin');
   await page.waitForSelector('#cloud-code-step:not([hidden])', { timeout: 10_000 });
   assert.equal(await page.isHidden('#cloud-signed-out'), true, 'the email form steps aside');
