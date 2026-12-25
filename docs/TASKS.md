@@ -1497,7 +1497,7 @@ The long middle gets surprises.
 
 | ID | Task | Who | Size | Status |
 |---|---|---|---|---|
-| LAUNCH-39 | **One event in each Age.** A visitor, a storm or a feast. | Claude | Medium | to do |
+| LAUNCH-39 | **One event in each Age.** A visitor, a storm or a feast. | Claude | Medium | done (#492): Ages 2 to 9, two storms with rain, four visitors and two feasts |
 | LAUNCH-40 | **A first look outside.** A view from a watchtower at Age 4, or one trip with a trader at Age 6. | Owner decide | Medium | waiting on the owner |
 
 **After stage H: open beta.**
