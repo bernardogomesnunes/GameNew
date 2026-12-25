@@ -40,7 +40,9 @@ import { HandWork, isAxeItem, isPickaxeItem, QUARRY_ROUND, QUARRY_CRACKS, SWINGS
 import { TAVERN_MAX_GOLD, tavernUnlocked, lockedText } from '../config/tavern.js'; // MINI-16
 import { afterRound as dartsAfter } from '../games/dartsRules.js'; // MINI-16
 import { AIR, BLOCKS_BY_ID, isFluid, doorPart, stationOf, JAR_BLOCK, SHELF } from '../config/blocks.js';
-import { WEAR_SLOTS, HIT_CAUSES, throughArmour } from '../config/armour.js';
+import { WEAR_SLOTS, HIT_CAUSES, DODGE_CAUSES, FOE_CAUSES, throughArmour } from '../config/armour.js';
+import { AgeEvents, billFor } from './AgeEvents.js';
+import { DEFAULT_DIFFICULTY, difficulty } from '../config/difficulty.js';
 import { lootFor, LOOT } from './Loot.js';
 import { tradersFor, TRADERS_BY_ID, GOBLIN_SKIN, goodsFor, PURSE, sellPrice, buysFor, orderSlots, wornCoins } from '../config/traders.js';
 import { QUESTS, QUESTS_BY_ID } from '../config/quests.js';
@@ -186,6 +188,10 @@ export class DuiltGame {
     this.days = 0;
     // FOOD-1: the `days` value of the last spoil pass. Food ages only as this world's days pass.
     this.foodDay = 0;
+    this.difficulty = DEFAULT_DIFFICULTY; // LAUNCH-36 (config/difficulty.js)
+    this.dodging = () => false; // LAUNCH-35: Game says when you are mid sidestep
+    this.dodgeTipTold = false;
+    this.ageEvents = new AgeEvents(); // LAUNCH-39
     this.foodTipTold = false; // FOOD-2: the once-only tip, told the first time food passes half its life
     // WORK-1: buildings make goods only while a villager works there. Worlds
     // saved before that get WORK_GRACE_DAYS of the old way (days to end on).
@@ -1742,7 +1748,7 @@ export class DuiltGame {
     // starting full value, which is also what keeps the HUD bar honest
     // without needing its own sandbox check: full is full.
     if (!this.sandbox) {
-      this.hunger.tick(dtSeconds * this.skills.hungerRelief());
+      this.hunger.tick(dtSeconds * this.skills.hungerRelief() * this.hardness.hunger);
       this.hunger.exertion = Math.max(0, this.hunger.exertion - dtSeconds); // decays back to resting
       // Heals while you're fed, faster resting in a house.
       // IMP-45: the Dragon Axe held, you heal without eating, as fast as resting at home.
@@ -2855,6 +2861,38 @@ export class DuiltGame {
     return { ok: true };
   }
 
+  /** LAUNCH-39: this Age's event if it is due, else null. Never in Creative. */
+  ageEventDue() {
+    return this.sandbox ? null : this.ageEvents.next(this.age, this.days);
+  }
+
+  /** Whether you can pay for an answer ({ cost }) to an event. */
+  canAnswer(choice) {
+    return !!billFor(choice?.cost, this.inventory);
+  }
+
+  /**
+   * An event answered with `choice` (its `yes` or `no`, or null for a storm
+   * with neither): the cost goes, what it gives comes. { ok, gained } or
+   * { ok: false, reason } with nothing changed.
+   */
+  answerAgeEvent(event, choice) {
+    const bill = billFor(choice?.cost, this.inventory);
+    if (!bill) return { ok: false, reason: 'You don\'t have that with you.' };
+    this.inventory.spend(bill);
+    const gained = choice?.gives ? this.collect(choice.gives) : {};
+    if (choice?.mood) for (const p of this.settlers.people) if (Number.isFinite(p.mood)) p.mood = Math.min(100, p.mood + choice.mood);
+    if (event.crops) for (const c of this.crops.planted.values()) this.crops.compost(c.x, c.y, c.z);
+    this.ageEvents.finish(event.id);
+    this.bus?.emit('duilt:ageEvent', { event, choice, gained });
+    return { ok: true, gained };
+  }
+
+  /** The numbers of this world's difficulty. */
+  get hardness() {
+    return difficulty(this.difficulty);
+  }
+
   // ---- health ----
 
   /**
@@ -2863,6 +2901,8 @@ export class DuiltGame {
    */
   hurt(amount, cause, opts) {
     if (this.sandbox) return 0;
+    if (DODGE_CAUSES.has(cause) && this.dodging()) return 0;
+    if (FOE_CAUSES.has(cause) && amount > 0) amount = Math.max(1, Math.round(amount * this.hardness.blows));
     if (HIT_CAUSES.has(cause)) amount = this.absorb(amount);
     return this.health.hurt(amount, cause, opts);
   }
@@ -3358,6 +3398,9 @@ export class DuiltGame {
       days: this.days,
       foodDay: Math.round(this.foodDay * 10000) / 10000,
       foodTipTold: this.foodTipTold,
+      difficulty: this.difficulty,
+      dodgeTipTold: this.dodgeTipTold,
+      ageEvents: this.ageEvents.toJSON(),
       purses: { day: this.purses.day, spent: { ...this.purses.spent } },
       marketDay: this.marketDay,
       savedAt: Date.now(),
@@ -3479,6 +3522,9 @@ export class DuiltGame {
     // An old save has no `foodDay`: the first pass adds nothing and its food loads fresh.
     this.foodDay = Number.isFinite(data.foodDay) ? Math.min(data.foodDay, this.days) : this.days;
     this.foodTipTold = data.foodTipTold === true;
+    this.difficulty = difficulty(data.difficulty).id;
+    this.dodgeTipTold = data.dodgeTipTold === true;
+    this.ageEvents.loadJSON(data.ageEvents);
     // WORK-1: a save from before the rule has no mark: its buildings run on
     // their own for WORK_GRACE_DAYS more, with a notice. Later saves keep theirs.
     if (data.staffedWork === true) {

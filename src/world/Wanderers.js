@@ -136,6 +136,8 @@ export class Wanderers {
     this.nextId = 1;
     // POT-4: () => whether you are invisible.
     this.unseen = null;
+    // LAUNCH-36: () => this world's difficulty (config/difficulty.js); null is Normal.
+    this.hardness = null;
     this.untilExplorer = this.between(EXPLORER_EVERY) * 0.3;
     this.untilMessenger = this.between(MESSENGER_EVERY) * 0.5;
   }
@@ -283,7 +285,7 @@ export class Wanderers {
     }
     if (this.raidedTonight || !home || !this.hostile()) return;
     if (this.untilRaid == null) {
-      if (this.rand() >= RAID_CHANCE) { this.raidedTonight = true; return; }
+      if (this.rand() >= (this.hardness?.().raids ?? RAID_CHANCE)) { this.raidedTonight = true; return; }
       this.untilRaid = this.between(RAID_DELAY);
     }
     this.untilRaid -= dt;
@@ -324,7 +326,7 @@ export class Wanderers {
       }
     }
     if (y == null) return null;
-    const n = 2 + Math.floor(this.rand() * 2);
+    const n = Math.max(1, 2 + Math.floor(this.rand() * 2) + (this.hardness?.().raiders ?? 0));
     const raiders = [];
     for (let i = 0; i < n; i++) {
       let x = ox + (this.rand() - 0.5) * 4, z = oz + (this.rand() - 0.5) * 4;

@@ -23,6 +23,13 @@ const SNEAK_EASE = 12;
 const KNOCK_SPEED = 9, KNOCK_LIFT = 5.5, KNOCK_FADE = 6;
 // An ordinary blow: about half a block back.
 const NUDGE_SPEED = 3;
+/**
+ * LAUNCH-35: a sidestep. A quick tap of Sneak while a fight is on throws you
+ * about 2.5 blocks the way you're walking (straight back if you stand still).
+ * Nothing swung or shot hits you for DODGE_TIME, and the next one waits.
+ */
+const DODGE_SPEED = 15, DODGE_TAP_MS = 230;
+export const DODGE_TIME = 0.4, DODGE_WAIT = 1.4;
 const FLY_SPEED = 10;
 const FLY_SPRINT_SPEED = 20;
 // Coming down under a flying machine's wings with the flying turned off: a
@@ -146,6 +153,9 @@ export class PlayerController {
     // The touch Down button held (Game.onFlyDown): sneaking, on your feet.
     this.sneakHeld = false;
     this.sneaking = false;
+    this.dodgeTime = 0; // seconds of a sidestep left
+    this.dodgeWait = 0; // seconds until the next one
+    this.sneakDownAt = null;
     this.sneakLag = 0; // how far down the camera has dipped for a sneak, in blocks
     // Held right-stick deflection: turns the camera at a rate, unlike the
     // mouse and drag paths which apply one-off deltas. `lookSmoothed` trails it
@@ -174,6 +184,7 @@ export class PlayerController {
       this.keys.add(e.code);
       const b = this.binds;
       if (e.code === b.sprint) this.sprint = true;
+      if (e.code === b.down && !e.repeat) this.pressSneak(true);
       // Forward twice, quickly, and held: you run until you let go (asked
       // for directly: "if I click two times front and leave it then it
       // should run too").
@@ -188,6 +199,7 @@ export class PlayerController {
     this._onKeyUp = (e) => {
       this.keys.delete(e.code);
       if (e.code === this.binds.sprint) this.sprint = false;
+      if (e.code === this.binds.down) this.pressSneak(false);
       if (e.code === this.binds.forward) this.tapRun = false;
     };
     window.addEventListener('keydown', this._onKeyDown);
@@ -249,6 +261,32 @@ export class PlayerController {
     if (this.keys.has(b.right)) x += 1;
     if (this.keys.has(b.left)) x -= 1;
     return { x: Math.max(-1, Math.min(1, x)), z: Math.max(-1, Math.min(1, z)) };
+  }
+
+  /** Whether a quick tap of Sneak sidesteps just now. Game says: only while a fight is on. */
+  canSidestep() { return false; }
+
+  /** Sneak going down or up, from the key or the button: a quick tap is a sidestep. */
+  pressSneak(held, now = performance.now()) {
+    if (held) { this.sneakDownAt = now; return false; }
+    const quick = this.sneakDownAt != null && now - this.sneakDownAt < DODGE_TAP_MS;
+    this.sneakDownAt = null;
+    return quick && this.sidestep();
+  }
+
+  /** LAUNCH-35: thrown a few blocks the way you're asking to go. False when it can't be done now. */
+  sidestep() {
+    if (this.flying || this.swimming || !this.grounded || this.dodgeWait > 0 || !this.canSidestep()) return false;
+    let { x, z } = this.moveInput();
+    const d = Math.hypot(x, z);
+    if (d < 0.15) { x = 0; z = -1; } else { x /= d; z /= d; }
+    const sin = Math.sin(this.yaw), cos = Math.cos(this.yaw);
+    this.knock.x = (-sin * z + cos * x) * DODGE_SPEED;
+    this.knock.z = (-cos * z - sin * x) * DODGE_SPEED;
+    this.dodgeTime = DODGE_TIME;
+    this.dodgeWait = DODGE_WAIT;
+    this.onSidestep?.();
+    return true;
   }
 
   requestJump() {
@@ -350,6 +388,8 @@ export class PlayerController {
     }
     this.jumpQueued = false;
     this.jumpWait = Math.max(0, this.jumpWait - dt);
+    this.dodgeTime = Math.max(0, this.dodgeTime - dt);
+    this.dodgeWait = Math.max(0, this.dodgeWait - dt);
 
     this.moveAndCollide(this.velocity.x * dt, this.velocity.y * dt, this.velocity.z * dt);
     this.airTime = this.grounded ? 0 : this.airTime + dt;

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { signals } from '../config/reading.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { MOBS_BY_ID } from '../config/mobs.js';
 import { stillCopy } from './Models.js';
@@ -43,7 +44,7 @@ export const PEN_TASKS = {
 };
 /** Animals are drawn larger than life so a thumb can hit them: about 1.6 blocks tall each. */
 const sizeOf = (spec) => Math.max(0.9, Math.min(2.6, 1.6 / (spec.leg + spec.body.h + spec.head)));
-const GOLD = 0xffcf3f, GREEN = 0x58c05a, STRAWS = [0xe0bc5e, 0xc99d43, 0xd4ae52, 0xb98a38], EGG = 0xfff4dc;
+const GOLD = 0xffcf3f, STRAWS = [0xe0bc5e, 0xc99d43, 0xd4ae52, 0xb98a38], EGG = 0xfff4dc;
 
 /**
  * Where kind number `i` of `n` stands (x, z) relative to the pen's middle. One
@@ -407,7 +408,7 @@ export class PenView {
     a.holding = false;
     a.progress = 1;
     a.step = PEN_TASKS[a.kind].steps;
-    this.markers.setColorAt(a.marker.index, new THREE.Color(GREEN));
+    this.markers.setColorAt(a.marker.index, new THREE.Color(signals().ready));
     this.markers.instanceColor.needsUpdate = true;
     a.body.rotation.set(0, 0, 0);
     a.goal = [a.root.position.x, a.root.position.z];

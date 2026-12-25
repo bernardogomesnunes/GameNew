@@ -117,6 +117,8 @@ export function daylightAt(time) {
   };
 }
 
+const STORM = new THREE.Color(), STORM_DAY = new THREE.Color(0x7f8b96), STORM_NIGHT = new THREE.Color(0x0c1016);
+
 export class DayCycle {
   constructor(scene, { ambient, sun, hemi, clouds = null }) {
     this.scene = scene;
@@ -168,6 +170,7 @@ export class DayCycle {
     this.atmosphere = true;
 
     this.sky = new THREE.Color();
+    this.storm = 0;
     /** Toward the sun, unit length (render/SunShadows.js). */
     this.sunDir = new THREE.Vector3(0, 1, 0);
     this.zenith = new THREE.Color();
@@ -188,16 +191,22 @@ export class DayCycle {
 
     this.sky.copy(SKY_NIGHT).lerp(SKY_DAY, l.day).lerp(SKY_DUSK, l.dusk * 0.6);
     this.zenith.copy(ZENITH_NIGHT).lerp(ZENITH_DAY, l.day).lerp(ZENITH_DUSK, l.dusk * 0.5);
+    // LAUNCH-39: a storm greys the sky and dims the sun; `storm` is 0..1.
+    if (this.storm > 0) {
+      const grey = STORM.copy(STORM_NIGHT).lerp(STORM_DAY, l.day);
+      this.sky.lerp(grey, 0.75 * this.storm);
+      this.zenith.lerp(grey, 0.85 * this.storm);
+    }
     if (this.scene.background?.isColor) this.scene.background.copy(this.sky);
     this.scene.fog?.color.copy(this.sky);
 
     // A Helm of Night Sight (playtest, P6): the dark never gets dark.
-    this.ambient.intensity = this.nightSight ? Math.max(l.ambient, NIGHT_SIGHT_AMBIENT) : l.ambient;
+    this.ambient.intensity = this.nightSight ? Math.max(l.ambient, NIGHT_SIGHT_AMBIENT) : l.ambient * (1 - 0.5 * this.storm);
     this.ambient.color.copy(AMBIENT_NIGHT).lerp(AMBIENT_DAY, l.day).lerp(AMBIENT_DUSK, l.dusk * 0.7);
-    this.sunLight.intensity = l.sun;
+    this.sunLight.intensity = l.sun * (1 - 0.75 * this.storm);
     this.sunLight.color.copy(SUN_DAY).lerp(SUN_LOW, l.dusk);
     this.moonLight.intensity = l.moon;
-    this.hemi.intensity = this.nightSight ? Math.max(l.hemi, NIGHT_SIGHT_HEMI) : l.hemi;
+    this.hemi.intensity = this.nightSight ? Math.max(l.hemi, NIGHT_SIGHT_HEMI) : l.hemi * (1 - 0.5 * this.storm);
     // The shade is lit by the sky overhead, not the pale horizon: cool.
     this.hemi.color.copy(this.sky).lerp(this.zenith, 0.3);
     this.hemi.groundColor.copy(GROUND_NIGHT).lerp(GROUND_DAY, l.day);

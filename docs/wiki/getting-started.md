@@ -44,6 +44,17 @@ You can save worlds in your browser, export them to a file, or sync them to your
 
 Battle worlds add three rival computer cities. Their armies begin after your first Barracks; see [Battle worlds](combat-and-war.md#battle-worlds).
 
+## Calm, Normal and Hard
+
+Pick one when you name a new world. Change it any time in Menu, World. Creative has no difficulty.
+
+| | Calm | Normal | Hard |
+|---|---|---|---|
+| Hunger | Half as fast | Usual | 1.4 times as fast |
+| What a blow takes | 0.6 times | Usual | 1.4 times |
+| Bandit raids | 35% of nights, 1 or 2 raiders | 70% of nights, 2 or 3 | Every night, 3 or 4 |
+| Attackers in a war round | 0.7 times | 20 in round 10 | 1.25 times |
+
 ## Controls
 
 ### Keyboard and mouse
@@ -56,6 +67,7 @@ All movement keys can be changed in Settings, Controls and sound.
 | Jump, swim up, fly up | Space |
 | Run, or fly faster | Left Ctrl (or double-tap forward) |
 | Sneak, swim down, fly down | Left Shift |
+| Sidestep, in a fight | Tap Left Shift |
 | Fly on and off | F |
 | Turn a roof or saved design | R |
 | Change view (your eyes, behind, in front) | F5 |
@@ -75,7 +87,7 @@ All movement keys can be changed in Settings, Controls and sound.
 | Claim ("What is this?") | C | Point at something you built and name it |
 | Buildings | B | Place a ready-made building |
 
-Other screens: Settings (Notifications, World details, Graphics, Controls and sound, Files), Designs (save and stamp your own builds), Roofs, Clear, and each trader's stall.
+Other screens: Settings (Notifications, World details, Graphics, Controls and sound, Reading and colours, Profile), Designs (save and stamp your own builds), Roofs, Clear, and each trader's stall.
 
 ### Phones and tablets
 
@@ -90,3 +102,12 @@ Other screens: Settings (Notifications, World details, Graphics, Controls and so
 - Tap an item to lift it, tap a slot to put it down, hold to split a stack.
 - Tools show a bar on the hotbar: green, amber, then red as they wear out.
 - Press F5 to see yourself in third person. You can change how your character looks in Settings.
+
+### Easier to read
+
+Settings, Reading & colours has two choices, kept on your device.
+
+- Text size: Normal, Large (15% bigger) or Largest (30% bigger). Words on the play screen grow by a third of that, so they stay inside their buttons.
+- Colours: Colour-blind safe shows yes in blue with a tick, and no in orange with a cross. Worn out tools and very low food turn striped.
+
+On a phone, pull two fingers apart on any menu to make it up to twice as big. It goes back to its size when you close it.

@@ -474,6 +474,10 @@ export const LOOPS = {
     t.noise({ filter: 'lowpass', f: 420, len, attack: 0.5, decay: 1e9, gain: 0.25 });
     for (let at = 0; at < len - 0.1; at += t.r(0.02, 0.08)) bubble(t, at, false, t.r(0.03, 0.1));
   }],
+  rain: [6, (t, len) => {
+    t.rustle({ len, f: 2600, q: 0.4, gain: 0.32 });
+    t.noise({ filter: 'lowpass', f: 700, len, attack: 0.5, decay: 1e9, gain: 0.16 });
+  }],
   sea: [12, (t, len) => {
     // Two waves to a loop: noise that swells, brightens and falls back.
     const n = Math.floor(len * RATE), out = t.out;
