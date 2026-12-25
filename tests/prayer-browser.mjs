@@ -120,7 +120,7 @@ try {
   await page.mouse.down();
   await page.waitForFunction(() => window.__game.buildingGame.result?.ok, null, { timeout: 90_000 });
   await page.mouse.up();
-  assert.equal(await page.evaluate(() => window.devotion()), 2, 'a Temple (tier 2) pays 2 devotion');
+  assert.equal(await page.evaluate(() => window.devotion()), 2, 'a Temple (tier 2) pays 2 devotion after a wrong candle');
   assert.equal(await page.locator('.game-bar [data-say]').textContent(), 'You made');
   assert.match(await page.locator('.game-bar [data-chips]').textContent(), /2 Devotion/);
   assert.equal(await page.locator('.game-bar [data-rest]').textContent(), 'Rests 12:30');
