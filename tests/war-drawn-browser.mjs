@@ -34,7 +34,7 @@ try {
     g.duilt.war.round = 2; g.duilt.war.stage = 'fighting'; g.duilt.war.atWar = true;
     g.sendRound();
   });
-  // Two frames drawn with everyone in them, however long a slow machine takes over a frame.
+  // A few frames drawn with everyone in them, however long a slow machine takes over a frame.
   await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(done)))));
   await page.waitForFunction(() => { const c = window.__game.wanderView.crowds.byId; return (c.get('bandit')?.n ?? 0) + (c.get('guard')?.n ?? 0) > 0; }, null, { timeout: 60_000 });
   const drawn = await page.evaluate(() => { const c = window.__game.wanderView.crowds.byId; return { bandits: c.get('bandit')?.n ?? 0, guards: c.get('guard')?.n ?? 0, band: window.__game.wanderers.warParty.band.length }; });
