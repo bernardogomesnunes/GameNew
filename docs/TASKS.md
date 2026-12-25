@@ -1434,7 +1434,7 @@ No world is lost and nobody is signed out.
 
 | ID | Task | Who | Size | Status |
 |---|---|---|---|---|
-| LAUNCH-2 | **iPhone keeps the sign-in.** Sign-in runs through the game's own address. Same as PLAY-1. | Claude, owner test on your iPhone | Medium | part 1: the route /neon-auth on the game's own address is in; the game starts using it once the live route is checked |
+| LAUNCH-2 | **iPhone keeps the sign-in.** Sign-in runs through the game's own address. Same as PLAY-1. | Claude, owner test on your iPhone | Medium | done: `api/neon-auth.js` passes sign-in on, checked on the live site; everyone signs in once more. The owner confirms on the iPhone after a week |
 | LAUNCH-4 | **Two devices cannot overwrite each other.** Checked saves and write limits, migration 0006. Same as TECH-1 and ACCT-14. | Owner approve, Claude applies | Medium | waiting on the owner |
 | LAUNCH-10 | **Newer sign-in library.** Neon library 0.7 to 0.9, then every sign-in path retested. | Claude | Medium | done: Neon library 0.9; every sign-in path retested against a stand-in server |
 | LAUNCH-19 | **Player names are filtered.** A blocked-word list, checked when a name is saved. | Claude | Small | done in the game (`src/net/nameWords.js`); the database half, migration 0011, waits on the owner |
