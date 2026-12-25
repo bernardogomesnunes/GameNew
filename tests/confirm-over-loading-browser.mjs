@@ -20,7 +20,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   await page.route('**/*', (r) => new URL(r.request().url()).hostname === '127.0.0.1' ? r.continue() : r.abort());
   await page.goto(server.resolvedUrls.local[0]);
-  await page.waitForFunction(() => window.__game && !window.__game.booting, null, { timeout: 120_000 });
+  await page.waitForFunction(() => window.__game && !window.__game.booting && !document.querySelector('#loading:not(.ld-gone)'), null, { timeout: 120_000 });
   await page.evaluate(async () => {
     const { loadingShow } = await import('/src/ui/loading.js');
     loadingShow('Opening your world…');
