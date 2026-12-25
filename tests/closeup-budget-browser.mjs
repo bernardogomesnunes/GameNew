@@ -58,7 +58,8 @@ try {
       game.duilt.structures.structures.push(temple);
       window.budget = { s, at, pen, temple };
     });
-    for (const g of GAMES) {
+    // BUDGET_HALF 1 or 2: the odd or the even games only, for a slow machine.
+    for (const g of GAMES.filter((_, i) => !process.env.BUDGET_HALF || i % 2 === Number(process.env.BUDGET_HALF) - 1)) {
       const r = await page.evaluate(async ({ g }) => {
         const game = window.__game, at = window.budget.at, s = g.pen ? window.budget.pen : g.temple ? window.budget.temple : { ...window.budget.s, ...(g.structure ?? {}) };
         const { BuildingGame } = await import('/src/render/BuildingGame.js');

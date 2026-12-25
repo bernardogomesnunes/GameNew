@@ -16,8 +16,8 @@ import { dirname } from 'node:path';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const MAX_MS = 12 * 60_000;
-/** Tests with more in them than MAX_MS, run in parts: an environment variable and its values. */
-const SPLIT = { 'closeup-budget-browser.mjs': ['BUDGET_VIEW', ['390', '1280']] };
+/** Tests with more in them than MAX_MS, run in parts: the environment of each. */
+const SPLIT = { 'closeup-budget-browser.mjs': ['390', '1280'].flatMap((v) => ['1', '2'].map((p) => ({ BUDGET_VIEW: v, BUDGET_HALF: p }))) };
 
 const args = process.argv.slice(2);
 const at = args.indexOf('--shard');
@@ -25,7 +25,7 @@ const [part, of] = at >= 0 ? args.splice(at, 2)[1].split('/').map(Number) : [1, 
 if (!(part >= 1 && part <= of)) { console.error('Use --shard 2/6'); process.exit(2); }
 const files = readdirSync(HERE).filter((f) => f.endsWith('-browser.mjs') || f === 'browser-smoke.mjs').sort()
   .filter((f) => !args.length || args.includes(f.replace('-browser.mjs', '')))
-  .flatMap((file) => { const [name, values] = SPLIT[file] ?? []; return name ? values.map((v) => ({ file, env: { [name]: v } })) : [{ file, env: {} }]; })
+  .flatMap((file) => (SPLIT[file] ?? [{}]).map((env) => ({ file, env })))
   .filter((_, i) => i % of === part - 1);
 
 const once = ({ file, env }) => new Promise((done) => {
