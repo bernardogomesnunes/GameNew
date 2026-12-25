@@ -1796,7 +1796,7 @@ export class UIManager {
       // refuses any other), so the button shows only there.
       this.renderHardness();
       const invite = this.q('#btn-invite-battle');
-      if (invite) invite.hidden = !this.game.duilt?.battle;
+      if (invite) invite.hidden = !this.game.duilt?.battle || !!import.meta.env?.VITE_PORTAL; // a games site allows no other servers
       // Always back at the index: reopening the menu and landing in whatever
       // section you left is a small mystery every time.
       this.showMenuSection(null);
