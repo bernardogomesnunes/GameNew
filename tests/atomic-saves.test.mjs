@@ -83,6 +83,30 @@ try {
   assert.equal(restored.meta.revision,2);
   assert.equal(snapshots,2);
   console.log('PASS paged atomic reads retry when a commit changes the revision mid-download');
+
+  // A page over the database's limit goes up in halves.
+  const sizes=[]; let refused=0;
+  globalThis.fetch=async(url,options)=>{
+    const path=new URL(url).pathname, body=JSON.parse(options.body??'{}');
+    if(path==='/rpc/stage_world_save'){
+      if(body.p_chunks.length>50){refused++;return{ok:false,status:413,text:async()=>'{"code":"PT413","message":"Chunk page too large"}'};}
+      sizes.push(body.p_chunks.length);
+    }
+    return{ok:true,status:200,text:async()=>JSON.stringify(path.endsWith('commit_world_save')?{revision:2}:{committed:false})};
+  };
+  await transport().pushWorld({worldId:'world',meta:meta('Large'),chunks:chunks(1)});
+  assert.equal(refused,1); assert.equal(sizes.reduce((a,b)=>a+b),201);
+  console.log('PASS a page the database calls too large is sent again in halves');
+  // A database without 0006 is saved to the older way, and asked again next time.
+  const paths=[];
+  globalThis.fetch=async url=>{
+    const path=new URL(url).pathname; paths.push(path);
+    return path.startsWith('/rpc/')?{ok:false,status:404,text:async()=>'{"code":"PGRST202"}'}:{ok:true,status:204,text:async()=>''};
+  };
+  const older=transport();
+  for(let i=0;i<2;i++) assert.equal((await older.pushWorld({worldId:'world',meta:meta('Older'),chunks:chunks(1).slice(0,1)})).revision,2);
+  assert.deepEqual(paths,['/rpc/begin_world_save','/worlds','/world_chunks','/rpc/begin_world_save','/worlds','/world_chunks']);
+  console.log('PASS without the functions the older save is used');
 } finally { globalThis.fetch=originalFetch; }
 
 // Static contract checks do not execute SQL or prove PostgreSQL concurrency/RLS.

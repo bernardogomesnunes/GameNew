@@ -1,8 +1,7 @@
--- REVIEW ONLY: not applied. Requires 0001..0004 and the live 0005 size limits.
--- Coordinate this migration with the atomic-saves client deployment. Old clients
--- lose direct world/chunk write access deliberately; reads remain compatible.
--- Apply as the table owner. The Data API role must be `authenticated`, without
--- table ownership/BYPASSRLS. Read atomic-saves.md before approving deployment.
+-- Approved by the owner and applied on 25 December 2026, after the build with
+-- VITE_ATOMIC_SAVES=true was live. Requires 0001..0005. A tab opened before that
+-- build cannot save until it is reloaded; reads are unchanged. Apply as the
+-- table owner. How it works and how to undo it: atomic-saves.md.
 begin;
 
 do $$
@@ -135,12 +134,18 @@ begin
     end if;
   elsif p_expected_revision <> 0 then raise sqlstate 'PT409' using message = 'World no longer exists';
   end if;
-  delete from public.world_save_sessions where player_id = who and expires_at <= clock_timestamp();
+  -- Clears what is left over, everyone's: no scheduled job is needed. A locked
+  -- row is in use and is left for the next save.
+  delete from public.world_save_sessions where id in (select id from public.world_save_sessions
+    where expires_at <= clock_timestamp() limit 50 for update skip locked);
+  delete from public.player_write_budgets where auth_user_id in (select auth_user_id from public.player_write_budgets
+    where refilled_at < clock_timestamp() - interval '7 days' limit 50 for update skip locked);
   delete from public.world_save_sessions where id in (select id from public.world_save_sessions where player_id = who
     and committed_revision is not null order by created_at desc offset 256);
-  if (select count(*) from public.world_save_sessions where player_id = who and committed_revision is null) >= 4 then
-    raise sqlstate 'PT429' using message = 'Too many unfinished saves';
-  end if;
+  -- Four unfinished saves at most. The oldest makes room: each lost connection
+  -- leaves one behind, and refusing here would stop all saving for 30 minutes.
+  delete from public.world_save_sessions where id in (select id from public.world_save_sessions where player_id = who
+    and committed_revision is null order by created_at desc offset 3);
   insert into public.world_save_sessions(id, player_id, world_id, expected_revision, expected_chunks, metadata)
     values (p_save_id, who, p_world_id, p_expected_revision, p_expected_chunks, p_metadata);
   return jsonb_build_object('committed', false);
@@ -161,7 +166,9 @@ begin
   if held.committed_revision is not null then return jsonb_build_object('revision', held.committed_revision, 'committed', true); end if;
   if held.expires_at <= clock_timestamp() then raise sqlstate 'PT409' using message = 'Save session expired'; end if;
   if jsonb_typeof(p_chunks) is distinct from 'array' or jsonb_array_length(p_chunks) not between 1 and 100
-    or octet_length(p_chunks::text) > 4194304 then raise sqlstate 'PT400' using message = 'Invalid chunk page'; end if;
+    then raise sqlstate 'PT400' using message = 'Invalid chunk page'; end if;
+  -- The game halves a page that is answered with 413.
+  if octet_length(p_chunks::text) > 4194304 then raise sqlstate 'PT413' using message = 'Chunk page too large'; end if;
   for part in select * from jsonb_to_recordset(p_chunks) as c(cx integer, cz integer, rle text) loop
     decoded := part.rle::bytea;
     if part.cx is null or part.cz is null or decoded is null or octet_length(decoded) not between 3 and 1048576
@@ -256,6 +263,9 @@ begin
   -- An owner performing maintenance outside the JWT API has no caller to pace.
   -- API calls without an identity still cannot mutate rows under their RLS.
   if auth.user_id() is null then return null; end if;
+  -- Deleting an account (0009) removes the player row first and the rest by
+  -- cascade: nobody is left to pace, and refusing would stop the deletion.
+  if not exists (select 1 from public.players where auth_user_id = auth.user_id()) then return null; end if;
   perform public.consume_player_write();
   return null;
 end $$;

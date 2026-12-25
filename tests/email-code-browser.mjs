@@ -85,12 +85,12 @@ try {
 
   // The right code: signed in, panel closed.
   await page.fill('#cloud-code', '123456');
-  await page.waitForFunction(() => !document.querySelector('#panel-account')?.classList.contains('open')
+  await page.waitForFunction(() => document.querySelector('#panel-account').hidden
     && window.__game.cloudAuth.summary()?.email === 'new@duilt.test', null, { timeout: 15_000 });
 
   // Signing in to an unconfirmed account asks for the code too.
-  await page.evaluate(async () => { await window.__game.cloudAuth.signOut(); window.__game.ui.codeFor = null; window.__game.ui.setAccountMode('signin'); window.__game.ui.refreshCloudPanel(); window.__game.ui.openPanel('panel-account'); });
   signedIn = false;
+  await page.evaluate(async () => { await window.__game.cloudAuth.signOut(); window.__game.ui.codeFor = null; window.__game.ui.setAccountMode('signin'); window.__game.ui.refreshCloudPanel(); window.__game.ui.openPanel('panel-account'); });
   await page.fill('#cloud-email', user.email);
   await page.fill('#cloud-password', 'longenough1');
   await page.click('#btn-cloud-signin');

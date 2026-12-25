@@ -92,19 +92,25 @@ try {
   const a = path[0];
   await page.mouse.move(a.x, a.y); await page.mouse.down();
   for (let i = 1; i < 5; i++) for (let k = 1; k <= 4; k++) await page.mouse.move(path[i - 1].x + ((path[i].x - path[i - 1].x) * k) / 4, path[i - 1].y + ((path[i].y - path[i - 1].y) * k) / 4);
+  // Every width the growth bar has, from the first frame on: a slow machine can
+  // be done growing before a second look from out here.
+  await page.evaluate(() => {
+    const seen = window.__bar = [];
+    const look = () => { const b = document.querySelector('.game-bar [data-progress]'); if (b) seen.push(b.firstElementChild.getBoundingClientRect().width); if (seen.length < 4000) requestAnimationFrame(look); };
+    look();
+  });
   await page.mouse.up();
   await page.evaluate(() => { delete window.__game.buildingGame.round.view.need; });
   assert.equal(await page.evaluate(() => window.__game.buildingGame.round.view.plots.every((p) => p.watered)), true, `one drag waters the row ${await page.evaluate(() => JSON.stringify(window.__game.buildingGame.round.view.plots.map((p) => [p.phase, p.watered])))} ${JSON.stringify(path)}`);
   await shot('watered');
   const bar = () => page.evaluate(() => { const b = document.querySelector('.game-bar [data-progress]'); return b && { w: b.firstElementChild.getBoundingClientRect().width, of: b.clientWidth, right: b.getBoundingClientRect().right }; });
-  const b1 = await bar();
-  assert.ok(b1, 'the growth bar exists');
-  await page.waitForTimeout(500);
   const b2 = await bar();
-  assert.ok(b2.w > b1.w, `bar grows: ${b1.w} then ${b2.w}`);
+  assert.ok(b2, 'the growth bar exists');
   assert.ok(b2.right <= 390, 'bar fits at 390');
   await page.waitForFunction(() => /glowing/.test(document.querySelector('.game-bar [data-say]').textContent), null, { timeout: 30_000 });
   const full = await bar();
+  const widths = await page.evaluate(() => window.__bar);
+  assert.ok(new Set(widths.map(Math.round)).size > 2 && Math.min(...widths) < full.w, `bar grows: ${[...new Set(widths.map(Math.round))].join(' ')}`);
   assert.ok(Math.abs(full.w - full.of) < 1, `bar full when ripe: ${full.w} of ${full.of}`);
   await shot('ripe');
   for (let i = 0; i < 5; i++) {

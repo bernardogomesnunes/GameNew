@@ -104,7 +104,7 @@ export const QUESTS = [
     id: 'q_fireflies', age: 6, from: 'hermit', title: 'The white god\'s lights',
     ask: '"They say the white god\'s fireflies came down with me. Catch two jars of them on a warm night, and let me see them once more."',
     needs: { deliver: { fireflies: 2 } },
-    reward: { items: { devotion: 3 }, xp: 100 },
+    reward: { items: { devotion: 5 }, xp: 100 },
     thanks: '"The same ones. The same green. Here — take this to your temple. It\'s more yours than mine."',
   },
   {
@@ -152,6 +152,22 @@ export const QUESTS = [
     needs: { claim: 'mine' },
     reward: { items: { coin: 20 }, xp: 150 },
     thanks: '"Down there it\'s dark and cool, and the rock rings when you strike it."',
+  },
+  // The road to a ring asks 63 devotion: 51 to raise the temple to its height
+  // and 12 for the ring. These two and the fireflies give 25 of it (LAUNCH-34).
+  {
+    id: 'q_shrine', age: 7, from: 'hermit', title: 'A light kept burning',
+    ask: '"In the Sky Kingdom we kept one light burning for whoever was lost. You were lost once. Raise a shrine, and keep a light of your own."',
+    needs: { claim: 'temple' },
+    reward: { items: { devotion: 8 }, xp: 150 },
+    thanks: '"I can see it from my door. I have saved these prayers for twenty years, with nowhere to say them. Say them for me."',
+  },
+  {
+    id: 'q_candles', age: 7, from: 'settlers', title: 'Candles for the feast',
+    ask: '"We want to sit up one whole night and pray, chief, every house together. Six lanterns would see us through to morning."',
+    needs: { deliver: { lantern: 6 } },
+    reward: { items: { devotion: 12 }, xp: 150 },
+    thanks: '"Nobody slept. Even the children stayed quiet. You can feel it in the stones this morning."',
   },
   {
     id: 'q_evolve', age: 7, from: 'grub', title: 'Worth walking past',

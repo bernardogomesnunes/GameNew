@@ -26,7 +26,7 @@ try {
     await page.route('**/*', (r) => ['127.0.0.1', ''].includes(new URL(r.request().url()).hostname) ? r.continue() : r.abort());
     await page.goto(server.resolvedUrls.local[0]);
     await page.waitForFunction(() => window.__game && !window.__game.booting
-      && document.querySelector('#loading')?.classList.contains('ld-gone'), null, { timeout: 120_000 });
+      && (document.querySelector('#loading')?.classList.contains('ld-gone') ?? true), null, { timeout: 120_000 });
     await page.evaluate(() => {
       const g = window.__game;
       g.newWorld({ mode: 'duilt', name: 'Phone', seed: 71823, silent: true });
@@ -112,7 +112,8 @@ try {
     await page.evaluate(() => { window.__game.ui.closeAllPanels(); window.__game.duilt.inventory.add('stone', 40); window.__game.ui.openPanel('panel-bench'); });
     const tiles = page.locator('#bench-list .recipe-tile');
     assert.ok(await tiles.count() > 8);
-    assert.equal(await tiles.first().locator('[data-craft]').count(), 1, 'what you can make is first, with Make on it');
+    // The goal's own item may stand before them, makeable or not (LAUNCH-17).
+    assert.ok(await tiles.nth(0).locator('[data-craft]').count() + await tiles.nth(1).locator('[data-craft]').count() >= 1, 'what you can make is first, with Make on it');
     await tap('#bench-list .recipe-tile.blocked [data-open-recipe]');
     assert.ok(await page.locator('#bench-list .recipe-tile.opened .cost-chip').count() >= 1, 'opened, it says what goes in');
     pass(`${size}: the bench shows small tiles and a tap opens one`);

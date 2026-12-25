@@ -48,7 +48,8 @@ try {
     window.__fire = setInterval(() => {
       for (const m of [elder, drake]) { m.breathing = 0.6; m.breathAt = { x: p.x + (m === elder ? 8 : 5), y: p.y, z: p.z - (m === elder ? 22 : 11) }; }
     }, 5);
-    await new Promise((r) => setTimeout(r, 400));
+    // Until it has streamed: a slow machine draws a frame a second.
+    for (let i = 0; i < 300 && !(g.fireBreath.flames.count > 60 && g.fireBreath.smoke.count > 0); i++) await new Promise((r) => setTimeout(r, 100));
     return { tongues: g.fireBreath.flames.count, smoke: g.fireBreath.smoke.count, meshes: [g.fireBreath.flames.isInstancedMesh, g.fireBreath.smoke.isInstancedMesh] };
   });
   await page.screenshot({ path: 'artifacts/dragons/fire.png' });

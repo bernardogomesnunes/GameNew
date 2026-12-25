@@ -118,7 +118,11 @@ import { SkyMist } from './render/SkyMist.js';
 import { MODE_WORDS as ARMY_WORDS } from './world/Army.js';
 import { INTRO } from './ui/StoryText.js';
 import { SOLDIER } from './world/Defenders.js';
-import { LAST_ROUND } from './config/war.js';
+import { roundName } from './config/war.js';
+import { RainView } from './render/RainView.js';
+import * as GameEvents from './game/GameEvents.js';
+import { DODGE_CAUSES } from './config/armour.js';
+import { difficulty as hardnessOf } from './config/difficulty.js';
 import { WaterFlow, LavaFlow } from './world/WaterFlow.js';
 import { WANDERERS, NEWS } from './config/wanderers.js';
 import { TRADERS_BY_ID } from './config/traders.js';
@@ -202,7 +206,7 @@ const EDIT_REBUILD_NOW = 4; // chunks an edit rebuilds on the spot; see remeshDi
  * thing. Leaving saves too, and so does putting the page away, so five minutes
  * is the most you can lose and only by a crash.
  */
-const AUTOSAVE_INTERVAL_MS = 5 * 60_000;
+const AUTOSAVE_INTERVAL_MS = 5 * 60_000, CHECKPOINT_INTERVAL_MS = 60_000;
 // The corner instrument doesn't need to track every step — a couple of
 // blocks of walking is never a new biome. Desktop only anyway (see
 // Minimap.js's own note), so this is dead weight on a phone regardless.
@@ -343,7 +347,11 @@ export class Game {
     // Effects, ambience and music, each with its own slider (audio/Sound.js).
     this.sound = new Sound(this.controls);
     // Hurt, by anything: a grunt — and lava's hiss with it.
-    this.bus.on('health:change', ({ hurt, cause }) => { if (hurt) this.sound.hurt(cause); });
+    this.bus.on('health:change', ({ hurt, cause }) => {
+      if (!hurt) return;
+      this.sound.hurt(cause);
+      if (DODGE_CAUSES.has(cause)) this.foeHurtAt = performance.now();
+    });
     // Browsers only allow audio once you've clicked or pressed something.
     const unlock = () => this.sound.unlock();
     window.addEventListener('pointerdown', unlock);
@@ -453,6 +461,7 @@ export class Game {
     this.markerView = new MarkerView(this.scene);
     this.projectileView = new ProjectileView(this.scene);
     this.fireflyView = new FireflyView(this.scene);
+    this.rainView = new RainView(this.scene); // LAUNCH-39
     this.guardianView = new GuardianView(this.scene);
     // The Stone Kingdom's rams, catapults and beast, and its arrows.
     this.armyView = new ArmyView(this.scene);
@@ -554,6 +563,8 @@ export class Game {
     });
     this.ui.applyTouchLayout(this.controls);
     this.ui.refreshForMode();
+    // LAUNCH-44: the controller's own file, once a controller is there.
+    window.addEventListener('gamepadconnected', () => this.usePad());
 
     // The land grows when an age is finished, and the wall has to grow with it.
     this.bus.on('territory:expanded', () => this.applyTerritoryBounds());
@@ -649,7 +660,7 @@ export class Game {
 
     this.wireInput();
     this.wireSaveOnLeave();
-    this.lastAutosave = performance.now();
+    this.lastAutosave = this.lastCheckpoint = performance.now();
     this.clock = new THREE.Clock();
     // What's behind the worlds screen the game opens on — see openTitle.
     this.openTitle();
@@ -741,6 +752,7 @@ export class Game {
   }
 
   wireSaveOnLeave(...args) { return GameSave.wireSaveOnLeave.apply(this, args); }
+  keepCheckpoint(...args) { return GameSave.keepCheckpoint.apply(this, args); }
   discardCurrentWorld(...args) { return GameSave.discardCurrentWorld.apply(this, args); }
   leaveWorld(...args) { return GameSave.leaveWorld.apply(this, args); }
   saveAndWait(...args) { return GameSave.saveAndWait.apply(this, args); }
@@ -880,6 +892,12 @@ export class Game {
   tickRivals(...args) { return GameWar.tickRivals.apply(this, args); }
   sendRivals(...args) { return GameWar.sendRivals.apply(this, args); }
   watchRivals(...args) { return GameWar.watchRivals.apply(this, args); }
+  tickAgeEvents(...args) { return GameEvents.tickAgeEvents.apply(this, args); }
+  showAgeEvent(...args) { return GameEvents.showAgeEvent.apply(this, args); }
+  fightNear(...args) { return GameWar.fightNear.apply(this, args); }
+  dodgeTip(...args) { return GameWar.dodgeTip.apply(this, args); }
+  sendLastBattle(...args) { return GameWar.sendLastBattle.apply(this, args); }
+  watchLastBattle(...args) { return GameWar.watchLastBattle.apply(this, args); }
   takeStandard(...args) { return GameWar.takeStandard.apply(this, args); }
   siegeBreak(...args) { return GameWar.siegeBreak.apply(this, args); }
   enemyThrows(...args) { return GameWar.enemyThrows.apply(this, args); }
@@ -1103,6 +1121,7 @@ export class Game {
         if (id === this.worldId) { this.discarded = true; this.pendingSave = false; }
         // Its unsent copy goes too, or the next startup uploads it again.
         this.dropSafeCopy(id);
+        this.local.dropCheckpoint?.(id);
         this.syncState.forget(id);
         if (this.local.has(id)) {
           await this.local.delete(id);
@@ -1147,7 +1166,13 @@ export class Game {
         }
       },
       onGoHome: () => (this.title ? true : this.withLoading('Back to your worlds…', () => this.openTitle(), { world: false })),
-      onNewWorld: (mode, name, options) => this.withLoading('Building the world…', () => { this.newWorld({ mode, name, localAI: options?.localAI }); if (mode === DUILT) this.reports?.add('age', 'Age 1'); this.ui.closePanel('panel-menu'); }),
+      onNewWorld: (mode, name, options) => this.withLoading('Building the world…', () => { this.newWorld({ mode, name, localAI: options?.localAI, difficulty: options?.difficulty }); if (mode === DUILT) this.reports?.add('age', 'Age 1'); this.ui.closePanel('panel-menu'); }),
+      // LAUNCH-36: changed from the menu, saved with the world.
+      onDifficulty: (id) => {
+        if (!this.duilt || this.duilt.sandbox) return;
+        this.duilt.difficulty = hardnessOf(id).id;
+        this.editedAt = Date.now();
+      },
       onInviteBattle: () => this.openPeerBattle(),
       onExportDiagnostics:()=>this.diagnostics.download(this.diagnosticContext()),
       onRenameWorld: (name) => { this.worldName = name; this.saveNow(); },
@@ -1247,6 +1272,7 @@ export class Game {
       onFlyDown: (held) => {
         this.downHeld = held;
         this.player.sneakHeld = held;
+        this.player.pressSneak(held);
         this.recomputeVertical();
       },
       // Touch goes through the same two verbs as mouse buttons, so a queued
@@ -1432,7 +1458,7 @@ export class Game {
     this.duilt = null;
   }
 
-  newWorld({ silent, mode = this.mode, name, scenery = false, title = false, seed, localAI = false } = {}) {
+  newWorld({ silent, mode = this.mode, name, scenery = false, title = false, seed, localAI = false, difficulty } = {}) {
     // Battle (backlog batch 4, E) is Duilt's rules with three rivals in the
     // world (duilt/Rivals.js) — a Duilt world with `battle` on its settlement.
     const battle = mode === BATTLE;
@@ -1498,6 +1524,7 @@ export class Game {
     // own note on exactly what it switches off.
     const sandbox = mode !== DUILT;
     this.duilt = new DuiltGame({ world: this.world, scene: this.scene, bus: this.bus, sandbox });
+    if (difficulty) this.duilt.difficulty = hardnessOf(difficulty).id;
     this.configureVillagerJobs();
     // Not for the title scene: nobody plays in it, and a kit of one of everything
     // was hundreds of bag changes at every start (reported directly: "The
@@ -2008,19 +2035,26 @@ export class Game {
     if (!this.cloud?.signedIn) return 0;
     if(this.worldIsLocal&&this.saving)await this.saving;
     await this.local.refresh?.();
-    let moved = 0;
+    let moved = 0, held = null;
     for (const row of this.local.list()) {
       try {
-        const data = await this.local.restore(row.id);
+        // The account checks the number: one past what it holds, 1 for a new world.
+        held ??= await this.cloud.list();
+        const data = await this.local.restoreNewest(row.id);
         const world = restoreWorldSnapshot(data.world);
         const uploaded=await this.cloud.save(row.id, {
-          world, name: data.name, mode: data.mode, player: data.player,
-          gamification: this.gamification, economy: data.economy, duilt: data.duilt,
+          world, name: data.name, mode: data.mode, duilt: data.duilt, gamification: this.gamification,
+          // Written down as plain numbers; a save expects the live player and economy.
+          player: Number.isFinite(data.player?.y)
+            ? { position: { x: data.player.x, y: data.player.y, z: data.player.z }, yaw: data.player.yaw, pitch: data.player.pitch }
+            : null,
+          economy: { toJSON: () => data.economy ?? {} },
+          revision: (held.find((w) => w.id === row.id)?.revision ?? 0) + 1,
         });
         if(!uploaded||await this.local.delete(row.id,{ifUnchangedSince:data.updatedAt})===false)continue;
         if (this.worldId === row.id) this.worldIsLocal = false;
         moved++;
-      } catch { /* stays local; retried on the next sign-in */ }
+      } catch (err) { console.warn('[duilt] a world stays on this device for now', err); /* retried on the next sign-in */ }
     }
     return moved;
   }
@@ -3665,7 +3699,7 @@ export class Game {
     const d = this.duilt;
     if (!d || !this.dayCycle || this.sleeping) return false;
     if (daylightAt(this.dayCycle.time).day > 0.35) return void this.ui.toast({ kind: 'xp', title: 'You can only sleep at night' });
-    if (d.war?.stage === 'fighting') return void this.ui.toast({ kind: 'xp', title: 'No sleeping through a battle' });
+    if (d.war?.live.stage === 'fighting') return void this.ui.toast({ kind: 'xp', title: 'No sleeping through a battle' });
     const part = aimed && bedPart(aimed.block);
     if (!part) return false;
     d.firsts.add('slept');
@@ -4241,6 +4275,7 @@ export class Game {
     const dt = Math.min(frameDelta, 0.1);
     if(this.peerSession?.ready&&this.player)this.peerSession.updatePosition({...this.player.position,yaw:this.player.yaw,pitch:this.player.pitch});
     if(this.peerAvatar&&this.peerPosition)this.peerAvatar.update(dt,{position:this.peerPosition,yaw:this.peerPosition.yaw,pitch:this.peerPosition.pitch??0},{look:this.controls.avatar,visible:!!this.peerSession?.connected});
+    this.pad?.update(dt);
     this.syncPhase();
     const playing = this.isPlaying;
     this.syncMobs();
@@ -4272,7 +4307,8 @@ export class Game {
         this.ui?.duiltUI?.renderMagic();
         this.ui?.duiltUI?.renderTraining();
         this.ui?.duiltUI?.renderGoalLine();
-        this.ui?.duiltUI?.renderWar(this.warTracking(), this.duilt.war.round, this.warComing());
+        this.ui?.setFightNear?.(this.fightNear());
+        this.ui?.duiltUI?.renderWar(this.warTracking(), this.duilt.war.live.round, this.warComing());
         this.ui?.duiltUI?.renderArmy();
         this.player.jumpScale = white ? WHITE_RING_JUMP : 1;
         if (this.duilt.boosted('p_jump')) this.player.jumpScale *= JUMP_POTION; // POT-5
@@ -4333,6 +4369,7 @@ export class Game {
       this.tickBow();
       this.gamification.tick(performance.now());
       if (this.autosaveOn() && performance.now() - this.lastAutosave > AUTOSAVE_INTERVAL_MS) this.saveNow();
+      else if (this.autosaveOn() && performance.now() - this.lastCheckpoint > CHECKPOINT_INTERVAL_MS) this.keepCheckpoint();
     }
 
     if (!playing) this.player.releaseKeys();
@@ -4379,6 +4416,7 @@ export class Game {
       this.duilt.finishResearch();
       this.duilt.tickMarches();  // PLAY-12
     }
+    this.tickAgeEvents(dt, playing);
     this.dayCycle.apply(this.camera, this.horizon);
     this.sunShadows.update(this.shadeCentre(), this.dayCycle.sunDir, this.mesher.shadeChanges);
     this.updateAir(dt);
@@ -4436,6 +4474,16 @@ export class Game {
     const moved = Math.hypot(p.position.x - wasAt.x, p.position.z - wasAt.z);
     if (moved < 1e-4) return;
     this.sound.walk(moved, underfoot(), { sprint: p.running });
+  }
+
+  /** A controller was plugged in, or woke up (game/Gamepad.js). */
+  async usePad() {
+    this.padFile ??= import('./game/Gamepad.js');
+    const { GamepadInput, PAD_HELP } = await this.padFile;
+    if (this.pad) return;
+    this.pad = new GamepadInput(this);
+    this.ui.showPadHelp(PAD_HELP);
+    this.ui.toast({ kind: 'challenge', title: 'Controller connected', body: 'RT breaks, LT places, A jumps, Y opens your bag. The rest is in Settings, Controls & sound.' });
   }
 
   applyControls(...args) { return GameInput.applyControls.apply(this, args); }
@@ -4543,6 +4591,8 @@ export class Game {
         onRoyal: () => this.ui?.toast({ kind: 'challenge', title: 'A royal guard runs to the King\'s side', body: 'There are always two beside him while he lives — be quick, or bring your army.' }),
       });
     }
+    if (this.duilt) this.duilt.dodging = () => (this.player?.dodgeTime ?? 0) > 0; // LAUNCH-35
+    this.wanderers.hardness = () => this.duilt?.hardness ?? hardnessOf();
     this.syncRivals();
     // Your penned animals come back with the save, and join the wild ones.
     if (this.duilt && this.mobsHerdOf !== this.duilt) {
@@ -4729,7 +4779,7 @@ export class Game {
         : !fights ? `${spec.about}${TALKERS.has(stranger.kind) ? ` · ${this.ui?.isTouch ? 'tap' : 'right click'} to talk` : ''}`
         : stranger.hp <= spec.fleeBelow ? `${spec.noun} — running for it`
           : stranger.hp < spec.hp ? `${spec.noun} — hurt, keep at it`
-            : stranger.war ? `${spec.about} — round ${stranger.round} of ${LAST_ROUND}, hit to fight`
+            : stranger.war ? `${spec.about} — ${roundName(stranger.round).toLowerCase()}, hit to fight`
               : stranger.raider ? 'a bandit, raiding — hit to fight' : spec.aboutHostile);
       return;
     }

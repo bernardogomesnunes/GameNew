@@ -1,4 +1,4 @@
--- LAUNCH-6. Not applied to production yet.
+-- LAUNCH-6. Approved by the owner and applied on 25 December 2026.
 --
 -- Counts of what goes wrong and how fast the game runs, so a fault reaches us
 -- before a player writes. Counts only: a row is "on this day, this happened n
@@ -7,8 +7,8 @@
 --
 -- Additive: one new table and one new function. The game sends reports to
 -- /api/report (api/report.js), which calls add_game_reports() with Neon
--- Auth's anonymous token. Until this is applied that call answers 404 and the
--- report is dropped.
+-- Auth's anonymous token. Without this function that call answers 404 and
+-- the report is dropped.
 --
 -- kind  label
 -- age    'Age 1' (a new world) to 'Age 12' (reached)

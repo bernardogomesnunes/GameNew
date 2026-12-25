@@ -4,7 +4,7 @@ import { ChunkGen, WORLD_HEIGHT } from '../src/world/ChunkGen.js';
 import { World } from '../src/world/World.js';
 import { Wanderers } from '../src/world/Wanderers.js';
 import { RIVALS, RIVAL_AWAY, rivalSites, standardAt } from '../src/world/rivals.js';
-import { Rivals, START_STRENGTH, FIRST_DAYS, ATTACK_GAP, FALL_DAYS, MAX_STRENGTH } from '../src/duilt/Rivals.js';
+import { Rivals, START_STRENGTH, FIRST_DAYS, ATTACK_GAP, FALL_DAYS, MAX_STRENGTH, LAST_DAYS, LAST_GOLD } from '../src/duilt/Rivals.js';
 import { WAR_STANDARD, BLOCKS_BY_ID } from '../src/config/blocks.js';
 import { WANDERERS } from '../src/config/wanderers.js';
 import { generateDuiltWorld } from '../src/world/StarterWorld.js';
@@ -102,6 +102,31 @@ ok('  the same places every time for the same world', rivalSites(new ChunkGen({ 
   ok('all of it saved', back.armed && back.list[0].falls === 1 && Math.abs(back.list[1].strength - b.list[1].strength) < 1e-9 && back.list.every((x) => x.stage === 'waiting'));
 }
 {
+  // LAUNCH-38: every city taken once, and the three come together for one last battle.
+  const b = new Rivals();
+  b.arm(0);
+  b.conquer(b.list[0], 1); b.conquer(b.list[1], 1);
+  ok('two cities taken: no last battle yet', b.taken === 2 && b.last.stage === 'none' && b.tick(0.1)?.what !== 'gather');
+  b.conquer(b.list[2], 2);
+  ok('the third: they gather', b.tick(2)?.what === 'gather' && b.last.stage === 'waiting');
+  ok('  and no other army comes meanwhile', b.tick(2.01) === null);
+  ok('  a warning, then all three', b.tick(2 + LAST_DAYS)?.what === 'lastWarn' && b.tick(2 + LAST_DAYS + 0.06)?.what === 'lastStart' && b.last.stage === 'fighting');
+  const sizes = (l) => l.lastArmies().map((a) => a.who.reduce((t, [, c]) => t + c, 0));
+  const strong = new Rivals(); for (const r of strong.list) r.strength = MAX_STRENGTH;
+  const count = (l) => sizes(l).reduce((t, n) => t + n, 0);
+  ok(`  ${count(b)} of them, ${count(strong)} at the most`, count(b) >= 24 && count(strong) <= 36);
+  const mid = Rivals.fromJSON(JSON.parse(JSON.stringify(b.toJSON())));
+  ok('  saved mid-battle, it comes again', mid.last.stage === 'waiting' && mid.taken === 3 && mid.tally.gold === b.tally.gold);
+  ok('lost: they gather again', b.resolveLast(false, 3) === 'lost' && b.last.stage === 'waiting' && b.last.due === 3 + LAST_DAYS);
+  b.tick(4); b.tick(5);
+  const gold = b.tally.gold;
+  ok('won: that\'s the end of it, counted', b.resolveLast(true, 5) === 'won' && b.last.stage === 'won' && b.tally.won === 1 && b.tally.lost === 1 && b.tally.gold === gold + LAST_GOLD);
+  ok('  once: the rivals go on, the last battle does not come again', (() => { let any = false; for (let d = 6; d < 12; d += 0.02) { const t = b.tick(d); if (t?.rival) { any = true; if (t.what === 'start') b.resolve(t.rival, true, d); } else if (t) return false; } return any; })());
+  ok('  and it stays won in the save', Rivals.fromJSON(JSON.parse(JSON.stringify(b.toJSON()))).last.stage === 'won');
+  const old = Rivals.fromJSON({ armed: true, list: [{ id: 0, falls: 1 }, { id: 1, falls: 2 }, { id: 2, falls: 1 }] });
+  ok('a world that had taken all three already gets its last battle', old.last.stage === 'none' && old.tick(9)?.what === 'gather');
+}
+{
   const { world } = generateDuiltWorld({ sizeX: 64, sizeZ: 64, seed: 6 });
   const d = new DuiltGame({ world, scene: new THREE.Scene(), bus: { emit() {} } });
   ok('an ordinary world has no rivals, and saves none', d.battle == null && !('battle' in d.toJSON()));
@@ -119,7 +144,7 @@ ok('  Duilt\'s rules, with the rivals in it', /if \(battle\) mode = DUILT;/.test
 ok('  and not the Duilt story\'s opening — straight to who your rivals are', /if \(mode === DUILT && !battle\) this\.ui\.story\.play\(INTRO/.test(game) && /if \(battle\) return this\.battleWelcome\(\);/.test(game));
 ok('no wall holds you in — you can march on them from the start — but the border still marks where you build', /const walled = this\.duilt && !this\.duilt\.sandbox && !this\.duilt\.battle && !t\.open;/.test(game) && /this\.player\.setBounds\(walled \? t\.bounds\(\) : null\);/.test(game));
 ok('your first barracks starts them coming', /!b\.armed && d\.structures\.countOf\('barracks'\) > 0 && b\.arm\(d\.days\)/.test(game));
-ok('their army comes the way the Stone Kingdom\'s does, from their side, in their colours', /this\.wanderers\.sendWarband\(home, site, this\.duilt\.territory\.size \/ 2, this\.duilt\.battle\.company\(r\), 0\)/.test(game)
+ok('their army comes the way the Stone Kingdom\'s does, from their side, in their colours', /this\.wanderers\.sendWarband\(home, site, this\.duilt\.territory\.size \/ 2, crowd\(this\.duilt\.battle\.company\(r\), this\.duilt\.hardness\.army\), 0\)/.test(game)
   && /q\.colour = rivalColour\(r\.id\)/.test(game));
 ok('  beaten or not, it\'s settled — and dying loses it', /b\.resolve\(r, won, d\.days\);/.test(game) && /for \(const party of \[this\.wanderers\?\.warParty, this\.wanderers\?\.rivalParty\]\)/.test(game));
 ok('Place on a standard (a tap too): taken once the garrison\'s down', /if \(aimed && aimed\.block === WAR_STANDARD\) return void this\.takeStandard\(aimed\);/.test(game)

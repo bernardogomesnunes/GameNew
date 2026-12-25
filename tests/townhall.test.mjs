@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { readFileSync } from 'node:fs';
 import { generateDuiltWorld } from '../src/world/StarterWorld.js';
 import { DuiltGame } from '../src/duilt/DuiltGame.js';
-import { STRUCTURES_BY_ID, CONTROLLER_PARTS } from '../src/config/structures.js';
+import { STRUCTURES_BY_ID, CONTROLLER_PARTS, STANDARD_LEVELS, producesAt, intervalAt } from '../src/config/structures.js';
 import { RECIPES_BY_ID } from '../src/config/recipes.js';
 import { DESIGN_FOR_STRUCTURE } from '../src/config/starterDesigns.js';
 import { BLOCKS_BY_ID, STORAGE_CONTROLLER, STORAGE_INTERFACE } from '../src/config/blocks.js';
@@ -43,6 +43,20 @@ ok('both open every store from their panel', hall.stores && STRUCTURES_BY_ID.get
 const design = DESIGN_FOR_STRUCTURE.get('townhall');
 ok('the hall\'s design never asks for a controller', !design.cost.storage_controller);
 ok('and it has a tower: taller than its walls', design.extent.y >= 10);
+
+// --- what it pays, against a tavern (LAUNCH-33) ---------------------------------
+
+const struck = RECIPES_BY_ID.get('strike_coins').output.count;
+const paysADay = (spec, tier) => {
+  const p = producesAt(spec, tier);
+  return ((p.gold ?? 0) * struck + (p.coin ?? 0)) * 86400 / intervalAt(spec, tier);
+};
+const tavern = STRUCTURES_BY_ID.get('tavern');
+ok('a new hall hands over 15 of anything a day at most', Object.values(producesAt(hall, 0)).every((n) => n * 86400 / intervalAt(hall, 0) <= 15));
+for (const [h, t, n] of [[0, 0, 'first'], [STANDARD_LEVELS.length - 1, (tavern.tiers?.length ?? 1) - 1, 'last']]) {
+  const a = paysADay(hall, h), b = paysADay(tavern, t);
+  ok(`at the ${n} level a hall pays ${a} coins a day, a tavern ${b}: near, and the played one pays more`, a < b && a >= b * 0.7);
+}
 
 // --- claiming one hands the controller over -----------------------------------
 

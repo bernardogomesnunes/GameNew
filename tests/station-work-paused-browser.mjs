@@ -32,6 +32,7 @@ try {
     const bag = new Inventory();
     for (const [id, n] of Object.entries(recipe.inputs)) bag.add(id, n * 2);
     for (const id of recipe.tools ?? []) bag.add(id, 1);
+    bag.add('hammer_stone', 1); // a hammer of any kind (TOOL-1)
     g.duilt.inventory = bag; g.duilt.stationWork.bag = () => bag;
     const r = g.duilt.stationWork.put('s:test', recipe.id, 1);
     g.ui.openPanel('panel-bag');

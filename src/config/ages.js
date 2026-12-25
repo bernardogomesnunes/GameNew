@@ -60,7 +60,7 @@ export const AGES = [
     age: 1,
     name: 'Exile',
     size: 32,
-    intro: 'Thrown down from the sky with nothing but an axe and a bucket. Chop a tree, fetch water, and make yourself a pickaxe.',
+    intro: 'You fell from the sky with nothing but an axe and a bucket. Chop a tree, fetch water, and make yourself a pickaxe.',
     goals: [
       { id: 'wood', label: 'Break a tree for wood', test: (d) => ['wood', 'white_wood', 'dark_wood'].some((id) => d.noted?.(id)) },
       { id: 'water', label: 'Fill your bucket with water', test: (d) => !!d.noted?.('water') },

@@ -1,4 +1,5 @@
 import { pixelIcon } from './pixelIcons.js';
+import { DIFFICULTIES, DEFAULT_DIFFICULTY, difficulty } from '../config/difficulty.js';
 
 /**
  * The front door: where you land before you are in a world.
@@ -384,6 +385,10 @@ export class HomeScreen {
       </div>
       <p class="home-note">${kind.name} · ${kind.tagline}</p>
       <input type="text" id="home-world-name" maxlength="40" placeholder="${defaultName(kind)}" />
+      ${this.kind === 'creative' ? '' : `<div class="hard-pick" role="group" aria-label="How hard it is">
+        ${DIFFICULTIES.map((k) => `<button data-hard="${k.id}">${k.name}</button>`).join('')}
+      </div>
+      <p class="home-note hard-about"></p>`}
       ${this.kind === 'battle' && import.meta.env?.DEV ? '<label class="home-note"><input type="checkbox" id="home-local-ai"> Use my LM Studio model for rival strategies</label>' : ''}
 
       ${cloudable ? (signedIn ? `
@@ -415,7 +420,17 @@ export class HomeScreen {
     const create = () => this.cb.onCreate(this.kind, input.value.trim() || defaultName(kind), {
       cloud: where === 'cloud',
       localAI: this.body.querySelector('#home-local-ai')?.checked === true,
+      difficulty: this.hard ?? DEFAULT_DIFFICULTY,
     });
+    // LAUNCH-36. Drawn in place, so a name already typed stays.
+    const hard = (id) => {
+      this.hard = id;
+      for (const b of this.body.querySelectorAll('[data-hard]')) { b.classList.toggle('chosen', b.dataset.hard === id); b.setAttribute('aria-pressed', String(b.dataset.hard === id)); }
+      const about = this.body.querySelector('.hard-about');
+      if (about) about.textContent = `${difficulty(id).about} You can change it later in Menu, World.`;
+    };
+    hard(this.hard ?? DEFAULT_DIFFICULTY);
+    this.body.querySelectorAll('[data-hard]').forEach((b) => b.addEventListener('click', () => hard(b.dataset.hard)));
     this.body.querySelector('[data-signin]')?.addEventListener('click', () => this.cb.onAccount?.());
     this.body.querySelector('[data-back]').addEventListener('click', () => { this.step = 'kind'; this.render(); });
     this.body.querySelector('[data-create]').addEventListener('click', create);
@@ -427,6 +442,7 @@ export class HomeScreen {
   /** Back to the list, so reopening Home never resumes mid-journey. */
   reset() {
     this.step = 'home';
+    this.hard = null;
     this.render();
   }
 }

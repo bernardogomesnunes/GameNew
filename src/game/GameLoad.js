@@ -44,9 +44,11 @@ export function progressionAhead(a, b) {
 export async function withLoading(label, work, { world = true } = {}) {
   // SAVE-7: an unsent copy waits until this is done (sendUnsent).
   this.loadingWorld = (this.loadingWorld ?? 0) + 1;
+  this.portal?.hold(true);
   loadingShow(label, { world });
   await nextPaint();
   try {
+    if (world) await this.portal?.betweenWorlds((quiet) => this.sound.setLevels(quiet ? { volume: 0 } : this.controls)); // LAUNCH-48
     const ok = await work();
     if (ok === false) return ok;
     loadingProgress(50, 'Drawing the land…');
@@ -58,6 +60,7 @@ export async function withLoading(label, work, { world = true } = {}) {
     this.booting = false;
     loadingDone();
     this.loadingWorld -= 1;
+    this.portal?.hold(this.loadingWorld > 0);
   }
 }
 
@@ -265,7 +268,14 @@ export async function saveToCloud(name, { quiet = false, revision } = {}) {
 export async function restoreFromCloud(id, { silent = false } = {}) {
   if (!this.cloud) throw new Error('This build has no cloud configured.');
   if (!await this.takeWorldSession(id)) return false;
-  const data = await this.cloud.restore(id);
+  let data = await this.cloud.restore(id);
+  // LAUNCH-25: the last minutes before a crash, if the account still holds the
+  // save this device built them on. Saved elsewhere since: the newer save wins.
+  const kept = await this.local?.checkpointOf?.(id) ?? null;
+  const agreed = this.syncState.agreedFor(id);
+  if (kept && agreed && Number(agreed.revision) === Number(data.revision ?? 0)) {
+    try { data = { ...data, ...kept, world: restoreWorldSnapshot(kept.world), fromCheckpoint: true }; } catch { /* the account's copy it is */ }
+  } else if (kept) this.local.dropCheckpoint(id);
   this.worldIsLocal = false;
   this.loadFromData({
     world: data.world,
@@ -308,7 +318,7 @@ export async function restoreFromCloud(id, { silent = false } = {}) {
 
 /** The local half of restoreFromCloud — see openWorld for how the two get told apart. */
 export async function restoreFromLocal(id, { silent = false } = {}) {
-  const data = await this.local.restore(id);
+  const data = await this.local.restoreNewest(id);
   const world = restoreWorldSnapshot(data.world);
   this.worldIsLocal = true;
   keepOnDevice();

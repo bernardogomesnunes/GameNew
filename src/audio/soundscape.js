@@ -102,7 +102,7 @@ export function busGains(levels = DEFAULT_LEVELS) {
 // --- Ambience ------------------------------------------------------------------------------------
 
 /** The looping beds (recipes.js's LOOPS) and the creatures scattered over them. */
-export const BEDS = ['wind', 'gale', 'stream', 'sea', 'lava', 'hum', 'cave'];
+export const BEDS = ['wind', 'gale', 'stream', 'sea', 'lava', 'hum', 'cave', 'rain'];
 export const CALLS = {
   birds: ['call:dove', 'call:cuckoo', 'call:warble', 'call:chirp', 'call:chirp'],
   crickets: ['call:cricket'],
@@ -147,6 +147,7 @@ const clamp01 = (x) => Math.max(0, Math.min(1, Number(x) || 0));
  *   island       standing on the floating island
  *   kingdom      0..1, how far into the Stone Kingdom
  *   underground  0..1, how deep under the ground's surface
+ *   rain         0..1, how hard it rains (render/RainView.js)
  *   paused       a menu is open: everything drops back
  */
 export function pickAmbience(place = {}) {
@@ -177,10 +178,14 @@ export function pickAmbience(place = {}) {
   beds.hum = kingdom * 0.7;
   calls.birds *= 1 - 0.6 * kingdom;
 
+  const rain = clamp01(place.rain);
+  beds.rain = rain * 0.75;
+  for (const c of ['birds', 'crickets', 'owls']) calls[c] *= 1 - rain;
+
   // Underground, the outside fades and the cave takes over.
   if (under > 0) {
     const outside = 1 - 0.9 * under;
-    for (const b of ['wind', 'gale', 'sea']) beds[b] *= outside;
+    for (const b of ['wind', 'gale', 'sea', 'rain']) beds[b] *= outside;
     for (const c of ['birds', 'crickets', 'owls', 'frogs']) calls[c] *= outside;
     beds.cave = 0.7 * under;
     calls.drips = under;

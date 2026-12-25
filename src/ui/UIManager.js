@@ -7,6 +7,8 @@ import { HomeScreen } from './HomeScreen.js';
 import { Panels } from './Panels.js';
 import { isDesktop } from './desktop.js';
 import { bindPanelWindows } from './PanelWindows.js';
+import { bindMenuZoom } from './menuZoom.js';
+import { TEXT_SIZES, COLOUR_SETS, applyReading } from '../config/reading.js';
 import { INTRO, ENDINGS, endingFor } from './StoryText.js';
 import { LazyStoryView } from './LazyStoryView.js';
 import { html, escapeHtml } from './html.js';
@@ -17,6 +19,7 @@ import { BOOK, BOOK_GROUPS, bookGroup } from '../duilt/Collection.js';
 import { TRADERS, CITY_TRADERS, buysFor } from '../config/traders.js';
 import { ago } from '../duilt/Notices.js';
 import { LORE, loreKnowledge } from '../config/lore.js';
+import { talesBook } from '../config/tales.js';
 import { GIVERS } from '../config/quests.js';
 import { MOMENTS } from '../config/moments.js';
 import { touchWords } from './touchWords.js';
@@ -43,6 +46,7 @@ import { isTurnstileEnabled, mountTurnstile } from '../net/turnstile.js';
 import { ACCOUNT_AGE, ageFromYear } from '../net/accountAge.js';
 import { reportsOn, setReports } from '../net/reports.js';
 import { inFuture } from '../world/future.js';
+import { DIFFICULTIES } from '../config/difficulty.js';
 /** How far the map reaches in the Past or the Future, where it is read off loaded blocks. */
 const ERA_MAP_RADIUS = 150;
 
@@ -233,6 +237,7 @@ export class UIManager {
     this.panels.onOpen(() => this.updateHudVisibility());
     this.panels.onClose((id) => this.duiltUI?.onPanelClosed(id));
     this.panels.onClose(() => this.updateHudVisibility());
+    bindMenuZoom(root, this.panels);
     // The illustrated intro and endings: a panel of their own (ui/Story.js).
     this.story = new LazyStoryView(root, this.panels, {
       world: () => this.game.world,
@@ -360,6 +365,11 @@ export class UIManager {
               <span>Name</span>
               <input type="text" id="save-name" maxlength="40" placeholder="Unnamed world" />
             </label>
+            <div class="ctl-seg-row world-hard" id="world-hard" hidden>
+              <span>How hard it is</span>
+              <div class="ctl-seg">${DIFFICULTIES.map((k) => `<button data-hard="${k.id}">${k.name}</button>`).join('')}</div>
+              <span class="world-hard-about"></span>
+            </div>
             <button class="secondary" id="btn-invite-battle">Invite a friend to Battle</button>
             <div id="save-hint" class="export-note" hidden></div>
           </div>
@@ -473,10 +483,29 @@ export class UIManager {
             </div>
             <!-- Playtest, P3: how you see the world, and how you look in it. -->
             <div class="ctl-look" id="ctl-look"></div>
+            <div class="ctl-keys" id="ctl-pad" hidden></div>
             <div class="ctl-keys" id="ctl-keys"></div>
             <div class="field-row" style="margin-top:10px">
               <button class="secondary" id="ctl-reset">Back to the defaults</button>
             </div>
+          </div>
+
+          <!-- LAUNCH-43 (config/reading.js). The buttons are .ctl-seg, so wireControls runs them. -->
+          <div class="menu-section" id="menu-reading" hidden>
+            <button class="menu-back" data-menu-back="1">${icon('chevron', 14)}<span>Menu</span></button>
+            <div class="ctl-seg-row"><span>Text size</span>
+              <div class="ctl-seg" data-seg="text">${TEXT_SIZES.map((t) => `<button data-val="${t.id}">${t.name}</button>`).join('')}</div>
+            </div>
+            <div class="ctl-seg-row"><span>Colours</span>
+              <div class="ctl-seg" data-seg="colours">${COLOUR_SETS.map((t) => `<button data-val="${t.id}">${t.name}</button>`).join('')}</div>
+            </div>
+            <div class="read-sample">
+              <span class="building-state good">Ready</span>
+              <span class="building-state bad">Raided</span>
+              <span class="cost-chip">4 Dirt</span>
+              <span class="cost-chip short">2 Iron</span>
+            </div>
+            <p class="dim for-touch">Pull two fingers apart on any menu to make it bigger. It goes back when you close it.</p>
           </div>
 
           <!-- The showcase (world/showcase.js): a workshop tool, behind the switch. -->
@@ -1063,6 +1092,12 @@ export class UIManager {
       this.renderNotices();
     });
     // Save and stay: the button says it's saving, then that it has.
+    this.q('#world-hard').addEventListener('click', (e) => {
+      const id = e.target.closest('[data-hard]')?.dataset.hard;
+      if (!id) return;
+      this.cb.onDifficulty?.(id);
+      this.renderHardness();
+    });
     this.q('#btn-invite-battle').addEventListener('click',()=>this.cb.onInviteBattle?.());
     this.q('#btn-diagnostics').addEventListener('click',()=>this.cb.onExportDiagnostics?.());
     this.q('#btn-save').addEventListener('click', async (e) => {
@@ -1473,9 +1508,13 @@ export class UIManager {
     // The end of a path: its illustrated ending first, then what you built.
     this.bus.on('duilt:won', () => {
       const which = endingFor(this.game.duilt);
+      this.duiltUI.battleResult = false;
       if (!which) return void this.openPanel('panel-finish');
       this.story.play(ENDINGS[which], { last: 'Continue', onDone: () => this.openPanel('panel-finish') });
     });
+
+    // LAUNCH-38: a Battle world's last battle won.
+    this.bus.on('duilt:battleWon', () => { this.duiltUI.battleResult = true; this.openPanel('panel-finish'); });
 
     this.bus.on('xp:gain', ({ amount, reason }) => {
       this.updateXp();
@@ -1761,8 +1800,9 @@ export class UIManager {
       if (hint) hint.hidden = true;
       // Only a Battle world can be shared with a friend (GameWar.openPeerBattle
       // refuses any other), so the button shows only there.
+      this.renderHardness();
       const invite = this.q('#btn-invite-battle');
-      if (invite) invite.hidden = !this.game.duilt?.battle;
+      if (invite) invite.hidden = !this.game.duilt?.battle || !!import.meta.env?.VITE_PORTAL; // a games site allows no other servers
       // Always back at the index: reopening the menu and landing in whatever
       // section you left is a small mystery every time.
       this.showMenuSection(null);
@@ -1866,6 +1906,8 @@ export class UIManager {
   }
 
   openPanel(id) {
+    // Signed in or out may have changed since it was last drawn.
+    if (id === 'panel-account') this.refreshCloudPanel();
     this.panels.open(id);
   }
 
@@ -2106,7 +2148,7 @@ export class UIManager {
         <div class="goal-band-head"><span>Secrets</span><span class="goal-band-count">${found} / ${secrets.length}</span></div>
         ${secrets.map((g) => (done.has(g.id)
           ? `<div class="ach-card done"><div class="ach-icon">${g.icon}</div><div class="ach-body"><div class="ach-name">${escapeHtml(g.name)}</div><div class="ach-desc">${escapeHtml(g.description)}</div></div><span class="ach-done" aria-label="Done">✓</span></div>`
-          : `<div class="ach-card locked secret"><div class="ach-icon">?</div><div class="ach-body"><div class="ach-name">A secret</div><div class="ach-desc">${escapeHtml(g.hint)}</div></div></div>`)).join('')}
+          : `<div class="ach-card locked secret"><div class="ach-icon">?</div><div class="ach-body"><div class="ach-name">A secret</div><div class="ach-desc">${escapeHtml(g.hint)}</div></div>${this.secretCount(g)}</div>`)).join('')}
       </div>`;
   }
 
@@ -2199,6 +2241,24 @@ export class UIManager {
     }));
   }
 
+  /** How far a secret has come, once it has started: "3 / 7". */
+  secretCount(g) {
+    const [n, of] = g.count?.({ duilt: this.game.duilt }) ?? [0, 0];
+    return n > 0 && n < of ? `<span class="goal-band-count">${n} / ${of}</span>` : '';
+  }
+
+  /** The tales (config/tales.js): the ones you've been told, word for word, and where the others are (LAUNCH-46). */
+  talesHtml(d) {
+    const book = talesBook(d.storyState(), d.heard);
+    const now = { messenger: 'A messenger is carrying this one. They stop at your settlement.', hermit: 'The hermit has this one for you now.' };
+    return [['messenger', 'Tales of the road'], ['hermit', 'The hermit\'s tales']].map(([who, title]) => {
+      const mine = book.filter((t) => t.who === who);
+      return `<div class="lore-count">${title}: ${mine.filter((t) => t.status === 'heard').length} of ${mine.length}</div>${mine.map((t) => (t.status === 'heard'
+        ? `<div class="lore-page tale"><p>${escapeHtml(t.line)}</p></div>`
+        : `<div class="lore-page tale locked${t.status === 'now' ? ' now' : ''}"><p>${escapeHtml(t.status === 'now' ? now[who] : t.hint)}</p></div>`)).join('')}`;
+    }).join('') + '<p class="dim lore-foot">One world never hears them all. Some belong to the white path, and some to the dark.</p>';
+  }
+
   renderLore() {
     const d = this.game.duilt;
     const tab = this.q('#lore-tab'), list = this.q('#lore-list');
@@ -2223,7 +2283,7 @@ export class UIManager {
         : `<div class="lore-page locked">
             <div class="lore-head"><span class="lore-icon">?</span>Unknown</div>
             <p>${escapeHtml(page.hint ?? '')}</p>
-          </div>`)).join('');
+          </div>`)).join('') + this.talesHtml(d);
     for (const b of list.querySelectorAll('[data-replay]')) {
       b.addEventListener('click', () => {
         const scenes = b.dataset.replay === 'intro' ? INTRO : ENDINGS[k.ending];
@@ -2952,6 +3012,24 @@ export class UIManager {
     this.panels.open('blocker');   // which also puts away anything in front of it
   }
 
+  /** LAUNCH-36: Calm, Normal or Hard for the open world. */
+  renderHardness() {
+    const row = this.q('#world-hard'), d = this.game.duilt;
+    if (!row) return;
+    row.hidden = !d || !!d.sandbox;
+    if (row.hidden) return;
+    for (const b of row.querySelectorAll('[data-hard]')) b.classList.toggle('active', b.dataset.hard === d.difficulty);
+    row.querySelector('.world-hard-about').textContent = d.hardness.about;
+  }
+
+  /** LAUNCH-35: in a fight, the Sneak button says what a tap of it does. */
+  setFightNear(on) {
+    if (on === this.fightNear) return;
+    this.fightNear = on;
+    const down = this.q('#t-down-label');
+    if (down && !document.body.classList.contains('flying')) down.textContent = on ? 'Dodge' : 'Sneak';
+  }
+
   setFlyIndicator(flying) {
     this.q('#t-fly').classList.toggle('active', flying);
     // Two buttons on the right, always (asked for directly: "on the right we
@@ -2962,7 +3040,7 @@ export class UIManager {
     const label = this.q('#t-jump-label');
     if (label) label.textContent = flying ? 'Up' : 'Jump';
     const down = this.q('#t-down-label');
-    if (down) down.textContent = flying ? 'Down' : 'Sneak';
+    if (down) down.textContent = flying ? 'Down' : this.fightNear ? 'Dodge' : 'Sneak';
   }
 
   /**
@@ -3160,7 +3238,7 @@ export class UIManager {
         this.waitingFor = btn.dataset.bind;
         show();
       }));
-      for (const seg of this.root.querySelectorAll('.ctl-seg')) {
+      for (const seg of this.root.querySelectorAll('.ctl-seg[data-seg]')) {
         for (const b of seg.querySelectorAll('button')) b.classList.toggle('on', c[seg.dataset.seg] === b.dataset.val);
       }
       const preview = this.q('#ctl-touch-preview');
@@ -3198,7 +3276,7 @@ export class UIManager {
         if (b) apply({ [seg.dataset.seg]: b.dataset.val });
       });
     }
-    this.q('#ctl-reset').addEventListener('click', () => { this.waitingFor = null; apply(structuredClone(DEFAULT_CONTROLS)); });
+    this.q('#ctl-reset').addEventListener('click', () => { this.waitingFor = null; const { text, colours, ...rest } = structuredClone(DEFAULT_CONTROLS); apply(rest); }); // text and colours have their own page
     // Waiting for a key: the next one pressed is the new binding. Escape
     // cancels, and is never itself bound — it's how you get out of things.
     window.addEventListener('keydown', (e) => {
@@ -3212,11 +3290,19 @@ export class UIManager {
     show();
   }
 
+  /** LAUNCH-44: what the controller's buttons do, in Controls & sound. */
+  showPadHelp(rows) {
+    const el = this.q('#ctl-pad');
+    el.hidden = false;
+    el.innerHTML = rows.map(([name, does]) => `<div class="ctl-key"><b>${escapeHtml(name)}</b><span>${escapeHtml(does)}</span></div>`).join('');
+  }
+
   /**
    * Puts the thumbsticks and buttons on the sides the controls settings say
    * — only classes on the body; styles.css moves everything.
    */
   applyTouchLayout(controls) {
+    applyReading(controls);
     for (const [cls, on] of Object.entries(touchLayoutClasses(controls))) document.body.classList.toggle(cls, on);
   }
 

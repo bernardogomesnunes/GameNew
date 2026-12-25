@@ -193,7 +193,12 @@ export class NeonTransport {
    * the size of the current one is ~16 chunks; editing one corner uploads one.
    */
   async pushWorld({ worldId, meta, chunks }) {
-    if (this.atomicSaves) return this.pushWorldAtomic({ worldId, meta, chunks });
+    if (this.atomicSaves) {
+      try { return await this.pushWorldAtomic({ worldId, meta, chunks }); }
+      // A database without 0006 has no such functions: saved the older way.
+      // Asked again at the next save, so an open tab follows once it is there.
+      catch (err) { if (!isMissingThing(err)) throw err; }
+    }
     const playerId = await this.ensurePlayer();
     const now = new Date().toISOString();
 
@@ -479,8 +484,10 @@ export class NeonTransport {
     if (this.atomicSaves) {
       const rows = await this.request(`/worlds?select=revision&id=eq.${worldId}&deleted_at=is.null&limit=1`);
       if (!rows?.length) return;
-      await this.request('/rpc/delete_world_atomic', { method: 'POST', body: { p_world_id: worldId, p_expected_revision: Number(rows[0].revision) } });
-      return;
+      try {
+        await this.request('/rpc/delete_world_atomic', { method: 'POST', body: { p_world_id: worldId, p_expected_revision: Number(rows[0].revision) } });
+        return;
+      } catch (err) { if (!isMissingThing(err)) throw err; }
     }
     await this.request(`/worlds?id=eq.${worldId}`, {
       method: 'PATCH',

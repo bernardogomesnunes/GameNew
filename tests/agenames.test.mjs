@@ -18,7 +18,7 @@ const duilt = readFileSync(new URL('../src/duilt/DuiltGame.js', import.meta.url)
 ok('Exile, Roots, Settle, Forge, Hearth, Town, Faith, Bastion, Walls, Reckoning, Conquest, The God',
   AGES.map((a) => a.name).join() === 'Exile,Roots,Settle,Forge,Hearth,Town,Faith,Bastion,Walls,Reckoning,Conquest,The God');
 ok('the border rings carry the same names', RINGS.map((r) => r.name).join() === AGES.map((a) => a.name).join());
-ok('Exile: thrown down from the sky', /Thrown down from the sky/.test(AGES[0].intro));
+ok('Exile: you fell, as the opening tells it (LAUNCH-27)', /You fell from the sky/.test(AGES[0].intro));
 ok('Faith: the choice of god comes', /choose your god/.test(AGES[6].intro));
 ok('Bastion: the Stone Kingdom has heard of you', /Stone Kingdom/.test(AGES[7].intro));
 const keys = ['tree', 'forest', 'quarry', 'workshop', 'market', 'hall', 'shrine', 'mine', 'walls', 'village', 'peoples', 'Sanctuary'];

@@ -16,6 +16,7 @@ import { TRADERS } from './traders.js';
  *
  *   hint    what the locked card says
  *   check   ({ duilt }) => done — `duilt` is the live settlement, or null
+ *   count   the same, as [how many, of how many], for the locked card (LAUNCH-46)
  */
 
 const PLACE_KINDS = ['ruin', 'ruined_temple', 'mine', 'monument', 'camp', 'hermit', 'kingdom'];
@@ -27,48 +28,56 @@ export const SECRETS = [
     hint: 'Some places can only be found on foot.',
     description: 'Found every kind of place out in the world: ruin, forgotten temple, old mine, monument, bandit camp, the hermit\'s hut and the Stone Kingdom.',
     check: (c) => PLACE_KINDS.every((k) => placesFound(c.duilt).has(k)),
+    count: (c) => [PLACE_KINDS.filter((k) => placesFound(c.duilt).has(k)).length, PLACE_KINDS.length],
   },
   {
     id: 's_every_ruin', name: 'Every last stone', icon: '🏚️', xpReward: 200,
     hint: 'There is never only one ruin.',
     description: 'Found all four ruins.',
     check: (c) => (c.duilt?.foundPlaces?.() ?? []).filter((p) => p.kind === 'ruin').length >= 4,
+    count: (c) => [(c.duilt?.foundPlaces?.() ?? []).filter((p) => p.kind === 'ruin').length, 4],
   },
   {
     id: 's_fireflies', name: 'Keeper of lights', icon: '✨', xpReward: 150,
     hint: 'Warm nights, and plenty of jars.',
     description: 'Held five jars of fireflies at once.',
     check: (c) => (c.duilt?.inventory?.countOf('fireflies') ?? 0) >= 5,
+    count: (c) => [c.duilt?.inventory?.countOf('fireflies') ?? 0, 5],
   },
   {
     id: 's_every_stall', name: 'Every stall', icon: '🛒', xpReward: 200,
     hint: 'Every goblin keeps a different stall.',
     description: 'Bought something from every trader in the market.',
     check: (c) => TRADERS.every((t) => c.duilt?.tradedWith?.has(t.id)),
+    count: (c) => [TRADERS.filter((t) => c.duilt?.tradedWith?.has(t.id)).length, TRADERS.length],
   },
   {
     id: 's_woods', name: 'Know the woods', icon: '🦌', xpReward: 200,
     hint: 'Every creature that walks these lands.',
     description: 'Hunted one of every kind of animal, today and in the Past.',
     check: (c) => MOBS.every((m) => c.duilt?.huntedKinds?.has(m.id)),
+    count: (c) => [MOBS.filter((m) => c.duilt?.huntedKinds?.has(m.id)).length, MOBS.length],
   },
   {
     id: 's_errands', name: 'Everyone\'s errand', icon: '📜', xpReward: 300,
     hint: 'Everyone who asked something of you, answered.',
     description: 'Handed in every errand anyone gave you.',
     check: (c) => QUESTS.every((q) => c.duilt?.quests?.[q.id]?.done),
+    count: (c) => [QUESTS.filter((q) => c.duilt?.quests?.[q.id]?.done).length, QUESTS.length],
   },
   {
     id: 's_whole_story', name: 'The whole story', icon: '📖', xpReward: 300,
     hint: 'Live long enough, and see enough.',
     description: 'Lived every story moment there is to live.',
     check: (c) => Object.keys(MOMENTS).every((id) => c.duilt?.moments?.includes(id)),
+    count: (c) => [Object.keys(MOMENTS).filter((id) => c.duilt?.moments?.includes(id)).length, Object.keys(MOMENTS).length],
   },
   {
     id: 's_both_ways', name: 'Both ways', icon: '⏳', xpReward: 200,
     hint: 'Backwards, and forwards.',
     description: 'Travelled to the Past, and to the Future.',
     check: (c) => !!(c.duilt?.time?.pastVisited && c.duilt?.time?.futureVisited),
+    count: (c) => [Number(!!c.duilt?.time?.pastVisited) + Number(!!c.duilt?.time?.futureVisited), 2],
   },
   {
     id: 's_archive', name: 'Tomorrow\'s scholar', icon: '📚', xpReward: 200,

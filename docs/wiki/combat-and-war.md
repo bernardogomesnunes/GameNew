@@ -81,7 +81,7 @@ Raiders break blocks for real. A claimed building that loses blocks stops workin
 
 ## The war: the Ten Rounds
 
-The war begins the moment you reach **Age 10**, whichever ring you bear. The wall comes down and the Stone Kingdom declares war.
+The war begins the moment you reach **Age 10** with the **White Ring**. The wall comes down and the Stone Kingdom declares war. With the **Black Ring** no war comes: the Stone King is your ally, and your road leads to the Sky Kingdom.
 
 - The game cannot be finished while the war is on.
 - The first round comes half a game day after the declaration. The next comes about 3 minutes after you win one.
@@ -91,7 +91,6 @@ The war begins the moment you reach **Age 10**, whichever ring you bear. The wal
 - Villagers have 10 health and heal once a fight has passed them by. A villager who is killed is gone, and their bed waits for the next to come.
 - A round you lose (you fall) comes again about 5 minutes later. There is no game over. Raiders loot a share of your storehouses.
 - A round you win pays gold: 6 for round 1, up to 24 for round 10.
-- Forge the **Black Ring** and the Stone King calls his army home. The war is off. That is the dark path.
 
 | Round | Who comes |
 |---|---|
@@ -134,10 +133,18 @@ After you swear the oath, the Stone King gives you **1,000 warriors**. About 30 
 - **Campfire** (2 Planks, 2 Stone): burns with a light of its own.
 - **Expedition:** from the map, send the army to the Sky Kingdom. It marches on its own for 2 days and makes camp beyond the nearest anchor tower: a cleared patch, three war tents, a campfire and two black banners. Use "Join your army at its camp" to go there. Your first order breaks camp. While it is away nobody is with you on the ground.
 
+## After the tenth round
+
+The war stays won and nobody comes by themselves. Sound a War Horn and the King's captains answer with round 11. It brings 22 attackers, and each round after it brings 2 more, up to 36 at round 18. From round 19 they are a tenth tougher each round. A round pays 4 Gold plus 2 for its number, 60 at the most. Lose one and the horn calls the same round again.
+
+## Sidestep
+
+In a fight, tap Sneak quickly (Left Shift, or the button that says Dodge on a phone) to be thrown about 2.5 blocks the way you are walking, or straight back if you stand still. For 0.4 seconds no blow, arrow or bite lands. The next sidestep waits 1.4 seconds. A siege stone still hurts.
+
 ## Battle worlds
 
 Choose Battle when creating a world to add three rival computer-controlled cities. They grow in strength as game days pass. Your first working Barracks starts their attack schedule: the first army is due after half a game day, and the others follow at staggered intervals. A warning precedes an attack. Only one rival army fights at a time.
 
-Beat an army to earn Gold and weaken its city. A defeat strengthens it. Enter a rival city, defeat its garrison and use its War Standard to claim it. That halves the rival's strength, pays tribute, and stops its armies for three game days while it rebuilds. There is no permanent final victory over all rivals; conquered cities can recover. Battle state saves with the world.
+Beat an army to earn Gold and weaken its city. A defeat strengthens it. Enter a rival city, defeat its garrison and use its War Standard to claim it. That halves the rival's strength, pays tribute, and stops its armies for three game days while it rebuilds. Take each of the three cities at least once and their armies gather for one last battle, 24 to 36 attackers from three sides at once. Beat them and a result screen counts your days, armies, cities and Gold. The world goes on after it: the rivals rebuild and attack one at a time again. Battle state saves with the world.
 
 These rivals run in the game. API-driven rivals and real multiplayer are not part of this implementation.

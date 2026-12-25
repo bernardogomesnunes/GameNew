@@ -31,13 +31,14 @@ import { MODE_WORDS } from '../world/Guardian.js';
 import { compass } from '../world/Wanderers.js';
 import { UNITS_BY_ID, soldierCap } from '../config/soldiers.js';
 import { blowOf, ORDERS } from '../world/Defenders.js';
-import { FALL_DAYS } from '../duilt/Rivals.js';
+import { FALL_DAYS, LAST_GOLD } from '../duilt/Rivals.js';
 import { rivalSites, RIVAL_HEX } from '../world/rivals.js';
 import { skyFor, skyAt, chainAt } from '../world/skyKingdom.js';
 import { CHAINS, SINK_DAYS } from '../duilt/SkyWar.js';
 import { AMBUSH } from '../duilt/Suspicion.js';
 import { MODE_WORDS as ARMY_WORDS, MARCH_DAYS } from '../world/Army.js';
-import { ROUNDS, LAST_ROUND, ROUND_GOLD, companyWords } from '../config/war.js';
+import { crowd } from '../config/difficulty.js';
+import { LAST_ROUND, ROUND_GOLD, companyWords, roundWho, roundName, roundToughness } from '../config/war.js';
 import { WANDERERS } from '../config/wanderers.js';
 // Game.js imports this file and this file imports Game.js: these are only read
 // inside functions, after both modules have loaded.
@@ -556,11 +557,32 @@ export function tickGuardian(dt) {
   });
 }
 
+/** How near someone who fights you has to be for the Sneak button to sidestep. */
+const FIGHT_RANGE = 12;
+
+/** LAUNCH-35: whether a fight is on, so a quick tap of Sneak is a sidestep. */
+export function fightNear() {
+  const d = this.duilt, w = this.wanderers, p = this.player?.position;
+  if (!d || d.sandbox || !p) return false;
+  if (performance.now() - (this.foeHurtAt ?? -Infinity) < 8000) return true;
+  return !!w?.list.some((q) => !q.dead && Math.abs(q.x - p.x) < FIGHT_RANGE && Math.abs(q.z - p.z) < FIGHT_RANGE
+    && WANDERERS[q.kind]?.hp && !WANDERERS[q.kind].siege && w.hostileOf(q));
+}
+
+/** Told once a world, the first time somebody lands a blow on you. */
+export function dodgeTip() {
+  const d = this.duilt;
+  if (!d || d.dodgeTipTold) return;
+  d.dodgeTipTold = true;
+  this.ui?.toast({ kind: 'challenge', title: 'You can sidestep', body: `${this.ui.isTouch ? 'Tap Dodge, where Sneak was,' : 'Tap your Sneak key'} while you walk any way. For a moment nothing they swing or shoot hits you.`, duration: 8000 });
+}
+
 /** A bandit's blow landing on you — a heavy one throws you back. */
 export function banditHits(p, hits, blow = {}) {
   if (!this.duilt || this.duilt.sandbox) return;
   const taken = this.duilt.hurt(hits, p.war ? 'army' : WANDERERS[p.kind]?.sky ? 'sky' : 'bandit');
   if (!taken) return;
+  this.dodgeTip();
   this.hatThorns(p, true); // WAND-3
   // The Black Ring (Phase 7c): a dark spark back at whoever struck you.
   if (this.duilt.ringWorn() === 'black' && this.wanderers) {
@@ -633,7 +655,7 @@ export function kingdomDirection() {
 export function tickWar() {
   const d = this.duilt;
   if (!d || d.sandbox || !this.wanderers) return;
-  const war = d.war;
+  const war = d.war.live;
   if (war.stage === 'fighting') {
     if (this.wanderers.warParty) this.watchRound();
     else this.sendRound();
@@ -651,7 +673,7 @@ export function tickWar() {
     this.ui?.toast({
       kind: 'challenge',
       title: `War horns to the ${dir}`,
-      body: `Round ${war.round} of ${LAST_ROUND}: ${companyWords(war.round, WANDERERS)}. They'll be at your border in about a minute.`,
+      body: `${roundName(war.round)}: ${companyWords(war.round, WANDERERS, d.hardness.army)}. They'll be at your border in about a minute.`,
     });
   } else if (what === 'start') {
     this.sendRound();
@@ -660,7 +682,7 @@ export function tickWar() {
 
 /** Between rounds: { seconds, away } until the next one sets out, or null. */
 export function warComing() {
-  const d = this.duilt, war = d?.war;
+  const d = this.duilt, war = d?.war?.live;
   if (!war || d.sandbox || war.stage === 'fighting') return null;
   const left = war.daysToNext(d.days);
   if (left == null) return null;
@@ -671,7 +693,7 @@ export function warComing() {
 
 /** IMP-22: the round's attackers from where you are, for the HUD; null when no round is on. */
 export function warTracking() {
-  const band = this.duilt?.war.stage === 'fighting' ? this.wanderers?.warParty?.band : null;
+  const band = this.duilt?.war.live.stage === 'fighting' ? this.wanderers?.warParty?.band : null;
   if (!band || !this.player) return null;
   // Flat look direction from the yaw (lookDirection() makes a new vector each call).
   const yaw = this.player.yaw;
@@ -682,18 +704,20 @@ export function warTracking() {
 
 /** The round that's due, at the edge of your land on the Stone Kingdom's side. */
 export function sendRound() {
-  const war = this.duilt.war;
+  const war = this.duilt.war.live;
   const home = this.settlementCentre();
   const k = this.wanderers.landmarks.find((l) => l.kind === 'kingdom');
   const towards = k ? { x: k.x, z: k.z } : { x: home.x, z: home.z - 1000 };
-  const band = this.wanderers.sendWarband(home, towards, this.duilt.territory.size / 2, ROUNDS[war.round - 1].who, war.round);
+  const band = this.wanderers.sendWarband(home, towards, this.duilt.territory.size / 2, crowd(roundWho(war.round), this.duilt.hardness.army), war.round);
   if (!band) return; // nowhere loaded to gather yet — next frame
+  const tough = roundToughness(war.round);
+  if (tough > 1) for (const p of band) p.hp = Math.round(p.hp * tough);
   this.wanderers.warParty = { round: war.round, band, died: false };
   const dir = compass(band[0].x - home.x, band[0].z - home.z);
   this.ui?.toast({
     kind: 'challenge',
-    title: `Round ${war.round} of ${LAST_ROUND} — they're here`,
-    body: `${companyWords(war.round, WANDERERS)}, coming in from the ${dir}. Beat them back.`,
+    title: `${roundName(war.round)}: they're here`,
+    body: `${companyWords(war.round, WANDERERS, this.duilt.hardness.army)}, coming in from the ${dir}. Beat them back.`,
   });
 }
 
@@ -702,14 +726,15 @@ export function watchRound() {
   const party = this.wanderers.warParty;
   if (party.band.some((p) => !p.dead && !p.done)) return;
   this.wanderers.warParty = null;
-  const d = this.duilt, war = d.war, n = party.round;
+  const d = this.duilt, war = d.war.live, n = party.round, after = war.isAfter;
   const won = !party.died && !party.band.some((p) => p.escaped);
   const res = war.resolve(won, d.days);
   if (res === 'lost') {
     this.ui?.toast({
       kind: 'xp',
       title: `Round ${n} lost`,
-      body: party.died ? 'They beat you, and went home with what they came for. They\'ll be back.'
+      body: after ? 'They went home with what they came for. Sound a war horn to call the same round again.'
+        : party.died ? 'They beat you, and went home with what they came for. They\'ll be back.'
         : 'Some of them got away with what they took. They\'ll be back — the round comes again.',
     });
     return;
@@ -720,10 +745,19 @@ export function watchRound() {
     this.ui?.toast({
       kind: 'achievement',
       title: 'The dark army is broken',
-      body: `All ten rounds beaten, the Warlord with them. The raids are over for good — the white god's light is on your land. +${gold} gold`,
+      body: `All ten rounds beaten, the Warlord with them. The raids are over for good, and the white god's light is on your land. +${gold} gold. If you ever miss the fight, a war horn calls round ${LAST_ROUND + 1}.`,
     });
     d.endWhitePath();
     d.checkAgeAdvance();
+    this.editedAt = Date.now();
+    return;
+  }
+  if (after) {
+    this.ui?.toast({
+      kind: 'achievement',
+      title: `Round ${n} won, your best yet`,
+      body: `+${gold} gold. Round ${n + 1} brings ${companyWords(n + 1, WANDERERS, d.hardness.army)}. Sound a war horn when you're ready.`,
+    });
     this.editedAt = Date.now();
     return;
   }
@@ -756,7 +790,7 @@ export function battleWelcome() {
   const names = rivalSites(this.world.gen).map((r) => `${r.name} to the ${compass(r.x - home.x, r.z - home.z)}`);
   this.ui.toast({
     kind: 'challenge', title: 'Battle: three rivals',
-    body: `${names.join(', ')} — about 5,000 blocks out, on your map. Build up: once you've a barracks, their armies come. Take a city's standard to break its strength.`,
+    body: `${names.join(', ')} — about 5,000 blocks out, on your map. Build up: once you've a barracks, their armies come. Take a city's standard to break its strength. Take all three and the last battle comes.`,
     duration: 10000,
   });
 }
@@ -783,7 +817,8 @@ export function tickRivals() {
     this.ui?.toast({ kind: 'challenge', title: 'Your barracks is up — and the rivals have seen it', body: 'Their armies will come for you now, one city at a time. Raise soldiers, build walls.', duration: 8000 });
   }
   const party = this.wanderers.rivalParty;
-  if (party) return void this.watchRivals(party);
+  if (party) return void (party.last ? this.watchLastBattle(party) : this.watchRivals(party));
+  if (b.last.stage === 'fighting') return void this.sendLastBattle();
   const fighting = b.fighting();
   if (fighting) return void this.sendRivals(fighting);
   if (this.wanderers.warParty) return; // the Stone Kingdom's round first
@@ -791,13 +826,23 @@ export function tickRivals() {
   if (Math.hypot(p.x - home.x, p.z - home.z) > WAR_HOME_RANGE) return;
   const due = b.tick(d.days);
   if (!due) return;
+  this.editedAt = Date.now();
+  if (due.what === 'gather') {
+    return void this.ui?.toast({ kind: 'challenge', title: 'All three cities have fallen to you', body: 'Their three armies are gathering to march on you together. Beat them and the battle is yours.', duration: 9000 });
+  }
+  if (due.what === 'lastWarn') {
+    this.sound?.horn();
+    this.shutGates();
+    return void this.ui?.toast({ kind: 'challenge', title: 'The last battle', body: 'Three armies are marching on you, one from each city. They\'ll be at your border in about a minute.', duration: 9000 });
+  }
+  if (due.what === 'lastStart') return void this.sendLastBattle();
   const site = rivalSites(this.world.gen)[due.rival.id];
   if (due.what === 'warn') {
     this.sound?.horn();
     this.ui?.toast({
       kind: 'challenge',
       title: `${site.name} marches on you`,
-      body: `${rivalWords(b.company(due.rival))}, from the ${compass(site.x - home.x, site.z - home.z)}. They'll be at your border in about a minute.`,
+      body: `${rivalWords(crowd(b.company(due.rival), d.hardness.army))}, from the ${compass(site.x - home.x, site.z - home.z)}. They'll be at your border in about a minute.`,
     });
   } else this.sendRivals(due.rival);
 }
@@ -806,11 +851,40 @@ export function tickRivals() {
 export function sendRivals(r) {
   const home = this.settlementCentre();
   const site = rivalSites(this.world.gen)[r.id];
-  const band = this.wanderers.sendWarband(home, site, this.duilt.territory.size / 2, this.duilt.battle.company(r), 0);
+  const band = this.wanderers.sendWarband(home, site, this.duilt.territory.size / 2, crowd(this.duilt.battle.company(r), this.duilt.hardness.army), 0);
   if (!band) return; // nowhere loaded to gather yet — next frame
   for (const q of band) { q.rival = r.id; if (!WANDERERS[q.kind].siege) q.colour = rivalColour(r.id); }
   this.wanderers.rivalParty = { rival: r.id, band, died: false };
   this.ui?.toast({ kind: 'challenge', title: `${site.name}'s army is here`, body: `Coming in from the ${compass(band[0].x - home.x, band[0].z - home.z)}. Beat them back.` });
+}
+
+/** The last battle: all three armies at once, each from its own side and in its own colour. */
+export function sendLastBattle() {
+  const home = this.settlementCentre(), sites = rivalSites(this.world.gen), all = [];
+  for (const { rival, who } of this.duilt.battle.lastArmies()) {
+    const band = this.wanderers.sendWarband(home, sites[rival.id], this.duilt.territory.size / 2, crowd(who, this.duilt.hardness.army), 0);
+    if (!band) { // nowhere loaded on that side yet: take back the others and try next frame
+      this.wanderers.list = this.wanderers.list.filter((q) => !all.includes(q));
+      return;
+    }
+    for (const q of band) { q.rival = rival.id; if (!WANDERERS[q.kind].siege) q.colour = rivalColour(rival.id); }
+    all.push(...band);
+  }
+  this.wanderers.rivalParty = { last: true, band: all, died: false };
+  this.ui?.toast({ kind: 'challenge', title: 'The last battle is here', body: `${all.length} of them, from three sides. Beat them all.` });
+}
+
+/** Whether the last battle is over. Won, the result screen opens; the world goes on after it. */
+export function watchLastBattle(party) {
+  if (party.band.some((q) => !q.dead && !q.done)) return;
+  this.wanderers.rivalParty = null;
+  const d = this.duilt, b = d.battle;
+  const res = b.resolveLast(!party.died && !party.band.some((q) => q.escaped), d.days);
+  this.editedAt = Date.now();
+  if (res !== 'won') return void this.ui?.toast({ kind: 'xp', title: 'The last battle is lost', body: 'They went home with what they came for. They are gathering to come again.' });
+  d.collect({ gold: LAST_GOLD });
+  this.sound?.lift?.();
+  this.bus?.emit('duilt:battleWon', { ...b.tally });
 }
 
 /** Whether a rival's army is done with, and how it went. */
@@ -820,10 +894,10 @@ export function watchRivals(party) {
   const d = this.duilt, b = d.battle, r = b.list[party.rival];
   const site = rivalSites(this.world.gen)[r.id];
   const won = !party.died && !party.band.some((q) => q.escaped);
+  const gold = b.reward(r);
   b.resolve(r, won, d.days);
   this.editedAt = Date.now();
   if (!won) return void this.ui?.toast({ kind: 'xp', title: `${site.name} got the better of you`, body: 'They went home with what they came for — and a little stronger for it.' });
-  const gold = 2 + Math.round(r.strength);
   d.collect({ gold });
   this.ui?.toast({ kind: 'achievement', title: `${site.name}'s army is beaten`, body: `+${gold} gold. They're weaker for it — for now.` });
 }
@@ -848,7 +922,7 @@ export function takeStandard(aimed) {
   d.collect({ gold });
   this.editedAt = Date.now();
   this.sound?.lift?.();
-  this.ui.toast({ kind: 'achievement', title: `You took ${site.name}`, body: `+${gold} gold in tribute. Their strength is broken in half, and no army comes from them while they rebuild — about ${FALL_DAYS} days.`, duration: 8000 });
+  this.ui.toast({ kind: 'achievement', title: `You took ${site.name}`, body: `+${gold} gold in tribute. Their strength is broken in half, and no army comes from them while they rebuild — about ${FALL_DAYS} days.${b.last.stage !== 'none' || b.taken === b.list.length ? '' : ` ${b.taken} of ${b.list.length} cities taken: take them all and the last battle comes.`}`, duration: 8000 });
 }
 
 /**
@@ -1365,9 +1439,15 @@ export function blowHorn() {
   const d = this.duilt;
   if (!d || d.sandbox) return;
   this.sound?.horn();
-  const war = d.war;
+  if (d.war.callBack(d.days)) {
+    const n = d.war.after.round;
+    this.ui?.toast({ kind: 'challenge', title: 'The King\'s captains answer', body: `${roundName(n)}: ${companyWords(n, WANDERERS, d.hardness.army)}. They'll come in about a minute.` });
+    this.editedAt = Date.now();
+    return;
+  }
+  const war = d.war.live;
   if (!war.atWar) {
-    this.ui?.toast({ kind: 'xp', title: 'Your horn sounds over the hills', body: war.stage === 'won' ? 'Nobody answers. The war is over.' : 'Nobody answers — the Stone Kingdom isn\'t at war with you.' });
+    this.ui?.toast({ kind: 'xp', title: 'Your horn sounds over the hills', body: 'Nobody answers — the Stone Kingdom isn\'t at war with you.' });
     return;
   }
   if (war.stage === 'fighting') {
@@ -1375,7 +1455,7 @@ export function blowHorn() {
     return;
   }
   if (war.horn(d.days)) {
-    this.ui?.toast({ kind: 'challenge', title: 'You sounded the war horn', body: `Round ${war.round} of ${LAST_ROUND} answers. They'll come in about a minute.` });
+    this.ui?.toast({ kind: 'challenge', title: 'You sounded the war horn', body: `${roundName(war.round)} answers. They'll come in about a minute.` });
   } else {
     this.ui?.toast({ kind: 'xp', title: 'They\'re already coming', body: `Round ${war.round} is on its way` });
   }

@@ -35,6 +35,8 @@ const PATHS = {
   map: 'M3 6.5 9 4l6 2.5 6-2.5v14l-6 2.5-6-2.5-6 2.5ZM9 4v14M15 6.5v14',
 
   // Menu sections.
+  // A big A and a small one: how large the words are.
+  text: 'M3 18.5 8.5 5h1L15 18.5M5 13.8h8M15.5 18.5l2.9-7.5h.7l2.9 7.5M16.6 15.8h4.4',
   person: 'M12 11.5a3.6 3.6 0 1 0 0-7.2 3.6 3.6 0 0 0 0 7.2ZM4.8 20.2c0-3.4 3.2-5.4 7.2-5.4s7.2 2 7.2 5.4',
   file: 'M13.5 3.5H6.5v17h11V7.5l-4-4ZM13.5 3.5v4h4',
   chevron: 'M9.5 5.5 16 12l-6.5 6.5',

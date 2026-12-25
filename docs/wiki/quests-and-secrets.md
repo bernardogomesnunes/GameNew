@@ -56,6 +56,27 @@ Errands from the hermit, messengers, your settlers and Grub the trader.
 - **Where every road ends.** "Every old road ends at the Stone Kingdom. See it for yourself, the dark walls, the red tower." *"Now you know what's out there, and who you might stand against, or beside."*
 
 
+## One event in each Age
+
+From Age 2 to Age 9 one thing happens in each Age, about a third of a game day after it begins. You have to be home and out of a fight. A card asks for an answer. Its cross puts it off for a few minutes. Move on to the next Age first and that Age's own event comes instead.
+
+| Age | What happens | One answer | The other |
+|---|---|---|---|
+| 2 | The first rain | Every crop in the ground grows a stage | |
+| 3 | A pedlar with a bad foot | Share 3 food: 3 Carrot, 3 Potato and 2 Cabbage Seeds | Show her the road: 10 XP |
+| 4 | A star came down | Dig it out: 2 Amethyst | Leave it: everyone's mood up 12 |
+| 5 | They want a feast | Give 8 food: mood up 20, 80 XP | Not this year |
+| 6 | A scholar passing through | Pay 15 Coins: 200 XP | Offer the barn: 40 XP |
+| 7 | Thunder over the shrine | Pray through it: 4 Devotion | Bring everyone inside: mood up 15 |
+| 8 | A soldier without a banner | Take him in for 2 food: Iron Sword, 16 Arrows | Send him on: 12 Coins |
+| 9 | The night before the wall | Open 4 Beers: mood up 25, 120 XP | Sharpen the arrows: 32 Arrows |
+
+## Tales
+
+Messengers tell 12 tales and the hermit tells 11. Goals, Lore keeps every one you have heard, word for word. A tale you have not heard shows when it can be heard: an Age, your temple, your ring or the war. A brighter frame means somebody has it for you now. One world never hears all 23, because some belong to the white path and some to the dark.
+
+A locked secret in the Goals tab counts how far it has come, for example 3 / 7.
+
 ## Secrets
 
 Hidden achievements appear as hints until earned. None blocks an age.
