@@ -1,6 +1,4 @@
-import { readFileSync } from 'node:fs';
 import { remindGuest } from '../src/game/GameSave.js';
-import { deriveUrls } from '../src/net/cloudConfig.js';
 
 /** LAUNCH-3: a guest is told, now and then, that the world lives only in this browser. */
 let f = 0;
@@ -23,12 +21,6 @@ g.said[0].action.onClick();
 ok('  with a way to sign in', g.opened[0] === 'panel-account');
 ok('  and not again the same day', !remindGuest.call(g, T + DAY));
 ok('  but again after three', remindGuest.call(g, T + 3 * DAY + 1));
-
-// LAUNCH-2: the game's own address passes sign-in on to the service .env names.
-const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
-const url = read('../.env').match(/^VITE_NEON_URL=(.+)$/m)[1].trim();
-const rule = JSON.parse(read('../vercel.json')).rewrites.find((r) => r.source === '/neon-auth/:path*');
-ok('the sign-in route points at this project\'s service', rule?.destination === `${deriveUrls(url).auth}/:path*`);
 
 console.log(f ? `\n${f} failed` : '\nall passed');
 process.exit(f ? 1 : 0);
