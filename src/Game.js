@@ -563,6 +563,8 @@ export class Game {
     });
     this.ui.applyTouchLayout(this.controls);
     this.ui.refreshForMode();
+    // LAUNCH-44: the controller's own file, once a controller is there.
+    window.addEventListener('gamepadconnected', () => this.usePad());
 
     // The land grows when an age is finished, and the wall has to grow with it.
     this.bus.on('territory:expanded', () => this.applyTerritoryBounds());
@@ -4266,6 +4268,7 @@ export class Game {
     const dt = Math.min(frameDelta, 0.1);
     if(this.peerSession?.ready&&this.player)this.peerSession.updatePosition({...this.player.position,yaw:this.player.yaw,pitch:this.player.pitch});
     if(this.peerAvatar&&this.peerPosition)this.peerAvatar.update(dt,{position:this.peerPosition,yaw:this.peerPosition.yaw,pitch:this.peerPosition.pitch??0},{look:this.controls.avatar,visible:!!this.peerSession?.connected});
+    this.pad?.update(dt);
     this.syncPhase();
     const playing = this.isPlaying;
     this.syncMobs();
@@ -4464,6 +4467,16 @@ export class Game {
     const moved = Math.hypot(p.position.x - wasAt.x, p.position.z - wasAt.z);
     if (moved < 1e-4) return;
     this.sound.walk(moved, underfoot(), { sprint: p.running });
+  }
+
+  /** A controller was plugged in, or woke up (game/Gamepad.js). */
+  async usePad() {
+    this.padFile ??= import('./game/Gamepad.js');
+    const { GamepadInput, PAD_HELP } = await this.padFile;
+    if (this.pad) return;
+    this.pad = new GamepadInput(this);
+    this.ui.showPadHelp(PAD_HELP);
+    this.ui.toast({ kind: 'challenge', title: 'Controller connected', body: 'RT breaks, LT places, A jumps, Y opens your bag. The rest is in Settings, Controls & sound.' });
   }
 
   applyControls(...args) { return GameInput.applyControls.apply(this, args); }
