@@ -1466,8 +1466,8 @@ export class UIManager {
     });
     // The end of a path: its illustrated ending first, then what you built.
     this.bus.on('duilt:won', () => {
-      this.duiltUI.battleResult = false;
       const which = endingFor(this.game.duilt);
+      this.duiltUI.battleResult = false;
       if (!which) return void this.openPanel('panel-finish');
       this.story.play(ENDINGS[which], { last: 'Continue', onDone: () => this.openPanel('panel-finish') });
     });
