@@ -1,4 +1,4 @@
-import { MENU, MENU_BY_ID, menuFor, inlineSections } from '../src/config/menu.js';
+import { MENU, MENU_BY_ID, menuFor, inlineSections, workshopAllowed } from '../src/config/menu.js';
 import { PANELS_BY_ID } from '../src/config/panels.js';
 import { readFileSync } from 'node:fs';
 
@@ -72,7 +72,9 @@ ok('the goals are not a settings card', !MENU_BY_ID.has('menu-achievements'));
   ok('the only thing behind the switch is the showcase',
     withCloud.filter((m) => !plain.includes(m)).map((m) => m.id).join() === 'menu-showcase');
   // The switch itself stays, for whatever earns it next.
-  ok('the UI still knows how to unfold something', /HAS_DEV_SECTIONS/.test(ui));
+  ok('the UI still knows how to unfold something', /workshopAllowed\(\)/.test(ui));
+  ok('players never see the switch', workshopAllowed('') === false && workshopAllowed('?debug') === false);
+  ok('a page opened with ?workshop does', workshopAllowed('?workshop') === true);
   ok('and remembers whether it is unfolded', /this\.devOpen/.test(ui));
 }
 

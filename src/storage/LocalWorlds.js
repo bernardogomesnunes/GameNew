@@ -24,6 +24,18 @@ const INDEX_KEY = 'voxelgame:local:index';
 const PROGRESSION_KEY = 'voxelgame:local:progression';
 const worldKey = (id) => `voxelgame:local:world:${id}`;
 
+let askedToKeep = false;
+/**
+ * Asks the browser not to clear this site's storage (Safari clears a site not
+ * visited in 7 days of use). Once a visit, with a world kept here: the browser
+ * decides, and a no changes nothing.
+ */
+export async function keepOnDevice(storage = globalThis.navigator?.storage) {
+  if (askedToKeep || !storage?.persist) return false;
+  askedToKeep = true;
+  try { return (await storage.persisted?.()) || await storage.persist(); } catch { return false; }
+}
+
 export class LocalWorlds {
   constructor({workerFactory}={}) {
     this.rows=[];

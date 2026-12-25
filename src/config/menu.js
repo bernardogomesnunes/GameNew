@@ -98,6 +98,11 @@ export function menuFor({ cloud = false, dev = false } = {}) {
 /** Whether anything is hidden behind the switch at all. */
 export const HAS_DEV_SECTIONS = MENU.some((m) => m.dev);
 
+/** The switch itself is for a dev build, or a live page opened with `?workshop`. Players never see it. */
+export function workshopAllowed(search = globalThis.location?.search ?? '') {
+  return HAS_DEV_SECTIONS && (!!import.meta.env?.DEV || new URLSearchParams(search).has('workshop'));
+}
+
 /** Sections that render inside the menu rather than opening a panel. */
 export function inlineSections() {
   return MENU.filter((m) => !m.opens);

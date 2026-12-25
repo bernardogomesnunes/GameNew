@@ -99,7 +99,7 @@ Land: **192 by 192 blocks**.
 | Raise a townhouse, three households under one roof | More roof than one family needs, so more than one family lives under it. |
 | Found a university | Desks under a roof. Study here to get better at what you do, and to learn engineering. |
 | Raise a town hall | Where the town keeps its accounts. Comes with a storage controller that reaches every storehouse. |
-| Evolve a building a level | Give a building what its next level asks for, lights, a chest, and press Evolve in its pop-up. |
+| Dig your mine down to iron | Evolve your mine once: dig down to the depth its next level asks for, give it what it needs, and press Evolve in its pop-up. |
 
 ### Age 7: Faith
 
@@ -116,13 +116,13 @@ Land: **224 by 224 blocks**.
 
 ### Age 8: Bastion
 
-*The Stone Kingdom has heard of you. Drive a mine, raise a garrison and a barracks, and your god's Sanctuary.*
+*The Stone Kingdom has heard of you. Dig your mine down to gold, raise a garrison and a barracks, and your god's Sanctuary.*
 
 Land: **256 by 256 blocks**.
 
 | Goal | How |
 |---|---|
-| Drive a mine underground | Everything easy is above ground. This is not above ground. |
+| Dig your mine down to gold | Evolve the mine to its third level, where the gold is. |
 | Raise a garrison | Walls with people behind them. Nothing has tested them yet, and that is rather the point. |
 | Raise a barracks | A hall of bunks with arms on the walls and a yard to train in. Train warriors, swordsmen, archers and catapult crews here, a soldier a bunk, for food and gear, they go out to meet the Stone Kingdom's army. |
 | Build your Sanctuary | The White Sanctuary or the Black, the one for the ring you bear. Its guardian comes to you. |
@@ -186,7 +186,7 @@ This is the last age. Finishing it finishes the game.
 
 ## Notes on particular goals
 
-- **Evolve a building a level (Age 6):** give any building what its next level asks for (usually a lamp), then press Evolve in its pop-up. The "Craft what's missing" button makes the lamp for you.
+- **Dig your mine down to iron (Age 6):** evolve the mine once. Give it what its next level asks for, then press Evolve in its pop-up. The "Craft what's missing" button makes the lamp for you.
 - **Forge a ring (Age 7):** build the Temple up to the High Temple, then forge the White Ring or the Black Ring at a forge. This is a one-way choice. See [Lore and story](lore.md).
 - **End the war (Age 10):** on the white path, win the Ten Rounds. On the dark path, bring down the Sky Kingdom. See [Combat and war](combat-and-war.md).
 - **Take a building to Renowned (Age 10):** the top level of any building (Renowned, or the High Temple).

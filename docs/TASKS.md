@@ -1394,6 +1394,140 @@ Owner, 1 December: "Minigames and gameplay mechanics are key for this game. I'd 
 |---|---|---|---|
 | TOOL-1 | **Hammer at the forge and joinery bench, chisel at the mason's.** Owner: "a stone and iron hammer. Hammer required [at the forge]. Chisel required at mason too." New tools Stone Hammer (hand, Age 1, 1 wood + 3 stone, 120 uses) and Iron Hammer (hand, Age 5, 1 wood + 2 iron ingot, 300 uses). Every forge and joinery recipe needs one in the bag; every mason recipe needs the existing Chisel (`carpentry_chisel`, hand, Age 1, no wear). Refusal: "Needs a hammer in your bag. Make a Stone Hammer by hand." Best hammer is used: iron shortens the bench stroke to 0.7, each batch wears the hammer by 1. Tests: `tests/hammer-tools.test.mjs`. | Small | done (#443) |
 
+## 19. Launch (25 December)
+
+Owner, 25 December, on the launch review: "all the things there are correct and
+make sense. This is very exciting. Can we do them all?" and "Maybe you can add
+subsections to tackle it gradually". Stages A to D come before a closed test,
+A to H before an open beta, all of them before the public launch. LAUNCH-1 to
+LAUNCH-10 are the blockers of the review, in its order.
+
+### Stage A: Quick fixes
+
+Small faults a visitor meets in the first minute.
+
+| ID | Task | Who | Size | Status |
+|---|---|---|---|---|
+| LAUNCH-5 | **New players can start when the account service is down.** "Create new world" always shows. The world is kept on the device and moves to the account later. | Claude | Small | done |
+| LAUNCH-3 | **Guest worlds are kept.** The game asks the browser to keep its storage. It has a home-screen icon and app file. A save warning for guests follows in stage C. | Claude | Small | partly done |
+| LAUNCH-9 | **Links look finished.** Own tab title, description, share picture and icon. The domain is still to buy. | Claude, owner buy the domain | Small | partly done |
+| LAUNCH-11 | **Fonts ship with the game.** Google no longer receives player addresses. | Claude | Small | done |
+| LAUNCH-12 | **Three protective page headers.** Content type, referrer and permissions. | Claude | Small | done |
+| LAUNCH-13 | **The workshop switch is hidden.** Players no longer see "Show the workshop tools". Opening the page with ?workshop still shows it. | Claude | Small | done |
+| LAUNCH-14 | **The wiki tells the truth.** Food values, leaving villagers, and the goals of Ages 6 and 8. The food table is now built from the game data. | Claude | Small | done |
+
+### Stage B: The first five minutes
+
+A new player always knows the next step.
+
+| ID | Task | Who | Size | Status |
+|---|---|---|---|---|
+| LAUNCH-1 | **A goal line on the play screen.** One line such as "Cut 5 logs: 2 of 5". A tap opens Goals. | Claude | Medium | next |
+| LAUNCH-15 | **Five first-day prompts.** Move, hold to break, open the bench, build shelter, sleep. Each leaves once done. | Claude | Medium | next |
+| LAUNCH-16 | **"Too far, step closer".** A message when the target is out of reach. | Claude | Small | next |
+| LAUNCH-17 | **A bench list that helps.** What you can make now comes first. The double Stone and Bucket entries get clear names. | Claude | Small | next |
+| LAUNCH-18 | **A better title scene.** A finished town or the sky city behind the menu. | Claude | Medium | next |
+
+### Stage C: Sign-in and saves
+
+No world is lost and nobody is signed out.
+
+| ID | Task | Who | Size | Status |
+|---|---|---|---|---|
+| LAUNCH-2 | **iPhone keeps the sign-in.** Sign-in runs through the game's own address. Same as PLAY-1. | Claude, owner test on your iPhone | Medium | to do |
+| LAUNCH-4 | **Two devices cannot overwrite each other.** Checked saves and write limits, migration 0006. Same as TECH-1 and ACCT-14. | Owner approve, Claude applies | Medium | waiting on the owner |
+| LAUNCH-10 | **Newer sign-in library.** Neon library 0.7 to 0.9, then every sign-in path retested. | Claude | Medium | to do |
+| LAUNCH-19 | **Player names are filtered.** A blocked-word list, checked when a name is saved. | Claude | Small | to do |
+| LAUNCH-20 | **Test addresses switched off.** The live sign-in stops accepting localhost. Same as ACCT-8. | Owner approve, Claude applies | Small | waiting on the owner |
+
+### Stage D: See problems, earn trust
+
+Faults reach us, and the legal pages exist.
+
+| ID | Task | Who | Size | Status |
+|---|---|---|---|---|
+| LAUNCH-6 | **Crash and speed reports.** Anonymous crash, frame rate and Age-reached counts. | Claude | Medium | to do |
+| LAUNCH-7 | **Privacy page, terms and age check.** Same as ACCT-6. The reports in LAUNCH-6 are described there. | Claude drafts, owner approve | Medium | waiting on the owner |
+| LAUNCH-21 | **Browser tests every night.** All 53 files run on GitHub. Tests older than the current game are updated. | Claude | Medium | to do |
+| LAUNCH-22 | **Numbers from a real phone.** Speed, heat and memory on your iPhone. Same as TECH-18. | Owner, ten minutes | Small | waiting on the owner |
+
+**After stage D: closed test with 20 to 50 people.**
+
+### Stage E: Load and cost
+
+The game stays up when people come.
+
+| ID | Task | Who | Size | Status |
+|---|---|---|---|---|
+| LAUNCH-8 | **Plans that do not pause.** Paid database plan, a spending alert, and longer history for repairs. | Owner pay, Claude tunes | Small | waiting on the owner |
+| LAUNCH-23 | **Smaller first download.** War, sky city and mini games load when needed. They now share one 2.37 MB file. | Claude | Large | to do |
+| LAUNCH-24 | **Fewer pieces in far forest.** 809 pieces a frame on desktop. Join far land after the phone numbers of LAUNCH-22. | Claude | Medium | to do |
+| LAUNCH-25 | **A crash loses one minute.** Changed blocks are kept on the device each minute. Today it is 5 minutes. | Claude | Medium | to do |
+| LAUNCH-26 | **Deleted worlds are removed.** 29 deleted worlds still hold their data. Remove them after 30 days. | Owner approve, Claude applies | Small | waiting on the owner |
+
+### Stage F: The story
+
+Every text agrees, and both paths end well.
+
+| ID | Task | Who | Size | Status |
+|---|---|---|---|---|
+| LAUNCH-27 | **One fall from the sky.** The opening and Age 1 tell the same story. | Claude | Small | to do |
+| LAUNCH-28 | **No dead route.** The text for reaching the war without a ring goes, because Age 7 needs one. | Claude | Small | to do |
+| LAUNCH-29 | **The light path answers the sky.** A last meeting with the Sky King. | Claude, owner pick the ending | Medium | to do |
+| LAUNCH-30 | **Age 11 fits the good side.** Rescue, trade or return in place of a raid. | Claude, owner pick one | Medium | to do |
+| LAUNCH-31 | **A second way to win on the light path.** Peace or a siege beside the ten rounds. | Claude, owner pick one | Large | to do |
+| LAUNCH-32 | **Sides named after sky and stone.** White as good and dark as evil go from the texts. | Owner decide | Small | waiting on the owner |
+
+### Stage G: Fights and balance
+
+Fights need skill, and no building pays 8 times another.
+
+| ID | Task | Who | Size | Status |
+|---|---|---|---|---|
+| LAUNCH-33 | **Tavern and Town Hall pay alike.** 80 coins a day against 9.6 today. | Claude | Small | to do |
+| LAUNCH-34 | **Devotion without repeats.** Prayer games and quests give more of the 63 devotion. | Claude | Small | to do |
+| LAUNCH-35 | **A sidestep in fights.** Short, with a cooldown. | Claude | Medium | to do |
+| LAUNCH-36 | **Calm, Normal and Hard.** For hunger and raids. | Claude | Medium | to do |
+| LAUNCH-37 | **The war keeps growing.** Ten rounds stop at 20 attackers today. | Claude | Medium | to do |
+| LAUNCH-38 | **Battle mode ends.** A last round and a result screen. | Claude | Medium | to do |
+
+### Stage H: Life inside the border
+
+The long middle gets surprises.
+
+| ID | Task | Who | Size | Status |
+|---|---|---|---|---|
+| LAUNCH-39 | **One event in each Age.** A visitor, a storm or a feast. | Claude | Medium | to do |
+| LAUNCH-40 | **A first look outside.** A view from a watchtower at Age 4, or one trip with a trader at Age 6. | Owner decide | Medium | waiting on the owner |
+
+**After stage H: open beta.**
+
+### Stage I: Playing together
+
+A friend joins from anywhere.
+
+| ID | Task | Who | Size | Status |
+|---|---|---|---|---|
+| LAUNCH-41 | **A six-letter room code.** Works across networks through a relay service. | Claude, owner pay for the relay | Large | to do |
+| LAUNCH-42 | **Guests share the world.** Chests, villagers and fights. | Claude | Large | to do |
+
+### Stage J: Reach
+
+More people can find and play it.
+
+| ID | Task | Who | Size | Status |
+|---|---|---|---|---|
+| LAUNCH-43 | **Text size, colour-blind mode, zoom in menus.**  | Claude | Medium | to do |
+| LAUNCH-44 | **Gamepad.**  | Claude | Medium | to do |
+| LAUNCH-45 | **Portuguese and Spanish.** All texts move to one file first. | Claude, owner read them | Large | to do |
+| LAUNCH-46 | **A book of tales and secrets.** Shows found and missing pages of 23 tales and 9 secrets. | Claude | Medium | to do |
+| LAUNCH-47 | **Trailer and store pictures.** 30 seconds: axe, town, war, sky city. | Claude, owner approve | Medium | to do |
+| LAUNCH-48 | **Portal build.** For Poki and CrazyGames, without sign-in. | Claude | Medium | to do |
+| LAUNCH-49 | **Age rating forms.** Dice, beer and fighting are declared. | Owner, Claude prepares | Small | waiting on the owner |
+| LAUNCH-50 | **Name check.** A trademark search for "Duilt". | Owner | Small | waiting on the owner |
+
+**After stage J: public launch.**
+
 ## The old planning docs (history)
 
 Moved to `docs/history/`. They're the record of what was asked and how it

@@ -39,5 +39,12 @@ section('quests-and-secrets.md','## The Collection Book',`## The Collection Book
   const start=before.indexOf('## Secrets'),end=before.indexOf('## Daily challenges',start);
   save(file,before.slice(0,start)+'## Secrets\n\nHidden achievements appear as hints until earned. None blocks an age.\n\n'+table(['Secret','Hint','What it takes','XP'],SECRETS.map(s=>[s.name,s.hint,s.description,s.xpReward]))+'\n\n'+before.slice(end));
 }
+{
+  const file='mechanics.md',open='<!-- food:start -->',close='<!-- food:end -->';
+  const before=readFileSync(new URL('../docs/wiki/'+file,import.meta.url),'utf8').replaceAll('\r\n','\n');
+  const rows=new Map();
+  for (const i of ITEMS.filter(i=>i.kind==='food'&&i.feeds&&!i.jarOf)) rows.set(i.feeds,[...(rows.get(i.feeds)??[]),i.name]);
+  save(file,before.slice(0,before.indexOf(open)+open.length)+'\n'+table(['Food','Feeds'],[...rows].sort((a,b)=>b[0]-a[0]).map(([n,names])=>[names.join(', '),n]))+'\n'+before.slice(before.indexOf(close)));
+}
 if(stale) process.exitCode=1;
 else console.log(check?'Wiki registry tables are current.':'Updated wiki registry tables.');

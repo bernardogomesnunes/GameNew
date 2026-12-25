@@ -136,15 +136,9 @@ export class HomeScreen {
     const cloud = !!this.cb.isCloudConfigured?.();
     this.body.innerHTML = `
       <div class="home-menu">
-        <!--
-          No new world while the account is out of reach. Worlds are kept on
-          the account and nowhere else, so one started now would have nowhere
-          to go the moment you left it — offering it is offering to waste an
-          evening.
-        -->
-        ${this.cloudError ? '' : `<button class="px-btn px-big" data-new="1">${pixelIcon('plus', 20)}<span>Create new world</span></button>`}
+        <button class="px-btn px-big" data-new="1">${pixelIcon('plus', 20)}<span>Create new world</span></button>
         <button class="px-btn px-big px-stone" data-worlds="1">${pixelIcon('open', 20)}<span>Open world</span>${rows.length ? `<b class="px-count">${rows.length}</b>` : ''}</button>
-        ${this.cloudError ? `<p class="home-warn">${pixelIcon('warn', 14)} ${this.cloudSignIn ? 'You were signed out. Sign in with Account to see your worlds.' : 'Could not reach your account — open your worlds to see why.'}</p>` : ''}
+        ${this.cloudError ? `<p class="home-warn">${pixelIcon('warn', 14)} ${this.cloudSignIn ? 'You were signed out. Sign in with Account to see your worlds.' : 'Could not reach your account — open your worlds to see why. A new world is saved on this device.'}</p>` : ''}
         <div class="home-row">
           <!--
             A build with no cloud configured at all has nothing this button
@@ -193,11 +187,6 @@ export class HomeScreen {
             : '<p class="home-quiet">It has stopped trying on its own.</p>'}
         </div>` : ''}
 
-      <!--
-        No New world while the account is out of reach. Worlds are kept on the
-        account and nowhere else, so one started now would have nowhere to go
-        the moment you left it — offering it is offering to waste an evening.
-      -->
       ${rows.length ? `
         <div class="world-list">
           ${rows.map((r) => `
@@ -403,7 +392,9 @@ export class HomeScreen {
           once, on their phone, ended up with an account holding two unrelated
           piles of worlds. Signed in, a world is yours rather than the browser's.
         -->
-        <p class="home-note home-where">Saved to your account — open it from anywhere.</p>
+        <p class="home-note home-where">${this.cloudError
+          ? 'Your account is out of reach. This world is saved on this device and moves to your account next time you open the game.'
+          : 'Saved to your account — open it from anywhere.'}</p>
       ` : `
         <!--
           Says what signing in buys, not how saving currently works underneath.
