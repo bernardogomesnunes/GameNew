@@ -16,6 +16,8 @@
  * where — and a war horn calls the next one early when you're ready.
  */
 
+import { crowd } from './difficulty.js';
+
 /** From the war being declared to the first round, and between rounds. */
 export const FIRST_ROUND_DAYS = 0.5;
 /**
@@ -90,8 +92,8 @@ export function roundName(n) {
 }
 
 /** How a round's company reads in a sentence: "3 bandits, 2 archers and a battering ram". */
-export function companyWords(n, names) {
-  const parts = roundWho(n)
+export function companyWords(n, names, times = 1) {
+  const parts = crowd(roundWho(n), times)
     .filter(([kind]) => kind !== 'warbeast')
     .map(([kind, count]) => {
       const { one, many } = names[kind];

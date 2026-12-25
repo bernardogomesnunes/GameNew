@@ -119,6 +119,8 @@ import { MODE_WORDS as ARMY_WORDS } from './world/Army.js';
 import { INTRO } from './ui/StoryText.js';
 import { SOLDIER } from './world/Defenders.js';
 import { roundName } from './config/war.js';
+import { DODGE_CAUSES } from './config/armour.js';
+import { difficulty as hardnessOf } from './config/difficulty.js';
 import { WaterFlow, LavaFlow } from './world/WaterFlow.js';
 import { WANDERERS, NEWS } from './config/wanderers.js';
 import { TRADERS_BY_ID } from './config/traders.js';
@@ -343,7 +345,11 @@ export class Game {
     // Effects, ambience and music, each with its own slider (audio/Sound.js).
     this.sound = new Sound(this.controls);
     // Hurt, by anything: a grunt — and lava's hiss with it.
-    this.bus.on('health:change', ({ hurt, cause }) => { if (hurt) this.sound.hurt(cause); });
+    this.bus.on('health:change', ({ hurt, cause }) => {
+      if (!hurt) return;
+      this.sound.hurt(cause);
+      if (DODGE_CAUSES.has(cause)) this.foeHurtAt = performance.now();
+    });
     // Browsers only allow audio once you've clicked or pressed something.
     const unlock = () => this.sound.unlock();
     window.addEventListener('pointerdown', unlock);
@@ -881,6 +887,8 @@ export class Game {
   tickRivals(...args) { return GameWar.tickRivals.apply(this, args); }
   sendRivals(...args) { return GameWar.sendRivals.apply(this, args); }
   watchRivals(...args) { return GameWar.watchRivals.apply(this, args); }
+  fightNear(...args) { return GameWar.fightNear.apply(this, args); }
+  dodgeTip(...args) { return GameWar.dodgeTip.apply(this, args); }
   sendLastBattle(...args) { return GameWar.sendLastBattle.apply(this, args); }
   watchLastBattle(...args) { return GameWar.watchLastBattle.apply(this, args); }
   takeStandard(...args) { return GameWar.takeStandard.apply(this, args); }
@@ -1151,7 +1159,13 @@ export class Game {
         }
       },
       onGoHome: () => (this.title ? true : this.withLoading('Back to your worlds…', () => this.openTitle(), { world: false })),
-      onNewWorld: (mode, name, options) => this.withLoading('Building the world…', () => { this.newWorld({ mode, name, localAI: options?.localAI }); if (mode === DUILT) this.reports?.add('age', 'Age 1'); this.ui.closePanel('panel-menu'); }),
+      onNewWorld: (mode, name, options) => this.withLoading('Building the world…', () => { this.newWorld({ mode, name, localAI: options?.localAI, difficulty: options?.difficulty }); if (mode === DUILT) this.reports?.add('age', 'Age 1'); this.ui.closePanel('panel-menu'); }),
+      // LAUNCH-36: changed from the menu, saved with the world.
+      onDifficulty: (id) => {
+        if (!this.duilt || this.duilt.sandbox) return;
+        this.duilt.difficulty = hardnessOf(id).id;
+        this.editedAt = Date.now();
+      },
       onInviteBattle: () => this.openPeerBattle(),
       onExportDiagnostics:()=>this.diagnostics.download(this.diagnosticContext()),
       onRenameWorld: (name) => { this.worldName = name; this.saveNow(); },
@@ -1251,6 +1265,7 @@ export class Game {
       onFlyDown: (held) => {
         this.downHeld = held;
         this.player.sneakHeld = held;
+        this.player.pressSneak(held);
         this.recomputeVertical();
       },
       // Touch goes through the same two verbs as mouse buttons, so a queued
@@ -1436,7 +1451,7 @@ export class Game {
     this.duilt = null;
   }
 
-  newWorld({ silent, mode = this.mode, name, scenery = false, title = false, seed, localAI = false } = {}) {
+  newWorld({ silent, mode = this.mode, name, scenery = false, title = false, seed, localAI = false, difficulty } = {}) {
     // Battle (backlog batch 4, E) is Duilt's rules with three rivals in the
     // world (duilt/Rivals.js) — a Duilt world with `battle` on its settlement.
     const battle = mode === BATTLE;
@@ -1502,6 +1517,7 @@ export class Game {
     // own note on exactly what it switches off.
     const sandbox = mode !== DUILT;
     this.duilt = new DuiltGame({ world: this.world, scene: this.scene, bus: this.bus, sandbox });
+    if (difficulty) this.duilt.difficulty = hardnessOf(difficulty).id;
     this.configureVillagerJobs();
     // Not for the title scene: nobody plays in it, and a kit of one of everything
     // was hundreds of bag changes at every start (reported directly: "The
@@ -4276,6 +4292,7 @@ export class Game {
         this.ui?.duiltUI?.renderMagic();
         this.ui?.duiltUI?.renderTraining();
         this.ui?.duiltUI?.renderGoalLine();
+        this.ui?.setFightNear?.(this.fightNear());
         this.ui?.duiltUI?.renderWar(this.warTracking(), this.duilt.war.live.round, this.warComing());
         this.ui?.duiltUI?.renderArmy();
         this.player.jumpScale = white ? WHITE_RING_JUMP : 1;
@@ -4548,6 +4565,8 @@ export class Game {
         onRoyal: () => this.ui?.toast({ kind: 'challenge', title: 'A royal guard runs to the King\'s side', body: 'There are always two beside him while he lives — be quick, or bring your army.' }),
       });
     }
+    if (this.duilt) this.duilt.dodging = () => (this.player?.dodgeTime ?? 0) > 0; // LAUNCH-35
+    this.wanderers.hardness = () => this.duilt?.hardness ?? hardnessOf();
     this.syncRivals();
     // Your penned animals come back with the save, and join the wild ones.
     if (this.duilt && this.mobsHerdOf !== this.duilt) {

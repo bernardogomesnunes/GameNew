@@ -42,6 +42,7 @@ import { inPast } from '../world/past.js';
 import { isTurnstileEnabled, mountTurnstile } from '../net/turnstile.js';
 import { reportsOn, setReports } from '../net/reports.js';
 import { inFuture } from '../world/future.js';
+import { DIFFICULTIES } from '../config/difficulty.js';
 /** How far the map reaches in the Past or the Future, where it is read off loaded blocks. */
 const ERA_MAP_RADIUS = 150;
 
@@ -359,6 +360,11 @@ export class UIManager {
               <span>Name</span>
               <input type="text" id="save-name" maxlength="40" placeholder="Unnamed world" />
             </label>
+            <div class="ctl-seg-row world-hard" id="world-hard" hidden>
+              <span>How hard it is</span>
+              <div class="ctl-seg">${DIFFICULTIES.map((k) => `<button data-hard="${k.id}">${k.name}</button>`).join('')}</div>
+              <span class="world-hard-about"></span>
+            </div>
             <button class="secondary" id="btn-invite-battle">Invite a friend to Battle</button>
             <div id="save-hint" class="export-note" hidden></div>
           </div>
@@ -1057,6 +1063,12 @@ export class UIManager {
       this.renderNotices();
     });
     // Save and stay: the button says it's saving, then that it has.
+    this.q('#world-hard').addEventListener('click', (e) => {
+      const id = e.target.closest('[data-hard]')?.dataset.hard;
+      if (!id) return;
+      this.cb.onDifficulty?.(id);
+      this.renderHardness();
+    });
     this.q('#btn-invite-battle').addEventListener('click',()=>this.cb.onInviteBattle?.());
     this.q('#btn-diagnostics').addEventListener('click',()=>this.cb.onExportDiagnostics?.());
     this.q('#btn-save').addEventListener('click', async (e) => {
@@ -1759,6 +1771,7 @@ export class UIManager {
       if (hint) hint.hidden = true;
       // Only a Battle world can be shared with a friend (GameWar.openPeerBattle
       // refuses any other), so the button shows only there.
+      this.renderHardness();
       const invite = this.q('#btn-invite-battle');
       if (invite) invite.hidden = !this.game.duilt?.battle;
       // Always back at the index: reopening the menu and landing in whatever
@@ -2933,6 +2946,24 @@ export class UIManager {
     this.panels.open('blocker');   // which also puts away anything in front of it
   }
 
+  /** LAUNCH-36: Calm, Normal or Hard for the open world. */
+  renderHardness() {
+    const row = this.q('#world-hard'), d = this.game.duilt;
+    if (!row) return;
+    row.hidden = !d || !!d.sandbox;
+    if (row.hidden) return;
+    for (const b of row.querySelectorAll('[data-hard]')) b.classList.toggle('active', b.dataset.hard === d.difficulty);
+    row.querySelector('.world-hard-about').textContent = d.hardness.about;
+  }
+
+  /** LAUNCH-35: in a fight, the Sneak button says what a tap of it does. */
+  setFightNear(on) {
+    if (on === this.fightNear) return;
+    this.fightNear = on;
+    const down = this.q('#t-down-label');
+    if (down && !document.body.classList.contains('flying')) down.textContent = on ? 'Dodge' : 'Sneak';
+  }
+
   setFlyIndicator(flying) {
     this.q('#t-fly').classList.toggle('active', flying);
     // Two buttons on the right, always (asked for directly: "on the right we
@@ -2943,7 +2974,7 @@ export class UIManager {
     const label = this.q('#t-jump-label');
     if (label) label.textContent = flying ? 'Up' : 'Jump';
     const down = this.q('#t-down-label');
-    if (down) down.textContent = flying ? 'Down' : 'Sneak';
+    if (down) down.textContent = flying ? 'Down' : this.fightNear ? 'Dodge' : 'Sneak';
   }
 
   /**
@@ -3141,7 +3172,7 @@ export class UIManager {
         this.waitingFor = btn.dataset.bind;
         show();
       }));
-      for (const seg of this.root.querySelectorAll('.ctl-seg')) {
+      for (const seg of this.root.querySelectorAll('.ctl-seg[data-seg]')) {
         for (const b of seg.querySelectorAll('button')) b.classList.toggle('on', c[seg.dataset.seg] === b.dataset.val);
       }
       const preview = this.q('#ctl-touch-preview');

@@ -66,6 +66,10 @@ export const ARMOUR_PER_POINT = 0.04;
 
 /** What armour helps with: being hit, not falling or burning. */
 export const HIT_CAUSES = new Set(['bandit', 'catapult', 'army', 'sky', 'dinosaur']);
+/** What a sidestep gets you out of (LAUNCH-35): a blow, an arrow or a bite. */
+export const DODGE_CAUSES = new Set(['bandit', 'army', 'sky', 'dinosaur', 'dragon']);
+/** What the world's difficulty makes lighter or heavier. */
+export const FOE_CAUSES = new Set([...HIT_CAUSES, 'dragon']);
 
 export const ARMOUR_SETS = [
   {

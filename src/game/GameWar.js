@@ -37,6 +37,7 @@ import { skyFor, skyAt, chainAt } from '../world/skyKingdom.js';
 import { CHAINS, SINK_DAYS } from '../duilt/SkyWar.js';
 import { AMBUSH } from '../duilt/Suspicion.js';
 import { MODE_WORDS as ARMY_WORDS, MARCH_DAYS } from '../world/Army.js';
+import { crowd } from '../config/difficulty.js';
 import { LAST_ROUND, ROUND_GOLD, companyWords, roundWho, roundName, roundToughness } from '../config/war.js';
 import { WANDERERS } from '../config/wanderers.js';
 // Game.js imports this file and this file imports Game.js: these are only read
@@ -556,11 +557,32 @@ export function tickGuardian(dt) {
   });
 }
 
+/** How near someone who fights you has to be for the Sneak button to sidestep. */
+const FIGHT_RANGE = 12;
+
+/** LAUNCH-35: whether a fight is on, so a quick tap of Sneak is a sidestep. */
+export function fightNear() {
+  const d = this.duilt, w = this.wanderers, p = this.player?.position;
+  if (!d || d.sandbox || !p) return false;
+  if (performance.now() - (this.foeHurtAt ?? -Infinity) < 8000) return true;
+  return !!w?.list.some((q) => !q.dead && Math.abs(q.x - p.x) < FIGHT_RANGE && Math.abs(q.z - p.z) < FIGHT_RANGE
+    && WANDERERS[q.kind]?.hp && !WANDERERS[q.kind].siege && w.hostileOf(q));
+}
+
+/** Told once a world, the first time somebody lands a blow on you. */
+export function dodgeTip() {
+  const d = this.duilt;
+  if (!d || d.dodgeTipTold) return;
+  d.dodgeTipTold = true;
+  this.ui?.toast({ kind: 'challenge', title: 'You can sidestep', body: `${this.ui.isTouch ? 'Tap Dodge, where Sneak was,' : 'Tap your Sneak key'} while you walk any way. For a moment nothing they swing or shoot hits you.`, duration: 8000 });
+}
+
 /** A bandit's blow landing on you — a heavy one throws you back. */
 export function banditHits(p, hits, blow = {}) {
   if (!this.duilt || this.duilt.sandbox) return;
   const taken = this.duilt.hurt(hits, p.war ? 'army' : WANDERERS[p.kind]?.sky ? 'sky' : 'bandit');
   if (!taken) return;
+  this.dodgeTip();
   this.hatThorns(p, true); // WAND-3
   // The Black Ring (Phase 7c): a dark spark back at whoever struck you.
   if (this.duilt.ringWorn() === 'black' && this.wanderers) {
@@ -651,7 +673,7 @@ export function tickWar() {
     this.ui?.toast({
       kind: 'challenge',
       title: `War horns to the ${dir}`,
-      body: `${roundName(war.round)}: ${companyWords(war.round, WANDERERS)}. They'll be at your border in about a minute.`,
+      body: `${roundName(war.round)}: ${companyWords(war.round, WANDERERS, d.hardness.army)}. They'll be at your border in about a minute.`,
     });
   } else if (what === 'start') {
     this.sendRound();
@@ -686,7 +708,7 @@ export function sendRound() {
   const home = this.settlementCentre();
   const k = this.wanderers.landmarks.find((l) => l.kind === 'kingdom');
   const towards = k ? { x: k.x, z: k.z } : { x: home.x, z: home.z - 1000 };
-  const band = this.wanderers.sendWarband(home, towards, this.duilt.territory.size / 2, roundWho(war.round), war.round);
+  const band = this.wanderers.sendWarband(home, towards, this.duilt.territory.size / 2, crowd(roundWho(war.round), this.duilt.hardness.army), war.round);
   if (!band) return; // nowhere loaded to gather yet — next frame
   const tough = roundToughness(war.round);
   if (tough > 1) for (const p of band) p.hp = Math.round(p.hp * tough);
@@ -695,7 +717,7 @@ export function sendRound() {
   this.ui?.toast({
     kind: 'challenge',
     title: `${roundName(war.round)}: they're here`,
-    body: `${companyWords(war.round, WANDERERS)}, coming in from the ${dir}. Beat them back.`,
+    body: `${companyWords(war.round, WANDERERS, this.duilt.hardness.army)}, coming in from the ${dir}. Beat them back.`,
   });
 }
 
@@ -734,7 +756,7 @@ export function watchRound() {
     this.ui?.toast({
       kind: 'achievement',
       title: `Round ${n} won, your best yet`,
-      body: `+${gold} gold. Round ${n + 1} brings ${companyWords(n + 1, WANDERERS)}. Sound a war horn when you're ready.`,
+      body: `+${gold} gold. Round ${n + 1} brings ${companyWords(n + 1, WANDERERS, d.hardness.army)}. Sound a war horn when you're ready.`,
     });
     this.editedAt = Date.now();
     return;
@@ -820,7 +842,7 @@ export function tickRivals() {
     this.ui?.toast({
       kind: 'challenge',
       title: `${site.name} marches on you`,
-      body: `${rivalWords(b.company(due.rival))}, from the ${compass(site.x - home.x, site.z - home.z)}. They'll be at your border in about a minute.`,
+      body: `${rivalWords(crowd(b.company(due.rival), d.hardness.army))}, from the ${compass(site.x - home.x, site.z - home.z)}. They'll be at your border in about a minute.`,
     });
   } else this.sendRivals(due.rival);
 }
@@ -829,7 +851,7 @@ export function tickRivals() {
 export function sendRivals(r) {
   const home = this.settlementCentre();
   const site = rivalSites(this.world.gen)[r.id];
-  const band = this.wanderers.sendWarband(home, site, this.duilt.territory.size / 2, this.duilt.battle.company(r), 0);
+  const band = this.wanderers.sendWarband(home, site, this.duilt.territory.size / 2, crowd(this.duilt.battle.company(r), this.duilt.hardness.army), 0);
   if (!band) return; // nowhere loaded to gather yet — next frame
   for (const q of band) { q.rival = r.id; if (!WANDERERS[q.kind].siege) q.colour = rivalColour(r.id); }
   this.wanderers.rivalParty = { rival: r.id, band, died: false };
@@ -840,7 +862,7 @@ export function sendRivals(r) {
 export function sendLastBattle() {
   const home = this.settlementCentre(), sites = rivalSites(this.world.gen), all = [];
   for (const { rival, who } of this.duilt.battle.lastArmies()) {
-    const band = this.wanderers.sendWarband(home, sites[rival.id], this.duilt.territory.size / 2, who, 0);
+    const band = this.wanderers.sendWarband(home, sites[rival.id], this.duilt.territory.size / 2, crowd(who, this.duilt.hardness.army), 0);
     if (!band) { // nowhere loaded on that side yet: take back the others and try next frame
       this.wanderers.list = this.wanderers.list.filter((q) => !all.includes(q));
       return;
@@ -1419,7 +1441,7 @@ export function blowHorn() {
   this.sound?.horn();
   if (d.war.callBack(d.days)) {
     const n = d.war.after.round;
-    this.ui?.toast({ kind: 'challenge', title: 'The King\'s captains answer', body: `${roundName(n)}: ${companyWords(n, WANDERERS)}. They'll come in about a minute.` });
+    this.ui?.toast({ kind: 'challenge', title: 'The King\'s captains answer', body: `${roundName(n)}: ${companyWords(n, WANDERERS, d.hardness.army)}. They'll come in about a minute.` });
     this.editedAt = Date.now();
     return;
   }
