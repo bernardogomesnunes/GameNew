@@ -34,6 +34,9 @@
     },
     "api/neon-auth.js": {
       "includeFiles": ".env"
+    },
+    "api/report.js": {
+      "includeFiles": ".env"
     }
   }
 }
