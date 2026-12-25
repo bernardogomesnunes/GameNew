@@ -35,11 +35,10 @@ try {
   await page.waitForFunction(() => window.__game.duilt?.difficulty === 'calm', null, { timeout: 60_000 });
   await page.waitForFunction(() => window.__game.wanderers?.hardness?.().id === 'calm', null, { timeout: 60_000 });
   // A bandit near: the Sneak button says Dodge, and a quick tap throws you aside.
+  // The story opens when the land is ready, however long that takes, so it is skipped when it comes.
+  await page.waitForFunction(() => { document.querySelector('.story-skip')?.click(); return window.__game.isPlaying; }, null, { timeout: 120_000, polling: 500 });
   await page.evaluate(() => {
-    const g = window.__game;
-    document.querySelector('.story-skip')?.click();
-    g.ui.hideBlocker();
-    const p = g.player.position;
+    const g = window.__game, p = g.player.position;
     g.wanderers.list.push(Object.assign(g.wanderers.person('bandit', p.x + 6, p.y, p.z, { home: { x: p.x, z: p.z } }), { angry: true }));
   });
   await page.waitForFunction(() => document.querySelector('#t-down-label').textContent === 'Dodge', null, { timeout: 60_000 });
