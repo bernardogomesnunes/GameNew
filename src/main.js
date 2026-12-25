@@ -10,6 +10,7 @@ import '@fontsource/ibm-plex-sans/latin-600.css';
 import '@fontsource/ibm-plex-sans/latin-700.css';
 import './ui/styles.css';
 import { Game } from './Game.js';
+import { shouldReport, startReports } from './net/reports.js';
 import { loadingProgress, loadingDone, nextPaint, followDrawing } from './ui/loading.js';
 
 // The game's code is here: on to making the world (see ui/loading.js).
@@ -33,6 +34,7 @@ loadingProgress(35, 'Building the world…');
   await followDrawing(() => game.titleProgress(), { from: 60 });
   game.booting = false;
   loadingDone();
+  if (shouldReport()) startReports(game);
 })().catch((err) => {
   console.error(err);
   loadingProgress(100, 'Something went wrong. Reload the page to try again.');

@@ -20,7 +20,10 @@ export function describeGraphicsBackend(renderer) {
   } catch { return {api:null,renderer:null,antialias:null}; }
 }
 
-/** Local, bounded reports. Nothing is uploaded or tied to an account. */
+/**
+ * Local, bounded reports, never tied to an account. The full report stays on
+ * the device; `onError` lets net/reports.js count the message (LAUNCH-6).
+ */
 export class Diagnostics {
   constructor({events=globalThis,now=()=>Date.now()}={}) {
     this.now=now;this.started=now();this.frames=[];this.errors=[];this.frameCount=0;this.slowFrames=0;
@@ -29,11 +32,15 @@ export class Diagnostics {
     this.events=events;events.addEventListener?.('error',this.error);events.addEventListener?.('unhandledrejection',this.rejection);
   }
   recordError(error,kind='error') {
-    this.errors.push({at:this.now(),kind,...errorDetails(error)});if(this.errors.length>20)this.errors.shift();
+    const entry={at:this.now(),kind,...errorDetails(error)};
+    this.errors.push(entry);if(this.errors.length>20)this.errors.shift();
+    this.tell('error',entry);
   }
   recordCrash(error,kind,context={}) {
     this.crash={at:this.now(),kind,...errorDetails(error),context};
+    this.tell('crash',this.crash);
   }
+  tell(kind,details){try{this.onError?.(kind,details);}catch{/* a report must never cause an error */}}
   frame(ms) {
     if(!Number.isFinite(ms)||ms<=0||ms>1000)return;
     this.frameCount++;if(ms>50)this.slowFrames++;
