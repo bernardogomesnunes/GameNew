@@ -5,12 +5,16 @@
  * win situation, you can conquer cities and weak them", and that they
  * start coming for you "since the barrack is on" — once you've a barracks.
  *
- * So nobody wins. Each rival has a strength that grows by the day; it's
+ * So nobody wins for good. Each rival has a strength that grows by the day; it's
  * what decides how many they send and how many guard their city. Beat an
  * army of theirs and they're a little weaker; lose to one and a little
  * stronger. Take their standard and they're much weaker — half what they
  * were — and their city is yours for FALL_DAYS while they rebuild: no
  * garrison, and no armies from them. Then it all starts again.
+ *
+ * There is one last battle all the same (LAUNCH-38): once you've taken every
+ * city at least once, the three march on you together. Beat them and the
+ * result screen counts it all up; the world, and the rivals, go on after it.
  *
  * Pure bookkeeping on the game's own count of days (DuiltGame.days), saved
  * with the world. It never spawns anyone: Game asks it what's due, sends
@@ -33,12 +37,45 @@ export const WARN_DAYS = 0.05;
 export const FALL_DAYS = 3;
 /** Beating an army costs them this much; losing to one gains them this. */
 export const BEATEN = 1, WON = 0.5;
+/** From the last city falling to the three setting out together, and after a lost last battle. */
+export const LAST_DAYS = 0.25;
+/** What beating the three together pays, in gold. */
+export const LAST_GOLD = 60;
+/** How strong each of them comes to the last battle: 10 or 11 each, so a phone can draw it. */
+const LAST_LEAST = 5, LAST_MOST = 7;
 
 export class Rivals {
   constructor() {
     this.armed = false;
     this.grownTo = null;
     this.list = [0, 1, 2].map((id) => ({ id, strength: START_STRENGTH, falls: 0, fallenUntil: 0, stage: 'waiting', due: null }));
+    // The last battle: 'none' until every city has fallen once, then as a rival's stage, then 'won'.
+    this.last = { stage: 'none', due: 0 };
+    this.tally = { won: 0, lost: 0, gold: 0 };
+  }
+
+  /** How many of the cities you have taken, at least once. */
+  get taken() {
+    return this.list.filter((r) => r.falls > 0).length;
+  }
+
+  /** The last battle announced, or at your walls: nobody else comes meanwhile. */
+  get lastOn() {
+    return this.last.stage === 'warned' || this.last.stage === 'fighting';
+  }
+
+  /** Who comes to the last battle: [{ rival, who }], one army from each side. */
+  lastArmies() {
+    return this.list.map((r) => ({ rival: r, who: this.company({ strength: Math.max(LAST_LEAST, Math.min(LAST_MOST, r.strength)) }) }));
+  }
+
+  /** The last battle is over. Won: it's the end. Lost: they gather and come again. */
+  resolveLast(won, days) {
+    if (this.last.stage !== 'fighting') return null;
+    this.tally[won ? 'won' : 'lost']++;
+    if (won) { this.last = { stage: 'won', due: days }; this.tally.gold += LAST_GOLD; return 'won'; }
+    this.last = { stage: 'waiting', due: days + LAST_DAYS };
+    return 'lost';
   }
 
   /** Whether a rival's city is yours just now, while they rebuild. */
@@ -71,10 +108,26 @@ export class Rivals {
 
   /**
    * What happens now: { what: 'warn' | 'start', rival }, or null. One army
-   * at a time — the others wait their turn.
+   * at a time — the others wait their turn. The last battle has no `rival`:
+   * { what: 'gather' | 'lastWarn' | 'lastStart' }.
    */
   tick(days) {
-    if (!this.armed || this.fighting()) return null;
+    if (this.fighting()) return null;
+    const last = this.last;
+    if (last.stage === 'none' && this.taken === this.list.length) {
+      this.last = { stage: 'waiting', due: days + LAST_DAYS };
+      return { what: 'gather' };
+    }
+    if (last.stage === 'waiting' && days >= last.due - WARN_DAYS) {
+      last.stage = 'warned';
+      last.due = Math.max(last.due, days + WARN_DAYS);
+      return { what: 'lastWarn' };
+    }
+    if (last.stage === 'warned' && days >= last.due) {
+      last.stage = 'fighting';
+      return { what: 'lastStart' };
+    }
+    if (!this.armed || last.stage === 'waiting' || this.lastOn) return null;
     for (const r of this.list) {
       if (r.due == null || this.fallen(r, days)) continue;
       if (r.stage === 'waiting' && days >= r.due - WARN_DAYS) {
@@ -114,7 +167,14 @@ export class Rivals {
     if (r.stage !== 'fighting') return;
     r.stage = 'waiting';
     r.due = days + ATTACK_GAP * (r.tactic === 'pressure' ? .8 : r.tactic === 'rebuild' ? 1.5 : 1);
+    this.tally[won ? 'won' : 'lost']++;
+    if (won) this.tally.gold += this.reward(r);
     r.strength = won ? Math.max(1, r.strength - BEATEN) : Math.min(MAX_STRENGTH, r.strength + WON);
+  }
+
+  /** What beating a rival's army pays, in gold. */
+  reward(r) {
+    return 2 + Math.round(Math.max(1, r.strength - BEATEN));
   }
 
   /**
@@ -125,6 +185,7 @@ export class Rivals {
   conquer(r, days) {
     const tribute = 6 + Math.round(r.strength * 2);
     r.falls++;
+    this.tally.gold += tribute;
     r.strength = Math.max(1, r.strength / 2);
     r.fallenUntil = days + FALL_DAYS;
     if (r.stage !== 'fighting') {
@@ -135,7 +196,7 @@ export class Rivals {
   }
 
   toJSON() {
-    return { armed: this.armed, localAI: this.localAI === true, grownTo: this.grownTo, list: this.list.map((r) => ({ ...r })) };
+    return { armed: this.armed, localAI: this.localAI === true, grownTo: this.grownTo, last: { ...this.last }, tally: { ...this.tally }, list: this.list.map((r) => ({ ...r })) };
   }
 
   static fromJSON(data) {
@@ -144,6 +205,11 @@ export class Rivals {
     out.armed = data.armed === true;
     out.localAI = data.localAI === true;
     out.grownTo = Number.isFinite(data.grownTo) ? data.grownTo : null;
+    // One that was at your walls comes again; a save from before it has none.
+    if (['waiting', 'warned', 'fighting', 'won'].includes(data.last?.stage)) {
+      out.last = { stage: data.last.stage === 'won' ? 'won' : 'waiting', due: Number.isFinite(data.last.due) ? data.last.due : 0 };
+    }
+    for (const k of Object.keys(out.tally)) if (Number.isFinite(data.tally?.[k]) && data.tally[k] > 0) out.tally[k] = Math.floor(data.tally[k]);
     for (const r of out.list) {
       const s = (data.list ?? []).find((x) => x?.id === r.id);
       if (!s) continue;

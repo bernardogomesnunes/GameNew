@@ -41,6 +41,10 @@ ok('Both ways: not done with only one way', !by('s_both_ways').check({ duilt: { 
   && !by('s_both_ways').check({ duilt: { ...blank(), time: { futureVisited: true } } }));
 ok('Tomorrow\'s scholar: read the Archive', by('s_archive').check({ duilt: { ...blank(), time: { futureKnown: true } } }));
 
+ok('a locked secret counts how far it has come', by('s_every_stall').count({ duilt: { ...blank(), tradedWith: new Set([TRADERS[0].id]) } }).join() === `1,${TRADERS.length}`
+  && by('s_both_ways').count({ duilt: { ...blank(), time: { pastVisited: true } } }).join() === '1,2');
+ok('and every count is safe with no world open', SECRETS.every((s) => !s.count || s.count({ duilt: null })[0] === 0));
+
 const ui = readFileSync(new URL('../src/ui/UIManager.js', import.meta.url), 'utf8');
 ok('a band of their own, hint until found', /secretsHtml\(done\)/.test(ui) && /A secret<\/div><div class="ach-desc">\$\{escapeHtml\(g\.hint\)\}/.test(ui));
 const game = (readFileSync(new URL('../src/Game.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/game/GameWar.js', import.meta.url), 'utf8'));

@@ -73,7 +73,7 @@ const ui = readFileSync(new URL('../src/ui/UIManager.js', import.meta.url), 'utf
 const game = readFileSync(new URL('../src/Game.js', import.meta.url), 'utf8');
 ok('two buttons on the right: an up arrow and a down arrow', /id="t-jump">\$\{icon\('up'\)\}/.test(ui) && /id="t-down">\$\{icon\('down'\)\}<span id="t-down-label">Sneak<\/span>/.test(ui));
 ok('both always showing', !/id="t-down" hidden/.test(ui) && !/#t-down'\)\.hidden/.test(ui));
-ok('Jump and Sneak on your feet, Up and Down in the air', /textContent = flying \? 'Up' : 'Jump'/.test(ui) && /textContent = flying \? 'Down' : 'Sneak'/.test(ui));
-ok('Down sneaks on your feet and descends in the air', /this\.downHeld = held;\s*this\.player\.sneakHeld = held;\s*this\.recomputeVertical\(\);/.test(game));
+ok('Jump and Sneak on your feet, Up and Down in the air', /textContent = flying \? 'Up' : 'Jump'/.test(ui) && /textContent = flying \? 'Down' : this\.fightNear \? 'Dodge' : 'Sneak'/.test(ui));
+ok('Down sneaks on your feet and descends in the air', /this\.downHeld = held;\s*this\.player\.sneakHeld = held;\s*this\.player\.pressSneak\(held\);\s*this\.recomputeVertical\(\);/.test(game));
 
 process.exit(f ? 1 : 0);

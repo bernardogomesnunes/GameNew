@@ -1446,8 +1446,8 @@ Faults reach us, and the legal pages exist.
 
 | ID | Task | Who | Size | Status |
 |---|---|---|---|---|
-| LAUNCH-6 | **Crash and speed reports.** Anonymous crash, frame rate and Age-reached counts. | Claude | Medium | to do |
-| LAUNCH-7 | **Privacy page, terms and age check.** Same as ACCT-6. The reports in LAUNCH-6 are described there. | Claude drafts, owner approve | Medium | waiting on the owner |
+| LAUNCH-6 | **Crash and speed reports.** Anonymous crash, frame rate and Age-reached counts. | Claude | Medium | done (#486): silent until the owner allows migration 0012 |
+| LAUNCH-7 | **Privacy page, terms and age check.** Same as ACCT-6. The reports in LAUNCH-6 are described there. | Claude drafts, owner approve | Medium | drafted (#485): waits on the owner for a name, a country, a contact email and a yes |
 | LAUNCH-21 | **Browser tests every night.** All 53 files run on GitHub. Tests older than the current game are updated. | Claude | Medium | done: `.github/workflows/browser-tests.yml`, 02:43 UTC, eight parts; also on a pull request that changes a browser test |
 | LAUNCH-22 | **Numbers from a real phone.** Speed, heat and memory on your iPhone. Same as TECH-18. | Owner, ten minutes | Small | waiting on the owner |
 
@@ -1460,9 +1460,9 @@ The game stays up when people come.
 | ID | Task | Who | Size | Status |
 |---|---|---|---|---|
 | LAUNCH-8 | **Plans that do not pause.** Paid database plan, a spending alert, and longer history for repairs. | Owner pay, Claude tunes | Small | waiting on the owner |
-| LAUNCH-23 | **Smaller first download.** War, sky city and mini games load when needed. They now share one 2.37 MB file. | Claude | Large | to do |
+| LAUNCH-23 | **Smaller first download.** War, sky city and mini games load when needed. They now share one 2.37 MB file. | Claude | Large | done (#488): 754 to 718 KB packed on a first visit, 571 KB after an update |
 | LAUNCH-24 | **Fewer pieces in far forest.** 809 pieces a frame on desktop. Join far land after the phone numbers of LAUNCH-22. | Claude | Medium | to do |
-| LAUNCH-25 | **A crash loses one minute.** Changed blocks are kept on the device each minute. Today it is 5 minutes. | Claude | Medium | to do |
+| LAUNCH-25 | **A crash loses one minute.** Changed blocks are kept on the device each minute. Today it is 5 minutes. | Claude | Medium | done (#487): a safety copy each minute |
 | LAUNCH-26 | **Deleted worlds are removed.** 29 deleted worlds still hold their data. Remove them after 30 days. | Owner approve, Claude applies | Small | waiting on the owner |
 
 ### Stage F: The story
@@ -1471,8 +1471,8 @@ Every text agrees, and both paths end well.
 
 | ID | Task | Who | Size | Status |
 |---|---|---|---|---|
-| LAUNCH-27 | **One fall from the sky.** The opening and Age 1 tell the same story. | Claude | Small | to do |
-| LAUNCH-28 | **No dead route.** The text for reaching the war without a ring goes, because Age 7 needs one. | Claude | Small | to do |
+| LAUNCH-27 | **One fall from the sky.** The opening and Age 1 tell the same story. | Claude | Small | done (#489) |
+| LAUNCH-28 | **No dead route.** The text for reaching the war without a ring goes, because Age 7 needs one. | Claude | Small | done (#489) |
 | LAUNCH-29 | **The light path answers the sky.** A last meeting with the Sky King. | Claude, owner pick the ending | Medium | to do |
 | LAUNCH-30 | **Age 11 fits the good side.** Rescue, trade or return in place of a raid. | Claude, owner pick one | Medium | to do |
 | LAUNCH-31 | **A second way to win on the light path.** Peace or a siege beside the ten rounds. | Claude, owner pick one | Large | to do |
@@ -1484,12 +1484,12 @@ Fights need skill, and no building pays 8 times another.
 
 | ID | Task | Who | Size | Status |
 |---|---|---|---|---|
-| LAUNCH-33 | **Tavern and Town Hall pay alike.** 80 coins a day against 9.6 today. | Claude | Small | to do |
-| LAUNCH-34 | **Devotion without repeats.** Prayer games and quests give more of the 63 devotion. | Claude | Small | to do |
-| LAUNCH-35 | **A sidestep in fights.** Short, with a cooldown. | Claude | Medium | to do |
-| LAUNCH-36 | **Calm, Normal and Hard.** For hunger and raids. | Claude | Medium | to do |
-| LAUNCH-37 | **The war keeps growing.** Ten rounds stop at 20 attackers today. | Claude | Medium | to do |
-| LAUNCH-38 | **Battle mode ends.** A last round and a result screen. | Claude | Medium | to do |
+| LAUNCH-33 | **Tavern and Town Hall pay alike.** 80 coins a day against 9.6 today. | Claude | Small | done (#489): 72 coins a day against 100 at the first level, 282 against 300 at the last |
+| LAUNCH-34 | **Devotion without repeats.** Prayer games and quests give more of the 63 devotion. | Claude | Small | done (#489): 25 of the 63 from quests, and half as much again for a prayer with no wrong candle |
+| LAUNCH-35 | **A sidestep in fights.** Short, with a cooldown. | Claude | Medium | done (#491): a quick tap of Sneak in a fight |
+| LAUNCH-36 | **Calm, Normal and Hard.** For hunger and raids. | Claude | Medium | done (#491): picked with the name, changed in Menu, World |
+| LAUNCH-37 | **The war keeps growing.** Ten rounds stop at 20 attackers today. | Claude | Medium | done (#490): a war horn calls round 11 and on, up to 36 attackers |
+| LAUNCH-38 | **Battle mode ends.** A last round and a result screen. | Claude | Medium | done (#490): all three cities taken, one last battle, a result screen; the world goes on |
 
 ### Stage H: Life inside the border
 
@@ -1497,7 +1497,7 @@ The long middle gets surprises.
 
 | ID | Task | Who | Size | Status |
 |---|---|---|---|---|
-| LAUNCH-39 | **One event in each Age.** A visitor, a storm or a feast. | Claude | Medium | to do |
+| LAUNCH-39 | **One event in each Age.** A visitor, a storm or a feast. | Claude | Medium | done (#492): Ages 2 to 9, two storms with rain, four visitors and two feasts |
 | LAUNCH-40 | **A first look outside.** A view from a watchtower at Age 4, or one trip with a trader at Age 6. | Owner decide | Medium | waiting on the owner |
 
 **After stage H: open beta.**
@@ -1517,10 +1517,10 @@ More people can find and play it.
 
 | ID | Task | Who | Size | Status |
 |---|---|---|---|---|
-| LAUNCH-43 | **Text size, colour-blind mode, zoom in menus.**  | Claude | Medium | to do |
+| LAUNCH-43 | **Text size, colour-blind mode, zoom in menus.**  | Claude | Medium | done (#493): Settings, Reading & colours; three text sizes, blue and orange signals, two-finger zoom up to 2× |
 | LAUNCH-44 | **Gamepad.**  | Claude | Medium | to do |
 | LAUNCH-45 | **Portuguese and Spanish.** All texts move to one file first. | Claude, owner read them | Large | to do |
-| LAUNCH-46 | **A book of tales and secrets.** Shows found and missing pages of 23 tales and 9 secrets. | Claude | Medium | to do |
+| LAUNCH-46 | **A book of tales and secrets.** Shows found and missing pages of 23 tales and 9 secrets. | Claude | Medium | done (#494): the Lore tab lists all 23 tales, heard or with a hint; secrets count how far they are |
 | LAUNCH-47 | **Trailer and store pictures.** 30 seconds: axe, town, war, sky city. | Claude, owner approve | Medium | to do |
 | LAUNCH-48 | **Portal build.** For Poki and CrazyGames, without sign-in. | Claude | Medium | to do |
 | LAUNCH-49 | **Age rating forms.** Dice, beer and fighting are declared. | Owner, Claude prepares | Small | waiting on the owner |

@@ -5,7 +5,9 @@ import { generateDuiltWorld } from '../src/world/StarterWorld.js';
 import { DuiltGame } from '../src/duilt/DuiltGame.js';
 import { HandWork, MIN_REST } from '../src/duilt/HandWork.js';
 import { penProduce, penKinds, PER_KIND } from '../src/duilt/Ranch.js';
-import { startHandPen, penStage } from '../src/game/GameStructures.js';
+import { startHandPen } from '../src/game/GameStructures.js';
+import { loadMiniGames, miniGames } from '../src/game/miniGames.js';
+import { penStage } from '../src/games/penStage.js';
 import { PenView, HOLD_SECONDS, PEN_TASKS, SWIPES, WANDER, HIT_SCALE, penSpot } from '../src/render/PenView.js';
 import { penGame, SWIPE_REACH } from '../src/games/penGame.js';
 import { BuildingGame } from '../src/render/BuildingGame.js';
@@ -341,6 +343,12 @@ const gameWith = (duilt) => ({ duilt, scene, camera, uiRoot: el(), world: { getB
   const a = worldDuilt(), b = worldDuilt();
   b.pen.id = a.pen.id; // the same structure id in a second world
   const fake = gameWith(a.g);
+  // LAUNCH-23: a Start before the games have arrived waits for them, then opens and closes the panel.
+  let again = 0; fake.startHandPen = (s) => { again++; return startHandPen.call(fake, s); }; fake.ui.closePanel = (id) => { fake.closed = id; };
+  ok('a Start before the games are here says not yet', miniGames(fake, () => true) === null && !startHandPen.call(fake, a.pen));
+  await loadMiniGames(); await new Promise((r) => setTimeout(r));
+  ok('and opens once they are', again === 1 && fake.closed === 'panel-building' && !!fake.buildingGame);
+  fake.buildingGame.leave?.(); fake.buildingGame = null;
   ok('Start opens the close-up', startHandPen.call(fake, a.pen) && fake.buildingGame.round.view.kinds.join() === 'chicken,cow');
   const sh = fake.buildingGame;
   ok('a finished round in world A pays world A', (() => { const v = sh.round.view; v.tapNest(); v.tapNest(); v.pump(); v.pump(); v.pump(); sh.update(0.016); return sh.result?.ok && a.g.inventory.countOf('egg') === 2 && a.g.handWork.left(a.pen) > 0; })());

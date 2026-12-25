@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { isSafe, signals } from '../config/reading.js';
 import { BLOCKS_BY_ID } from '../config/blocks.js';
 
 /**
@@ -15,6 +16,7 @@ import { BLOCKS_BY_ID } from '../config/blocks.js';
  */
 
 const OK_TINT = new THREE.Color(1, 1, 1);
+const SAFE_BAD_TINT = new THREE.Color(1.6, 0.85, 0.3);
 const BAD_TINT = new THREE.Color(1.6, 0.5, 0.45);
 
 export class BuildGhost {
@@ -79,8 +81,8 @@ export class BuildGhost {
   setValid(ok) {
     if (!this.mesh || ok === this.valid) return;
     this.valid = ok;
-    this.mesh.material.color.copy(ok ? OK_TINT : BAD_TINT);
-    this.frame.material.color.setHex(ok ? 0x4ddbc4 : 0xe0554f);
+    this.mesh.material.color.copy(ok ? OK_TINT : isSafe() ? SAFE_BAD_TINT : BAD_TINT);
+    this.frame.material.color.setHex(ok ? signals().ghostYes : signals().ghostNo);
   }
 
   get active() {

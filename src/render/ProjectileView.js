@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { signals } from '../config/reading.js';
 
 /**
  * Catapult stones in flight, and — while you're manning one — the arc a
@@ -75,11 +76,11 @@ export class ProjectileView {
     pos.needsUpdate = true;
     this.arc.geometry.setDrawRange(0, n);
     this.arc.computeLineDistances();
-    this.arc.material.color.setHex(aim.inRange ? 0xfff1c9 : 0xff7a6b);
+    this.arc.material.color.setHex(aim.inRange ? signals().aimYes : signals().aimNo);
     this.arc.visible = true;
     if (aim.landed) {
       this.marker.position.set(aim.landed.x, aim.landed.y + 0.06, aim.landed.z);
-      this.marker.material.color.setHex(aim.inRange ? 0xffb35c : 0xff7a6b);
+      this.marker.material.color.setHex(aim.inRange ? signals().aimMark : signals().aimNo);
       this.marker.visible = true;
     } else {
       this.marker.visible = false;

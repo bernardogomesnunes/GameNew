@@ -10,6 +10,7 @@ import '@fontsource/ibm-plex-sans/latin-600.css';
 import '@fontsource/ibm-plex-sans/latin-700.css';
 import './ui/styles.css';
 import { Game } from './Game.js';
+import { loadMiniGames } from './game/miniGames.js';
 import { shouldReport, startReports } from './net/reports.js';
 import { loadingProgress, loadingDone, nextPaint, followDrawing } from './ui/loading.js';
 
@@ -33,6 +34,9 @@ loadingProgress(35, 'Building the world…');
   game.booting = true;
   await followDrawing(() => game.titleProgress(), { from: 60 });
   game.booting = false;
+  // The tests start a game at once, so there they are waited for.
+  if (import.meta.env.DEV) await loadMiniGames();
+  else setTimeout(() => loadMiniGames().catch(() => { /* a Start asks again */ }), 1500);
   loadingDone();
   if (shouldReport()) startReports(game);
 })().catch((err) => {

@@ -240,7 +240,7 @@ Current item reference, generated from the item registry by `node scripts/update
 | Lit Window | A window with the lights on behind it — it glows at night | 500 | — |
 | Future Lamp | The Future's street lamp: a cold bright light | 100 | — |
 | Sky Lift | The Sky Kingdom's own — at its anchor towers, Place on one to ride the chain | 100 | — |
-| War Horn | Made at the bench — Break with it in hand calls the Stone Kingdom's next round now | 1 | — |
+| War Horn | Made at the bench — Break with it in hand calls the Stone Kingdom's next round now, and rounds past the tenth once the war is won | 1 | — |
 | Leather | Hides soaked with oak bark in a placed Tanning Vat | 100 | — |
 | Tanning Vat | Made by hand from oak planks and stone. Place it and tan hides into leather | 10 | — |
 | War Table | Made by hand from planks, string and gold. A War Hall plans its marches on one | 10 | — |

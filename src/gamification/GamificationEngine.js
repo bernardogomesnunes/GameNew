@@ -135,6 +135,8 @@ export class GamificationEngine {
     // Places found and story moments told: the secrets ask about both.
     this.on('duilt:found', () => this.checkAchievements(null));
     this.on('duilt:moment', () => this.checkAchievements(null));
+    // An Age's event answered (config/ageEvents.js).
+    this.on('duilt:ageEvent', ({ event, choice } = {}) => { if (choice?.xp) this.addXp(choice.xp, event.title); });
     // A quest handed in pays its experience (config/quests.js).
     this.on('duilt:quest', ({ quest } = {}) => {
       if (this.duilt?.sandbox || !quest) return;
