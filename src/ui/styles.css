@@ -2412,8 +2412,10 @@ button.busy { cursor: progress; opacity: 0.92; }
   .counter-bar .counter-pieces { flex-wrap: wrap; overflow-x: visible; justify-content: center; max-height: 38vh; overflow-y: auto; }
   .counter-bar .counter-piece { min-height: 48px; padding: 8px 10px; font-size: 14px; }
 }
-.counter-bar .counter-piece.cant { opacity: 0.55; }
-.counter-bar .counter-piece .piece-why { display: block; color: #ffd9a0; font-weight: 600; }
+/* The picture and the name fade; the line that says why stays easy to read. */
+.counter-bar .counter-piece.cant { opacity: 1; }
+.counter-bar .counter-piece.cant > :not(.piece-why) { opacity: 0.55; }
+.counter-bar .counter-piece .piece-why { display: block; color: var(--px-warn, #7d3f08); font-weight: 600; opacity: 1; }
 /* Owner, 18 November: the machines' choices show the item's 3D picture, in
    the game's paper and wood (src/ui/pieceTile.js). The colour is set here
    because iPhone Safari draws unstyled button text in system blue. */
@@ -2733,6 +2735,7 @@ body.touch #bag-detail.lifted { position: sticky; bottom: calc(-1 * var(--panel-
 
 @media (max-width: 640px), (pointer: coarse) {
   body.touch :is(button.primary, button.secondary, button.danger, .tab-btn, .ctl-seg button, .tool-btn) { min-height: 44px; }
+  body.touch :is(.counter-bar, .machine-bar) :is(.counter-actions button, .pen-actions button, .tree-actions button, .machine-action) { min-height: 56px; }
   body.touch .panel > :is(.panel-head) { min-height: 74px; } /* room for the cross, with or without a line under the name */
   body.touch .store-fold { min-height: 44px; }
   body.touch .menu-back { min-height: 44px; padding: 0 12px 0 0; font-size: 14px; }

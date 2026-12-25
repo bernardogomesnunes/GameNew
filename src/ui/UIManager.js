@@ -1900,6 +1900,8 @@ export class UIManager {
   }
 
   openPanel(id) {
+    // Signed in or out may have changed since it was last drawn.
+    if (id === 'panel-account') this.refreshCloudPanel();
     this.panels.open(id);
   }
 

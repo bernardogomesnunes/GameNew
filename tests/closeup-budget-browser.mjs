@@ -58,7 +58,9 @@ try {
       game.duilt.structures.structures.push(temple);
       window.budget = { s, at, pen, temple };
     });
-    for (const g of GAMES) {
+    // BUDGET_PART 1/4: every fourth game from the first, for a slow machine.
+    const [part, of] = (process.env.BUDGET_PART ?? '1/1').split('/').map(Number);
+    for (const g of GAMES.filter((_, i) => i % of === part - 1)) {
       const r = await page.evaluate(async ({ g }) => {
         const game = window.__game, at = window.budget.at, s = g.pen ? window.budget.pen : g.temple ? window.budget.temple : { ...window.budget.s, ...(g.structure ?? {}) };
         const { BuildingGame } = await import('/src/render/BuildingGame.js');

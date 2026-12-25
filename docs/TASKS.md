@@ -1448,7 +1448,7 @@ Faults reach us, and the legal pages exist.
 |---|---|---|---|---|
 | LAUNCH-6 | **Crash and speed reports.** Anonymous crash, frame rate and Age-reached counts. | Claude | Medium | done (#486): silent until the owner allows migration 0012 |
 | LAUNCH-7 | **Privacy page, terms and age check.** Same as ACCT-6. The reports in LAUNCH-6 are described there. | Claude drafts, owner approve | Medium | drafted (#485): waits on the owner for a name, a country, a contact email and a yes |
-| LAUNCH-21 | **Browser tests every night.** All 53 files run on GitHub. Tests older than the current game are updated. | Claude | Medium | to do |
+| LAUNCH-21 | **Browser tests every night.** All 53 files run on GitHub. Tests older than the current game are updated. | Claude | Medium | done: `.github/workflows/browser-tests.yml`, 02:43 UTC, eight parts; also on a pull request that changes a browser test |
 | LAUNCH-22 | **Numbers from a real phone.** Speed, heat and memory on your iPhone. Same as TECH-18. | Owner, ten minutes | Small | waiting on the owner |
 
 **After stage D: closed test with 20 to 50 people.**

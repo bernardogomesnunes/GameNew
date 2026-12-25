@@ -69,6 +69,7 @@ try {
  await guest.evaluate(async()=>{const {PeerBattlePanel}=await import('/src/ui/PeerBattlePanel.js');window.panel=new PeerBattlePanel({isBattle:()=>false});if(panel.open())throw Error('Panel opened outside Battle');panel.dispose();window.panel=new PeerBattlePanel({isBattle:()=>true});panel.open();});
  assert.equal(await guest.locator('.peer-battle-dialog').isVisible(),true);
  assert.equal(await guest.evaluate(()=>document.querySelector('.peer-battle-dialog').getBoundingClientRect().width<=390),true);
+ await guest.bringToFront(); // a page behind another one draws no frames, and a click waits for one
  await guest.getByRole('button',{name:'Close panel'}).click();
  await guest.evaluate(()=>{panel.dispose();peer.dispose();});
  await host.waitForFunction(()=>peer.disposed,null,{timeout:15000});

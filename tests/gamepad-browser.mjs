@@ -49,8 +49,9 @@ try {
   await page.waitForFunction(() => window.__game.player.grounded, null, { timeout: 60_000 });
   const spot = () => page.evaluate(() => { const p = window.__game.player; return { x: p.position.x, z: p.position.z, yaw: p.yaw, pitch: p.pitch }; });
   const s0 = await spot();
-  await lean([0, 0, 1, 0.6]); await page.waitForTimeout(700);
-  await lean([0, 0, 0, 0]); await page.waitForTimeout(300);
+  await lean([0, 0, 1, 0.6]);
+  await page.waitForFunction((from) => window.__game.player.yaw !== from.yaw && window.__game.player.pitch !== from.pitch, s0, { timeout: 30_000 });
+  await lean([0, 0, 0, 0]); await frames();
   const s1 = await spot();
   assert.ok(s1.yaw < s0.yaw && s1.pitch < s0.pitch, `right and down turn right and down: ${JSON.stringify([s0, s1])}`);
   // A tree may stand ahead and the machine may be slow: a step that way is enough.
@@ -106,7 +107,7 @@ try {
     return !!g.closeUp.active;
   });
   assert.ok(pressed);
-  await frames(); await lean([1, 0, 0, 0]); await page.waitForTimeout(400); await lean([0, 0, 0, 0]); await frames();
+  await frames(); await lean([1, 0, 0, 0]); await page.waitForTimeout(400); await frames(6); await lean([0, 0, 0, 0]); await frames();
   await press(A);
   const log = await page.evaluate(() => window.__log);
   assert.ok(log[0]?.[0] === 'down' && log[0][1] > 0.1 && Math.abs(log[0][2]) < 0.1 && log[1] === 'up', JSON.stringify(log));

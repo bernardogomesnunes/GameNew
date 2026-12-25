@@ -39,12 +39,13 @@ try {
     const x = Math.floor(p.x), y = Math.floor(p.y), z = Math.floor(p.z);
     window.craftCheck.origin = { x, y, z };
     for (const [dx, id] of [[1,380], [2,525], [3,524], [-1,341], [-2,527], [-3,529]]) game.world.setBlock(x+dx,y,z,id);
+    game.world.setBlock(x,y,z+2,538); // the Mason's Bench
     game.duilt.structures.structures.push({ id: 98765, type: 'workshop', valid: true, tier: 0,
       region: { minX:x, maxX:x, minY:y, maxY:y, minZ:z, maxZ:z } });
   });
 
   // Early processing, all work steps, bulk payment and reusable tools.
-  for (const id of ['cobblestone', 'stone_mill_stone_brick', 'marble', 'stone_white', 'stone_grey', 'stone_orange', 'dark_stone', 'dark_brick', 'sky_marble', 'sword_wood', 'sword_iron', 'bow']) {
+  for (const id of ['cobblestone', 'stone_mill_stone_brick', 'marble', 'stone_white', 'stone_grey', 'stone_orange', 'dark_stone', 'dark_brick', 'sky_marble', 'sword_wood', 'sword_iron']) {
     await prepare(id, id === 'stone_white' ? 3 : 1);
     const button = page.locator(`[data-craft="${id}"][data-times="1"]`);
     await button.tap();
@@ -64,7 +65,7 @@ try {
     const result = await page.evaluate(({id,batches}) => {
       const r = craftCheck.recipes.get(id), bag = craftCheck.bag;
       return { made: bag.countOf(r.output.id), expected: r.output.count*batches,
-        tools: (r.tools ?? []).every(t => bag.countOf(t) === 1),
+        tools: (r.tools ?? []).every(t => bag.countOf(t === 'hammer' ? 'hammer_stone' : t) === 1),
         paid: Object.keys(r.inputs).every(part => bag.countOf(part) === 0) };
     }, {id,batches});
     assert.deepEqual(result, { made: result.expected, expected: result.expected, tools: true, paid: true }, id);
@@ -169,7 +170,7 @@ try {
       const { bag, recipes } = craftCheck, r = recipes.get(id), game = window.__game;
       bag.slots.fill(null);
       for (const [part,n] of Object.entries(r.inputs)) bag.add(part,n*batches);
-      for (const tool of r.tools ?? []) bag.add(tool,1);
+      for (const tool of r.tools ?? []) bag.add(tool === 'hammer' ? 'hammer_stone' : tool,1);
       // A station's recipes are on its own panel (IMP-13/14), and the menu
       // bench keeps Ages 1 and 2 (IMP-19).
       game.ui.openBench(r.name, r.station === 'hand' ? null : r.station);

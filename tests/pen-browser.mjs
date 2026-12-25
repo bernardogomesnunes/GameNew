@@ -125,9 +125,9 @@ try {
   // Cow: hold for 1.5 s. Letting go early starts over.
   const [cx, cy] = await spot('hit', 'cow');
   await page.mouse.move(cx, cy); await page.mouse.down();
-  await page.waitForTimeout(500);
-  const mid = await page.evaluate(() => window.__game.buildingGame.round.view.progress);
-  assert.ok(mid > 0.05 && mid < 1, `milk part full: ${mid}`);
+  // The first drip, however slow the machine draws: a fixed wait saw none on GitHub.
+  const mid = await (await page.waitForFunction(() => window.__game.buildingGame.round.view.progress, null, { polling: 20 })).jsonValue();
+  assert.ok(mid > 0 && mid < 1, `milk part full: ${mid}`);
   await page.mouse.up();
   assert.equal(await page.evaluate(() => window.__game.buildingGame.round.view.progress), 0, 'letting go starts over');
   assert.equal(await page.evaluate(() => document.querySelector('.game-bar [data-act]').disabled), false);
