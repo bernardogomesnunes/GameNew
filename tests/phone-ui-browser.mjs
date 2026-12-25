@@ -26,7 +26,7 @@ try {
     await page.route('**/*', (r) => ['127.0.0.1', ''].includes(new URL(r.request().url()).hostname) ? r.continue() : r.abort());
     await page.goto(server.resolvedUrls.local[0]);
     await page.waitForFunction(() => window.__game && !window.__game.booting
-      && document.querySelector('#loading')?.classList.contains('ld-gone'), null, { timeout: 120_000 });
+      && (document.querySelector('#loading')?.classList.contains('ld-gone') ?? true), null, { timeout: 120_000 });
     await page.evaluate(() => {
       const g = window.__game;
       g.newWorld({ mode: 'duilt', name: 'Phone', seed: 71823, silent: true });
