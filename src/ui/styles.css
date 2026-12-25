@@ -1335,6 +1335,8 @@ body.at-home #blocker { align-items: stretch; padding: 0; }
   background: var(--px-paper-2); border: 3px solid var(--px-wood-dark); box-shadow: inset 0 -4px 0 var(--px-paper-3);
 }
 .hard-pick button.chosen { background: #d9ecb9; border-color: var(--px-grass-dark); box-shadow: inset 0 -4px 0 #b5d58a, 0 0 0 3px var(--px-grass); }
+.home-legal { margin: 2px 0 0; text-align: center; font-size: 14px; color: var(--px-text-dim); }
+.home-legal a, #cloud-legal a { display: inline-block; padding: 8px 6px; color: inherit; }
 .home-note { margin: 0; color: var(--px-text-dim); font-size: 15px; }
 
 .world-list { display: flex; flex-direction: column; gap: 8px; }

@@ -149,6 +149,7 @@ export class HomeScreen {
           <button class="px-btn px-small px-wood" id="home-account" ${cloud ? '' : 'hidden'}>${pixelIcon('person', 16)}<span id="home-account-label">${escapeHtml(this.accountLabel)}</span></button>
           <button class="px-btn px-small px-wood" id="home-settings">${pixelIcon('gear', 16)}<span>Settings</span></button>
         </div>
+        <p class="home-legal"><a href="/terms.html" target="_blank" rel="noopener">Terms</a> · <a href="/privacy.html" target="_blank" rel="noopener">Privacy</a></p>
       </div>`;
     this.body.querySelector('[data-new]')?.addEventListener('click', () => { this.step = 'kind'; this.render(); });
     this.body.querySelector('[data-worlds]').addEventListener('click', () => { this.step = 'worlds'; this.render(); });
