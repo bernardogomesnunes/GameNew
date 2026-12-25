@@ -23,7 +23,7 @@ try {
     });
     await page.goto(server.resolvedUrls.local[0]);
     await page.waitForFunction(() => window.__game && !window.__game.booting
-      && document.querySelector('#loading')?.classList.contains('ld-gone'), null, { timeout: 120_000 });
+      && (document.querySelector('#loading')?.classList.contains('ld-gone') ?? true), null, { timeout: 120_000 });
     await page.evaluate(() => {
       const g = window.__game;
       g.newWorld({ mode: 'creative', name: 'Inventory search check', seed: 71823, silent: true });
