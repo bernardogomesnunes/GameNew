@@ -49,7 +49,7 @@ ok('the actions that were silent or borrowed another sound now have their own',
   && /creak\(!shutting, door \? 'door' : trap \? 'trapdoor' : 'gate'\)/.test(game)
   && /sound\?\.dig\(soundOf/.test(game)
   && /sound\.land\(underfoot\(\)/.test(game));
-ok('hurt is heard whatever hurt you, and arrows loosed nearby are heard', /health:change', \(\{ hurt, cause \}\) => \{ if \(hurt\) this\.sound\.hurt\(cause\)/.test(game)
+ok('hurt is heard whatever hurt you, and arrows loosed nearby are heard', /health:change', \(\{ hurt, cause \}\) => \{\s*if \(!hurt\) return;\s*this\.sound\.hurt\(cause\)/.test(game)
   && /hear\(this, dt, playing\)/.test(game) && /sound\.bow\(/.test(readFileSync(new URL('../src/audio/listen.js', import.meta.url), 'utf8')));
 ok('doors, gates and trapdoors each open and shut their own way',
   swingSound('door', true) === 'doorOpen' && swingSound('door', false) === 'doorClose' && swingSound('gate', true) === 'gateOpen' && swingSound('trapdoor', true) === 'trapdoor');
