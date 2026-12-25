@@ -1,6 +1,7 @@
 // ACCT-11: the player-name rules agree with migration 0010, and the transport hides itself on a database without it.
 import { readFileSync } from 'node:fs';
 import { PLAYER_NAME_PATTERN, cleanPlayerName, playerNameProblem, playerNameFailure } from '../src/net/playerName.js';
+import { ANYWHERE, WHOLE, isBlockedName } from '../src/net/nameWords.js';
 
 let f = 0;
 const ok = (n, c) => { console.log((c ? 'PASS ' : 'FAIL ') + n); if (!c) f++; };
@@ -29,6 +30,19 @@ const { NeonTransport } = await import('../src/net/NeonTransport.js');
   ok('JS pattern and problem() agree on every sample', [...good, ...bad].every((n) => (playerNameProblem(n) === null) === new RegExp(PLAYER_NAME_PATTERN).test(n)));
   ok('clean trims both ends only', cleanPlayerName('  Mr  Bean ') === 'Mr  Bean');
   ok('messages name the rule', /at least 3/.test(playerNameProblem('ab')) && /at most 20/.test(playerNameProblem('x'.repeat(21))) && /letters, numbers/.test(playerNameProblem('a-b')) && /start or end/.test(playerNameProblem(' abc')));
+}
+
+// --- blocked words (LAUNCH-19) ---
+{
+  const refused = ['fuck', 'Sh1t', 's h i t', 'F u C k', 'fuuuck', 'big_dick', 'Admin', 'Duilt', 'n1gger', 'h1tler88'];
+  const fine = ['Cassandra', 'Dickens', 'Hancock', 'Peacock', 'Essex', 'Moderna', 'Bernardo', 'Class 7', 'Raccoon', 'Analyst', 'Titus', 'Computador', 'Document'];
+  ok(`blocked: ${refused.filter((n) => !isBlockedName(n)).join() || 'all'}`, refused.every(isBlockedName));
+  ok(`ordinary names pass: ${fine.filter(isBlockedName).join() || 'all'}`, !fine.some(isBlockedName));
+  ok('the form says so before a request', /not allowed/.test(playerNameProblem('fuck')));
+  ok('the database\'s refusal reads the same', playerNameFailure({ message: 'blocked_name' }).message === playerNameProblem('fuck'));
+  const sql = readFileSync(new URL('../migrations/0011_player_name_words.sql', import.meta.url), 'utf8');
+  const list = (name) => [...sql.match(new RegExp(`${name} text\\[\\] := array\\[([^\\]]*)`))[1].matchAll(/'([^']+)'/g)].map((m) => m[1]).join();
+  ok('the migration holds the same lists', list('anywhere') === ANYWHERE.join() && list('whole') === WHOLE.join());
 }
 
 // --- failures ---

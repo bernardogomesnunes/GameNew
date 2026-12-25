@@ -291,6 +291,29 @@ export function saveNow() {
   return true;
 }
 
+const GUEST_KEY = 'duilt.guestReminder';
+/** Days before a guest is told again. */
+const GUEST_DAYS = 3;
+
+/**
+ * LAUNCH-3: a world saved only in this browser says so, from Age 2, with a
+ * Sign in button (a browser may clear a site's storage; Safari does after
+ * seven days without a visit). Once every GUEST_DAYS days.
+ */
+export function remindGuest(now = Date.now()) {
+  if (!this.worldIsLocal || !this.cloud || this.cloud.signedIn || !(this.duilt?.age >= 2)) return false;
+  try {
+    if (now - Number(globalThis.localStorage.getItem(GUEST_KEY) ?? 0) < GUEST_DAYS * 86400000) return false;
+    globalThis.localStorage.setItem(GUEST_KEY, String(now));
+  } catch { return false; }
+  this.ui?.toast?.({
+    kind: 'challenge', title: 'This world is only on this device',
+    body: 'Clearing the browser deletes it. Sign in and it moves to your account.',
+    action: { label: 'Sign in', onClick: () => this.ui.openPanel('panel-account') }, duration: 12000,
+  });
+  return true;
+}
+
 /** The local half of saveNow — see its own note on why the two never mix. */
 export function saveLocally() {
   const id=this.worldId,world=this.world;
@@ -324,7 +347,7 @@ export function saveLocally() {
         return true;
       }).catch(failed);
       this.saving=saving;
-      saving.then(()=>{if(this.saving===saving)this.saving=null;});
+      saving.then((ok)=>{if(this.saving===saving)this.saving=null;if(ok&&this.worldId===id)this.remindGuest?.();});
       return true;
     }
     this.local.saveProgression(this.gamification.toJSON());

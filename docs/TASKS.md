@@ -1409,7 +1409,7 @@ Small faults a visitor meets in the first minute.
 | ID | Task | Who | Size | Status |
 |---|---|---|---|---|
 | LAUNCH-5 | **New players can start when the account service is down.** "Create new world" always shows. The world is kept on the device and moves to the account later. | Claude | Small | done |
-| LAUNCH-3 | **Guest worlds are kept.** The game asks the browser to keep its storage. It has a home-screen icon and app file. A save warning for guests follows in stage C. | Claude | Small | partly done |
+| LAUNCH-3 | **Guest worlds are kept.** The game asks the browser to keep its storage. It has a home-screen icon and app file. Guests are warned from Age 2. | Claude | Small | done: guests are told from Age 2, every 3 days, that the world is only on this device, with a Sign in button |
 | LAUNCH-9 | **Links look finished.** Own tab title, description, share picture and icon. The domain is still to buy. | Claude, owner buy the domain | Small | partly done |
 | LAUNCH-11 | **Fonts ship with the game.** Google no longer receives player addresses. | Claude | Small | done |
 | LAUNCH-12 | **Three protective page headers.** Content type, referrer and permissions. | Claude | Small | done |
@@ -1434,10 +1434,10 @@ No world is lost and nobody is signed out.
 
 | ID | Task | Who | Size | Status |
 |---|---|---|---|---|
-| LAUNCH-2 | **iPhone keeps the sign-in.** Sign-in runs through the game's own address. Same as PLAY-1. | Claude, owner test on your iPhone | Medium | next |
+| LAUNCH-2 | **iPhone keeps the sign-in.** Sign-in runs through the game's own address. Same as PLAY-1. | Claude, owner test on your iPhone | Medium | part 1: the route /neon-auth on the game's own address is in; the game starts using it once the live route is checked |
 | LAUNCH-4 | **Two devices cannot overwrite each other.** Checked saves and write limits, migration 0006. Same as TECH-1 and ACCT-14. | Owner approve, Claude applies | Medium | waiting on the owner |
-| LAUNCH-10 | **Newer sign-in library.** Neon library 0.7 to 0.9, then every sign-in path retested. | Claude | Medium | next |
-| LAUNCH-19 | **Player names are filtered.** A blocked-word list, checked when a name is saved. | Claude | Small | next |
+| LAUNCH-10 | **Newer sign-in library.** Neon library 0.7 to 0.9, then every sign-in path retested. | Claude | Medium | done: Neon library 0.9; every sign-in path retested against a stand-in server |
+| LAUNCH-19 | **Player names are filtered.** A blocked-word list, checked when a name is saved. | Claude | Small | done in the game (`src/net/nameWords.js`); the database half, migration 0011, waits on the owner |
 | LAUNCH-20 | **Test addresses switched off.** The live sign-in stops accepting localhost. Same as ACCT-8. | Owner approve, Claude applies | Small | waiting on the owner |
 
 ### Stage D: See problems, earn trust
