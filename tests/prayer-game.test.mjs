@@ -197,7 +197,7 @@ const playVerse = (shell) => { untilInput(shell); for (const i of shell.round.ve
   ok('a press in the hold phase holds; release lets go', t.shell.holding === true && (t.shell.pointerUp(), t.shell.holding === false));
   t.shell.pointerDown(0, 0);
   run(t.shell, HOLD_SECONDS + 0.2);
-  ok('4 devotion at the High Temple, rest 12:30', bag(g) === 4 && restText(g.handWork.left(t.shell.structure)) === '12:30');
+  ok('6 devotion at the High Temple with no wrong candle, rest 12:30', bag(g) === 6 && restText(g.handWork.left(t.shell.structure)) === '12:30');
 }
 {
   const { g, mk } = mkGame();
