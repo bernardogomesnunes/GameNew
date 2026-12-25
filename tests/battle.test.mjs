@@ -144,7 +144,7 @@ ok('  Duilt\'s rules, with the rivals in it', /if \(battle\) mode = DUILT;/.test
 ok('  and not the Duilt story\'s opening — straight to who your rivals are', /if \(mode === DUILT && !battle\) this\.ui\.story\.play\(INTRO/.test(game) && /if \(battle\) return this\.battleWelcome\(\);/.test(game));
 ok('no wall holds you in — you can march on them from the start — but the border still marks where you build', /const walled = this\.duilt && !this\.duilt\.sandbox && !this\.duilt\.battle && !t\.open;/.test(game) && /this\.player\.setBounds\(walled \? t\.bounds\(\) : null\);/.test(game));
 ok('your first barracks starts them coming', /!b\.armed && d\.structures\.countOf\('barracks'\) > 0 && b\.arm\(d\.days\)/.test(game));
-ok('their army comes the way the Stone Kingdom\'s does, from their side, in their colours', /this\.wanderers\.sendWarband\(home, site, this\.duilt\.territory\.size \/ 2, this\.duilt\.battle\.company\(r\), 0\)/.test(game)
+ok('their army comes the way the Stone Kingdom\'s does, from their side, in their colours', /this\.wanderers\.sendWarband\(home, site, this\.duilt\.territory\.size \/ 2, crowd\(this\.duilt\.battle\.company\(r\), this\.duilt\.hardness\.army\), 0\)/.test(game)
   && /q\.colour = rivalColour\(r\.id\)/.test(game));
 ok('  beaten or not, it\'s settled — and dying loses it', /b\.resolve\(r, won, d\.days\);/.test(game) && /for \(const party of \[this\.wanderers\?\.warParty, this\.wanderers\?\.rivalParty\]\)/.test(game));
 ok('Place on a standard (a tap too): taken once the garrison\'s down', /if \(aimed && aimed\.block === WAR_STANDARD\) return void this\.takeStandard\(aimed\);/.test(game)
