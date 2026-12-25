@@ -127,7 +127,7 @@ try {
   await page.evaluate(() => { const d = window.__game.duilt; d.addSellOrder(window.sellCheck.marketId, 'stonemonger', 'apple', 1, 1); });
   await page.evaluate(() => { const g = window.__game, s = g.duilt.structures.structures.find((x) => x.id === window.sellCheck.marketId); g.ui.openBuilding(s, g.buildingActions(s)); });
   await page.waitForSelector('#building-body .order-row');
-  assert.match(await page.textContent('#building-body'), /Talk to a trader to add one/);
+  assert.match(await page.textContent('#building-body'), /\(1 of 2\)/);
   console.log('PASS the market panel lists its orders');
 
   assert.deepEqual(errors, []);

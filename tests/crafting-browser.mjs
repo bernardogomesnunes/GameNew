@@ -65,7 +65,7 @@ try {
     const result = await page.evaluate(({id,batches}) => {
       const r = craftCheck.recipes.get(id), bag = craftCheck.bag;
       return { made: bag.countOf(r.output.id), expected: r.output.count*batches,
-        tools: (r.tools ?? []).every(t => bag.countOf(t) === 1),
+        tools: (r.tools ?? []).every(t => bag.countOf(t === 'hammer' ? 'hammer_stone' : t) === 1),
         paid: Object.keys(r.inputs).every(part => bag.countOf(part) === 0) };
     }, {id,batches});
     assert.deepEqual(result, { made: result.expected, expected: result.expected, tools: true, paid: true }, id);
