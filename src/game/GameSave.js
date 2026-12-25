@@ -102,6 +102,9 @@ async function sendHeldCopy(game) {
     setUnsentTries(held, 0);
     // Only this world's copy: one put aside for another world meanwhile stays.
     game.dropSafeCopy(held.worldId);
+    // A checkpoint from before this copy is older than what the account holds now.
+    const kept = await game.local?.checkpointOf?.(held.worldId) ?? null;
+    if (kept && kept.updatedAt <= held.at) game.local.dropCheckpoint(held.worldId);
     game.forgetCloudList();
     return true;
   } catch {
@@ -189,6 +192,7 @@ export function discardCurrentWorld() {
   clearTimeout(this.retryTimer);
   this.uploadTrouble = false;
   this.dropSafeCopy();
+  this.local?.dropCheckpoint?.(this.worldId);
   // If it was synced, take it off the server too — a world you deleted
   // coming back on your next device is worse than not syncing at all.
   // Best effort: signed out or offline, the local delete still stands.
@@ -216,7 +220,7 @@ export function discardCurrentWorld() {
  * kept aside (keepSafe) and sent the next time.
  */
 export async function leaveWorld(save = true) {
-  if (!save) { this.discarded = true; this.releaseWorldSession?.(); return false; }
+  if (!save) { this.discarded = true; this.local?.dropCheckpoint?.(this.worldId); this.releaseWorldSession?.(); return false; }
   // The showcase is never saved (openShowcase), so there's nothing to wait
   // for: Save and leave used to call that a failed save and keep you in it.
   if (this.showcase) return true;
@@ -281,6 +285,7 @@ export function saveNow() {
   // copy of the whole world into the browser and another upload, sixty
   // times a second (found looking into a pickaxe's wear coming back new,
   // and very likely behind the phone running out of memory as well).
+  this.lastCheckpoint = performance.now();
   this.lastAutosave = performance.now();
   if (this.discarded || !this.worldId) return false;
   if (this.worldIsLocal) return this.saveLocally();
@@ -289,6 +294,17 @@ export function saveNow() {
   this.keepSafe();
   this.flush().catch(() => { /* reported by flush; retried by the next save */ });
   return true;
+}
+
+/**
+ * LAUNCH-25: between two saves, what changed goes to this device each minute
+ * (LocalWorlds.checkpoint). Not while a save is on its way: that one is newer.
+ */
+export function keepCheckpoint() {
+  this.lastCheckpoint = performance.now();
+  if (this.discarded || !this.worldId || this.showcase || this.title || this.saving) return false;
+  if (!this.worldIsLocal && !this.cloud?.signedIn) return false;
+  try { return this.local.checkpoint?.(this.worldId, { ...this.saveState(), name: this.worldName }) ?? false; } catch { return false; }
 }
 
 const GUEST_KEY = 'duilt.guestReminder';
@@ -342,6 +358,7 @@ export function saveLocally() {
         if(!committed)throw new Error('The local save did not complete.');
         if(this.worldId===id&&this.world===world){
           this.local.saveProgression(progression);this.saveError=null;
+          this.local.dropCheckpoint?.(id);
           this.ui?.home?.forgetWorlds?.();
         }
         return true;
@@ -427,6 +444,7 @@ export async function flush() {
       this.pendingSave = false;
       this.saveError = null;
       this.dropSafeCopy();
+      this.local?.dropCheckpoint?.(id);
       this.ui?.home?.forgetWorlds?.();
       this.uploadLanded();
       sendKeptFailures(this.cloud);

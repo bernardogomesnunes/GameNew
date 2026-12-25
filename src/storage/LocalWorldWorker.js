@@ -38,6 +38,8 @@ export class LocalWorldWorker{
       this.queue.push({type,args,waiters:[{resolve,reject}]});this.pump();
     });
   }
+  /** Whether anything is being written or waits to be. */
+  get busy(){return !!this.running||this.queue.length>0;}
   async pump(){
     if(this.running)return;this.running=true;
     while(this.queue.length){
@@ -53,7 +55,7 @@ export class LocalWorldWorker{
             },job.type==='save'?120000:30000);
             this.waiter={requestId,resolve,reject,timer};
             try{this.worker.postMessage({requestId,type:job.type,args:job.args},
-              job.type==='save'?snapshotTransfers(job.args.payload.world):[]);}
+              job.args.payload?snapshotTransfers(job.args.payload.world):[]);}
             catch(error){clearTimeout(timer);this.waiter=null;reject(error);}
           });
         }else{
