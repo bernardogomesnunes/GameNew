@@ -562,9 +562,9 @@ export class Game {
       callbacks: this.buildCallbacks(),
     });
     this.ui.applyTouchLayout(this.controls);
+    this.ui.refreshForMode();
     // LAUNCH-44: the controller's own file, once a controller is there.
     window.addEventListener('gamepadconnected', () => this.usePad());
-    this.ui.refreshForMode();
 
     // The land grows when an age is finished, and the wall has to grow with it.
     this.bus.on('territory:expanded', () => this.applyTerritoryBounds());
