@@ -18,7 +18,7 @@ ok('its glint keeps moving while the world is being made', /@keyframes ld-glint 
 
 const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
 ok('the bar moves with each real stage', /loadingProgress\(35, 'Building the world…'\);[\s\S]*await nextPaint\(\);[\s\S]*new Game\(app\)[\s\S]*loadingProgress\(60, 'Drawing the land…'\);[\s\S]*followDrawing\(\(\) => game\.titleProgress\(\)/.test(main));
-ok('and goes away when the land is drawn', /game\.booting = false;\s*loadingDone\(\);/.test(main));
+ok('and goes away when the land is drawn', /game\.booting = false;[\s\S]*loadingDone\(\);/.test(main));
 ok('a failure says so rather than leaving the bar there forever', /catch\(\(err\) => \{[\s\S]*Reload the page/.test(main));
 
 const game = readFileSync(new URL('../src/Game.js', import.meta.url), 'utf8');

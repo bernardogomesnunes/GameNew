@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import { BLOCKS_BY_ID } from '../src/config/blocks.js';
 import { TreeView, plainTree, SWING_SECONDS, FALL_SECONDS, TIP_SECONDS, SWAY, SWAY_SECONDS, STUMP_HEIGHT } from '../src/render/TreeView.js';
 import { BuildingGame } from '../src/render/BuildingGame.js';
-import { forestTree } from '../src/game/GameStructures.js';
+import { forestTree } from '../src/games/forestTree.js';
 import { World, rleDecode } from '../src/world/World.js';
 import { captureWorldSnapshot } from '../src/storage/WorldSnapshot.js';
 
