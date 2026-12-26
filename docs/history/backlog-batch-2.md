@@ -1,4 +1,4 @@
-# Backlog — batch 2 ("Another batch for Duild")
+# Backlog — batch 2 ("Another batch for Duilt")
 
 The user's second list of changes, sorted by priority. Each line names the
 original point. Priority 0 is what the user marked **most important**.
