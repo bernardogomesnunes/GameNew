@@ -1410,7 +1410,7 @@ Small faults a visitor meets in the first minute.
 |---|---|---|---|---|
 | LAUNCH-5 | **New players can start when the account service is down.** "Create new world" always shows. The world is kept on the device and moves to the account later. | Claude | Small | done |
 | LAUNCH-3 | **Guest worlds are kept.** The game asks the browser to keep its storage. It has a home-screen icon and app file. Guests are warned from Age 2. | Claude | Small | done: guests are told from Age 2, every 3 days, that the world is only on this device, with a Sign in button |
-| LAUNCH-9 | **Links look finished.** Own tab title, description, share picture and icon. The domain is still to buy. | Claude, owner buy the domain | Small | partly done |
+| LAUNCH-9 | **Links look finished.** Own tab title, description, share picture and icon. The domain is still to buy. | Claude, owner buy the domain | Small | partly done; the name changes too (owner, 25 December: "people found it similar to Dildo"). Offered: Agestead, Thatchborn, Hovelton, Agewright, all with a free .com that day |
 | LAUNCH-11 | **Fonts ship with the game.** Google no longer receives player addresses. | Claude | Small | done |
 | LAUNCH-12 | **Three protective page headers.** Content type, referrer and permissions. | Claude | Small | done |
 | LAUNCH-13 | **The workshop switch is hidden.** Players no longer see "Show the workshop tools". Opening the page with ?workshop still shows it. | Claude | Small | done |
@@ -1448,7 +1448,7 @@ Faults reach us, and the legal pages exist.
 |---|---|---|---|---|
 | LAUNCH-6 | **Crash and speed reports.** Anonymous crash, frame rate and Age-reached counts. | Claude | Medium | done (#486), and migration 0012 is live since 25 December 2026: a test count from the live site arrived |
 | LAUNCH-7 | **Privacy page, terms and age check.** Same as ACCT-6. The reports in LAUNCH-6 are described there. | Claude drafts, owner approve | Medium | drafted (#485): waits on the owner for a name, a country, a contact email and a yes |
-| LAUNCH-21 | **Browser tests every night.** All 53 files run on GitHub. Tests older than the current game are updated. | Claude | Medium | done: `.github/workflows/browser-tests.yml`, 02:43 UTC, eight parts; also on a pull request that changes a browser test |
+| LAUNCH-21 | **Browser tests by themselves.** All 53 files run on GitHub. Tests older than the current game are updated. | Claude | Medium | done: `.github/workflows/browser-tests.yml`, Sundays 02:43 UTC, eight parts (nightly until 25 December: the owner wants the repository private, which has 2,000 free minutes a month); also on a pull request that changes a browser test |
 | LAUNCH-22 | **Numbers from a real phone.** Speed, heat and memory on your iPhone. Same as TECH-18. | Owner, ten minutes | Small | waiting on the owner |
 
 **After stage D: closed test with 20 to 50 people.**
@@ -1521,7 +1521,7 @@ More people can find and play it.
 | LAUNCH-44 | **Gamepad.**  | Claude | Medium | done (#495): play, menus and mini games by controller; its file is only downloaded when one is connected |
 | LAUNCH-45 | **Portuguese and Spanish.** All texts move to one file first. | Claude, owner read them | Large | to do |
 | LAUNCH-46 | **A book of tales and secrets.** Shows found and missing pages of 23 tales and 9 secrets. | Claude | Medium | done (#494): the Lore tab lists all 23 tales, heard or with a hint; secrets count how far they are |
-| LAUNCH-47 | **Trailer and store pictures.** 30 seconds: axe, town, war, sky city. | Claude, owner approve | Medium | made: `node tools/trailer.mjs --out DIR` films it in the game and joins it, with nine store pictures; waits on the owner's yes |
+| LAUNCH-47 | **Trailer and store pictures.** 30 seconds: axe, town, war, sky city. | Claude, owner approve | Medium | made: `node tools/trailer.mjs --out DIR` films it in the game and joins it, with nine store pictures. The owner approved it on 25 December, without the word "Free"; the end card gets the new name |
 | LAUNCH-48 | **Portal build.** For Poki and CrazyGames, without sign-in. | Claude | Medium | built (#496): `npm run build:portal`; the owner opens the developer accounts (docs/portals.md) |
 | LAUNCH-49 | **Age rating forms.** Dice, beer and fighting are declared. | Owner, Claude prepares | Small | waiting on the owner |
 | LAUNCH-50 | **Name check.** A trademark search for "Duilt". | Owner | Small | waiting on the owner |

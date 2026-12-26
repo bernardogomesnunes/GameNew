@@ -2,7 +2,7 @@
  * Every browser test in this folder, one at a time (LAUNCH-21).
  *
  *   node tests/run-browser.mjs                all of them
- *   node tests/run-browser.mjs --shard 2/6    the second sixth, for the nightly run
+ *   node tests/run-browser.mjs --shard 2/6    the second sixth, for the weekly run
  *   node tests/run-browser.mjs pen quarry     the named ones
  *
  * One that fails is run once more: a shared machine draws slowly at times.
