@@ -173,7 +173,7 @@ export const AGES = [
     name: 'Reckoning',
     size: 384,
     open: true,
-    intro: 'The wall is down, and the Stone Kingdom is coming. Hold your land through ten rounds, or free his captives and make peace.',
+    intro: 'The wall is down, and the Stone Kingdom is coming. Hold your land through ten rounds, then raise a village and a monument.',
     // Sworn to the stone god, there's no war coming: the reckoning is the Sky Kingdom's.
     introDark: 'The wall is down. The Stone King calls you his own, and the Sky Kingdom doesn\'t know you\'re coming. Raise a village — and take back the sky.',
     goals: [

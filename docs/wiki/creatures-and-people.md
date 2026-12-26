@@ -28,7 +28,7 @@ Animals roam the wild. Hunt them for meat and hides, or keep some in a [Pen](bui
 |---|---|
 | Settlers | Move into houses, staff producers (+50% output), or take Builder and Hauler jobs at a Work Hall. Eat one food a day |
 | Soldiers | Trained at a Barracks. Live in town, eat like settlers, fight raiders |
-| Your guardian | Aurelion (white) or Umbra (black), called by raising your Sanctuary |
+| Your guardian | Aurelion (sky) or Umbra (stone), called by raising your Sanctuary |
 
 Tap a person to hear a line or two. Tap again for the next.
 
@@ -52,7 +52,7 @@ Tap a person to hear a line or two. Tap again for the next.
 | Bandit | 12 | 2 | Hostile from Age 2. Camps, and night raids on storehouses. Runs when badly hurt |
 | Stone Kingdom archer | 10 | 2 | Keeps its distance and shoots |
 | Stone Kingdom soldier | 28 | 3 | In armour. Never runs |
-| Stone Kingdom guard | 20 | 3 | Guards the city and outposts |
+| Stone Kingdom guard | 20 | 3 | Guards the city and the forts |
 | Battering ram | 40 | | Batters whatever stands in its way |
 | Siege catapult | 30 | | Lobs stones at buildings from 26 blocks |
 | Black beast | 50 | 4 | The Warlord's mount |

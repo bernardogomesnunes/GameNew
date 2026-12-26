@@ -120,7 +120,7 @@ export const WANDERERS = {
   },
   // LAUNCH-29: the Sky King come down to see you, and the two guards with him.
   // No hp: nobody strikes them. Game moves them (game/GameSkyPath.js).
-  sky_visitor: { noun: 'the Sky King', about: 'the Sky King, come down to see you', colours: [0xf7f3e6], helm: 0xe8c04f, speed: 0, roam: 0 },
+  sky_visitor: { noun: 'the Sky King', about: 'come down to see you', colours: [0xf7f3e6], helm: 0xe8c04f, speed: 0, roam: 0 },
   sky_escort: { noun: 'a royal guard', about: 'a royal guard, at the Sky King\'s side', colours: [0xf7f3e6], helm: 0xe8c04f, speed: 0, roam: 0 },
   // LAUNCH-30: held in a Stone Kingdom fort until you free them. No hp either.
   captive: { noun: 'a captive', about: 'a captive of the Stone Kingdom', colours: [0x8a7a68, 0x77705f], speed: 3.4, roam: 0 },

@@ -305,10 +305,10 @@ export class DuiltGame {
     this.cauldrons = new Crucibles({ station: 'cauldron', bag: () => this.inventory, deliver: (payload) => this.structures.deliver(payload), heated: () => true });
     this.crafting = new Crafting({
       inventory: this.inventory, world, skills: this.skills,
-      locked: (r) => (r.ring && this.ring && this.ring !== r.ring ? `You forged the ${this.ring === 'white' ? 'White' : 'Black'} Ring — the other is closed to you`
+      locked: (r) => (r.ring && this.ring && this.ring !== r.ring ? `You forged the ${this.ring === 'white' ? 'Sky' : 'Stone'} Ring — the other is closed to you`
         : r.needsTemple && !this.sandbox && !this.structures.list().some((s) => s.type === 'temple' && s.valid && (s.tier ?? 0) >= r.needsTemple) ? `Raise a temple to level ${r.needsTemple + 1} first`
         : r.armsRing && !this.sandbox && !this.ring ? 'Forge a ring first — its arms follow it'
-        : r.armsRing && this.ring && this.ring !== r.armsRing ? `You forged the ${this.ring === 'white' ? 'White' : 'Black'} Ring — the other is closed to you`
+        : r.armsRing && this.ring && this.ring !== r.armsRing ? `You forged the ${this.ring === 'white' ? 'Sky' : 'Stone'} Ring — the other is closed to you`
         : r.study && this.studySlot(r.station) ? `The ${r.station === 'armoury' ? 'armoury' : 'university'} is busy with ${this.studySlot(r.station).name.toLowerCase()} — ${this.researchLeftText(r.station)} left`
         // The Future's materials: read its Archive first (world/future.js).
         : r.future && !this.time.futureKnown ? 'Knowledge from the Future — read the Archive in its university, and bring it home'
@@ -735,9 +735,9 @@ export class DuiltGame {
    */
   ringRefuses(spec) {
     if (!spec?.ring || this.sandbox) return null;
-    const god = spec.ring === 'white' ? 'White' : 'Black';
+    const god = spec.ring === 'white' ? 'Sky' : 'Stone';
     if (!this.ring) return `Only the bearer of the ${god} Ring can raise this — forge one at a forge, once a temple is a High Temple`;
-    if (this.ring !== spec.ring) return `You bear the ${this.ring === 'white' ? 'White' : 'Black'} Ring — the ${god} Sanctuary is not for you`;
+    if (this.ring !== spec.ring) return `You bear the ${this.ring === 'white' ? 'Sky' : 'Stone'} Ring — the ${god} Sanctuary is not for you`;
     return null;
   }
 

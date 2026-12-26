@@ -105,17 +105,27 @@ The war begins the moment you reach **Age 10** with the **Sky Ring**. The wall c
 | 9 | 11 soldiers, 6 archers, 2 siege catapults |
 | 10 | The Warlord on his black beast, 11 soldiers, 6 archers, a siege catapult (20 in all) |
 
-Win round 10 and the raids end for good. Fireflies drift across your land at night, and the white ending plays. See [Lore and story](lore.md).
+Win round 10 and the raids end for good. Fireflies drift across your land at night, and the ending plays. See [Lore and story](lore.md).
+
+### Peace
+
+The war can end without the ten rounds, on the Sky path.
+
+1. When the war begins, the nearest Stone Kingdom fort is marked on your map. Free its three captives. Its guards will fight you.
+2. The Stone King is then marked on your map, and his city's guards let you through while the war is on.
+3. Talk to him and pay. Peace costs 60 gold ingots before the first round and 4 less for each round you have beaten, down to 24 before the tenth.
+
+Peace counts as winning: it meets the Age 10 goal, opens the god's cube, and brings the Sky King's gifts and visit. No more rounds come, and a War Horn calls nobody.
 
 ## The god's cube
 
-After the war is won (Sky path) or the Sky Kingdom has fallen (Stone path), you can step through from your Sanctuary to fight the god you did not choose, or steal his stash. Full details are in [Lore and story](lore.md#the-gods-cube-the-last-fight).
+After the war is over (Sky path) or the Sky Kingdom has fallen (Stone path), you can step through from your Sanctuary to fight the god you did not choose, or steal his stash. Full details are in [Lore and story](lore.md#the-gods-cube-the-last-fight).
 
 ## Guardians
 
 Raise a Sanctuary and your god's guardian comes to you. It fights bandits and follows your orders: tap it to cycle follow, stay, attack.
 
-| | Aurelion (white) | Umbra (black) |
+| | Aurelion (sky) | Umbra (stone) |
 |---|---|---|
 | Looks like | A great stag of light | A beast of shadow |
 | Health | 60 | 70 |

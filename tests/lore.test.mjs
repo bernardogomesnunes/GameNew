@@ -51,6 +51,6 @@ ok('every page has words, before the end (whose page waits for it)', LORE.filter
 ok('a Lore tab in the Goals panel', /data-tab="tab-lore" id="lore-tab">Lore<\/button>/.test(ui) && /id="tab-lore" hidden><div id="lore-list">/.test(ui));
 ok('only in Duilt — Creative has no story', /tab\.hidden = !d \|\| d\.sandbox;/.test(ui));
 ok('known pages, and locked ones with where to look', /\$\{known\.length\} of \$\{LORE\.length\} pages/.test(ui) && /escapeHtml\(page\.hint \?\? ''\)/.test(ui));
-ok('the opening and the ending, to watch again', /Watch the opening again/.test(ui) && /Watch the ending again/.test(ui) && /b\.dataset\.replay === 'intro' \? INTRO : ENDINGS\[k\.ending\]/.test(ui));
+ok('the opening and the ending, to watch again', /Watch the opening again/.test(ui) && /Watch the ending again/.test(ui) && /b\.dataset\.replay === 'intro' \? INTRO : ENDINGS\[b\.dataset\.replay === 'answer' \? k\.state\.skyAnswer : k\.ending\]/.test(ui));
 
 process.exit(f ? 1 : 0);

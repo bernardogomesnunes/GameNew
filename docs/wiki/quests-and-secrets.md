@@ -73,7 +73,7 @@ From Age 2 to Age 9 one thing happens in each Age, about a third of a game day a
 
 ## Tales
 
-Messengers tell 12 tales and the hermit tells 11. Goals, Lore keeps every one you have heard, word for word. A tale you have not heard shows when it can be heard: an Age, your temple, your ring or the war. A brighter frame means somebody has it for you now. One world never hears all 23, because some belong to the Sky path and some to the dark.
+Messengers tell 14 tales and the hermit tells 13. Goals, Lore keeps every one you have heard, word for word. A tale you have not heard shows when it can be heard: an Age, your temple, your ring or the war. A brighter frame means somebody has it for you now. One world never hears all 27, because some belong to the Sky path and some to the Stone path.
 
 A locked secret in the Goals tab counts how far it has come, for example 3 / 7.
 

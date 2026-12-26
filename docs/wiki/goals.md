@@ -23,7 +23,7 @@ The game is a ladder of twelve **ages**. Each age has a few goals. Finish every 
 | 8 | Bastion | 256 | Mine, garrison, barracks, sanctuary |
 | 9 | Walls | 320 | Wall, gatehouse, watchtower, 15 buildings |
 | 10 | Reckoning | 384 (open) | End the war, village, monument, a Renowned building |
-| 11 | Conquest | 448 (open) | A city's treasure, another people raided, diamond armour, half the collection book |
+| 11 | Conquest (Rescue on the Sky path) | 448 (open) | Another people raided and a city's treasure, or captives freed and an heirloom taken home; diamond armour, half the collection book |
 | 12 | The God | 512 (open) | Into the god's cube, beat him or steal his stash, three quarters of the book, 40 buildings |
 
 ## Every goal
@@ -113,7 +113,7 @@ Land: **224 by 224 blocks**.
 | Raise a shrine | Somewhere to pray. Offerings and worshippers turn into devotion, and devotion into blessings. |
 | Raise an engineering centre | A long hall with a wide door. Where carts, flying machines and trains will be worked out. |
 | Fill a granary | A dry room full of what the farms grew, so a bad season is not a crisis. |
-| Forge a ring, choose your god | Build your shrine up to its height and forge the Sky Ring or the Black. Which one is your choice. |
+| Forge a ring, choose your god | Build your shrine up to its height and forge the Sky Ring or the Stone Ring. Which one is your choice. |
 
 ### Age 8: Bastion
 
@@ -126,7 +126,7 @@ Land: **256 by 256 blocks**.
 | Dig your mine down to gold | Evolve the mine to its third level, where the gold is. |
 | Raise a garrison | Walls with people behind them. Nothing has tested them yet, and that is rather the point. |
 | Raise a barracks | A hall of bunks with arms on the walls and a yard to train in. Train warriors, swordsmen, archers and catapult crews here, a soldier a bunk, for food and gear, they go out to meet the Stone Kingdom's army. |
-| Build your Sanctuary | The Sky Sanctuary or the Black, the one for the ring you bear. Its guardian comes to you. |
+| Build your Sanctuary | The Sky Sanctuary or the Stone Sanctuary, the one for the ring you bear. Its guardian comes to you. |
 
 ### Age 9: Walls
 
@@ -149,7 +149,7 @@ Land: **384 by 384 blocks** (open: the border no longer stops you walking).
 
 | Goal | How |
 |---|---|
-| End the war, win it, or bring down the Sky Kingdom | Beat the ten rounds of the Stone Kingdom, or, sworn to the stone god, bring down the Sky Kingdom. |
+| End the war | Sky path: beat the ten rounds of the Stone Kingdom, or make peace with its King. Stone path: bring down the Sky Kingdom. |
 | Raise a village | A forest, a farm, housing and a shed, folded into one claim, everything a start needs, raised at once. |
 | Raise a monument | Nothing useful. That is the point of it. |
 | Take a building to Renowned | Take any building to the top of its ladder. |
@@ -158,14 +158,18 @@ On the Stone path this age reads: *The wall is down. The Stone King calls you hi
 
 ### Age 11: Conquest
 
-*Past your border are peoples with treasure of their own: cities, tree tribes, the Kingdom's outposts. Take what you can carry.*
+*Past your border are peoples with treasure of their own: cities, tree tribes, the Kingdom's forts. Take what you can carry.*
+
+On the Sky path the age is called **Rescue**: *The Stone Kingdom took people and treasure from the cities past your border. Free them from its forts, and take home what was stolen.*
 
 Land: **448 by 448 blocks** (open: the border no longer stops you walking).
 
 | Goal | How |
 |---|---|
+| Raid a tree tribe or a Stone Kingdom fort | Take from a tree tribe's hut or a fort's armoury. |
+| Sky path: free three captives | Each fort holds three behind a fence beside the gate. Tap them. The guards come for you. |
 | Take a city's treasure | Take anything from a chest in a living city's houses (the guards come for you) or an abandoned city's (nobody's left to mind). |
-| Raid another people | Take from a tree tribe's hut or a Stone Kingdom outpost's armoury. |
+| Sky path: take a stolen heirloom home | The third captive gives you a silver cup and marks their city on your map. Talk to anyone in its streets: 60 coins and 4 gold. |
 | Wear a piece of diamond armour | Diamond ore is deep, below y 32. Diamond armour is made from Age 10. |
 | Fill half the collection book | Goals → Book. Every item you've ever held counts. |
 
@@ -177,7 +181,7 @@ Land: **512 by 512 blocks** (open: the border no longer stops you walking).
 
 | Goal | How |
 |---|---|
-| Open the way at your Sanctuary | Its pop-up has "Step through to his cube" once the war is won (white) or the sky has fallen (dark). |
+| Open the way at your Sanctuary | Its pop-up has "Step through to his cube" once the war is over (Sky path) or the sky has fallen (Stone path). |
 | Beat the other god, or steal his stash | Kill him, or take the wand from the chest on his altar and leave by the Way Out. |
 | Travel to the Past | Build a Time Machine at an Engineering Centre and choose To the Past. |
 | Hatch a dinosaur from an egg | Bring an egg from the Past, place it and wait two game days. |
@@ -189,7 +193,7 @@ This is the last age. Finishing it finishes the game.
 
 - **Dig your mine down to iron (Age 6):** evolve the mine once. Give it what its next level asks for, then press Evolve in its pop-up. The "Craft what's missing" button makes the lamp for you.
 - **Forge a ring (Age 7):** build the Temple up to the High Temple, then forge the Sky Ring or the Stone Ring at a forge. This is a one-way choice. See [Lore and story](lore.md).
-- **End the war (Age 10):** on the Sky path, win the Ten Rounds. On the Stone path, bring down the Sky Kingdom. See [Combat and war](combat-and-war.md).
+- **End the war (Age 10):** on the Sky path, win the Ten Rounds or make peace. On the Stone path, bring down the Sky Kingdom. See [Combat and war](combat-and-war.md).
 - **Take a building to Renowned (Age 10):** the top level of any building (Renowned, or the High Temple).
 - **Take a city's treasure (Age 11):** taking from a living city is theft: its guards come for you and its merchants shut their stalls to you. An abandoned city is safer.
 - **Open the way (Age 12):** see [Combat and war](combat-and-war.md#the-gods-cube).

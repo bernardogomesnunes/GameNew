@@ -358,7 +358,7 @@ Somewhere to pray. Offerings and worshippers turn into devotion, and devotion in
 
 ### Sky Sanctuary
 
-Open marble and light, under the sky. Raising it calls the white guardian — a great stag of light.
+Open marble and light, under the sky. Raising it calls the sky guardian — a great stag of light.
 
 - Available from Age 4; claim region 5–16 blocks on a side.
 - Claim fee: 10 Devotion.
@@ -367,7 +367,7 @@ See the building panel for its purpose and claim requirements.
 
 ### Stone Sanctuary
 
-Obsidian round a pit. Raising it calls the black guardian — a beast of shadow.
+Obsidian round a pit. Raising it calls the stone guardian — a beast of shadow.
 
 - Available from Age 4; claim region 5–16 blocks on a side.
 - Claim fee: 10 Devotion.

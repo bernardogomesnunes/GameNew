@@ -675,7 +675,7 @@ export class Wanderers {
       for (const at of lm.people ?? []) {
         if (at.captive != null && this.captiveFreed?.(lm, at.captive)) continue;
         const x = lm.x + at.dx, z = lm.z + at.dz, y = lm.y + at.dy;
-        this.list.push(this.person(at.kind, x, y, z, { landmark: lm, home: { x, z }, ...(at.trader ? { trader: at.trader } : {}), ...(at.captive != null ? { captive: at.captive } : {}) }));
+        this.list.push(this.person(at.kind, x, y, z, { landmark: lm, home: { x, z }, ...(at.trader ? { trader: at.trader } : {}), ...(at.captive != null ? { captive: at.captive, facing: at.facing } : {}) }));
       }
       return;
     }

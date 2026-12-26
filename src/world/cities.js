@@ -244,7 +244,7 @@ export function outpostDesign(roll) {
   // The stockade by the gate (LAUNCH-30): three captives behind a fence, one gap in it.
   for (let x = -8; x <= -5; x++) { put(x, 0, 0, FENCE); put(x, 0, 4, FENCE); }
   put(-5, 0, 1, FENCE); put(-5, 0, 3, FENCE);
-  [[-6.5, 1.5], [-7.5, 2.5], [-6.5, 3.5]].forEach(([dx, dz], i) => people.push({ kind: 'captive', captive: i, dx, dy: 0, dz }));
+  [[-6.5, 1.5], [-7.5, 2.5], [-6.5, 3.5]].forEach(([dx, dz], i) => people.push({ kind: 'captive', captive: i, facing: Math.PI / 2, dx, dy: 0, dz }));
   const blocks = [];
   for (const [k, id] of cells) {
     if (!id) continue;

@@ -26,7 +26,7 @@ ok('each still says what to do', AGES.every((a, i) => new RegExp(keys[i]).test(a
 const R = AGES.find((a) => a.name === 'Reckoning');
 ok('the Reckoning on the Sky path, or with no ring: the Stone Kingdom is coming', ageIntro(R.age, 'white') === R.intro && ageIntro(R.age, null) === R.intro && /ten rounds/.test(R.intro));
 ok('on the Stone path: no war — take back the sky', ageIntro(R.age, 'black') !== R.intro && /take back the sky/.test(ageIntro(R.age, 'black')) && !/ten rounds/.test(ageIntro(R.age, 'black')));
-ok('the other ages read the same on either path', AGES.filter((a) => a !== R).every((a) => ageIntro(a.age, 'black') === ageIntro(a.age, 'white')));
+ok('the other ages read the same on either path, except the rescue of Age 11', AGES.filter((a) => a !== R && !a.introSky).every((a) => ageIntro(a.age, 'black') === ageIntro(a.age, 'white')));
 ok('every line fits a phone\'s toast', AGES.every((a) => a.intro.length <= 145 && (a.introDark ?? '').length <= 145));
 const ui = readFileSync(new URL('../src/ui/UIManager.js', import.meta.url), 'utf8');
 ok('and stays in the Goals list, under its age', /<p class="goal-band-intro">\$\{escapeHtml\(ageIntro\(band\.age, this\.game\.duilt\?\.ring\) \?\? ''\)\}<\/p>/.test(ui));

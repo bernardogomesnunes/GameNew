@@ -18,11 +18,6 @@ const LANDS_AT = 7, TRIES = 12;
 
 const nearest = (list, at) => list.reduce((best, l) => (!best || Math.hypot(l.x - at.x, l.z - at.z) < Math.hypot(best.x - at.x, best.z - at.z) ? l : best), null);
 
-/** Which way a place lies from you, and about how far: "north-east, about 700 blocks away". */
-function wayTo(place, from) {
-  return `${compass(place.x - from.x, place.z - from.z)}, about ${Math.max(1, Math.round(Math.hypot(place.x - from.x, place.z - from.z) / 50)) * 50} blocks away`;
-}
-
 /** Marks a place on your map once, by name. */
 function pin(d, place, name) {
   if (!d.pins.some((p) => p.name === name)) d.addPin(place.x, place.z, name);
@@ -46,7 +41,7 @@ export function tickSkyPath(dt, playing) {
       pin(d, fort, 'Stone fort: captives');
       this.ui?.toast({
         kind: 'story', title: 'Captives in a Stone fort', duration: 9000,
-        body: `${CAPTIVES_WANTED} people are held in a fort to the ${wayTo(fort, p)}. It is on your map.${d.war.atWar ? ' Free them and the Stone King will talk about peace.' : ' Free them and take what was stolen home.'}`,
+        body: `Three people are held to the ${compass(fort.x - p.x, fort.z - p.z)}, marked on your map. ${d.war.atWar ? 'Free them and the Stone King will talk about peace.' : 'Free them, and take home what was stolen.'}`,
       });
     }
   }
@@ -73,14 +68,13 @@ export function freeCaptive(person) {
   }
   const city = nearest(this.wanderers.landmarks.filter((l) => l.kind === 'city'), fort);
   if (city) pin(d, city, `Heirloom: ${city.name ?? 'a city'}`.slice(0, 24));
-  const lines = ['They press a silver cup into your hands: “The soldiers took it from our city.”'];
-  if (city) lines.push(`${city.name ?? 'Their city'} is on your map.`);
+  this.ui?.toast({ kind: 'achievement', title: 'All three captives are free', duration: 9000,
+    body: `They hand you a silver cup, stolen from their city. ${city ? `${city.name ?? 'It'} is on your map: take it home.` : ''}` });
   if (d.canParley()) {
     const king = this.wanderers.landmarks.find((l) => l.kind === 'kingdom');
     if (king) pin(d, king, 'The Stone King: peace');
-    lines.push('The Stone King will talk about peace now. His guards will let you through.');
+    this.ui?.toast({ kind: 'story', title: 'The Stone King will talk about peace', body: 'He is on your map, and his guards will let you through. Bring gold.', duration: 9000 });
   }
-  this.ui?.toast({ kind: 'achievement', title: 'All three captives are free', body: lines.join(' '), duration: 10000 });
   d.checkAgeAdvance();
 }
 
@@ -93,7 +87,7 @@ export function returnHeirloom(person) {
   this.editedAt = Date.now();
   this.ui?.toast({
     kind: 'achievement', title: 'The heirloom is home', duration: 9000,
-    body: `“My grandmother drank from that cup. We thought it was lost for good.” ${Object.entries(got).map(([id, n]) => `+${n} ${itemName(id).toLowerCase()}`).join(', ')}`,
+    body: `“My grandmother drank from that cup.” ${Object.entries(got).map(([id, n]) => `+${n} ${itemName(id).toLowerCase()}`).join(', ')}`,
   });
   d.checkAgeAdvance();
   return true;
@@ -214,8 +208,8 @@ export async function skyKingOffer() {
     const answer = await this.ui.confirm({
       title: 'The Sky King',
       body: '“I watched you fall, and I sent nobody. I told your people the ground keeps what it takes. I was wrong. Your place in the sky is yours again, if you want it.” '
-        + 'Take it, and the island is your land to build on. Stay, and he leaves you sky marble and lanterns.',
-      ok: 'Take my place', alt: 'Stay on the ground', cancel: 'Later',
+        + 'Take it, and the island is your land to build on. Stay here, and he leaves you sky marble and lanterns.',
+      ok: 'Take my place', alt: 'Stay here', cancel: 'Later',
     });
     if (!answer || this.duilt !== d) return;
     const res = d.answerSkyKing(answer === 'alt' ? 'stayed' : 'returned');

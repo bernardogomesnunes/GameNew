@@ -2244,7 +2244,7 @@ export class Game {
       if (d.army?.active) add('warrior', this.warriorView.pickAt(d.army.field, eye, dir, REACH));
     }
     if (this.wanderers) {
-      const f = this.wanderView.pickAt(this.wanderers.list.filter((p) => TALKERS.has(p.kind) && !(p.fear > 0) && !p.angry && !p.dead), eye, dir, REACH);
+      const f = this.wanderView.pickAt(this.wanderers.list.filter((p) => TALKERS.has(p.kind) && !(p.fear > 0) && !p.angry && !p.dead && !p.freed), eye, dir, REACH);
       if (f) add(f.person.kind, f);
     }
     if (!found.length) return null;
@@ -3248,7 +3248,7 @@ export class Game {
     this.ui?.toast({
       kind: rare ? 'achievement' : 'challenge',
       title: rare ? `${LOOT[kind].name} — with ${rare} in it!` : LOOT[kind].name,
-      body: rare ? `${rare} is what a ${rare === 'Sunstone' ? 'White' : 'Black'} Ring is forged from` : 'Somebody left this here',
+      body: rare ? `${rare} is what a ${rare === 'Sunstone' ? 'Sky' : 'Stone'} Ring is forged from` : 'Somebody left this here',
     });
     return loot;
   }
@@ -4794,7 +4794,7 @@ export class Game {
       const fights = spec.hp && !spec.flees && this.wanderers.hostileOf(stranger);
       this.ui?.setPersonHint(stranger.name, spec.flees && stranger.fear > 0 ? `${spec.noun} — running from you`
         : stranger.kind === 'merchant' && stranger.trader && !stranger.angry ? `${(TRADERS_BY_ID.get(stranger.trader)?.trade ?? 'goods').toLowerCase()} for coins — ${this.ui?.isTouch ? 'tap' : 'right click'} to trade`
-        : !fights ? `${spec.about}${TALKERS.has(stranger.kind) ? ` · ${this.ui?.isTouch ? 'tap' : 'right click'} to talk` : ''}`
+        : !fights ? `${spec.about}${TALKERS.has(stranger.kind) && !stranger.freed ? ` · ${this.ui?.isTouch ? 'tap' : 'right click'} to ${stranger.kind === 'captive' ? 'free' : 'talk'}` : ''}`
         : stranger.hp <= spec.fleeBelow ? `${spec.noun} — running for it`
           : stranger.hp < spec.hp ? `${spec.noun} — hurt, keep at it`
             : stranger.war ? `${spec.about} — ${roundName(stranger.round).toLowerCase()}, hit to fight`

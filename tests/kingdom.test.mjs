@@ -130,7 +130,7 @@ ok('and from anything you\'ve built — a changed chunk shows as it really is', 
 }
 ok('he speaks to you by the ring you bear', ['none', 'white', 'black'].every((r) => NEWS.king[r]?.length >= 2)
   && /if \(this\.kingTarget\(\)\) return void this\.speakToKing\(\)/.test(game) && /NEWS\.king\[ring\]/.test(game));
-ok('the guards are the Sky Ring\'s enemy', /kingdomHostile: \(\) => !!\(this\.duilt && !this\.duilt\.sandbox && this\.duilt\.ring === 'white'\)/.test(game));
+ok('the guards are the Sky Ring\'s enemy', /kingdomHostile: \(p\) => !!\(this\.duilt && !this\.duilt\.sandbox && this\.duilt\.ring === 'white' && !this\.duilt\.war\.settled/.test(game));
 ok('messengers talk of it, and it goes on the map when you find it', NEWS.kingdom?.length >= 2 && PLACE_NAMES.kingdom === 'The Stone Kingdom');
 
 process.exit(f ? 1 : 0);
