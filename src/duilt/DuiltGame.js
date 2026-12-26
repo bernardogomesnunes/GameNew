@@ -55,7 +55,7 @@ import { Collection } from './Collection.js';
 import { stationsFor, serve as serveStations } from '../world/Passengers.js';
 import { landmarksFor } from '../world/landmarks.js';
 import { ensureEmergingPlaces, emergingState, installEmergingPlaces } from '../world/emergingPlaces.js';
-import { ageOf, ageIntro, FINAL_AGE, WAR_AGE, OLD_AGE, AGES_VERSION } from '../config/ages.js';
+import { ageOf, ageIntro, ageName, goalLabel, FINAL_AGE, WAR_AGE, OLD_AGE, AGES_VERSION } from '../config/ages.js';
 import { pickTale, TALES_BY_ID } from '../config/tales.js';
 import { War } from './War.js';
 import { SkyWar } from './SkyWar.js';
@@ -67,6 +67,7 @@ import { RESEARCH_BY_ID, RESEARCH_IDS } from '../config/research.js';  // PLAY-1
 import { Trains, CAR_SLOTS, PART_LENGTH } from '../world/Trains.js';
 // PLAY-11: the Factory.
 import { endingFor } from '../config/lore.js';
+import { SkyPath, CAPTIVES_WANTED, peacePrice, HEIRLOOM_REWARD, STAY_GIFT } from './SkyPath.js';
 import { factoryMachines } from '../config/structures.js';
 import { Magic } from './Magic.js'; // WIZ-4
 import { HUT, HAT } from '../config/magic.js';
@@ -227,10 +228,12 @@ export class DuiltGame {
     // What your Sanctuary called to you, once it's raised (Phase 7d).
     this.guardian = null;
     this.heard = new Set(); // the tales you've been told (config/tales.js)
-    // The dark path's end: the Sky King brought down (world/skyKingdom.js).
+    // The Stone path's end: the Sky King brought down (world/skyKingdom.js).
     this.skyFallen = false;
     /** IMP-31: whether the Sky King has given his gifts. */
     this.skyGift = false;
+    // The Sky side's own story: captives freed, peace, the Sky King's visit (SkyPath.js).
+    this.skyPath = new SkyPath();
     /** CRAFT-9 part 4: the Mason's Bench given to a world past Age 3 on its first load (masonsBenchGift), or null. */
     this.gifted = null;
     // The painting you wake by after a fall, if you chose one (playtest, P1).
@@ -264,11 +267,11 @@ export class DuiltGame {
     this.tradedWith = new Set();
     // The Stone Kingdom's war on you, from the last age on — see War.js.
     this.war = new War();
-    // The dark path's attacks on the Sky Kingdom, and its taxes (SkyWar.js).
+    // The Stone path's attacks on the Sky Kingdom, and its taxes (SkyWar.js).
     this.skyWar = new SkyWar();
     // Your soldiers and tower archers — see world/Defenders.js.
     this.defenders = new Defenders({ world });
-    // The dark path's thousand, once sworn for — see world/Army.js.
+    // The Stone path's thousand, once sworn for — see world/Army.js.
     this.army = new Army({ world });
     // What's been studied at a university that isn't a skill (backlog batch 2).
     this.research = {};
@@ -302,10 +305,10 @@ export class DuiltGame {
     this.cauldrons = new Crucibles({ station: 'cauldron', bag: () => this.inventory, deliver: (payload) => this.structures.deliver(payload), heated: () => true });
     this.crafting = new Crafting({
       inventory: this.inventory, world, skills: this.skills,
-      locked: (r) => (r.ring && this.ring && this.ring !== r.ring ? `You forged the ${this.ring === 'white' ? 'White' : 'Black'} Ring — the other is closed to you`
+      locked: (r) => (r.ring && this.ring && this.ring !== r.ring ? `You forged the ${this.ring === 'white' ? 'Sky' : 'Stone'} Ring — the other is closed to you`
         : r.needsTemple && !this.sandbox && !this.structures.list().some((s) => s.type === 'temple' && s.valid && (s.tier ?? 0) >= r.needsTemple) ? `Raise a temple to level ${r.needsTemple + 1} first`
         : r.armsRing && !this.sandbox && !this.ring ? 'Forge a ring first — its arms follow it'
-        : r.armsRing && this.ring && this.ring !== r.armsRing ? `You forged the ${this.ring === 'white' ? 'White' : 'Black'} Ring — the other is closed to you`
+        : r.armsRing && this.ring && this.ring !== r.armsRing ? `You forged the ${this.ring === 'white' ? 'Sky' : 'Stone'} Ring — the other is closed to you`
         : r.study && this.studySlot(r.station) ? `The ${r.station === 'armoury' ? 'armoury' : 'university'} is busy with ${this.studySlot(r.station).name.toLowerCase()} — ${this.researchLeftText(r.station)} left`
         // The Future's materials: read its Archive first (world/future.js).
         : r.future && !this.time.futureKnown ? 'Knowledge from the Future — read the Archive in its university, and bring it home'
@@ -317,7 +320,7 @@ export class DuiltGame {
         if (r.ring && !this.ring) {
           this.ring = r.ring;
           this.bus?.emit('ring:forged', { ring: r.ring });
-          // The Black Ring makes you the Stone King's: he calls his army home.
+          // The Stone Ring makes you the Stone King's: he calls his army home.
           if (r.ring === 'black' && this.war.truce()) this.bus?.emit('war:truce', { round: this.war.round });
           // It's one of Age 7's goals: the last one done, the age moves on
           // now, not at the next block you happen to place (reported
@@ -732,9 +735,9 @@ export class DuiltGame {
    */
   ringRefuses(spec) {
     if (!spec?.ring || this.sandbox) return null;
-    const god = spec.ring === 'white' ? 'White' : 'Black';
+    const god = spec.ring === 'white' ? 'Sky' : 'Stone';
     if (!this.ring) return `Only the bearer of the ${god} Ring can raise this — forge one at a forge, once a temple is a High Temple`;
-    if (this.ring !== spec.ring) return `You bear the ${this.ring === 'white' ? 'White' : 'Black'} Ring — the ${god} Sanctuary is not for you`;
+    if (this.ring !== spec.ring) return `You bear the ${this.ring === 'white' ? 'Sky' : 'Stone'} Ring — the ${god} Sanctuary is not for you`;
     return null;
   }
 
@@ -864,7 +867,7 @@ export class DuiltGame {
       const done = g.test ? g.test(this) : have >= (g.count ?? 1);
       return {
         id: g.structure ?? g.id,
-        label: g.label,
+        label: goalLabel(g, this.ring),
         done,
         // "Have four houses standing" is only useful alongside how many you
         // have. A single-count goal says it in the label already.
@@ -1487,7 +1490,7 @@ export class DuiltGame {
 
   /**
    * Whether the way to the god's cube is open from your Sanctuary, and if not
-   * why: after the big wars (the war won on the white path, the Sky Kingdom
+   * why: after the big wars (the war won on the Sky path, the Sky Kingdom
    * brought down on the dark), and not once the god's beaten.
    */
   cubeRefuses() {
@@ -1519,10 +1522,10 @@ export class DuiltGame {
 
     // The last age has no next ring. Finishing it finishes the game, which is
     // the one thing the border cannot express — once the war is over, too:
-    // won, or never yours to fight (the Black Ring).
+    // won, or never yours to fight (the Stone Ring).
     if (this.age >= FINAL_AGE) {
       if (this.war.atWar) return null;
-      // On the dark path the end is the Sky Kingdom's fall.
+      // On the Stone path the end is the Sky Kingdom's fall.
       if (this.ring === 'black' && !this.skyFallen) return null;
       if (!this.finished) {
         this.finished = true;
@@ -1536,7 +1539,7 @@ export class DuiltGame {
       // The new age's quests open now, so their counts start from here.
       this.questBoard();
       this.bus?.emit('duilt:age', {
-        age: next.age, name: next.name, size: next.size, intro: ageIntro(next.age, this.ring),
+        age: next.age, name: ageName(next.age, this.ring), size: next.size, intro: ageIntro(next.age, this.ring),
       });
       this.declareWar();
     }
@@ -1546,7 +1549,7 @@ export class DuiltGame {
   /**
    * The last ring reached: the Stone Kingdom has seen you, and it's coming
    * (asked for directly: attacked "even if we didn't craft the ring"). With
-   * the Black Ring already on your hand there's no war — you're the King's.
+   * the Stone Ring already on your hand there's no war — you're the King's.
    */
   declareWar() {
     if (this.sandbox || this.age < WAR_AGE) return false;
@@ -1566,7 +1569,68 @@ export class DuiltGame {
       skyFallen: this.skyFallen,
       war: this.war.stage,
       guardian: !!this.guardian,
+      freed: this.skyPath.freed.size,
+      settled: this.war.settled,
+      skyAnswer: this.skyPath.answer,
     };
+  }
+
+  // ---- the Sky side's story (SkyPath.js) ----
+
+  /** Whether you are on the Sky side: no Stone Ring, and the Sky Kingdom standing. */
+  get skySide() {
+    return !this.sandbox && this.ring !== 'black' && !this.skyFallen;
+  }
+
+  /** Whether it is time a fort was marked on your map: at war, or in Age 11, with nobody freed yet. */
+  fortDue() {
+    return this.skySide && !this.skyPath.told && !this.skyPath.enough
+      && (this.war.atWar || (this.age >= 11 && !['tribe', 'outpost'].some((k) => this.raidedKinds().has(k))));
+  }
+
+  /** Whether the Stone King will talk: at war, with a fort's captives freed. */
+  canParley() {
+    return this.skySide && this.war.atWar && this.skyPath.freed.size >= CAPTIVES_WANTED;
+  }
+
+  /** What he asks, in gold ingots: less for each round you have beaten. */
+  peacePrice() {
+    return peacePrice(this.war.round);
+  }
+
+  makePeace() {
+    if (!this.canParley()) return { ok: false, reason: 'The Stone King will not talk.' };
+    const price = this.peacePrice();
+    if (!this.inventory.has('gold', price)) return { ok: false, reason: `You need ${price} gold ingots.` };
+    this.inventory.remove('gold', price);
+    this.war.settle();
+    return { ok: true, price };
+  }
+
+  /** An heirloom handed over in a living city: what you were given for it, or null with none to give. */
+  returnHeirloom() {
+    if (this.sandbox || !this.skyPath.carrying) return null;
+    this.skyPath.returned++;
+    return this.collect({ ...HEIRLOOM_REWARD });
+  }
+
+  /** Whether the Sky King is due: the war won, on the Sky side, and not answered yet. */
+  skyVisitDue() {
+    return this.skySide && this.war.stage === 'won' && this.skyPath.visitDue(this.days);
+  }
+
+  /** Your answer to him: 'returned' gives you the island to build on, 'stayed' his gift. */
+  answerSkyKing(answer) {
+    if (this.skyPath.answer || !['returned', 'stayed'].includes(answer)) return { ok: false, reason: 'He has his answer.' };
+    if (answer === 'stayed') {
+      if (Object.entries(STAY_GIFT).some(([id, n]) => this.inventory.roomFor(id, n) < n)) {
+        return { ok: false, reason: 'Make room in your bag for his gift' };
+      }
+      this.collect({ ...STAY_GIFT });
+    }
+    this.skyPath.answer = answer;
+    this.holdSky();
+    return { ok: true };
   }
 
   /** A line of the story from `who` ('messenger' or 'hermit'), remembered as heard; null if a messenger has nothing new. */
@@ -1576,7 +1640,7 @@ export class DuiltGame {
     return t;
   }
 
-  /** The Ten Rounds won: the white path's end, told whatever age you're at (once). */
+  /** The Ten Rounds won: the Sky path's end, told whatever age you're at (once). */
   endWhitePath() {
     if (this.sandbox || this.finished) return false;
     this.finished = true;
@@ -1585,7 +1649,7 @@ export class DuiltGame {
   }
 
   /**
-   * The Sky King is down: the Sky Kingdom falls, and on the dark path
+   * The Sky King is down: the Sky Kingdom falls, and on the Stone path
    * that's the war you were sworn to (once only). Returns whether it fell now.
    */
   bringDownSky() {
@@ -1593,7 +1657,7 @@ export class DuiltGame {
     this.skyFallen = true;
     this.skyWar.attack = null;
     this.holdSky();
-    // The dark path's end, whatever age you're at: the ending tells it.
+    // The Stone path's end, whatever age you're at: the ending tells it.
     if (!this.sandbox && !this.finished) {
       this.finished = true;
       this.bus?.emit('duilt:won', { path: 'dark' });
@@ -1602,10 +1666,10 @@ export class DuiltGame {
     return true;
   }
 
-  /** The fallen island is yours: you can build on it, as on your own land. */
+  /** The island is yours, fallen or given back to you: you can build on it, as on your own land. */
   holdSky() {
     const gen = this.world?.gen;
-    if (!this.skyFallen || !gen || this.sandbox) return;
+    if (!(this.skyFallen || this.skyPath.answer === 'returned') || !gen || this.sandbox) return;
     const at = skyAt(gen);
     this.territory.held = [{ x: at.x, z: at.z, r: ISLAND_R }];
   }
@@ -2025,7 +2089,7 @@ export class DuiltGame {
     this.lastCollect = now;
   }
 
-  /** What the Sky Kingdom takes of what your buildings make: on the dark path, after a lost attack, until it falls. */
+  /** What the Sky Kingdom takes of what your buildings make: on the Stone path, after a lost attack, until it falls. */
   skyTaxRate() {
     if (this.sandbox || this.ring !== 'black') return 0;
     return this.skyWar.taxRate(this.skyFallen);
@@ -3327,6 +3391,7 @@ export class DuiltGame {
       armouryStudy: this.armouryStudy,  // PLAY-12
       skyFallen: this.skyFallen || undefined,
       skyGift: this.skyGift || undefined,
+      skyPath: this.skyPath.toJSON(),
       // CRAFT-9 part 4: written by every save from now on, so the gift on load comes once.
       masonsBench: this.masonsBenchOwed ? undefined : true,
       guardian: this.guardian?.toJSON() ?? null,
@@ -3430,6 +3495,7 @@ export class DuiltGame {
     this.armouryStudy = studyOf(data.armouryStudy, 'armoury');
     this.skyFallen = data.skyFallen === true;
     this.skyGift = data.skyGift === true;
+    this.skyPath.loadJSON(data.skyPath);
     this.holdSky();
     const sp = data.spawn;
     this.spawn = sp && [sp.x, sp.y, sp.z].every(Number.isFinite) ? { x: sp.x, y: sp.y, z: sp.z } : null;

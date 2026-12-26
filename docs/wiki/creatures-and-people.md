@@ -28,7 +28,7 @@ Animals roam the wild. Hunt them for meat and hides, or keep some in a [Pen](bui
 |---|---|
 | Settlers | Move into houses, staff producers (+50% output), or take Builder and Hauler jobs at a Work Hall. Eat one food a day |
 | Soldiers | Trained at a Barracks. Live in town, eat like settlers, fight raiders |
-| Your guardian | Aurelion (white) or Umbra (black), called by raising your Sanctuary |
+| Your guardian | Aurelion (sky) or Umbra (stone), called by raising your Sanctuary |
 
 Tap a person to hear a line or two. Tap again for the next.
 
@@ -52,12 +52,12 @@ Tap a person to hear a line or two. Tap again for the next.
 | Bandit | 12 | 2 | Hostile from Age 2. Camps, and night raids on storehouses. Runs when badly hurt |
 | Stone Kingdom archer | 10 | 2 | Keeps its distance and shoots |
 | Stone Kingdom soldier | 28 | 3 | In armour. Never runs |
-| Stone Kingdom guard | 20 | 3 | Guards the city and outposts |
+| Stone Kingdom guard | 20 | 3 | Guards the city and the forts |
 | Battering ram | 40 | | Batters whatever stands in its way |
 | Siege catapult | 30 | | Lobs stones at buildings from 26 blocks |
 | Black beast | 50 | 4 | The Warlord's mount |
 | The Warlord (Vorhak) | 80 | 5 | Leads round 10 of the war |
-| The dark god or the white god | 600 | 6 | Waits in the god's cube. Slow, no knockback, calls creatures every 14 seconds |
+| The stone god or the sky god | 600 | 6 | Waits in the god's cube. Slow, no knockback, calls creatures every 14 seconds |
 | Shade or seraph | 22 | 3 | The god's creatures. Up to 3 per call, 8 alive at most |
 | Sky Kingdom guard | 22 | 3 | Guards the floating island |
 | Royal guard | 28 | 3 | Two always stand beside the Sky King |

@@ -107,7 +107,7 @@ Most mining tools and armour pieces have a number of uses. Carpentry tools, the 
 
 - Your land is a square that grows each age (32, 64, 96 ... up to 512 blocks).
 - Until Age 10 a visible wall stops you walking out of it. After that you can walk anywhere, but you can only build inside your land.
-- On the dark path, the Sky Kingdom's island becomes yours once it falls.
+- On the Stone path, the Sky Kingdom's island becomes yours once it falls. On the Sky path, it is yours to build on if you take your place back from the Sky King.
 
 ## Saving
 

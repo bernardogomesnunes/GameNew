@@ -117,7 +117,7 @@ export function blockColour(name) {
 
 /**
  * Tool and weapon tiers (config/tiers.js): iron with the stone's lavender in
- * it, and the dark tier's guard the dark god's violet rather than blood red.
+ * it, and the dark tier's guard the stone god's violet rather than blood red.
  */
 export const TIER_COLOURS = {
   iron: { color: 0xc8c8dc, edge: 0xf0eefa },

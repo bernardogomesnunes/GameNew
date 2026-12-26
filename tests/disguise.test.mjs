@@ -34,7 +34,7 @@ const run = (s, seconds, signs) => { for (let t = 0; t < seconds; t += 0.05) s.t
   ok('stop, and it eases off', s.level < 30 && !s.rising);
   const fast = new Suspicion(), slow = new Suspicion();
   run(fast, 1, { ring: true }); run(slow, 1, { nearGuards: 1 });
-  ok('the Black Ring on show gives you away fastest; brushing past a guard, slowly', fast.level > slow.level * 4 && fast.reason === REASONS.ring && slow.reason === REASONS.nearGuard);
+  ok('the Stone Ring on show gives you away fastest; brushing past a guard, slowly', fast.level > slow.level * 4 && fast.reason === REASONS.ring && slow.reason === REASONS.nearGuard);
   const t = new Suspicion();
   run(t, SUSPICION.throneGrace - 1, { inThrone: true });
   ok('a few moments in the throne room are nothing', t.level === 0);
@@ -90,7 +90,7 @@ const run = (s, seconds, signs) => { for (let t = 0; t < seconds; t += 0.05) s.t
 
 // --- in the game ----------------------------------------------------------------------------------------
 
-ok('disguised: the full Sky armour, on the dark path, at the Sky Kingdom', /if \(!d \|\| d\.sandbox \|\| d\.ring !== 'black' \|\| d\.skyFallen \|\| !gen \|\| d\.disguisedAs\(\) !== 'sky'\) return false;/.test(game));
+ok('disguised: the full Sky armour, on the Stone path, at the Sky Kingdom', /if \(!d \|\| d\.sandbox \|\| d\.ring !== 'black' \|\| d\.skyFallen \|\| !gen \|\| d\.disguisedAs\(\) !== 'sky'\) return false;/.test(game));
 ok('while unseen, the island\'s people take you for one of their own', /!this\.duilt\.skyFallen && !this\.unseen\(\)\)/.test(game));
 ok('what you do feeds the meter: running, the ring, Stone gear, crowding guards, the throne room, a column of warriors', /this\.suspicion\.tick\(dt, \{[\s\S]{0,900}ring: d\.ringWorn\(\) === 'black',[\s\S]{0,200}running: !!this\.player\.running,[\s\S]{0,300}darkGear:[\s\S]{0,400}nearGuards:[\s\S]{0,400}inThrone:[\s\S]{0,400}warriors:/.test(game));
 ok('discovered: every guard near knows you, and comes', /revealDisguise\(\) \{[\s\S]{0,300}if \(WANDERERS\[q\.kind\]\?\.sky && Math\.hypot\(q\.x - p\.x, q\.z - p\.z\) < 30\) q\.angry = true;/.test(game));

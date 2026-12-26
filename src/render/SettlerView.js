@@ -65,7 +65,9 @@ function fitOf(kit) {
 export function personModel(p, role, who = personHash(p)) {
   const k = p.kind;
   if (!k || k === 'settler') return who % SETTLER_LOOKS ? `settler_${who % SETTLER_LOOKS}` : 'settler';
-  if (k === 'citizen') return who % CITIZEN_LOOKS ? `citizen_${who % CITIZEN_LOOKS}` : 'citizen';
+  if (k === 'sky_visitor') return 'sky_king';
+  if (k === 'sky_escort') return 'royal_guard';
+  if (k === 'citizen' || k === 'captive') return who % CITIZEN_LOOKS ? `citizen_${who % CITIZEN_LOOKS}` : 'citizen';
   if (role === 'wanderers' && k === 'soldier') return 'warrior';
   if (role === 'wanderers' && k === 'archer') return 'stone_archer';
   return k;

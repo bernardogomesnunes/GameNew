@@ -521,7 +521,7 @@ BLOCKS.push(
   { id: CALCADA_WAVE, name: 'Calçada Wave', glyph: 'calcada_wave', color: 0xf2eee3, material: 'stone', unlock: null },
 );
 
-// The defence buildings' furnishings (White path): a rack of arms for a
+// The defence buildings' furnishings (Sky path): a rack of arms for a
 // barracks wall, a straw dummy to beat in the yard, and a target to shoot
 // at. Each faces you the way a chair does.
 export const WEAPON_RACK = 212, TRAINING_DUMMY = 216, ARCHERY_TARGET = 220;
@@ -532,7 +532,7 @@ quad(WEAPON_RACK, { name: 'Weapon Rack', glyph: 'rack', color: 0x7a5636, shape: 
 quad(TRAINING_DUMMY, { name: 'Training Dummy', glyph: 'dummy', color: 0xd9b866, shape: 'training_dummy', material: 'plant', unlock: null });
 quad(ARCHERY_TARGET, { name: 'Archery Target', glyph: 'target', color: 0xe9e2cf, shape: 'archery_target', material: 'wood', unlock: null });
 
-// The dark path's camp: a war tent you pitch on the march — where you wake,
+// The Stone path's camp: a war tent you pitch on the march — where you wake,
 // and where the army rallies — and a campfire to cook their rations on.
 export const WAR_TENT = 224, CAMPFIRE = 228;
 quad(WAR_TENT, { name: 'War Tent', glyph: 'tent', color: 0x6b5a48, shape: 'war_tent', material: 'plant', unlock: null });
@@ -586,7 +586,7 @@ export function isShelf(id) {
   return id >= SHELF && id <= SHELF_RIGHT + 3;
 }
 
-// The Sky Kingdom's (the dark path): the great chains it hangs on, running
+// The Sky Kingdom's (the Stone path): the great chains it hangs on, running
 // down to its anchor towers, and the lift at the top of each tower that
 // winds you up a chain to the island — and back down.
 export const CHAIN = 229, SKY_LIFT = 230;

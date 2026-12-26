@@ -193,7 +193,7 @@ export function cityDesign(roll, ruined = false) {
  * the wilds: a wall with a gate on its south side, a tower at each corner
  * flying the black banner, a dark calçada yard and a keep in the middle with
  * the armoury's chests in it. Its guards are the Kingdom's own — they treat
- * you as the Kingdom does (the White Ring is their enemy), and come for you
+ * you as the Kingdom does (the Sky Ring is their enemy), and come for you
  * if you strike one or take from the armoury.
  *
  * Returns { half, clear, blocks, people } like cityDesign.
@@ -241,6 +241,10 @@ export function outpostDesign(roll) {
   // Four of the Kingdom's guards: two at the gate, two in the yard.
   people.push({ kind: 'guard', dx: -2.5, dy: 0, dz: W - 2 + 0.5 }, { kind: 'guard', dx: 3.5, dy: 0, dz: W - 2 + 0.5 });
   people.push({ kind: 'guard', dx: -6.5, dy: 0, dz: -5.5 }, { kind: 'guard', dx: 6.5, dy: 0, dz: roll < 0.5 ? -5.5 : 5.5 });
+  // The stockade by the gate (LAUNCH-30): three captives behind a fence, one gap in it.
+  for (let x = -8; x <= -5; x++) { put(x, 0, 0, FENCE); put(x, 0, 4, FENCE); }
+  put(-5, 0, 1, FENCE); put(-5, 0, 3, FENCE);
+  [[-6.5, 1.5], [-7.5, 2.5], [-6.5, 3.5]].forEach(([dx, dz], i) => people.push({ kind: 'captive', captive: i, facing: Math.PI / 2, dx, dy: 0, dz }));
   const blocks = [];
   for (const [k, id] of cells) {
     if (!id) continue;

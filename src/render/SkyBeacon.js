@@ -4,7 +4,7 @@ import { ISLAND_R } from '../world/skyKingdom.js';
 /**
  * The Sky Kingdom seen from far off (world/skyKingdom.js): a small island
  * hanging low in the sky the way it lies, with a gold light on it — brighter
- * at night — so the dark path always has somewhere to point.
+ * at night — so the Stone path always has somewhere to point.
  *
  * The real island is 5,000 blocks out, far past where anything is drawn, so
  * this is a stand-in: pulled in to BEACON_FAR along the true line, sized and
@@ -71,7 +71,7 @@ export class SkyBeacon {
   }
 
   /**
-   * @param at     { x, y, z } of the island's middle, or null for none (the white path)
+   * @param at     { x, y, z } of the island's middle, or null for none (the Sky path)
    * @param eye    where you're looking from
    * @param night  0 by day .. 1 at midnight
    */

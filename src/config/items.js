@@ -456,8 +456,8 @@ export const ITEMS = [
   { id: 'copper_ore', name: 'Copper Ore', kind: 'raw', stackTo: STACK_GOODS, color: 0xbb8a67, glyph: 'gravel', block: 39, madeBy: 'Mined from the Summit, or brought up by any mine' },
   { id: 'gold_ore', name: 'Gold Ore', kind: 'raw', stackTo: STACK_GOODS, color: 0xaaa088, glyph: 'gold', block: 40, madeBy: 'Mined from the Summit, or brought up by a mine from its third level' },
   // The ring ores (Phase 7c) — see blocks.js. Each ring needs its own.
-  { id: 'sunstone', name: 'Sunstone', kind: 'raw', stackTo: STACK_GOODS, color: 0xffd76a, glyph: 'crystal', block: 191, madeBy: 'Very rare — deep in the caves, in a chest, or brought up by a mine at its fifth level. For the White Ring' },
-  { id: 'nightstone', name: 'Nightstone', kind: 'raw', stackTo: STACK_GOODS, color: 0x5a4a7a, glyph: 'crystal', block: 192, madeBy: 'Very rare — deep in the caves, in a chest, or brought up by a mine at its fifth level. For the Black Ring' },
+  { id: 'sunstone', name: 'Sunstone', kind: 'raw', stackTo: STACK_GOODS, color: 0xffd76a, glyph: 'crystal', block: 191, madeBy: 'Very rare — deep in the caves, in a chest, or brought up by a mine at its fifth level. For the Sky Ring' },
+  { id: 'nightstone', name: 'Nightstone', kind: 'raw', stackTo: STACK_GOODS, color: 0x5a4a7a, glyph: 'crystal', block: 192, madeBy: 'Very rare — deep in the caves, in a chest, or brought up by a mine at its fifth level. For the Stone Ring' },
   { id: 'iron_ingot', name: 'Iron Ingot', kind: 'refined', stackTo: STACK_GOODS, color: 0xc7c7cd, glyph: 'gold', madeBy: 'Smelted at a foundry' },
   { id: 'copper_ingot', name: 'Copper Ingot', kind: 'refined', stackTo: STACK_GOODS, color: 0xd69264, glyph: 'gold', madeBy: 'Smelted at a foundry' },
   // Coins (batch: "coins as an item, that can be found in chests randomly or
@@ -476,12 +476,12 @@ export const ITEMS = [
   { id: 'beer', name: 'Beer', kind: 'drink', stackTo: 10, color: 0xe0a83a, glyph: 'flask', boost: 'haste', madeBy: 'Brewed at a workshop from potatoes — quicker blows for three minutes' },
   { id: 'kombucha', name: 'Kombucha', kind: 'drink', stackTo: 10, color: 0xd0705a, glyph: 'flask', boost: 'strength', madeBy: 'Brewed at a workshop from fruit and leaves — +2 on every hit for three minutes' },
   { id: 'coffee', name: 'Coffee', kind: 'drink', stackTo: 10, color: 0x6b4630, glyph: 'flask', boost: 'speed', madeBy: 'Brewed at a workshop from coffee beans — faster on your feet for three minutes' },
-  // The defence buildings' furnishings (White path).
+  // The defence buildings' furnishings (Sky path).
   { id: 'tool_rack', name: 'Tool Rack', kind: 'refined', stackTo: STACK_GOODS, color: 0x7a5636, glyph: 'rack', block: 540, madeBy: 'Planks and stone knocked into a rack for a pickaxe, a shovel and a hammer — a quarry hut keeps one' },
   { id: 'weapon_rack', name: 'Weapon Rack', kind: 'refined', stackTo: STACK_GOODS, color: 0x7a5636, glyph: 'rack', block: 212, madeBy: 'A sword, a spear, an axe and a shield on a rack — a barracks needs one' },
   { id: 'training_dummy', name: 'Training Dummy', kind: 'refined', stackTo: STACK_GOODS, color: 0xd9b866, glyph: 'dummy', block: 216, madeBy: 'Straw on a post, for soldiers to practise on' },
   { id: 'archery_target', name: 'Archery Target', kind: 'refined', stackTo: STACK_GOODS, color: 0xe9e2cf, glyph: 'target', block: 220, madeBy: 'Painted rings on a straw boss, for archers to practise on' },
-  // The dark path's camp.
+  // The Stone path's camp.
   { id: 'war_tent', name: 'War Tent', kind: 'refined', stackTo: STACK_GOODS, color: 0x6b5a48, glyph: 'tent', block: 224, madeBy: 'Canvas on a pole — pitch it on the march, and Place on it to make camp' },
   { id: 'campfire', name: 'Campfire', kind: 'refined', stackTo: STACK_GOODS, color: 0x6b4a2e, glyph: 'campfire', block: 228, madeBy: 'Stones and crossed logs, burning — light for a camp' },
   { id: 'chain', name: 'Chain', kind: 'refined', stackTo: STACK_GOODS, color: 0x5a5f66, glyph: 'chain', block: 229, madeBy: 'Iron links — hang a lamp from it, or a kingdom' },
@@ -521,11 +521,11 @@ export const ITEMS = [
   { id: 'war_horn', name: 'War Horn', kind: 'refined', stackTo: 1, color: 0xc9a46a, glyph: 'horn', madeBy: 'Made at the bench — Break with it in hand calls the Stone Kingdom\'s next round now, and rounds past the tenth once the war is won' },
   { id: 'holy_water', name: 'Holy Water', kind: 'drink', stackTo: 10, color: 0xbfe3f5, glyph: 'flask', heals: 8, madeBy: 'Blessed at a chapel — drink it to heal four hearts' },
   {
-    id: 'ring_white', name: 'White Ring', kind: 'ring', stackTo: STACK_TOOL, color: 0xf2e2a4, glyph: 'ring', wears: 'ring', ring: 'white',
+    id: 'ring_white', name: 'Sky Ring', kind: 'ring', stackTo: STACK_TOOL, color: 0xf2e2a4, glyph: 'ring', wears: 'ring', ring: 'white',
     madeBy: 'Gold and Sunstone, forged at a forge, once a temple is a High Temple — you move faster and jump higher',
   },
   {
-    id: 'ring_black', name: 'Black Ring', kind: 'ring', stackTo: STACK_TOOL, color: 0x3a3045, glyph: 'ring', wears: 'ring', ring: 'black',
+    id: 'ring_black', name: 'Stone Ring', kind: 'ring', stackTo: STACK_TOOL, color: 0x3a3045, glyph: 'ring', wears: 'ring', ring: 'black',
     madeBy: 'Obsidian and Nightstone, forged at a forge, once a temple is a High Temple — a dark spark hurts whoever strikes you',
   },
   // The god's stash (world/godCube.js): the wand. Break picks the block you

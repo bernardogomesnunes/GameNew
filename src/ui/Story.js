@@ -4,8 +4,9 @@
  *
  *   INTRO     the Sky Kingdom among its fireflies, the Stone army at its
  *             chains, the fall, and waking far from anywhere
- *   ENDINGS   white (the Ten Rounds held), dark (the Sky King struck down),
- *             yielded (the dark path by the chains)
+ *   ENDINGS   white (the Ten Rounds held), peace (made with the Stone King),
+ *             dark (the Sky King struck down), yielded (the Stone path by the
+ *             chains), returned and stayed (your answer to the Sky King)
  *
  * The pictures are painted here, in code, as pixel art — a small canvas
  * (ART_W × ART_H) scaled up blocky, so they read like the world they're
@@ -305,12 +306,12 @@ export const ART = {
     }
   },
 
-  /** The Ten Rounds held: your wall, white banners, the dark army in retreat. */
+  /** The Ten Rounds held: your wall, white banners, the Stone army in retreat. */
   walls(g, t) {
     sky(g, [[0, '#8fc0e8'], [0.6, '#cfe4f0'], [1, '#e6efe0']]);
     cloud(g, ((t * 2) % 240) - 40, 18, 46);
     hills(g, 70, 6, 0.04, 1, '#9ab88a', null);
-    // Far off on the hills, the dark army going home in a dusty column.
+    // Far off on the hills, the Stone army going home in a dusty column.
     const r = rng(2);
     for (let i = 0; i < 30; i++) {
       const x = 40 + ((r() * 120 + t * 1.5) % 120), y = 70 + r() * 4;
@@ -335,7 +336,68 @@ export const ART = {
     rect(g, 0, 124, ART_W, ART_H - 124, '#6a9a5a');
   },
 
-  /** The white god's blessing: your village at night, fireflies over every roof. */
+  /** A Stone fort with its gate open, and three people running out of it. */
+  freed(g, t) {
+    sky(g, [[0, '#3a4a6e'], [0.6, '#c98a6a'], [1, '#f0c890']]);
+    cloud(g, ((t * 2) % 240) - 40, 24, 44, '#f4d8c0', 0.6);
+    hills(g, 92, 7, 0.04, 2, '#6a7a5a', null);
+    rect(g, 0, 104, ART_W, ART_H, '#5f8a4e');
+    // The fort: dark brick, two towers with black banners, the gate wide open.
+    rect(g, 34, 62, 124, 46, '#3a3640');
+    for (let x = 34; x < 158; x += 8) rect(g, x, 58, 5, 4, '#3a3640');
+    for (let y = 66; y < 106; y += 5) for (let x = 34 + (y % 2) * 4; x < 156; x += 9) rect(g, x, y, 8, 1, '#2c2932');
+    for (const x of [34, 146]) { rect(g, x, 48, 14, 60, '#46414c'); banner(g, t, x + 6, 48); }
+    rect(g, 84, 78, 24, 30, '#e8b070'); rect(g, 88, 82, 16, 26, '#f6d49a');
+    rect(g, 76, 78, 8, 30, '#5a3a26'); rect(g, 108, 78, 8, 30, '#5a3a26');
+    rect(g, 78, 108, 36, ART_H - 108, '#8a7a5a');
+    // Out they come, one behind another.
+    for (let i = 0; i < 3; i++) {
+      const k = (t * 0.16 + i / 3) % 1;
+      person(g, 95 + Math.sin(i * 2.1) * 8 * k, 108 + k * 30 + (Math.floor(t * 6 + i) % 2), { body: ['#8a7a68', '#7a5a4a', '#6a7a68'][i], h: 7 + k * 9 });
+    }
+  },
+
+  /** The Stone King's hall: him on his dais, you before it, gold on the table between. */
+  treaty(g, t) {
+    rect(g, 0, 0, ART_W, ART_H, '#2a262e');
+    for (let y = 0; y < 104; y += 7) rect(g, 0, y, ART_W, 1, '#242028');
+    for (const x of [22, 62, 130, 170]) { rect(g, x - 5, 8, 10, 98, '#3e3944'); rect(g, x - 5, 8, 2, 98, '#4c4652'); }
+    rect(g, 0, 106, ART_W, ART_H, '#37323c');
+    rect(g, 82, 106, 28, ART_H - 106, '#6b1f24');
+    for (let i = 0; i < 3; i++) rect(g, 66 + i * 5, 106 - i * 4, 60 - i * 10, 4, i % 2 ? '#4c4652' : '#565060');
+    rect(g, 86, 56, 20, 40, '#1d1a20'); rect(g, 84, 54, 24, 3, '#b08a3a');
+    // The King, seated, crowned.
+    rect(g, 90, 70, 12, 24, '#4a1a20'); rect(g, 92, 62, 8, 8, '#c49a78'); rect(g, 91, 66, 10, 5, '#2a2228');
+    rect(g, 91, 59, 10, 2, '#b08a3a'); rect(g, 91, 57, 2, 2, '#b08a3a'); rect(g, 95, 56, 2, 3, '#b08a3a'); rect(g, 99, 57, 2, 2, '#b08a3a');
+    // The table, the gold, and you.
+    rect(g, 76, 116, 40, 4, '#6b4a32'); rect(g, 78, 120, 3, 12, '#4f3524'); rect(g, 111, 120, 3, 12, '#4f3524');
+    for (let i = 0; i < 6; i++) rect(g, 86 + (i % 3) * 7, i < 3 ? 113 : 110, 6, 3, i % 2 ? '#e8c24a' : '#d9b24a');
+    if (Math.sin(t * 3) > 0.5) rect(g, 95, 109, 1, 1, '#ffffff');
+    hero(g, 60, 134, 2);
+    for (const x of [22, 170]) fire(g, t, x, 106);
+  },
+
+  /** Down out of the clouds in a shaft of light: the Sky King and two guards, your town below. */
+  descent(g, t) {
+    sky(g, [[0, '#6a9ad6'], [0.55, '#c2dcf2'], [1, '#f4ecd0']]);
+    island(g, t, 150, 14, 0.35, { falls: false });
+    cloud(g, ((t * 2) % 240) - 40, 34, 60, '#ffffff', 0.8);
+    cloud(g, 60, 6, 74, '#ffffff', 0.9);
+    for (let y = 12; y < 118; y += 2) rect(g, 84 - y * 0.12, y, 26 + y * 0.24, 2, '#fff6d8', 0.32);
+    hills(g, 106, 6, 0.035, 1, '#8fb67a', null);
+    rect(g, 0, 118, ART_W, ART_H, '#6ea66a');
+    house(g, 14, 122, 18, 13); house(g, 36, 122, 14, 10, { roofc: '#8a4a32' }); house(g, 150, 122, 20, 14); tree(g, 138, 122, 0.8);
+    const y = 60 + Math.min(34, t * 5) + Math.sin(t * 1.6);
+    for (const x of [78, 114]) person(g, x, y + 4, { body: '#f2efe6', helm: '#e8c04f', spear: true, h: 14 });
+    // Him: white and blue, a gold crown.
+    rect(g, 92, y - 14, 10, 18, '#f7f3e6'); rect(g, 90, y - 13, 2, 16, '#3a5aa8'); rect(g, 102, y - 13, 2, 16, '#3a5aa8');
+    rect(g, 94, y - 21, 6, 7, '#e0b894'); rect(g, 94, y - 17, 6, 4, '#ece6d8');
+    rect(g, 93, y - 24, 8, 2, '#e8c04f'); rect(g, 93, y - 26, 2, 2, '#e8c04f'); rect(g, 96, y - 27, 2, 3, '#e8c04f'); rect(g, 99, y - 26, 2, 2, '#e8c04f');
+    fireflies(g, t, 97, y, 50, 40, 16, 8);
+    hero(g, 66, 134, 1.6);
+  },
+
+  /** The sky god's blessing: your village at night, fireflies over every roof. */
   blessing(g, t) {
     sky(g, [[0, '#0d1532'], [0.6, '#22305a'], [1, '#33456e']]);
     stars(g, t, 45, 8);

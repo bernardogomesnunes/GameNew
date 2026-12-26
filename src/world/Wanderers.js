@@ -101,7 +101,7 @@ export class Wanderers {
     this.onAttack = onAttack;
     this.onSteal = onSteal;
     this.onRaid = onRaid;
-    // The army's siege engines (Phase 7, White path): what they aim at, and
+    // The army's siege engines (Phase 7, Sky path): what they aim at, and
     // what they do to it — Game breaks the blocks.
     this.buildings = buildings;
     this.inLand = inLand;
@@ -116,7 +116,7 @@ export class Wanderers {
     // everyone"). Their blows go through onFoe, like a soldier's.
     this.villagers = villagers;
     // The Sky Kingdom (world/skyKingdom.js): the island while it's there to
-    // be visited — the dark path, until it falls — whether its people fight
+    // be visited — the Stone path, until it falls — whether its people fight
     // you, and word that its King is down.
     this.sky = sky;
     this.skyHostile = skyHostile;
@@ -136,6 +136,8 @@ export class Wanderers {
     this.nextId = 1;
     // POT-4: () => whether you are invisible.
     this.unseen = null;
+    // LAUNCH-30: (fort, i) => whether that captive has been freed.
+    this.captiveFreed = null;
     // LAUNCH-36: () => this world's difficulty (config/difficulty.js); null is Normal.
     this.hardness = null;
     this.untilExplorer = this.between(EXPLORER_EVERY) * 0.3;
@@ -524,7 +526,7 @@ export class Wanderers {
     // Someone who doesn't fight runs for it.
     if (spec.flees) p.fear = Math.max(p.fear ?? 0, FLEE_SECONDS);
     p.detour = 0;
-    if (p.landmark) for (const q of this.list) if (q.landmark === p.landmark) q.angry = true;
+    if (p.landmark) for (const q of this.list) if (q.landmark === p.landmark && q.captive == null) q.angry = true;
     if (p.hp <= 0) {
       p.dead = true;
       if (p.kind === 'sky_king') this.onSkyKing?.(p);
@@ -568,13 +570,28 @@ export class Wanderers {
    * there now); none, and nobody minds.
    */
   anger(lm) {
-    const there = this.list.filter((q) => q.landmark === lm && !q.dead);
+    const there = this.list.filter((q) => q.landmark === lm && !q.dead && q.captive == null);
     for (const q of there) {
       q.angry = true;
       // Those who don't fight run from you.
       if (WANDERERS[q.kind]?.flees) q.fear = Math.max(q.fear ?? 0, FLEE_SECONDS);
     }
     return there.length;
+  }
+
+  /** A captive let go: out of the stockade, through the fort's gate, and away home. */
+  release(p) {
+    const lm = p.landmark;
+    if (!lm) return;
+    p.freed = true;
+    p.landmark = null;
+    p.route = [[-3.2, 2.5], [-3.2, 6.5], [0.5, 12.5], [0.5, 70]].map(([dx, dz]) => ({ x: lm.x + dx, z: lm.z + dz }));
+    p.goal = p.route.shift();
+  }
+
+  /** Peace made: every one of `kind` lays off you. */
+  calm(kind) {
+    for (const p of this.list) if (p.kind === kind) { p.angry = false; p.target = null; p.speed = 0; }
   }
 
   /** A bandit losing its nerve for `seconds` — it breaks and runs (Phase 7d). */
@@ -656,8 +673,9 @@ export class Wanderers {
     if (lm.kind === 'city' || lm.kind === 'outpost' || lm.kind === 'caravan' || lm.kind === 'mossfolk') {
       // Guards at the gates, merchants at their stalls, citizens in the streets.
       for (const at of lm.people ?? []) {
+        if (at.captive != null && this.captiveFreed?.(lm, at.captive)) continue;
         const x = lm.x + at.dx, z = lm.z + at.dz, y = lm.y + at.dy;
-        this.list.push(this.person(at.kind, x, y, z, { landmark: lm, home: { x, z }, ...(at.trader ? { trader: at.trader } : {}) }));
+        this.list.push(this.person(at.kind, x, y, z, { landmark: lm, home: { x, z }, ...(at.trader ? { trader: at.trader } : {}), ...(at.captive != null ? { captive: at.captive, facing: at.facing } : {}) }));
       }
       return;
     }
@@ -834,7 +852,8 @@ export class Wanderers {
     if (!p.goal) { p.target = null; p.speed = 0; return; }
     p.target = p.goal;
     p.speed = spec.speed;
-    if (Math.hypot(p.goal.x - p.x, p.goal.z - p.z) > 3) return;
+    if (Math.hypot(p.goal.x - p.x, p.goal.z - p.z) > (p.route ? 0.8 : 3)) return;
+    if (p.route?.length) { p.goal = p.route.shift(); return; }
     if (p.kind === 'messenger' && p.stage === 'coming') {
       p.stage = 'lingering';
       p.linger = LINGER;
@@ -1036,7 +1055,7 @@ export class Wanderers {
     // The tree people and a city's people leave you be, unless you've struck
     // one or robbed them.
     if (p.kind === 'tribe' || WANDERERS[p.kind]?.neutral) return false;
-    if (p.kind === 'guard') return this.kingdomHostile();
+    if (p.kind === 'guard') return this.kingdomHostile(p);
     if (WANDERERS[p.kind]?.sky) return this.skyHostile();
     return this.hostile();
   }

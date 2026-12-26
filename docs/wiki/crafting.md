@@ -351,8 +351,8 @@ Generated from the current recipe registry by `node scripts/update-wiki.mjs`. Co
 | Iron Sword → 1 Iron Sword | 2 Oak Log, 3 Iron Ingot | Weapon Mold, Hammer | 5 | — |
 | Dark Stone → 4 Dark Stone | 4 Stone, 1 Dark Log | Hammer | 4 | — |
 | Dark Brick → 4 Dark Brick | 4 Brick, 1 Dark Log | Hammer | 4 | — |
-| Forge the White Ring → 1 White Ring | 3 Sunstone, 4 Gold Ingot, 12 Devotion | Hammer | 4 | Choosing one ring closes the other |
-| Forge the Black Ring → 1 Black Ring | 3 Nightstone, 4 Obsidian, 12 Devotion | Hammer | 4 | Choosing one ring closes the other |
+| Forge the Sky Ring → 1 Sky Ring | 3 Sunstone, 4 Gold Ingot, 12 Devotion | Hammer | 4 | Choosing one ring closes the other |
+| Forge the Stone Ring → 1 Stone Ring | 3 Nightstone, 4 Obsidian, 12 Devotion | Hammer | 4 | Choosing one ring closes the other |
 | Dragon Axe → 1 Dragon Axe | 6 Dragon Scale, 3 Dragon Claw, 2 Diamond, 2 Oak Log | Weapon Mold, Hammer | 8 | — |
 | Gold Sword → 1 Gold Sword | 2 Oak Log, 3 Gold Ingot | Weapon Mold, Hammer | 8 | — |
 | Sky Sword → 1 Sky Sword | 2 Oak Log, 3 Sky Marble, 1 Gold Ingot | Weapon Mold, Hammer | 10 | — |

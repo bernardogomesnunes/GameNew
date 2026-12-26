@@ -52,7 +52,7 @@ const BANNERS = [182, 183, 184, 185, 186, 187, 188, 189];
 const WHITE_STONE = [MARBLE, 158, 159, 166];
 const BLACK_STONE = [14, 156, 157, 167];
 
-// The defence buildings' (White path).
+// The defence buildings' (Sky path).
 const WALLING = [STONE, COBBLE, BRICK, 156, 157, 161, 162, 163, 164, 165, 167];
 const DOORS = Array.from({ length: 16 }, (_, i) => 69 + i);
 const DESKS = [31, 32]; // oak and marble tables
@@ -1020,8 +1020,8 @@ export const STRUCTURES = [
         ],
       },
       {
-        // And sunstone, the White Ring's ore (asked for directly: "Sun stone
-        // should be last level of mining"), with nightstone for the Black Ring
+        // And sunstone, the Sky Ring's ore (asked for directly: "Sun stone
+        // should be last level of mining"), with nightstone for the Stone Ring
         // beside it (asked "Should the mine's last level also give nightstone?"
         // — "yes").
         id: 'diamonds', name: 'A Diamond Seam', blurb: 'As deep as anyone has dug. Something glitters, and something glows.',
@@ -1130,7 +1130,7 @@ export const STRUCTURES = [
     ],
   },
 
-  // ---- Defence (White path): against the Stone Kingdom's Ten Rounds ----------
+  // ---- Defence (Sky path): against the Stone Kingdom's Ten Rounds ----------
   //
   // From Age 5, so they can stand before the war comes at Age 6. Asked for
   // directly: "use this opportunity to make them detailed" — so each one
@@ -1543,11 +1543,11 @@ export const STRUCTURES = [
   // guardian, tamed to you (world/Guardian.js).
   {
     id: 'sanctuary_white',
-    name: 'White Sanctuary',
+    name: 'Sky Sanctuary',
     icon: '🕊️',
     age: 4,
     ring: 'white',
-    blurb: 'Open marble and light, under the sky. Raising it calls the white guardian — a great stag of light.',
+    blurb: 'Open marble and light, under the sky. Raising it calls the sky guardian — a great stag of light.',
     minSize: 5,
     maxSize: 16,
     cost: { devotion: 10 },
@@ -1574,11 +1574,11 @@ export const STRUCTURES = [
   },
   {
     id: 'sanctuary_black',
-    name: 'Black Sanctuary',
+    name: 'Stone Sanctuary',
     icon: '🕳️',
     age: 4,
     ring: 'black',
-    blurb: 'Obsidian round a pit. Raising it calls the black guardian — a beast of shadow.',
+    blurb: 'Obsidian round a pit. Raising it calls the stone guardian — a beast of shadow.',
     minSize: 5,
     maxSize: 16,
     cost: { devotion: 10 },

@@ -2,9 +2,9 @@ import { groundAt } from './Mobs.js';
 import { stepAround, settle } from './Defenders.js';
 
 /**
- * Your army, on the dark path (docs/history/plan-phase7-lore.md): the thousand
- * warriors the Stone King grants you when you swear at his dark god's altar
- * with the Black Ring on your hand.
+ * Your army, on the Stone path (docs/history/plan-phase7-lore.md): the thousand
+ * warriors the Stone King grants you when you swear at his stone god's altar
+ * with the Stone Ring on your hand.
  *
  * A thousand live soldiers would stop any phone, so the army is a count
  * (Decision 3): `total` is how many you have, and at most ON_FIELD of them

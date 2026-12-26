@@ -50,7 +50,7 @@ export class Fireflies {
       && Math.hypot(s.x - player.x, s.z - player.z) < LEAVE);
     if (want) {
       this.untilSpawn -= dt;
-      // The white god's light (the war won): twice as many, over any ground
+      // The sky god's light (the war won): twice as many, over any ground
       // at all — your streets and roofs too.
       if (this.untilSpawn <= 0 && this.swarms.length < MAX_SWARMS * (blessed ? 2 : 1)) {
         this.untilSpawn = SPAWN_EVERY / (blessed ? 2 : 1);

@@ -58,14 +58,14 @@ if (found) {
   ok('away from it, nothing is dug', same);
 }
 
-// Not on the white path: no island, no hole.
+// Not on the Sky path: no island, no hole.
 {
   const { seed, cx, cz, before } = found ?? {};
   if (found) {
     const again = new Chunk(cx, cz, H); new ChunkGen({ seed }).fill(null, again);
     let same = true;
     for (let x = 0; x < 16 && same; x++) for (let z = 0; z < 16; z++) for (let y = 0; y < 120; y++) if (again.get(x, y, z) !== before.get(x, y, z)) { same = false; break; }
-    ok('without the island (the white path), the ground is whole', same);
+    ok('without the island (the Sky path), the ground is whole', same);
   }
 }
 

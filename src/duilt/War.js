@@ -12,7 +12,10 @@ import { FIRST_ROUND_DAYS, ROUND_GAP_DAYS, WARN_DAYS, RETRY_DAYS, LAST_ROUND } f
  *   warned    it's been announced; it sets out at `due`
  *   fighting  round `round` is at your walls
  *   won       all ten beaten — the war is over, for good
- *   truce     you forged the Black Ring; the King called his army home
+ *   truce     you forged the Stone Ring; the King called his army home
+ *
+ * `settled` is a war won by peace (LAUNCH-31): 'won' in every way, except
+ * that no horn calls anybody back.
  *
  * Once it is won it stays won: the endings, the gifts and the cube all read
  * `stage`. The rounds a horn calls after that (LAUNCH-37) are kept by a
@@ -27,6 +30,7 @@ export class War {
     this.round = 1;     // the round coming next, or being fought
     this.due = 0;       // the day it sets out
     this.lost = 0;      // rounds lost, all told
+    this.settled = false; // won by making peace
   }
 
   get atWar() {
@@ -46,14 +50,14 @@ export class War {
   /** The horn after the war is won: the next round past the tenth is called. */
   callBack(days) {
     const a = this.after;
-    if (this.stage !== 'won' || !a || a.atWar) return false;
+    if (this.stage !== 'won' || this.settled || !a || a.atWar) return false;
     a.round = Math.max(a.round, LAST_ROUND + 1);
     a.stage = 'waiting';
     a.due = days + WARN_DAYS;
     return true;
   }
 
-  /** The last age reached: war, unless the Black Ring has already made you his. */
+  /** The last age reached: war, unless the Stone Ring has already made you his. */
   declare(days, { ring = null } = {}) {
     if (this.stage !== 'peace') return false;
     if (ring === 'black') { this.stage = 'truce'; return false; }
@@ -120,7 +124,15 @@ export class War {
     return 'won';
   }
 
-  /** The Black Ring forged: the King calls his army home. */
+  /** Peace made with the Stone King: the war is over for good, whatever round it was. */
+  settle() {
+    if (this.isAfter || !this.atWar) return false;
+    this.stage = 'won';
+    this.settled = true;
+    return true;
+  }
+
+  /** The Stone Ring forged: the King calls his army home. */
   truce() {
     if (this.stage === 'won' || this.stage === 'truce') return false;
     const was = this.atWar;
@@ -129,7 +141,7 @@ export class War {
   }
 
   toJSON() {
-    return { stage: this.stage, round: this.round, due: this.due, lost: this.lost, ...(this.after && this.after.round > LAST_ROUND ? { after: this.after.toJSON() } : {}) };
+    return { stage: this.stage, round: this.round, due: this.due, lost: this.lost, ...(this.settled ? { settled: true } : {}), ...(this.after && this.after.round > LAST_ROUND ? { after: this.after.toJSON() } : {}) };
   }
 
   loadJSON(data) {
@@ -138,6 +150,7 @@ export class War {
     this.round = Number.isInteger(data?.round) ? Math.min(Math.max(data.round, 1), this.isAfter ? 999 : LAST_ROUND) : 1;
     this.due = Number.isFinite(data?.due) ? data.due : 0;
     this.lost = Number.isInteger(data?.lost) ? data.lost : 0;
+    this.settled = !this.isAfter && this.stage === 'won' && data?.settled === true;
     // Nobody who was at your walls is saved, so a round you left mid-fight
     // comes again — announced, and soon.
     if (this.stage === 'fighting' || this.stage === 'warned') this.stage = 'waiting';

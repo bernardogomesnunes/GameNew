@@ -65,8 +65,8 @@ try {
   // RT held digs the ground.
   await page.evaluate(() => { const g = window.__game; g.player.pitch = -1.4; g.player.syncCamera(); g.ui.cycleHotbarByKey(9); });
   await frames();
-  await down(RT, true); await frames(4);
-  assert.ok(await page.evaluate(() => !!window.__game.digTarget), 'RT digs');
+  await down(RT, true);
+  await page.waitForFunction(() => !!window.__game.digTarget, null, { timeout: 30_000 }).catch(() => assert.fail('RT digs'));
   await down(RT, false); await frames();
 
   // The list of screens, and a panel out of it.

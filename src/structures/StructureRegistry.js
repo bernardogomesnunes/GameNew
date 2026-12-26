@@ -549,7 +549,7 @@ export class StructureRegistry {
    * Pays out everything owed since each building was last paid. Returns a
    * { itemId: amount } summary so the UI can say what arrived.
    *
-   * `taxRate` is the share the Sky Kingdom takes (the dark path, after a
+   * `taxRate` is the share the Sky Kingdom takes (the Stone path, after a
    * lost attack — see duilt/SkyWar.js): taken off each building's payout,
    * the fractions carried over so a building making one at a time still
    * pays its share. What was taken is in `this.lastTaxed`.

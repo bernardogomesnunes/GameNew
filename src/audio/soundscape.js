@@ -201,7 +201,7 @@ export function pickAmbience(place = {}) {
 
 /**
  * The three moods. Day is a major pentatonic on D, plucked, unhurried;
- * night is a minor pentatonic, lower and slower; the dark path (the Black
+ * night is a minor pentatonic, lower and slower; the Stone path (the Black
  * Ring) is lower still, on a scale with a half step in it (D, E♭, F, A, B♭
  * — a Japanese in-sen), rung on a bell over a drone, with long silences.
  *
@@ -218,7 +218,7 @@ export const MOODS = {
   dark: { root: 50, scale: [0, 1, 5, 7, 8], range: [-1, 6], inst: 'bell', pad: 'pad', notes: [2, 4], gap: [1.2, 2], rest: [30, 60], vel: 0.45, drone: true },
 };
 
-/** Which mood: the dark path, whatever the hour; otherwise day or night. */
+/** Which mood: the Stone path, whatever the hour; otherwise day or night. */
 export function musicMood(place = {}) {
   if (place.darkPath) return 'dark';
   return clamp01(place.day ?? 1) < 0.35 ? 'night' : 'day';

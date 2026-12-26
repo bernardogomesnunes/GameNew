@@ -17,7 +17,7 @@ import { itemIcon } from '../src/config/cubes.js';
 import { FINAL_AGE } from '../src/config/ages.js';
 
 /**
- * The Sky Kingdom (the dark path — docs/history/plan-phase7-lore.md): the floating
+ * The Sky Kingdom (the Stone path — docs/history/plan-phase7-lore.md): the floating
  * island 5,000 blocks out, its anchor towers and chains, the lifts up and
  * down, its guards and its King, and its fall.
  */
@@ -190,7 +190,7 @@ for (const [i, t] of sky.towers.entries()) {
 ok('stairs show their steps: risers in shade, each step down a little darker', STAIR_SHADE.px <= 0.7 && STAIR_SHADE.pz <= 0.75 && STAIR_SHADE.py >= 1 && STAIR_STEP_TONE[0] < STAIR_STEP_TONE[2]);
 ok('a lift anywhere else goes nowhere', liftAt(gen, at.x, 0, at.z) === null);
 
-// --- only on the dark path -------------------------------------------------------------------------
+// --- only on the Stone path -------------------------------------------------------------------------
 
 {
   const [key] = [...sky.byChunk.keys()].filter((k) => sky.byChunk.get(k).some((b) => b[3] === SKY_LIFT));
@@ -199,16 +199,16 @@ ok('a lift anywhere else goes nowhere', liftAt(gen, at.x, 0, at.z) === null);
   const count = (c) => { let n = 0; for (let x = 0; x < 16; x++) for (let z = 0; z < 16; z++) for (let y = 0; y < 200; y++) if (c.get(x, y, z) === SKY_LIFT) n++; return n; };
   const g2 = new ChunkGen({ seed: 3 });
   const white = make(); stampSky(g2, white, 16);
-  ok('without it (the white path), not one block of it is laid', count(white) === 0 && g2.skyCache === undefined);
+  ok('without it (the Sky path), not one block of it is laid', count(white) === 0 && g2.skyCache === undefined);
   g2.sky = true;
   const dark = make(); stampSky(g2, dark, 16);
-  ok('on the dark path, its chunks get it', count(dark) >= 1);
+  ok('on the Stone path, its chunks get it', count(dark) >= 1);
   const far = new ChunkGen({ seed: 3 }); far.sky = true;
   stampSky(far, new Chunk(0, 0, 200), 16);
   ok(`and a chunk at home doesn't even plan it (reach ${SKY_REACH})`, far.skyCache === undefined);
   ok('ChunkGen lays it after the Stone Kingdom', /stampKingdom\([\s\S]{0,300}stampSky\(this, chunk, CHUNK_SIZE\)/.test(chunkGen));
-  ok('Game lays it in every Duilt world, white ring too', /this\.world\.gen\.sky = this\.skyOpen\(\)/.test(game) && /skyOpen\(\) \{\s*return !!\(this\.duilt && this\.world\?\.gen\);/.test(game));
-  ok('only the Black Ring fights it', /skyHostile: \(\) => !!\(this\.duilt && !this\.duilt\.sandbox && this\.duilt\.ring === 'black'/.test(game));
+  ok('Game lays it in every Duilt world, sky ring too', /this\.world\.gen\.sky = this\.skyOpen\(\)/.test(game) && /skyOpen\(\) \{\s*return !!\(this\.duilt && this\.world\?\.gen\);/.test(game));
+  ok('only the Stone Ring fights it', /skyHostile: \(\) => !!\(this\.duilt && !this\.duilt\.sandbox && this\.duilt\.ring === 'black'/.test(game));
 }
 
 // --- the chains and lifts as blocks ----------------------------------------------------------------
@@ -247,7 +247,7 @@ ok('a lift anywhere else goes nowhere', liftAt(gen, at.x, 0, at.z) === null);
   ok('not hostile (Creative): they let you be', blows.length === 0);
   hostile = true;
   for (let i = 0; i < 100; i++) w.tick(0.05, you);
-  ok(`the Black Ring: they fight you (${blows.length} blows)`, blows.length > 0 && blows.every((p) => p.kind === 'sky_guard' || p.kind === 'sky_king'));
+  ok(`the Stone Ring: they fight you (${blows.length} blows)`, blows.length > 0 && blows.every((p) => p.kind === 'sky_guard' || p.kind === 'sky_king'));
   ok('and the King stays by his throne till you come to him', Math.hypot(king.x - 48.5, king.z - 52.5) < 1);
   let res;
   for (let i = 0; i < 40 && !king.dead; i++) res = w.hit(king, 3, king.x, king.z - 1);
@@ -346,7 +346,7 @@ ok('a lift anywhere else goes nowhere', liftAt(gen, at.x, 0, at.z) === null);
 
 // The throne room, balanced: you against the King and his two royal guards,
 // standing and swinging (no stepping back, no army, no food). The best
-// sword, full armour and the Black Ring should usually win, if not by much;
+// sword, full armour and the Stone Ring should usually win, if not by much;
 // without armour, never.
 {
   const world = new World({ sizeX: 96, sizeZ: 96, height: 32 });
@@ -374,7 +374,7 @@ ok('a lift anywhere else goes nowhere', liftAt(gen, at.x, 0, at.z) === null);
   const odds = (cfg) => [...Array(30)].map((_, i) => fight({ ...cfg, seed: i + 1 })).filter((r) => r.won);
   const best = odds({ sword: 9, armour: 10, ring: true }), bare = odds({ sword: 9, armour: 0, ring: false }), mid = odds({ sword: 6, armour: 10, ring: true });
   const left = best.reduce((a, r) => a + r.hp, 0) / Math.max(1, best.length) / 2;
-  ok(`balanced: best sword, armour and the Black Ring win ${best.length}/30 (about ${left.toFixed(1)} hearts left); a lesser sword ${mid.length}/30; no armour ${bare.length}/30`,
+  ok(`balanced: best sword, armour and the Stone Ring win ${best.length}/30 (about ${left.toFixed(1)} hearts left); a lesser sword ${mid.length}/30; no armour ${bare.length}/30`,
     best.length >= 20 && left < 5 && mid.length < best.length && bare.length <= 2);
 }
 
@@ -392,7 +392,7 @@ ok('a lift anywhere else goes nowhere', liftAt(gen, at.x, 0, at.z) === null);
   ok('Game throws you away from whoever struck', /if \(blow\.heavy\) this\.player\.knockBack\(this\.player\.position\.x - p\.x, this\.player\.position\.z - p\.z\)/.test(game));
 }
 
-// --- the end of the dark path ----------------------------------------------------------------------
+// --- the end of the Stone path ----------------------------------------------------------------------
 
 {
   const world = new World({ sizeX: 32, sizeZ: 32, height: 32 });
@@ -402,7 +402,7 @@ ok('a lift anywhere else goes nowhere', liftAt(gen, at.x, 0, at.z) === null);
   g.territory.setAge(FINAL_AGE);
   g.ageComplete = () => true;
   g.checkAgeAdvance();
-  ok('the last age done with the Black Ring: not the end yet', !g.finished && !g.war.atWar);
+  ok('the last age done with the Stone Ring: not the end yet', !g.finished && !g.war.atWar);
   ok('the Sky Kingdom falls', g.bringDownSky() && g.skyFallen && !g.bringDownSky());
   ok('and that ends it', g.finished);
   const back = new DuiltGame({ world, scene: new THREE.Scene(), bus });
@@ -432,7 +432,7 @@ ok('a lift anywhere else goes nowhere', liftAt(gen, at.x, 0, at.z) === null);
   const ui = readFileSync(new URL('../src/ui/UIManager.js', import.meta.url), 'utf8');
   const map = readFileSync(new URL('../src/render/WorldMap.js', import.meta.url), 'utf8');
   ok('the map marks both kingdoms: the Stone once found, the Sky once sworn — both from the start in Creative',
-    /d\.sandbox \|\| d\.foundPlaces\(\)\.some\(\(p\) => p\.kind === 'kingdom'\)/.test(game) && /this\.skyOpen\(\) && \(d\.sandbox \|\| d\.army\.sworn \|\| d\.skyGiftDue\(\)\)/.test(game));
+    /d\.sandbox \|\| d\.foundPlaces\(\)\.some\(\(p\) => p\.kind === 'kingdom'\)/.test(game) && /this\.skyOpen\(\) && \(d\.sandbox \|\| d\.army\.sworn \|\| d\.skyGiftDue\(\) \|\| d\.skyPath\.answer === 'returned'\)/.test(game));
   ok('off the edge of the map, an arrow on the edge points the way, with how far', /for \(const s of sites\) drawSite\(/.test(map) && /`\$\{s\.name\} · \$\{far\.toLocaleString/.test(map));
   ok('in Creative, a Travel button for each, closing the map', /const go = duilt\?\.sandbox( && !era)? \? sites : \[\];/.test(ui) && /Travel to the \$\{s\.name\}/.test(ui) && /this\.game\.travelTo\(b\.dataset\.travel\)\) this\.closePanel\('panel-map'\)/.test(ui));
   ok('travel is Creative only: the Sky Kingdom at its gate nearest home, the Stone Kingdom from the air',

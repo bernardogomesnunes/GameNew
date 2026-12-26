@@ -1,12 +1,12 @@
 /**
- * The dark path's war on the Sky Kingdom: your attacks on it, and what a
+ * The Stone path's war on the Sky Kingdom: your attacks on it, and what a
  * lost one costs (docs/history/plan-phase7-lore.md, Decision 2: "you're driven back
  * to your castle. The Sky Kingdom takes a quarter of what your buildings
  * make as taxes until you conquer it. Each failed attempt raises the tax a
  * step").
  *
  *   an attack   begins when you reach the island (or its anchor towers)
- *               bearing the Black Ring; it's over when you leave again,
+ *               bearing the Stone Ring; it's over when you leave again,
  *               bring the Sky King down, or lose it
  *   losing      you fall there, or your whole army does: you're driven back
  *               home, the tax goes up a step, and the Stone King makes up

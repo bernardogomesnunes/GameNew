@@ -809,7 +809,7 @@ export class ChunkGen {
       const road = roadAt(this, x, z);
       return road ? roadBlock(road, x, z, this.seed, ROAD_STONES) : null;
     });
-    // The Sky Kingdom and its anchor towers — only on the dark path (see skyKingdom.js).
+    // The Sky Kingdom and its anchor towers — only on the Stone path (see skyKingdom.js).
     stampSky(this, chunk, CHUNK_SIZE);
     // The Future's city, where this chunk is in it (see future.js).
     stampFuture(this, chunk, CHUNK_SIZE);

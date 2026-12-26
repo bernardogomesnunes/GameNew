@@ -16,7 +16,7 @@ import { Sound } from '../src/audio/Sound.js';
  * are meant for." So: every action has a sound that's its own, each
  * material sounds like itself, all of it lower than before; the place and
  * the hour have their own ambience; there's sparse music, darker on the
- * dark path; and a slider for each part.
+ * Stone path; and a slider for each part.
  */
 
 let f = 0;
@@ -164,9 +164,9 @@ const paused = pickAmbience({ day: 1, biome: 'forestOak', paused: true });
 ok('a menu open: everything drops back', paused.calls.birds < noon.calls.birds && paused.beds.wind < noon.beds.wind);
 ok('every bed and call is a real loop or call', BEDS.every((b) => LOOPS[b]) && Object.values(CALLS).flat().every(isSound));
 
-// --- music, darker on the dark path ----------------------------------------------------------------
+// --- music, darker on the Stone path ----------------------------------------------------------------
 
-ok('the dark path is dark music whatever the hour; otherwise day or night',
+ok('the Stone path is dark music whatever the hour; otherwise day or night',
   musicMood({ day: 1, darkPath: true }) === 'dark' && musicMood({ day: 1 }) === 'day' && musicMood({ day: 0.1 }) === 'night');
 const avg = (mood) => {
   let sum = 0, n = 0, gaps = 0, gn = 0;
@@ -179,7 +179,7 @@ const avg = (mood) => {
   return { pitch: sum / n, gap: gaps / gn };
 };
 const day = avg('day'), night = avg('night'), dark = avg('dark');
-ok(`the dark path's music is lower and slower (mean note ${dark.pitch.toFixed(1)} vs ${day.pitch.toFixed(1)} by day)`, dark.pitch < night.pitch && night.pitch < day.pitch && dark.gap > day.gap);
+ok(`the Stone path's music is lower and slower (mean note ${dark.pitch.toFixed(1)} vs ${day.pitch.toFixed(1)} by day)`, dark.pitch < night.pitch && night.pitch < day.pitch && dark.gap > day.gap);
 ok('and darker: a half step in its scale, a drone, a bell; the day is a major pentatonic',
   MOODS.dark.scale.includes(1) && MOODS.dark.drone && MOODS.dark.inst === 'bell' && MOODS.day.scale.join() === '0,2,4,7,9' && MOODS.night.scale.includes(3));
 const phrase = musicPhrase('day', seeded(5));
@@ -228,7 +228,7 @@ s.setLevels({ music: 0.5 });
 s.ctx.currentTime = 1000;
 const was = FakeCtx.started;
 s.tick(0.1, { day: 1, darkPath: true, biome: 'plains' });
-ok('the music plays a phrase when its silence is over — the dark one on the dark path', s.mood === 'dark' && FakeCtx.started - was >= 3 && s.nextPhrase > 1030);
+ok('the music plays a phrase when its silence is over — the dark one on the Stone path', s.mood === 'dark' && FakeCtx.started - was >= 3 && s.nextPhrase > 1030);
 s.setVolume(0);
 ok('master off: nothing plays', !s.ready && !s.play('click'));
 

@@ -818,7 +818,7 @@ body.touch-act-look.touch-walk-right #touch-buttons-left { right: auto; left: 12
    one over it, cut to half its width for a half heart. */
 .vital-hearts { gap: 1px; padding: 4px 7px; }
 .vital-boosts { gap: 6px; padding: 4px 8px; }
-/* The army's banner and its command wheel (the dark path). */
+/* The army's banner and its command wheel (the Stone path). */
 #vital-army { gap: 6px; font: inherit; color: var(--text); cursor: pointer; min-height: 30px; }
 #vital-army[hidden], #army-wheel[hidden] { display: none; }
 #vital-army .vital-count { font-weight: 700; font-variant-numeric: tabular-nums; }

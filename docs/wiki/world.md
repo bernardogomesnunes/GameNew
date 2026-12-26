@@ -55,16 +55,16 @@ Distances are in blocks from the middle of the world. Each place is placed from 
 | Tree tribe | 3 | 380 to 950 | A village in giant trees. They never come down |
 | Living city | 2 | 480 to 1,050 | Walls, guards, plaza, merchants, a dozen houses, a train station |
 | Abandoned city | 2 | 480 to 1,050 | The same, crumbled and empty, with more and better chests |
-| Stone Kingdom outpost | 2 | 600 to 1,150 | A dark-brick fort, four guards, an armoury of two chests |
+| Stone Kingdom fort | 2 | 600 to 1,150 | Dark brick, four guards, an armoury of two chests, three captives |
 | The Stone Kingdom | 1 | 1,000 to 1,400 | The walled dark city |
-| The Sky Kingdom | 1 | about 5,000 | The floating island (dark path, and Creative) |
+| The Sky Kingdom | 1 | about 5,000 | The floating island |
 
 - Old roads join every landmark to home. A road always leads to the Stone Kingdom's gate.
 - Come within about 24 blocks of a place to find it. You get a message and a marker on the map.
 - Messengers and explorers tell you of places, with a direction.
 - Anything you build in a distant chunk shows up in the far view.
 - The Stone Kingdom's walls show on the horizon. The Sky Kingdom shows as a gold light low in the sky, brighter at night.
-- Cities and the Stone Kingdom's outposts are far out, past the old border.
+- Cities and the Stone Kingdom's forts are far out, past the old border.
 
 ### Special places in detail
 
@@ -74,7 +74,7 @@ Distances are in blocks from the middle of the world. Each place is placed from 
 
 **Abandoned cities.** The same plan, gone to ruin: walls fallen to stumps, roofs caved in, moss and gravel in the streets, nobody home, and better chests.
 
-**Stone Kingdom outposts.** A fort of dark brick with four of the Kingdom's guards, and an armoury of two chests (diamonds, rubies, dark armour, coins). They treat you as the Kingdom does, and come for you if you rob the armoury.
+**Stone Kingdom forts.** Dark brick with four of the Kingdom's guards, and an armoury of two chests (diamonds, rubies, dark armour, coins). They treat you as the Kingdom does, and come for you if you rob the armoury or free one of the three captives by the gate.
 
 **The Stone Kingdom.** See [Lore and story](lore.md).
 
@@ -105,7 +105,7 @@ What is in a chest is fixed when it is first opened, so the same chest always ho
 | City house chest | Meat, wool, gold, beer, lanterns, a painting, coins |
 | Abandoned city chest | Gold, gold sword and armour, iron, amethyst, gold trim, a painting, rubies, diamonds, coins |
 | Stone Kingdom chest | Iron, dark stone, gold, iron sword, dark armour, beer, coins |
-| Outpost armoury | Iron, dark stone, gold, dark sword, diamonds, rubies, dark armour, arrows, 20 to 50 coins |
+| Fort armoury | Iron, dark stone, gold, dark sword, diamonds, rubies, dark armour, arrows, 20 to 50 coins |
 
 ## How the world changes
 

@@ -11,7 +11,7 @@ Blender's z-up on the way in, so the exported .glb comes out y-up, facing -z.
 
 Colours are the game's palette (src/ui/styles.css). Pixels in a GLOW colour
 glow: they go into an emission map as well as the colour map. Teal and gold
-are the world's own magic; red is the Stone Kingdom's, violet the dark god's.
+are the world's own magic; red is the Stone Kingdom's, violet the stone god's.
 """
 import bpy, math, os
 from mathutils import Euler, Vector

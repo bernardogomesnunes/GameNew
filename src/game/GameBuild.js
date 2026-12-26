@@ -695,7 +695,7 @@ export function breakBlock() {
     if (tier === 'fast') wornBy = this.selectedItemId;
   }
 
-  // An anchor tower's chain: cut, outside your land or not (the dark path).
+  // An anchor tower's chain: cut, outside your land or not (the Stone path).
   if (this.cutChainAt(hit)) return;
   const targets = this.computeTargets(hit.x, hit.y, hit.z);
   const changes = [];

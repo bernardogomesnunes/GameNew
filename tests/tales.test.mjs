@@ -32,8 +32,8 @@ ok('a shrine raised: a god will answer', told('messenger', at({ age: 4, temple: 
 ok('Age 5: the two kings', told('messenger', at({ age: 5 })).includes('m_kings'));
 const w = told('messenger', at({ age: 10, temple: 4, ring: 'white', war: 'fighting' }));
 const b = told('messenger', at({ age: 10, temple: 4, ring: 'black', war: 'truce' }));
-ok('the White Ring: the Stone Kingdom\'s forges, its army on the road', w.includes('m_white') && w.includes('m_war') && !w.includes('m_black'));
-ok('the Black Ring: the Stone King waits at his altar', b.includes('m_black') && !b.includes('m_white') && !b.includes('m_war'));
+ok('the Sky Ring: the Stone Kingdom\'s forges, its army on the road', w.includes('m_white') && w.includes('m_war') && !w.includes('m_black'));
+ok('the Stone Ring: the Stone King waits at his altar', b.includes('m_black') && !b.includes('m_white') && !b.includes('m_war'));
 ok('sworn: the Sky Kingdom doubles its guard; your guardian talked of', told('messenger', at({ age: 6, ring: 'black', sworn: true, guardian: true })).join().match(/m_sworn.*m_guardian/));
 ok('and after: the rounds won, or the island fallen', told('messenger', at({ age: 6, ring: 'white', war: 'won' })).includes('m_won') && told('messenger', at({ age: 6, ring: 'black', sworn: true, skyFallen: true })).includes('m_fallen'));
 
@@ -51,7 +51,7 @@ ok('but the hermit tells it again, in turn', new Set(again).size >= 3);
 
 {
   const g = new DuiltGame({ world: new World({ sizeX: 32, sizeZ: 32, height: 32 }), scene: new THREE.Scene() });
-  ok('where you are in the story', JSON.stringify(g.storyState()) === JSON.stringify({ age: 1, temple: -1, ring: null, sworn: false, skyFallen: false, war: 'peace', guardian: false }));
+  ok('where you are in the story', JSON.stringify(g.storyState()) === JSON.stringify({ age: 1, temple: -1, ring: null, sworn: false, skyFallen: false, war: 'peace', guardian: false, freed: 0, settled: false, skyAnswer: null }));
   const t = g.tale('hermit');
   ok('told, and remembered', t.id === 'h_fell' && g.heard.has('h_fell') && g.tale('hermit').id === 'h_gods');
   const back = new DuiltGame({ world: new World({ sizeX: 32, sizeZ: 32, height: 32 }), scene: new THREE.Scene() });
@@ -69,7 +69,7 @@ ok('a messenger brings the story half the time, while there\'s more to tell', /b
 {
   const book = talesBook(at({ age: 3 }), new Set(['h_fell']));
   const of = (id) => book.find((t) => t.id === id).status;
-  ok('every tale has its place in the book, and a hint', book.length === 23 && book.every((t) => t.hint?.endsWith('.')));
+  ok('every tale has its place in the book, and a hint', book.length === 27 && book.every((t) => t.hint?.endsWith('.')));
   ok('heard, there to hear now, or still to come', of('h_fell') === 'heard' && of('h_gods') === 'now' && of('m_won') === 'later');
   const ui = readFileSync(new URL('../src/ui/UIManager.js', import.meta.url), 'utf8');
   ok('a tale not heard yet shows its hint, never its line', /t\.status === 'now' \? now\[who\] : t\.hint/.test(ui));

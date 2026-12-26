@@ -9,7 +9,7 @@
 - Drinks help: Beer for quicker blows, Kombucha for +2 on every hit, Coffee for speed.
 - Temple upgrades add Thunder (stun), Fire (burn) and Ice (freeze) to a Stone or Iron Sword.
 - Armour cuts damage. See [Items](items.md#armour).
-- The Black Ring sparks back at whoever hits you.
+- The Stone Ring sparks back at whoever hits you.
 - You have ten hearts. Dying leaves a chest where you fell with what you carried.
 
 ## Weapons
@@ -33,7 +33,7 @@
 3. Hold Break to draw. A full draw takes 0.9 seconds. The longer you draw, the faster and harder the arrow flies.
 4. A twitch, tabbing away or pausing shoots nothing.
 5. Arrows drop a little over distance, hit animals and bandits for 5, and stick in blocks. They go back into your bag if you walk over them within 60 seconds.
-6. Arrows hit everything in the dark army, rams and catapults included.
+6. Arrows hit everything in the Stone army, rams and catapults included.
 
 ### Catapult
 
@@ -81,7 +81,7 @@ Raiders break blocks for real. A claimed building that loses blocks stops workin
 
 ## The war: the Ten Rounds
 
-The war begins the moment you reach **Age 10** with the **White Ring**. The wall comes down and the Stone Kingdom declares war. With the **Black Ring** no war comes: the Stone King is your ally, and your road leads to the Sky Kingdom.
+The war begins the moment you reach **Age 10** with the **Sky Ring**. The wall comes down and the Stone Kingdom declares war. With the **Stone Ring** no war comes: the Stone King is your ally, and your road leads to the Sky Kingdom.
 
 - The game cannot be finished while the war is on.
 - The first round comes half a game day after the declaration. The next comes about 3 minutes after you win one.
@@ -105,17 +105,27 @@ The war begins the moment you reach **Age 10** with the **White Ring**. The wall
 | 9 | 11 soldiers, 6 archers, 2 siege catapults |
 | 10 | The Warlord on his black beast, 11 soldiers, 6 archers, a siege catapult (20 in all) |
 
-Win round 10 and the raids end for good. Fireflies drift across your land at night, and the white ending plays. See [Lore and story](lore.md).
+Win round 10 and the raids end for good. Fireflies drift across your land at night, and the ending plays. See [Lore and story](lore.md).
+
+### Peace
+
+The war can end without the ten rounds, on the Sky path.
+
+1. When the war begins, the nearest Stone Kingdom fort is marked on your map. Free its three captives. Its guards will fight you.
+2. The Stone King is then marked on your map, and his city's guards let you through while the war is on.
+3. Talk to him and pay. Peace costs 60 gold ingots before the first round and 4 less for each round you have beaten, down to 24 before the tenth.
+
+Peace counts as winning: it meets the Age 10 goal, opens the god's cube, and brings the Sky King's gifts and visit. No more rounds come, and a War Horn calls nobody.
 
 ## The god's cube
 
-After the war is won (white path) or the Sky Kingdom has fallen (dark path), you can step through from your Sanctuary to fight the god you did not choose, or steal his stash. Full details are in [Lore and story](lore.md#the-gods-cube-the-last-fight).
+After the war is over (Sky path) or the Sky Kingdom has fallen (Stone path), you can step through from your Sanctuary to fight the god you did not choose, or steal his stash. Full details are in [Lore and story](lore.md#the-gods-cube-the-last-fight).
 
 ## Guardians
 
 Raise a Sanctuary and your god's guardian comes to you. It fights bandits and follows your orders: tap it to cycle follow, stay, attack.
 
-| | Aurelion (white) | Umbra (black) |
+| | Aurelion (sky) | Umbra (stone) |
 |---|---|---|
 | Looks like | A great stag of light | A beast of shadow |
 | Health | 60 | 70 |
@@ -123,7 +133,7 @@ Raise a Sanctuary and your god's guardian comes to you. It fights bandits and fo
 
 If it is downed, it goes back to its Sanctuary and returns after a day.
 
-## The dark path's army
+## The Stone path's army
 
 After you swear the oath, the Stone King gives you **1,000 warriors**. About 30 fight on the ground at once; when one falls, the count drops and a fresh one marches in.
 

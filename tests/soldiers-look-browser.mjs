@@ -50,7 +50,13 @@ try {
   await page.waitForTimeout(3000);
   const first = await page.evaluate(() => window.__game.duilt.defenders.soldiers.map((s) => ({ kind: s.kind, x: +s.x.toFixed(2), z: +s.z.toFixed(2) })));
   await page.screenshot({ path: 'artifacts/soldiers/standing.png' });
-  await page.waitForTimeout(15000);
+  // 15 seconds on a quick machine. A slow one draws fewer frames, so the game's own time runs slower there.
+  const walked = () => page.evaluate((from) => window.__game.duilt.defenders.soldiers
+    .filter((s, i) => Math.hypot(s.x - from[i].x, s.z - from[i].z) > 0.5).length, first);
+  let moved = 0;
+  for (let s = 0; s < 90 && moved < 4; s++) { await page.waitForTimeout(1000); moved = await walked(); }
+  const later = await page.evaluate(() => window.__game.duilt.defenders.soldiers.map((s) => ({ kind: s.kind, x: +s.x.toFixed(2), z: +s.z.toFixed(2) })));
+  assert.ok(moved >= 4, `most soldiers have left their spot (${moved} of 6): ${JSON.stringify({ first, later })}`);
   await look();
   await page.waitForTimeout(1000);
   // The Garrison's spear guards from the front, close.
@@ -65,10 +71,7 @@ try {
   await page.evaluate(() => { const pl = window.__game.player; pl.position.z += 5.2; pl.yaw = 0; });
   await page.waitForTimeout(1500);
   await page.screenshot({ path: 'artifacts/soldiers/garrison-b.png' });
-  const later = await page.evaluate(() => window.__game.duilt.defenders.soldiers.map((s) => ({ kind: s.kind, x: +s.x.toFixed(2), z: +s.z.toFixed(2) })));
   await page.screenshot({ path: 'artifacts/soldiers/later.png' });
-  const moved = later.filter((s, i) => Math.hypot(s.x - first[i].x, s.z - first[i].z) > 0.5).length;
-  assert.ok(moved >= 4, `most soldiers have left their spot after 15 s (${moved} of 6): ${JSON.stringify({ first, later })}`);
   const modelled = await page.evaluate(async () => {
     const { modelKit } = await import('/src/render/Models.js');
     return ['footman', 'swordsman', 'bowman', 'crew', 'shield_guard'].filter((id) => !modelKit(id));

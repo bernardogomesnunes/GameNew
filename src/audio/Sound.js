@@ -16,7 +16,7 @@
  *    and the hour call for, with birds, crickets, owls, frogs and drips
  *    scattered over them.
  *  - **Music**: sparse phrases on a pluck or a bell over a soft pad, with
- *    long silences between — darker on the dark path.
+ *    long silences between — darker on the Stone path.
  *
  * Each goes through its own bus (effects, ambience, music) into a master,
  * so the settings have a slider for each; master at zero is the old Off.

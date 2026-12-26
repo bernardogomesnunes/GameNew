@@ -1473,10 +1473,10 @@ Every text agrees, and both paths end well.
 |---|---|---|---|---|
 | LAUNCH-27 | **One fall from the sky.** The opening and Age 1 tell the same story. | Claude | Small | done (#489) |
 | LAUNCH-28 | **No dead route.** The text for reaching the war without a ring goes, because Age 7 needs one. | Claude | Small | done (#489) |
-| LAUNCH-29 | **The light path answers the sky.** A last meeting with the Sky King. | Claude, owner pick the ending | Medium | to do |
-| LAUNCH-30 | **Age 11 fits the good side.** Rescue, trade or return in place of a raid. | Claude, owner pick one | Medium | to do |
-| LAUNCH-31 | **A second way to win on the light path.** Peace or a siege beside the ten rounds. | Claude, owner pick one | Large | to do |
-| LAUNCH-32 | **Sides named after sky and stone.** White as good and dark as evil go from the texts. | Owner decide | Small | waiting on the owner |
+| LAUNCH-29 | **The light path answers the sky.** A last meeting with the Sky King. | Claude | Medium | done: half a game day after the war he comes down to your land. Take your place back (the island is yours to build on) or stay (sky marble and lanterns). Owner, 26 December: "Yes to all of them" |
+| LAUNCH-30 | **Age 11 fits the good side.** Rescue, trade or return in place of a raid. | Claude | Medium | done: Age 11 is "Rescue" on the Sky path. Free three captives from a Stone fort, take a stolen heirloom home. Raids still count, so older worlds keep their progress |
+| LAUNCH-31 | **A second way to win on the light path.** Peace or a siege beside the ten rounds. | Claude | Large | done: three captives freed, then 60 gold to the Stone King, 4 less for each round beaten. Peace counts as winning the war |
+| LAUNCH-32 | **Sides named after sky and stone.** White as good and dark as evil go from the texts. | Claude | Small | done: Sky Ring and Stone Ring, sky god and stone god, Sky and Stone Sanctuary, Sky path and Stone path. Saved worlds keep the old ids |
 
 ### Stage G: Fights and balance
 

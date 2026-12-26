@@ -73,8 +73,8 @@ Current item reference, generated from the item registry by `node scripts/update
 | Iron Ore | Mined from the Summit, or brought up by a mine from its second level | 100 | — |
 | Copper Ore | Mined from the Summit, or brought up by any mine | 100 | — |
 | Gold Ore | Mined from the Summit, or brought up by a mine from its third level | 100 | — |
-| Sunstone | Very rare — deep in the caves, in a chest, or brought up by a mine at its fifth level. For the White Ring | 100 | — |
-| Nightstone | Very rare — deep in the caves, in a chest, or brought up by a mine at its fifth level. For the Black Ring | 100 | — |
+| Sunstone | Very rare — deep in the caves, in a chest, or brought up by a mine at its fifth level. For the Sky Ring | 100 | — |
+| Nightstone | Very rare — deep in the caves, in a chest, or brought up by a mine at its fifth level. For the Stone Ring | 100 | — |
 | Devotion | Gathered at a temple — from worshippers and offerings | 100 | — |
 | Jungle Floor | Dug in the jungles of the Past | 500 | — |
 | Fern Turf | Dug in the fern plains of the Past | 500 | — |
@@ -470,5 +470,5 @@ Current item reference, generated from the item registry by `node scripts/update
 
 | Item | How to get it / use | Stack | Details |
 | --- | --- | --- | --- |
-| White Ring | Gold and Sunstone, forged at a forge, once a temple is a High Temple — you move faster and jump higher | 1 | Worn: ring |
-| Black Ring | Obsidian and Nightstone, forged at a forge, once a temple is a High Temple — a dark spark hurts whoever strikes you | 1 | Worn: ring |
+| Sky Ring | Gold and Sunstone, forged at a forge, once a temple is a High Temple — you move faster and jump higher | 1 | Worn: ring |
+| Stone Ring | Obsidian and Nightstone, forged at a forge, once a temple is a High Temple — a dark spark hurts whoever strikes you | 1 | Worn: ring |

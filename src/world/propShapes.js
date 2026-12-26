@@ -786,7 +786,7 @@ PROP_SHAPES.firefly = [
     { minX: x, maxX: x + 0.045, minY: y, maxY: y + 0.045, minZ: z, maxZ: z + 0.045, color: FIREFLY, glow: true })),
 ];
 
-// The defence buildings' furnishings (White path). All face -z, the side
+// The defence buildings' furnishings (Sky path). All face -z, the side
 // you see them from; the back of a rack is against the wall behind it.
 const STEEL = 0xb9bec6, HILT = 0x5a3b26, STRAW = 0xd9b866, SACK = 0xb59a6a, PAINT = 0xb33a2e;
 // A weapon rack: two posts and two rails against the back of the cell, a
@@ -870,7 +870,7 @@ PROP_SHAPES.archery_target = [
   { minX: 0.55, maxX: 0.6, minY: 0.85, maxY: 0.9, minZ: TARGET_Z - 0.34, maxZ: TARGET_Z - 0.26, color: 0xf2ede2 },
 ];
 
-// The dark path's camp. A war tent: canvas over a ridge pole in steps, the
+// The Stone path's camp. A war tent: canvas over a ridge pole in steps, the
 // flap tied back on the side towards you (-z), a pennant on the pole, and
 // guy ropes pegged out at the corners. A campfire: a ring of stones, logs
 // crossed in it, and the embers glowing.

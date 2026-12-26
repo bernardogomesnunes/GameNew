@@ -174,7 +174,7 @@ function groveNear(gen, x, z, half, taken) {
 export const PLACE_NAMES = {
   kingdom: 'The Stone Kingdom', hermit: 'The hermit\'s hut', camp: 'A bandit camp',
   ruin: 'An old ruin', ruined_temple: 'A forgotten temple', mine: 'An abandoned mine', monument: 'A monument',
-  tribe: 'A tree tribe', city: 'A city', ruined_city: 'An abandoned city', outpost: 'A Stone Kingdom outpost',
+  tribe: 'A tree tribe', city: 'A city', ruined_city: 'An abandoned city', outpost: 'A Stone Kingdom fort',
   caravan: 'A dune caravan', mossfolk: 'A mossfolk village', dragon_nest: 'A dragon\'s nest',
 };
 

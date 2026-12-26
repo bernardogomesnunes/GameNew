@@ -184,7 +184,7 @@ function layBuildings() {
  *   wanderer  anyone in config/wanderers.js; `rider` sits on its back
  *   settler   one of your settlers, coat `n`
  *   defender  your soldier or your archer (world/Defenders.js)
- *   warrior   your army, on the dark path (world/Army.js)
+ *   warrior   your army, on the Stone path (world/Army.js)
  *   guardian  the white stag or the black beast (world/Guardian.js)
  */
 function figureGroups() {

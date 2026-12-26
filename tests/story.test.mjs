@@ -24,8 +24,8 @@ ok('the intro: the Sky Kingdom, the Stone army at its chains, the fall, waking f
   INTRO.map((s) => s.art).join() === 'sky,army,fall,arrival'
   && /fireflies/.test(INTRO[0].text) && /chains/.test(INTRO[1].text) && /fell/.test(INTRO[2].text) && /thirty-two blocks/.test(INTRO[3].text));
 ok('an ending for each path: the white, the dark, and the dark by the chains', ['white', 'dark', 'yielded'].every((k) => ENDINGS[k]?.length >= 3));
-ok('the white path\'s: the rounds held, the fireflies\' blessing', /Ten times/.test(ENDINGS.white[0].text) && /fireflies/.test(ENDINGS.white[1].text));
-ok('the dark path\'s: the King fallen, Lord of the Sky', /Sky King is fallen/.test(ENDINGS.dark[0].text) && /Lord of the Sky/.test(ENDINGS.dark.at(-1).text));
+ok('the Sky path\'s: the rounds held, the fireflies\' blessing', /Ten times/.test(ENDINGS.white[0].text) && /fireflies/.test(ENDINGS.white[1].text));
+ok('the Stone path\'s: the King fallen, Lord of the Sky', /Sky King is fallen/.test(ENDINGS.dark[0].text) && /Lord of the Sky/.test(ENDINGS.dark.at(-1).text));
 ok('by the chains: it sank, and its King gave it up', /chains/.test(ENDINGS.yielded[0].text) && /gave up the island/.test(ENDINGS.yielded[1].text));
 const scenes = [...INTRO, ...Object.values(ENDINGS).flat()];
 ok('every page has a picture of its own, and words', scenes.every((s) => typeof ART[s.art] === 'function' && s.text.length > 40));
@@ -64,14 +64,14 @@ ok('the island yielded to its chains: that one', endingFor({ ring: 'black', skyF
 ok('a new Duilt world opens on the intro, and the welcome after it', /if \(mode === DUILT && !battle\) this\.ui\.story\.play\(INTRO, \{ onDone: welcome \}\);\s*else welcome\(\);/.test(game));
 ok('not over the story: pointer lock waits for it', /requestPointerLock\(\) \{\s*\/\/[^\n]*\n\s*if \(this\.ui\.story\?\.open\) return;/.test(game));
 ok('a path\'s end plays its ending, then what you built', /this\.bus\.on\('duilt:won', \(\) => \{\s*const which = endingFor\(this\.game\.duilt\);[\s\S]{0,120}this\.story\.play\(ENDINGS\[which\], \{ last: 'Continue', onDone: \(\) => this\.openPanel\('panel-finish'\) \}\);/.test(ui));
-ok('the Ten Rounds won ends the white path there and then', /The dark army is broken[\s\S]{0,300}d\.endWhitePath\(\);/.test(game));
+ok('the Ten Rounds won ends the Sky path there and then', /The Stone army is broken[\s\S]{0,300}d\.endWhitePath\(\);/.test(game));
 ok('pixel art, scaled up blocky', /\.story-art \{[\s\S]{0,200}image-rendering: pixelated/.test(css));
 
 {
   const events = [];
   const bus = { emit: (e, d) => events.push([e, d]), on() {} };
   const g = new DuiltGame({ world: new World({ sizeX: 32, sizeZ: 32, height: 32 }), scene: new THREE.Scene(), bus });
-  ok('the white path\'s end is told once', g.endWhitePath() && !g.endWhitePath() && g.finished
+  ok('the Sky path\'s end is told once', g.endWhitePath() && !g.endWhitePath() && g.finished
     && events.filter(([e, d]) => e === 'duilt:won' && d?.path === 'white').length === 1);
   const sandbox = new DuiltGame({ world: new World({ sizeX: 32, sizeZ: 32, height: 32 }), scene: new THREE.Scene(), bus, sandbox: true });
   ok('never in Creative', !sandbox.endWhitePath());
