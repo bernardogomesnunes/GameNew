@@ -27,8 +27,8 @@ try {
   await page.locator('[data-new]').first().tap();
   await page.locator('[data-next]').tap();
   await page.locator('[data-create]').tap();
-  await page.waitForFunction(() => window.__game.duilt && window.__game.player, null, { timeout: 60_000 });
-  await page.evaluate(() => { document.querySelector('.story-skip')?.click(); window.__game.ui.hideBlocker(); });
+  // The title's own town is a world too, and a new world closes the menu when it is built: wait until play starts.
+  await page.waitForFunction(() => { document.querySelector('.story-skip')?.click(); return !window.__game.title && window.__game.isPlaying; }, null, { timeout: 120_000, polling: 500 });
   await page.evaluate(() => { const u = window.__game.ui; u.openPanel('panel-menu'); u.showMenuSection('menu-reading'); });
   const was = await size('#menu-reading .dim');
   await page.locator('#menu-reading [data-val="largest"]').tap();

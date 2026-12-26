@@ -15,7 +15,8 @@ import { fileURLToPath } from 'node:url';
 import { dirname } from 'node:path';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const MAX_MS = 12 * 60_000;
+/** Stops a test that hangs. The longest take 11 minutes on a slow machine. */
+const MAX_MS = 20 * 60_000;
 /** Tests with more in them than MAX_MS, run in parts: the environment of each. */
 const SPLIT = {
   'closeup-budget-browser.mjs': [['390', 2], ['1280', 4]].flatMap(([v, n]) => Array.from({ length: n }, (_, p) => ({ BUDGET_VIEW: v, BUDGET_PART: `${p + 1}/${n}` }))),
