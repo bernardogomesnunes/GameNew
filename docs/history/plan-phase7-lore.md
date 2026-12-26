@@ -5,7 +5,7 @@ The big one, after everything already on the list: the open tasks (#129–#133) 
 - a sword, and hostile bandits;
 - catapults with real projectile physics.
 
-Source: the lore note "Duild new idea for lore", and the follow-up that set the two kingdoms and the two paths.
+Source: the lore note "Duilt new idea for lore", and the follow-up that set the two kingdoms and the two paths.
 
 ---
 
