@@ -70,7 +70,11 @@ try {
   const noSideScroll = (page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
   const tall = (page, sel) => page.$$eval(sel, (els) => els.filter((e) => e.offsetParent).map((e) => Math.round(e.getBoundingClientRect().height)));
 
-  for (const [tag, viewport, mobile] of [['phone', { width: 390, height: 844 }, true], ['desktop', { width: 1280, height: 800 }, false]]) {
+  // FORGOT_VIEW=phone or desktop runs one screen; run-browser.mjs does each in turn.
+  const VIEWS = [['phone', { width: 390, height: 844 }, true], ['desktop', { width: 1280, height: 800 }, false]]
+    .filter(([tag]) => !process.env.FORGOT_VIEW || tag === process.env.FORGOT_VIEW);
+  assert.ok(VIEWS.length, 'FORGOT_VIEW is phone or desktop');
+  for (const [tag, viewport, mobile] of VIEWS) {
     // --- Forgot password, from the sign-in screen ---
     {
       const { page, calls, errors } = await open(viewport, mobile);
@@ -189,7 +193,7 @@ try {
       await page.close();
     }
   }
-  console.log('PASS forgot password, reset link, revoke after reset, session list, sign out others and everywhere (phone and desktop)');
+  console.log(`PASS forgot password, reset link, revoke after reset, session list, sign out others and everywhere (${VIEWS.map(([tag]) => tag).join(' and ')})`);
 } finally {
   await browser?.close();
   await server.close();

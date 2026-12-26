@@ -17,7 +17,11 @@ import { dirname } from 'node:path';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const MAX_MS = 12 * 60_000;
 /** Tests with more in them than MAX_MS, run in parts: the environment of each. */
-const SPLIT = { 'closeup-budget-browser.mjs': [['390', 2], ['1280', 4]].flatMap(([v, n]) => Array.from({ length: n }, (_, p) => ({ BUDGET_VIEW: v, BUDGET_PART: `${p + 1}/${n}` }))) };
+const SPLIT = {
+  'closeup-budget-browser.mjs': [['390', 2], ['1280', 4]].flatMap(([v, n]) => Array.from({ length: n }, (_, p) => ({ BUDGET_VIEW: v, BUDGET_PART: `${p + 1}/${n}` }))),
+  // Eight page loads: 8 minutes on a quick machine, over 12 on a slow one.
+  'forgot-password-browser.mjs': [{ FORGOT_VIEW: 'phone' }, { FORGOT_VIEW: 'desktop' }],
+};
 
 const args = process.argv.slice(2);
 const at = args.indexOf('--shard');
