@@ -147,6 +147,17 @@ export class LocalWorlds {
     return this.store.request('delete',{id:checkpointKey(id)}).then(()=>true,()=>false);
   }
 
+  /** Takes in a whole world from elsewhere (MoveWorlds.js), dated as it was there. */
+  async put(id,payload){
+    if(this.store&&!this.storageError){
+      const meta=await this.store.request('put',{id,payload});
+      this.rows=this.rows.filter(row=>row.id!==id);this.rows.push(meta);return meta;
+    }
+    localStorage.setItem(worldKey(id),JSON.stringify(payload));
+    const meta={id,name:payload.name,mode:payload.mode,updatedAt:payload.updatedAt,age:payload.duilt?.territory?.age??null,...(payload.duilt?.battle?{battle:true}:{})};
+    writeIndex([...readIndex().filter(row=>row.id!==id),meta]);return meta;
+  }
+
   // Browsers may stop workers during navigation or mobile suspension. Retain
   // the old synchronous best-effort checkpoint on those lifecycle events.
   // Normal gameplay saves never use this potentially expensive path.

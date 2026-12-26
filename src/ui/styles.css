@@ -1336,6 +1336,13 @@ body.at-home #blocker { align-items: stretch; padding: 0; }
 }
 .hard-pick button.chosen { background: #d9ecb9; border-color: var(--px-grass-dark); box-shadow: inset 0 -4px 0 #b5d58a, 0 0 0 3px var(--px-grass); }
 .home-note { margin: 0; color: var(--px-text-dim); font-size: 15px; }
+.home-move {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; padding: 10px;
+  font-size: 15px; color: var(--px-text); background: var(--px-paper-2); border: 3px solid var(--px-grass-dark);
+}
+.home-move > span { flex: 1 1 200px; }
+.home-move .px-btn { flex: 1 1 100%; min-height: 44px; }
+.home-file { min-height: 44px; }
 
 .world-list { display: flex; flex-direction: column; gap: 8px; }
 .world-card {

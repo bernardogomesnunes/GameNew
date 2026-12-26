@@ -43,14 +43,15 @@ import * as GameInput from './game/GameInput.js';
 import * as GameWar from './game/GameWar.js';
 import * as GameStructures from './game/GameStructures.js';
 import * as GameHandGames from './game/GameHandGames.js';
-import { newWorldId } from './game/GameLoad.js';
+import { newWorldId, progressionAhead } from './game/GameLoad.js';
+import { packWorlds, sendWorlds, takeWorlds } from './storage/MoveWorlds.js';
 export { staleAgainst, keepFailure, sendKeptFailures } from './game/GameSave.js';
 export { progressionAhead } from './game/GameLoad.js';
 
 import { loadSettings, saveSettings, QualityController, DISTANCES } from './render/graphics.js';
 import { STRUCTURES_BY_ID, structureName } from './config/structures.js';
 import { TerrainWorkerQueue } from './world/TerrainWorkerQueue.js';
-import { exportWorldFile, exportVoxFile, parseWorldPayload, pickFile } from './storage/WorldExport.js';
+import { exportWorldFile, exportVoxFile, downloadJson, parseWorldPayload, pickFile } from './storage/WorldExport.js';
 import { UIManager } from './ui/UIManager.js';
 import { EventBus } from './core/EventBus.js';
 import { Diagnostics, describeGraphicsBackend } from './core/Diagnostics.js';
@@ -1144,6 +1145,16 @@ export class Game {
           .catch((err) => this.ui.toast({ kind: 'xp', title: 'Could not delete that world', body: err.message }));
         return true;
       },
+      // LAUNCH-9: a guest's worlds to the game's new address.
+      guestWorlds: () => this.local.list().length,
+      sendWorlds: () => sendWorlds(packWorlds(this.local, this.templates.list())),
+      saveWorldsFile: async () => downloadJson('duilt-worlds.json', await packWorlds(this.local, this.templates.list())),
+      openWorldsFile: async () => {
+        try {
+          const file = await pickFile('.json,application/json');
+          if (file) await this.takeWorlds(JSON.parse(file.text));
+        } catch (err) { this.ui.toast({ kind: 'xp', title: 'Could not open that file', body: err instanceof SyntaxError ? 'That is not a Duilt worlds file.' : err.message }); }
+      },
       onLeaveWorld: (save) => this.leaveWorld(save),
       onSaveWorld: () => this.saveAndWait(),
       onExportWorld: (name) => {
@@ -2030,6 +2041,21 @@ export class Game {
    * mid-migration, a dropped connection) is simply left in the local
    * library rather than lost, and picked up again on the next sign-in.
    */
+  /** Worlds from the old address, written down here; into the account too when someone is signed in. */
+  async takeWorlds(pack) {
+    const result = await takeWorlds(pack, this.local, { newId: newWorldId });
+    for (const t of Array.isArray(pack.templates) ? pack.templates : []) {
+      if (t?.id && Array.isArray(t.blocks) && !this.templates.get(t.id)) this.templates.templates.push(t);
+    }
+    this.templates.persist();
+    // Read when a world is opened (restoreFromLocal).
+    if (pack.progression && progressionAhead(pack.progression, this.local.loadProgression())) this.local.saveProgression(pack.progression);
+    this.ui.home?.forgetWorlds?.();
+    this.ui.home?.move?.arrived(result);
+    this.adoptLocalWorlds().catch(() => { /* the next start tries again */ });
+    return result;
+  }
+
   /** Every browser world into the account, the one open now too — see resumeSession. */
   async adoptLocalWorlds() {
     if (!this.cloud?.signedIn) return 0;

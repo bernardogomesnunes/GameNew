@@ -1,4 +1,5 @@
 import { pixelIcon } from './pixelIcons.js';
+import { MoveCard } from './MoveCard.js';
 import { DIFFICULTIES, DEFAULT_DIFFICULTY, difficulty } from '../config/difficulty.js';
 
 /**
@@ -87,6 +88,7 @@ export class HomeScreen {
     // How many times the error card has quietly re-asked — see startHealing.
     this.healAttempt = 0;
     this.healTimer = null;
+    this.move = new MoveCard(callbacks, () => { if (this.step === 'home' || this.step === 'worlds') this.render(); });
     this.mount();
   }
 
@@ -137,6 +139,7 @@ export class HomeScreen {
     const cloud = !!this.cb.isCloudConfigured?.();
     this.body.innerHTML = `
       <div class="home-menu">
+        ${this.move?.html() ?? ''}
         <button class="px-btn px-big" data-new="1">${pixelIcon('plus', 20)}<span>Create new world</span></button>
         <button class="px-btn px-big px-stone" data-worlds="1">${pixelIcon('open', 20)}<span>Open world</span>${rows.length ? `<b class="px-count">${rows.length}</b>` : ''}</button>
         ${this.cloudError ? `<p class="home-warn">${pixelIcon('warn', 14)} ${this.cloudSignIn ? 'You were signed out. Sign in with Account to see your worlds.' : 'Could not reach your account — open your worlds to see why. A new world is saved on this device.'}</p>` : ''}
@@ -152,6 +155,7 @@ export class HomeScreen {
       </div>`;
     this.body.querySelector('[data-new]')?.addEventListener('click', () => { this.step = 'kind'; this.render(); });
     this.body.querySelector('[data-worlds]').addEventListener('click', () => { this.step = 'worlds'; this.render(); });
+    this.move?.bind(this.body);
     this.body.querySelector('#home-account').addEventListener('click', () => this.cb.onAccount?.());
     this.body.querySelector('#home-settings').addEventListener('click', () => this.cb.onSettings?.());
     this.refreshCloudWorlds();
@@ -207,7 +211,9 @@ export class HomeScreen {
         ? `<p class="home-note">Loading your worlds…</p>`
         : `<p class="home-note">No worlds yet.</p>
            <button class="px-btn px-big" data-new="1">${pixelIcon('plus', 20)}<span>Create new world</span></button>`)}
+      ${this.move?.fileHtml() ?? ''}
     `;
+    this.move?.bind(this.body);
 
     this.body.querySelector('[data-back]').addEventListener('click', () => { this.step = 'home'; this.render(); });
     this.body.querySelector('[data-new]')?.addEventListener('click', () => { this.step = 'kind'; this.render(); });

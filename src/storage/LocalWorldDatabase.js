@@ -25,6 +25,9 @@ async function transaction(stores,mode,action){
   });
 }
 
+const metaOf=(id,payload)=>({id,name:payload.name,mode:payload.mode,updatedAt:payload.updatedAt,
+  age:payload.duilt?.territory?.age??null,...(payload.duilt?.battle?{battle:true}:{})});
+
 /** Also used as a yielding fallback if a worker is unavailable. */
 export async function localWorldOperation(type,args,yieldWork=null){
   if(type==='list')return transaction(['metadata'],'readonly',tx=>tx.objectStore('metadata').getAll());
@@ -45,13 +48,18 @@ export async function localWorldOperation(type,args,yieldWork=null){
   if(type==='checkpoint'){
     await transaction(['worlds'],'readwrite',tx=>tx.objectStore('worlds').put(args.payload,args.id));return true;
   }
+  // A world that comes from elsewhere (MoveWorlds.js), whole and with its own date.
+  if(type==='put'){
+    const {id,payload}=args,meta=metaOf(id,payload);
+    await transaction(['worlds','metadata'],'readwrite',tx=>{tx.objectStore('worlds').put(payload,id);tx.objectStore('metadata').put(meta,id);});
+    return meta;
+  }
   if(type!=='save')throw new Error('Unknown local storage operation.');
   const {id,payload}=args;
   const previous=payload.world.chunks.some(c=>!c.data)
     ?await transaction(['worlds'],'readonly',tx=>tx.objectStore('worlds').get(id)):null;
   await completeWorldSnapshot(payload.world,yieldWork,previous?.world);
-  const meta={id,name:payload.name,mode:payload.mode,updatedAt:payload.updatedAt,
-    age:payload.duilt?.territory?.age??null,...(payload.duilt?.battle?{battle:true}:{})};
+  const meta=metaOf(id,payload);
   await transaction(['worlds','metadata'],'readwrite',(tx,fail)=>{
     const metadata=tx.objectStore('metadata'),old=metadata.get(id);
     old.onsuccess=()=>{

@@ -955,6 +955,10 @@ export class UIManager {
       // to hide it first, so closing one left you standing in whichever world
       // was last loaded — one you never chose, already falling.
       onSettings: () => this.openPanel('panel-menu'),
+      guestWorlds: () => this.cb.guestWorlds?.() ?? 0,
+      sendWorlds: () => this.cb.sendWorlds(),
+      saveWorldsFile: () => this.cb.saveWorldsFile(),
+      openWorldsFile: () => this.cb.openWorldsFile(),
       onAccount: (mode) => { if (mode) this.setAccountMode(mode); this.openPanel('panel-account'); this.mountCaptcha(); },
     });
     // The screen is already on when the page loads, so draw it now rather than
