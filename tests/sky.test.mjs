@@ -432,7 +432,7 @@ ok('a lift anywhere else goes nowhere', liftAt(gen, at.x, 0, at.z) === null);
   const ui = readFileSync(new URL('../src/ui/UIManager.js', import.meta.url), 'utf8');
   const map = readFileSync(new URL('../src/render/WorldMap.js', import.meta.url), 'utf8');
   ok('the map marks both kingdoms: the Stone once found, the Sky once sworn — both from the start in Creative',
-    /d\.sandbox \|\| d\.foundPlaces\(\)\.some\(\(p\) => p\.kind === 'kingdom'\)/.test(game) && /this\.skyOpen\(\) && \(d\.sandbox \|\| d\.army\.sworn \|\| d\.skyGiftDue\(\)\)/.test(game));
+    /d\.sandbox \|\| d\.foundPlaces\(\)\.some\(\(p\) => p\.kind === 'kingdom'\)/.test(game) && /this\.skyOpen\(\) && \(d\.sandbox \|\| d\.army\.sworn \|\| d\.skyGiftDue\(\) \|\| d\.skyPath\.answer === 'returned'\)/.test(game));
   ok('off the edge of the map, an arrow on the edge points the way, with how far', /for \(const s of sites\) drawSite\(/.test(map) && /`\$\{s\.name\} · \$\{far\.toLocaleString/.test(map));
   ok('in Creative, a Travel button for each, closing the map', /const go = duilt\?\.sandbox( && !era)? \? sites : \[\];/.test(ui) && /Travel to the \$\{s\.name\}/.test(ui) && /this\.game\.travelTo\(b\.dataset\.travel\)\) this\.closePanel\('panel-map'\)/.test(ui));
   ok('travel is Creative only: the Sky Kingdom at its gate nearest home, the Stone Kingdom from the air',
