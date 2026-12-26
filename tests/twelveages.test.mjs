@@ -44,7 +44,7 @@ const make = () => new DuiltGame({ world: new World({ sizeX: 32, sizeZ: 32, heig
   const g = make();
   const sanctuary = goals.find((x) => x.id === 'sanctuary');
   g.structures.structures.push({ id: 1, type: 'sanctuary_black', valid: true, region: { minX: 0, maxX: 1, minY: 0, maxY: 1, minZ: 0, maxZ: 1 } });
-  ok('the Black Sanctuary meets it', sanctuary.test(g));
+  ok('the Stone Sanctuary meets it', sanctuary.test(g));
 }
 
 // --- a world from before the twelve ages ----------------------------------------------------------

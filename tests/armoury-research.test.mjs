@@ -62,8 +62,8 @@ ok('every piece is a study recipe at the armoury', RESEARCH.every((p) => RECIPES
   ok('Sky and Dark Arms need a forged ring', !g.crafting.craft('study_arms_sky', 1, { atStations: AT }).ok);
   g.ring = 'white';
   const dark = g.crafting.craft('study_arms_dark', 1, { atStations: AT });
-  ok('the other ring\'s arms are closed, with the existing message', !dark.ok && /Black Ring|White Ring.*closed to you/.test(dark.reason) && /closed to you/.test(dark.reason));
-  ok('the White Ring\'s arms start', learn(g, 'arms_sky').ok && g.research.arms_sky === true);
+  ok('the other ring\'s arms are closed, with the existing message', !dark.ok && /Stone Ring|Sky Ring.*closed to you/.test(dark.reason) && /closed to you/.test(dark.reason));
+  ok('the Sky Ring\'s arms start', learn(g, 'arms_sky').ok && g.research.arms_sky === true);
   ok('and then both are hidden', !offered(g, 10).includes('arms_sky') && !offered(g, 10).includes('arms_dark'));
 }
 

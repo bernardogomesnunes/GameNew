@@ -13,7 +13,7 @@ import { REINFORCED } from '../src/config/buildingWords.js';
 import { Wanderers } from '../src/world/Wanderers.js';
 
 /**
- * The defence buildings (White path), asked for as "detailed": a wall, a
+ * The defence buildings (Sky path), asked for as "detailed": a wall, a
  * gatehouse, a watchtower and a barracks, each drawn properly and each
  * doing something in the war.
  */

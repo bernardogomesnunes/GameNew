@@ -4,7 +4,7 @@ import { ROOFS_BY_ID } from '../config/roofs.js';
 import { roofBlocks, roofTypeFor } from '../tools/RoofTool.js';
 
 /**
- * The Sky Kingdom (the dark path, docs/history/plan-phase7-lore.md): where you come
+ * The Sky Kingdom (the Stone path, docs/history/plan-phase7-lore.md): where you come
  * from — "a mystical floating island 5,000 blocks away. Its underside is
  * rock, with waterfalls pouring off its edge. On top are white marble halls
  * and gold roofs, with fireflies drifting over it ... Its great chains run
@@ -33,7 +33,7 @@ import { roofBlocks, roofTypeFor } from '../tools/RoofTool.js';
  * Like the Stone Kingdom it's planned once per world and laid chunk by chunk
  * (see kingdom.js) — its rock and grass worked out column by column as each
  * chunk is made, everything built on it from the plan. It only exists on the
- * dark path (and in Creative, to look at): the generator lays it only while
+ * Stone path (and in Creative, to look at): the generator lays it only while
  * `gen.sky` is set, which Game sets from your ring.
  */
 
@@ -644,7 +644,7 @@ function plan(gen, cx, cz) {
 
 /**
  * Lays the island's share of this chunk — only while the generator has it
- * (the dark path): its rock and grass column by column, then what's built.
+ * (the Stone path): its rock and grass column by column, then what's built.
  */
 export function stampSky(gen, chunk, size) {
   if (!gen.sky) return;

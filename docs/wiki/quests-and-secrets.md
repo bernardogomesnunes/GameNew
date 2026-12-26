@@ -25,7 +25,7 @@ Errands from the hermit, messengers, your settlers and Grub the trader.
 | First customer | Grub the trader | Age 5 | Buy 1 thing from a trader | 10 Coins; 80 XP |
 | Somewhere to sit at night | Your settlers | Age 5 | Have a tavern standing | 2 Beer; 120 XP |
 | Iron of your own | A messenger | Age 5 | Have a foundry standing | 4 Iron Ingot; 120 XP |
-| The white god's lights | The hermit | Age 6 | Hand in 2 Jar of Fireflies | 3 Devotion; 100 XP |
+| The sky god's lights | The hermit | Age 6 | Hand in 2 Jar of Fireflies | 3 Devotion; 100 XP |
 | A hearth in every house | Your settlers | Age 6 | Hand in 24 Brick | 15 Coins; 100 XP |
 | Worth walking past | Grub the trader | Age 7 | Evolve 1 building a level | 20 Coins; 150 XP |
 | Below the easy ground | Your settlers | Age 8 | Have a mine standing | 20 Coins; 150 XP |
@@ -46,7 +46,7 @@ Errands from the hermit, messengers, your settlers and Grub the trader.
 - **First customer.** Grub the goblin leans over his counter: "Market's open, chief. First customer gets a coin back for luck. Buy anything." *"Pleasure doing business. Come back when your purse is heavier, I've cousins who sell steel."*
 - **Somewhere to sit at night.** "A town needs a place to sit at night and hear the news. Raise a tavern and we'll fill it." *"Full every night. The talk is all of the Stone Kingdom, and whether it will come for us."*
 - **Iron of your own.** "The Stone Kingdom smelts its own iron. Whether you mean to stand against it or beside it, you'll want a foundry of your own." *"Iron of your own. Here are four ingots from a friend in the hills, to start you off."*
-- **The white god's lights.** "They say the white god's fireflies came down with me. Catch two jars of them on a warm night, and let me see them once more." *"The same ones. The same green. Here, take this to your temple. It's more yours than mine."*
+- **The sky god's lights.** "They say the sky god's fireflies came down with me. Catch two jars of them on a warm night, and let me see them once more." *"The same ones. The same green. Here, take this to your temple. It's more yours than mine."*
 - **A hearth in every house.** "The workshop smokes and the kiln roars, let's have something to show for it. Twenty-four bricks, for a proper hearth in every house." *"Warm hearths. Folk stay up later now, telling stories about where you came from."*
 - **Worth walking past.** "Your buildings could do more, chief. Give one what its next level asks for, lights, a chest, and evolve it." *"Look at it now. Folk walk out of their way to see it, and walk past my stall on the way."*
 - **Below the easy ground.** "Everything easy is above ground, chief. Let's dig a proper mine." *"Down there it's dark and cool, and the rock rings when you strike it."*
@@ -73,7 +73,7 @@ From Age 2 to Age 9 one thing happens in each Age, about a third of a game day a
 
 ## Tales
 
-Messengers tell 12 tales and the hermit tells 11. Goals, Lore keeps every one you have heard, word for word. A tale you have not heard shows when it can be heard: an Age, your temple, your ring or the war. A brighter frame means somebody has it for you now. One world never hears all 23, because some belong to the white path and some to the dark.
+Messengers tell 12 tales and the hermit tells 11. Goals, Lore keeps every one you have heard, word for word. A tale you have not heard shows when it can be heard: an Age, your temple, your ring or the war. A brighter frame means somebody has it for you now. One world never hears all 23, because some belong to the Sky path and some to the dark.
 
 A locked secret in the Goals tab counts how far it has come, for example 3 / 7.
 

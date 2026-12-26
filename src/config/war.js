@@ -1,5 +1,5 @@
 /**
- * The Stone Kingdom's war on you — the Ten Rounds (White path, chosen
+ * The Stone Kingdom's war on you — the Ten Rounds (Sky path, chosen
  * directly in docs/history/plan-phase7-lore.md, then moved by the playtest:
  * "when we hit [the last border] we get attacked, even if we didn't craft
  * the ring — it will be harder to beat because you need to craft it while
@@ -7,9 +7,9 @@
  *
  * Since then Age 7 asks for a ring, so you bear one by Age 10. With the White
  * Ring the war is declared as you reach it: ten rounds at your walls, each
- * one bigger, and the tenth brings the Warlord. With the Black Ring the Stone
+ * one bigger, and the tenth brings the Warlord. With the Stone Ring the Stone
  * King is your ally and none comes. (A world from before that rule may still
- * be without a ring: it gets the war, and the Black Ring calls it off.)
+ * be without a ring: it gets the war, and the Stone Ring calls it off.)
  *
  * Times are in game days (DuiltGame.days: one turn of the clock, ~20
  * minutes of play). Each round is announced first — how many, and from

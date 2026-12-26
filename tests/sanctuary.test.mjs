@@ -11,8 +11,8 @@ import { DESIGN_FOR_STRUCTURE } from '../src/config/starterDesigns.js';
 
 /**
  * Phase 7d — the Sanctuary and the guardian (docs/history/plan-phase7-lore.md):
- * "Only your god's Sanctuary can be built: the White Sanctuary (open marble
- * and light) or the Black Sanctuary (obsidian and a pit). Building it
+ * "Only your god's Sanctuary can be built: the Sky Sanctuary (open marble
+ * and light) or the Stone Sanctuary (obsidian and a pit). Building it
  * summons the guardian, tamed to whoever called it: a great winged stag of
  * light (fast, heals) or a shadow beast (enemies near it lose their nerve).
  * It follows you, holds position or attacks; it can be downed, and comes
@@ -55,10 +55,10 @@ for (const [id, ring] of [['sanctuary_white', 'white'], ['sanctuary_black', 'bla
   g.territory.setAge(4);
   g.inventory.add('devotion', 20);
   const none = g.claimOptionsFor(region).find((o) => o.id === 'sanctuary_white');
-  ok(`without a ring, no Sanctuary (${none.reason})`, !none.ok && /White Ring/.test(none.reason));
+  ok(`without a ring, no Sanctuary (${none.reason})`, !none.ok && /Sky Ring/.test(none.reason));
   g.ring = 'black';
   const wrong = g.claim(region, 'sanctuary_white');
-  ok(`and the other god's is not for you (${wrong.reason})`, !wrong.ok && /Black Ring/.test(wrong.reason) && !g.guardian);
+  ok(`and the other god's is not for you (${wrong.reason})`, !wrong.ok && /Stone Ring/.test(wrong.reason) && !g.guardian);
 }
 
 // --- raising it summons the guardian --------------------------------------------------
@@ -70,7 +70,7 @@ for (const [id, ring] of [['sanctuary_white', 'white'], ['sanctuary_black', 'bla
   const g = new DuiltGame({ world, scene: new THREE.Scene(), bus: { emit: (e, d) => events.push([e, d]), on() {} }, sandbox: true });
   g.ring = 'white';
   const r = g.claim(region, 'sanctuary_white');
-  ok('the bearer of the White Ring raises the White Sanctuary', r.ok);
+  ok('the bearer of the Sky Ring raises the Sky Sanctuary', r.ok);
   ok('and Aurelion, the white stag, comes to them', g.guardian?.ring === 'white' && g.guardian.name === 'Aurelion'
     && events.some(([e]) => e === 'guardian:summoned'));
   ok('standing in the middle of its Sanctuary', Math.abs(g.guardian.x - (region.minX + region.maxX + 1) / 2) < 0.01);

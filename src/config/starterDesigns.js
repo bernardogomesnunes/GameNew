@@ -636,7 +636,7 @@ function templeBlocks() {
 }
 
 /**
- * The White Sanctuary (Phase 7d): a sky-marble floor open to the sky,
+ * The Sky Sanctuary (Phase 7d): a sky-marble floor open to the sky,
  * marble pillars at its corners each crowned with a firefly lantern, and
  * a gold altar in the middle.
  */
@@ -653,7 +653,7 @@ function whiteSanctuaryBlocks() {
 }
 
 /**
- * The Black Sanctuary (Phase 7d): an obsidian ring round an open pit, with
+ * The Stone Sanctuary (Phase 7d): an obsidian ring round an open pit, with
  * dark pillars at its corners and black banners on them.
  */
 function blackSanctuaryBlocks() {
@@ -853,7 +853,7 @@ function villageBlocks() {
   return g.blocks();
 }
 
-// ---- Defence (White path) ------------------------------------------------------
+// ---- Defence (Sky path) ------------------------------------------------------
 //
 // Asked for directly: "use this opportunity to make them detailed." So these
 // are drawn the way a mason would: a plinth course and a string course, quoins
@@ -1328,19 +1328,19 @@ export const STARTER_DESIGNS = [
   {
     id: 'starter_sanctuary_white',
     structure: 'sanctuary_white',
-    name: 'White Sanctuary',
+    name: 'Sky Sanctuary',
     size: 7,
     footprint: '7 × 7',
-    note: 'Open to the sky. Only the bearer of the White Ring can raise it.',
+    note: 'Open to the sky. Only the bearer of the Sky Ring can raise it.',
     blocks: whiteSanctuaryBlocks(),
   },
   {
     id: 'starter_sanctuary_black',
     structure: 'sanctuary_black',
-    name: 'Black Sanctuary',
+    name: 'Stone Sanctuary',
     size: 7,
     footprint: '7 × 7',
-    note: 'A pit ringed in obsidian. Only the bearer of the Black Ring can raise it.',
+    note: 'A pit ringed in obsidian. Only the bearer of the Stone Ring can raise it.',
     blocks: blackSanctuaryBlocks(),
   },
   {
@@ -1417,7 +1417,7 @@ function warHallBlocks() {
   g.add(door(4, 1, 0));
   for (const x of [2, 6]) { g.put(x, 2, 0, WINDOW); g.put(x, 3, 0, WINDOW); }
   for (const z of [2, 4, 6]) { g.put(0, 3, z, WINDOW + 1); g.put(W - 1, 3, z, WINDOW + 1); }
-  // Two banners either side of the door, inside, in the white ring's colour.
+  // Two banners either side of the door, inside, in the sky ring's colour.
   for (const x of [2, 3, 5, 6]) g.put(x, 3, 1, turned(WHITE_BANNER, 2));
   // The War Table, under two chandeliers.
   g.put(4, 1, 4, 571);

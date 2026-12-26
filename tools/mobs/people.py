@@ -5,7 +5,7 @@ kind passes its own colours and pieces to person().
 
 Ordinary folk wear plain cloth; the player's side wears teal; the Stone
 Kingdom dark iron with a red glow behind the visor; the Sky Kingdom white
-steel and gold; the dark god and his shades violet; the white god gold.
+steel and gold; the stone god and his shades violet; the sky god gold.
 """
 from lib import *
 from lib import _hash
@@ -555,10 +555,10 @@ PEOPLE = [
     person('seraph', 'Seraph', hat='helm', hatColour=C['steel'], hatTrim=C['gold'], plume=C['white'], visor=True, visorGlow=G['teal'], armour='plate', plate=SKYP,
            trim=C['gold'], emblem=C['gold'], emblemGlow=G['teal'], gear='spear', gearColour='#e8c04f', gearGlow=G['teal'], wings=True),
     # The gods and their creatures.
-    person('white_god', 'The white god', hat='crown', crownGem=G['gold'], cape=C['white'], capeTrim=C['gold'], beard='#ece6d8', hair='#ece6d8',
+    person('white_god', 'The sky god', hat='crown', crownGem=G['gold'], cape=C['white'], capeTrim=C['gold'], beard='#ece6d8', hair='#ece6d8',
            coat=C['white'], trim=G['gold'], robe=True, emblem=G['gold'], gear='staff', gearColour=C['gold'], gearGlow=G['gold'],
            glowEyes=G['gold'], skin='light', scale=1.6, belt=C['gold']),
-    person('dark_god', 'The dark god', hat='crown', hatColour='#4a3a5a', crownGem=G['violet'], cape='#1d1a22', capeTrim='#4a3a5a', beard='#2a2228', hair='#2a2228',
+    person('dark_god', 'The stone god', hat='crown', hatColour='#4a3a5a', crownGem=G['violet'], cape='#1d1a22', capeTrim='#4a3a5a', beard='#2a2228', hair='#2a2228',
            coat='#2c2433', trim='#4a3a5a', robe=True, emblem=G['violet'], gear='sword', gearColour='#6a4a8a', gearGlow=G['violet'],
            glowEyes=G['violet'], skin='pale', scale=1.6, belt='#1d1a22', buckle=G['violet']),
     person('shade', 'Shade', hat='hood', hatColour='#16131a', skin='void', glowEyes=G['violet'], hair=None, coat='#1d1a22', trim='#2e2838', robe=True,

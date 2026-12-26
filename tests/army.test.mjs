@@ -11,8 +11,8 @@ import { itemIcon } from '../src/config/cubes.js';
 import { NEWS } from '../src/config/wanderers.js';
 
 /**
- * The dark path, its first part (docs/history/plan-phase7-lore.md): the alliance,
- * the oath at the dark god's altar, the King's thousand warriors, the
+ * The Stone path, its first part (docs/history/plan-phase7-lore.md): the alliance,
+ * the oath at the stone god's altar, the King's thousand warriors, the
  * command wheel, and the camp.
  */
 
@@ -40,7 +40,7 @@ const behind = (w, p, yaw) => (w.x - p.x) * Math.sin(yaw) + (w.z - p.z) * Math.c
   const heart = k.byChunk.get(`${k.altar.x >> 4},${k.altar.z >> 4}`).find((b) => b[0] === k.altar.x && b[1] === k.altar.y && b[2] === k.altar.z);
   ok('the dark temple\'s altar has a heart of Nightstone, and the city knows where', heart?.[3] === NIGHTSTONE_ORE);
   ok('Place on it swears the oath', /aimed\.block === NIGHTSTONE_ORE && this\.isAltar\(aimed\)\) return void this\.swearOath\(\)/.test(game));
-  ok('only with the Black Ring on your hand', /if \(d\.ringWorn\(\) !== 'black'\)/.test(game) && /The dark god turns from the White Ring/.test(game));
+  ok('only with the Stone Ring on your hand', /if \(d\.ringWorn\(\) !== 'black'\)/.test(game) && /The stone god turns from the Sky Ring/.test(game));
   ok('and the King speaks to you as his sworn', NEWS.king.sworn?.length >= 2 && /army\.sworn \? 'sworn'/.test(game));
 }
 

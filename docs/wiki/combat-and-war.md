@@ -9,7 +9,7 @@
 - Drinks help: Beer for quicker blows, Kombucha for +2 on every hit, Coffee for speed.
 - Temple upgrades add Thunder (stun), Fire (burn) and Ice (freeze) to a Stone or Iron Sword.
 - Armour cuts damage. See [Items](items.md#armour).
-- The Black Ring sparks back at whoever hits you.
+- The Stone Ring sparks back at whoever hits you.
 - You have ten hearts. Dying leaves a chest where you fell with what you carried.
 
 ## Weapons
@@ -33,7 +33,7 @@
 3. Hold Break to draw. A full draw takes 0.9 seconds. The longer you draw, the faster and harder the arrow flies.
 4. A twitch, tabbing away or pausing shoots nothing.
 5. Arrows drop a little over distance, hit animals and bandits for 5, and stick in blocks. They go back into your bag if you walk over them within 60 seconds.
-6. Arrows hit everything in the dark army, rams and catapults included.
+6. Arrows hit everything in the Stone army, rams and catapults included.
 
 ### Catapult
 
@@ -81,7 +81,7 @@ Raiders break blocks for real. A claimed building that loses blocks stops workin
 
 ## The war: the Ten Rounds
 
-The war begins the moment you reach **Age 10** with the **White Ring**. The wall comes down and the Stone Kingdom declares war. With the **Black Ring** no war comes: the Stone King is your ally, and your road leads to the Sky Kingdom.
+The war begins the moment you reach **Age 10** with the **Sky Ring**. The wall comes down and the Stone Kingdom declares war. With the **Stone Ring** no war comes: the Stone King is your ally, and your road leads to the Sky Kingdom.
 
 - The game cannot be finished while the war is on.
 - The first round comes half a game day after the declaration. The next comes about 3 minutes after you win one.
@@ -109,7 +109,7 @@ Win round 10 and the raids end for good. Fireflies drift across your land at nig
 
 ## The god's cube
 
-After the war is won (white path) or the Sky Kingdom has fallen (dark path), you can step through from your Sanctuary to fight the god you did not choose, or steal his stash. Full details are in [Lore and story](lore.md#the-gods-cube-the-last-fight).
+After the war is won (Sky path) or the Sky Kingdom has fallen (Stone path), you can step through from your Sanctuary to fight the god you did not choose, or steal his stash. Full details are in [Lore and story](lore.md#the-gods-cube-the-last-fight).
 
 ## Guardians
 
@@ -123,7 +123,7 @@ Raise a Sanctuary and your god's guardian comes to you. It fights bandits and fo
 
 If it is downed, it goes back to its Sanctuary and returns after a day.
 
-## The dark path's army
+## The Stone path's army
 
 After you swear the oath, the Stone King gives you **1,000 warriors**. About 30 fight on the ground at once; when one falls, the count drops and a fresh one marches in.
 

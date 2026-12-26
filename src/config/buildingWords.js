@@ -27,8 +27,8 @@ export const STANDS_FOR = {
   wall: `Keeps raiders out. ${TOUGH}`,
   gatehouse: `Shuts its doors by itself when a round of the war comes. ${TOUGH}`,
   watchtower: `Two archers on top shoot at raiders within ${TOWER_ARCHER.range} blocks. ${TOUGH}`,
-  sanctuary_white: 'Home of the white guardian, a great stag of light. It fights for you.',
-  sanctuary_black: 'Home of the black guardian, a beast of shadow. It fights for you.',
+  sanctuary_white: 'Home of the sky guardian, a great stag of light. It fights for you.',
+  sanctuary_black: 'Home of the stone guardian, a beast of shadow. It fights for you.',
   wizard_hut: 'A wizard lives here. Talk to the wizard for quests, spells and spores.',
   monument: 'Makes nothing. An age goal asks for one.',
 };

@@ -101,8 +101,8 @@ export const QUESTS = [
     thanks: '"Light again. I\'d forgotten how it falls through glass in the morning. Take these lanterns — I\'ve no use for them now."',
   },
   {
-    id: 'q_fireflies', age: 6, from: 'hermit', title: 'The white god\'s lights',
-    ask: '"They say the white god\'s fireflies came down with me. Catch two jars of them on a warm night, and let me see them once more."',
+    id: 'q_fireflies', age: 6, from: 'hermit', title: 'The sky god\'s lights',
+    ask: '"They say the sky god\'s fireflies came down with me. Catch two jars of them on a warm night, and let me see them once more."',
     needs: { deliver: { fireflies: 2 } },
     reward: { items: { devotion: 5 }, xp: 100 },
     thanks: '"The same ones. The same green. Here — take this to your temple. It\'s more yours than mine."',

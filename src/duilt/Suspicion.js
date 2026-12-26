@@ -1,5 +1,5 @@
 /**
- * Going home in disguise (the dark path's third way to take the Sky
+ * Going home in disguise (the Stone path's third way to take the Sky
  * Kingdom — docs/history/plan-phase7-lore.md): "in Sky armour, with a few picked
  * warriors, you walk in as one of them ... guards grow suspicious if you
  * run, carry dark weapons, or linger, shown by a suspicion meter; if you're
@@ -15,7 +15,7 @@ export const SUSPICION = {
   max: 100,
   calm: 7,         // drains this much a second while you give nothing away
   running: 22,     // a Sky soldier walks
-  ring: 30,        // the Black Ring on your hand
+  ring: 30,        // the Stone Ring on your hand
   darkGear: 14,    // the Stone Kingdom's: its armour worn, or its things in your hand
   nearGuard: 5,    // each guard close by, looking you over
   throne: 9,       // lingering in the throne room
@@ -27,7 +27,7 @@ export const SUSPICION = {
 
 /** What's giving you away, in the words the meter shows. */
 export const REASONS = {
-  ring: 'Black Ring on show',
+  ring: 'Stone Ring on show',
   running: 'running',
   darkGear: 'Stone Kingdom gear',
   nearGuard: 'too close to a guard',

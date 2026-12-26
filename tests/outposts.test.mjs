@@ -52,7 +52,7 @@ ok('the armoury: very good', LOOT.outpost.items.every(([id]) => ITEMS_BY_ID.has(
   ok('four of the Kingdom\'s guards', guards.length === 4);
   ok('they leave you be, as the Kingdom does', guards.every((g) => !w.hostileOf(g)));
   white = true;
-  ok('but the White Ring is their enemy', guards.every((g) => w.hostileOf(g)));
+  ok('but the Sky Ring is their enemy', guards.every((g) => w.hostileOf(g)));
   white = false;
   w.anger(lm);
   ok('and take from the armoury, and they all come', guards.every((g) => w.hostileOf(g)));

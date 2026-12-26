@@ -17,7 +17,7 @@ export const MOMENTS = {
   },
   first_hunt: {
     title: 'A harder kind of food',
-    text: 'You were raised on bread from the white god\'s fields. This is a harder kind of food, and you had to take it yourself. But it\'s yours.',
+    text: 'You were raised on bread from the sky god\'s fields. This is a harder kind of food, and you had to take it yourself. But it\'s yours.',
   },
   first_settler: {
     title: 'Someone stayed',
@@ -29,7 +29,7 @@ export const MOMENTS = {
   },
   first_fireflies: {
     title: 'Green lights in a jar',
-    text: 'The hermit says the white god\'s fireflies followed you down when you fell. Holding the jar up to your face, you could almost believe it.',
+    text: 'The hermit says the sky god\'s fireflies followed you down when you fell. Holding the jar up to your face, you could almost believe it.',
   },
   first_trader: {
     title: 'A goblin with a ledger',
@@ -49,20 +49,20 @@ export const MOMENTS = {
     text: 'Someone prayed here once, to a god whose name has worn off the stone. The offering left on the altar is still there. Nobody came back for it.',
   },
   cube_dark: {
-    title: 'The dark god\'s cube',
-    text: 'Walls of Godstone that nothing breaks, a hall of black pillars, and at the far end, before his altar, the dark god himself. He has waited a long time for the one who chose the light.',
+    title: 'The stone god\'s cube',
+    text: 'Walls of Godstone that nothing breaks, a hall of black pillars, and at the far end, before his altar, the stone god himself. He has waited a long time for the one who chose the sky.',
   },
   cube_white: {
-    title: 'The white god\'s cube',
-    text: 'Marble and gold and a light with no sun behind it. At the far end, before his altar, the white god turns to look at the one who swore to the dark.',
+    title: 'The sky god\'s cube',
+    text: 'Marble and gold and a light with no sun behind it. At the far end, before his altar, the sky god turns to look at the one who swore to the stone.',
   },
   god_dark_beaten: {
-    title: 'The dark god falls',
-    text: 'The shades scatter like smoke. The dark god is gone, and the cube is quiet. Whatever comes next, it is yours to make.',
+    title: 'The stone god falls',
+    text: 'The shades scatter like smoke. The stone god is gone, and the cube is quiet. Whatever comes next, it is yours to make.',
   },
   god_white_beaten: {
-    title: 'The white god falls',
-    text: 'The seraphs fade like breath on glass. The white god is gone, and the light in the cube goes out. The sky has no master now but you.',
+    title: 'The sky god falls',
+    text: 'The seraphs fade like breath on glass. The sky god is gone, and the light in the cube goes out. The sky has no master now but you.',
   },
   found_outpost: {
     title: 'The Kingdom, out here',

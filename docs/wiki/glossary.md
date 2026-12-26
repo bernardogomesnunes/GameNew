@@ -22,7 +22,7 @@
 | Landmark | A place made by the world, such as a hut, camp, ruin or city |
 | Lord of the Sky | Your title when you take the Sky Kingdom |
 | Place | The right-click action. Sets blocks, and also opens, uses, rides, drives |
-| Ring | The White or Black Ring. Forged once per world |
+| Ring | The White or Stone Ring. Forged once per world |
 | Round | One wave of the Stone Kingdom's attack. There are ten |
 | Sneak | Move lower and slowly. Also gets you out of a vehicle |
 | Station | A building or block where certain recipes can be made |

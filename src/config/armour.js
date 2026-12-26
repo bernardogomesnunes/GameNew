@@ -14,7 +14,7 @@
  *   iron     plate from the foundry, Age 4;
  *   gold     softer but better — Age 5, from the mine;
  *   sky      white steel and gold — and since you were born in the sky,
- *            it lets you walk among its people (the dark path, later);
+ *            it lets you walk among its people (the Stone path, later);
  *   dark     blackened iron, as the Stone Kingdom wears it. Its key is
  *            still `stone`, from when it was called that, so old saves keep it.
  * Sky and dark are the best there is, and stay at Age 4 where the story

@@ -24,12 +24,15 @@
  *           you can build)
  *   intro   one line when the age begins — short enough for a phone's
  *           toast (about 140 characters), and kept in the Goals list; introDark instead, for an age
- *           that begins differently on the dark path (ageIntro)
+ *           that begins differently on the Stone side (ageIntro)
+ *           (skyName, introSky: the same for the Sky Ring)
  *   goals   what has to be true to move on — `structure` and `count`, or a
- *           `test` for anything that is not a building
+ *           `test` for anything that is not a building; `sky` is the label
+ *           on the Sky side, where a goal is met another way
  */
 
 import { STRUCTURES_BY_ID } from './structures.js';
+import { CAPTIVES_WANTED } from '../duilt/SkyPath.js';
 
 /** A building of yours, standing, `n` of them. */
 const built = (structure, count = 1) => ({ structure, count });
@@ -170,13 +173,14 @@ export const AGES = [
     name: 'Reckoning',
     size: 384,
     open: true,
-    intro: 'The wall is down, and the Stone Kingdom is coming. Hold your land through ten rounds, then raise a village and a monument.',
-    // Sworn to the dark god, there's no war coming: the reckoning is the Sky Kingdom's.
+    intro: 'The wall is down, and the Stone Kingdom is coming. Hold your land through ten rounds, or free his captives and make peace.',
+    // Sworn to the stone god, there's no war coming: the reckoning is the Sky Kingdom's.
     introDark: 'The wall is down. The Stone King calls you his own, and the Sky Kingdom doesn\'t know you\'re coming. Raise a village — and take back the sky.',
     goals: [
       {
         id: 'war',
-        label: 'End the war — win it, or bring down the Sky Kingdom',
+        label: 'End the war — win it, make peace, or bring down the Sky Kingdom',
+        sky: 'End the war — beat ten rounds, or make peace',
         test: (d) => (d.ring === 'black' ? !!d.skyFallen : d.war?.stage === 'won' || d.war?.stage === 'truce'),
       },
       { ...built('village'), label: 'Raise a village' },
@@ -191,12 +195,22 @@ export const AGES = [
   {
     age: 11,
     name: 'Conquest',
+    skyName: 'Rescue',
     size: 448,
     open: true,
-    intro: 'Past your border are peoples with treasure of their own: cities, tree tribes, the Kingdom\'s outposts. Take what you can carry.',
+    intro: 'Past your border are peoples with treasure of their own: cities, tree tribes, the Kingdom\'s forts. Take what you can carry.',
+    // Owner, 26 December (LAUNCH-30): the Sky side rescues where the Stone side raids.
+    introSky: 'The Stone Kingdom took people and treasure from the cities past your border. Free them from its forts, and take home what was stolen.',
     goals: [
-      { id: 'city_treasure', label: 'Take a city\'s treasure', test: (d) => ['city', 'ruined_city'].some((k) => d.raidedKinds?.().has(k)) },
-      { id: 'second_people', label: 'Raid another people', test: (d) => ['tribe', 'outpost'].some((k) => d.raidedKinds?.().has(k)) },
+      {
+        id: 'second_people', label: 'Raid a tree tribe or a Stone Kingdom fort', sky: 'Free three captives from a Stone Kingdom fort',
+        test: (d) => ['tribe', 'outpost'].some((k) => d.raidedKinds?.().has(k)) || (d.skyPath?.freed.size ?? 0) >= CAPTIVES_WANTED,
+        progress: (d) => (d.ring === 'white' ? `${Math.min(d.skyPath?.freed.size ?? 0, CAPTIVES_WANTED)}/${CAPTIVES_WANTED}` : null),
+      },
+      {
+        id: 'city_treasure', label: 'Take a city\'s treasure', sky: 'Take a stolen heirloom home to a city',
+        test: (d) => ['city', 'ruined_city'].some((k) => d.raidedKinds?.().has(k)) || (d.skyPath?.returned ?? 0) > 0,
+      },
       { id: 'gem_armour', label: 'Wear a piece of diamond armour', test: (d) => ['head', 'body', 'legs', 'feet'].some((k) => d.worn?.[k]?.id?.startsWith('armour_diamond_')) },
       { id: 'book_half', label: 'Fill half the collection book', test: (d) => (d.collection?.progress() ?? 0) >= 0.5, progress: (d) => `${Math.floor((d.collection?.progress() ?? 0) * 100)}/50%` },
     ],
@@ -241,7 +255,18 @@ export function ageOf(n) {
 /** The line an age begins with, for the ring you bear. */
 export function ageIntro(n, ring = null) {
   const a = ageOf(n);
-  return (ring === 'black' && a?.introDark) || a?.intro;
+  return (ring === 'black' && a?.introDark) || (ring === 'white' && a?.introSky) || a?.intro;
+}
+
+/** An age's name, for the ring you bear. */
+export function ageName(n, ring = null) {
+  const a = ageOf(n);
+  return (ring === 'white' && a?.skyName) || a?.name;
+}
+
+/** A goal's label, for the ring you bear. */
+export function goalLabel(g, ring = null) {
+  return (ring === 'white' && g.sky) || g.label;
 }
 
 /** The land each age holds — what Territory draws and enforces. */

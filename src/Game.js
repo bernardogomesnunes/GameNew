@@ -121,6 +121,7 @@ import { SOLDIER } from './world/Defenders.js';
 import { roundName } from './config/war.js';
 import { RainView } from './render/RainView.js';
 import * as GameEvents from './game/GameEvents.js';
+import * as GameSkyPath from './game/GameSkyPath.js';
 import { DODGE_CAUSES } from './config/armour.js';
 import { difficulty as hardnessOf } from './config/difficulty.js';
 import { WaterFlow, LavaFlow } from './world/WaterFlow.js';
@@ -156,7 +157,7 @@ const HATCHLINGS = ['fire_drake', 'frost_wyvern', 'storm_dragon'];
 const PET_FIGHT = 28;
 const WHISTLE_REACH = 60, PACK_HEEL = 4, PACK_FIGHT = 14, PACK_CATCH_UP = 40, PACK_STUCK = 3, PACK_LOST = 120, PACK_TRAVEL = 24;
 /** Out in the world, who'll stop for a word (config/talk.js). */
-const TALKERS = new Set(['wizard', 'explorer', 'messenger', 'tribe', 'citizen', 'city_guard', 'futurian', 'caravaner', 'mossfolk']);
+const TALKERS = new Set(['wizard', 'explorer', 'messenger', 'tribe', 'citizen', 'city_guard', 'futurian', 'caravaner', 'mossfolk', 'captive', 'sky_visitor']);
 /** How much land round the title scene's middle, and under its camera, is ready before the worlds screen shows. */
 const TITLE_READY_REACH = 24, TITLE_EYE_REACH = 16;
 /** How fast the touch stick walks at its rim, against a key's full walking pace. */
@@ -251,13 +252,13 @@ const sortWorlds = (rows) => rows.sort((a, b) => (b.updatedAt ?? 0) - (a.updated
 // Radians a pixel of finger turns you when you drag the picture on a phone.
 const TOUCH_LOOK = 0.005;
 
-// What gives a disguise away: the Stone Kingdom's armour, worn or in hand, and the Black Ring or Nightstone in hand.
+// What gives a disguise away: the Stone Kingdom's armour, worn or in hand, and the Stone Ring or Nightstone in hand.
 const DARK_GEAR = /^(armour_stone_|ring_black$|nightstone$|banner_black$)/;
 // An attack on it is on while you're this close to its middle — the
 // island and its anchor towers — and over once you're this far off again.
 export const SKY_ATTACK_IN = SKY_REACH + 10, SKY_ATTACK_OUT = SKY_REACH + 120;
-// The rings (Phase 7c): what the White Ring adds to your step and your
-// jump, and what the Black Ring's spark does to whoever hits you.
+// The rings (Phase 7c): what the Sky Ring adds to your step and your
+// jump, and what the Stone Ring's spark does to whoever hits you.
 const WHITE_RING_SPEED = 1.2;
 const WHITE_RING_JUMP = 1.3;
 
@@ -470,7 +471,7 @@ export class Game {
     this.futureView = new FutureView(this.scene);
     // Your soldiers and tower archers (the defence buildings).
     this.defenderView = new SettlerView(this.scene, 'defenders');
-    // Your army, on the dark path.
+    // Your army, on the Stone path.
     this.warriorView = new SettlerView(this.scene, 'warriors');
     // The showcase's labels and its two guardians — see openShowcase.
     this.showcaseView = new ShowcaseView(this.scene);
@@ -647,15 +648,15 @@ export class Game {
       this.ui?.toast({
         kind: 'achievement',
         title: 'The Stone King calls his army home',
-        body: 'The Black Ring is on your hand. You\'re his ally now — the war is over.',
+        body: 'The Stone Ring is on your hand. You\'re his ally now — the war is over.',
       });
     });
     this.bus.on('ring:forged', ({ ring }) => this.ui?.toast({
       kind: 'achievement',
-      title: ring === 'white' ? 'You forged the White Ring' : 'You forged the Black Ring',
+      title: ring === 'white' ? 'You forged the Sky Ring' : 'You forged the Stone Ring',
       body: ring === 'white'
-        ? 'Put it on to move faster and jump higher. The Black Ring is closed to you now.'
-        : 'Put it on, and whoever strikes you feels it. The White Ring is closed to you now.',
+        ? 'Put it on to move faster and jump higher. The Stone Ring is closed to you now.'
+        : 'Put it on, and whoever strikes you feels it. The Sky Ring is closed to you now.',
     }));
 
     this.wireInput();
@@ -894,6 +895,15 @@ export class Game {
   watchRivals(...args) { return GameWar.watchRivals.apply(this, args); }
   tickAgeEvents(...args) { return GameEvents.tickAgeEvents.apply(this, args); }
   showAgeEvent(...args) { return GameEvents.showAgeEvent.apply(this, args); }
+  tickSkyPath(...args) { return GameSkyPath.tickSkyPath.apply(this, args); }
+  freeCaptive(...args) { return GameSkyPath.freeCaptive.apply(this, args); }
+  returnHeirloom(...args) { return GameSkyPath.returnHeirloom.apply(this, args); }
+  offerPeace(...args) { return GameSkyPath.offerPeace.apply(this, args); }
+  askPeace(...args) { return GameSkyPath.askPeace.apply(this, args); }
+  beginSkyVisit(...args) { return GameSkyPath.beginSkyVisit.apply(this, args); }
+  endSkyVisit(...args) { return GameSkyPath.endSkyVisit.apply(this, args); }
+  moveSkyVisit(...args) { return GameSkyPath.moveSkyVisit.apply(this, args); }
+  skyKingOffer(...args) { return GameSkyPath.skyKingOffer.apply(this, args); }
   fightNear(...args) { return GameWar.fightNear.apply(this, args); }
   dodgeTip(...args) { return GameWar.dodgeTip.apply(this, args); }
   sendLastBattle(...args) { return GameWar.sendLastBattle.apply(this, args); }
@@ -1840,7 +1850,7 @@ export class Game {
       for (const q of this.wanderers.list) if (q.landmark === c.lm && !q.dead) q.done = true;
       this.wanderers.list = this.wanderers.list.filter((q) => !(q.landmark === c.lm && q !== c.god));
       this.tellMoment(c.god.kind === 'dark_god' ? 'god_dark_beaten' : 'god_white_beaten');
-      this.ui?.toast({ kind: 'achievement', title: `${c.god.kind === 'dark_god' ? 'The dark god' : 'The white god'} is beaten`, body: 'His stash is on the altar, and the way out is open', duration: 9000 });
+      this.ui?.toast({ kind: 'achievement', title: `${c.god.kind === 'dark_god' ? 'The stone god' : 'The sky god'} is beaten`, body: 'His stash is on the altar, and the way out is open', duration: 9000 });
       this.editedAt = Date.now();
     }
   }
@@ -2338,6 +2348,9 @@ export class Game {
 
   /** The next line of a conversation (config/talk.js), in a speech bubble. */
   talkTo({ who, person }) {
+    if (who === 'sky_visitor') return void this.skyKingOffer(); // LAUNCH-29
+    if (who === 'captive') return void this.freeCaptive(person); // LAUNCH-30
+    if ((who === 'citizen' || who === 'city_guard') && this.returnHeirloom(person)) return;
     // WIZ-3: the wizard has his own panel.
     if (who === 'wizard') {
       const d = this.duilt;
@@ -2482,7 +2495,8 @@ export class Game {
 
   /** What the Stone King has to say to you — by the ring you bear. */
   speakToKing() {
-    const ring = this.duilt?.skyFallen && this.duilt.ring === 'black' ? 'victor' : this.duilt?.army.sworn ? 'sworn' : this.duilt?.ring ?? 'none';
+    if (this.offerPeace()) return; // LAUNCH-31
+    const ring = this.duilt?.war.settled ? 'settled' : this.duilt?.skyFallen && this.duilt.ring === 'black' ? 'victor' : this.duilt?.army.sworn ? 'sworn' : this.duilt?.ring ?? 'none';
     const lines = NEWS.king[ring] ?? NEWS.king.none;
     this.kingLine = ((this.kingLine ?? -1) + 1) % lines.length;
     const sky = this.skyOpen() ? skyAt(this.world.gen) : null;
@@ -2536,8 +2550,8 @@ export class Game {
 
   /**
    * Whether this world has the Sky Kingdom in it: every Duilt world. Owner,
-   * 27 November: "White ring does not have the city? Why?". The white path
-   * needs it for the Sky King's gifts (IMP-31); only the Black Ring fights it
+   * 27 November: "White ring does not have the city? Why?". The Sky path
+   * needs it for the Sky King's gifts (IMP-31); only the Stone Ring fights it
    * (skyHostile, the chains and the expedition check the ring themselves).
    */
   skyOpen() {
@@ -2555,7 +2569,7 @@ export class Game {
     const out = [];
     const stone = landmarksFor(gen).find((l) => l.kind === 'kingdom');
     if (stone && (d.sandbox || d.foundPlaces().some((p) => p.kind === 'kingdom'))) out.push({ kind: 'kingdom', name: 'Stone Kingdom', x: stone.x, z: stone.z });
-    if (this.skyOpen() && (d.sandbox || d.army.sworn || d.skyGiftDue())) {
+    if (this.skyOpen() && (d.sandbox || d.army.sworn || d.skyGiftDue() || d.skyPath.answer === 'returned')) {
       const s = skyAt(gen);
       out.push({ kind: 'sky', name: 'Sky Kingdom', x: s.x, z: s.z });
     }
@@ -2895,13 +2909,13 @@ export class Game {
     }
     this.sound?.lift();
     this.ui?.toast(ride.up
-      ? { kind: 'challenge', title: 'Up the chain to the Sky Kingdom', body: this.wanderers?.skyHostile() ? 'Its guards know the Black Ring. Bring down the Sky King in his palace.' : 'White marble and gold, a long way up' }
+      ? { kind: 'challenge', title: 'Up the chain to the Sky Kingdom', body: this.wanderers?.skyHostile() ? 'Its guards know the Stone Ring. Bring down the Sky King in his palace.' : 'White marble and gold, a long way up' }
       : { kind: 'challenge', title: 'Down to the anchor tower' });
   }
 
   // ---- going home in disguise (duilt/Suspicion.js) ----
 
-  /** In the full Sky armour, on the dark path, at the Sky Kingdom: disguised. */
+  /** In the full Sky armour, on the Stone path, at the Sky Kingdom: disguised. */
   disguised() {
     const d = this.duilt, gen = this.world?.gen;
     if (!d || d.sandbox || d.ring !== 'black' || d.skyFallen || !gen || d.disguisedAs() !== 'sky') return false;
@@ -2928,7 +2942,7 @@ export class Game {
         const got = d.giveSkyGift();
         if (got?.gave) {
           this.editedAt = Date.now();
-          this.ui?.toast({ kind: 'achievement', title: 'Gifts from the Sky King', body: 'For breaking the Stone Kingdom\'s raids: a sky sword, a set of sky armour and 20 gold ingots.' });
+          this.ui?.toast({ kind: 'achievement', title: 'Gifts from the Sky King', body: 'For ending the Stone Kingdom\'s war: a sky sword, a set of sky armour and 20 gold ingots.' });
         } else if (got?.full && !this.skyGiftAsked) {
           this.skyGiftAsked = true;
           this.ui?.toast({ kind: 'challenge', title: 'The Sky King has gifts for you', body: 'Make room for 5 pieces of gear and 20 gold ingots, and come back.' });
@@ -4297,7 +4311,7 @@ export class Game {
       if (this.duilt) {
         if(this.peerSession?.role!=='guest')this.duilt.tick(dt, { resting: this.restingAtHome(wasAt), regen: this.selectedItemId === 'dragon_axe' });
         this.feelHurt(dt);
-        // The White Ring (Phase 7c): faster on your feet, and a higher jump.
+        // The Sky Ring (Phase 7c): faster on your feet, and a higher jump.
         const white = this.duilt.ringWorn() === 'white';
         this.player.speedScale = this.duilt.hunger.speedFactor * this.duilt.skills.moveSpeed() * (white ? WHITE_RING_SPEED : 1)
           * (this.duilt.boosted('speed') ? COFFEE_SPEED : 1) * (this.duilt.boosted('p_speed') ? SPEED_POTION : 1) * (this.duilt.wearing('swift') ? SWIFT_SPEED : 1)
@@ -4351,7 +4365,7 @@ export class Game {
       this.collectFallen();
       this.tickCatapult(dt);
       this.fireflies.tick(dt, this.player.position, 1 - daylightAt(this.dayCycle.time).day, {
-        // The war won: the white god's light, across your settlement at night.
+        // The war won: the sky god's light, across your settlement at night.
         blessed: !!(this.duilt?.war.stage === 'won' && this.duilt.territory.contains(this.player.position.x, this.player.position.z)),
       });
       this.tickGuardian(dt);
@@ -4417,6 +4431,7 @@ export class Game {
       this.duilt.tickMarches();  // PLAY-12
     }
     this.tickAgeEvents(dt, playing);
+    this.tickSkyPath(dt, playing);
     this.dayCycle.apply(this.camera, this.horizon);
     this.sunShadows.update(this.shadeCentre(), this.dayCycle.sunDir, this.mesher.shadeChanges);
     this.updateAir(dt);
@@ -4559,8 +4574,10 @@ export class Game {
         onNews: (p, line) => this.ui.toast({ kind: 'challenge', title: `${p.name}, a messenger`, body: this.messengerTale() ?? line }),
         // Bandits (Phase 6b): hostile from Age 2, never in Creative.
         hostile: () => !!(this.duilt && !this.duilt.sandbox && this.duilt.age >= 3),
-        // The Stone Kingdom's guards (Phase 7e): the White Ring is their enemy.
-        kingdomHostile: () => !!(this.duilt && !this.duilt.sandbox && this.duilt.ring === 'white'),
+        // The Stone Kingdom's guards (Phase 7e): the Sky Ring is their enemy.
+        // Not once peace is made, nor in his own city while the King will talk about it (LAUNCH-31).
+        kingdomHostile: (p) => !!(this.duilt && !this.duilt.sandbox && this.duilt.ring === 'white' && !this.duilt.war.settled
+          && !(p?.landmark?.kind === 'kingdom' && this.duilt.canParley())),
         night: () => daylightAt(this.dayCycle.time).day < 0.3,
         stores: () => (this.duilt && !this.duilt.sandbox ? this.duilt.structures.stores() : [])
           .filter(({ store }) => store.heldIds().length)
@@ -4582,8 +4599,8 @@ export class Game {
         foes: () => [...(this.duilt?.defenders.soldiers ?? []), ...(this.duilt?.army.field ?? [])],
         villagers: () => (this.duilt && !this.duilt.sandbox ? this.duilt.settlers.people : []),
         onFoe: (p, soldier, hits) => this.soldierHit(p, soldier, hits),
-        // The Sky Kingdom: there while it stands, on the dark path (and in
-        // Creative, to look at); its people fight the Black Ring.
+        // The Sky Kingdom: there while it stands, on the Stone path (and in
+        // Creative, to look at); its people fight the Stone Ring.
         sky: () => this.skyNear(),
         // In the Sky armour they take you for one of their own — until they see through it.
         skyHostile: () => !!(this.duilt && !this.duilt.sandbox && this.duilt.ring === 'black' && !this.duilt.skyFallen && !this.unseen()),
@@ -4593,6 +4610,7 @@ export class Game {
     }
     if (this.duilt) this.duilt.dodging = () => (this.player?.dodgeTime ?? 0) > 0; // LAUNCH-35
     this.wanderers.hardness = () => this.duilt?.hardness ?? hardnessOf();
+    this.wanderers.captiveFreed = (fort, i) => !!this.duilt?.skyPath.isFree(fort, i); // LAUNCH-30
     this.syncRivals();
     // Your penned animals come back with the save, and join the wild ones.
     if (this.duilt && this.mobsHerdOf !== this.duilt) {
@@ -4666,7 +4684,7 @@ export class Game {
     const hit = this.hoverHit;
     const place = () => this.secondaryAction();
     const talker = this.talkTarget(hit);
-    if (talker) return { label: 'Talk', icon: 'person', run: () => this.talkTo(talker) };
+    if (talker) return { label: talker.who === 'captive' ? 'Free' : 'Talk', icon: 'person', run: () => this.talkTo(talker) };
     if (this.kingTarget(hit) || this.hermitTarget(hit)) return { label: 'Talk', icon: 'person', run: place };
     if (this.traderTarget(hit)) return { label: 'Trade', icon: 'bag', run: place };
     const horse = this.horseTarget(hit);
@@ -4852,7 +4870,7 @@ export class Game {
       ? (this.world.gen && liftAt(this.world.gen, hit.x, hit.y, hit.z)) || this.chainLift(hit.x, hit.y, hit.z) || 'nowhere' : null;
     const sw = this.duilt && !this.duilt.sandbox ? this.duilt.skyWar : null;
     if (lift && lift !== 'nowhere' && sw?.chains[skyFor(this.world.gen).towers.indexOf(lift.tower)]) lift = 'cut';
-    // An anchor tower's chain, on the dark path: Break cuts it.
+    // An anchor tower's chain, on the Stone path: Break cuts it.
     const chainLink = hit && hit.block === CHAIN && sw && this.duilt.ring === 'black' && !this.duilt.skyFallen && chainAt(this.world.gen, hit.x, hit.y, hit.z) >= 0;
     const sapling = hit && hit.block === SAPLING && this.duilt ? this.saplingHint(hit)
       : hit && this.duilt && isShelf(hit.block) ? 'Pantry Shelf · Place a jar on it, or open it' // FOOD-6

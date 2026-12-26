@@ -53,7 +53,7 @@ ok('dressed for its god: obsidian for the dark, marble for the white', cubeDesig
 // --- the god and his creatures --------------------------------------------------------------------------
 
 ok('the gods: huge, slow, heavy blows you can see coming', ['dark_god', 'white_god'].every((k) => WANDERERS[k].hp >= 500 && WANDERERS[k].windup && WANDERERS[k].god && WANDERERS[k].noKnock));
-ok('their creatures: shades for the dark god, seraphs for the white', WANDERERS.dark_god.minion === 'shade' && WANDERERS.white_god.minion === 'seraph' && WANDERERS.shade.hp && WANDERERS.seraph.hp);
+ok('their creatures: shades for the stone god, seraphs for the white', WANDERERS.dark_god.minion === 'shade' && WANDERERS.white_god.minion === 'seraph' && WANDERERS.shade.hp && WANDERERS.seraph.hp);
 {
   const world = new World({ sizeX: 128, sizeZ: 128, height: 40 });
   for (let x = 0; x < 128; x++) for (let z = 0; z < 128; z++) world.setBlock(x, 0, z, 3);
@@ -84,14 +84,14 @@ ok('their creatures: shades for the dark god, seraphs for the white', WANDERERS.
   const g = new DuiltGame({ world: new World({ sizeX: 16, sizeZ: 16, height: 16 }), scene: new THREE.Scene(), bus: null });
   ok('no way in without a ring', /ring/i.test(g.cubeRefuses()));
   g.ring = 'white';
-  ok('the white path: not till the war\'s won', /war/i.test(g.cubeRefuses()));
+  ok('the Sky path: not till the war\'s won', /war/i.test(g.cubeRefuses()));
   g.war.stage = 'won';
-  ok('then the way is open — to the dark god', g.cubeRefuses() === null && g.otherGod === 'dark');
+  ok('then the way is open — to the stone god', g.cubeRefuses() === null && g.otherGod === 'dark');
   const b = new DuiltGame({ world: new World({ sizeX: 16, sizeZ: 16, height: 16 }), scene: new THREE.Scene(), bus: null });
   b.ring = 'black';
-  ok('the dark path: not till the Sky Kingdom\'s down', /Sky Kingdom/.test(b.cubeRefuses()));
+  ok('the Stone path: not till the Sky Kingdom\'s down', /Sky Kingdom/.test(b.cubeRefuses()));
   b.skyFallen = true;
-  ok('then to the white god', b.cubeRefuses() === null && b.otherGod === 'white');
+  ok('then to the sky god', b.cubeRefuses() === null && b.otherGod === 'white');
   b.cube.beaten = true;
   ok('and not once he\'s beaten', /beaten/.test(b.cubeRefuses()));
   const back = new DuiltGame({ world: new World({ sizeX: 16, sizeZ: 16, height: 16 }), scene: new THREE.Scene(), bus: null });

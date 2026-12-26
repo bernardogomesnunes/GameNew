@@ -5,7 +5,7 @@ import { AGES, RINGS, ageIntro } from '../src/config/ages.js';
  * The ages get new names to fit the story (docs/history/plan-phase7-lore.md, 7j:
  * "for example 'Exile' … 'Reckoning'"): from being thrown down from the
  * sky to the reckoning with one of the two kingdoms. Each still says what
- * to build, and the last says it differently on the dark path, where no
+ * to build, and the last says it differently on the Stone path, where no
  * war is coming.
  */
 
@@ -24,8 +24,8 @@ ok('Bastion: the Stone Kingdom has heard of you', /Stone Kingdom/.test(AGES[7].i
 const keys = ['tree', 'forest', 'quarry', 'workshop', 'market', 'hall', 'shrine', 'mine', 'walls', 'village', 'peoples', 'Sanctuary'];
 ok('each still says what to do', AGES.every((a, i) => new RegExp(keys[i]).test(a.intro)));
 const R = AGES.find((a) => a.name === 'Reckoning');
-ok('the Reckoning on the white path, or with no ring: the Stone Kingdom is coming', ageIntro(R.age, 'white') === R.intro && ageIntro(R.age, null) === R.intro && /ten rounds/.test(R.intro));
-ok('on the dark path: no war — take back the sky', ageIntro(R.age, 'black') !== R.intro && /take back the sky/.test(ageIntro(R.age, 'black')) && !/ten rounds/.test(ageIntro(R.age, 'black')));
+ok('the Reckoning on the Sky path, or with no ring: the Stone Kingdom is coming', ageIntro(R.age, 'white') === R.intro && ageIntro(R.age, null) === R.intro && /ten rounds/.test(R.intro));
+ok('on the Stone path: no war — take back the sky', ageIntro(R.age, 'black') !== R.intro && /take back the sky/.test(ageIntro(R.age, 'black')) && !/ten rounds/.test(ageIntro(R.age, 'black')));
 ok('the other ages read the same on either path', AGES.filter((a) => a !== R).every((a) => ageIntro(a.age, 'black') === ageIntro(a.age, 'white')));
 ok('every line fits a phone\'s toast', AGES.every((a) => a.intro.length <= 145 && (a.introDark ?? '').length <= 145));
 const ui = readFileSync(new URL('../src/ui/UIManager.js', import.meta.url), 'utf8');

@@ -53,7 +53,7 @@ ok('with towers taller than the walls at the corners', [DARK_STONE, DARK_BRICK].
 ok('and a gate through the south wall', block(0, 2, CITY_HALF) === AIR && block(0, 2, CITY_HALF - 1) === AIR && block(0, 6, CITY_HALF) === GOLD_TRIM);
 ok('a street from the gate to the keep', [30, 10, -5].every((z) => block(0, -1, z) === 210));
 ok('the keep, with a throne in it', block(0, 1, -34) === GOLD_TRIM && block(-9, 10, -20) !== undefined);
-ok('the dark god\'s temple, with a heart of Nightstone on its altar', count(NIGHTSTONE) === 1);
+ok('the stone god\'s temple, with a heart of Nightstone on its altar', count(NIGHTSTONE) === 1);
 ok(`beds in the barracks (${k.blocks.filter(([dx, , dz, id]) => isBedFoot(id) && dx >= 14 && dz <= -6 && dz >= -16).length})`, k.blocks.filter(([dx, , dz, id]) => isBedFoot(id) && dx >= 14 && dz <= -6 && dz >= -16).length >= 6);
 ok('a market square of calçada waves', count(WAVE) > 200);
 ok(`chests in the armoury and the stalls (${k.blocks.filter((b) => isChest(b[3])).length})`, k.blocks.filter((b) => isChest(b[3])).length >= 7 && LOOT.kingdom?.items.length >= 6);
@@ -116,11 +116,11 @@ ok('and from anything you\'ve built — a changed chunk shows as it really is', 
   const hits = [];
   w.onAttack = (p, n) => hits.push(n);
   for (let i = 0; i < 120; i++) w.think(guards[0], 1 / 30, player);
-  ok('to anyone without the White Ring the guards keep watch', hits.length === 0);
+  ok('to anyone without the Sky Ring the guards keep watch', hits.length === 0);
   hostile = true;
   for (let i = 0; i < 120; i++) { w.think(guards[0], 1 / 30, player); w.move(guards[0], 1 / 30); }
   // A blow's weight varies (Wanderers.blow): its weight give or take a quarter, a heavy one twice that.
-  ok(`to the White Ring they're enemies (${hits.length} blows)`, hits.length >= 1 && hits.every((n) => n >= WANDERERS.guard.hits - 1 && n <= (WANDERERS.guard.hits + 1) * 2));
+  ok(`to the Sky Ring they're enemies (${hits.length} blows)`, hits.length >= 1 && hits.every((n) => n >= WANDERERS.guard.hits - 1 && n <= (WANDERERS.guard.hits + 1) * 2));
   guards[0].hp = 1;
   w.think(guards[0], 1 / 30, player);
   ok('and a guard never runs', guards[0].speed !== WANDERERS.guard.run || guards[0].target == null || Math.hypot(guards[0].target.x - player.x, guards[0].target.z - player.z) < 3);
@@ -130,7 +130,7 @@ ok('and from anything you\'ve built — a changed chunk shows as it really is', 
 }
 ok('he speaks to you by the ring you bear', ['none', 'white', 'black'].every((r) => NEWS.king[r]?.length >= 2)
   && /if \(this\.kingTarget\(\)\) return void this\.speakToKing\(\)/.test(game) && /NEWS\.king\[ring\]/.test(game));
-ok('the guards are the White Ring\'s enemy', /kingdomHostile: \(\) => !!\(this\.duilt && !this\.duilt\.sandbox && this\.duilt\.ring === 'white'\)/.test(game));
+ok('the guards are the Sky Ring\'s enemy', /kingdomHostile: \(\) => !!\(this\.duilt && !this\.duilt\.sandbox && this\.duilt\.ring === 'white'\)/.test(game));
 ok('messengers talk of it, and it goes on the map when you find it', NEWS.kingdom?.length >= 2 && PLACE_NAMES.kingdom === 'The Stone Kingdom');
 
 process.exit(f ? 1 : 0);

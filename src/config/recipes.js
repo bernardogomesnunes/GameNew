@@ -1498,18 +1498,18 @@ RECIPES.push(
   { id: 'chain', name: 'Chain', station: 'hand', age: 5, inputs: { iron_ingot: 1 }, output: { id: 'chain', count: 4 }, batch: 4, blurb: 'Iron links, a block of them at a time. Hang a lantern from it.' },
   { id: 'war_horn', name: 'War Horn', station: 'hand', age: 10, inputs: { hide: 2, gold: 1, planks: 1 }, output: { id: 'war_horn', count: 1 }, blurb: 'Sound it and the Stone Kingdom\'s next round comes now, not when it likes. After the war is won, it calls rounds past the tenth.' },
   { id: 'holy_water', name: 'Holy Water', station: 'temple', tier: 1, age: 4, inputs: { glass: 1, devotion: 1 }, output: { id: 'holy_water', count: 2 }, batch: 4, blurb: 'Blessed at a chapel or better. Drink it to heal four hearts.' },
-  // CRAFT3D-5 (owner: "Crafting the dark and white ring would be nice to have
+  // CRAFT3D-5 (owner: "Crafting the dark and sky ring would be nice to have
   // this mechanic too in the forge"): the same rings hammered at a forge, once
   // a temple has been raised to its fourth level (DuiltGame's `locked`).
   {
-    id: 'ring_white_forge', name: 'Forge the White Ring', station: 'forge', age: 4, ring: 'white', needsTemple: 4,
+    id: 'ring_white_forge', name: 'Forge the Sky Ring', station: 'forge', age: 4, ring: 'white', needsTemple: 4,
     inputs: { sunstone: 3, gold: 4, devotion: 12 }, output: { id: 'ring_white', count: 1 },
-    blurb: 'Hammered on the anvil. Gold and Sunstone: you move faster and jump higher. The Black Ring is closed to you after.',
+    blurb: 'Hammered on the anvil. Gold and Sunstone: you move faster and jump higher. The Stone Ring is closed to you after.',
   },
   {
-    id: 'ring_black_forge', name: 'Forge the Black Ring', station: 'forge', age: 4, ring: 'black', needsTemple: 4,
+    id: 'ring_black_forge', name: 'Forge the Stone Ring', station: 'forge', age: 4, ring: 'black', needsTemple: 4,
     inputs: { nightstone: 3, obsidian: 4, devotion: 12 }, output: { id: 'ring_black', count: 1 },
-    blurb: 'Hammered on the anvil. Obsidian and Nightstone: a dark spark hurts whoever strikes you. The White Ring is closed to you after.',
+    blurb: 'Hammered on the anvil. Obsidian and Nightstone: a dark spark hurts whoever strikes you. The Sky Ring is closed to you after.',
   },
   // IMP-45: the best weapon in the game, from what dragons shed.
   { id: 'dragon_axe', name: 'Dragon Axe', station: 'forge', age: 8, inputs: { dragon_scale: 6, dragon_claw: 3, diamond: 2, wood: 2 }, output: { id: 'dragon_axe', count: 1 },

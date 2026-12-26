@@ -28,6 +28,8 @@ export const OUTFITS = {
   sky_guard: { hat: 'helm', plume: 0xfafafa, gear: 'spear' },
   royal_guard: { hat: 'helm', plume: 0xc0392b, gear: 'spear', gearColour: 0xe8c04f },
   sky_king: { hat: 'crown', cape: 0x3a5aa8, beard: 0xece6d8, gear: 'sword', gearColour: 0xe8c04f },
+  sky_visitor: { hat: 'crown', cape: 0x3a5aa8, beard: 0xece6d8, gear: 'sword', gearColour: 0xe8c04f }, // LAUNCH-29
+  sky_escort: { hat: 'helm', plume: 0xc0392b, gear: 'spear', gearColour: 0xe8c04f },
   // Out in the world.
   bandit: { hat: 'hood', hatColour: 0x2f2925, gear: 'sword' },
   wizard: { hat: 'wizard', hatColour: 0x3e2a6b, cape: 0x4a3578, beard: 0xe6e2da, gear: 'staff' }, // WIZ-2

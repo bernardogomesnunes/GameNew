@@ -542,7 +542,7 @@ export function renderLoop(name, rand) {
 /**
  * The music's instruments, each made once at A3 (220 Hz) and moved to any
  * note by playback rate. Soft and dark on purpose: a warm pluck, a pad that
- * breathes in and out, and — for the dark path — a low bell.
+ * breathes in and out, and — for the Stone path — a low bell.
  */
 export const BASE_NOTE = 57; // A3, in MIDI
 export const INSTRUMENTS = {

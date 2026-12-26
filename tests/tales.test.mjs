@@ -32,8 +32,8 @@ ok('a shrine raised: a god will answer', told('messenger', at({ age: 4, temple: 
 ok('Age 5: the two kings', told('messenger', at({ age: 5 })).includes('m_kings'));
 const w = told('messenger', at({ age: 10, temple: 4, ring: 'white', war: 'fighting' }));
 const b = told('messenger', at({ age: 10, temple: 4, ring: 'black', war: 'truce' }));
-ok('the White Ring: the Stone Kingdom\'s forges, its army on the road', w.includes('m_white') && w.includes('m_war') && !w.includes('m_black'));
-ok('the Black Ring: the Stone King waits at his altar', b.includes('m_black') && !b.includes('m_white') && !b.includes('m_war'));
+ok('the Sky Ring: the Stone Kingdom\'s forges, its army on the road', w.includes('m_white') && w.includes('m_war') && !w.includes('m_black'));
+ok('the Stone Ring: the Stone King waits at his altar', b.includes('m_black') && !b.includes('m_white') && !b.includes('m_war'));
 ok('sworn: the Sky Kingdom doubles its guard; your guardian talked of', told('messenger', at({ age: 6, ring: 'black', sworn: true, guardian: true })).join().match(/m_sworn.*m_guardian/));
 ok('and after: the rounds won, or the island fallen', told('messenger', at({ age: 6, ring: 'white', war: 'won' })).includes('m_won') && told('messenger', at({ age: 6, ring: 'black', sworn: true, skyFallen: true })).includes('m_fallen'));
 

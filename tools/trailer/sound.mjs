@@ -26,7 +26,7 @@ export function soundtrack(cut, end) {
   const finish = t;
 
   // The tune: the day's scale, an eight-note figure over a chord a bar, then
-  // the dark path's for the war, and home again for the sky.
+  // the Stone path's for the war, and home again for the sky.
   const beat = 0.375;
   const tune = (mood, from, to, chords, figure, vel) => {
     for (let bar = 0; from + bar * beat * 4 < to - 0.2; bar++) {

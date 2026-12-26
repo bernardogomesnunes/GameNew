@@ -241,7 +241,7 @@ export class DuiltUI {
           not an answer — the answer used to be a title attribute, which is a
           hover on a desktop and nothing whatsoever on a phone.
         -->
-        <!-- Your army, on the dark path: how many, what they're doing, and
+        <!-- Your army, on the Stone path: how many, what they're doing, and
              a tap for the command wheel — follow, hold, attack, a line. -->
         <button type="button" class="vital" id="vital-army" title="Your army" hidden>
           <span class="vital-icon">⚔</span>
@@ -1942,17 +1942,20 @@ export class DuiltUI {
    * what is actually standing in the world rather than congratulating you in
    * the abstract: the buildings are the record of what you did.
    */
-  /** How your path ended, told in a few lines: the dark path's conquest, or the white path's defence. */
+  /** How your path ended, told in a few lines: the Stone path's conquest, or the Sky path's defence. */
   endingStory(d) {
     const story = d.skyFallen && d.ring === 'black' && d.skyWar?.yielded
       ? ['The Sky Kingdom has yielded.', 'You cut its four great chains, and it sank lower day by day, until its King came down from his throne and gave up the island you fell from.',
-        'The Stone King has named you Lord of the Sky. The dark god has what he wanted — and so, for now, do you.']
+        'The Stone King has named you Lord of the Sky. The stone god has what he wanted — and so, for now, do you.']
       : d.skyFallen && d.ring === 'black'
       ? ['The Sky King is fallen.', 'The island you fell from now hangs over land that answers to you. Its white halls are quiet; its chains run down to towers your warriors hold.',
-        'The Stone King has named you Lord of the Sky. The dark god has what he wanted — and so, for now, do you.']
+        'The Stone King has named you Lord of the Sky. The stone god has what he wanted — and so, for now, do you.']
+      : d.war?.stage === 'won' && d.war.settled
+        ? ['The war is over.', 'You freed the captives of a Stone fort, and paid its King for peace. His army went home.',
+          'Above your settlement at night, the sky god\'s fireflies drift — his blessing on the land you held.']
       : d.war?.stage === 'won'
         ? ['The Ten Rounds are over.', 'Ten times the Stone Kingdom came for you, and ten times it went home with nothing. Your walls stand; your people sleep easy.',
-          'Above your settlement at night, the white god\'s fireflies drift — his blessing on the land you held.',
+          'Above your settlement at night, the sky god\'s fireflies drift — his blessing on the land you held.',
           d.war.best ? `The King\'s captains have come back for you since. The highest round you have beaten is ${d.war.best}.` : 'The King\'s captains would still like a word. Sound a war horn if you want them back.']
         : null;
     if (!story) return '';
@@ -1996,8 +1999,8 @@ export class DuiltUI {
     }
     const sub = this.q('#finish-sub');
     const dark = d.skyFallen && d.ring === 'black';
-    if (sub) sub.textContent = dark ? 'The dark path, to its end.' : d.war?.stage === 'won' ? 'The white path, to its end.' : 'Six ages, from thirty-two blocks to the whole map.';
-    // The dark path can end before the last age is done: then there's still that to do.
+    if (sub) sub.textContent = dark ? 'The Stone path, to its end.' : d.war?.stage === 'won' ? 'The Sky path, to its end.' : 'Six ages, from thirty-two blocks to the whole map.';
+    // The Stone path can end before the last age is done: then there's still that to do.
     const allAges = d.age >= FINAL_AGE && d.ageComplete();
 
     const byType = new Map();

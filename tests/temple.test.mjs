@@ -155,7 +155,7 @@ function shrine() {
   const white = RECIPES.find((r) => r.id === 'ring_white_forge'), black = RECIPES.find((r) => r.id === 'ring_black_forge');
   ok('the forge makes the rings, once a High Temple stands', white.station === 'forge' && black.station === 'forge' && white.needsTemple === 4 && black.needsTemple === 4);
   ok('and the temple has no ring recipe', !RECIPES.some((r) => r.station === 'temple' && r.ring));
-  ok('the White Ring from Sunstone and gold, the Black from Nightstone and obsidian, both with devotion',
+  ok('the Sky Ring from Sunstone and gold, the Black from Nightstone and obsidian, both with devotion',
     white.inputs.sunstone && white.inputs.gold && white.inputs.devotion && black.inputs.nightstone && black.inputs.obsidian && black.inputs.devotion);
   ok('and they are worn in the ring slot', ['ring_white', 'ring_black'].every((id) => ITEMS_BY_ID.get(id).wears === 'ring'));
 }
@@ -183,11 +183,11 @@ function shrine() {
   raiseHighTemple();
 
   const forged = g.crafting.craft('ring_white_forge', 1, { atStations: atForge });
-  ok('at the forge, with a High Temple raised, the White Ring is forged', forged.ok && g.inventory.countOf('ring_white') === 1 && g.ring === 'white');
+  ok('at the forge, with a High Temple raised, the Sky Ring is forged', forged.ok && g.inventory.countOf('ring_white') === 1 && g.ring === 'white');
   const other = g.crafting.craft('ring_black_forge', 1, { atStations: atForge });
-  ok(`and the Black Ring is closed for good (${other.reason})`, !other.ok && g.inventory.countOf('ring_black') === 0);
+  ok(`and the Stone Ring is closed for good (${other.reason})`, !other.ok && g.inventory.countOf('ring_black') === 0);
   const avail = g.crafting.available(4, { station: null, atStations: atForge }).find((r) => r.id === 'ring_black_forge');
-  ok('the bench says so too', !avail.ok && /White Ring/.test(avail.reason));
+  ok('the bench says so too', !avail.ok && /Sky Ring/.test(avail.reason));
 
   // Wear it.
   g.wear(g.inventory.slots.findIndex((s) => s?.id === 'ring_white'));
@@ -206,8 +206,8 @@ function shrine() {
 
 // --- in the game ---------------------------------------------------------------------------
 
-ok('the White Ring makes you faster and jump higher', /white \? WHITE_RING_SPEED : 1/.test(game) && /this\.player\.jumpScale = white \? WHITE_RING_JUMP : 1/.test(game));
-ok('the Black Ring sparks back at a bandit that hits you', /ringWorn\(\) === 'black'[\s\S]{0,120}this\.wanderers\.hit\(p, BLACK_RING_SPARK/.test(game));
+ok('the Sky Ring makes you faster and jump higher', /white \? WHITE_RING_SPEED : 1/.test(game) && /this\.player\.jumpScale = white \? WHITE_RING_JUMP : 1/.test(game));
+ok('the Stone Ring sparks back at a bandit that hits you', /ringWorn\(\) === 'black'[\s\S]{0,120}this\.wanderers\.hit\(p, BLACK_RING_SPARK/.test(game));
 ok('forging one is announced', /this\.bus\.on\('ring:forged'/.test(game));
 ok('holy water is drunk with Break', /holy_water: 'drinkSelected'/.test(game));
 

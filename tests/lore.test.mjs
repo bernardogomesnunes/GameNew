@@ -30,9 +30,9 @@ ok('every locked page says where to look', LORE.every((p) => p.id === 'fall' || 
   d.heard.add('m_stone');
   ok('a messenger on the Stone Kingdom\'s patrols', pages(d).includes('stone'));
   d.ring = 'black';
-  ok('the Black Ring: the dark god, and you know where the Sky Kingdom is', pages(d).includes('dark_god') && !pages(d).includes('white_god'));
+  ok('the Stone Ring: the stone god, and you know where the Sky Kingdom is', pages(d).includes('dark_god') && !pages(d).includes('white_god'));
   const k = loreKnowledge(d);
-  ok('pages read differently on the dark path', /your ally/.test(LORE.find((p) => p.id === 'stone').text(k)) && /Your god/.test(LORE.find((p) => p.id === 'dark_god').text(k)));
+  ok('pages read differently on the Stone path', /your ally/.test(LORE.find((p) => p.id === 'stone').text(k)) && /Your god/.test(LORE.find((p) => p.id === 'dark_god').text(k)));
   d.army.swear(0);
   ok('sworn: the four chains', pages(d).includes('chains'));
   d.skyFallen = true;
@@ -44,7 +44,7 @@ ok('every locked page says where to look', LORE.every((p) => p.id === 'fall' || 
   d.ring = 'white';
   d.war.stage = 'won';
   const k = loreKnowledge(d);
-  ok('the white path: the white god, the Stone Kingdom (at war with you), its own ending', pages(d).includes('white_god') && pages(d).includes('stone') && /fireflies/.test(LORE.find((p) => p.id === 'end').text(k)));
+  ok('the Sky path: the sky god, the Stone Kingdom (at war with you), its own ending', pages(d).includes('white_god') && pages(d).includes('stone') && /fireflies/.test(LORE.find((p) => p.id === 'end').text(k)));
 }
 ok('every page has words, before the end (whose page waits for it)', LORE.filter((p) => p.id !== 'end').every((p) => p.text(loreKnowledge(fresh())).length > 20));
 

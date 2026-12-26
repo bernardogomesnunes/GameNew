@@ -31,7 +31,7 @@ import { freshnessBar } from './freshness.js';
 import { glyphSvg } from '../config/glyphs.js';
 import { blockIcon, itemIcon } from '../config/cubes.js';
 import { goalBands, secretGoals, ACHIEVEMENTS_BY_ID } from '../config/achievements.js';
-import { ageIntro } from '../config/ages.js';
+import { ageIntro, ageName } from '../config/ages.js';
 import { CHALLENGES_BY_ID } from '../config/challenges.js';
 import { menuFor, MENU_BY_ID, workshopAllowed } from '../config/menu.js';
 import { ACTIONS, DEFAULT_CONTROLS, FOV_RANGE, SENSITIVITY_RANGE, rebind, keyLabel, touchLayoutClasses, SOUND_PARTS } from '../config/controls.js';
@@ -1520,7 +1520,7 @@ export class UIManager {
       this.buildHotbar();
     });
     this.bus.on('achievement:unlock', (a) => {
-      this.toast({ kind: 'achievement', title: `${a.icon} ${a.secret ? 'Secret found' : 'Achievement'}: ${a.name}`, body: a.description });
+      this.toast({ kind: 'achievement', title: `${a.icon} ${a.secret ? 'Secret found' : 'Achievement'}: ${a.nameFor?.(this.game.duilt) ?? a.name}`, body: a.descriptionFor?.(this.game.duilt) ?? a.description });
     });
     this.bus.on('challenge:complete', (c) => {
       this.toast({ kind: 'challenge', title: 'Challenge complete!', body: c.description });
@@ -2088,7 +2088,7 @@ export class UIManager {
       return `
         <div class="goal-band">
           <div class="goal-band-head">
-            <span>Age ${band.age} \u00b7 ${escapeHtml(band.name)}</span>
+            <span>Age ${band.age} \u00b7 ${escapeHtml(ageName(band.age, this.game.duilt?.ring) ?? band.name)}</span>
             <span class="goal-band-count">${met} / ${band.goals.length}</span>
           </div>
           <p class="goal-band-intro">${escapeHtml(ageIntro(band.age, this.game.duilt?.ring) ?? '')}</p>
@@ -2100,10 +2100,10 @@ export class UIManager {
               <div class="ach-icon">${g.icon}</div>
               <div class="ach-body">
                 <div class="ach-name">
-                  <span class="ach-num">${i + 1}.</span> ${escapeHtml(g.name)}
+                  <span class="ach-num">${i + 1}.</span> ${escapeHtml(g.nameFor?.(d) ?? g.name)}
                   ${progress ? `<span class="ach-progress">${progress}</span>` : ''}
                 </div>
-                <div class="ach-desc">${escapeHtml(g.description)}</div>
+                <div class="ach-desc">${escapeHtml(g.descriptionFor?.(d) ?? g.description)}</div>
               </div>
               ${isDone ? '<span class="ach-done" aria-label="Done">✓</span>' : ''}
             </div>`;
@@ -2250,7 +2250,7 @@ export class UIManager {
       return `<div class="lore-count">${title}: ${mine.filter((t) => t.status === 'heard').length} of ${mine.length}</div>${mine.map((t) => (t.status === 'heard'
         ? `<div class="lore-page tale"><p>${escapeHtml(t.line)}</p></div>`
         : `<div class="lore-page tale locked${t.status === 'now' ? ' now' : ''}"><p>${escapeHtml(t.status === 'now' ? now[who] : t.hint)}</p></div>`)).join('')}`;
-    }).join('') + '<p class="dim lore-foot">One world never hears them all. Some belong to the white path, and some to the dark.</p>';
+    }).join('') + '<p class="dim lore-foot">One world never hears them all. Some belong to the Sky side, and some to the Stone side.</p>';
   }
 
   renderLore() {
@@ -2272,7 +2272,7 @@ export class UIManager {
         ? `<div class="lore-page">
             <div class="lore-head"><span class="lore-icon">${page.icon}</span>${escapeHtml(page.title)}</div>
             <p>${escapeHtml(page.text(k))}</p>
-            ${page.replay ? `<button class="secondary lore-replay" data-replay="${page.replay}">${page.replay === 'intro' ? 'Watch the opening again' : 'Watch the ending again'}</button>` : ''}
+            ${page.replay ? `<button class="secondary lore-replay" data-replay="${page.replay}">${{ intro: 'Watch the opening again', answer: 'Watch his visit again' }[page.replay] ?? 'Watch the ending again'}</button>` : ''}
           </div>`
         : `<div class="lore-page locked">
             <div class="lore-head"><span class="lore-icon">?</span>Unknown</div>
@@ -2280,7 +2280,7 @@ export class UIManager {
           </div>`)).join('') + this.talesHtml(d);
     for (const b of list.querySelectorAll('[data-replay]')) {
       b.addEventListener('click', () => {
-        const scenes = b.dataset.replay === 'intro' ? INTRO : ENDINGS[k.ending];
+        const scenes = b.dataset.replay === 'intro' ? INTRO : ENDINGS[b.dataset.replay === 'answer' ? k.state.skyAnswer : k.ending];
         this.story.play(scenes, { last: 'Close', onDone: () => this.openPanel('panel-stats') });
       });
     }

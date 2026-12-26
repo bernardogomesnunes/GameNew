@@ -33,7 +33,7 @@ export const WANDERERS = {
   },
   // The Stone Kingdom's people (Phase 7e): guards at their posts, and the
   // King on his throne. Guards stand their ground — they never run — and
-  // only fight the bearer of the White Ring, or anyone who strikes one.
+  // only fight the bearer of the Sky Ring, or anyone who strikes one.
   guard: {
     noun: 'a guard of the Stone Kingdom',
     about: 'a guard of the Stone Kingdom — keeping watch',
@@ -56,7 +56,7 @@ export const WANDERERS = {
     speed: 0,
     roam: 0,
   },
-  // The Sky Kingdom's people (the dark path — world/skyKingdom.js): white
+  // The Sky Kingdom's people (the Stone path — world/skyKingdom.js): white
   // and gold, on the floating island. They fight the bearer of the Black
   // Ring on sight; nobody else ever sees them.
   sky_guard: {
@@ -87,7 +87,7 @@ export const WANDERERS = {
     speed: 1.3,
     roam: 1,
     // Tuned against a simulated fight: the best sword, full armour and the
-    // Black Ring should usually win alone, if not by much; less needs your
+    // Stone Ring should usually win alone, if not by much; less needs your
     // army, or cleverer fighting.
     hp: 28,
     hits: 3,
@@ -118,6 +118,12 @@ export const WANDERERS = {
     fleeBelow: -1,
     drops: { gold: [12, 20], sunstone: [1, 2] },
   },
+  // LAUNCH-29: the Sky King come down to see you, and the two guards with him.
+  // No hp: nobody strikes them. Game moves them (game/GameSkyPath.js).
+  sky_visitor: { noun: 'the Sky King', about: 'the Sky King, come down to see you', colours: [0xf7f3e6], helm: 0xe8c04f, speed: 0, roam: 0 },
+  sky_escort: { noun: 'a royal guard', about: 'a royal guard, at the Sky King\'s side', colours: [0xf7f3e6], helm: 0xe8c04f, speed: 0, roam: 0 },
+  // LAUNCH-30: held in a Stone Kingdom fort until you free them. No hp either.
+  captive: { noun: 'a captive', about: 'a captive of the Stone Kingdom', colours: [0x8a7a68, 0x77705f], speed: 3.4, roam: 0 },
   bandit: {
     noun: 'a bandit', one: 'a bandit', many: 'bandits',
     about: 'a bandit — watching you from the camp',
@@ -226,7 +232,7 @@ export const WANDERERS = {
   // choose. Huge in strength, slow, heavy blows raised where you can see
   // them; every so often they call their creatures, faster when they're hurt.
   dark_god: {
-    noun: 'the dark god', about: 'the dark god', aboutHostile: 'the dark god — beat him, or take his stash and run',
+    noun: 'the stone god', about: 'the stone god', aboutHostile: 'the stone god — beat him, or take his stash and run',
     colours: [0x1d1a22], helm: 0x2a2430,
     speed: 2.2, roam: 4,
     hp: 600, hits: 6, reach: 2.6, every: 1.6, windup: 0.8,
@@ -235,7 +241,7 @@ export const WANDERERS = {
     drops: { coin: [400, 600], diamond: [3, 6], nightstone: [2, 4] },
   },
   white_god: {
-    noun: 'the white god', about: 'the white god', aboutHostile: 'the white god — beat him, or take his stash and run',
+    noun: 'the sky god', about: 'the sky god', aboutHostile: 'the sky god — beat him, or take his stash and run',
     colours: [0xf4efe2], helm: 0xe8c04f,
     speed: 2.2, roam: 4,
     hp: 600, hits: 6, reach: 2.6, every: 1.6, windup: 0.8,
@@ -244,13 +250,13 @@ export const WANDERERS = {
     drops: { coin: [400, 600], diamond: [3, 6], sunstone: [2, 4] },
   },
   shade: {
-    noun: 'a shade', about: 'a shade of the dark god', aboutHostile: 'a shade of the dark god — hit to fight',
+    noun: 'a shade', about: 'a shade of the stone god', aboutHostile: 'a shade of the stone god — hit to fight',
     colours: [0x2a2430, 0x231f2a], helm: 0x16131a,
     speed: 2.6, roam: 6, hp: 22, hits: 3, reach: 1.8, every: 1.2, aggro: 70, run: 3.6, fleeBelow: -1, leash: 400,
     drops: { coin: [2, 6] },
   },
   seraph: {
-    noun: 'a seraph', about: 'a seraph of the white god', aboutHostile: 'a seraph of the white god — hit to fight',
+    noun: 'a seraph', about: 'a seraph of the sky god', aboutHostile: 'a seraph of the sky god — hit to fight',
     colours: [0xf6f1df, 0xeef0f5], helm: 0xe8c04f,
     speed: 2.6, roam: 6, hp: 22, hits: 3, reach: 1.8, every: 1.2, aggro: 70, run: 3.6, fleeBelow: -1, leash: 400,
     drops: { coin: [2, 6] },
@@ -416,10 +422,12 @@ export const NEWS = {
   // What the Stone King says to you, by the ring you bear (Phase 7e).
   king: {
     none: ['Who are you, to walk into my city unbidden? Go home, little builder.', 'Bear no ring and you are nothing to me. Come back when a god has looked at you.'],
-    white: ['The White Ring. I know that light — my army will come for it, round after round.', 'You wear the sky\'s gold in my hall? Leave, while my guards let you.'],
-    black: ['The Black Ring... so the dark god looked at you too. Swear to him in my temple and my warriors are yours.', 'Kneel at the altar of Nightstone, ring-bearer. Then we will talk of armies.'],
+    white: ['The Sky Ring. I know that light — my army will come for it, round after round.', 'You wear the sky\'s gold in my hall? Leave, while my guards let you.', 'Peace? I hold forts and captives, little builder. Open one of my forts and I may listen.'],
+    // Peace made with him (LAUNCH-31).
+    settled: ['You paid for your peace, and you have it. My army stays home.', 'I wanted the sky. I settled for your gold. Do not make me count it again.'],
+    black: ['The Stone Ring... so the stone god looked at you too. Swear to him in my temple and my warriors are yours.', 'Kneel at the altar of Nightstone, ring-bearer. Then we will talk of armies.'],
     // The Sky Kingdom fallen: you, Lord of the Sky.
-    victor: ['Lord of the Sky! The island you fell from hangs at your feet. My halls are open to you, always.', 'They will sing of this in the deep halls for a thousand years: the one who fell from the sky, and brought down its King.', 'The white god is silent at last. Rule your island well, my lord — and remember who gave you the army that took it.'],
+    victor: ['Lord of the Sky! The island you fell from hangs at your feet. My halls are open to you, always.', 'They will sing of this in the deep halls for a thousand years: the one who fell from the sky, and brought down its King.', 'The sky god is silent at last. Rule your island well, my lord — and remember who gave you the army that took it.'],
     sworn: ['A thousand of my warriors march under your banner. Feed them, and they will follow you to the sky itself.', 'The Sky Kingdom hangs on its chains, far to the {dir} — look for its light low in the sky. Bring it down, and I will honour you above every lord I have.', 'Its anchor towers stand on the ground under it, each with a lift up the chain. Its King sits in the palace in the middle. Go to the {dir}.'],
   },
   tribe: [
@@ -432,7 +440,8 @@ export const NEWS = {
   ],
   outpost: [
     'The Stone Kingdom has a fort out to the {dir}. Dark walls, black banners. They say its armoury is full.',
-    'Soldiers in dark iron at a fort to the {dir}. Don\'t go near it wearing anything white.',
+    'Soldiers in dark iron at a fort to the {dir}. Don\'t go near it wearing the sky\'s gold.',
+    'They hold people in the Stone Kingdom\'s fort to the {dir}. You can hear them from the road.',
   ],
   caravan: [
     'Dune caravans are camped far out to the {dir}. They carry rare wares, but their guards watch closely.',

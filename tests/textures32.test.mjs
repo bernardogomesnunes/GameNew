@@ -153,7 +153,7 @@ function leanings(id) {
   ok('obsidian is purple-black', ob.L < 20 && ob.a > 8 && ob.b < -8);
   ok('dark calçada is a true black: darkest of them, and neutral', dc.L < 12 && chroma(BLOCKS_BY_ID.get(CALCADA_DARK).color) < 5
     && [ds, db, ob].every((o) => o.L > dc.L));
-  ok('and every one of them is still dark, as befits the dark path', [ds, db, ob, dc].every((o) => o.L < 45));
+  ok('and every one of them is still dark, as befits the Stone path', [ds, db, ob, dc].every((o) => o.L < 45));
   // Their textures differ in pattern as well as colour.
   ok('dark stone and dark brick are laid differently', blockTexture(BLOCKS_BY_ID.get(DARK_STONE)).laid.course === 16 && blockTexture(BLOCKS_BY_ID.get(DARK_BRICK)).laid.course === 8);
   ok('obsidian has a sheen', !!blockTexture(BLOCKS_BY_ID.get(14)).sheen);

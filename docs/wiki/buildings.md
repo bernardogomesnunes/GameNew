@@ -356,7 +356,7 @@ Somewhere to pray. Offerings and worshippers turn into devotion, and devotion in
 | 4 | A Great Temple | 2.4 Devotion | — | 15 Devotion |
 | 5 | The High Temple | 3.2 Devotion | — | 25 Devotion |
 
-### White Sanctuary
+### Sky Sanctuary
 
 Open marble and light, under the sky. Raising it calls the white guardian — a great stag of light.
 
@@ -365,7 +365,7 @@ Open marble and light, under the sky. Raising it calls the white guardian — a 
 
 See the building panel for its purpose and claim requirements.
 
-### Black Sanctuary
+### Stone Sanctuary
 
 Obsidian round a pit. Raising it calls the black guardian — a beast of shadow.
 

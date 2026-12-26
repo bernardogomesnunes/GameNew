@@ -14,7 +14,7 @@ import { HIT_CAUSES } from '../src/config/armour.js';
 import { itemIcon } from '../src/config/cubes.js';
 
 /**
- * The war (the White path's Ten Rounds), as it was settled in the playtest:
+ * The war (the Sky path's Ten Rounds), as it was settled in the playtest:
  * "let's keep blocking leaving the area until age 6, and increase just a
  * little bit the range, starting on 32 but going higher than 256, and when
  * we hit it we get attacked, even if we didn't craft the ring — that's the
@@ -106,7 +106,7 @@ ok('hurt by the army is its own cause, and armour takes it', HIT_CAUSES.has('arm
   ok('saved mid-round, it comes again on loading', back.stage === 'waiting' && back.round === 1);
   const t = new War();
   t.declare(0);
-  ok('the Black Ring: the King calls them home', t.truce() && t.stage === 'truce' && !t.atWar && !t.horn(1));
+  ok('the Stone Ring: the King calls them home', t.truce() && t.stage === 'truce' && !t.atWar && !t.horn(1));
   const pre = new War();
   ok('and with it already on your hand, there\'s no war at all', !pre.declare(0, { ring: 'black' }) && pre.stage === 'truce');
 }
@@ -138,12 +138,12 @@ ok('hurt by the army is its own cause, and armour takes it', HIT_CAUSES.has('arm
   old.loadJSON(JSON.parse(JSON.stringify(before)));
   ok('a world already at the last age from before: war on loading', old.war.atWar);
 
-  // Forge the Black Ring mid-war.
+  // Forge the Stone Ring mid-war.
   events.length = 0;
   g.crafting.onMade?.({ ring: 'black' });
-  ok('forge the Black Ring mid-war, and it\'s called off', g.war.stage === 'truce' && events.some(([e]) => e === 'war:truce'));
+  ok('forge the Stone Ring mid-war, and it\'s called off', g.war.stage === 'truce' && events.some(([e]) => e === 'war:truce'));
   g.checkAgeAdvance();
-  ok('but on the dark path the end is the Sky Kingdom\'s fall, not the truce', !g.finished);
+  ok('but on the Stone path the end is the Sky Kingdom\'s fall, not the truce', !g.finished);
   g.bringDownSky();
   ok('then the game can end', g.finished && g.skyFallen);
 

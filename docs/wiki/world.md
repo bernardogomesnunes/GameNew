@@ -57,7 +57,7 @@ Distances are in blocks from the middle of the world. Each place is placed from 
 | Abandoned city | 2 | 480 to 1,050 | The same, crumbled and empty, with more and better chests |
 | Stone Kingdom outpost | 2 | 600 to 1,150 | A dark-brick fort, four guards, an armoury of two chests |
 | The Stone Kingdom | 1 | 1,000 to 1,400 | The walled dark city |
-| The Sky Kingdom | 1 | about 5,000 | The floating island (dark path, and Creative) |
+| The Sky Kingdom | 1 | about 5,000 | The floating island (Stone path, and Creative) |
 
 - Old roads join every landmark to home. A road always leads to the Stone Kingdom's gate.
 - Come within about 24 blocks of a place to find it. You get a message and a marker on the map.

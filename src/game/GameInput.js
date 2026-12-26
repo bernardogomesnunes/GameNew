@@ -349,7 +349,7 @@ export function secondaryAction() {
   if (aimed && isPainting(aimed.block)) return void this.setSpawn(aimed);
   // At a bed, Place sleeps the night through (owner, 15 November).
   if (aimed && bedPart(aimed.block)) return void this.sleep(aimed);
-  // At a war tent, Place makes camp there; at the dark god's altar, the oath.
+  // At a war tent, Place makes camp there; at the stone god's altar, the oath.
   if (aimed && isTent(aimed.block)) return void this.makeCamp(aimed);
   if (aimed && aimed.block === NIGHTSTONE_ORE && this.isAltar(aimed)) return void this.swearOath();
   // At an anchor tower's lift (or one on the island), up or down it goes.

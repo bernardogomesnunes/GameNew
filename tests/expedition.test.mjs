@@ -77,7 +77,7 @@ const run = (army, seconds, player) => { for (let i = 0; i < seconds * 20; i++) 
 
 // --- in the game --------------------------------------------------------------------------------
 
-ok('offered on the map: sworn, the Sky Kingdom standing, on the dark path', /expeditionState\(\) \{[\s\S]{0,200}if \(!d \|\| d\.sandbox \|\| !d\.army\.active \|\| !this\.skyOpen\(\) \|\| d\.skyFallen\) return null;/.test(game));
+ok('offered on the map: sworn, the Sky Kingdom standing, on the Stone path', /expeditionState\(\) \{[\s\S]{0,200}if \(!d \|\| d\.sandbox \|\| !d\.army\.active \|\| !this\.skyOpen\(\) \|\| d\.skyFallen\) return null;/.test(game));
 ok('the map: send it, see it on the road, join it at its camp', /Send the army to the Sky Kingdom/.test(ui) && /on the march/.test(ui) && /Join your army at its camp/.test(ui)
   && /game\.sendExpedition\(\)/.test(ui) && /game\.joinExpedition\(\)/.test(ui));
 ok('the camp is out beyond the anchor tower nearest home, facing the island', /expeditionCampSpot\(\) \{[\s\S]{0,400}s\.towers\.reduce\([\s\S]{0,900}t\.x \+ ux \* out/.test(game));

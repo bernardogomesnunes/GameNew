@@ -4,8 +4,8 @@
 
 Two kingdoms and two gods.
 
-- The **Sky Kingdom** is a floating island of white halls and gold roofs, lit by fireflies all night and held in the sky on four great chains. Its people follow the **white god**, who has no name. You were born there.
-- The **Stone Kingdom** is a walled city of dark stone. Its people follow the **dark god**, who has more names than anyone can count. Its army is why you fell. It has wanted the sky for longer than anyone remembers.
+- The **Sky Kingdom** is a floating island of white halls and gold roofs, lit by fireflies all night and held in the sky on four great chains. Its people follow the **sky god**, who has no name. You were born there.
+- The **Stone Kingdom** is a walled city of dark stone. Its people follow the **stone god**, who has more names than anyone can count. Its army is why you fell. It has wanted the sky for longer than anyone remembers.
 - The **Stone King** wants the sky. The **Sky King** will not let go of it. Everything in the land turns on the two of them.
 
 You fell from the Sky Kingdom the day the Stone army came to its chains. You woke far from anywhere, with 32 blocks of land, an axe and a bucket.
@@ -14,24 +14,24 @@ You fell from the Sky Kingdom the day the Stone army came to its chains. You wok
 
 At the top of the Temple you forge **one ring**. That choice is final for that world, and decides how the game ends. You see the other path in another world.
 
-| | White path: stay true to the sky | Dark path: turn to stone |
+| | Sky path: stay true to the sky | Stone path: turn to stone |
 |---|---|---|
-| Ring | White Ring: 1.2 times faster, 1.3 times higher jump | Black Ring: sparks back at whoever hits you |
+| Ring | Sky Ring: 1.2 times faster, 1.3 times higher jump | Stone Ring: sparks back at whoever hits you |
 | Ring cost | 3 Sunstone, 4 Gold, 12 Devotion | 3 Nightstone, 4 Obsidian, 12 Devotion |
-| Sanctuary | White Sanctuary (marble, light, open sky) | Black Sanctuary (obsidian around a pit) |
+| Sanctuary | Sky Sanctuary (marble, light, open sky) | Stone Sanctuary (obsidian around a pit) |
 | Guardian | Aurelion, the white stag | Umbra, the shadow beast |
 | The Stone Kingdom | Your enemy | Your ally |
 | The Sky Kingdom | Never appears | Your target |
 | How you win | Beat the Ten Rounds of the Stone army | Take the Sky Kingdom with 1,000 warriors |
-| Your ending | The dark army broken, fireflies bless your land | Lord of the Sky |
+| Your ending | The Stone army broken, fireflies bless your land | Lord of the Sky |
 
 Age 7 ends when you forge a ring, so everyone who reaches Age 10 has chosen.
 
 ## The gods
 
-**The white god.** The god of the sky folk, who has no name. They never needed one. The White Ring is his gift: speed, and a higher jump. The Stone Kingdom will come for it, round after round.
+**The sky god.** The god of the sky folk, who has no name. They never needed one. The Sky Ring is his gift: speed, and a higher jump. The Stone Kingdom will come for it, round after round.
 
-**The dark god.** The Stone Kingdom's god. The Black Ring is his: a spark that hurts whoever hits you. If you bear it, the Stone King calls you his own.
+**The stone god.** The Stone Kingdom's god. The Stone Ring is his: a spark that hurts whoever hits you. If you bear it, the Stone King calls you his own.
 
 ## The Temple and devotion
 
@@ -46,7 +46,7 @@ Age 7 ends when you forge a ring, so everyone who reaches Age 10 has chosen.
 
 Only the bearer of a ring can raise its Sanctuary (10 devotion). Raising it calls your god's guardian, who follows you, fights bandits, and keeps you as long as the Sanctuary stands.
 
-| | White Sanctuary | Black Sanctuary |
+| | Sky Sanctuary | Stone Sanctuary |
 |---|---|---|
 | Built from | 30 marble, sky marble or gold trim, 4 lights, open sky | 30 obsidian, dark stone or dark brick, a pit at its heart |
 | Guardian | Aurelion | Umbra |
@@ -58,14 +58,14 @@ A walled city of dark stone 1,000 to 1,400 blocks from home. An old road always 
 - Walls ten high with seven towers, and a gatehouse with black banners and a gold lintel.
 - Streets of calçada with lamp posts.
 - The keep, with pillars, a red carpet and the throne.
-- The dark god's temple, with an altar of Nightstone.
+- The stone god's temple, with an altar of Nightstone.
 - An armoury, barracks, a market of calçada waves with stalls, and about twenty dark houses.
 - The Stone King stands on his dais and speaks to you according to your ring when you tap him.
-- Guards at nine posts are hostile to the White Ring, and to anyone who strikes one.
+- Guards at nine posts are hostile to the Sky Ring, and to anyone who strikes one.
 
 ## The Sky Kingdom
 
-A floating island about 5,000 blocks from home, 220 blocks across. It exists only on the dark path (and in Creative, to look at). It leaves a hole in the ground below it, as if torn out of the land. A small gold light shows low in the sky in its direction, brighter at night.
+A floating island about 5,000 blocks from home, 220 blocks across. It exists only on the Stone path (and in Creative, to look at). It leaves a hole in the ground below it, as if torn out of the land. A small gold light shows low in the sky in its direction, brighter at night.
 
 - Rock underneath, deepest in the middle, with three waterfalls off the rim and white trees.
 - A white city wall with a gold band, eight towers and a gatehouse on each of four avenues.
@@ -78,32 +78,32 @@ A floating island about 5,000 blocks from home, 220 blocks across. It exists onl
 - Four **anchor towers** on the ground around it. Each is sky marble with gold corners, a stair winding up inside, a platform with lamps, and a chain up to the island's rim. Two guards stand at the door and one on the platform.
 - A **Sky Lift** at the top of each tower rides up its chain to the island. A lift at each landing outside the gates rides back down. Warriors following you come too.
 
-## The white path: the Ten Rounds
+## The Sky path: the Ten Rounds
 
 At Age 10 the Stone Kingdom attacks. Ten rounds, each bigger, ending with the Warlord. See [Combat and war](combat-and-war.md) for each round.
 
-- Your White Sanctuary and Aurelion fight beside you.
-- Win round 10 and the raids end for good. The white god's light settles on your land with fireflies across your settlement at night.
-- **Ending:** the dark army in retreat from your walls, the fireflies' blessing on your village, your own kingdom at dawn. "Ten times the Stone Kingdom came for you, and ten times it went home with nothing."
+- Your Sky Sanctuary and Aurelion fight beside you.
+- Win round 10 and the raids end for good. The sky god's light settles on your land with fireflies across your settlement at night.
+- **Ending:** the Stone army in retreat from your walls, the fireflies' blessing on your village, your own kingdom at dawn. "Ten times the Stone Kingdom came for you, and ten times it went home with nothing."
 
-## The dark path: take the sky
+## The Stone path: take the sky
 
-Forge the Black Ring and the Stone King becomes your ally.
+Forge the Stone Ring and the Stone King becomes your ally.
 
-1. **Swear the oath.** In the Stone Kingdom's dark temple, with the Black Ring on, Place on the Nightstone heart of the altar. The King grants you 1,000 warriors.
+1. **Swear the oath.** In the Stone Kingdom's dark temple, with the Stone Ring on, Place on the Nightstone heart of the altar. The King grants you 1,000 warriors.
 2. **March.** The Sky Kingdom is about 5,000 blocks away: 15 to 20 minutes on foot. Pitch camp, or send the army ahead as an expedition.
 3. **Reach the island.** Take an anchor tower and ride its lift up.
 4. **Take the Sky Kingdom** one of three ways:
 
 **Storm it.** Fight across the island with warriors, catapults, archers and Umbra, and take the palace.
 
-**Go home in disguise.** In the full Sky armour you walk in as one of them. A **suspicion meter** (an eye and a bar) fills while you run, show the Black Ring or Stone Kingdom gear, crowd a guard, linger in the throne room, or bring more than three warriors. It drains while you behave. A ? shows over guards looking you over and a ! over those who have seen through you. When it fills, or you strike, you are discovered and it is open battle. Your first blow while unseen lands three times as hard.
+**Go home in disguise.** In the full Sky armour you walk in as one of them. A **suspicion meter** (an eye and a bar) fills while you run, show the Stone Ring or Stone Kingdom gear, crowd a guard, linger in the throne room, or bring more than three warriors. It drains while you behave. A ? shows over guards looking you over and a ! over those who have seen through you. When it fills, or you strike, you are discovered and it is open battle. Your first blow while unseen lands three times as hard.
 
 **Cut the chains.** Break any link of a tower's chain to cut the whole chain. It drops away and that tower's lift stops working. Cut all four and the island sinks. You are told each day, and two game days later the Sky Kingdom yields and the King comes down without a blow.
 
 **The throne room fight.** The Sky King raises his arms and glows white before a heavy blow. Step back and it misses. If a royal guard falls while the King lives, another comes from the palace door 18 seconds later.
 
-**If you lose an attack.** An attack begins when you reach the island or its towers with the Black Ring and ends if you leave alive. You lose it if you fall there or your whole army does. You wake at home, what you carried is left in a chest where you fell, and the Sky Kingdom taxes you 25% of what your buildings make, then 35%, 45%, and at most 50% after each lost attack, until it falls. Every building that makes something shows a Taxes line. The Stone King makes up 75% of the warriors lost, then 50%, then 25%, then none.
+**If you lose an attack.** An attack begins when you reach the island or its towers with the Stone Ring and ends if you leave alive. You lose it if you fall there or your whole army does. You wake at home, what you carried is left in a chest where you fell, and the Sky Kingdom taxes you 25% of what your buildings make, then 35%, 45%, and at most 50% after each lost attack, until it falls. Every building that makes something shows a Taxes line. The Stone King makes up 75% of the warriors lost, then 50%, then 25%, then none.
 
 **If you win.** When the Sky King falls, its guards lay down their arms. The island becomes your land and you can build anywhere on it. The Stone King names you **Lord of the Sky** and sends 64 gold.
 
@@ -114,12 +114,12 @@ Forge the Black Ring and the Stone King becomes your ally.
 
 After the big wars, you must face the god you did not choose. No matter which ring you wear, you fight the other one.
 
-- **How to get there:** open your Sanctuary's pop-up and choose "Step through to his cube". It appears once the war is won (white path) or the Sky Kingdom has fallen (dark path).
+- **How to get there:** open your Sanctuary's pop-up and choose "Step through to his cube". It appears once the war is won (Sky path) or the Sky Kingdom has fallen (Stone path).
 - **The place:** a hall 100 blocks wide and 40 tall, made of Godstone that nothing can break, far out and high up. It has pillars, lights, an altar holding his stash, and a glowing **Way Out** in the south wall.
-- **White path:** you face the dark god, in a hall of black pillars.
-- **Dark path:** you face the white god, in a hall of marble, gold and light with no sun behind it.
+- **Sky path:** you face the stone god, in a hall of black pillars.
+- **Stone path:** you face the sky god, in a hall of marble, gold and light with no sun behind it.
 
-| | The dark god | The white god |
+| | The stone god | The sky god |
 |---|---|---|
 | Health | 600 | 600 |
 | Fights with | Shades (22 health, hit for 3) | Seraphs (22 health, hit for 3) |
@@ -147,9 +147,9 @@ Each god is huge, slow and hits hard, raising heavy blows where you can see them
 | The Stone King | Rules the Stone Kingdom from a throne in the red keep. Wants the sky |
 | The Sky King | Rules the Sky Kingdom from a golden throne. Will not give it up |
 | The Warlord (Vorhak) | The Stone army's general. Rides a black beast. Leads round 10 |
-| The dark god and the white god | Meet in the god's cube, whichever you did not choose |
-| Aurelion | The white stag of light, guardian of the White Sanctuary |
-| Umbra | The shadow beast, guardian of the Black Sanctuary |
+| The stone god and the sky god | Meet in the god's cube, whichever you did not choose |
+| Aurelion | The white stag of light, guardian of the Sky Sanctuary |
+| Umbra | The shadow beast, guardian of the Stone Sanctuary |
 | Grub | A goblin trader who keeps a stall at the market. "His family has kept a stall at every crossroads since before the kingdoms" |
 | Snikkit, Mottle, Bramble | His cousins, who sell steel, glass and seed |
 | Ottavio, Mabel | Merchants in the living cities |
@@ -170,10 +170,10 @@ Messengers bring a line of the story about half the time. The hermit tells you t
 | Age 4 or later, no temple yet | "Travellers swear there are two gods: a white one with no name, and a dark one with too many. Raise a temple and see which answers." |
 | You have raised a shrine, no ring yet | "Word is you've raised a shrine. The faithful will come, and when it stands high enough, a god will answer." |
 | Age 5 or later | "At every tavern it's the same tale: a Stone King who wants the sky, and a Sky King who won't let go of it." |
-| You wear the White Ring | "The Stone Kingdom knows you wear the White Ring. Their forges are burning day and night." |
+| You wear the Sky Ring | "The Stone Kingdom knows you wear the Sky Ring. Their forges are burning day and night." |
 | The war is on | "The Stone army is on the road with rams and catapults. Keep your walls whole and your archers fed." |
 | The war is won | "The roads are safe at last. They're calling you the one who broke the Stone army, and the fireflies have come back." |
-| You wear the Black Ring, not yet sworn | "The Stone King is waiting for you in his dark temple. Swear at the altar of Nightstone and they say he'll give you an army." |
+| You wear the Stone Ring, not yet sworn | "The Stone King is waiting for you in his dark temple. Swear at the altar of Nightstone and they say he'll give you an army." |
 | You have sworn, the sky stands | "Your army is the talk of every road. The Sky Kingdom has doubled the guard on its anchor towers." |
 | You have a guardian | "People talk of the beast that walks your land at night, a guardian, sent by your god to keep you." |
 | The Sky Kingdom has fallen | "The island hangs quiet now. Its people are waiting to see what kind of lord you'll be." |
@@ -185,10 +185,10 @@ Messengers bring a line of the story about half the time. The hermit tells you t
 | Any time | "You fell too, didn't you? So did I, long before you. The Sky Kingdom never sends anyone down to look for us." |
 | Any time | "Two gods watch this land. The white one has no name, the sky folk never needed one. The dark one has many, and the Stone Kingdom knows them all." |
 | Age 3 or later | "The Stone Kingdom hauled on the island's chains the day I fell, too. It has wanted the sky for longer than I've been alive." |
-| Age 4 or later, no ring | "Build a temple, and feed it. Sunstone for the white god, Nightstone for the dark, you'll find both deep down, if you dig." |
+| Age 4 or later, no ring | "Build a temple, and feed it. Sunstone for the sky god, Nightstone for the dark, you'll find both deep down, if you dig." |
 | Great Temple or higher, no ring | "Your temple is nearly high enough. Forge one ring, only one. There is no going back from it, whatever they tell you." |
-| You wear the White Ring | "The White Ring, on the hand of one who fell. The sky folk would weep to see it. The Stone army will come for it, be ready." |
-| You wear the Black Ring | "The Black Ring. So you do want to go home after all, with an army behind you." |
+| You wear the Sky Ring | "The Sky Ring, on the hand of one who fell. The sky folk would weep to see it. The Stone army will come for it, be ready." |
+| You wear the Stone Ring | "The Stone Ring. So you do want to go home after all, with an army behind you." |
 | You have a guardian | "That beast of yours is the god's own. It will keep you as long as your Sanctuary stands." |
 | You have sworn, the sky stands | "Four chains hold the island up, each from a tower on the ground. Cut them all and even the Sky King would have to come down." |
 | The war is won | "Ten rounds, and they'll not come again in my lifetime. Have you seen the fireflies? He's pleased with you." |
@@ -201,10 +201,10 @@ Each is told once per world, the first time it happens, and kept in your Lore ta
 | Moment | Text |
 |---|---|
 | The first night | "It gets darker down here than it ever did in the Sky Kingdom. There were always fireflies there. Somewhere above the clouds the island you fell from is lit like a lantern, and nobody up there is looking down." |
-| A harder kind of food (first hunt) | "You were raised on bread from the white god's fields. This is a harder kind of food, and you had to take it yourself. But it's yours." |
+| A harder kind of food (first hunt) | "You were raised on bread from the sky god's fields. This is a harder kind of food, and you had to take it yourself. But it's yours." |
 | Someone stayed (first settler) | "They saw your smoke from the road and asked if there was room. There was. You are not the only one down here any more." |
 | An altar and a light (first temple) | "An altar, a light, and a roof over them. You find yourself praying without having decided to, though to which god, you aren't sure yet." |
-| Green lights in a jar (first fireflies) | "The hermit says the white god's fireflies followed you down when you fell. Holding the jar up to your face, you could almost believe it." |
+| Green lights in a jar (first fireflies) | "The hermit says the sky god's fireflies followed you down when you fell. Holding the jar up to your face, you could almost believe it." |
 | A goblin with a ledger (first trader) | "His family has kept a stall at every crossroads since before the kingdoms, he says. He doesn't ask where you came from. That is its own kind of kindness." |
 | The ground let you go (first fall) | "You wake where you last slept, aching all over. You have fallen further than this before and lived. The ground let you go, this time." |
 | Older than kingdoms (a ruin) | "Walls falling into the grass, older than either kingdom. Someone built here to last, and still it fell. You find yourself checking your own walls in your head." |
@@ -217,10 +217,10 @@ Each is told once per world, the first time it happens, and kept in your Lore ta
 | A stone that remembers (a monument) | "A great stone raised for something nobody remembers. Whatever it was, it mattered enough to drag all this here." |
 | Bandit fires (a bandit camp) | "Tents, a fire pit, and whatever they took from the road piled up beside it. They've been watching your settlement from here. Now you're watching back." |
 | Smoke from a chimney (the hermit's hut) | "A little hut with smoke from its chimney, and a garden gone half wild. The hermit who wrote to you all this time lives here." |
-| The dark god's cube (stepping in on the white path) | "Walls of Godstone that nothing breaks, a hall of black pillars, and at the far end, before his altar, the dark god himself. He has waited a long time for the one who chose the light." |
-| The white god's cube (stepping in on the dark path) | "Marble and gold and a light with no sun behind it. At the far end, before his altar, the white god turns to look at the one who swore to the dark." |
-| The dark god falls | "The shades scatter like smoke. The dark god is gone, and the cube is quiet. Whatever comes next, it is yours to make." |
-| The white god falls | "The seraphs fade like breath on glass. The white god is gone, and the light in the cube goes out. The sky has no master now but you." |
+| The stone god's cube (stepping in on the Sky path) | "Walls of Godstone that nothing breaks, a hall of black pillars, and at the far end, before his altar, the stone god himself. He has waited a long time for the one who chose the light." |
+| The sky god's cube (stepping in on the Stone path) | "Marble and gold and a light with no sun behind it. At the far end, before his altar, the sky god turns to look at the one who swore to the dark." |
+| The stone god falls | "The shades scatter like smoke. The stone god is gone, and the cube is quiet. Whatever comes next, it is yours to make." |
+| The sky god falls | "The seraphs fade like breath on glass. The sky god is gone, and the light in the cube goes out. The sky has no master now but you." |
 | The Stone Kingdom (finding it) | "Dark walls and a red tower, and an old road running straight to its gate. From out here it looks patient, like something that has never once had to hurry." |
 
 ## The lore book
@@ -230,11 +230,11 @@ The Lore tab in the Goals panel fills in as you learn. It has eleven pages, each
 | Page | Opens when |
 |---|---|
 | The fall | From the start |
-| The Sky Kingdom | You hear of the light in the sky, or bear the Black Ring |
+| The Sky Kingdom | You hear of the light in the sky, or bear the Stone Ring |
 | The Stone Kingdom | You hear of it, find it, or the war starts |
 | The two gods | You hear of them, or raise a temple |
-| The white god | You hear of him, or forge the White Ring |
-| The dark god | You hear of him, or forge the Black Ring |
+| The sky god | You hear of him, or forge the Sky Ring |
+| The stone god | You hear of him, or forge the Stone Ring |
 | The two kings | You hear of them, or find the Stone Kingdom |
 | The hermit | You talk to the hermit |
 | Your guardian | You raise a Sanctuary, or hear of guardians |

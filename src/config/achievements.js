@@ -1,4 +1,4 @@
-import { AGES } from './ages.js';
+import { AGES, goalLabel } from './ages.js';
 import { STRUCTURES_BY_ID } from './structures.js';
 import { SECRETS } from './secrets.js';
 
@@ -64,13 +64,16 @@ const GOAL_WORDS = {
   water: { icon: '🪣', description: 'Hold your bucket and tap water to fill it.' },
   pickaxe: { icon: '⛏️', description: 'Open your bag and make a stone pickaxe — dig stone out of the ground, or knock it out of cobblestone.' },
   mine_gold: { icon: '⚒️', description: 'Dig your mine out further and prop its roof until it reaches its third level, where gold ore shows.' },
-  ring: { icon: '💍', description: 'Build your shrine up to its height and forge the White Ring or the Black. Which one is your choice.' },
-  sanctuary: { icon: '🛕', description: 'The White Sanctuary or the Black — the one for the ring you bear. Its guardian comes to you.' },
+  ring: { icon: '💍', description: 'Build your shrine up to its height and forge the Sky Ring or the Stone Ring. Which one is your choice.' },
+  sanctuary: { icon: '🛕', description: 'The Sky Sanctuary or the Stone Sanctuary: the one for the ring you bear. Its guardian comes to you.' },
   fifteen: { icon: '🌆', description: 'A settlement that would show up on a map.' },
-  war: { icon: '⚔️', description: 'Beat the ten rounds of the Stone Kingdom — or, sworn to the dark god, bring down the Sky Kingdom.' },
+  war: { icon: '⚔️', description: 'Beat the ten rounds of the Stone Kingdom — or, sworn to the stone god, bring down the Sky Kingdom.',
+    sky: 'Beat the ten rounds of the Stone Kingdom. Or free three captives from one of its forts, then go to the Stone King with gold and make peace.' },
   renowned: { icon: '🌟', description: 'Take any building to the top of its ladder.' },
-  city_treasure: { icon: '💰', description: 'Take anything from a chest in a city\'s houses. A living city\'s guards come for you; an abandoned one has nobody left to mind.' },
-  second_people: { icon: '🏹', description: 'Take from a tree tribe\'s hut, high in the giant trees, or a Stone Kingdom outpost\'s armoury.' },
+  city_treasure: { icon: '💰', description: 'Take anything from a chest in a city\'s houses. A living city\'s guards come for you; an abandoned one has nobody left to mind.',
+    sky: 'The last captive you free gives you a cup stolen from a city, and marks the city on your map. Talk to anyone in its streets.' },
+  second_people: { icon: '🏹', description: 'Take from a tree tribe\'s hut, high in the giant trees, or a Stone Kingdom fort\'s armoury.',
+    sky: 'Each fort holds three, behind a fence beside the gate. Tap them to free them. The guards will come for you.' },
   gem_armour: { icon: '💎', description: 'Diamond ore lies deep, below y 32. Diamond armour is made at the bench.' },
   book_half: { icon: '📖', description: 'Goals → Book. Every item you\'ve ever held counts.' },
   cube_open: { icon: '🌀', description: 'Your Sanctuary\'s pop-up opens the way once the war is won, or the sky has fallen.' },
@@ -102,6 +105,9 @@ function requiredGoals() {
       age: age.age,
       required: true,
       name: g.label,
+      /** Its name and what it asks, for the ring this world bears (LAUNCH-30). */
+      nameFor: (d) => goalLabel(g, d?.ring),
+      descriptionFor: (d) => (d?.ring === 'white' && words.sky) || (spec ? spec.blurb : words.description ?? g.label),
       description: spec ? spec.blurb : words.description ?? g.label,
       icon: spec?.icon ?? words.icon ?? '🚩',
       xpReward: 30 * age.age,

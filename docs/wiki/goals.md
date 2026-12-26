@@ -5,7 +5,7 @@ The game is a ladder of twelve **ages**. Each age has a few goals. Finish every 
 - Ages 1 to 5 have three goals each. Ages 6 to 12 have four.
 - Every goal counts. Goals from later ages stay locked until you reach them.
 - You cannot walk past your border until **Age 10**, when the wall comes down and the Stone Kingdom declares war.
-- The game cannot be finished while the war is on, and on the dark path it cannot be finished until the Sky Kingdom has fallen.
+- The game cannot be finished while the war is on, and on the Stone path it cannot be finished until the Sky Kingdom has fallen.
 - The play screen shows the next thing to do, under your hearts. Tap it to open Goals. Controls has a switch to hide it.
 - Open the Goals panel with **G** to see your current goals, with progress.
 
@@ -113,7 +113,7 @@ Land: **224 by 224 blocks**.
 | Raise a shrine | Somewhere to pray. Offerings and worshippers turn into devotion, and devotion into blessings. |
 | Raise an engineering centre | A long hall with a wide door. Where carts, flying machines and trains will be worked out. |
 | Fill a granary | A dry room full of what the farms grew, so a bad season is not a crisis. |
-| Forge a ring, choose your god | Build your shrine up to its height and forge the White Ring or the Black. Which one is your choice. |
+| Forge a ring, choose your god | Build your shrine up to its height and forge the Sky Ring or the Black. Which one is your choice. |
 
 ### Age 8: Bastion
 
@@ -126,7 +126,7 @@ Land: **256 by 256 blocks**.
 | Dig your mine down to gold | Evolve the mine to its third level, where the gold is. |
 | Raise a garrison | Walls with people behind them. Nothing has tested them yet, and that is rather the point. |
 | Raise a barracks | A hall of bunks with arms on the walls and a yard to train in. Train warriors, swordsmen, archers and catapult crews here, a soldier a bunk, for food and gear, they go out to meet the Stone Kingdom's army. |
-| Build your Sanctuary | The White Sanctuary or the Black, the one for the ring you bear. Its guardian comes to you. |
+| Build your Sanctuary | The Sky Sanctuary or the Black, the one for the ring you bear. Its guardian comes to you. |
 
 ### Age 9: Walls
 
@@ -149,12 +149,12 @@ Land: **384 by 384 blocks** (open: the border no longer stops you walking).
 
 | Goal | How |
 |---|---|
-| End the war, win it, or bring down the Sky Kingdom | Beat the ten rounds of the Stone Kingdom, or, sworn to the dark god, bring down the Sky Kingdom. |
+| End the war, win it, or bring down the Sky Kingdom | Beat the ten rounds of the Stone Kingdom, or, sworn to the stone god, bring down the Sky Kingdom. |
 | Raise a village | A forest, a farm, housing and a shed, folded into one claim, everything a start needs, raised at once. |
 | Raise a monument | Nothing useful. That is the point of it. |
 | Take a building to Renowned | Take any building to the top of its ladder. |
 
-On the dark path this age reads: *The wall is down. The Stone King calls you his own, and the Sky Kingdom doesn't know you're coming. Raise a village, and take back the sky.*
+On the Stone path this age reads: *The wall is down. The Stone King calls you his own, and the Sky Kingdom doesn't know you're coming. Raise a village, and take back the sky.*
 
 ### Age 11: Conquest
 
@@ -188,8 +188,8 @@ This is the last age. Finishing it finishes the game.
 ## Notes on particular goals
 
 - **Dig your mine down to iron (Age 6):** evolve the mine once. Give it what its next level asks for, then press Evolve in its pop-up. The "Craft what's missing" button makes the lamp for you.
-- **Forge a ring (Age 7):** build the Temple up to the High Temple, then forge the White Ring or the Black Ring at a forge. This is a one-way choice. See [Lore and story](lore.md).
-- **End the war (Age 10):** on the white path, win the Ten Rounds. On the dark path, bring down the Sky Kingdom. See [Combat and war](combat-and-war.md).
+- **Forge a ring (Age 7):** build the Temple up to the High Temple, then forge the Sky Ring or the Stone Ring at a forge. This is a one-way choice. See [Lore and story](lore.md).
+- **End the war (Age 10):** on the Sky path, win the Ten Rounds. On the Stone path, bring down the Sky Kingdom. See [Combat and war](combat-and-war.md).
 - **Take a building to Renowned (Age 10):** the top level of any building (Renowned, or the High Temple).
 - **Take a city's treasure (Age 11):** taking from a living city is theft: its guards come for you and its merchants shut their stalls to you. An abandoned city is safer.
 - **Open the way (Age 12):** see [Combat and war](combat-and-war.md#the-gods-cube).

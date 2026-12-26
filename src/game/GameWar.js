@@ -1,6 +1,6 @@
 // War and combat: the god's wand, the bow, blows on mobs and bandits, the
 // guardian, the Stone Kingdom's ten rounds and the siege, the defence
-// buildings, the dark path's oath, army, expedition and sky attack, and the
+// buildings, the Stone path's oath, army, expedition and sky attack, and the
 // catapult. Moved out of Game.js (TECH-10); every function runs with `this`
 // set to the Game, which delegates to it. Nothing here runs at import time
 // (only constants and function declarations), so the file can be loaded
@@ -584,7 +584,7 @@ export function banditHits(p, hits, blow = {}) {
   if (!taken) return;
   this.dodgeTip();
   this.hatThorns(p, true); // WAND-3
-  // The Black Ring (Phase 7c): a dark spark back at whoever struck you.
+  // The Stone Ring (Phase 7c): a dark spark back at whoever struck you.
   if (this.duilt.ringWorn() === 'black' && this.wanderers) {
     const res = this.wanderers.hit(p, BLACK_RING_SPARK, this.player.position.x, this.player.position.z);
     if (res?.killed) {
@@ -744,8 +744,8 @@ export function watchRound() {
   if (res === 'victory') {
     this.ui?.toast({
       kind: 'achievement',
-      title: 'The dark army is broken',
-      body: `All ten rounds beaten, the Warlord with them. The raids are over for good, and the white god's light is on your land. +${gold} gold. If you ever miss the fight, a war horn calls round ${LAST_ROUND + 1}.`,
+      title: 'The Stone army is broken',
+      body: `All ten rounds beaten, the Warlord with them. The raids are over for good, and the sky god's light is on your land. +${gold} gold. If you ever miss the fight, a war horn calls round ${LAST_ROUND + 1}.`,
     });
     d.endWhitePath();
     d.checkAgeAdvance();
@@ -1104,13 +1104,13 @@ export function soldierHit(p, soldier, hits) {
   this.ui?.toast({ kind: 'xp', title: 'One of your soldiers has fallen', body: `${soldier.name ?? 'Your soldier'} is gone — train another at the barracks` });
 }
 
-/** Whether (x, y, z) is the heart of the dark god's altar in the Stone Kingdom. */
+/** Whether (x, y, z) is the heart of the stone god's altar in the Stone Kingdom. */
 export function isAltar({ x, y, z }) {
   const k = this.wanderers?.landmarks.find((l) => l.kind === 'kingdom');
   return !!k?.altar && k.altar.x === x && k.altar.y === y && k.altar.z === z;
 }
 
-/** At the altar, with the Black Ring on your hand: the King's thousand are yours. */
+/** At the altar, with the Stone Ring on your hand: the King's thousand are yours. */
 export function swearOath() {
   const d = this.duilt;
   if (!d || d.sandbox) return;
@@ -1118,14 +1118,14 @@ export function swearOath() {
   if (d.ringWorn() !== 'black') {
     return void this.ui?.toast({
       kind: 'xp', title: 'The altar is cold',
-      body: d.ring === 'white' ? 'The dark god turns from the White Ring' : d.ring === 'black' ? 'Put the Black Ring on, and kneel again' : 'Only the bearer of the Black Ring can swear here',
+      body: d.ring === 'white' ? 'The stone god turns from the Sky Ring' : d.ring === 'black' ? 'Put the Stone Ring on, and kneel again' : 'Only the bearer of the Stone Ring can swear here',
     });
   }
   d.army.swear(d.days);
   this.sound?.gong();
   this.ui?.toast({
     kind: 'achievement',
-    title: 'You swore to the dark god',
+    title: 'You swore to the stone god',
     body: `The Stone King keeps his word: ${d.army.total} warriors march with you. Order them from the ⚔ banner — follow, hold, attack, or form a line.`,
   });
   this.ui?.duiltUI?.renderArmy?.();
@@ -1146,8 +1146,8 @@ export function makeCamp({ x, y, z }) {
 }
 
 /**
- * The dark path's attack on the Sky Kingdom (duilt/SkyWar.js): it begins
- * when you reach the island or its towers with the Black Ring, is over if
+ * The Stone path's attack on the Sky Kingdom (duilt/SkyWar.js): it begins
+ * when you reach the island or its towers with the Stone Ring, is over if
  * you leave again, and is lost if your army is wiped out there (falling
  * there is seen to in die()).
  */
@@ -1163,7 +1163,7 @@ export function tickSkyAttack() {
     this.ui?.toast({
       kind: 'challenge', title: 'The attack on the Sky Kingdom has begun',
       body: this.disguised()
-        ? 'In the Sky armour they take you for one of their own. Walk, keep your distance, don\'t linger — and keep the Black Ring out of sight. Watch the 👁 meter.'
+        ? 'In the Sky armour they take you for one of their own. Walk, keep your distance, don\'t linger — and keep the Stone Ring out of sight. Watch the 👁 meter.'
         : 'Bring down the Sky King in his palace. Fall here, or lose your army, and you\'re driven back home — and the Sky Kingdom will tax you for it.',
     });
     return;
@@ -1234,7 +1234,7 @@ export function skyFalls(yielded) {
 }
 
 /**
- * Break, at a link of an anchor tower's chain, on the dark path: the
+ * Break, at a link of an anchor tower's chain, on the Stone path: the
  * whole chain is cut and falls away — outside your land, where no other
  * block can be broken. Cut all four and the island sinks (tickSinking).
  * Returns whether the press was spent on a chain.
@@ -1447,6 +1447,7 @@ export function blowHorn() {
   }
   const war = d.war.live;
   if (!war.atWar) {
+    if (d.war.settled) return void this.ui?.toast({ kind: 'xp', title: 'Your horn sounds over the hills', body: 'Nobody answers. You made peace with the Stone King.' });
     this.ui?.toast({ kind: 'xp', title: 'Your horn sounds over the hills', body: 'Nobody answers — the Stone Kingdom isn\'t at war with you.' });
     return;
   }

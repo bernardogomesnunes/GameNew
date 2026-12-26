@@ -13,7 +13,7 @@ import { CHAIN } from '../src/config/blocks.js';
 import { NEWS } from '../src/config/wanderers.js';
 
 /**
- * The dark path, losing (docs/history/plan-phase7-lore.md, Decision 2): "you're
+ * The Stone path, losing (docs/history/plan-phase7-lore.md, Decision 2): "you're
  * driven back to your castle. The Sky Kingdom takes a quarter of what your
  * buildings make as taxes until you conquer it. Each failed attempt raises
  * the tax a step ... Warriors lost are replaced by the Stone King, in fewer
@@ -76,7 +76,7 @@ const ui = readFileSync(new URL('../src/ui/DuiltUI.js', import.meta.url), 'utf8'
   const world = new World({ sizeX: 32, sizeZ: 32, height: 32 });
   const bus = { emit() {}, on() {} };
   const g = new DuiltGame({ world, scene: new THREE.Scene(), bus });
-  ok('no taxes on the white path, or before a lost attack', g.skyTaxRate() === 0);
+  ok('no taxes on the Sky path, or before a lost attack', g.skyTaxRate() === 0);
   g.ring = 'black';
   g.army.swear(0);
   g.skyWar.begin(1, g.army.total);
@@ -94,7 +94,7 @@ const ui = readFileSync(new URL('../src/ui/DuiltUI.js', import.meta.url), 'utf8'
 
 // --- in the game -----------------------------------------------------------------------------------------------
 
-ok('an attack begins when you reach the island or its towers with the Black Ring', /this\.tickSkyAttack\(\);/.test(game) && /war\.begin\(d\.days, d\.army\.active \? d\.army\.total : 0\)/.test(game) && /if \(!d \|\| d\.sandbox \|\| d\.ring !== 'black' \|\| d\.skyFallen \|\| !gen\) return;/.test(game));
+ok('an attack begins when you reach the island or its towers with the Stone Ring', /this\.tickSkyAttack\(\);/.test(game) && /war\.begin\(d\.days, d\.army\.active \? d\.army\.total : 0\)/.test(game) && /if \(!d \|\| d\.sandbox \|\| d\.ring !== 'black' \|\| d\.skyFallen \|\| !gen\) return;/.test(game));
 ok('it\'s over if you leave alive', /if \(far > SKY_ATTACK_OUT\) \{ war\.withdraw\(\); return; \}/.test(game));
 ok('lost if your army is wiped out there — and you\'re driven home', /if \(war\.attack\.army > 0 && d\.army\.total === 0\) this\.skyAttackLost\('army'\)/.test(game) && /if \(how === 'army'\) \{\s*const home = this\.homeSpawn\(\);/.test(game));
 ok('lost if you fall there: you wake at home, not at your camp', /const routed = !!this\.duilt\.skyWar\.attack && !this\.duilt\.sandbox;\s*const home = routed \? this\.homeSpawn\(\) : this\.respawnPoint\(\);/.test(game) && /if \(routed\) this\.skyAttackLost\('fell'\);/.test(game));
@@ -118,7 +118,7 @@ ok('and when it falls, its taxes end', /Its taxes end\./.test(game));
   ok('fallen: the island is your land — build anywhere on it', g.territory.contains(at.x, at.z) && g.territory.contains(at.x + ISLAND_R - 5, at.z) && g.canEditAt(at.x + 30, at.z - 30).ok);
   ok('but not the sky round it, nor the country between', !g.territory.contains(at.x + ISLAND_R + 10, at.z) && !g.territory.contains((at.x + g.territory.centreX) / 2, (at.z + g.territory.centreZ) / 2));
   ok('a building there must be wholly on it', g.territory.containsRegion({ minX: at.x, maxX: at.x + 8, minZ: at.z, maxZ: at.z + 8 }) && !g.territory.containsRegion({ minX: at.x + ISLAND_R - 4, maxX: at.x + ISLAND_R + 6, minZ: at.z, maxZ: at.z + 3 }));
-  ok('and the dark path\'s ending is told — whatever age you\'re at', events.some(([e, d]) => e === 'duilt:won' && d?.path === 'dark') && g.finished);
+  ok('and the Stone path\'s ending is told — whatever age you\'re at', events.some(([e, d]) => e === 'duilt:won' && d?.path === 'dark') && g.finished);
   const back = new DuiltGame({ world, scene: new THREE.Scene(), bus });
   back.loadJSON(JSON.parse(JSON.stringify(g.toJSON())));
   ok('the island stays yours in the save', back.territory.contains(at.x, at.z));
@@ -167,7 +167,7 @@ ok('the ending tells your path\'s end: the dark conquest, or the white defence',
   ok('cut chains and the sinking are saved with the world', back.chainsCut === CHAINS && back.cut.has(2) && back.sinking(5.5).day === 1);
 }
 
-ok('Break on a link cuts its whole chain — outside your land too — on the dark path only', /if \(this\.cutChainAt\(hit\)\) return;\s*const targets = this\.computeTargets/.test(game)
+ok('Break on a link cuts its whole chain — outside your land too — on the Stone path only', /if \(this\.cutChainAt\(hit\)\) return;\s*const targets = this\.computeTargets/.test(game)
   && /if \(!d \|\| d\.sandbox \|\| d\.ring !== 'black' \|\| d\.skyFallen \|\| !gen \|\| !hit\) return false;/.test(game)
   && /for \(const \[x, y, z\] of skyFor\(gen\)\.towers\[i\]\.chain\)/.test(game));
 ok('a cut chain\'s lift goes nowhere, and says so', /this\.duilt\.skyWar\.chains\[i\]\) \{\s*this\.ui\?\.toast\(\{ kind: 'xp', title: 'Its chain is cut'/.test(game) && /its chain is cut, it goes nowhere now/.test(game));

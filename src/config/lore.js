@@ -17,14 +17,14 @@ import { TALES_BY_ID } from './tales.js';
  *   known   (k) => whether you know it — k is loreKnowledge(d)
  *   hint    where to look, while you don't
  *   text    (k) => what it says, which can depend on your path
- *   replay  'intro' or 'ending': a button to watch that story again
+ *   replay  'intro', 'ending' or 'answer' (the Sky King's visit): a button to watch that story again
  */
 
-/** Which ending a world has earned: 'yielded', 'dark', 'white', or null. */
+/** Which ending a world has earned: 'yielded', 'dark', 'peace', 'white', or null. */
 export function endingFor(d) {
   if (!d) return null;
   if (d.skyFallen && d.ring === 'black') return d.skyWar?.yielded ? 'yielded' : 'dark';
-  if (d.war?.stage === 'won') return 'white';
+  if (d.war?.stage === 'won') return d.war.settled ? 'peace' : 'white';
   return null;
 }
 
@@ -32,7 +32,7 @@ export function endingFor(d) {
 export function loreKnowledge(d) {
   const topics = new Set([...(d?.heard ?? [])].map((id) => TALES_BY_ID.get(id)?.learn).filter(Boolean));
   const found = new Set((d?.foundPlaces?.() ?? []).map((p) => p.kind));
-  const state = d?.storyState?.() ?? { age: 1, temple: -1, ring: null, sworn: false, skyFallen: false, war: 'peace', guardian: false };
+  const state = d?.storyState?.() ?? { age: 1, temple: -1, ring: null, sworn: false, skyFallen: false, war: 'peace', guardian: false, freed: 0, settled: false, skyAnswer: null };
   const hermit = [...(d?.heard ?? [])].some((id) => TALES_BY_ID.get(id)?.who === 'hermit');
   return { topics, found, state, hermit, ending: endingFor(d) };
 }
@@ -51,7 +51,7 @@ export const LORE = [
     hint: 'Messengers talk of a light in the sky. Someone who fell from it might tell you more.',
     text: (k) => (k.state.skyFallen && k.state.ring === 'black'
       ? 'The island you fell from: white halls, gold roofs, fireflies all night. It hangs over land that answers to you now.'
-      : 'A floating island of white halls and gold roofs, lit by fireflies all night and held in the sky on four great chains. Its people follow the white god. You were one of them.'),
+      : 'A floating island of white halls and gold roofs, lit by fireflies all night and held in the sky on four great chains. Its people follow the sky god. You were one of them.'),
   },
   {
     id: 'stone', title: 'The Stone Kingdom', icon: '⛰',
@@ -59,29 +59,29 @@ export const LORE = [
     hint: 'Its patrols are on the roads from Age 3. Listen to the messengers, or find its walls.',
     text: (k) => (k.state.ring === 'black'
       ? 'A walled city of dark stone, and your ally now. Its King gave you an army to take the sky with.'
-      : 'A walled city of dark stone that follows the dark god. Its army is why you fell — it has wanted the sky for longer than anyone remembers.'),
+      : 'A walled city of dark stone that follows the stone god. Its army is why you fell — it has wanted the sky for longer than anyone remembers.'),
   },
   {
     id: 'gods', title: 'The two gods', icon: '☯',
     known: (k) => learned(k, 'gods') || k.state.temple >= 0,
     hint: 'Travellers swear there are two. Raise a temple, or ask the hermit.',
-    text: () => 'Two gods watch this land. The white god has no name; the sky folk never needed one. The dark god has many. At a temple\'s height you forge one ring, and with it choose one god — for good.',
+    text: () => 'Two gods watch this land. The sky god has no name; the sky folk never needed one. The stone god has many. At a temple\'s height you forge one ring, and with it choose one god — for good.',
   },
   {
-    id: 'white_god', title: 'The white god', icon: '○',
+    id: 'white_god', title: 'The sky god', icon: '○',
     known: (k) => learned(k, 'white_god') || k.state.ring === 'white',
-    hint: 'Forge the White Ring to know this god — or hear of one who did.',
+    hint: 'Forge the Sky Ring to know this god — or hear of one who did.',
     text: (k) => (k.state.ring === 'white'
-      ? 'Your god. The White Ring lends you speed and a higher jump; the Stone Kingdom will come for it, round after round.'
-      : 'The god of the sky folk, who has no name. The White Ring is his: speed, and a higher jump.'),
+      ? 'Your god. The Sky Ring lends you speed and a higher jump; the Stone Kingdom will come for it, round after round.'
+      : 'The god of the sky folk, who has no name. The Sky Ring is his: speed, and a higher jump.'),
   },
   {
-    id: 'dark_god', title: 'The dark god', icon: '●',
+    id: 'dark_god', title: 'The stone god', icon: '●',
     known: (k) => learned(k, 'dark_god') || k.state.ring === 'black',
-    hint: 'Forge the Black Ring to know this god — or hear of one who did.',
+    hint: 'Forge the Stone Ring to know this god — or hear of one who did.',
     text: (k) => (k.state.ring === 'black'
-      ? 'Your god. The Black Ring sparks at whoever strikes you, and the Stone King calls you his own.'
-      : 'The Stone Kingdom\'s god, with more names than anyone can count. The Black Ring is his: a spark that hurts whoever hits you.'),
+      ? 'Your god. The Stone Ring sparks at whoever strikes you, and the Stone King calls you his own.'
+      : 'The Stone Kingdom\'s god, with more names than anyone can count. The Stone Ring is his: a spark that hurts whoever hits you.'),
   },
   {
     id: 'kings', title: 'The two kings', icon: '♛',
@@ -102,7 +102,7 @@ export const LORE = [
     known: (k) => k.state.guardian || learned(k, 'guardian'),
     hint: 'Your god\'s Sanctuary calls a guardian to whoever raises it.',
     text: (k) => (k.state.guardian
-      ? `The ${k.state.ring === 'black' ? 'black' : 'white'} guardian, your god's own beast. It keeps you as long as your Sanctuary stands.`
+      ? `The ${k.state.ring === 'black' ? 'stone' : 'sky'} guardian, your god's own beast. It keeps you as long as your Sanctuary stands.`
       : 'People talk of a beast that walks some lord\'s land at night — a guardian, sent by a god.'),
   },
   {
@@ -118,11 +118,30 @@ export const LORE = [
     text: () => 'Four chains hold the Sky Kingdom up, each from an anchor tower on the ground with a lift up its chain. Cut them all, and even the Sky King has to come down.',
   },
   {
+    id: 'captives', title: 'The captives', icon: '⚿',
+    known: (k) => learned(k, 'captives') || k.state.freed > 0,
+    hint: 'The Stone Kingdom has forts far out. Messengers know who is in them.',
+    text: (k) => (k.state.settled
+      ? 'You opened a Stone fort and let its captives go. Then you paid the Stone King for peace, and he took it.'
+      : k.state.freed >= 3
+        ? 'You opened a Stone fort and let its captives go. A king who loses a fort will talk about peace.'
+        : 'People from the cities, held three to a fort behind a fence. If somebody let them go, the Stone King would have to talk.'),
+  },
+  {
+    id: 'answer', title: 'The Sky King\'s visit', icon: '♔', replay: 'answer',
+    known: (k) => !!k.state.skyAnswer,
+    hint: 'On the Sky path, somebody comes to see you once the war is over.',
+    text: (k) => (k.state.skyAnswer === 'returned'
+      ? 'He came down himself and said he was wrong to send nobody. You took your place again, and the island is your land.'
+      : 'He came down himself and said he was wrong to send nobody. You told him your home is down here now.'),
+  },
+  {
     id: 'end', title: 'How it ended', icon: '✧', replay: 'ending',
     known: (k) => !!k.ending,
     hint: 'This page is written at the end of your path.',
     text: (k) => ({
-      white: 'Ten times the Stone Kingdom came for you, and ten times it went home with nothing. The white god\'s fireflies drift over the land you held.',
+      white: 'Ten times the Stone Kingdom came for you, and ten times it went home with nothing. The sky god\'s fireflies drift over the land you held.',
+      peace: 'You freed the captives of a Stone fort and paid its King for peace. The war ended at a table, and the army went home.',
       dark: 'You struck the Sky King down in his own throne room. The Stone King named you Lord of the Sky.',
       yielded: 'You cut the four chains, and the island sank until its King came down and gave it up. The Stone King named you Lord of the Sky.',
     })[k.ending] ?? '',
