@@ -3,7 +3,7 @@
 // the close-up is the crucible's, with an oven and a tray.
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import { KILN_OVEN, BLOCKS_BY_ID, stationOf } from '../src/config/blocks.js';
+import { CRUCIBLE, KILN_OVEN, BLOCKS_BY_ID, stationOf } from '../src/config/blocks.js';
 import { ITEMS_BY_ID } from '../src/config/items.js';
 import { RECIPES, RECIPES_BY_ID, howToGet } from '../src/config/recipes.js';
 import { PROP_SHAPES } from '../src/world/propShapes.js';
@@ -123,5 +123,16 @@ check('the close-up: an oven, a door, a tray drawn out as Draw is held', () => {
 const { Crafting } = await import('../src/duilt/Crafting.js');
 check('the oven is never crafted from a list', () => {
   assert.equal(Crafting.prototype.atStation.call({}, RECIPES_BY_ID.get('brick'), ['kiln_oven']), false);
+});
+const { StructureRegistry } = await import('../src/structures/StructureRegistry.js');
+check('the oven goes into a locked kiln and out again, and nothing else does', () => {
+  const at = (type) => ({ structures: [{ type, locked: true, region: { minX: 0, maxX: 4, minY: 0, maxY: 6, minZ: 0, maxZ: 4 } }], at: StructureRegistry.prototype.at });
+  const blocked = (type, prev, next) => !!StructureRegistry.prototype.blocking.call(at(type), [{ x: 0, y: 1, z: 2, prev, next }]);
+  assert.equal(blocked('kiln', 0, KILN_OVEN), false, 'placed');
+  assert.equal(blocked('kiln', KILN_OVEN, 0), false, 'taken back');
+  assert.equal(blocked('kiln', 3, KILN_OVEN), true, 'a wall is not swapped for it');
+  assert.equal(blocked('kiln', 0, 3), true, 'no loose blocks');
+  assert.equal(blocked('house', 0, KILN_OVEN), true, 'only in a kiln');
+  assert.equal(blocked('foundry', 0, CRUCIBLE), false, 'the crucible in a foundry');
 });
 process.exitCode = failures ? 1 : 0;

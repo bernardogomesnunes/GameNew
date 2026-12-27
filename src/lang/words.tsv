@@ -462,7 +462,7 @@ Build a workshop	Constrói uma oficina	Construye un taller	config/ages.js
 Fire up a kiln	Acende um forno	Enciende un horno	config/ages.js
 Keep animals in a pen	Cria animais num curral	Cría animales en un corral	config/ages.js
 Hearth	Lar	Hogar	config/ages.js
-Enough people to be a place. Raise a market, a tavern and a foundry, and hear travellers' news of the two kingdoms.	Já há gente suficiente para isto ser um lugar. Ergue um mercado, uma taberna e uma fundição, e ouve dos viajantes as notícias dos dois reinos.	Ya hay gente suficiente para que esto sea un lugar. Levanta un mercado, una taberna y una fundición, y oye de los viajeros las noticias de los dos reinos.	config/ages.js
+Enough people to be a place. Raise a foundry, a market and a tavern, and hear travellers' news of the two kingdoms.	Já há gente suficiente para isto ser um lugar. Ergue uma fundição, um mercado e uma taberna, e ouve dos viajantes as notícias dos dois reinos.	Ya hay gente suficiente para que esto sea un lugar. Levanta una fundición, un mercado y una taberna, y oye de los viajeros las noticias de los dos reinos.	config/ages.js
 Raise a market	Ergue um mercado	Levanta un mercado	config/ages.js
 Raise a tavern	Ergue uma taberna	Levanta una taberna	config/ages.js
 Raise a foundry	Ergue uma fundição	Levanta una fundición	config/ages.js
@@ -3076,6 +3076,7 @@ Finish this age to push the border out	Acaba esta era para alargares a fronteira
 {0} is locked	Está bloqueado: {0}	Está bloqueado: {0}	game/GameBuild.js
 That building	Esse edifício	Ese edificio	game/GameBuild.js
 Point at it and press C to unlock or remove it	Aponta para ele e prime C para o desbloqueares ou tirares	Apunta a él y pulsa C para desbloquearlo o quitarlo	game/GameBuild.js
+Point at it and tap its name to unlock or remove it	Aponta para ele e toca no nome para o desbloqueares ou tirares	Apunta a él y toca su nombre para desbloquearlo o quitarlo	game/GameBuild.js
 Empty the chest first	Esvazia primeiro o baú	Vacía primero el cofre	game/GameBuild.js
 Take everything out, then break it	Tira tudo, e depois parte-o	Sácalo todo, y luego rómpelo	game/GameBuild.js
 Not enough	Não chega	No alcanza	game/GameBuild.js

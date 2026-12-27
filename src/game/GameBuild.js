@@ -1109,7 +1109,7 @@ export function applyChanges(changes, { viaSymmetry = false, chargeResources = t
       this.ui?.toast({
         kind: 'xp',
         title: `${spec?.name ?? 'That building'} is locked`,
-        body: 'Point at it and press C to unlock or remove it',
+        body: this.ui.isTouch ? 'Point at it and tap its name to unlock or remove it' : 'Point at it and press C to unlock or remove it',
       });
       return false;
     }

@@ -2,11 +2,15 @@ import { Granary } from '../items/Granary.js';
 import { STRUCTURES_BY_ID, forestYield, holdsAt, isStore, hasLevels, producesAt, intervalAt, scaleProduce, yieldAt } from '../config/structures.js';
 import { Inventory } from '../items/Inventory.js';
 import { ITEMS_BY_ID, isFood } from '../config/items.js';
+import { CRUCIBLE, KILN_OVEN } from '../config/blocks.js';
 import { cropOf } from '../config/crops.js';
 import { granaryTakes, granaryKeeps } from '../config/food.js';
 
 /** Planting, growing or picking a crop: a crop or nothing, before and after. */
 const isCropChange = (c) => (c.prev === 0 || !!cropOf(c.prev)) && (c.next === 0 || !!cropOf(c.next)) && c.prev !== c.next;
+/** The kiln's oven and the foundry's crucible work only inside, so they go in and come out of a locked one. */
+const FITS = { kiln: KILN_OVEN, foundry: CRUCIBLE };
+const isFitting = (c, type) => FITS[type] != null && ((c.prev === 0 && c.next === FITS[type]) || (c.prev === FITS[type] && c.next === 0));
 import { tierStatus, validateStructure } from './validate.js';
 
 /**
@@ -332,6 +336,7 @@ export class StructureRegistry {
       // plant in the farm's tilled soil by hand") — only its crops, though.
       const spec = s && STRUCTURES_BY_ID.get(s.type);
       if (spec?.fromCrops && isCropChange(c)) continue;
+      if (s && isFitting(c, s.type)) continue;
       if (s && s.locked !== false && !spec?.growsWhenDug) return s;
     }
     return null;
