@@ -462,11 +462,13 @@ export class Wanderers {
 
   /**
    * What a siege engine goes for: the nearest point of the nearest of your
-   * buildings, or the middle of your settlement when there are none.
+   * buildings, or the middle of your settlement when there are none. One it
+   * has already rolled to the middle of (`past`) is done with.
    */
   siegeGoal(p) {
     let best = null;
     for (const { region } of this.buildings()) {
+      if (p.past?.includes(`${region.minX},${region.minY},${region.minZ}`)) continue;
       const x = Math.max(region.minX, Math.min(region.maxX + 1, p.x));
       const z = Math.max(region.minZ, Math.min(region.maxZ + 1, p.z));
       const d = Math.hypot(x - p.x, z - p.z);
@@ -490,6 +492,9 @@ export class Wanderers {
     const r = goal.region;
     const to = goal.d < 1.2 && r ? { x: (r.minX + r.maxX + 1) / 2, z: (r.minZ + r.maxZ + 1) / 2 } : goal;
     const dx = to.x - p.x, dz = to.z - p.z, d = Math.hypot(dx, dz) || 1;
+    // In the middle with nothing left in its way: on to the next one. A village has an open
+    // crossing there, and a ram used to stop on it for good, so the round never ended.
+    if (r && to !== goal && d <= 0.5) (p.past ??= []).push(`${r.minX},${r.minY},${r.minZ}`);
     const ax = Math.floor(p.x + (dx / d) * 0.9), az = Math.floor(p.z + (dz / d) * 0.9);
     const stuck = groundAt(this.world, ax + 0.5, az + 0.5, p.y, TALL) == null;
     const y0 = Math.floor(p.y);

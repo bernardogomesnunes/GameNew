@@ -99,6 +99,9 @@ const put = (mobs, type, x, y, z) => { const m = mobs.make(MOBS_BY_ID.get(type),
   ok(`then they get across, so the round can end (x ${late.p.x.toFixed(0)})`, late.p.x > 64 && late.near >= 24);
   const ram = run(land, 240, () => [{ region: { minX: 120, maxX: 126, minY: 5, maxY: 9, minZ: 20, maxZ: 28 } }], 'ram');
   ok(`a battering ram gets over it as well, instead of beating the air (x ${ram.p.x.toFixed(0)})`, ram.p.x > 64);
+  // The middle of a village is an open crossing: a ram rolled to it and stood there for good.
+  const open = run(land, 300, () => [{ region: { minX: 70, maxX: 86, minY: 5, maxY: 9, minZ: 16, maxZ: 32 } }, { region: { minX: 110, maxX: 116, minY: 5, maxY: 9, minZ: 20, maxZ: 28 } }], 'ram');
+  ok(`from the middle of an open building it goes on to the next (x ${open.p.x.toFixed(0)})`, open.p.x > 100);
   const wall = run(land, 180, () => [{ region: { minX: 64, maxX: 65, minY: 5, maxY: 9, minZ: 0, maxZ: 47 } }]);
   ok('a wall of yours holds them for good', wall.p.x < 64 && wall.hop === 0);
 }
