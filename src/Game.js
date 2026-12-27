@@ -2110,7 +2110,10 @@ export class Game {
    */
   fillBucket() {
     if (!this.duilt) return;
-    const hit = this.raycast();
+    // Under water, the bucket fills from the water you're in, wherever you aim.
+    const e = this.player.eyePosition();
+    const under = { x: Math.floor(e.x), y: Math.floor(e.y), z: Math.floor(e.z) };
+    const hit = this.world.getBlock(under.x, under.y, under.z) === WATER ? under : this.raycast();
     const atWater = hit && this.world.getBlock(hit.x, hit.y, hit.z) === WATER;
     if (!atWater) {
       this.ui.toast({ kind: 'xp', title: 'Nothing to scoop', body: 'Point at water and press Break' });

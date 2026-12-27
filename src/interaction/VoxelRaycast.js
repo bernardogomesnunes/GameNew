@@ -1,4 +1,4 @@
-import { AIR, isFlowing, isLavaFlow } from '../config/blocks.js';
+import { AIR, WATER, isFlowing, isLavaFlow } from '../config/blocks.js';
 
 /**
  * 3D DDA voxel traversal (Amanatides & Woo). Returns the first solid block
@@ -28,14 +28,20 @@ export function castVoxelRay(world, origin, direction, maxDistance = 7) {
   let normal = { x: 0, y: 0, z: 0 };
   let traveled = 0;
   let iterations = 0;
+  // Eyes under still water look through it, to the bed or the bank: the water
+  // round your head used to be all a swimmer could aim at, so nothing broke
+  // and nobody could dig out of a deep stream.
+  let diving = world.getBlock(x, y, z) === WATER;
+  let water = null;
 
   while (traveled <= maxDistance && iterations < 256) {
     iterations++;
     const block = world.getBlock(x, y, z);
     // Flowing water is looked straight through, to whatever it's running
     // over — you break the ground under a spill, not the spill.
+    if (diving && block !== WATER) diving = false;
     if (block !== AIR && !isFlowing(block) && !isLavaFlow(block)) {
-      return {
+      const hit = {
         x, y, z,
         block,
         normal,
@@ -46,6 +52,8 @@ export function castVoxelRay(world, origin, direction, maxDistance = 7) {
         // bottom half by this (blocks.js slabOnFace).
         point: { x: origin.x + direction.x * traveled, y: origin.y + direction.y * traveled, z: origin.z + direction.z * traveled },
       };
+      if (!diving) return hit;
+      water ??= hit;
     }
     if (tMaxX < tMaxY && tMaxX < tMaxZ) {
       x += stepX;
@@ -64,5 +72,5 @@ export function castVoxelRay(world, origin, direction, maxDistance = 7) {
       normal = { x: 0, y: 0, z: -stepZ };
     }
   }
-  return null;
+  return water;
 }

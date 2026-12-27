@@ -137,6 +137,15 @@ function settle(flow, max = 200) {
   ok('you walk and swim through it (no collision box)', world.collisionBoxAt(18, 1, 16) === null);
   const hit = castVoxelRay(world, { x: 18.5, y: 4, z: 16.5 }, { x: 0, y: -1, z: 0 }, 10);
   ok('you look through it to the ground it\'s running over', hit && hit.y === 0 && hit.placeY === 1);
+  // The playthrough of 27 December: a swimmer in a deep stream could break nothing.
+  for (const y of [1, 2]) for (let x = 14; x <= 20; x++) world.setBlock(x, y, 20, WATER);
+  world.setBlock(21, 1, 20, 3);
+  const under = castVoxelRay(world, { x: 18.5, y: 1.6, z: 20.5 }, { x: 1, y: 0, z: 0 }, 7);
+  ok('with your eyes under water you aim at what is past it', under?.x === 21 && under.block === 3 && under.placeX === 20);
+  const over = castVoxelRay(world, { x: 18.5, y: 3.6, z: 20.5 }, { x: 0, y: -1, z: 0 }, 7);
+  ok('and from above it, at the water, for the bucket', over?.y === 2 && over.block === WATER);
+  const open = castVoxelRay(world, { x: 18.5, y: 1.6, z: 20.5 }, { x: 1, y: 0, z: 0 }, 1);
+  ok('with nothing past it in reach, it is still the water', open?.block === WATER);
   ok('it is never something you place by hand', !PLACEABLE_BLOCKS.some((b) => isFlowing(b.id)));
 
   const mesher = new ChunkMesher({ add() {}, remove() {} });
