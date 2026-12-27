@@ -59,7 +59,10 @@ for (const e of AGE_EVENTS) {
   ok('due in the game', e?.id === 'pedlar');
   const no = g.answerAgeEvent(e, e.yes);
   ok('without the food: refused, and it still stands', !no.ok && g.ageEventDue() === e && !g.canAnswer(e.yes));
+  g.ageEvents.later(g.days - 1, true);
+  const quiet = g.ageEventDue();
   g.inventory.add('apple', 3);
+  ok('said yes to with an empty bag, it waits until you carry the food', quiet === null && g.ageEventDue() === e);
   const yes = g.answerAgeEvent(e, e.yes);
   ok('with it: the food goes, the seeds come', yes.ok && g.inventory.countOf('apple') === 0 && g.inventory.countOf('seeds_carrot') === 3 && g.inventory.countOf('seeds_cabbage') === 2);
   ok('told to the rest of the game, once', events.filter(([t]) => t === 'duilt:ageEvent').length === 1 && g.ageEventDue() === null);

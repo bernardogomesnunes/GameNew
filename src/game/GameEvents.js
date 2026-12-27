@@ -52,8 +52,8 @@ export async function showAgeEvent(event) {
     const choice = answer === 'alt' ? event.no : event.yes;
     const res = d.answerAgeEvent(event, choice);
     if (!res.ok) {
-      d.ageEvents.later(d.days);
-      return void this.ui.toast({ kind: 'xp', title: res.reason, body: `${event.title}: they will ask again in a few minutes.` });
+      d.ageEvents.later(d.days, true);
+      return void this.ui.toast({ kind: 'xp', title: res.reason, body: `${event.title}: they will ask again when you have it with you.` });
     }
     const got = Object.entries(res.gained).map(([id, n]) => `+${n} ${itemName(id).toLowerCase()}`).join(', ');
     this.ui.toast({ kind: 'story', title: event.title, body: `${choice.say}${got ? ` ${got}.` : ''}`, duration: 9000 });

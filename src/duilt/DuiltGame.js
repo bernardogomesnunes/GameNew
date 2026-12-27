@@ -2947,9 +2947,15 @@ export class DuiltGame {
     return { ok: true };
   }
 
-  /** LAUNCH-39: this Age's event if it is due, else null. Never in Creative. */
+  /**
+   * LAUNCH-39: this Age's event if it is due, else null. Never in Creative. One you
+   * said yes to without the things for it waits until you carry them: the feast used
+   * to come back every three minutes to somebody with no food.
+   */
   ageEventDue() {
-    return this.sandbox ? null : this.ageEvents.next(this.age, this.days);
+    if (this.sandbox) return null;
+    const event = this.ageEvents.next(this.age, this.days);
+    return event && this.ageEvents.unpaid && !this.canAnswer(event.yes) ? null : event;
   }
 
   /** Whether you can pay for an answer ({ cost }) to an event. */

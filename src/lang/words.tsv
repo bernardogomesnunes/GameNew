@@ -3085,7 +3085,7 @@ Not enough	Não chega	No alcanza	game/GameBuild.js
 Your guest needs a fresh world copy	O teu convidado precisa de uma cópia nova do mundo	Tu invitado necesita una copia nueva del mundo	game/GameBuild.js
 Use Send current host world in the invitation panel.	Usa "Enviar o mundo atual" no painel de convite.	Usa «Enviar el mundo actual» en el panel de invitación.	game/GameBuild.js
 Later	Mais tarde	Más tarde	game/GameEvents.js
-{0}: they will ask again in a few minutes.	{0}: volta a pedir daqui a uns minutos.	{0}: volverá a pedir en unos minutos.	game/GameEvents.js
+{0}: they will ask again when you have it with you.	{0}: volta a pedir quando o tiveres contigo.	{0}: volverá a pedir cuando lo lleves contigo.	game/GameEvents.js
 Nothing was given	Não foi dado nada	No se dio nada	game/GameHandGames.js
 {0}:{1} left.	Faltam {0}:{1}.	Faltan {0}:{1}.	game/GameHandGames.js
 Place this above a storage controller	Coloca isto por cima de um controlador de armazém	Coloca esto encima de un controlador de almacén	game/GameInput.js
