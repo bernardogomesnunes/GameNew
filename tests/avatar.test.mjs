@@ -56,7 +56,7 @@ ok('and Settings remembers which', DEFAULT_CONTROLS.view === 'first' && /this\.a
 // --- your look ----------------------------------------------------------------------------------
 
 ok('skin, hair and clothes to choose from', SKINS.length >= 4 && HAIRS.length >= 4 && CLOTHES.length >= 4);
-ok('chosen in Settings', /data-look="\$\{key\}"/.test(ui) && /swatches\('skin', SKINS\)/.test(ui) && /swatches\('hair', HAIRS\)/.test(ui));
+ok('chosen in Settings', /data-look="\$\{key\}"/.test(ui) && /swatches\('skin', 'Skin', SKINS\)/.test(ui) && /swatches\('hair', 'Hair', HAIRS\)/.test(ui));
 ok('and a broken choice falls back to something real', lookColours({ skin: 99, hair: -3, clothes: 'x' }).skin === SKINS.at(-1) && lookColours().shirt === CLOTHES[DEFAULT_LOOK.clothes].shirt);
 {
   const scene = new THREE.Scene();

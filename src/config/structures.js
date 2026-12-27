@@ -14,6 +14,7 @@
  * to explain itself: "needs 2 more dirt" teaches, "invalid" infuriates.
  */
 
+import { knownText, t } from '../lang.js';
 import { stationOf } from './blocks.js'; // PLAY-11
 
 const GRASS = 1, DIRT = 2, STONE = 3, WOOD = 4, LEAVES = 5, SAND = 6, PLANKS = 7,
@@ -100,7 +101,7 @@ export function battlementsOf(ctx) {
 }
 
 /** "1 more window", "3 more windows". */
-const plural = (n, word) => `${n} more ${word}${n === 1 ? '' : 's'}`;
+const plural = (n, word) => (knownText(`{0} more ${word}`) ? t(`{0} more ${word}`, n) : `${n} more ${word}${n === 1 ? '' : 's'}`);
 
 /**
  * A level's need for so many of something in the building, with what it

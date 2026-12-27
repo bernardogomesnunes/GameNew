@@ -1,3 +1,5 @@
+import { language } from '../lang.js';
+import { several } from '../lang/plural.js';
 import { BenchView } from './BenchView.js';
 import { BenchBar } from '../ui/BenchBar.js';
 import { BENCH_MACHINES, benchStroke, chiselTap, benchSeconds } from '../duilt/BenchWork.js';
@@ -7,6 +9,7 @@ import { bestTool } from '../config/toolNeeds.js';
 /** "Made 6 cobblestone walls.": plural s when more than one and the name has none. */
 export const madeText = ({ id, count }) => {
   const name = itemName(id).toLowerCase();
+  if (language !== 'en') return `Made ${count} ${count > 1 ? several(name) : name}.`;
   return `Made ${count} ${count > 1 && !/s$/.test(name) ? `${name}s` : name}.`;
 };
 

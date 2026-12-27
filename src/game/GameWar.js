@@ -914,7 +914,7 @@ export function takeStandard(aimed) {
   const r = b.list[site.id];
   if (b.fallen(r, d.days)) {
     const left = Math.max(1, Math.ceil(r.fallenUntil - d.days));
-    return void this.ui.toast({ kind: 'xp', title: `${site.name} is yours`, body: `For now: they'll have rebuilt in ${left === 1 ? 'a day' : `${left} days`}.` });
+    return void this.ui.toast({ kind: 'xp', title: `${site.name} is yours`, body: `For now: they'll have rebuilt in ${left === 1 ? '1 day' : `${left} days`}.` });
   }
   const guards = (this.wanderers?.list ?? []).filter((q) => q.landmark?.rival === site.id && q.kind === 'rival_guard' && !q.dead).length;
   if (guards) return void this.ui.toast({ kind: 'challenge', title: 'The garrison holds the standard', body: `${guards} of them still stand. Beat them first.` });

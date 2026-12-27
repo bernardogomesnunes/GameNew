@@ -19,7 +19,7 @@ import { AIR, BLOCKS } from '../config/blocks.js';
  * what to build there.
  */
 
-const BY_NAME = new Map(BLOCKS.map((b) => [b.name.toLowerCase(), b.id]));
+const BY_NAME = new Map(BLOCKS.map((b) => [(b.en ?? b.name).toLowerCase(), b.id]));
 
 /** Block ids for a list of names, so specs can say 'grass' instead of 1. */
 export function idsOf(names) {

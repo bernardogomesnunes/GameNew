@@ -33,7 +33,8 @@ const BY_MATERIAL = { stone: 'stone', wood: 'wood', dirt: 'dirt', plant: 'plant'
 /** What a block sounds like: one of recipes.js's MATERIALS. */
 export function soundOf(block) {
   if (!block) return 'dirt';
-  if (BY_NAME[block.name]) return BY_NAME[block.name];
+  const called = BY_NAME[block.en ?? block.name];
+  if (called) return called;
   if (block.glyph === 'water') return 'water';
   if (BY_GLYPH[block.glyph]) return BY_GLYPH[block.glyph];
   if (block.transparent && !block.material) return 'glass';

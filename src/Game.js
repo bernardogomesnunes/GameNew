@@ -1,3 +1,5 @@
+import { language } from './lang.js';
+import { several } from './lang/plural.js';
 import * as THREE from 'three';
 import { World, CHUNK_SIZE } from './world/World.js';
 import { ChunkMesher, WIND } from './world/ChunkMesher.js';
@@ -43,14 +45,15 @@ import * as GameInput from './game/GameInput.js';
 import * as GameWar from './game/GameWar.js';
 import * as GameStructures from './game/GameStructures.js';
 import * as GameHandGames from './game/GameHandGames.js';
-import { newWorldId } from './game/GameLoad.js';
+import { newWorldId, progressionAhead } from './game/GameLoad.js';
+import { packWorlds, sendWorlds, takeWorlds } from './storage/MoveWorlds.js';
 export { staleAgainst, keepFailure, sendKeptFailures } from './game/GameSave.js';
 export { progressionAhead } from './game/GameLoad.js';
 
 import { loadSettings, saveSettings, QualityController, DISTANCES } from './render/graphics.js';
 import { STRUCTURES_BY_ID, structureName } from './config/structures.js';
 import { TerrainWorkerQueue } from './world/TerrainWorkerQueue.js';
-import { exportWorldFile, exportVoxFile, parseWorldPayload, pickFile } from './storage/WorldExport.js';
+import { exportWorldFile, exportVoxFile, downloadJson, parseWorldPayload, pickFile } from './storage/WorldExport.js';
 import { UIManager } from './ui/UIManager.js';
 import { EventBus } from './core/EventBus.js';
 import { Diagnostics, describeGraphicsBackend } from './core/Diagnostics.js';
@@ -1144,6 +1147,16 @@ export class Game {
           .catch((err) => this.ui.toast({ kind: 'xp', title: 'Could not delete that world', body: err.message }));
         return true;
       },
+      // LAUNCH-9: a guest's worlds to the game's new address.
+      guestWorlds: () => this.local.list().length,
+      sendWorlds: () => sendWorlds(packWorlds(this.local, this.templates.list())),
+      saveWorldsFile: async () => downloadJson('duilt-worlds.json', await packWorlds(this.local, this.templates.list())),
+      openWorldsFile: async () => {
+        try {
+          const file = await pickFile('.json,application/json');
+          if (file) await this.takeWorlds(JSON.parse(file.text));
+        } catch (err) { this.ui.toast({ kind: 'xp', title: 'Could not open that file', body: err instanceof SyntaxError ? 'That is not a Duilt worlds file.' : err.message }); }
+      },
       onLeaveWorld: (save) => this.leaveWorld(save),
       onSaveWorld: () => this.saveAndWait(),
       onExportWorld: (name) => {
@@ -1814,7 +1827,7 @@ export class Game {
     this.player.velocity?.set?.(0, 0, 0);
     this.player.yaw = 0;
     this.tellMoment(god === 'dark' ? 'cube_dark' : 'cube_white');
-    this.ui?.toast({ kind: 'story', title: `The ${god} god's cube`, body: 'Beat him — or take his stash from the altar and get back to the way out alive.', duration: 8000 });
+    this.ui?.toast({ kind: 'story', title: god === 'dark' ? "The stone god's cube" : "The sky god's cube", body: 'Beat him — or take his stash from the altar and get back to the way out alive.', duration: 8000 });
     this.editedAt = Date.now();
   }
 
@@ -2030,6 +2043,21 @@ export class Game {
    * mid-migration, a dropped connection) is simply left in the local
    * library rather than lost, and picked up again on the next sign-in.
    */
+  /** Worlds from the old address, written down here; into the account too when someone is signed in. */
+  async takeWorlds(pack) {
+    const result = await takeWorlds(pack, this.local, { newId: newWorldId });
+    for (const t of Array.isArray(pack.templates) ? pack.templates : []) {
+      if (t?.id && Array.isArray(t.blocks) && !this.templates.get(t.id)) this.templates.templates.push(t);
+    }
+    this.templates.persist();
+    // Read when a world is opened (restoreFromLocal).
+    if (pack.progression && progressionAhead(pack.progression, this.local.loadProgression())) this.local.saveProgression(pack.progression);
+    this.ui.home?.forgetWorlds?.();
+    this.ui.home?.move?.arrived(result);
+    this.adoptLocalWorlds().catch(() => { /* the next start tries again */ });
+    return result;
+  }
+
   /** Every browser world into the account, the one open now too — see resumeSession. */
   async adoptLocalWorlds() {
     if (!this.cloud?.signedIn) return 0;
@@ -2410,7 +2438,7 @@ export class Game {
     const next = person.gifts?.[0];
     if (!next || !this.duilt || this.duilt.sandbox) return null;
     const gained = this.duilt.collect(next.give);
-    const words = Object.entries(gained).map(([id, n]) => `${n} ${itemName(id).toLowerCase()}${n > 1 && !/(s|ore|clay|coal|string|leather|meat|fruit)$/.test(itemName(id).toLowerCase()) ? 's' : ''}`);
+    const words = Object.entries(gained).map(([id, n]) => language !== 'en' ? `${n} ${n > 1 ? several(itemName(id).toLowerCase()) : itemName(id).toLowerCase()}` : `${n} ${itemName(id).toLowerCase()}${n > 1 && !/(s|ore|clay|coal|string|leather|meat|fruit)$/.test(itemName(id).toLowerCase()) ? 's' : ''}`);
     if (!words.length) return 'They offer you something, but your bag is full.';
     // A gift only partly taken stays partly on offer.
     for (const [id, n] of Object.entries(gained)) next.give[id] -= n;
@@ -2501,7 +2529,7 @@ export class Game {
     this.kingLine = ((this.kingLine ?? -1) + 1) % lines.length;
     const sky = this.skyOpen() ? skyAt(this.world.gen) : null;
     const p = this.player.position;
-    const body = lines[this.kingLine].replace('{dir}', sky ? compass(sky.x - p.x, sky.z - p.z) : 'east');
+    const body = lines[this.kingLine].replace('{dir}', sky ? compass(sky.x - p.x, sky.z - p.z) : compass(1, 0));
     this.ui?.toast({ kind: 'challenge', title: 'The Stone King', body });
   }
 
@@ -4887,15 +4915,15 @@ export class Game {
     // on a phone opened "What is this?").
     this.hintUses = (!!swing || !!lift) && !onBuilding;
     this.ui?.setBuildingHint(gate
-      ? `Gate · ${isOpenGate(hit.block) ? 'open' : 'shut'} — ${how}`
+      ? (isOpenGate(hit.block) ? `Gate · open — ${how}` : `Gate · shut — ${how}`)
       : door
-        ? `Door · ${door.open ? 'open' : 'shut'} — ${how}`
+        ? (door.open ? `Door · open — ${how}` : `Door · shut — ${how}`)
       : chest
         ? `${this.duilt?.chestAt(hit.x, hit.y, hit.z, { create: false })?.grave ? 'What you were carrying' : 'Chest'} — ${how}`
       : catapult
         ? `Catapult — ${how}`
       : trapdoor
-        ? `Trapdoor · ${isOpenTrapdoor(hit.block) ? 'open' : 'shut'} — ${how}`
+        ? (isOpenTrapdoor(hit.block) ? `Trapdoor · open — ${how}` : `Trapdoor · shut — ${how}`)
       : lift
         ? (lift === 'nowhere' ? 'Sky lift · hang chain from it to another lift' : lift === 'cut' ? 'Sky lift · its chain is cut, it goes nowhere now'
           : `Sky lift — ${how} ${lift.tower ? (lift.up ? 'up to the Sky Kingdom' : 'down to the ground') : (lift.up ? 'up the chain' : 'down the chain')}`)

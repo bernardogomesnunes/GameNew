@@ -78,7 +78,7 @@ export function restoreWorldSnapshot(snapshot){
 /** Only snapshot-owned copies may be transferred out of the game thread. */
 export function snapshotTransfers(snapshot){
   const buffers=[];
-  for(const c of snapshot.chunks)for(const key of ['data','surface','biomes'])if(c[key])buffers.push(c[key].buffer);
-  for(const key of ['surfaceHeightMap','biomeMap'])if(snapshot[key])buffers.push(snapshot[key].buffer);
+  for(const c of snapshot.chunks)for(const key of ['data','surface','biomes'])if(c[key]?.buffer)buffers.push(c[key].buffer);
+  for(const key of ['surfaceHeightMap','biomeMap'])if(snapshot[key]?.buffer)buffers.push(snapshot[key].buffer);
   return buffers;
 }

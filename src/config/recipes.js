@@ -1,3 +1,4 @@
+import { t } from '../lang.js';
 import { ARMOUR_PIECES, BACKPACKS, SHIELDS } from './armour.js';
 import { POTIONS } from './potions.js';
 import { CONTROLLER_PARTS } from './structures.js';
@@ -1925,7 +1926,7 @@ export const RECIPES_BY_ID = new Map(RECIPES.map((r) => [r.id, r]));
 
 /** A station as it's written for people: wood_mill is "wood mill", masons_bench "mason's bench". */
 export function stationWords(station) {
-  return station === 'masons_bench' ? "mason's bench" : String(station).replace(/_/g, ' ');
+  return t(station === 'masons_bench' ? "mason's bench" : String(station).replace(/_/g, ' '));
 }
 
 /**

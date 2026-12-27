@@ -26,6 +26,8 @@ function download(filename, blob) {
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
+export const downloadJson = (filename, data) => download(filename, new Blob([JSON.stringify(data)], { type: 'application/json' }));
+
 function safeName(name) {
   return (name || 'world').replace(/[^\w\-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48) || 'world';
 }

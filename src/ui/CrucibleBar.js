@@ -1,3 +1,5 @@
+import { language } from '../lang.js';
+import { several } from '../lang/plural.js';
 import { RECIPES } from '../config/recipes.js';
 import { itemName } from '../config/items.js';
 import { escapeHtml } from './html.js';
@@ -170,7 +172,7 @@ export class CrucibleBar {
   shortText(recipe) {
     const bag = this.crucibles.bag?.();
     if (!bag) return '';
-    const plural = (id, n) => { const name = itemName(id).toLowerCase(); return n === 1 || name.endsWith('s') ? name : `${name}s`; };
+    const plural = (id, n) => { const name = itemName(id).toLowerCase(); if (language !== 'en') return n === 1 ? name : several(name); return n === 1 || name.endsWith('s') ? name : `${name}s`; };
     return Object.entries(recipe.inputs).filter(([id, n]) => bag.countOf(id) < n)
       .map(([id, n]) => `Need ${n} ${plural(id, n)}, you have ${bag.countOf(id)}`).join('; ');
   }

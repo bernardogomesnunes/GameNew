@@ -1499,7 +1499,7 @@ export class DuiltGame {
     if (this.ring === 'black' ? !this.skyFallen : this.war.stage !== 'won') {
       return this.ring === 'black' ? 'Bring down the Sky Kingdom first.' : 'Win the war against the Stone Kingdom first.';
     }
-    if (this.cube.beaten) return `The ${this.otherGod} god is beaten. His cube is empty.`;
+    if (this.cube.beaten) return this.otherGod === 'dark' ? 'The stone god is beaten. His cube is empty.' : 'The sky god is beaten. His cube is empty.';
     return null;
   }
 

@@ -1,3 +1,4 @@
+import { t as say } from '../lang.js';
 import { PLACEABLE_BLOCKS } from '../config/blocks.js';
 import { cropOf } from '../config/crops.js';
 import { icon } from './icons.js';
@@ -955,6 +956,10 @@ export class UIManager {
       // to hide it first, so closing one left you standing in whichever world
       // was last loaded — one you never chose, already falling.
       onSettings: () => this.openPanel('panel-menu'),
+      guestWorlds: () => this.cb.guestWorlds?.() ?? 0,
+      sendWorlds: () => this.cb.sendWorlds(),
+      saveWorldsFile: () => this.cb.saveWorldsFile(),
+      openWorldsFile: () => this.cb.openWorldsFile(),
       onAccount: (mode) => { if (mode) this.setAccountMode(mode); this.openPanel('panel-account'); this.mountCaptcha(); },
     });
     // The screen is already on when the page loads, so draw it now rather than
@@ -3224,14 +3229,14 @@ export class UIManager {
       if (lookBox) {
         const look = c.look ?? DEFAULT_LOOK;
         const hex = (n) => `#${n.toString(16).padStart(6, '0')}`;
-        const swatches = (key, colours) => colours.map((col, i) => `<button class="look-swatch${(look[key] ?? 0) === i ? ' on' : ''}" data-look="${key}" data-i="${i}" style="background:${hex(col)}" aria-label="${key} ${i + 1}"></button>`).join('');
+        const swatches = (key, name, colours) => colours.map((col, i) => `<button class="look-swatch${(look[key] ?? 0) === i ? ' on' : ''}" data-look="${key}" data-i="${i}" style="background:${hex(col)}" aria-label="${name} ${i + 1}"></button>`).join('');
         lookBox.innerHTML = `
           <div class="ctl-seg-row"><span>View</span>
             <div class="ctl-seg" data-view-seg="1">${VIEWS.map((v) => `<button data-view="${v}" class="${(c.view ?? 'first') === v ? 'on' : ''}">${{ first: 'Eyes', behind: 'Behind', front: 'Front' }[v]}</button>`).join('')}</div>
           </div>
-          <div class="look-row"><span>Skin</span><div>${swatches('skin', SKINS)}</div></div>
-          <div class="look-row"><span>Hair</span><div>${swatches('hair', HAIRS)}</div></div>
-          <div class="look-row"><span>Clothes</span><div>${swatches('clothes', CLOTHES.map((x) => x.shirt))}</div></div>`;
+          <div class="look-row"><span>Skin</span><div>${swatches('skin', 'Skin', SKINS)}</div></div>
+          <div class="look-row"><span>Hair</span><div>${swatches('hair', 'Hair', HAIRS)}</div></div>
+          <div class="look-row"><span>Clothes</span><div>${swatches('clothes', 'Clothes', CLOTHES.map((x) => x.shirt))}</div></div>`;
         lookBox.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => apply({ view: b.dataset.view })));
         lookBox.querySelectorAll('[data-look]').forEach((b) => b.addEventListener('click', () => apply({ look: { ...look, [b.dataset.look]: Number(b.dataset.i) } })));
       }
@@ -3423,7 +3428,7 @@ export class UIManager {
     // and which way the slope falls is the thing you need to change.
     const second = state.facing ? 'Turn' : 'Cancel';
     const facing = state.facing ? ` \u00b7 ${state.facing}` : '';
-    const verb = state.clear ? 'clear' : 'place';
+    const verb = say(state.clear ? 'clear' : 'place');
     this.q('#tool-hint').textContent = (touch
       ? `${primary} \u00b7 ${second}`
       : `Left click: ${verb} \u00b7 right click: ${second.toLowerCase()}`) + facing;

@@ -1,4 +1,6 @@
 import { pixelIcon } from './pixelIcons.js';
+import { MoveCard } from './MoveCard.js';
+import { LanguagePicker } from './LanguagePicker.js';
 import { DIFFICULTIES, DEFAULT_DIFFICULTY, difficulty } from '../config/difficulty.js';
 
 /**
@@ -87,6 +89,8 @@ export class HomeScreen {
     // How many times the error card has quietly re-asked — see startHealing.
     this.healAttempt = 0;
     this.healTimer = null;
+    this.move = new MoveCard(callbacks, () => { if (this.step === 'home' || this.step === 'worlds') this.render(); });
+    this.languages = new LanguagePicker(() => this.renderMenu());
     this.mount();
   }
 
@@ -136,6 +140,7 @@ export class HomeScreen {
     const rows = this.cloudWorlds ?? this.cb.knownWorlds?.() ?? [];
     const cloud = !!this.cb.isCloudConfigured?.();
     this.body.innerHTML = `
+      ${this.move?.html() ?? ''}
       <div class="home-menu">
         <button class="px-btn px-big" data-new="1">${pixelIcon('plus', 20)}<span>Create new world</span></button>
         <button class="px-btn px-big px-stone" data-worlds="1">${pixelIcon('open', 20)}<span>Open world</span>${rows.length ? `<b class="px-count">${rows.length}</b>` : ''}</button>
@@ -149,9 +154,12 @@ export class HomeScreen {
           <button class="px-btn px-small px-wood" id="home-account" ${cloud ? '' : 'hidden'}>${pixelIcon('person', 16)}<span id="home-account-label">${escapeHtml(this.accountLabel)}</span></button>
           <button class="px-btn px-small px-wood" id="home-settings">${pixelIcon('gear', 16)}<span>Settings</span></button>
         </div>
+        ${this.languages?.html() ?? ''}
       </div>`;
+    this.languages?.bind(this.body);
     this.body.querySelector('[data-new]')?.addEventListener('click', () => { this.step = 'kind'; this.render(); });
     this.body.querySelector('[data-worlds]').addEventListener('click', () => { this.step = 'worlds'; this.render(); });
+    this.move?.bind(this.body);
     this.body.querySelector('#home-account').addEventListener('click', () => this.cb.onAccount?.());
     this.body.querySelector('#home-settings').addEventListener('click', () => this.cb.onSettings?.());
     this.refreshCloudWorlds();
@@ -207,7 +215,9 @@ export class HomeScreen {
         ? `<p class="home-note">Loading your worlds…</p>`
         : `<p class="home-note">No worlds yet.</p>
            <button class="px-btn px-big" data-new="1">${pixelIcon('plus', 20)}<span>Create new world</span></button>`)}
+      ${this.move?.fileHtml() ?? ''}
     `;
+    this.move?.bind(this.body);
 
     this.body.querySelector('[data-back]').addEventListener('click', () => { this.step = 'home'; this.render(); });
     this.body.querySelector('[data-new]')?.addEventListener('click', () => { this.step = 'kind'; this.render(); });

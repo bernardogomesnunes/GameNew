@@ -1,3 +1,4 @@
+import { language, t } from '../lang.js';
 import { PROP_SHAPES, boxesFor } from '../world/propShapes.js';
 import { ITEMS_BY_ID, FURNITURE_ITEM } from './items.js';
 import { BLOCKS_BY_ID } from './blocks.js';
@@ -107,6 +108,7 @@ export function partsFor(itemId) {
 
 /** What a part is called on a button: "Top", "4 legs". */
 export function partLabel(part) {
+  if (language !== 'en') return t(part.count > 1 ? `{0} ${part.name}s` : part.name, part.count).replace(/^\p{L}/u, (c) => c.toUpperCase());
   const name = part.count > 1 ? `${part.count} ${part.name}s` : part.name;
   return name.charAt(0).toUpperCase() + name.slice(1);
 }

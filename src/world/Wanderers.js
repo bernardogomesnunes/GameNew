@@ -4,6 +4,7 @@ import { STUN_SECONDS, BURN_SECONDS, BURN_DAMAGE, FREEZE_SECONDS, FREEZE_SLOW } 
 import { landmarksFor } from './landmarks.js';
 import { groundAt, surfaceAt, isLoaded, bodyFits } from './Mobs.js';
 import { knock, drift, freeFall } from './bodies.js';
+import { t } from '../lang.js';
 
 /**
  * The people out in the world who aren't yours.
@@ -385,7 +386,7 @@ export class Wanderers {
           name: kind === 'warlord' ? 'Vorhak' : undefined,
         });
         // Engines and beasts are named for what they are, not like people.
-        if (spec.siege || spec.beast) p.name = spec.one.replace(/^an? /, '').replace(/^./, (c) => c.toUpperCase());
+        if (spec.siege || spec.beast) p.name = spec.one.replace(/^(an?|uma?|una?|the|o|el) /i, '').replace(/^./, (c) => c.toUpperCase());
         else if (!p.name) p.name = WANDERER_NAMES[Math.floor(this.rand() * WANDERER_NAMES.length)];
         if (spec.beast) beast = p;
         band.push(p);
@@ -1148,5 +1149,5 @@ function hasLoot(p) {
 export function compass(dx, dz) {
   const names = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
   const a = (Math.atan2(dx, -dz) + Math.PI * 2) % (Math.PI * 2);
-  return names[Math.round(a / (Math.PI / 4)) % 8];
+  return t(names[Math.round(a / (Math.PI / 4)) % 8]);
 }

@@ -12,6 +12,7 @@
  *   {name}  their own name
  */
 
+import { t } from '../lang.js';
 import { compass } from '../world/Wanderers.js';
 
 /** Your settlers, by how they're doing. */
@@ -199,7 +200,7 @@ const fill = (line, vars) => line.replace(/\{(\w+)\}/g, (m, k) => vars[k] ?? m);
 export function talkLine({ who, person, job = null, jobId = null, at = null, landmarks = [], archiveRead = false, rand = Math.random }) {
   const said = person.said ?? 0;
   person.said = said + 1;
-  const vars = { job: job ?? 'work', name: person.name ?? 'nobody', dir: 'east', place: '' };
+  const vars = { job: job ?? t('work'), name: person.name ?? 'nobody', dir: t('east'), place: '' };
   // A different starting point for each person, so two people don't recite the same list.
   const pick = (pool) => pool[((person.id ?? 0) * 7 + said) % pool.length];
 
