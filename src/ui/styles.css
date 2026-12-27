@@ -1320,6 +1320,12 @@ body.at-home #blocker { align-items: stretch; padding: 0; }
 .home-row { display: flex; gap: 10px; }
 .home-row .px-btn { flex: 1; min-width: 0; }
 .home-row .px-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.home-lang, .lang-list { display: flex; flex-direction: column; gap: 6px; }
+.home-lang .px-btn { width: 100%; min-height: 44px; justify-content: flex-start; }
+.lang-list { padding-left: 14px; }
+.lang-flag { flex: 0 0 auto; box-shadow: 0 0 0 2px var(--px-ink); }
+.lang-arrow { margin-left: auto; border: 7px solid transparent; border-top-color: currentColor; border-bottom-width: 0; }
+[aria-expanded="true"] > .lang-arrow { transform: rotate(180deg); }
 .home-warn {
   display: flex; align-items: center; gap: 8px; margin: 0; padding: 8px 10px;
   font-size: 14px; color: var(--px-red-dark); background: rgba(184, 74, 58, 0.12); border: 2px solid var(--px-red);

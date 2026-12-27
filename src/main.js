@@ -9,6 +9,7 @@ import '@fontsource/ibm-plex-sans/latin-400.css';
 import '@fontsource/ibm-plex-sans/latin-600.css';
 import '@fontsource/ibm-plex-sans/latin-700.css';
 import './ui/styles.css';
+import './config/sayConfig.js';   // before the game: it reads the names this puts in the player's language
 import { Game } from './Game.js';
 import { loadMiniGames } from './game/miniGames.js';
 import { receiveWorlds } from './storage/MoveWorlds.js';

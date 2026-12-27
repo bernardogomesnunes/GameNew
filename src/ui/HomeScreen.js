@@ -1,5 +1,6 @@
 import { pixelIcon } from './pixelIcons.js';
 import { MoveCard } from './MoveCard.js';
+import { LanguagePicker } from './LanguagePicker.js';
 import { DIFFICULTIES, DEFAULT_DIFFICULTY, difficulty } from '../config/difficulty.js';
 
 /**
@@ -89,6 +90,7 @@ export class HomeScreen {
     this.healAttempt = 0;
     this.healTimer = null;
     this.move = new MoveCard(callbacks, () => { if (this.step === 'home' || this.step === 'worlds') this.render(); });
+    this.languages = new LanguagePicker(() => this.renderMenu());
     this.mount();
   }
 
@@ -152,7 +154,9 @@ export class HomeScreen {
           <button class="px-btn px-small px-wood" id="home-account" ${cloud ? '' : 'hidden'}>${pixelIcon('person', 16)}<span id="home-account-label">${escapeHtml(this.accountLabel)}</span></button>
           <button class="px-btn px-small px-wood" id="home-settings">${pixelIcon('gear', 16)}<span>Settings</span></button>
         </div>
+        ${this.languages?.html() ?? ''}
       </div>`;
+    this.languages?.bind(this.body);
     this.body.querySelector('[data-new]')?.addEventListener('click', () => { this.step = 'kind'; this.render(); });
     this.body.querySelector('[data-worlds]').addEventListener('click', () => { this.step = 'worlds'; this.render(); });
     this.move?.bind(this.body);
