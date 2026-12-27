@@ -1946,7 +1946,7 @@ export class Game {
     // Owner, 9 November: a build stopped with no word why. Say it once per reason.
     d.jobs.onBuildHeld=(job,reason)=>this.ui?.toast({kind:'xp',title:`The ${job.name} is waiting`,body:reason});
     d.jobs.onBuildComplete=job=>{
-      const claim=d.claim(job.region,job.type);
+      const claim=d.claim(job.region,job.type,{planned:true});
       if (!claim.ok) d.waitFor(job.region,job.type,claim.reason);
       this.editedAt=Date.now();
       this.ui?.toast({kind:'challenge',title:`${job.name} built`,body:claim.reason});

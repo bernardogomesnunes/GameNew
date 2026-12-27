@@ -741,14 +741,15 @@ export class DuiltGame {
     return null;
   }
 
-  claim(region, typeId) {
+  claim(region, typeId, { planned = false } = {}) {
     const wrongGod = this.ringRefuses(STRUCTURES_BY_ID.get(typeId)) ?? this.researchRefuses(STRUCTURES_BY_ID.get(typeId)) ?? this.storyRefuses(STRUCTURES_BY_ID.get(typeId)); // PLAY-11: storyRefuses
     if (wrongGod) return { ok: false, reason: wrongGod };
     if (!this.territory.containsRegion(region)) {
       return { ok: false, reason: 'That reaches outside your land' };
     }
     const result = this.structures.claim(region, typeId, {
-      discount: this.skills.claimDiscount(), free: this.sandbox,
+      // A plan's blocks are its whole price: it is not charged again when it stands.
+      discount: this.skills.claimDiscount(), free: this.sandbox || planned,
     });
     // Raising your god's Sanctuary calls its guardian to you (Phase 7d).
     const raised = STRUCTURES_BY_ID.get(typeId);
@@ -803,7 +804,7 @@ export class DuiltGame {
         this.waiting = this.waiting.filter((x) => x !== w);
         continue;
       }
-      const r = this.claim(w.region, w.type);
+      const r = this.claim(w.region, w.type, { planned: true });
       if (r.ok) {
         this.waiting = this.waiting.filter((x) => x !== w);
         claimed.push({ ...w, reason: r.reason });

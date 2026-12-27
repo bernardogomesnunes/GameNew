@@ -54,4 +54,18 @@ const d2 = new DuiltGame({ world, scene: new THREE.Scene(), sandbox: true });
 d2.loadJSON(JSON.parse(JSON.stringify(d.toJSON())));
 ok('what is still waiting is kept with the world', d2.waitingAt(72, 21, 72)?.type === 'market');
 
+// Found in the playthrough of 27 December: a market stood finished after 32
+// minutes and did nothing, because it wanted planks its plan never listed.
+{
+  const d3 = new DuiltGame({ world, scene: new THREE.Scene() });
+  d3.territory.contains = () => true; d3.territory.containsRegion = () => true;
+  const kiln = DESIGN_FOR_STRUCTURE.get('kiln');
+  for (const b of kiln.blocks) world.setBlock(20 + b.dx, 20 + b.dy, 60 + b.dz, b.type);
+  const r3 = { minX: 20, maxX: 20 + kiln.extent.x, minY: 20, maxY: 20 + kiln.extent.y, minZ: 60, maxZ: 60 + kiln.extent.z };
+  for (const id of Object.keys(kiln.cost)) d3.inventory.remove(id, d3.inventory.countOf(id));
+  ok('laid by hand, a building asks its price from the bag', /in your bag/.test(d3.claim(r3, 'kiln').reason));
+  d3.waitFor(r3, 'kiln', 'Needs 6 cobblestone in your bag');
+  ok('raised from its plan it is paid for already, so it counts with an empty bag', d3.retryWaiting().length === 1);
+}
+
 process.exit(f ? 1 : 0);

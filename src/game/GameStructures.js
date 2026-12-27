@@ -545,7 +545,7 @@ export function openClaim() {
   if (waiting) {
     const region = waiting.region;
     this.ui.openClaim(region, (typeId) => {
-      const r = this.duilt.claim(region, typeId);
+      const r = this.duilt.claim(region, typeId, { planned: typeId === waiting.type });
       if (r.ok) this.duilt.waiting = this.duilt.waiting.filter((w) => w !== waiting);
       this.ui.toast(r.ok
         ? { kind: 'challenge', title: r.reason, body: 'It will start producing shortly' }
@@ -781,7 +781,7 @@ export function stampStarter(typeId, designId = null, workers = false) {
     minZ: b.z, maxZ: b.z + e.z,
   };
   const stairs = typeId === 'mine' ? this.digMineStairs(region, aimedY) : null;
-  const claim = this.duilt.claim(region, typeId);
+  const claim = this.duilt.claim(region, typeId, { planned: true });
   // Refused, it's remembered rather than forgotten: it says what it's
   // waiting for when you look at it, and counts the moment it can.
   if (!claim.ok) this.duilt.waitFor(region, typeId, claim.reason);
