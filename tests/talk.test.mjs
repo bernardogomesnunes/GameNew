@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { talkLine, SETTLER_TALK, EXPLORER_TALK, JOB_TALK } from '../src/config/talk.js';
+import { talkLine, SETTLER_TALK, EXPLORER_TALK, JOB_TALK, SOLDIER_TALK, WARRIOR_TALK } from '../src/config/talk.js';
 
 /**
  * Asked for directly: "When I click npcs in the game they should throw a
@@ -25,6 +25,12 @@ const game = (readFileSync(new URL('../src/Game.js', import.meta.url), 'utf8') +
   ok('out of work, they say so', SETTLER_TALK.jobless.includes(talkLine({ who: 'settler', person: idle })));
   const a = { id: 1, name: 'Test one' }, b = { id: 2, name: 'Test two' };
   ok('two people don\'t start on the same line', talkLine({ who: 'settler', person: a, job: 'farm', jobId: 'farm' }) !== talkLine({ who: 'settler', person: b, job: 'farm', jobId: 'farm' }));
+}
+
+{ // A soldier's id is text ("d5"), a warrior's too ("w12"): talking to one used to fail.
+  const d = { id: 'd5', name: 'Edda' }, w = { id: 'w12', name: 'Bram' };
+  ok('a soldier and a warrior of yours answer, every time', [0, 1, 2, 3].every(() => SOLDIER_TALK.includes(talkLine({ who: 'soldier', person: d }))
+    && WARRIOR_TALK.includes(talkLine({ who: 'warrior', person: w }))));
 }
 
 // --- explorers tell stories ---------------------------------------------------------------------

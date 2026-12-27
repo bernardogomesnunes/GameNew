@@ -204,7 +204,10 @@ export function talkLine({ who, person, job = null, jobId = null, at = null, lan
   person.talked = said + 1;
   const vars = { job: job ?? t('work'), name: person.name ?? 'nobody', dir: t('east'), place: '' };
   // A different starting point for each person, so two people don't recite the same list.
-  const pick = (pool) => pool[((person.id ?? 0) * 7 + said) % pool.length];
+  // Soldiers are "d5" and warriors "w12": the number in it counts (as text it named no line at all,
+  // and talking to any of them failed).
+  const nth = Number(String(person.id ?? 0).replace(/\D/g, '')) || 0;
+  const pick = (pool) => pool[(nth * 7 + said) % pool.length];
 
   if (who === 'explorer') {
     if (said === 0) return fill(pick(EXPLORER_TALK.hello), vars);
