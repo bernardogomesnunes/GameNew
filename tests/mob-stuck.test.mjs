@@ -72,13 +72,13 @@ const put = (mobs, type, x, y, z) => { const m = mobs.make(MOBS_BY_ID.get(type),
   ok('an animal killed while frozen falls, and is gone', !mobs.list.includes(m));
 }
 { // --- a round held up by a river ---
-  const run = (inLand, seconds = 120, buildings = () => []) => {
+  const run = (inLand, seconds = 120, buildings = () => [], kind = 'bandit') => {
     const w = flat(160, 48);
     for (let z = 0; z < 48; z++) for (let x = 60; x < 64; x++) for (let y = 3; y < 5; y++) w.setBlock(x, y, z, y === 4 ? 11 : 3);
     let s = 5; const rand = () => (s = (s * 16807) % 2147483647) / 2147483647;
     const home = { x: 130, z: 24 }, wd = new Wanderers({ world: w, rand, home: () => home, hostile: () => true, inLand, buildings });
     wd.raids = () => {}; wd.landmarks = []; wd.untilExplorer = wd.untilMessenger = 1e9;
-    const p = wd.person('bandit', 50.5, 5, 24.5, { war: true, raider: true, stage: 'coming', settlement: home, home: { x: 50, z: 24 } });
+    const p = wd.person(kind, 50.5, 5, 24.5, { war: true, raider: kind === 'bandit', stage: 'coming', settlement: home, home: { x: 50, z: 24 } });
     wd.list.push(p);
     let hop = 0, near = Infinity;
     const you = { x: 130, y: 5, z: 24 };
@@ -97,6 +97,8 @@ const put = (mobs, type, x, y, z) => { const m = mobs.make(MOBS_BY_ID.get(type),
   const early = run(land, 50), late = run(land, 180);
   ok('water inside your land holds them for a minute', early.p.x < 64 && early.hop === 0);
   ok(`then they get across, so the round can end (x ${late.p.x.toFixed(0)})`, late.p.x > 64 && late.near >= 24);
+  const ram = run(land, 240, () => [{ region: { minX: 120, maxX: 126, minY: 5, maxY: 9, minZ: 20, maxZ: 28 } }], 'ram');
+  ok(`a battering ram gets over it as well, instead of beating the air (x ${ram.p.x.toFixed(0)})`, ram.p.x > 64);
   const wall = run(land, 180, () => [{ region: { minX: 64, maxX: 65, minY: 5, maxY: 9, minZ: 0, maxZ: 47 } }]);
   ok('a wall of yours holds them for good', wall.p.x < 64 && wall.hop === 0);
 }

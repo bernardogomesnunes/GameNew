@@ -492,17 +492,18 @@ export class Wanderers {
     const dx = to.x - p.x, dz = to.z - p.z, d = Math.hypot(dx, dz) || 1;
     const ax = Math.floor(p.x + (dx / d) * 0.9), az = Math.floor(p.z + (dz / d) * 0.9);
     const stuck = groundAt(this.world, ax + 0.5, az + 0.5, p.y, TALL) == null;
-    if (stuck && this.inLand(ax, az)) {
+    const y0 = Math.floor(p.y);
+    const cells = stuck && this.inLand(ax, az)
+      ? [y0, y0 + 1, y0 + 2].filter((y) => this.world.collisionBoxAt(ax, y, az)).map((y) => ({ x: ax, y, z: az })) : [];
+    // Held by water or a drop there is nothing to beat on: it used to stand at a stream
+    // swinging at the air, and the round never ended. It goes round instead (regroup).
+    if (cells.length) {
       p.target = null; p.speed = 0;
       p.facing = Math.atan2(dx, dz);
       if (p.cooldown > 0) return;
       p.cooldown = spec.every;
       p.swing = 0.35;
-      const y0 = Math.floor(p.y);
-      const cells = [y0, y0 + 1, y0 + 2]
-        .filter((y) => this.world.collisionBoxAt(ax, y, az))
-        .map((y) => ({ x: ax, y, z: az }));
-      if (cells.length) this.onBatter?.(p, cells);
+      this.onBatter?.(p, cells);
       return;
     }
     p.target = d > 0.3 ? to : null;
