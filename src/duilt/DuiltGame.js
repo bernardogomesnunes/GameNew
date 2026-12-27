@@ -1818,12 +1818,10 @@ export class DuiltGame {
       // Heals while you're fed, faster resting in a house.
       // IMP-45: the Dragon Axe held, you heal without eating, as fast as resting at home.
       this.health.tick(dtSeconds, { hungerRatio: regen ? 1 : this.hunger.ratio, resting: resting || regen });
-      // Age 1's lessons happen in the bag, not in a building: a look a
-      // second is plenty to notice a pickaxe made or a bucket filled.
-      if (this.age === 1) {
-        this.untilLessons = (this.untilLessons ?? 0) - dtSeconds;
-        if (this.untilLessons <= 0) { this.untilLessons = 1; this.checkAgeAdvance(); }
-      }
+      // A goal can be met with no block placed: a pickaxe made, a mine evolved,
+      // armour put on, an egg hatched. A look a second notices them all.
+      this.untilGoalLook = (this.untilGoalLook ?? 0) - dtSeconds;
+      if (this.untilGoalLook <= 0) { this.untilGoalLook = 1; this.checkAgeAdvance(); }
     }
 
     // Drinks wear off.
