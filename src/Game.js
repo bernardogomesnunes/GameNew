@@ -4258,7 +4258,7 @@ export class Game {
    *
    *   home     the worlds screen is up; there is a world behind it but nobody
    *            has said they want to be in it yet
-   *   paused   a panel is open over the world
+   *   paused   a panel or a question is open over the world
    *   playing  you are in it
    *
    * One question with one answer, asked by everything that should only happen
@@ -4271,7 +4271,7 @@ export class Game {
     if (this.ui.isHomeOpen()) return 'home';
     // CRAFT3D-1: at the carpentry counter the world waits, as behind a panel.
     if (this.closeUp?.active) return 'paused';
-    if (this.ui.isAnyPanelOpen()) return 'paused';
+    if (this.ui.isAnyPanelOpen() || this.ui.isAsking?.()) return 'paused';
     return 'playing';
   }
 
