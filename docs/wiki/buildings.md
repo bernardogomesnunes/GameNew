@@ -24,7 +24,7 @@ Generated from current building definitions by `node scripts/update-wiki.mjs`. L
 
 ### Work Hall
 
-Give villagers building and hauling jobs, and leave supplies for them to carry.
+Villagers work only once this stands: on the farm, in the mine, building and hauling.
 
 - Available from Age 1; claim region 4–16 blocks on a side.
 - Claim fee: None.

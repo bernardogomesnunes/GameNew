@@ -2026,7 +2026,7 @@ Oak	Carvalho	Roble	config/structures.js
 White wood	Madeira branca	Madera blanca	config/structures.js
 Dark wood	Madeira escura	Madera oscura	config/structures.js
 {0} more {1}{2}	mais {0} {1}	{0} {1} más	config/structures.js
-Give villagers building and hauling jobs, and leave supplies for them to carry.	Dá trabalhos de construção e transporte aos aldeões, e deixa materiais para eles levarem.	Da a los aldeanos trabajos de construcción y transporte, y deja materiales para que los lleven.	config/structures.js
+Villagers work only once this stands: on the farm, in the mine, building and hauling.	Os aldeões só trabalham quando houver uma: na quinta, na mina, a construir e a transportar.	Los aldeanos solo trabajan cuando hay una: en la granja, en la mina, construyendo y transportando.	config/structures.js
 Needs at least 20 logs or planks in the hall	Precisa de pelo menos 20 troncos ou tábuas na sala	Necesita al menos 20 troncos o tablones en la sala	config/structures.js
 Needs a table where villagers can collect their jobs	Precisa de uma mesa onde os aldeões recebam os trabalhos	Necesita una mesa donde los aldeanos recojan sus trabajos	config/structures.js
 Needs a roofed room for the work desk and supplies	Precisa de uma sala com telhado para a secretária e os materiais	Necesita una sala con techo para el escritorio y los materiales	config/structures.js
@@ -2977,6 +2977,7 @@ Invalid saved villager building orders	Ordens de construção guardadas inválid
 Invalid saved villager cargo	Carga de aldeão guardada inválida	Carga de aldeano guardada no válida	duilt/VillagerJobs.js
 Returning to work	De volta ao trabalho	De vuelta al trabajo	duilt/VillagerJobs.js
 Drag the round stick to walk	Arrasta o comando redondo para andar	Arrastra el mando redondo para caminar	duilt/guide.js
+Build a Work Hall, so your villagers can work	Constrói uma Casa do Trabalho, para os aldeões trabalharem	Construye una Casa del Trabajo para que trabajen los aldeanos	duilt/guide.js
 Walk with W, A, S and D	Anda com W, A, S e D	Camina con W, A, S y D	duilt/guide.js
 Aim the cross at a tree trunk and hold	Aponta a mira a um tronco de árvore e mantém premido	Apunta la mira a un tronco de árbol y mantén pulsado	duilt/guide.js
 Aim at a tree trunk and hold the mouse button	Aponta a um tronco de árvore e mantém premido o botão do rato	Apunta a un tronco de árbol y mantén pulsado el botón del ratón	duilt/guide.js

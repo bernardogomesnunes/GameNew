@@ -172,7 +172,7 @@ export function factoryMachines(ctx) {
 export const STRUCTURES = [
   {
     id: 'work_hall', name: 'Work Hall', icon: '🧰', age: 1, optional: true,
-    blurb: 'Give villagers building and hauling jobs, and leave supplies for them to carry.',
+    blurb: 'Villagers work only once this stands: on the farm, in the mine, building and hauling.',
     minSize: 4, maxSize: 16, cost: {}, produces: {}, everySeconds: 0,
     requires: [
       { id: 'timber', test: ctx => count(ctx, [WOOD, PLANKS]) >= 20, say: () => 'Needs at least 20 logs or planks in the hall' },

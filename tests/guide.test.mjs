@@ -51,6 +51,9 @@ const night = settlement({ age: 2, dayTime: 0.95, structures: { countOf: (id) =>
 ok('at night, with a house, it says how to sleep', guideStep(night, { touch: true })?.id === 'sleep');
 night.firsts.add('slept');
 ok('  until you have slept once', guideStep(night, { touch: true })?.id !== 'sleep');
+const idle = (built, builds = []) => settlement({ age: 3, settlers: { people: [{}] }, jobs: { builds }, structures: { countOf: (id) => (id === 'work_hall' ? built : 0) }, ageGoals: () => [{ id: 'b', label: 'Open a quarry', done: false }] });
+ok('villagers and no Work Hall: it asks for one, because nobody works without it', guideStep(idle(0)).id === 'work_hall');
+ok('  until it stands or is going up', guideStep(idle(1)).id === 'goal:3:b' && guideStep(idle(0, [{ type: 'work_hall' }])).id === 'goal:3:b');
 ok('nothing in Creative, nothing without a settlement', guideStep(settlement({ sandbox: true })) === null && guideStep(null) === null);
 
 // --- too far ----------------------------------------------------------------------

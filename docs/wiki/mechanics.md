@@ -71,7 +71,7 @@ See [Buildings](buildings.md). In short: build the thing, point at it, press **C
 
 - Your first house is your own. Each house after brings one household (a Townhouse or Village, three).
 - A new settler arrives about every 8 seconds while there is a free house.
-- Settlers normally find nearby producing buildings themselves. Build a **Work Hall** at Age 1 to assign individual villagers as Builders or Haulers instead. Assigned workers stop providing the automatic production bonus.
+- Nobody works until a **Work Hall** stands (from Age 1): without one, farms and the other buildings store nothing. With it, settlers find nearby producing buildings themselves, and you can make some of them Builders or Haulers instead. Assigned workers stop providing the automatic production bonus.
 - Builders walk to queued designs and place their blocks over time. Queueing reserves the design materials; cancellation returns unspent materials. A full bag keeps the remainder available to collect later.
 - Haulers collect supplies deposited at the Work Hall, carry up to 32 items per trip, and walk to a valid store with room. Store exclusions and granary restrictions still apply. Carried items and work queues save with the world.
 - Hungry workers pause their jobs until fed; an unreachable path or changed construction site pauses progress.

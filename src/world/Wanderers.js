@@ -63,6 +63,8 @@ const ARMY_FROM = 30;         // they gather this far past your border...
 const ARMY_SPREAD = 7;        // ...spread across this much of the road
 /** An attacker who has come no nearer in this long is stranded (regroup)... */
 const STRANDED = 12;
+/** ...inside your land in this long: a stream bank two blocks high holds them there, and the round never ends... */
+const STRANDED_HOME = 60;
 /** ...and is only moved where you are at least this far off. */
 const UNSEEN = 24;
 const ARROW_SPEED = 22;
@@ -203,8 +205,9 @@ export class Wanderers {
    * it. A round only ends when every one of them is dead, and one in three
    * never reached the village: they stood behind a river while you looked
    * for them. After STRANDED seconds no nearer they come out a little further
-   * on, on dry ground, where you are too far off to see it. Never into your
-   * land: a wall or a moat of yours still stops them.
+   * on, on dry ground, where you are too far off to see it. Inside your land
+   * it takes STRANDED_HOME seconds, a short way at a time, and never past a
+   * building of yours: a claimed wall stops them for good.
    */
   regroup(p, dt, player) {
     const home = p.settlement;
@@ -214,26 +217,40 @@ export class Wanderers {
     if (p.nearest == null || d < p.nearest - 1 || p.hurt > 0 || p.strike > 0 || p.cooldown > 0) {
       p.nearest = Math.min(p.nearest ?? Infinity, d);
       p.heldUp = 0;
+      p.stranded = 0;
       return;
     }
     p.heldUp += dt;
     if (p.heldUp < STRANDED || d < 12) return;
     p.heldUp = STRANDED / 2; // and if there is nowhere, again in a while
-    if (this.inLand(p.x, p.z) || Math.hypot(player.x - p.x, player.z - p.z) < UNSEEN) return;
+    const inside = this.inLand(p.x, p.z);
+    p.stranded = inside ? (p.stranded ?? STRANDED / 2) + STRANDED / 2 : 0;
+    if ((inside && p.stranded < STRANDED_HOME) || Math.hypot(player.x - p.x, player.z - p.z) < UNSEEN) return;
     const ux = dx / d, uz = dz / d;
-    for (let on = 5; on <= 25 && d - on >= 8; on += 4) {
+    for (let on = 5; on <= (inside ? 9 : 25) && d - on >= 8; on += 4) {
       for (const side of [0, 4, -4, 8, -8]) {
         const x = Math.floor(p.x + ux * on - uz * side) + 0.5, z = Math.floor(p.z + uz * on + ux * side) + 0.5;
-        if (Math.hypot(player.x - x, player.z - z) < UNSEEN || this.inLand(x, z)) continue;
+        if (Math.hypot(player.x - x, player.z - z) < UNSEEN || (inside ? this.behindWall(p, x, z) : this.inLand(x, z))) continue;
         const y = surfaceAt(this.world, Math.floor(x), Math.floor(z));
         if (y == null || !this.fits(p, x, z, y)) continue;
         p.x = x; p.y = y; p.z = z;
         p.vy = 0; p.kx = 0; p.kz = 0; p.detour = 0; p.target = null;
         p.nearest = Math.hypot(home.x - x, home.z - z);
         p.heldUp = 0;
+        p.stranded = 0;
         return;
       }
     }
+  }
+
+  /** Whether a building of yours stands between someone and (x, z), or at it. */
+  behindWall(p, x, z) {
+    const list = this.buildings();
+    for (let i = 1; i <= 10; i++) {
+      const ax = p.x + ((x - p.x) * i) / 10, az = p.z + ((z - p.z) * i) / 10;
+      if (list.some(({ region: r }) => ax >= r.minX && ax <= r.maxX + 1 && az >= r.minZ && az <= r.maxZ + 1)) return true;
+    }
+    return false;
   }
 
   // ---- struck by an upgraded sword (playtest, P6) -------------------------
