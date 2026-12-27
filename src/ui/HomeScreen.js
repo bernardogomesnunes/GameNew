@@ -138,8 +138,8 @@ export class HomeScreen {
     const rows = this.cloudWorlds ?? this.cb.knownWorlds?.() ?? [];
     const cloud = !!this.cb.isCloudConfigured?.();
     this.body.innerHTML = `
+      ${this.move?.html() ?? ''}
       <div class="home-menu">
-        ${this.move?.html() ?? ''}
         <button class="px-btn px-big" data-new="1">${pixelIcon('plus', 20)}<span>Create new world</span></button>
         <button class="px-btn px-big px-stone" data-worlds="1">${pixelIcon('open', 20)}<span>Open world</span>${rows.length ? `<b class="px-count">${rows.length}</b>` : ''}</button>
         ${this.cloudError ? `<p class="home-warn">${pixelIcon('warn', 14)} ${this.cloudSignIn ? 'You were signed out. Sign in with Account to see your worlds.' : 'Could not reach your account — open your worlds to see why. A new world is saved on this device.'}</p>` : ''}
