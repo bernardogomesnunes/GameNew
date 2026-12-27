@@ -26,7 +26,9 @@ import * as drinks from './drinks.js';
 import * as tavern from './tavern.js';
 import { knownText, language, t, wake } from '../lang.js';
 
-/** Changes every text the word list knows, all the way down. Ids and keys are never in that list. */
+// One lower-case word is an id ("hand", "back") except here.
+const WORDS = new Set(['plural', 'says']);
+/** Changes every text the word list knows, all the way down. */
 export function sayAll(thing, seen = new Set()) {
   if (!thing || typeof thing !== 'object' || seen.has(thing)) return;
   seen.add(thing);
@@ -35,7 +37,7 @@ export function sayAll(thing, seen = new Set()) {
   if (typeof thing.name === 'string' && !Array.isArray(thing)) thing.en = thing.name;
   for (const [k, v] of Object.entries(thing)) {
     if (typeof v !== 'string') sayAll(v, seen);
-    else if (k !== 'en' && k !== 'id' && knownText(v)) thing[k] = t(v);
+    else if (k !== 'en' && k !== 'id' && (WORDS.has(k) || /[A-Z ]/.test(v)) && knownText(v)) thing[k] = t(v);
   }
 }
 

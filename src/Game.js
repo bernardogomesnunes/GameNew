@@ -1827,7 +1827,7 @@ export class Game {
     this.player.velocity?.set?.(0, 0, 0);
     this.player.yaw = 0;
     this.tellMoment(god === 'dark' ? 'cube_dark' : 'cube_white');
-    this.ui?.toast({ kind: 'story', title: `The ${god} god's cube`, body: 'Beat him — or take his stash from the altar and get back to the way out alive.', duration: 8000 });
+    this.ui?.toast({ kind: 'story', title: god === 'dark' ? "The stone god's cube" : "The sky god's cube", body: 'Beat him — or take his stash from the altar and get back to the way out alive.', duration: 8000 });
     this.editedAt = Date.now();
   }
 

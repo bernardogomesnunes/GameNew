@@ -21,6 +21,9 @@ try {
     args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, acceptDownloads: true });
   await context.route('**/*', (route) => new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort());
+  // Three pages draw at once here, on a machine with no graphics card.
+  const light = () => { try { localStorage.getItem('voxelgame:graphics') ?? localStorage.setItem('voxelgame:graphics', JSON.stringify({ resolution: 1, antialias: false, distance: 'near', shadows: false, atmosphere: false })); } catch { /* the blank page */ } };
+  await context.addInitScript(light);
   const errors = [];
   context.on('page', (p) => p.on('pageerror', (e) => errors.push(e.message)));
   const ready = (p) => p.waitForFunction(() => window.__game && !window.__game.booting
@@ -69,10 +72,12 @@ try {
   await old.locator('[data-move]').tap();
   await old.locator('[data-move-file]').waitFor(); await shot(old, 'move-5-no-answer');
   const [download] = await Promise.all([old.waitForEvent('download'), old.locator('[data-move-file]').tap()]);
-  const file = await download.path();
-  assert.equal(JSON.parse(readFileSync(file, 'utf8')).worlds.length, 1);
+  const file = { name: 'worlds.json', mimeType: 'application/json', buffer: readFileSync(await download.path()) };
+  assert.equal(JSON.parse(file.buffer).worlds.length, 1);
+  await context.close();
   const other = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   await other.route('**/*', (route) => new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort());
+  await other.addInitScript(light);
   const far = await other.newPage(); await far.goto(NEW); await ready(far);
   await far.locator('[data-worlds]').tap();
   const [chooser] = await Promise.all([far.waitForEvent('filechooser'), far.locator('[data-worlds-file]').tap()]);

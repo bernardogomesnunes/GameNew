@@ -1,4 +1,4 @@
-import { language } from '../lang.js';
+import { language, t as say } from '../lang.js';
 import { several } from '../lang/plural.js';
 import { ITEMS_BY_ID, itemName, stackLimit, isTool, isFood } from '../config/items.js';
 import { missingToolIds, toolName, toolRefusal } from '../config/toolNeeds.js';
@@ -670,7 +670,7 @@ export class DuiltUI {
     if (!d) return '';
     const refuse = d.cubeRefuses();
     return `<div class="building-sec">
-      <p class="building-line"><strong>The ${d.otherGod} god</strong> — the god you didn't choose, in his cube beyond the world.</p>
+      <p class="building-line"><strong>${d.otherGod === 'dark' ? 'The stone god' : 'The sky god'}</strong> — the god you didn't choose, in his cube beyond the world.</p>
       ${refuse ? `<p class="dim">${escapeHtml(refuse)}</p>` : '<p class="dim">Beat him, or take his stash and get out alive.</p>'}
       <button class="${refuse ? 'secondary cannot' : 'primary'}" data-cube${refuse ? ' disabled' : ''}>Step through to his cube</button>
     </div>`;
@@ -2780,7 +2780,7 @@ export class DuiltUI {
     const people=d.settlers.people.map(p=>{
       const a=d.jobs.assignment(p.id);
       return `<div class="job-row">
-        <span class="job-name"><span class="mood-dot" data-band="${p.band??'content'}" title="${escapeAttr(t(p.band??'content'))}"></span>${escapeHtml(p.name??`Villager ${p.id}`)}</span><!-- PLAY-13 -->
+        <span class="job-name"><span class="mood-dot" data-band="${p.band??'content'}" title="${escapeAttr(say(p.band??'content'))}"></span>${escapeHtml(p.name??`Villager ${p.id}`)}</span><!-- PLAY-13 -->
         <select class="job-select" data-job-person="${p.id}" aria-label="${escapeAttr(`Job for ${p.name??`villager ${p.id}`}`)}" ${off}>${roles.map(([id,name])=>`<option value="${escapeAttr(id)}" ${d.jobs.roleOf(p.id)===id?'selected':''}>${escapeHtml(name)}</option>`).join('')}</select>
         ${a?.status && a.status!==roles.find(([id])=>id===(a.role??'automatic'))?.[1]?`<span class="job-status dim">${escapeHtml(a.status)}</span>`:''}
         ${a?.carrying?`<button class="secondary job-small" data-job-cargo="${p.id}">Return carried goods</button>`:''}

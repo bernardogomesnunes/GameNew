@@ -34,7 +34,7 @@ const reg = readFileSync(new URL('../src/structures/StructureRegistry.js', impor
 ok('pressed early, it says what is still missing', /reason: missing\.length \? `Still needs \$\{missing\.join\(', '\)\}\.`/.test(reg));
 ok('and its cost is item pills, with what you have', /class="evolve-cost">Cost <span class="recipe-cost">\$\{pills\}/.test(ui) && /const bill = plan\?\.bill \?\? next\?\.cost \?\? \{\};/.test(ui));
 ok('withArticle does not double up on a tier name that already carries its own',
-  /function withArticle\(name\) \{\s*const lower = name\.toLowerCase\(\);\s*return \/\^an\? \/\.test\(lower\) \? lower : `a \$\{lower\}`;/.test(ui));
+  /function withArticle\(name\) \{\s*const lower = name\.toLowerCase\(\);\s*return language !== 'en' \|\| \/\^an\? \/\.test\(lower\) \? lower : `a \$\{lower\}`;/.test(ui));
 ok('and the panel says it is ready, instead of the old "settles on your next change to it" line',
   // Ready is the button itself, bright, under the level it would reach.
   /<p class="level-next">Next: <strong>\$\{escapeHtml\(next\.name\)\}<\/strong><\/p>/.test(ui)

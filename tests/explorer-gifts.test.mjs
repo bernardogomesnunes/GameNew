@@ -37,7 +37,7 @@ const ok = (n, c) => { console.log((c ? 'PASS ' : 'FAIL ') + n); if (!c) failed+
 // Handing them over, through the game's own method.
 const game = readFileSync(new URL('../src/Game.js', import.meta.url), 'utf8');
 const body = game.slice(game.indexOf('  explorerGift(person) {'), game.indexOf('  /** The goblin traders'));
-const explorerGift = new Function('itemName', `return function ${body.trim().replace(/^explorerGift/, 'explorerGift')}`)((id) => ITEMS_BY_ID.get(id).name);
+const explorerGift = new Function('itemName', 'language', 'several', `return function ${body.trim().replace(/^explorerGift/, 'explorerGift')}`)((id) => ITEMS_BY_ID.get(id).name, 'en', (name) => name);
 const bag = {};
 const duilt = { sandbox: false, collect: (give) => { const got = {}; for (const [id, n] of Object.entries(give)) { got[id] = n; bag[id] = (bag[id] ?? 0) + n; } return got; } };
 const me = { duilt, explorerGift };

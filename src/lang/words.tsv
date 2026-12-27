@@ -326,7 +326,7 @@ on guard at the barracks — {0} of {1} strength	de guarda no quartel: força {0
 {0} for coins — {1} to trade	{0} a troco de moedas: {1} para trocar	{0} por monedas: {1} para comerciar	Game.js
 · {0} to {1}	· {0} para {1}	· {0} para {1}	Game.js
 {0} — running for it	{0}: a fugir	{0}: huye	Game.js
-{0} — hurt, keep at it	{0}: está ferido, continua	{0}: herido, sigue así	Game.js
+{0} — hurt, keep at it	{0}: já tem pouca vida, continua	{0}: le queda poca vida, sigue así	Game.js
 {0} — {1}, hit to fight	{0}: {1}, bate para lutar	{0}: {1}, golpea para luchar	Game.js
 a bandit, raiding — hit to fight	um bandido a pilhar: bate para lutar	un bandido saqueando: golpea para luchar	Game.js
 {0} the trader	{0}, comerciante	{0}, comerciante	Game.js
@@ -348,7 +348,7 @@ Place to drive · {0} · {1} car{2} · hit to take {3} off	Colocar para conduzir
 the last car	o último vagão	el último vagón	Game.js
 yours — Place to open the cart	teu: Colocar para abrir a carroça	tuyo: Colocar para abrir el carro	Game.js
 yours — Place to ride	teu: Colocar para montar	tuyo: Colocar para montar	Game.js
-hurt — keep at it	ferido: continua	herido: sigue así	Game.js
+hurt — keep at it	já tem pouca vida: continua	le queda poca vida: sigue así	Game.js
 hold raw meat, Place to tame	segura carne crua, Colocar para domesticar	sostén carne cruda, Colocar para domesticar	Game.js
 hold fruit or carrots, Place to tame	segura fruta ou cenouras, Colocar para domesticar	sostén fruta o zanahorias, Colocar para domesticar	Game.js
 yours — kept in the pen	teu: vive no curral	tuyo: vive en el corral	Game.js
@@ -374,7 +374,7 @@ down the chain	descer a corrente	bajar por la cadena	Game.js
 Anchor chain — break it to cut it ({0} of {1} cut)	Corrente da âncora: parte-a para a cortares ({0} de {1} cortadas)	Cadena de anclaje: rómpela para cortarla ({0} de {1} cortadas)	Game.js
 Painting · you wake here after a fall	Quadro · acordas aqui depois de uma queda	Cuadro · despiertas aquí tras una caída	Game.js
 Painting — {0} to wake here after a fall	Quadro: {0} para acordares aqui depois de uma queda	Cuadro: {0} para despertar aquí tras una caída	Game.js
-Building	Edifício	Edificio	Game.js
+Building	Construção	Construcción	Game.js
 {0} · not working yet — {1}	{0} · ainda não funciona: {1}	{0} · aún no funciona: {1}	Game.js
 see why	vê porquê	mira por qué	Game.js
 Swing your axe at a tree trunk. The wood goes into your bag.	Bate com o machado no tronco de uma árvore. A madeira vai para a tua mochila.	Golpea el tronco de un árbol con el hacha. La madera va a tu mochila.	config/achievements.js
@@ -839,7 +839,7 @@ Step right	Passo à direita	Paso a la derecha	config/controls.js
 Jump / swim or fly up	Saltar / nadar ou voar para cima	Saltar / nadar o volar hacia arriba	config/controls.js
 Space	Espaço	Espacio	config/controls.js
 Run — or fly faster	Correr, ou voar mais depressa	Correr, o volar más rápido	config/controls.js
-Sneak — or fly or swim down	Agachar, ou voar ou nadar para baixo	Agacharse, o volar o nadar hacia abajo	config/controls.js
+Sneak — or fly or swim down	Agachar, ou voar ou nadar para baixo	Agachar, o volar o nadar hacia abajo	config/controls.js
 Fly on / off	Ligar / desligar voo	Activar / desactivar vuelo	config/controls.js
 Turn a roof or design	Rodar um telhado ou desenho	Girar un tejado o diseño	config/controls.js
 Change view (your eyes, behind, in front)	Mudar a vista (olhos, trás, frente)	Cambiar la vista (ojos, detrás, delante)	config/controls.js
@@ -1582,7 +1582,7 @@ A pane that lights up. What it shows, you'll have to imagine.	Um vidro que se ac
 The track the Future's trams float over.	O carril sobre o qual os elétricos do Futuro flutuam.	El raíl sobre el que flotan los tranvías del Futuro.	config/recipes.js
 A window with the lights on behind it, all night long.	Uma janela com as luzes acesas atrás, a noite inteira.	Una ventana con las luces encendidas detrás, toda la noche.	config/recipes.js
 A cold bright street lamp: no oil, no flame.	Um candeeiro de rua frio e forte: sem óleo, sem chama.	Una farola fría y fuerte: sin aceite, sin llama.	config/recipes.js
-A helicopter. Hold it and Place to set it down; Place on it to climb in. It flies as Creative does: hover, Jump to rise, Sneak to sink. Land and Sneak to get out.	Um helicóptero. Segura-o e usa Colocar para o pousares; usa Colocar nele para entrares. Voa como no Criativo: paira, Saltar sobe, Agachar desce. Pousa e usa Agachar para saíres.	Un helicóptero. Sostenlo y usa Colocar para ponerlo; usa Colocar en él para subir. Vuela como en Creativo: flota, Saltar sube, Agacharse baja. Aterriza y usa Agacharse para salir.	config/recipes.js
+A helicopter. Hold it and Place to set it down; Place on it to climb in. It flies as Creative does: hover, Jump to rise, Sneak to sink. Land and Sneak to get out.	Um helicóptero. Segura-o e usa Colocar para o pousares; usa Colocar nele para entrares. Voa como no Criativo: paira, Saltar sobe, Agachar desce. Pousa e usa Agachar para saíres.	Un helicóptero. Sostenlo y usa Colocar para ponerlo; usa Colocar en él para subir. Vuela como en Creativo: flota, Saltar sube, Agachar baja. Aterriza y usa Agachar para salir.	config/recipes.js
 Sand, taken hot enough to forget it was sand.	Areia, aquecida até se esquecer de que era areia.	Arena, calentada hasta olvidar que era arena.	config/recipes.js
 Smelt iron	Fundir ferro	Fundir hierro	config/recipes.js
 Ore, taken hot enough to run clean.	Minério, aquecido até correr limpo.	Mineral, calentado hasta correr limpio.	config/recipes.js
@@ -1631,7 +1631,7 @@ Boards for an inside wall. Goes flat on the face you point at.	Tábuas para uma 
 Raised squares for an inside wall.	Quadrados em relevo para uma parede interior.	Cuadros en relieve para una pared interior.	config/recipes.js
 Dark below, light above, a rail between.	Escuro em baixo, claro em cima, com um friso no meio.	Oscuro abajo, claro arriba, con un listón en medio.	config/recipes.js
 Two iron rails on wooden sleepers. Lay them in a line; they turn corners and climb a step on their own.	Dois carris de ferro sobre travessas de madeira. Põe-nos em linha; fazem as curvas e sobem um degrau sozinhos.	Dos raíles de hierro sobre traviesas de madera. Ponlos en línea; hacen las curvas y suben un escalón solos.	config/recipes.js
-Eight long, three wide, four high. Set it on a rail, fire it with coal, and Place on it to drive: forward and back, Sneak to get down.	Oito de comprimento, três de largura, quatro de altura. Põe-na num carril, acende-a com carvão e usa Colocar nela para conduzir: para a frente e para trás, Agachar para saíres.	Ocho de largo, tres de ancho, cuatro de alto. Ponla en un raíl, enciéndela con carbón y usa Colocar en ella para conducir: adelante y atrás, Agacharse para bajar.	config/recipes.js
+Eight long, three wide, four high. Set it on a rail, fire it with coal, and Place on it to drive: forward and back, Sneak to get down.	Oito de comprimento, três de largura, quatro de altura. Põe-na num carril, acende-a com carvão e usa Colocar nela para conduzir: para a frente e para trás, Agachar para saíres.	Ocho de largo, tres de ancho, cuatro de alto. Ponla en un raíl, enciéndela con carbón y usa Colocar en ella para conducir: adelante y atrás, Agachar para bajar.	config/recipes.js
 Place it on a train to couple it on behind. An engine pulls five.	Coloca-o num comboio para o engatares atrás. Uma locomotiva puxa cinco.	Colócalo en un tren para engancharlo detrás. Una locomotora arrastra cinco.	config/recipes.js
 A grindstone on a block of stone. Stand by it and stone goes further, and it grinds gravel and mushroom flour. Place on it to use it.	Uma mó sobre um bloco de pedra. Perto dela a pedra rende mais, e mói gravilha e farinha de cogumelo. Usa Colocar nela para a usares.	Una muela sobre un bloque de piedra. Cerca de ella la piedra cunde más, y muele grava y harina de seta. Usa Colocar en ella para usarla.	config/recipes.js
 Grind gravel	Moer gravilha	Moler grava	config/recipes.js
@@ -2425,7 +2425,7 @@ Skittles	Pinos	Bolos	config/tavern.js
 Dice	Dados	Dados	config/tavern.js
 3 dice against the barkeep. Roll, hold any, reroll once. Beat his total: each of your dice at 4 or more is a gold.	3 dados contra o taberneiro. Lança, guarda os que quiseres, lança outra vez. Bate o total dele: cada dado teu com 4 ou mais dá um de ouro.	3 dados contra el tabernero. Tira, guarda los que quieras, vuelve a tirar una vez. Supera su total: cada dado tuyo de 4 o más da uno de oro.	config/tavern.js
 That game is not played here.	Esse jogo não se joga aqui.	A ese juego no se juega aquí.	config/tavern.js
-Raise the tavern to {0} {1} to play {2}.	Melhora a taberna até {0} {1} para jogares: {2}.	Mejora la taberna hasta {0} {1} para jugar a: {2}.	config/tavern.js
+Raise the tavern to {0} {1} to play {2}.	Melhora a taberna até ser {1} para jogares: {2}.	Mejora la taberna hasta que sea {1} para jugar a: {2}.	config/tavern.js
 Axe	Machado	Hacha	config/tiers.js
 Cuts trees in a stroke	Corta árvores de um golpe	Tala árboles de un golpe	config/tiers.js
 Pickaxe	Picareta	Pico	config/tiers.js
@@ -3057,7 +3057,7 @@ A Plant Pot needs 2 blocks of clear height	Um Vaso de Planta precisa de 2 blocos
 That space is the pot's	Esse espaço é do vaso	Ese espacio es de la maceta	game/GameBuild.js
 A Plant Pot keeps the block above it clear for its plant	Um Vaso de Planta guarda o bloco de cima livre para a planta	Una Maceta mantiene libre el bloque de arriba para su planta	game/GameBuild.js
 Plant Pot · put a fruit seed on top of it	Vaso de Planta · põe-lhe uma semente de fruta em cima	Maceta · ponle encima una semilla de fruta	game/GameBuild.js
-{0} · dig it up with an axe	{0} · arranca-a com um machado	{0} · arráncalo con un hacha	game/GameBuild.js
+{0} · dig it up with an axe	{0} · arranca-se com um machado	{0} · se arranca con un hacha	game/GameBuild.js
 · needs 2 blocks of room above its pot to grow past stage {0}	· precisa de 2 blocos livres acima do vaso para passar da fase {0}	· necesita 2 bloques libres sobre la maceta para pasar de la fase {0}	game/GameBuild.js
 {0} · stage {1} of {2}	{0} · fase {1} de {2}	{0} · fase {1} de {2}	game/GameBuild.js
 {0} · {1} {2} ready: tap to pick{3}	{0} · {1} {2} prontos: toca para colheres{3}	{0} · {1} {2} listos: toca para recoger{3}	game/GameBuild.js
@@ -3257,17 +3257,17 @@ Steam engine picked up	Locomotiva a vapor recolhida	Locomotora de vapor recogida
 It is back in your bag.	Está outra vez na mochila.	Está otra vez en tu mochila.	game/GameVehicles.js
 Can't pick it up	Não dá para a levar	No se puede recoger	game/GameVehicles.js
 Driving	A conduzir	Conduciendo	game/GameVehicles.js
-Forward and back to drive. Sneak to get down.	Para a frente e para trás para conduzires. Agachar para saíres.	Adelante y atrás para conducir. Agacharse para bajar.	game/GameVehicles.js
-No coal in it — get down (Sneak), hold coal and Place on it to fire it.	Não tem carvão: sai (Agachar), pega em carvão e usa Colocar nela para a acenderes.	No tiene carbón: baja (Agacharse), coge carbón y usa Colocar en ella para encenderla.	game/GameVehicles.js
+Forward and back to drive. Sneak to get down.	Para a frente e para trás para conduzires. Agachar para saíres.	Adelante y atrás para conducir. Agachar para bajar.	game/GameVehicles.js
+No coal in it — get down (Sneak), hold coal and Place on it to fire it.	Não tem carvão: sai (Agachar), pega em carvão e usa Colocar nela para a acenderes.	No tiene carbón: baja (Agachar), coge carbón y usa Colocar en ella para encenderla.	game/GameVehicles.js
 Out of coal	Acabou o carvão	Se acabó el carbón	game/GameVehicles.js
-Get down (Sneak), hold coal and Place on the engine.	Sai (Agachar), pega em carvão e usa Colocar na locomotiva.	Baja (Agacharse), coge carbón y usa Colocar en la locomotora.	game/GameVehicles.js
+Get down (Sneak), hold coal and Place on the engine.	Sai (Agachar), pega em carvão e usa Colocar na locomotiva.	Baja (Agachar), coge carbón y usa Colocar en la locomotora.	game/GameVehicles.js
 · {0} aboard for {1}	· {0} a bordo para {1}	· {0} a bordo para {1}	game/GameVehicles.js
 {0} picked up	Recolhido: {0}	Recogido: {0}	game/GameVehicles.js
 It is back in your bag — wear it (Body) to fly.	Está outra vez na mochila: veste-o (Corpo) para voares.	Está otra vez en tu mochila: póntelo (Cuerpo) para volar.	game/GameVehicles.js
 A Plainer	Um Planador	Un Planeador	game/GameVehicles.js
 It's worn now, not flown from the ground: hit it to pick it up, then wear it (Body).	Agora veste-se, não se voa a partir do chão: bate-lhe para o levares, e veste-o (Corpo).	Ahora se lleva puesto, no se vuela desde el suelo: golpéalo para recogerlo, y póntelo (Cuerpo).	game/GameVehicles.js
 Flying the Helix	A voar na Hélice	Volando en la Hélice	game/GameVehicles.js
-Jump rises, Sneak sinks, look to steer. Land and Sneak to get out.	Saltar sobe, Agachar desce, olha para virares. Pousa e usa Agachar para saíres.	Saltar sube, Agacharse baja, mira para girar. Aterriza y usa Agacharse para salir.	game/GameVehicles.js
+Jump rises, Sneak sinks, look to steer. Land and Sneak to get out.	Saltar sobe, Agachar desce, olha para virares. Pousa e usa Agachar para saíres.	Saltar sube, Agachar baja, mira para girar. Aterriza y usa Agachar para salir.	game/GameVehicles.js
 Flying is the Helix's	Quem voa é a Hélice	Quien vuela es la Hélice	game/GameVehicles.js
 Set a Helix down and climb in. A Plainer, worn, glides you down from somewhere high.	Pousa uma Hélice e entra nela. Um Planador, vestido, faz-te planar de um sítio alto.	Coloca una Hélice y sube. Un Planeador, puesto, te hace planear desde un sitio alto.	game/GameVehicles.js
 A wild {0}	Selvagem: {0}	Salvaje: {0}	game/GameVehicles.js
@@ -3280,7 +3280,7 @@ Place on it to load it, or to ride.	Usa Colocar nela para a carregares, ou para 
 No cart	Sem carroça	Sin carro	game/GameVehicles.js
 Your dragon is too young to carry you	O teu dragão ainda é novo demais para te levar	Tu dragón aún es demasiado joven para llevarte	game/GameVehicles.js
 Riding	A montar	Montando	game/GameVehicles.js
-Sneak (or the Down button) to get off.	Agachar (ou o botão Descer) para saíres.	Agacharse (o el botón Bajar) para bajarte.	game/GameVehicles.js
+Sneak (or the Down button) to get off.	Agachar (ou o botão Descer) para saíres.	Agachar (o el botón Bajar) para bajarte.	game/GameVehicles.js
 Wand: {0}	Varinha: {0}	Varita: {0}	game/GameWar.js
 Place puts down a copy — a coin each	Colocar põe uma cópia: uma moeda cada	Colocar pone una copia: una moneda cada una	game/GameWar.js
 Order: {0}	Ordem: {0}	Orden: {0}	game/GameWar.js
@@ -3310,8 +3310,8 @@ It has gone back to its Sanctuary — it will return after a day	Voltou para o S
 Waiting at its Sanctuary	À espera no Santuário	Esperando en su Santuario	game/GameWar.js
 You can sidestep	Podes desviar-te	Puedes esquivar	game/GameWar.js
 {0} while you walk any way. For a moment nothing they swing or shoot hits you.	{0} enquanto andas para qualquer lado. Durante um instante, nada te acerta.	{0} mientras caminas en cualquier dirección. Por un instante, nada te alcanza.	game/GameWar.js
-Tap Dodge, where Sneak was,	Toca em Desviar, onde estava Agachar,	Toca Esquivar, donde estaba Agacharse,	game/GameWar.js
-Tap your Sneak key	Toca na tua tecla de Agachar	Toca tu tecla de Agacharse	game/GameWar.js
+Tap Dodge, where Sneak was,	Toca em Desviar, onde estava Agachar,	Toca Esquivar, donde estaba Agachar,	game/GameWar.js
+Tap your Sneak key	Toca na tua tecla de Agachar	Toca tu tecla de Agachar	game/GameWar.js
 The ring's spark felled {0}	A faísca do anel derrubou: {0}	La chispa del anillo derribó: {0}	game/GameWar.js
 {0} robbed your {1}	{0} roubaram: {1}	{0} robaron: {1}	game/GameWar.js
 Took {0} — catch them before they get away	Levaram {0}: apanha-os antes que fujam	Se llevaron {0}: atrápalos antes de que huyan	game/GameWar.js
@@ -3456,11 +3456,11 @@ Right stick	Manípulo direito	Palanca derecha	game/Gamepad.js
 Look. Press it to fly	Olhar. Prime-o para voares	Mirar. Púlsala para volar	game/Gamepad.js
 Break, hit, shoot, eat	Partir, bater, disparar, comer	Romper, golpear, disparar, comer	game/Gamepad.js
 Place, open, talk	Colocar, abrir, falar	Colocar, abrir, hablar	game/Gamepad.js
-Sneak, or dodge in a fight. Puts away what you hold	Agachar, ou desviar numa luta. Arruma o que tens na mão	Agacharse, o esquivar en una pelea. Guarda lo que llevas en la mano	game/Gamepad.js
+Sneak, or dodge in a fight. Puts away what you hold	Agachar, ou desviar numa luta. Arruma o que tens na mão	Agachar, o esquivar en una pelea. Guarda lo que llevas en la mano	game/Gamepad.js
 The action offered above the hotbar	A ação que aparece por cima da barra	La acción que aparece sobre la barra	game/Gamepad.js
 LB and RB	LB e RB	LB y RB	game/Gamepad.js
 Hotbar	Barra de itens	Barra de objetos	game/Gamepad.js
-View	View	View	game/Gamepad.js
+View	Vista	Vista	game/Gamepad.js
 Every screen: buildings, map, goals	Todos os ecrãs: edifícios, mapa, objetivos	Todas las pantallas: edificios, mapa, objetivos	game/Gamepad.js
 Menu	Menu	Menú	game/Gamepad.js
 Up	Cima	Arriba	game/Gamepad.js
@@ -4472,7 +4472,7 @@ Workbench — make things (E)	Bancada: fazer coisas (E)	Banco: hacer cosas (E)	u
 Toggle fullscreen	Ecrã inteiro	Pantalla completa	ui/UIManager.js
 Settings, saves and your account	Definições, gravações e a tua conta	Ajustes, guardados y tu cuenta	ui/UIManager.js
 Mirror	Espelho	Espejo	ui/UIManager.js
-Sneak	Agachar	Agacharse	ui/UIManager.js
+Sneak	Agachar	Agachar	ui/UIManager.js
 More	Mais	Más	ui/UIManager.js
 Fly	Voar	Volar	ui/UIManager.js
 Today	Hoje	Hoy	ui/UIManager.js
@@ -5252,6 +5252,10 @@ south	sul	sur	config
 south-west	sudoeste	suroeste	config
 west	oeste	oeste	config
 north-west	noroeste	noroeste	config
+content	contente	contento	config
+grumbling	a resmungar	refunfuñando	config
+angry	zangado	enfadado	config
+furious	furioso	furioso	config
 work	trabalho	trabajo	config
 leg	perna	pata	config
 top	tampo	tablero	config
@@ -5307,6 +5311,8 @@ any fruit	qualquer fruta	cualquier fruta	config
 {0} more campfire	mais {0} {0:fogueira/fogueiras}	{0} {0:hoguera/hogueras} más	config
 {0} more banner	mais {0} {0:estandarte/estandartes}	{0} {0:estandarte/estandartes} más	config
 {0} more lantern	mais {0} {0:lanterna/lanternas}	{0} {0:farol/faroles} más	config
+The stone god is beaten. His cube is empty.	O deus da pedra foi vencido. O cubo dele está vazio.	El dios de la piedra ha sido vencido. Su cubo está vacío.	made of parts
+The sky god is beaten. His cube is empty.	O deus do céu foi vencido. O cubo dele está vazio.	El dios del cielo ha sido vencido. Su cubo está vacío.	made of parts
 Gate · open — {0}	Portão · aberto: {0}	Portón · abierto: {0}	made of parts
 Gate · shut — {0}	Portão · fechado: {0}	Portón · cerrado: {0}	made of parts
 Door · open — {0}	Porta · aberta: {0}	Puerta · abierta: {0}	made of parts

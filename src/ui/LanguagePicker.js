@@ -36,7 +36,7 @@ export class LanguagePicker {
     const row = (l, attrs) => `<button class="px-btn px-small px-wood" ${attrs}>${flag(l.id)}<span lang="${l.id}">${l.name}</span>`;
     return `
       <div class="home-lang">
-        ${row(now, `data-lang-open aria-expanded="${this.open}" aria-label="Language: ${now.name}"`)}<i class="lang-arrow" aria-hidden="true"></i></button>
+        ${row(now, `data-lang-open aria-expanded="${this.open}" aria-label="${`Language: ${now.name}`}"`)}<i class="lang-arrow" aria-hidden="true"></i></button>
         ${this.open ? `<div class="lang-list">${LANGUAGES.filter((l) => l !== now).map((l) => `${row(l, `data-lang="${l.id}"`)}</button>`).join('')}</div>` : ''}
       </div>`;
   }
