@@ -399,8 +399,9 @@ function kilnBlocks() {
   blocks.push(...ring(1, 1, 3, 3, 2, COBBLE));
   blocks.push(...ring(1, 1, 3, 3, 3, COBBLE));
   blocks.push(...slab(1, 1, 3, 3, 4, COBBLE));
-  // A tiled roof, with the chimney coming up through it.
-  blocks.push(...withChimney(gable(1, 1, 3, 3, 5, SLATE, COBBLE), 3, 3, 5, 2, BRICK));
+  // A tiled roof, with the chimney coming up through it. Cobblestone: brick is
+  // fired only inside a finished kiln, so a first kiln cannot ask for any.
+  blocks.push(...withChimney(gable(1, 1, 3, 3, 5, SLATE, COBBLE), 3, 3, 5, 2, COBBLE));
   return blocks;   // the two cells left at (2,2,2) and (2,2,3) are the chamber
 }
 

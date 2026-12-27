@@ -160,12 +160,13 @@ for (const design of STARTER_DESIGNS) {
   const OPEN = new Set(['forest', 'farm', 'pen', 'quarry', 'mine', 'monument', 'sanctuary_white', 'sanctuary_black', 'wall', 'gatehouse', 'cellar']);
   const bare = STARTER_DESIGNS.filter((d) => !OPEN.has(d.structure) && !d.blocks.some((b) => roofPart(b.type))).map((d) => d.structure);
   ok(`every building design has a tiled roof (${bare.join(', ') || 'none missing'})`, bare.length === 0);
-  const chimney = (id) => {
+  const chimney = (id, block) => {
     const d = DESIGN_FOR_STRUCTURE.get(id);
     const top = Math.max(...d.blocks.map((b) => b.dy));
-    return d.blocks.some((b) => b.dy === top && b.type === 9);
+    return d.blocks.some((b) => b.dy === top && b.type === block);
   };
-  ok('and the kiln and the foundry have a chimney through it', chimney('kiln') && chimney('foundry'));
+  // The kiln's is cobblestone: brick is fired only inside a finished kiln.
+  ok('and the kiln and the foundry have a chimney through it', chimney('kiln', 8) && chimney('foundry', 9));
 }
 
 process.exit(f ? 1 : 0);
