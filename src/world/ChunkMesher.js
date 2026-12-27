@@ -335,7 +335,7 @@ function withBlockTextures(mat) {
   // Ground with no direction to it: each block's tile is turned over by where
   // it lies, so a meadow is not one tile stamped in rows (the grid the owner saw).
   const STREWN = new Set(['Turf', 'Ground', 'Fern Turf', 'Moss', 'Dark Moss', 'Forest Floor', 'Jungle Floor', 'Snow', 'Silt']);
-  const strewn = [...new Set([...BLOCKS_BY_ID.values()].filter((b) => STREWN.has(b.name)).map((b) => topLayerFor(b.id) ?? layerFor(b.id)))].filter((l) => l != null && l >= 0);
+  const strewn = [...new Set([...BLOCKS_BY_ID.values()].filter((b) => STREWN.has(b.en ?? b.name)).map((b) => topLayerFor(b.id) ?? layerFor(b.id)))].filter((l) => l != null && l >= 0);
   const isStrewn = strewn.length ? strewn.map((l) => `abs( vLayer - ${l.toFixed(1)} ) < 0.5`).join(' || ') : 'false';
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.blockTiles = { value: texture };

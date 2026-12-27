@@ -1,3 +1,5 @@
+import { language } from '../lang.js';
+import { several } from '../lang/plural.js';
 import { JOB_FOR_BUILDING, JOB_OUTFITS } from './outfits.js';
 import { SETTLERS } from './settlers.js';
 import { TOWER_ARCHER } from './soldiers.js';
@@ -74,6 +76,7 @@ export function goesToLine(d, spec) {
 const MASS = /(stone|glass|coal|wool|milk|meat|leather|hide|ore|devotion|sand|dirt|clay|grass|ice|water|fibre|cotton|string|paper|marble|sunstone|nightstone)$/i;
 export function counted(n, name) {
   const low = name.toLowerCase();
+  if (language !== 'en') return `${n} ${n === 1 ? low : several(low)}`;
   if (n === 1) return `1 ${low === 'leaves' ? 'leaf' : low.replace(/([^s])s$/, '$1')}`;
   return `${n} ${MASS.test(low) || low.endsWith('s') ? low : `${low}s`}`;
 }

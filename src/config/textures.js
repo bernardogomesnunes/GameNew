@@ -229,7 +229,7 @@ export function textureFor(glyph) {
 /** The recipe a particular block is painted with: its own if it has one, else its glyph's. */
 export function blockTexture(spec) {
   if (!spec) return null;
-  return BLOCK_TEXTURES[spec.name] ?? textureFor(spec.glyph);
+  return BLOCK_TEXTURES[spec.en ?? spec.name] ?? textureFor(spec.glyph);
 }
 
 /**

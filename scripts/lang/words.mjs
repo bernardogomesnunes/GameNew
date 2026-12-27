@@ -13,6 +13,15 @@ export function readWords(text = readFileSync(WORDS_FILE, 'utf8')) {
   });
 }
 
+/** Which texts of a file to swap. A row whose Where starts with "in " names the files a short word is swapped in. */
+export function knownIn(rows) {
+  const texts = new Set(), small = new Map();
+  for (const r of rows) {
+    if (r.where.startsWith('in ')) small.set(r.english, new Set(r.where.slice(3).split(' '))); else texts.add(r.english);
+  }
+  return (file) => (text, isSmall) => (!isSmall && texts.has(text)) || !!small.get(text)?.has(file);
+}
+
 /** One language's words by short name, as the game looks them up (src/lang.js). */
 export function dictionary(rows, lang) {
   const out = {}, whose = new Map();

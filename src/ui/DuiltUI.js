@@ -1,3 +1,5 @@
+import { language } from '../lang.js';
+import { several } from '../lang/plural.js';
 import { ITEMS_BY_ID, itemName, stackLimit, isTool, isFood } from '../config/items.js';
 import { missingToolIds, toolName, toolRefusal } from '../config/toolNeeds.js';
 import { freshnessBar, freshnessText } from './freshness.js';
@@ -81,7 +83,7 @@ const SLOT_SEL = '[data-slot], [data-bag-slot], [data-store-slot]';
  */
 function withArticle(name) {
   const lower = name.toLowerCase();
-  return /^an? /.test(lower) ? lower : `a ${lower}`;
+  return language !== 'en' || /^an? /.test(lower) ? lower : `a ${lower}`;
 }
 
 /**
@@ -1184,7 +1186,7 @@ export class DuiltUI {
             </div>`;
           }).join('')}
         </div>`;
-    const gearName = (id, n) => `${n > 1 ? `${n} ` : ''}${itemName(id).toLowerCase()}${n > 1 && !itemName(id).endsWith('s') ? 's' : ''}`;
+    const gearName = (id, n) => language !== 'en' ? (n > 1 ? `${n} ${several(itemName(id).toLowerCase())}` : itemName(id).toLowerCase()) : `${n > 1 ? `${n} ` : ''}${itemName(id).toLowerCase()}${n > 1 && !itemName(id).endsWith('s') ? 's' : ''}`;
     const units = structure.type === 'military' ? UNITS.filter((u) => u.id === 'shield_guard') : UNITS.filter((u) => u.id !== 'shield_guard');
     const buttons = units.map((u) => {
       const cost = unitCost(u, d.inventory, d.research);
@@ -1669,7 +1671,7 @@ export class DuiltUI {
           return;
         }
         const res = m.complete(d.inventory);
-        this.bus.emit('toast', res.ok ? { kind: 'challenge', title: `${res.quest.name} done`, body: `+${res.quest.points} Magic points${res.reward?.item ? `, ${itemName(res.reward.item)}` : res.reward?.recipe ? `, taught: ${res.reward.recipe.replace(/_/g, ' ')}` : ''}` } : { kind: 'xp', title: 'Not yet', body: res.reason });
+        this.bus.emit('toast', res.ok ? { kind: 'challenge', title: `${res.quest.name} done`, body: `+${res.quest.points} Magic points${res.reward?.item ? `, ${itemName(res.reward.item)}` : res.reward?.recipe ? `, taught: ${(POTIONS.find((p) => p.id === res.reward.recipe)?.name ?? res.reward.recipe.replace(/_/g, ' ')).toLowerCase()}` : ''}` } : { kind: 'xp', title: 'Not yet', body: res.reason });
         if (res.leveled) this.bus.emit('toast', { kind: 'challenge', title: `Magic level ${res.leveled}` });
         this.renderBag?.();
         this.showWizard('quests');
@@ -2778,7 +2780,7 @@ export class DuiltUI {
     const people=d.settlers.people.map(p=>{
       const a=d.jobs.assignment(p.id);
       return `<div class="job-row">
-        <span class="job-name"><span class="mood-dot" data-band="${p.band??'content'}" title="${escapeAttr(p.band??'content')}"></span>${escapeHtml(p.name??`Villager ${p.id}`)}</span><!-- PLAY-13 -->
+        <span class="job-name"><span class="mood-dot" data-band="${p.band??'content'}" title="${escapeAttr(t(p.band??'content'))}"></span>${escapeHtml(p.name??`Villager ${p.id}`)}</span><!-- PLAY-13 -->
         <select class="job-select" data-job-person="${p.id}" aria-label="${escapeAttr(`Job for ${p.name??`villager ${p.id}`}`)}" ${off}>${roles.map(([id,name])=>`<option value="${escapeAttr(id)}" ${d.jobs.roleOf(p.id)===id?'selected':''}>${escapeHtml(name)}</option>`).join('')}</select>
         ${a?.status && a.status!==roles.find(([id])=>id===(a.role??'automatic'))?.[1]?`<span class="job-status dim">${escapeHtml(a.status)}</span>`:''}
         ${a?.carrying?`<button class="secondary job-small" data-job-cargo="${p.id}">Return carried goods</button>`:''}
@@ -3361,7 +3363,7 @@ export class DuiltUI {
           <div class="building-actions">
             ${!canStamp && this.craftable(shortfall) ? `<button class="secondary" data-craft-for="${spec.id}">Craft what's missing</button>` : ''}
             <button class="secondary" data-stamp="${spec.id}" ${canStamp ? '' : 'disabled'}>
-              ${design.workers?'Queue builders for':'Place'} a ${design.footprint} ${design.workers?'building':'starter'}
+              ${design.workers ? `Queue builders for a ${design.footprint} building` : `Place a ${design.footprint} starter`}
             </button>
             ${!design.workers && d.structures.countOf('work_hall')>0 ? `<button class="secondary" data-worker-stamp="${spec.id}" ${canStamp?'':'disabled'}>Build with villagers</button>`:''}
           </div>` : ''}
@@ -3831,7 +3833,7 @@ export class DuiltUI {
             { near: pos, atStations: d.stationsNear(pos) });
           if (!res.started) {
             this.bus.emit('toast', res.ok
-              ? { kind: 'challenge', title: 'Made ' + res.made + ' ' + res.name.toLowerCase() }
+              ? { kind: 'challenge', title: `Made ${res.made} ${res.name.toLowerCase()}` }
               : { kind: 'xp', title: 'Cannot make that', body: res.reason });
           }
           rerender();
@@ -3856,7 +3858,7 @@ export class DuiltUI {
         const count = work.querySelector('[data-work-count]');
         const next = work.querySelector('[data-work-next]');
         const status = work.querySelector('[data-work-status]');
-        const show = () => { status.textContent = 'Step ' + (step + 1) + ' of ' + recipe.steps.length + ' · ' + recipe.steps[step]; next.textContent = recipe.steps[step]; };
+        const show = () => { status.textContent = `Step ${step + 1} of ${recipe.steps.length} · ${recipe.steps[step]}`; next.textContent = recipe.steps[step]; };
         const summary = () => {
           const times = Number(count.value);
           work.querySelector('[data-work-summary]').textContent = Number.isSafeInteger(times) && times >= 1 && times <= cap

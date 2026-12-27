@@ -31,7 +31,7 @@ const FENCE_HEIGHT = 1.5;
  */
 const MARKED = new Uint8Array(ID_COUNT);
 for (const [id, b] of BLOCKS_BY_ID) {
-  MARKED[id] = (b.light ? 1 : 0) | (b.smoke ? 2 : 0) | (b.light && (isFluid(id) || /Ore$/.test(b.name)) ? 4 : 0);
+  MARKED[id] = (b.light ? 1 : 0) | (b.smoke ? 2 : 0) | (b.light && (isFluid(id) || /Ore$/.test(b.en ?? b.name)) ? 4 : 0);
 }
 
 /** Where cell `i` of a chunk's data is (the inverse of Chunk.index). */

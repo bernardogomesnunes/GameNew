@@ -1,3 +1,4 @@
+import { t as say } from '../lang.js';
 import { PLACEABLE_BLOCKS } from '../config/blocks.js';
 import { cropOf } from '../config/crops.js';
 import { icon } from './icons.js';
@@ -3427,7 +3428,7 @@ export class UIManager {
     // and which way the slope falls is the thing you need to change.
     const second = state.facing ? 'Turn' : 'Cancel';
     const facing = state.facing ? ` \u00b7 ${state.facing}` : '';
-    const verb = state.clear ? 'clear' : 'place';
+    const verb = say(state.clear ? 'clear' : 'place');
     this.q('#tool-hint').textContent = (touch
       ? `${primary} \u00b7 ${second}`
       : `Left click: ${verb} \u00b7 right click: ${second.toLowerCase()}`) + facing;

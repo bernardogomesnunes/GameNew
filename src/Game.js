@@ -1,3 +1,5 @@
+import { language } from './lang.js';
+import { several } from './lang/plural.js';
 import * as THREE from 'three';
 import { World, CHUNK_SIZE } from './world/World.js';
 import { ChunkMesher, WIND } from './world/ChunkMesher.js';
@@ -2436,7 +2438,7 @@ export class Game {
     const next = person.gifts?.[0];
     if (!next || !this.duilt || this.duilt.sandbox) return null;
     const gained = this.duilt.collect(next.give);
-    const words = Object.entries(gained).map(([id, n]) => `${n} ${itemName(id).toLowerCase()}${n > 1 && !/(s|ore|clay|coal|string|leather|meat|fruit)$/.test(itemName(id).toLowerCase()) ? 's' : ''}`);
+    const words = Object.entries(gained).map(([id, n]) => language !== 'en' ? `${n} ${n > 1 ? several(itemName(id).toLowerCase()) : itemName(id).toLowerCase()}` : `${n} ${itemName(id).toLowerCase()}${n > 1 && !/(s|ore|clay|coal|string|leather|meat|fruit)$/.test(itemName(id).toLowerCase()) ? 's' : ''}`);
     if (!words.length) return 'They offer you something, but your bag is full.';
     // A gift only partly taken stays partly on offer.
     for (const [id, n] of Object.entries(gained)) next.give[id] -= n;
@@ -2527,7 +2529,7 @@ export class Game {
     this.kingLine = ((this.kingLine ?? -1) + 1) % lines.length;
     const sky = this.skyOpen() ? skyAt(this.world.gen) : null;
     const p = this.player.position;
-    const body = lines[this.kingLine].replace('{dir}', sky ? compass(sky.x - p.x, sky.z - p.z) : 'east');
+    const body = lines[this.kingLine].replace('{dir}', sky ? compass(sky.x - p.x, sky.z - p.z) : compass(1, 0));
     this.ui?.toast({ kind: 'challenge', title: 'The Stone King', body });
   }
 
@@ -4913,15 +4915,15 @@ export class Game {
     // on a phone opened "What is this?").
     this.hintUses = (!!swing || !!lift) && !onBuilding;
     this.ui?.setBuildingHint(gate
-      ? `Gate · ${isOpenGate(hit.block) ? 'open' : 'shut'} — ${how}`
+      ? (isOpenGate(hit.block) ? `Gate · open — ${how}` : `Gate · shut — ${how}`)
       : door
-        ? `Door · ${door.open ? 'open' : 'shut'} — ${how}`
+        ? (door.open ? `Door · open — ${how}` : `Door · shut — ${how}`)
       : chest
         ? `${this.duilt?.chestAt(hit.x, hit.y, hit.z, { create: false })?.grave ? 'What you were carrying' : 'Chest'} — ${how}`
       : catapult
         ? `Catapult — ${how}`
       : trapdoor
-        ? `Trapdoor · ${isOpenTrapdoor(hit.block) ? 'open' : 'shut'} — ${how}`
+        ? (isOpenTrapdoor(hit.block) ? `Trapdoor · open — ${how}` : `Trapdoor · shut — ${how}`)
       : lift
         ? (lift === 'nowhere' ? 'Sky lift · hang chain from it to another lift' : lift === 'cut' ? 'Sky lift · its chain is cut, it goes nowhere now'
           : `Sky lift — ${how} ${lift.tower ? (lift.up ? 'up to the Sky Kingdom' : 'down to the ground') : (lift.up ? 'up the chain' : 'down the chain')}`)

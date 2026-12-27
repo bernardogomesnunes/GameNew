@@ -27,10 +27,19 @@ const LOGIC = (node, parent, key) => (parent.type === 'BinaryExpression' && /^([
   || (parent.type === 'SwitchCase' && key === 'test') || (parent.type === 'Property' && key === 'key') || parent.type === 'MemberExpression' || parent.type === 'ExpressionStatement'
   || (parent.type === 'CallExpression' && key === 'arguments' && NOT_SHOWN.has(parent.callee.property?.name));
 
+/** Where a short word can stand and be read: a choice in a sentence, or what joins a list. */
+const READ = (node, parent) => /^(Conditional|Logical)Expression$|^TemplateLiteral$/.test(parent.type)
+  || (parent.type === 'Property' && !/^(kind|id|type|key|station)$/.test(parent.key.name))
+  || (parent.type === 'CallExpression' && /^(join|replace)$/.test(parent.callee.property?.name));
+
 const raw = (code, q) => code.slice(q.start, q.end);
 const cook = (s) => { try { return Function(`return \`${s.replaceAll('${', '\\${')}\``)(); } catch { return s; } };
 
-/** Every text of a file: { text, holes: [expression nodes], from, to, kind }. */
+/**
+ * Every text of a file: { text, holes: [expression nodes], from, to, kind }.
+ * `small` marks one that could as well be an id or a class ("world", " and ",
+ * "a day"): it is swapped only in the files the word list names for it.
+ */
 export function scan(code) {
   const found = [], logic = [];
   /** A template's own characters, each expression one HOLE, and where each stands in the file. */
@@ -43,9 +52,9 @@ export function scan(code) {
     });
     return { s, at, end: quasis.at(-1).end };
   };
-  const add = (piece, from, to, holes, kind, quote) => {
+  const add = (piece, from, to, holes, kind, quote, small = false) => {
     let n = 0;
-    found.push({ kind, from, to, holes, quote, text: cook(piece).replaceAll(HOLE, () => `{${n++}}`) });
+    found.push({ kind, from, to, holes, quote, small, text: cook(piece).replaceAll(HOLE, () => `{${n++}}`) });
   };
   const cut = (s, at, end, holes, kind, quote) => {
     const holeNo = (i) => { let n = 0; for (let k = 0; k < i; k++) if (s[k] === HOLE) n++; return n; };
@@ -80,14 +89,14 @@ export function scan(code) {
       if (/<\/?[a-z][^>]*>/i.test(node.value)) {
         const s = code.slice(node.start + 1, node.end - 1);
         cut(s, [...s].map((_, i) => node.start + 1 + i), node.end - 1, [], 'inquotes', code[node.start]);
-      } else if (isText(node.value)) found.push({ kind: 'string', text: node.value, holes: [], from: node.start, to: node.end });
+      } else if (isText(node.value) || (/\p{L}/u.test(node.value) && READ(node, parent))) found.push({ kind: 'string', text: node.value, holes: [], from: node.start, to: node.end, small: !isText(node.value) });
       return;
     }
     if (node.type === 'TemplateLiteral') {
       const tag = parent.type === 'TaggedTemplateExpression' && key === 'quasi';
       const { s, at, end } = flat(node.quasis);
       if (/<\/?[a-z][^>]*>/i.test(s) || /<[a-z]+ /i.test(s)) cut(s, at, end, node.expressions, 'tags');
-      else if (!tag && !LOGIC(node, parent, key) && isText(s)) add(s, node.start, node.end, node.expressions, 'template');
+      else if (!tag && !LOGIC(node, parent, key) && /\p{L}/u.test(s)) add(s, node.start, node.end, node.expressions, 'template', undefined, !isText(s));
       for (const e of node.expressions) visit(e, node, 'expressions');
       return;
     }
@@ -101,13 +110,13 @@ export function scan(code) {
 }
 
 const q = JSON.stringify;
-/** The file with every text that `knows` it swapped. Null when it has none. */
+/** The file with every text that `knows(text, small)` says yes to swapped. Null when it has none. */
 export function swap(code, knows, importLine) {
   const edits = [];
   for (const f of scan(code).found) {
     const [, before, inside, after] = f.text.match(/^(\s*)([\s\S]*?)(\s*)$/);
     const words = inside.replace(/\s+/g, ' ');
-    if (!knows(words)) continue;
+    if (!knows(words, f.small)) continue;
     const pad = (s) => (s ? `${q(s)}+` : ''), tail = after ? `+${q(after)}` : '';
     const open = `${pad(before)}__t(${q(words)}`, shut = `)${tail}`;
     // Inside a template the call stands in an expression; elsewhere it stands alone.

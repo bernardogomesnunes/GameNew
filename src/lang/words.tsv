@@ -34,7 +34,7 @@ Collection book: {0}%	Livro de coleção: {0}%	Libro de colección: {0} %	Game.j
 {0} items collected. +{1} coins	{0} itens colecionados. +{1} moedas	{0} objetos reunidos. +{1} monedas	Game.js
 {0} got off and paid {1} coin{2}	{0} saiu e pagou {1} moeda{2}	{0} bajó y pagó {1} moneda{2}	Game.js
 {0} got on for {1}	{0} entrou com destino a {1}	{0} subió con destino a {1}	Game.js
-your settlement	a tua povoação	tu poblado	Game.js
+your settlement	a tua povoação	tu poblado	in Game.js
 Station: {0}	Estação: {0}	Estación: {0}	Game.js
 {0} {1} for your {2}	{0} {1} pelos teus {2}	{0} {1} por tus {2}	Game.js
 Put it down anywhere — Place on it to reach every storehouse.	Pousa-o em qualquer lado. Usa Colocar nele para chegar a todos os armazéns.	Déjalo en cualquier parte. Usa Colocar en él para llegar a todos los almacenes.	Game.js
@@ -2059,7 +2059,7 @@ A Deep Dig	Uma Escavação Funda	Una Excavación Honda	config/structures.js
 Dug back far enough to keep two haulers busy, with a mason's bench to cut the stone.	Cavada fundo o bastante para ocupar dois carregadores, com uma bancada de pedreiro para talhar a pedra.	Cavada lo bastante hondo para ocupar a dos porteadores, con un banco de cantero para tallar la piedra.	config/structures.js
 A Quarry Face	Uma Frente de Pedreira	Un Frente de Cantera	config/structures.js
 A proper face of rock, with a stone mill grinding beside it.	Uma frente de rocha a sério, com um moinho de pedra a moer ao lado.	Un frente de roca de verdad, con un molino de piedra moliendo al lado.	config/structures.js
-stone mill	moinho de pedra	molino de piedra	config/structures.js
+stone mill	moinho de pedra	molino de piedra	config
 An Open Pit	Uma Pedreira a Céu Aberto	Una Cantera a Cielo Abierto	config/structures.js
 As much rock as a claim this size can show, worked by two benches and two mills.	Toda a rocha que um registo deste tamanho consegue mostrar, trabalhada em duas bancadas e dois moinhos.	Toda la roca que puede mostrar un registro de este tamaño, trabajada en dos bancos y dos molinos.	config/structures.js
 Pen	Curral	Corral	config/structures.js
@@ -2230,7 +2230,7 @@ A Chapel	Uma Capela	Una Capilla	config/structures.js
 Light comes in through its windows now.	Agora entra luz pelas janelas.	Ahora entra luz por sus ventanas.	config/structures.js
 A Temple	Um Templo	Un Templo	config/structures.js
 Columns now, and room for a congregation.	Agora tem colunas, e lugar para os fiéis.	Ahora tiene columnas, y sitio para los fieles.	config/structures.js
-{0} more stonework	mais {0} de cantaria	{0} de sillería más	config/structures.js
+{0} more stonework	mais {0} {0:bloco/blocos} de cantaria	{0} {0:bloque/bloques} de cantería más	config
 A Great Temple	Um Grande Templo	Un Gran Templo	config/structures.js
 Gold on the stone, and light enough to read by at night.	Ouro na pedra, e luz para ler de noite.	Oro en la piedra, y luz para leer de noche.	config/structures.js
 gold trim	friso de ouro	friso de oro	config/structures.js
@@ -3696,7 +3696,7 @@ Now the opposite corner	Agora o canto oposto	Ahora la esquina opuesta	tools/Clai
 Tap to take this area	Toca para ficares com esta área	Toca para quedarte con esta zona	tools/ClaimArea.js
 Nothing is made here at this age.	Nesta era ainda não se faz nada aqui.	En esta era aún no se hace nada aquí.	ui/BenchBar.js
 Pick what to make.	Escolhe o que queres fazer.	Elige qué quieres hacer.	ui/BenchBar.js
-Tap {0} on each chalk mark: the {1} tap makes the batch.	Toca em {0} em cada marca de giz: o último toque ({1}) faz o lote.	Toca {0} en cada marca de tiza: el último toque ({1}) hace la tanda.	ui/BenchBar.js
+Tap {0} on each chalk mark: the {1} tap makes the batch.	Toca em {0} em cada marca de giz: o {1} toque faz o lote.	Toca {0} en cada marca de tiza: el {1} toque hace la tanda.	ui/BenchBar.js
 Hold {0} and let go when the bar is in the light band.	Mantém {0} premido e larga quando a barra estiver na faixa clara.	Mantén {0} y suelta cuando la barra esté en la franja clara.	ui/BenchBar.js
 Chalk marks tapped	Marcas de giz tocadas	Marcas de tiza tocadas	ui/BenchBar.js
 How far the work has gone	Até onde vai o trabalho	Hasta dónde va el trabajo	ui/BenchBar.js
@@ -3767,7 +3767,7 @@ Took out {0}.	Tirado: {0}.	Sacado: {0}.	ui/CrucibleBar.js
 Took {0}.	Levado: {0}.	Recogido: {0}.	ui/CrucibleBar.js
 No room in your bag or a storehouse.	Não cabe na mochila nem num armazém.	No cabe en tu mochila ni en un almacén.	ui/CrucibleBar.js
 You have {0}	Tens {0}	Tienes {0}	ui/DuiltUI.js
-Makes {0} a {1}	Faz {0} de cada vez ({1})	Hace {0} cada vez ({1})	ui/DuiltUI.js
+Makes {0} a {1}	Faz {0} por {1}	Hace {0} por {1}	ui/DuiltUI.js
 Somebody is hungry	Alguém tem fome	Alguien tiene hambre	ui/DuiltUI.js
 {0} of your people are hungry	{0} pessoas tuas têm fome	{0} de los tuyos tienen hambre	ui/DuiltUI.js
 {0} is hungry	{0} tem fome	{0} tiene hambre	ui/DuiltUI.js
@@ -4756,7 +4756,7 @@ Keeps {0} more days in this cellar{1}	Dura mais {0} {0:dia/dias} nesta cave{1}	D
 {0} hour{1}	{0} h	{0} h	ui/freshness.js
 In a jar: goes bad in {0}{1}	Num frasco: estraga-se em {0}{1}	En un frasco: se estropea en {0}{1}	ui/freshness.js
 Goes bad in {0}{1}	Estraga-se em {0}{1}	Se estropea en {0}{1}	ui/freshness.js
-Loading	A carregar	Cargando	ui/loading.js
+Loading	A carregar	Cargando	index.html
 following you	a seguir-te	siguiéndote	world/Army.js
 holding their ground	a manter a posição	manteniendo su posición	world/Army.js
 in a line	em linha	en línea	world/Army.js
@@ -5241,3 +5241,178 @@ A door in the floor. Place opens and shuts it. Fewer planks at the joinery bench
 A door in the floor, or on a wall. Place opens and shuts it. Fewer planks at the joinery bench.	Uma porta no chão, ou numa parede. Colocar abre-a e fecha-a. Menos tábuas na bancada de marcenaria.	Una puerta en el suelo, o en una pared. Colocar la abre y la cierra. Menos tablones en el banco de ebanistería.	config (made of parts)
 Twenty-seven slots in a box you can put anywhere. Place opens it. Fewer planks at the joinery bench.	Vinte e sete espaços numa caixa que podes pôr em qualquer lado. Colocar abre-a. Menos tábuas na bancada de marcenaria.	Veintisiete huecos en una caja que puedes poner en cualquier sitio. Colocar la abre. Menos tablones en el banco de ebanistería.	config (made of parts)
 Carpentry Chisel	Cinzel de Carpinteiro	Cincel de Carpintero	config (made of parts)
+Duilt: build a town in blocks	Duilt: constrói uma vila em blocos	Duilt: construye un pueblo con bloques	index.html
+Loading the game…	A carregar o jogo…	Cargando el juego…	index.html
+Language: {0}	Língua: {0}	Idioma: {0}	ui/LanguagePicker.js
+north	norte	norte	config
+north-east	nordeste	noreste	config
+east	este	este	config
+south-east	sudeste	sureste	config
+south	sul	sur	config
+south-west	sudoeste	suroeste	config
+west	oeste	oeste	config
+north-west	noroeste	noroeste	config
+work	trabalho	trabajo	config
+leg	perna	pata	config
+top	tampo	tablero	config
+seat	assento	asiento	config
+back	costas	respaldo	config
+panel	painel	panel	config
+{0} legs	{0} pernas	{0} patas	config
+{0} tops	{0} tampos	{0} tableros	config
+{0} seats	{0} assentos	{0} asientos	config
+{0} backs	{0} costas	{0} respaldos	config
+{0} panels	{0} painéis	{0} paneles	config
+clear	limpar	quitar	config
+place	colocar	colocar	config
+warriors	guerreiros	guerreros	config
+swordsmen	espadachins	espadachines	config
+mason's bench	bancada de pedreiro	banco de cantero	config
+wood mill	moinho de madeira	molino de madera	config
+bleach bucket	tina de lavar	tina de lavado	config
+compost	composto	compost	config
+counter	mesa de carpinteiro	mesa de carpintero	config
+cauldron	caldeirão	caldero	config
+crucible	cadinho	crisol	in Crucible.js
+dehydrator	desidratador	deshidratador	config
+engineering	centro de engenharia	centro de ingeniería	config
+forge	forja	forja	config
+foundry	fundição	fundición	config
+joinery bench	bancada de marcenaria	banco de ebanistería	config
+kiln oven	forno de cozer	horno de cocer	config
+magic cauldron	caldeirão mágico	caldero mágico	config
+planing bench	bancada de aplainar	banco de cepillar	config
+spinning wheel	roda de fiar	rueca	config
+tanning vat	tina de curtir	tina de curtido	config
+temple	templo	templo	config
+workbench	bancada de trabalho	banco de trabajo	config
+workshop	oficina	taller	config
+hand	à mão	a mano	config
+kiln	forno de barro	horno de barro	config
+any fruit	qualquer fruta	cualquier fruta	config
+{0} more light	mais {0} {0:luz/luzes}	{0} {0:luz/luces} más	config
+{0} more stone	mais {0} {0:pedra/pedras}	{0} {0:piedra/piedras} más	config
+{0} more chest	mais {0} {0:baú/baús}	{0} {0:cofre/cofres} más	config
+{0} more pillar	mais {0} {0:pilar/pilares}	{0} {0:pilar/pilares} más	config
+{0} more mason's bench	mais {0} {0:bancada/bancadas} de pedreiro	{0} {0:banco/bancos} de cantero más	config
+{0} more window	mais {0} {0:janela/janelas}	{0} {0:ventana/ventanas} más	config
+{0} more weapon rack	mais {0} {0:suporte/suportes} de armas	{0} {0:armero/armeros} más	config
+{0} more training dummy or archery target	mais {0} {0:boneco/bonecos} de treino ou {0:alvo/alvos}	{0} {0:muñeco/muñecos} de entrenamiento o {0:diana/dianas} más	config
+{0} more table	mais {0} {0:mesa/mesas}	{0} {0:mesa/mesas} más	config
+{0} more stone, cobble or brick	mais {0} {0:bloco/blocos} de pedra, pedra solta ou tijolo	{0} {0:bloque/bloques} de piedra, adoquín o ladrillo más	config
+{0} more stone mill	mais {0} {0:moinho/moinhos} de pedra	{0} {0:molino/molinos} de piedra más	config
+{0} more gold trim	mais {0} {0:friso/frisos} de ouro	{0} {0:friso/frisos} de oro más	config
+{0} more barrel	mais {0} {0:barril/barris}	{0} {0:barril/barriles} más	config
+{0} more fireplace	mais {0} {0:lareira/lareiras}	{0} {0:chimenea/chimeneas} más	config
+{0} more campfire	mais {0} {0:fogueira/fogueiras}	{0} {0:hoguera/hogueras} más	config
+{0} more banner	mais {0} {0:estandarte/estandartes}	{0} {0:estandarte/estandartes} más	config
+{0} more lantern	mais {0} {0:lanterna/lanternas}	{0} {0:farol/faroles} más	config
+Gate · open — {0}	Portão · aberto: {0}	Portón · abierto: {0}	made of parts
+Gate · shut — {0}	Portão · fechado: {0}	Portón · cerrado: {0}	made of parts
+Door · open — {0}	Porta · aberta: {0}	Puerta · abierta: {0}	made of parts
+Door · shut — {0}	Porta · fechada: {0}	Puerta · cerrada: {0}	made of parts
+Trapdoor · open — {0}	Alçapão · aberto: {0}	Trampilla · abierta: {0}	made of parts
+Trapdoor · shut — {0}	Alçapão · fechado: {0}	Trampilla · cerrada: {0}	made of parts
+The stone guardian, your god's own beast. It keeps you as long as your Sanctuary stands.	O guardião da Pedra, a fera do teu próprio deus. Protege-te enquanto o teu Santuário estiver de pé.	El guardián de la Piedra, la bestia de tu propio dios. Te protege mientras tu Santuario siga en pie.	made of parts
+The sky guardian, your god's own beast. It keeps you as long as your Sanctuary stands.	O guardião do Céu, a fera do teu próprio deus. Protege-te enquanto o teu Santuário estiver de pé.	El guardián del Cielo, la bestia de tu propio dios. Te protege mientras tu Santuario siga en pie.	made of parts
+Step {0} of {1} · {2}	Passo {0} de {1} · {2}	Paso {0} de {1} · {2}	made of parts
+Made {0} {1}	Feito: {0} {1}	Hecho: {0} {1}	made of parts
+Queue builders for a {0} building	Pôr construtores a fazer um de {0}	Poner constructores a hacer uno de {0}	made of parts
+Place a {0} starter	Colocar um de {0}	Colocar uno de {0}	made of parts
+Humble Forest	Floresta Humilde	Bosque Humilde	made of parts
+Tended Forest	Floresta Cuidada	Bosque Cuidado	made of parts
+Thriving Forest	Floresta Próspera	Bosque Próspero	made of parts
+Renowned Forest	Floresta Famosa	Bosque Famoso	made of parts
+Humble Farm	Quinta Humilde	Granja Humilde	made of parts
+Tended Farm	Quinta Cuidada	Granja Cuidada	made of parts
+Thriving Farm	Quinta Próspera	Granja Próspera	made of parts
+Renowned Farm	Quinta Famosa	Granja Famosa	made of parts
+Humble Pen	Curral Humilde	Corral Humilde	made of parts
+Tended Pen	Curral Cuidado	Corral Cuidado	made of parts
+Thriving Pen	Curral Próspero	Corral Próspero	made of parts
+Renowned Pen	Curral Famoso	Corral Famoso	made of parts
+Humble Kiln	Forno de Barro Humilde	Horno de Barro Humilde	made of parts
+Tended Kiln	Forno de Barro Cuidado	Horno de Barro Cuidado	made of parts
+Thriving Kiln	Forno de Barro Próspero	Horno de Barro Próspero	made of parts
+Renowned Kiln	Forno de Barro Famoso	Horno de Barro Famoso	made of parts
+Humble Market	Mercado Humilde	Mercado Humilde	made of parts
+Tended Market	Mercado Cuidado	Mercado Cuidado	made of parts
+Thriving Market	Mercado Próspero	Mercado Próspero	made of parts
+Renowned Market	Mercado Famoso	Mercado Famoso	made of parts
+Humble Town Hall	Câmara Municipal Humilde	Ayuntamiento Humilde	made of parts
+Tended Town Hall	Câmara Municipal Cuidada	Ayuntamiento Cuidado	made of parts
+Thriving Town Hall	Câmara Municipal Próspera	Ayuntamiento Próspero	made of parts
+Renowned Town Hall	Câmara Municipal Famosa	Ayuntamiento Famoso	made of parts
+Humble Village	Aldeia Humilde	Aldea Humilde	made of parts
+Tended Village	Aldeia Cuidada	Aldea Cuidada	made of parts
+Thriving Village	Aldeia Próspera	Aldea Próspera	made of parts
+Renowned Village	Aldeia Famosa	Aldea Famosa	made of parts
+Humble Factory	Fábrica Humilde	Fábrica Humilde	made of parts
+Tended Factory	Fábrica Cuidada	Fábrica Cuidada	made of parts
+Thriving Factory	Fábrica Próspera	Fábrica Próspera	made of parts
+Renowned Factory	Fábrica Famosa	Fábrica Famosa	made of parts
+and	e	y	in Game.js recipes.js Counter.js Crafting.js DuiltGame.js GameSkyPath.js GameVehicles.js GameWar.js StructureRegistry.js DuiltUI.js UIManager.js
+armoury	sala de armas	armería	in Game.js DuiltGame.js
+university	universidade	universidad	in Game.js DuiltGame.js
+building	edifício	edificio	in Game.js VillagerJobs.js GameStructures.js DuiltUI.js
++{0} hearts	+{0} corações	+{0} corazones	in Game.js
++{0} hunger	+{0} de comida	+{0} de comida	in Game.js DuiltUI.js
+a {0}	{0}	{0}	in Game.js GameWar.js
+tap	toca	toca	in Game.js BenchBar.js
+free	libertar	liberar	in Game.js
+talk	falar	hablar	in Game.js
+goods	mercadorias	mercancías	in Game.js
+it	a locomotiva	la locomotora	in Game.js
+· unlocked	· aberto	· abierto	in Game.js
+that	isso	eso	in DuiltGame.js GameWar.js
+. Evolve it to hold {0}	. Melhora-o para teres {0}	. Mejóralo para tener {0}	in DuiltGame.js
+falls	cai	cae	in marchBattle.js
+fall	caem	caen	in marchBattle.js
+storehouse	armazém	almacén	in GameStructures.js GameWar.js
+a city	uma cidade	una ciudad	in GameSkyPath.js
+Heirloom: {0}	Relíquia: {0}	Reliquia: {0}	in GameSkyPath.js
+a bandit	um bandido	un bandido	in GameWar.js wanderers.js
+1 day	1 dia	1 día	in GameWar.js
+soldier	soldado	soldado	in GameWar.js DuiltUI.js
+soldiers	soldados	soldados	in DuiltUI.js
+block	bloco	bloque	in mineGame.js
+blocks	blocos	bloques	in mineGame.js
+hit	golpe	golpe	in quarryGame.js
+hits	golpes	golpes	in quarryGame.js
+mark	marca	marca	in BenchMachine.js
+marks	marcas	marcas	in BenchMachine.js
+{0} game day{1} (about {2} minute{3} of play)	{0} {0:dia/dias} de jogo (cerca de {2} {2:minuto/minutos} a jogar)	{0} {0:día/días} de juego (unos {2} {2:minuto/minutos} jugando)	in DayCycle.js
+part	peça	pieza	in CounterBar.js
+third	terceiro	tercer	in BenchBar.js
+last	último	último	in BenchBar.js
+hold	mantém	mantén	in BenchBar.js
+, {0} {1} ready	, {0} {1} prontos	, {0} {1} listos	in CrucibleBar.js
+day	dia	día	in DuiltUI.js
+minute	minuto	minuto	in DuiltUI.js
+· {0} armour	· {0} de armadura	· {0} de armadura	in DuiltUI.js
+nothing	nada	nada	in DuiltUI.js
+, taught: {0}	, ensinou: {0}	, enseñó: {0}	in DuiltUI.js
+a soldier	um soldado	un soldado	in DuiltUI.js
+Age {0}	Era {0}	Era {0}	in DuiltUI.js HomeScreen.js UIManager.js
+ready	pronto	listo	in DuiltUI.js
+every 2 days	de 2 em 2 dias	cada 2 días	in DuiltUI.js
+= {0} {1}, {2} coin{3}	= {0} {1}, {2} {2:moeda/moedas}	= {0} {1}, {2} {2:moneda/monedas}	in DuiltUI.js
+research	investigar	investigar	in DuiltUI.js
+make	fazer	hacer	in DuiltUI.js
+world	mundo	mundo	in UIManager.js MoveCard.js Game.js
+worlds	mundos	mundos	in UIManager.js
+, then	, depois	, luego	in chainLine.js
+manage	gerir	gestionar	in UIManager.js
+± {0} blocks	± {0} blocos	± {0} bloques	in UIManager.js
+attacking	a atacar	atacando	in Army.js
+a captive	um prisioneiro	un cautivo	in wanderers.js
+a shade	uma sombra	una sombra	in wanderers.js
+a seraph	um serafim	un serafín	in wanderers.js
+a citizen	um habitante	un habitante	in wanderers.js
+a caravaner	um caravaneiro	un caravanero	in wanderers.js
+a futurian	um futuriano	un futuriano	in wanderers.js
+a merchant	um mercador	un mercader	in wanderers.js
+a messenger	um mensageiro	un mensajero	in wanderers.js
+bandits	bandidos	bandidos	in wanderers.js
+archers	arqueiros	arqueros	in wanderers.js
+warlords	senhores da guerra	señores de la guerra	in wanderers.js

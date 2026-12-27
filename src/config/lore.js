@@ -102,7 +102,7 @@ export const LORE = [
     known: (k) => k.state.guardian || learned(k, 'guardian'),
     hint: 'Your god\'s Sanctuary calls a guardian to whoever raises it.',
     text: (k) => (k.state.guardian
-      ? `The ${k.state.ring === 'black' ? 'stone' : 'sky'} guardian, your god's own beast. It keeps you as long as your Sanctuary stands.`
+      ? (k.state.ring === 'black' ? 'The stone guardian, your god\'s own beast. It keeps you as long as your Sanctuary stands.' : 'The sky guardian, your god\'s own beast. It keeps you as long as your Sanctuary stands.')
       : 'People talk of a beast that walks some lord\'s land at night — a guardian, sent by a god.'),
   },
   {

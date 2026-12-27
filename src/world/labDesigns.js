@@ -16,15 +16,15 @@ import { room, SLATE } from '../config/starterDesigns.js';
  * Both as [dx, dy, dz, id], the way world/landmarks.js writes its places.
  */
 
-const byName = (name) => BLOCKS.find((b) => b.name === name && b.stateOf == null)?.id;
+const byName = (name) => BLOCKS.find((b) => (b.en ?? b.name) === name && b.stateOf == null)?.id;
 
 /** Every block that's a plain cube, once each: no shapes, no plants, no fluids, nothing the world keeps for itself. */
 export function standBlocks() {
   const seen = new Set();
   return BLOCKS.filter((b) => {
-    if (b.shape || b.system || b.stateOf != null || seen.has(b.name)) return false;
-    if (/Water|Lava|Plant|Ripe|Sapling|Egg|Way Out|Godstone|Time Machine/.test(b.name)) return false;
-    seen.add(b.name);
+    if (b.shape || b.system || b.stateOf != null || seen.has(b.en ?? b.name)) return false;
+    if (/Water|Lava|Plant|Ripe|Sapling|Egg|Way Out|Godstone|Time Machine/.test(b.en ?? b.name)) return false;
+    seen.add(b.en ?? b.name);
     return true;
   }).map((b) => b.id);
 }

@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { swap } from './scan.mjs';
-import { dictionary, readWords, WORDS_FILE } from './words.mjs';
+import { dictionary, knownIn, readWords, WORDS_FILE } from './words.mjs';
 
 const BOOT = new URL('../../src/lang/boot.js', import.meta.url);
 const TITLE = 'Duilt: build a town in blocks', LOADING = 'Loading the game…', LABEL = 'Loading';
@@ -27,7 +27,7 @@ export function languages() {
     const say = (l) => (text) => (l === 'en' ? text : rows.find((r) => r.english === text)?.[l] ?? text);
     const start = Object.fromEntries(['en', 'pt', 'es'].map((l) => [l, { title: say(l)(TITLE), loading: say(l)(LOADING), label: say(l)(LABEL) }]));
     const boot = readFileSync(BOOT, 'utf8').replace(/^\s*\/\/.*\n/gm, '').replace('__FILES__', () => JSON.stringify(names)).replace('__START__', () => JSON.stringify(start));
-    return { known: new Set(rows.map((r) => r.english)), files, boot: file('lang', boot) };
+    return { known: knownIn(rows), files, boot: file('lang', boot) };
   };
   const now = () => (made ??= make());
   return {
@@ -37,8 +37,7 @@ export function languages() {
     transform(code, id) {
       const path = id.split('?')[0].replaceAll('\\', '/');
       if (!/\/src\/.+\.js$/.test(path) || path.includes('/node_modules/') || /\/src\/lang(\/|\.js$)/.test(path) || LEFT_OUT.test(path)) return null;
-      const known = now().known;
-      const out = swap(code, (text) => known.has(text), `import { __t } from ${JSON.stringify(fileURLToPath(new URL('../../src/lang.js', import.meta.url)))};`);
+      const out = swap(code, now().known(path.slice(path.lastIndexOf('/') + 1)), `import { __t } from ${JSON.stringify(fileURLToPath(new URL('../../src/lang.js', import.meta.url)))};`);
       // The lines stay where they were; the import is added after the last one.
       return out == null ? null : { code: out, map: null };
     },
