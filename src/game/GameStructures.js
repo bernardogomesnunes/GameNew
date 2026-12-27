@@ -748,6 +748,12 @@ export function stampStarter(typeId, designId = null, workers = false) {
     this.ui.toast({ kind: 'xp', title: 'Cannot place that', body: plan.reason });
     return;
   }
+  const size = design.extent;
+  const refused = this.duilt.planRefuses(typeId, plan, { minX: b.x, maxX: b.x + size.x, minY: b.y, maxY: b.y + size.y, minZ: b.z, maxZ: b.z + size.z });
+  if (refused) {
+    this.ui.toast({ kind: 'xp', title: 'Cannot place that', body: refused });
+    return;
+  }
   if (workers || design.workers) {
     const e = design.extent;
     const region = {minX:b.x,maxX:b.x+e.x,minY:b.y,maxY:b.y+e.y,minZ:b.z,maxZ:b.z+e.z};

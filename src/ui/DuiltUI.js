@@ -3298,7 +3298,7 @@ export class DuiltUI {
     const rows = this.touch;
     if (rows) offered = this.buildingRows(offered, (spec) => {
       const design = selectedDesign(spec.id);
-      return !!design && (d.sandbox || d.inventory.hasAll(design.cost));
+      return !!design && !d.buildingRefuses(spec) && (d.sandbox || d.inventory.hasAll(design.cost));
     });
     if (!offered.length) {
       this.q('#buildings-list').innerHTML = `<div class="sub" style="margin:8px 0">${query.trim() ? `No building matches “${escapeHtml(query.trim())}”.`
@@ -3309,7 +3309,8 @@ export class DuiltUI {
       const built = d.structures.countOf(spec.id);
       const design = selectedDesign(spec.id);
       const variants = designsForStructure(spec.id);
-      const canStamp = design && (d.sandbox || d.inventory.hasAll(design.cost));
+      const refused = d.buildingRefuses(spec);
+      const canStamp = design && !refused && (d.sandbox || d.inventory.hasAll(design.cost));
       const shortfall = design && !d.sandbox ? d.inventory.missing(design.cost) : {};
       // The full bill, not just what you're short — a shortfall note only ever
       // said "4 more turned soil" and never the 16 it actually takes, so the
@@ -3335,7 +3336,7 @@ export class DuiltUI {
       // so this was noise repeated on every card rather than information.
       const open = !rows || this.buildOpen === spec.id;
       const lacking = Object.keys(shortfall).filter((id) => shortfall[id] > 0).length;
-      const state = !design ? '' : canStamp ? '<span class="row-state ok">Ready</span>' : `<span class="row-state">${lacking} missing</span>`;
+      const state = !design ? '' : canStamp ? '<span class="row-state ok">Ready</span>' : refused ? '<span class="row-state">Locked</span>' : `<span class="row-state">${lacking} missing</span>`;
       const row = rows ? `
           <button class="building-row" data-building-row="${spec.id}" aria-expanded="${open}">
             ${pictureHtml(design, spec.id)}
@@ -3359,6 +3360,7 @@ export class DuiltUI {
           ${variants.length > 1 ? `<label class="building-line">House design
             <select data-building-design="${spec.id}" aria-label="${escapeHtml(spec.name)} design">${variants.map(v => `<option value="${v.id}" ${v.id === design.id ? 'selected' : ''}>${escapeHtml(v.name)} — ${v.footprint}</option>`).join('')}</select>
           </label><p class="building-line">${escapeHtml(design.description ?? 'The original storybook design.')}</p>` : ''}
+          ${refused ? `<p class="building-line">${escapeHtml(refused)}</p>` : ''}
           <div class="building-costs">${costLine}</div>
           <div class="building-actions">
             ${!canStamp && this.craftable(shortfall) ? `<button class="secondary" data-craft-for="${spec.id}">Craft what's missing</button>` : ''}

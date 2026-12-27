@@ -709,7 +709,7 @@ export class DuiltGame {
       const check = validateStructure(this.world, region, spec.id);
       const overlapping = this.structures.overlaps(region);
       const inside = this.territory.containsRegion(region);
-      const wrongGod = this.ringRefuses(spec) ?? this.researchRefuses(spec) ?? this.storyRefuses(spec); // PLAY-11: storyRefuses
+      const wrongGod = this.buildingRefuses(spec);
       let ok = check.ok && !overlapping && inside && !wrongGod;
       let reason = check.reason;
       if (wrongGod) reason = wrongGod;
@@ -742,7 +742,7 @@ export class DuiltGame {
   }
 
   claim(region, typeId, { planned = false } = {}) {
-    const wrongGod = this.ringRefuses(STRUCTURES_BY_ID.get(typeId)) ?? this.researchRefuses(STRUCTURES_BY_ID.get(typeId)) ?? this.storyRefuses(STRUCTURES_BY_ID.get(typeId)); // PLAY-11: storyRefuses
+    const wrongGod = this.buildingRefuses(STRUCTURES_BY_ID.get(typeId));
     if (wrongGod) return { ok: false, reason: wrongGod };
     if (!this.territory.containsRegion(region)) {
       return { ok: false, reason: 'That reaches outside your land' };
@@ -848,6 +848,29 @@ export class DuiltGame {
     }
     if (!changes.length) return { ok: false, reason: "It's already there." };
     return { ok: true, changes, design };
+  }
+
+  /** Why a building can't be yours yet, wherever you put it: its ring, its study, the story (PLAY-11). Or null. */
+  buildingRefuses(spec) {
+    return this.ringRefuses(spec) ?? this.researchRefuses(spec) ?? this.storyRefuses(spec);
+  }
+
+  /**
+   * Why a plan put down here would not count once it stood, or null. Asked
+   * before a block is paid for: found in the playthrough of 27 December, an
+   * engineering centre and a granary went up for 19 minutes and were then
+   * refused, for want of a study and of a field near by.
+   */
+  planRefuses(typeId, plan, region) {
+    if (this.sandbox) return null;
+    const why = this.buildingRefuses(STRUCTURES_BY_ID.get(typeId));
+    // A mine's workings are dug as it goes down (Game.digMineStairs), so its plan alone never passes.
+    if (why || typeId === 'mine') return why;
+    const laid = new Map(plan.changes.map((c) => [`${c.x},${c.y},${c.z}`, c.next]));
+    const world = this.world;
+    const finished = { height: world.height, getBlock: (x, y, z) => laid.get(`${x},${y},${z}`) ?? world.getBlock(x, y, z) };
+    const check = validateStructure(finished, region, typeId);
+    return check.ok ? null : check.reason;
   }
 
   // ---- the age gate ----
