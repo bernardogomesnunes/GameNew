@@ -270,7 +270,17 @@ The tree people saw that	O povo das árvores viu isso	El pueblo de los árboles 
 Thief! Arrows from the decks — get out from under the trees	Ladrão! Flechas das plataformas. Sai de baixo das árvores	¡Ladrón! Flechas desde las plataformas. Sal de debajo de los árboles	Game.js
 You fell too far	Caíste de muito alto	Has caído desde muy alto	Game.js
 The lava took you	A lava apanhou-te	La lava te ha atrapado	Game.js
-The bandits beat you	Os bandidos venceram-te	Los bandidos te han vencido	Game.js
+The bandits beat you	Os bandidos venceram-te	Los bandidos te han vencido	game/GameWar.js
+The god beat you	O deus venceu-te	El dios te ha vencido	game/GameWar.js
+The Stone Kingdom's guards beat you	Os guardas do Reino da Pedra venceram-te	Los guardias del Reino de la Piedra te han vencido	game/GameWar.js
+The Stone King beat you	O Rei da Pedra venceu-te	El Rey de la Piedra te ha vencido	game/GameWar.js
+The tree people beat you	O povo das árvores venceu-te	El pueblo de los árboles te ha vencido	game/GameWar.js
+The city guard beat you	A guarda da cidade venceu-te	La guardia de la ciudad te ha vencido	game/GameWar.js
+The rival city beat you	A cidade rival venceu-te	La ciudad rival te ha vencido	game/GameWar.js
+The caravan's guards beat you	Os guardas da caravana venceram-te	Los guardias de la caravana te han vencido	game/GameWar.js
+The mossfolk's guards beat you	Os guardas do povo do musgo venceram-te	Los guardias de la gente del musgo te han vencido	game/GameWar.js
+A dinosaur beat you	Um dinossauro venceu-te	Un dinosaurio te ha vencido	Game.js
+A dragon beat you	Um dragão venceu-te	Un dragón te ha vencido	Game.js
 Your own stone came down on you	As tuas próprias pedras caíram-te em cima	Tus propias piedras te han caído encima	Game.js
 The Stone Kingdom's army beat you	O exército do Reino da Pedra venceu-te	El ejército del Reino de la Piedra te ha vencido	Game.js
 The Sky Kingdom's guards beat you	Os guardas do Reino do Céu venceram-te	Los guardias del Reino del Cielo te han vencido	Game.js
@@ -462,7 +472,7 @@ Build a workshop	Constrói uma oficina	Construye un taller	config/ages.js
 Fire up a kiln	Acende um forno	Enciende un horno	config/ages.js
 Keep animals in a pen	Cria animais num curral	Cría animales en un corral	config/ages.js
 Hearth	Lar	Hogar	config/ages.js
-Enough people to be a place. Raise a market, a tavern and a foundry, and hear travellers' news of the two kingdoms.	Já há gente suficiente para isto ser um lugar. Ergue um mercado, uma taberna e uma fundição, e ouve dos viajantes as notícias dos dois reinos.	Ya hay gente suficiente para que esto sea un lugar. Levanta un mercado, una taberna y una fundición, y oye de los viajeros las noticias de los dos reinos.	config/ages.js
+Enough people to be a place. Raise a foundry, a market and a tavern, and hear travellers' news of the two kingdoms.	Já há gente suficiente para isto ser um lugar. Ergue uma fundição, um mercado e uma taberna, e ouve dos viajantes as notícias dos dois reinos.	Ya hay gente suficiente para que esto sea un lugar. Levanta una fundición, un mercado y una taberna, y oye de los viajeros las noticias de los dos reinos.	config/ages.js
 Raise a market	Ergue um mercado	Levanta un mercado	config/ages.js
 Raise a tavern	Ergue uma taberna	Levanta una taberna	config/ages.js
 Raise a foundry	Ergue uma fundição	Levanta una fundición	config/ages.js
@@ -2026,7 +2036,7 @@ Oak	Carvalho	Roble	config/structures.js
 White wood	Madeira branca	Madera blanca	config/structures.js
 Dark wood	Madeira escura	Madera oscura	config/structures.js
 {0} more {1}{2}	mais {0} {1}	{0} {1} más	config/structures.js
-Give villagers building and hauling jobs, and leave supplies for them to carry.	Dá trabalhos de construção e transporte aos aldeões, e deixa materiais para eles levarem.	Da a los aldeanos trabajos de construcción y transporte, y deja materiales para que los lleven.	config/structures.js
+Villagers work only once this stands: on the farm, in the mine, building and hauling.	Os aldeões só trabalham quando houver uma: na quinta, na mina, a construir e a transportar.	Los aldeanos solo trabajan cuando hay una: en la granja, en la mina, construyendo y transportando.	config/structures.js
 Needs at least 20 logs or planks in the hall	Precisa de pelo menos 20 troncos ou tábuas na sala	Necesita al menos 20 troncos o tablones en la sala	config/structures.js
 Needs a table where villagers can collect their jobs	Precisa de uma mesa onde os aldeões recebam os trabalhos	Necesita una mesa donde los aldeanos recojan sus trabajos	config/structures.js
 Needs a roofed room for the work desk and supplies	Precisa de uma sala com telhado para a secretária e os materiais	Necesita una sala con techo para el escritorio y los materiales	config/structures.js
@@ -2977,6 +2987,7 @@ Invalid saved villager building orders	Ordens de construção guardadas inválid
 Invalid saved villager cargo	Carga de aldeão guardada inválida	Carga de aldeano guardada no válida	duilt/VillagerJobs.js
 Returning to work	De volta ao trabalho	De vuelta al trabajo	duilt/VillagerJobs.js
 Drag the round stick to walk	Arrasta o comando redondo para andar	Arrastra el mando redondo para caminar	duilt/guide.js
+Build a Work Hall, so your villagers can work	Constrói uma Casa do Trabalho, para os aldeões trabalharem	Construye una Casa del Trabajo para que trabajen los aldeanos	duilt/guide.js
 Walk with W, A, S and D	Anda com W, A, S e D	Camina con W, A, S y D	duilt/guide.js
 Aim the cross at a tree trunk and hold	Aponta a mira a um tronco de árvore e mantém premido	Apunta la mira a un tronco de árbol y mantén pulsado	duilt/guide.js
 Aim at a tree trunk and hold the mouse button	Aponta a um tronco de árvore e mantém premido o botão do rato	Apunta a un tronco de árbol y mantén pulsado el botón del ratón	duilt/guide.js
@@ -3076,6 +3087,7 @@ Finish this age to push the border out	Acaba esta era para alargares a fronteira
 {0} is locked	Está bloqueado: {0}	Está bloqueado: {0}	game/GameBuild.js
 That building	Esse edifício	Ese edificio	game/GameBuild.js
 Point at it and press C to unlock or remove it	Aponta para ele e prime C para o desbloqueares ou tirares	Apunta a él y pulsa C para desbloquearlo o quitarlo	game/GameBuild.js
+Point at it and tap its name to unlock or remove it	Aponta para ele e toca no nome para o desbloqueares ou tirares	Apunta a él y toca su nombre para desbloquearlo o quitarlo	game/GameBuild.js
 Empty the chest first	Esvazia primeiro o baú	Vacía primero el cofre	game/GameBuild.js
 Take everything out, then break it	Tira tudo, e depois parte-o	Sácalo todo, y luego rómpelo	game/GameBuild.js
 Not enough	Não chega	No alcanza	game/GameBuild.js
@@ -3083,7 +3095,7 @@ Not enough	Não chega	No alcanza	game/GameBuild.js
 Your guest needs a fresh world copy	O teu convidado precisa de uma cópia nova do mundo	Tu invitado necesita una copia nueva del mundo	game/GameBuild.js
 Use Send current host world in the invitation panel.	Usa "Enviar o mundo atual" no painel de convite.	Usa «Enviar el mundo actual» en el panel de invitación.	game/GameBuild.js
 Later	Mais tarde	Más tarde	game/GameEvents.js
-{0}: they will ask again in a few minutes.	{0}: volta a pedir daqui a uns minutos.	{0}: volverá a pedir en unos minutos.	game/GameEvents.js
+{0}: they will ask again when you have it with you.	{0}: volta a pedir quando o tiveres contigo.	{0}: volverá a pedir cuando lo lleves contigo.	game/GameEvents.js
 Nothing was given	Não foi dado nada	No se dio nada	game/GameHandGames.js
 {0}:{1} left.	Faltam {0}:{1}.	Faltan {0}:{1}.	game/GameHandGames.js
 Place this above a storage controller	Coloca isto por cima de um controlador de armazém	Coloca esto encima de un controlador de almacén	game/GameInput.js

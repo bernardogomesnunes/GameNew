@@ -709,7 +709,7 @@ export class DuiltGame {
       const check = validateStructure(this.world, region, spec.id);
       const overlapping = this.structures.overlaps(region);
       const inside = this.territory.containsRegion(region);
-      const wrongGod = this.ringRefuses(spec) ?? this.researchRefuses(spec) ?? this.storyRefuses(spec); // PLAY-11: storyRefuses
+      const wrongGod = this.buildingRefuses(spec);
       let ok = check.ok && !overlapping && inside && !wrongGod;
       let reason = check.reason;
       if (wrongGod) reason = wrongGod;
@@ -741,14 +741,15 @@ export class DuiltGame {
     return null;
   }
 
-  claim(region, typeId) {
-    const wrongGod = this.ringRefuses(STRUCTURES_BY_ID.get(typeId)) ?? this.researchRefuses(STRUCTURES_BY_ID.get(typeId)) ?? this.storyRefuses(STRUCTURES_BY_ID.get(typeId)); // PLAY-11: storyRefuses
+  claim(region, typeId, { planned = false } = {}) {
+    const wrongGod = this.buildingRefuses(STRUCTURES_BY_ID.get(typeId));
     if (wrongGod) return { ok: false, reason: wrongGod };
     if (!this.territory.containsRegion(region)) {
       return { ok: false, reason: 'That reaches outside your land' };
     }
     const result = this.structures.claim(region, typeId, {
-      discount: this.skills.claimDiscount(), free: this.sandbox,
+      // A plan's blocks are its whole price: it is not charged again when it stands.
+      discount: this.skills.claimDiscount(), free: this.sandbox || planned,
     });
     // Raising your god's Sanctuary calls its guardian to you (Phase 7d).
     const raised = STRUCTURES_BY_ID.get(typeId);
@@ -803,7 +804,7 @@ export class DuiltGame {
         this.waiting = this.waiting.filter((x) => x !== w);
         continue;
       }
-      const r = this.claim(w.region, w.type);
+      const r = this.claim(w.region, w.type, { planned: true });
       if (r.ok) {
         this.waiting = this.waiting.filter((x) => x !== w);
         claimed.push({ ...w, reason: r.reason });
@@ -847,6 +848,29 @@ export class DuiltGame {
     }
     if (!changes.length) return { ok: false, reason: "It's already there." };
     return { ok: true, changes, design };
+  }
+
+  /** Why a building can't be yours yet, wherever you put it: its ring, its study, the story (PLAY-11). Or null. */
+  buildingRefuses(spec) {
+    return this.ringRefuses(spec) ?? this.researchRefuses(spec) ?? this.storyRefuses(spec);
+  }
+
+  /**
+   * Why a plan put down here would not count once it stood, or null. Asked
+   * before a block is paid for: found in the playthrough of 27 December, an
+   * engineering centre and a granary went up for 19 minutes and were then
+   * refused, for want of a study and of a field near by.
+   */
+  planRefuses(typeId, plan, region) {
+    if (this.sandbox) return null;
+    const why = this.buildingRefuses(STRUCTURES_BY_ID.get(typeId));
+    // A mine's workings are dug as it goes down (Game.digMineStairs), so its plan alone never passes.
+    if (why || typeId === 'mine') return why;
+    const laid = new Map(plan.changes.map((c) => [`${c.x},${c.y},${c.z}`, c.next]));
+    const world = this.world;
+    const finished = { height: world.height, getBlock: (x, y, z) => laid.get(`${x},${y},${z}`) ?? world.getBlock(x, y, z) };
+    const check = validateStructure(finished, region, typeId);
+    return check.ok ? null : check.reason;
   }
 
   // ---- the age gate ----
@@ -1817,12 +1841,10 @@ export class DuiltGame {
       // Heals while you're fed, faster resting in a house.
       // IMP-45: the Dragon Axe held, you heal without eating, as fast as resting at home.
       this.health.tick(dtSeconds, { hungerRatio: regen ? 1 : this.hunger.ratio, resting: resting || regen });
-      // Age 1's lessons happen in the bag, not in a building: a look a
-      // second is plenty to notice a pickaxe made or a bucket filled.
-      if (this.age === 1) {
-        this.untilLessons = (this.untilLessons ?? 0) - dtSeconds;
-        if (this.untilLessons <= 0) { this.untilLessons = 1; this.checkAgeAdvance(); }
-      }
+      // A goal can be met with no block placed: a pickaxe made, a mine evolved,
+      // armour put on, an egg hatched. A look a second notices them all.
+      this.untilGoalLook = (this.untilGoalLook ?? 0) - dtSeconds;
+      if (this.untilGoalLook <= 0) { this.untilGoalLook = 1; this.checkAgeAdvance(); }
     }
 
     // Drinks wear off.
@@ -2925,9 +2947,15 @@ export class DuiltGame {
     return { ok: true };
   }
 
-  /** LAUNCH-39: this Age's event if it is due, else null. Never in Creative. */
+  /**
+   * LAUNCH-39: this Age's event if it is due, else null. Never in Creative. One you
+   * said yes to without the things for it waits until you carry them: the feast used
+   * to come back every three minutes to somebody with no food.
+   */
   ageEventDue() {
-    return this.sandbox ? null : this.ageEvents.next(this.age, this.days);
+    if (this.sandbox) return null;
+    const event = this.ageEvents.next(this.age, this.days);
+    return event && this.ageEvents.unpaid && !this.canAnswer(event.yes) ? null : event;
   }
 
   /** Whether you can pay for an answer ({ cost }) to an event. */

@@ -203,6 +203,27 @@ function satisfy(g, goal, give) {
   ok('the game reports itself won', g.won === true);
 }
 
+// Found in the playthrough of 27 December: all four of Age 6's goals were
+// ticked and the age stayed, because the last was a mine evolved and only a
+// block placed or a building raised looked. Any goal, any age: within a second.
+{
+  const g = new DuiltGame({ world, scene, bus: null });
+  g.territory.setAge(6);
+  const give = (type, n = 1) => {
+    for (let i = 0; i < n; i++) {
+      g.structures.structures.push({
+        id: g.structures.nextId++, type, valid: true, locked: true,
+        region: { minX: 0, maxX: 1, minY: 0, maxY: 1, minZ: 0, maxZ: 1 },
+        claimedAt: 0, lastPaidAt: 0, brokenReason: null,
+      });
+    }
+  };
+  for (const goal of ageOf(6).goals) satisfy(g, goal, give);
+  ok('a mine evolved as the last goal has not moved the age on yet', g.age === 6);
+  for (let i = 0; i < 22; i++) g.tick(0.05, {});
+  ok('a second later it has', g.age === 7);
+}
+
 // Winning fires once, not on every check.
 {
   const events = [];

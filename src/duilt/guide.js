@@ -2,7 +2,8 @@
  * The goal line on the play screen (LAUNCH-1, LAUNCH-15): the one next thing
  * to do, in a few words. Age 1 is taught a step at a time, down to which
  * button; from Age 2 it is the first goal of your age still open. At night it
- * says how to sleep, until you have done it once.
+ * says how to sleep, until you have done it once, and with villagers but no
+ * Work Hall it asks for that first.
  *
  * Pure: it reads the settlement and returns { id, text, have, need, age }, or
  * null when there is nothing to say. DuiltUI.renderGoalLine draws it.
@@ -48,6 +49,11 @@ export function guideStep(d, { touch = false, selected = null } = {}) {
   }
   if (d.age <= 4 && !d.firsts.has('slept') && isBedtime(d.dayTime) && d.structures.countOf('house') > 0) {
     return { id: 'sleep', age: d.age, text: touch ? 'It is night: tap a bed to sleep' : 'It is night: right click a bed to sleep' };
+  }
+  // No Age asks for a Work Hall, and without one nobody works: farms store nothing, and
+  // hungry villagers leave (found playing the whole game by its goals alone).
+  if (d.settlers?.people.length && !d.structures.countOf('work_hall') && !d.jobs?.builds.some((b) => b.type === 'work_hall')) {
+    return { id: 'work_hall', age: d.age, text: 'Build a Work Hall, so your villagers can work' };
   }
   const goals = d.ageGoals();
   const next = goals.find((g) => !g.done);

@@ -109,11 +109,12 @@ export const AGES = [
     age: 5,
     name: 'Hearth',
     size: 160,
-    intro: 'Enough people to be a place. Raise a market, a tavern and a foundry, and hear travellers\' news of the two kingdoms.',
+    intro: 'Enough people to be a place. Raise a foundry, a market and a tavern, and hear travellers\' news of the two kingdoms.',
     goals: [
+      // The foundry first: the market's chandelier wants an iron ingot, melted there.
+      { ...built('foundry'), label: 'Raise a foundry' },
       { ...built('market'), label: 'Raise a market' },
       { ...built('tavern'), label: 'Raise a tavern' },
-      { ...built('foundry'), label: 'Raise a foundry' },
     ],
   },
   {

@@ -57,7 +57,7 @@ ok('named by the ten, then by number', roundName(3) === 'Round 3 of 10' && round
 ok('everyone in them is someone who can be fought', ROUNDS.every((r) => r.who.every(([k]) => WANDERERS[k]?.hp > 0)));
 ok('and told in words', companyWords(4, WANDERERS) === '5 bandits, 3 archers and a battering ram'
   && companyWords(10, WANDERERS).startsWith('the Warlord on his black beast'));
-ok('hurt by the army is its own cause, and armour takes it', HIT_CAUSES.has('army') && /army: 'The Stone Kingdom\\'s army beat you'/.test(game));
+ok('hurt by the army is its own cause, and armour takes it', HIT_CAUSES.has('army') && /army: this\.foe\?\.rival \? 'The rival city beat you' : 'The Stone Kingdom\\'s army beat you'/.test(game));
 
 // --- War: the bookkeeping -------------------------------------------------------------------------
 

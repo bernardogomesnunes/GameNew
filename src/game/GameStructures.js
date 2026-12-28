@@ -545,7 +545,7 @@ export function openClaim() {
   if (waiting) {
     const region = waiting.region;
     this.ui.openClaim(region, (typeId) => {
-      const r = this.duilt.claim(region, typeId);
+      const r = this.duilt.claim(region, typeId, { planned: typeId === waiting.type });
       if (r.ok) this.duilt.waiting = this.duilt.waiting.filter((w) => w !== waiting);
       this.ui.toast(r.ok
         ? { kind: 'challenge', title: r.reason, body: 'It will start producing shortly' }
@@ -748,6 +748,12 @@ export function stampStarter(typeId, designId = null, workers = false) {
     this.ui.toast({ kind: 'xp', title: 'Cannot place that', body: plan.reason });
     return;
   }
+  const size = design.extent;
+  const refused = this.duilt.planRefuses(typeId, plan, { minX: b.x, maxX: b.x + size.x, minY: b.y, maxY: b.y + size.y, minZ: b.z, maxZ: b.z + size.z });
+  if (refused) {
+    this.ui.toast({ kind: 'xp', title: 'Cannot place that', body: refused });
+    return;
+  }
   if (workers || design.workers) {
     const e = design.extent;
     const region = {minX:b.x,maxX:b.x+e.x,minY:b.y,maxY:b.y+e.y,minZ:b.z,maxZ:b.z+e.z};
@@ -781,7 +787,7 @@ export function stampStarter(typeId, designId = null, workers = false) {
     minZ: b.z, maxZ: b.z + e.z,
   };
   const stairs = typeId === 'mine' ? this.digMineStairs(region, aimedY) : null;
-  const claim = this.duilt.claim(region, typeId);
+  const claim = this.duilt.claim(region, typeId, { planned: true });
   // Refused, it's remembered rather than forgotten: it says what it's
   // waiting for when you look at it, and counts the moment it can.
   if (!claim.ok) this.duilt.waitFor(region, typeId, claim.reason);

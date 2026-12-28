@@ -17,14 +17,14 @@ The game is a ladder of twelve **ages**. Each age has a few goals. Finish every 
 | 2 | Roots | 64 | Forest, farm, house |
 | 3 | Settle | 96 | Quarry, storehouse, second house |
 | 4 | Forge | 128 | Workshop, kiln, pen |
-| 5 | Hearth | 160 | Market, tavern, foundry |
+| 5 | Hearth | 160 | Foundry, market, tavern |
 | 6 | Town | 192 | Townhouse, university, town hall, evolve a building |
 | 7 | Faith | 224 | Temple, engineering centre, granary, forge a ring |
 | 8 | Bastion | 256 | Mine, garrison, barracks, sanctuary |
 | 9 | Walls | 320 | Wall, gatehouse, watchtower, 15 buildings |
 | 10 | Reckoning | 384 (open) | End the war, village, monument, a Renowned building |
 | 11 | Conquest (Rescue on the Sky path) | 448 (open) | Another people raided and a city's treasure, or captives freed and an heirloom taken home; diamond armour, half the collection book |
-| 12 | The God | 512 (open) | Into the god's cube, beat him or steal his stash, three quarters of the book, 40 buildings |
+| 12 | The God | 512 (open) | Into the god's cube, beat him or steal his stash, travel to the Past, hatch a dinosaur |
 
 ## Every goal
 
@@ -79,15 +79,15 @@ Land: **128 by 128 blocks**.
 
 ### Age 5: Hearth
 
-*Enough people to be a place. Raise a market, a tavern and a foundry, and hear travellers' news of the two kingdoms.*
+*Enough people to be a place. Raise a foundry, a market and a tavern, and hear travellers' news of the two kingdoms.*
 
 Land: **160 by 160 blocks**.
 
 | Goal | How |
 |---|---|
+| Raise a foundry | A hotter fire than the kiln keeps, hot enough to run ore. The market's chandelier needs an iron ingot from it. |
 | Raise a market | Somewhere the things your buildings make change hands. |
 | Raise a tavern | Somewhere to eat, drink and hear the news. Small coin changes hands too. |
-| Raise a foundry | A hotter fire than the kiln keeps, hot enough to run ore. |
 
 ### Age 6: Town
 

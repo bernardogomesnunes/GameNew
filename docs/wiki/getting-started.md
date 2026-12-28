@@ -15,7 +15,7 @@ You land on a plot 32 blocks wide with an axe, a bucket, 4 fruit, 4 carrot seeds
 
 ## Villagers can help
 
-Build a Work Hall from the Buildings list when you have villagers. Assign Builders for queued construction or Haulers to move the supplies you leave at the hall. Make sure they have food and a clear walking route.
+Build a Work Hall from the Buildings list as soon as somebody moves in: your buildings make nothing until villagers work in them. Assign Builders for queued construction or Haulers to move the supplies you leave at the hall. Make sure they have food and a clear walking route.
 
 ## Tips
 

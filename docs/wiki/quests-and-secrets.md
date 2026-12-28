@@ -58,7 +58,7 @@ Errands from the hermit, messengers, your settlers and Grub the trader.
 
 ## One event in each Age
 
-From Age 2 to Age 9 one thing happens in each Age, about a third of a game day after it begins. You have to be home and out of a fight. A card asks for an answer. Its cross puts it off for a few minutes. Move on to the next Age first and that Age's own event comes instead.
+From Age 2 to Age 9 one thing happens in each Age, about a third of a game day after it begins. You have to be home and out of a fight. A card asks for an answer. Its cross puts it off for a few minutes. Say yes without the things in your bag and it comes back when you carry them. Move on to the next Age first and that Age's own event comes instead.
 
 | Age | What happens | One answer | The other |
 |---|---|---|---|

@@ -82,7 +82,7 @@ import { LAVA_PER_SECOND, fallDamage } from './survival/Health.js';
 import { CrackView } from './render/CrackView.js';
 import { LEAVES, leafHeld, orphanLeaves } from './world/leafDecay.js';
 import { talkLine } from './config/talk.js';
-import { cubeSite, cubeDesign, WAY_OUT, CUBE_SIZE } from './world/godCube.js';
+import { cubeSite, cubeDesign, WAY_OUT, CUBE_SIZE, CUBE_FLOOR } from './world/godCube.js';
 import { isFood, TOOL_FOR, ITEMS_BY_ID, itemName, BARE_HANDS, FRUITS, JAR_PORTIONS } from './config/items.js';
 import { MAX_HUNGER } from './survival/Hunger.js';
 
@@ -1554,14 +1554,7 @@ export class Game {
     // game is taking too long to load").
     if (sandbox && !title) this.duilt.grantCreativeKit();
     if (battle) { this.duilt.battle = new Rivals(); this.duilt.battle.localAI = localAI; this.world.gen.battle = true; }
-    // Saved inside the god's cube: back out where you went in.
-    if (this.duilt.cube?.back) {
-      const b = this.duilt.cube.back;
-      this.player.position.set(b.x, b.y, b.z);
-      this.duilt.cube.inside = false;
-      delete this.duilt.cube.back;
-    }
-    else if (!title) this.duilt.grantStartingKit();
+    if (!title) this.duilt.grantStartingKit();
     // Every new world starts in the morning.
     if (this.dayCycle) this.dayCycle.time = MORNING;
     // After the rules exist, not before: this reads the border off `duilt`,
@@ -1853,6 +1846,26 @@ export class Game {
     this.editedAt = Date.now();
   }
 
+  /**
+   * A world saved inside the cube opens where you went in. Nobody is in the cube after a
+   * load, its walls don't break and its way out asks for a beaten god: anyone left in there
+   * was shut in for good. A save from while that was so has no `back`: home, then.
+   */
+  outOfSavedCube() {
+    const d = this.duilt, p = this.player.position;
+    this.cube = null;
+    if (!d) return;
+    let back = d.cube.back;
+    if (!back && d.cube.entered && p.y >= CUBE_FLOOR) {
+      const s = cubeSite(this.world.gen, { x: d.territory.centreX, z: d.territory.centreZ });
+      if (p.x >= s.x && p.x <= s.x + CUBE_SIZE && p.z >= s.z && p.z <= s.z + CUBE_SIZE) back = this.respawnPoint();
+    }
+    if (!back) return;
+    p.set(back.x, back.y, back.z);
+    d.cube.inside = false;
+    delete d.cube.back;
+  }
+
   /** Every frame: has the god fallen? */
   cubeTick() {
     const c = this.cube, d = this.duilt;
@@ -1946,7 +1959,7 @@ export class Game {
     // Owner, 9 November: a build stopped with no word why. Say it once per reason.
     d.jobs.onBuildHeld=(job,reason)=>this.ui?.toast({kind:'xp',title:`The ${job.name} is waiting`,body:reason});
     d.jobs.onBuildComplete=job=>{
-      const claim=d.claim(job.region,job.type);
+      const claim=d.claim(job.region,job.type,{planned:true});
       if (!claim.ok) d.waitFor(job.region,job.type,claim.reason);
       this.editedAt=Date.now();
       this.ui?.toast({kind:'challenge',title:`${job.name} built`,body:claim.reason});
@@ -2110,7 +2123,10 @@ export class Game {
    */
   fillBucket() {
     if (!this.duilt) return;
-    const hit = this.raycast();
+    // Under water, the bucket fills from the water you're in, wherever you aim.
+    const e = this.player.eyePosition();
+    const under = { x: Math.floor(e.x), y: Math.floor(e.y), z: Math.floor(e.z) };
+    const hit = this.world.getBlock(under.x, under.y, under.z) === WATER ? under : this.raycast();
     const atWater = hit && this.world.getBlock(hit.x, hit.y, hit.z) === WATER;
     if (!atWater) {
       this.ui.toast({ kind: 'xp', title: 'Nothing to scoop', body: 'Point at water and press Break' });
@@ -3703,11 +3719,15 @@ export class Game {
     // painting or camp you'd have woken by.
     const routed = !!this.duilt.skyWar.attack && !this.duilt.sandbox;
     const home = routed ? this.homeSpawn() : this.respawnPoint();
+    // Beaten in the god's cube you are out of it: it stayed "inside", and the next time
+    // the world was opened it put you where you had gone in.
+    if (this.duilt.cube?.inside) this.backFromCube();
     this.player.teleport(home.x, home.y, home.z);
     this.duilt.health.restore();
     this.sound?.die?.();
     this.ui?.duiltUI?.flashHurt(true);
-    const how = { fall: 'You fell too far', lava: 'The lava took you', bandit: 'The bandits beat you', catapult: 'Your own stone came down on you', army: 'The Stone Kingdom\'s army beat you', sky: 'The Sky Kingdom\'s guards beat you' }[cause] ?? 'You died';
+    const how = { fall: 'You fell too far', lava: 'The lava took you', catapult: 'Your own stone came down on you', army: this.foe?.rival ? 'The rival city beat you' : 'The Stone Kingdom\'s army beat you', sky: 'The Sky Kingdom\'s guards beat you', dinosaur: 'A dinosaur beat you', dragon: 'A dragon beat you' }[cause]
+      ?? (cause === 'bandit' ? GameWar.beatenBy(this.foe) : 'You died');
     this.ui?.toast({
       kind: 'xp',
       title: `${how} — you woke ${this.duilt.spawn && !routed ? 'by your painting' : 'at home'}`,
@@ -4255,7 +4275,7 @@ export class Game {
    *
    *   home     the worlds screen is up; there is a world behind it but nobody
    *            has said they want to be in it yet
-   *   paused   a panel is open over the world
+   *   paused   a panel or a question is open over the world
    *   playing  you are in it
    *
    * One question with one answer, asked by everything that should only happen
@@ -4268,7 +4288,7 @@ export class Game {
     if (this.ui.isHomeOpen()) return 'home';
     // CRAFT3D-1: at the carpentry counter the world waits, as behind a panel.
     if (this.closeUp?.active) return 'paused';
-    if (this.ui.isAnyPanelOpen()) return 'paused';
+    if (this.ui.isAnyPanelOpen() || this.ui.isAsking?.()) return 'paused';
     return 'playing';
   }
 

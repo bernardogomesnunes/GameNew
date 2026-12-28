@@ -47,7 +47,10 @@ const swimmer = (top) => ({ flying: false, grounded: false, swimming: true, step
   collisionBoxesAt: () => [{ maxY: top }], collidesAt: () => false });
 const a = swimmer(10.9);
 ok('swimming, you climb out onto a bank level with the water', PlayerController.prototype.stepUp.call(a, 1, 0) && a.position.y === 10.9);
-ok('but not onto one a block above it', !PlayerController.prototype.stepUp.call(swimmer(11.9), 1, 0));
+// The playthrough of 27 December: nearly every river bank stands a block or more over its water.
+const b1 = swimmer(11.9);
+ok('and onto one a block above it', PlayerController.prototype.stepUp.call(b1, 1, 0) && b1.position.y === 11.9);
+ok('but two above it is a wall', !PlayerController.prototype.stepUp.call(swimmer(12.9), 1, 0));
 const walker = { ...swimmer(10.9), swimming: false, grounded: true };
 ok('on foot, a whole block is still too high to step', !PlayerController.prototype.stepUp.call(walker, 1, 0));
 

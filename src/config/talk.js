@@ -190,7 +190,7 @@ const fill = (line, vars) => line.replace(/\{(\w+)\}/g, (m, k) => vars[k] ?? m);
  * The next thing someone says.
  *
  *   who      'settler' | 'explorer' | 'soldier' | 'warrior' | 'tribe'
- *   person   the person; their `said` counts how far the conversation got
+ *   person   the person; their `talked` counts how far the conversation got
  *   job      a settler's work, lower case, or null
  *   jobId    that building's id ('farm'), for lines about it
  *   at       where you are, for directions
@@ -198,11 +198,16 @@ const fill = (line, vars) => line.replace(/\{(\w+)\}/g, (m, k) => vars[k] ?? m);
  *   rand     random source
  */
 export function talkLine({ who, person, job = null, jobId = null, at = null, landmarks = [], archiveRead = false, rand = Math.random }) {
-  const said = person.said ?? 0;
-  person.said = said + 1;
+  // A count of its own: `said` on a villager is the mood last announced (duilt/Mood.js). The two
+  // shared a field, and talking to anybody whose mood had soured failed without a word.
+  const said = Number.isInteger(person.talked) ? person.talked : 0;
+  person.talked = said + 1;
   const vars = { job: job ?? t('work'), name: person.name ?? 'nobody', dir: t('east'), place: '' };
   // A different starting point for each person, so two people don't recite the same list.
-  const pick = (pool) => pool[((person.id ?? 0) * 7 + said) % pool.length];
+  // Soldiers are "d5" and warriors "w12": the number in it counts (as text it named no line at all,
+  // and talking to any of them failed).
+  const nth = Number(String(person.id ?? 0).replace(/\D/g, '')) || 0;
+  const pick = (pool) => pool[(nth * 7 + said) % pool.length];
 
   if (who === 'explorer') {
     if (said === 0) return fill(pick(EXPLORER_TALK.hello), vars);

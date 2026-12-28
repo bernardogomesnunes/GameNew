@@ -13,11 +13,12 @@ export class AgeEvents {
     this.due = 0;       // the day this Age's event comes
     this.rain = 0;      // seconds of rain left
     this.thunder = false;
+    this.unpaid = false; // said yes to, without the things to pay for it
   }
 
   /** This Age's event when its day has come, or null. */
   next(age, days) {
-    if (this.age !== age) { this.age = age; this.due = days + EVENT_AFTER; }
+    if (this.age !== age) { this.age = age; this.due = days + EVENT_AFTER; this.unpaid = false; }
     if (days < this.due) return null;
     return AGE_EVENTS.find((e) => e.age === age && !this.done.includes(e.id)) ?? null;
   }
@@ -25,11 +26,13 @@ export class AgeEvents {
   /** It has happened: it does not come again. */
   finish(id) {
     if (AGE_EVENTS_BY_ID.has(id) && !this.done.includes(id)) this.done.push(id);
+    this.unpaid = false;
   }
 
   /** Closed without an answer: asked again in a while. */
-  later(days) {
+  later(days, unpaid = false) {
     this.due = days + EVENT_AGAIN;
+    this.unpaid = unpaid;
   }
 
   startRain(thunder = false) {
@@ -42,7 +45,7 @@ export class AgeEvents {
   }
 
   toJSON() {
-    return { done: [...this.done], age: this.age, due: this.due };
+    return { done: [...this.done], age: this.age, due: this.due, unpaid: this.unpaid };
   }
 
   loadJSON(data) {
@@ -50,6 +53,7 @@ export class AgeEvents {
     this.age = Number.isInteger(data?.age) ? data.age : null;
     this.due = Number.isFinite(data?.due) ? data.due : 0;
     this.rain = 0;
+    this.unpaid = !!data?.unpaid;
   }
 }
 

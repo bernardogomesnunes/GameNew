@@ -48,6 +48,14 @@ try {
   await page.waitForSelector('.confirm-card', { state: 'detached' });
   assert.ok(await page.evaluate(() => window.__game.duilt.ageEvents.due > window.__game.duilt.days), 'asked again later');
   const seeds = () => page.evaluate(() => { const i = window.__game.duilt.inventory; return ['seeds_carrot', 'seeds_potato', 'seeds_cabbage'].map((id) => i.countOf(id)); });
+  // Said yes to without food: a word about it, and no card again until there is some.
+  await page.evaluate(() => { const i = window.__game.duilt.inventory; for (const id of i.heldIds()) i.remove(id, i.countOf(id)); });
+  await ask();
+  await page.waitForSelector('.confirm-card');
+  await page.locator('.confirm-card [data-yes]').tap();
+  await page.waitForSelector('.confirm-card', { state: 'detached' });
+  await page.evaluate(() => { window.__game.duilt.ageEvents.due = 0; });
+  assert.equal(await page.evaluate(() => window.__game.duilt.ageEventDue()), null, 'no card while there is no food');
   const had = await seeds(); // a new world starts with a few
   await page.evaluate(() => window.__game.duilt.inventory.add('apple', 3));
   await ask();

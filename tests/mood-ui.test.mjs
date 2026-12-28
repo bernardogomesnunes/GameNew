@@ -111,6 +111,11 @@ ok('the food toast gets a See people button', (src.match(/label: 'See people'/g)
     ['angry', false, MOOD_TALK.angry.work], ['angry', true, MOOD_TALK.angry.food],
     ['furious', false, MOOD_TALK.leaving.work], ['furious', true, MOOD_TALK.leaving.food]];
   ok('Grumbling, Angry and Furious pick their own pools by reason', pools.every(([band, hungry, pool]) => pool.includes(call({ id: 1, band, hungry }))));
+  // In play the mood announced is stored on the villager as well: every such line used to throw.
+  ok('and with the mood already announced on them, twice over', pools.every(([band, hungry, pool]) => {
+    const p = { id: 1, band, hungry, said: band };
+    return pool.includes(call(p)) && pool.includes(call(p)) && p.said === band;
+  }));
   ok('Angry about work: the design example line exists', MOOD_TALK.angry.work.some((l) => /nothing to do/.test(l)));
 }
 

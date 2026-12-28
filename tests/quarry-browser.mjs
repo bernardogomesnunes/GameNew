@@ -112,6 +112,9 @@ try {
     g.startHandQuarry(qc.s); frame(); g.endMachine(); frame();
     for (let i = 0; i < 30; i++) await settle();
     const pose = { p: g.camera.position.clone(), q: g.camera.quaternion.clone() };
+    // One more round, uncounted: the pieces of land the close-up is first to draw stay uploaded.
+    g.startHandQuarry(qc.s); frame(); g.endMachine();
+    g.camera.position.copy(pose.p); g.camera.quaternion.copy(pose.q);
     const baseline = frame();
     baseline.own = own();
     g.startHandQuarry(qc.s);

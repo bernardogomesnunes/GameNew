@@ -173,6 +173,9 @@ export function settleOrigin(world, seed = 1) {
   // The plot is arranged against real ground, so the ground has to exist.
   world.ensureAround(centreX, centreZ, PLOT_MARGIN + STARTER_SIZE);
 
+  // Before the sites, so they are planned on the ground as it will be.
+  if (found) digPool(world, region);
+
   const plan = planSites(world, SITES, { region, rand });
   const sites = buildSites(world, plan, rand);
 
@@ -197,6 +200,93 @@ export function settleOrigin(world, seed = 1) {
     trees: countTrees(world, region),
     spawn: standing,
   };
+}
+
+/** How far the pool's water reaches from its middle, in blocks. */
+const POOL_RADIUS = 2.4;
+/** The highest bank it is dug through: a slope of a block each step out. */
+const POOL_BANK = 6;
+
+/**
+ * Widens the river to a pool with a sandy slope down to it, once, inside the
+ * starting plot. Found playing the game through (27 December): the river the
+ * plot is set beside is a trench one block wide with banks of two to five
+ * blocks in every world tried, because its noise is always zero at the map's
+ * middle and steepest there. The first bucket of water meant leaning over the
+ * edge, and whoever fell in could not climb out. Dug in the plot alone and
+ * written down with it, so a world made before is not touched.
+ * Returns the pool's middle and its water level, or null with no room for one.
+ */
+export function digPool(world, region) {
+  const cut = (x, z) => world.surfaceHeight(x, z) - 1;
+  const midX = (region.minX + region.maxX) / 2, midZ = (region.minZ + region.maxZ) / 2;
+  const R = Math.ceil(POOL_RADIUS + POOL_BANK);
+  let best = null;
+  for (let x = region.minX + 5; x <= region.maxX - 5; x++) {
+    for (let z = region.minZ + 5; z <= region.maxZ - 5; z++) {
+      const level = waterTop(world, x, z);
+      if (!level) continue;
+      let trunks = 0, dug = 0;
+      for (let dx = -R; dx <= R; dx++) {
+        for (let dz = -R; dz <= R; dz++) {
+          const to = level + Math.max(0, Math.ceil(Math.hypot(dx, dz) - POOL_RADIUS) - 1);
+          const ground = cut(x + dx, z + dz);
+          if (Math.hypot(dx, dz) > R || ground <= to) continue;
+          dug += ground - to;
+          if (TRUNKS.has(world.getBlock(x + dx, ground + 1, z + dz))) trunks++;
+        }
+      }
+      // Few trees lost, little earth moved, and not under your feet.
+      const score = trunks * 40 + dug + Math.abs(Math.hypot(x - midX, z - midZ) - 9) * 6;
+      if (!best || score < best.score) best = { x, z, level, score };
+    }
+  }
+  if (!best) return null;
+  const { x, z, level } = best;
+  for (let dx = -R; dx <= R; dx++) {
+    for (let dz = -R; dz <= R; dz++) {
+      const d = Math.hypot(dx, dz), X = x + dx, Z = z + dz;
+      if (d > R) continue;
+      const wet = d <= POOL_RADIUS;
+      const ground = cut(X, Z);
+      if (wet) {
+        clearAbove(world, X, ground, Z);
+        for (let y = ground; y > level; y--) clearTo(world, X, y, Z);
+        world.setBlock(X, level, Z, WATER);
+        world.setBlock(X, level - 1, Z, d < POOL_RADIUS - 1 ? WATER : SAND);
+        world.setBlock(X, level - 2, Z, SAND);
+        world.setSurfaceHeight(X, Z, d < POOL_RADIUS - 1 ? level - 1 : level);
+        continue;
+      }
+      if (waterTop(world, X, Z)) continue;
+      const to = level + Math.ceil(d - POOL_RADIUS) - 1;
+      if (ground <= to) continue;
+      const top = world.getBlock(X, ground, Z);
+      clearAbove(world, X, ground, Z);
+      for (let y = ground; y > to; y--) clearTo(world, X, y, Z);
+      // Sand at the water's edge, and what grew here before above it.
+      world.setBlock(X, to, Z, to <= level + 1 ? SAND : top);
+      world.setSurfaceHeight(X, Z, to + 1);
+    }
+  }
+  return best;
+}
+
+const TRUNKS = new Set([WOOD, 41, 43]);
+const clearTo = (world, x, y, z) => { if (!world.isIndestructible(x, y, z)) world.setBlock(x, y, z, 0); };
+
+/** A plant or a whole trunk standing on the ground at x, y, z, taken with it. */
+function clearAbove(world, x, y, z) {
+  for (let h = y + 1; h < y + 30 && world.getBlock(x, h, z) !== 0; h++) {
+    if (h > y + 1 && !TRUNKS.has(world.getBlock(x, h, z))) break;
+    clearTo(world, x, h, z);
+  }
+}
+
+/** The topmost block of the water over a column, or 0. */
+function waterTop(world, x, z) {
+  const level = world.gen.waterLevelAt(x, z) - 1;
+  return level > 0 && world.getBlock(x, level, z) === WATER ? level : 0;
 }
 
 export function generateDuiltWorld({ sizeX = 256, sizeZ = 256, height = WORLD_HEIGHT, seed = Date.now() % 1000000 } = {}) {

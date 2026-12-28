@@ -1915,6 +1915,11 @@ export class UIManager {
     return askConfirm(this.root, opts);
   }
 
+  /** Whether a card is waiting for an answer (Confirm.js, NamePrompt.js). It is no panel, but the world waits behind it all the same. */
+  isAsking() {
+    return (this.askCards ??= this.root.getElementsByClassName('confirm-backdrop')).length > 0;
+  }
+
   /**
    * Names the claimed building under the crosshair, or hides the hint.
    * Called every frame, so it only touches the DOM when something changed.
