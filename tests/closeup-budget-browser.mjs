@@ -89,8 +89,17 @@ try {
         for (let i = 0; i < 30; i++) await settle();
         // Everything from here to the last frame runs in one task, so the game loop's
         // chunk streaming cannot change the counts between baseline and after.
-        const baseline = frame();
         const pose = { p: game.camera.position.clone(), q: game.camera.quaternion.clone() };
+        // One round here too, uncounted: the pieces of land it is first to draw stay uploaded.
+        // Whatever a second round adds to that is left behind by the stage.
+        const first = open();
+        first.open(mod, s);
+        game.openMachine(first, at);
+        frame();
+        game.endMachine();
+        game.camera.position.copy(pose.p);
+        game.camera.quaternion.copy(pose.q);
+        const baseline = frame();
         const shell = open();
         const opened = shell.open(mod, s);
         game.openMachine(shell, at);
