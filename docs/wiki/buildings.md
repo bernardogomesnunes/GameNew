@@ -401,3 +401,30 @@ A small hut in the forest style, with a lantern lit. A wizard moves in once it s
 - Claim fee: None.
 
 See the building panel for its purpose and claim requirements.
+
+### Camp Hut
+
+A log hut with a bed and a light. Fall in the Past and you wake here, not at home.
+
+- Available from Age 11; claim region 4–12 blocks on a side.
+- Claim fee: None.
+
+See the building panel for its purpose and claim requirements.
+
+### Dinosaur Pen
+
+A strong fence for the dinosaurs you rope. Each one digs for amber, for the first two in it.
+
+- Available from Age 11; claim region 8–24 blocks on a side.
+- Claim fee: None.
+
+See the building panel for its purpose and claim requirements.
+
+### Camp Lookout
+
+A log tower over the trees. Raptors keep out of the camp, and your map shows the amber near it.
+
+- Available from Age 11; claim region 4–10 blocks on a side.
+- Claim fee: None.
+
+See the building panel for its purpose and claim requirements.
