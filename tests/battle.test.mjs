@@ -79,6 +79,17 @@ ok('  the same places every time for the same world', rivalSites(new ChunkGen({ 
   ok('  and leave you be before your barracks', [0, 1, 2, 5].every((d) => b.tick(d) == null));
   b.grow(5);
   ok('  growing all the while', b.list.every((r) => r.strength > START_STRENGTH && r.strength <= MAX_STRENGTH));
+  {
+    const late = new Rivals();
+    late.grow(0); late.grow(33); late.arm(33);
+    const first = Object.fromEntries(late.company(late.list[0]));
+    ok(`however late the barracks, the first army is a small one (${JSON.stringify(first)})`, first.rival_soldier <= 5 && first.archer <= 2 && !first.ram && !first.siege_catapult);
+    late.grow(53);
+    ok('  and from then on they grow to their strongest', late.list.every((r) => r.strength === MAX_STRENGTH));
+    const old = Rivals.fromJSON({ armed: false, grownTo: 30, list: [{ id: 0, strength: 12 }] });
+    old.arm(30);
+    ok('  an older world too', old.list[0].strength <= 3);
+  }
   ok('a barracks: from then on they come', b.arm(5) && !b.arm(5));
   ok('  not at once', b.tick(5) == null);
   const warn = b.tick(5 + FIRST_DAYS);

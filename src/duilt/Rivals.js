@@ -27,6 +27,13 @@
 
 /** Where a rival starts, how fast it grows a day, and as strong as it gets. */
 export const START_STRENGTH = 2, GROWTH = 0.6, MAX_STRENGTH = 12;
+/**
+ * As strong as they get before your first barracks. Without it they were at
+ * MAX_STRENGTH after 17 days, long before a barracks can stand (Age 8, about
+ * day 30): the first army was always 19 strong, with a ram and a catapult,
+ * against a town with no soldier in it (whole game played, 28 December).
+ */
+export const EARLY_MOST = 3;
 /** From your first barracks to the first army, and one rival to the next. */
 export const FIRST_DAYS = 0.5, STAGGER_DAYS = 0.6;
 /** Between one rival's armies. */
@@ -89,7 +96,8 @@ export class Rivals {
     const dt = Math.max(0, days - this.grownTo);
     this.grownTo = days;
     for (const r of this.list) {
-      r.strength = Math.min(MAX_STRENGTH, r.strength + dt * GROWTH * (this.fallen(r, days) ? 0.5 : 1));
+      const most = this.armed ? MAX_STRENGTH : EARLY_MOST;
+      r.strength = Math.min(most, r.strength + dt * GROWTH * (this.fallen(r, days) ? 0.5 : 1));
     }
   }
 
@@ -97,7 +105,8 @@ export class Rivals {
   arm(days) {
     if (this.armed) return false;
     this.armed = true;
-    for (const r of this.list) { r.stage = 'waiting'; r.due = days + FIRST_DAYS + r.id * STAGGER_DAYS; }
+    // A world from before EARLY_MOST comes in with them at their strongest.
+    for (const r of this.list) { r.strength = Math.min(EARLY_MOST, r.strength); r.stage = 'waiting'; r.due = days + FIRST_DAYS + r.id * STAGGER_DAYS; }
     return true;
   }
 
