@@ -32,7 +32,7 @@ const game = (readFileSync(new URL('../src/Game.js', import.meta.url), 'utf8') +
 ok(`the border grows ${AGES.map((a) => a.size).join(' → ')}`, AGES[0].size === 32 && AGES[AGES.length - 1].size > 256);
 ok(`until the war's age (${WAR_AGE}) it's a wall; from it, you walk where you like`, AGES.every((a) => !!a.open === (a.age >= WAR_AGE)));
 ok('  and Game takes the wall down when it opens', /const walled = [^;]*&& !t\.open;/.test(game) && /setBounds\(walled \? t\.bounds\(\) : null\)/.test(game));
-ok('  but building still stops at your border (the Past, nobody\'s land, and a dragon\'s egg to carry off, aside)', /const outside = changes\.find\(\(c\) => !taken\(c\) && !this\.duilt\.territory\.contains\(c\.x, c\.z\) && !inPast\(c\.x, centreX\)\)/.test(game));
+ok('  but building still stops at your border (the Past, nobody\'s land, a dragon\'s egg to carry off and a teleport pad in the Future, aside)', /const outside = changes\.find\(\(c\) => !taken\(c\) && !pad\(c\) && !this\.duilt\.territory\.contains\(c\.x, c\.z\) && !inPast\(c\.x, centreX\)\)/.test(game));
 
 // --- the rounds -------------------------------------------------------------------------------
 
@@ -309,7 +309,7 @@ const north = { x: 128, z: -1000 };
 
 // --- in the game ----------------------------------------------------------------------------------
 
-ok('the war runs every frame', /this\.wanderers\.tick\(dt, this\.player\.position\);\s*this\.tickWar\(\);/.test(game));
+ok('the war runs every frame', /this\.wanderers\.tick\(dt \* this\.worldPace\(\), this\.player\.position\);\s*this\.tickWar\(\);/.test(game));
 ok('only while you\'re near home', /> WAR_HOME_RANGE\) return;/.test(game));
 ok('a round is announced, then sent from the Stone Kingdom\'s side', /War horns to the/.test(game) && /sendWarband\(home, towards, this\.duilt\.territory\.size \/ 2/.test(game));
 ok('won when they\'re all down, lost if you fell or any got away', /const won = !party\.died && !party\.band\.some\(\(p\) => p\.escaped\)/.test(game));

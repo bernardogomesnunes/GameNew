@@ -1536,7 +1536,7 @@ export function catapultTarget(from) {
 /** Stones in flight, and the aim while you're manning one. Every frame. */
 export function tickCatapult(dt) {
   this.projectiles?.tick(dt);
-  this.arrows?.tick(dt);
+  this.arrows?.tick(dt * this.worldPace());
   const m = this.manning;
   if (!m) return;
   const p = this.player.position;

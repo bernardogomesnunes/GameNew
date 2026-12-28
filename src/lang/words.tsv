@@ -5506,3 +5506,42 @@ At the end of a rope	Na ponta da corda	Al final de la cuerda	config/secrets.js
 Three kinds, one fence.	Três espécies, uma cerca.	Tres especies, una valla.	config/secrets.js
 Had a raptor, a triceratops and a long-neck in the pen at your camp in the Past.	Tiveste um raptor, um tricerátops e um pescoço-longo no curral do teu acampamento no Passado.	Tuviste un raptor, un triceratops y un cuellilargo en el corral de tu campamento en el Pasado.	config/secrets.js
 Dinosaurs in it: {0}. Amber dug up today: {1} of {2}.	Dinossauros lá dentro: {0}. Âmbar desenterrado hoje: {1} de {2}.	Dinosaurios dentro: {0}. Ámbar desenterrado hoy: {1} de {2}.	ui/DuiltUI.js
+The potion brought you back.	A poção trouxe-te de volta.	La poción te trajo de vuelta.	Game.js
+Teleport Pad · waits for a second one	Placa de Teletransporte · à espera de uma segunda	Placa de Teletransporte · espera a una segunda	Game.js
+Teleport Pad · stand on it to go to the Past	Placa de Teletransporte · põe-te em cima para ires ao Passado	Placa de Teletransporte · súbete para ir al Pasado	Game.js
+Teleport Pad · stand on it to go to the Future	Placa de Teletransporte · põe-te em cima para ires ao Futuro	Placa de Teletransporte · súbete para ir al Futuro	Game.js
+Teleport Pad · stand on it to go home	Placa de Teletransporte · põe-te em cima para ires para casa	Placa de Teletransporte · súbete para ir a casa	Game.js
+Teleport Pad · stand on it to go {0} blocks	Placa de Teletransporte · põe-te em cima para andares {0} blocos	Placa de Teletransporte · súbete para ir a {0} bloques	Game.js
+Teleport Pad	Placa de Teletransporte	Placa de Teletransporte	config/items.js
+Iris sells it for amber, at her stall on the Future's plaza. {0}	A Iris vende-a em troca de âmbar, na banca dela na praça do Futuro. {0}	Iris la vende por ámbar, en su puesto de la plaza del Futuro. {0}	config/items.js
+Iris sells it for amber in the Future, or make it at an engineering centre once you have read the Archive	A Iris vende-a em troca de âmbar no Futuro, ou faz-se num centro de engenharia depois de leres o Arquivo	Iris la vende por ámbar en el Futuro, o se hace en un centro de ingeniería cuando hayas leído el Archivo	config/items.js
+Set down two and step from one to the other	Coloca duas e passa de uma para a outra	Coloca dos y pasa de una a otra	config/items.js
+Recall	Regresso	Regreso	config/potions.js
+Home at once, from anywhere and any time	Para casa num instante, de qualquer lugar e de qualquer época	A casa al instante, desde cualquier lugar y cualquier época	config/potions.js
+Slow Time	Tempo Lento	Tiempo Lento	config/potions.js
+Everything but you slows down	Tudo abranda menos tu	Todo se ralentiza menos tú	config/potions.js
+Shrink	Encolher	Encoger	config/potions.js
+Half your size: you fit through a gap one block high	Metade do teu tamanho: passas por uma abertura com um bloco de altura	La mitad de tu tamaño: cabes por un hueco de un bloque de alto	config/potions.js
+Recall Potion	Poção de Regresso	Poción de Regreso	config (made of parts)
+Slow Time Potion	Poção de Tempo Lento	Poción de Tiempo Lento	config (made of parts)
+Shrink Potion	Poção de Encolher	Poción de Encoger	config (made of parts)
+Recall potion	Poção de Regresso	Poción de Regreso	config (made of parts)
+Slow Time potion	Poção de Tempo Lento	Poción de Tiempo Lento	config (made of parts)
+Shrink potion	Poção de Encolher	Poción de Encoger	config (made of parts)
+Set down two and they join. Stand on one and you come out on the other, however far it is, the Past and the Future included.	Coloca duas e elas ligam-se. Põe-te em cima de uma e sais na outra, por mais longe que esteja, até no Passado e no Futuro.	Coloca dos y se unen. Súbete a una y sales por la otra, por lejos que esté, incluso en el Pasado y el Futuro.	config/recipes.js
+Iris	Iris	Iris	config/traders.js
+Teleport pads and potions	Placas de teletransporte e poções	Placas de teletransporte y pociones	config/traders.js
+Needs {0} more amber.	{0:Falta/Faltam} {0} {0:âmbar/âmbares}.	{0:Falta/Faltan} {0} {0:ámbar/ámbares}.	duilt/DuiltGame.js
+The pads are joined	As placas estão ligadas	Las placas están unidas	game/GameBuild.js
+Stand on one and you come out on the other.	Põe-te em cima de uma e sais na outra.	Súbete a una y sales por la otra.	game/GameBuild.js
+One pad down	Uma placa colocada	Una placa colocada	game/GameBuild.js
+Set down another, as far off as you like, and the two join.	Coloca outra, tão longe quanto quiseres, e as duas ligam-se.	Coloca otra, tan lejos como quieras, y las dos se unen.	game/GameBuild.js
+You have {0} amber. Cut more from the glowing trunks in the Past.	Tens {0} {0:âmbar/âmbares}. Tira mais dos troncos que brilham no Passado.	Tienes {0} {0:ámbar/ámbares}. Saca más de los troncos que brillan en el Pasado.	ui/DuiltUI.js
+{0} amber to {1}	{0} {0:âmbar/âmbares} para {1}	{0} {0:ámbar/ámbares} para {1}	ui/DuiltUI.js
+This pad waits for another	Esta placa está à espera de outra	Esta placa espera a otra	game/GameFuture.js
+Set down a second Teleport Pad: at home, at your camp in the Past or in the Future's plaza.	Coloca uma segunda Placa de Teletransporte: em casa, no teu acampamento no Passado ou na praça do Futuro.	Coloca una segunda Placa de Teletransporte: en casa, en tu campamento del Pasado o en la plaza del Futuro.	game/GameFuture.js
+Let go of the rope first.	Larga primeiro a corda.	Suelta primero la cuerda.	game/GameFuture.js
+The cube holds you. Only its Way Out leads home.	O cubo prende-te. Só a Saída dele leva a casa.	El cubo te retiene. Solo su Salida lleva a casa.	game/GameFuture.js
+Iris will give you a teleport pad for amber. Ours ran out a thousand years ago.	A Iris dá-te uma placa de teletransporte em troca de âmbar. O nosso acabou há mil anos.	Iris te da una placa de teletransporte a cambio de ámbar. El nuestro se acabó hace mil años.	config/talk.js
+{0} for amber — {1} to trade	{0} a troco de âmbar: {1} para trocar	{0} por ámbar: {1} para comerciar	Game.js
+teleport pads and potions	placas de teletransporte e poções	placas de teletransporte y pociones	in Game.js

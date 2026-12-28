@@ -11,7 +11,7 @@ import { clearPlan, clearCells, cellBounds } from '../tools/ClearTool.js';
 import { HATCH_DAYS } from '../duilt/DuiltGame.js';
 import { soundOf } from '../audio/Sound.js';
 import { STRUCTURES_BY_ID } from '../config/structures.js';
-import { AMBER_LOG, AIR, WATER, BLOCKS_BY_ID, logOnFace, materialOf, isFlowing, turns, turned, doorPart, doorBlock, mirrored, isChest, isCatapult, isFluid, trapdoorOnFace, slabOnFace, slabMerge, panelOnFace, stationOf, pairPart, pairOther, isPainting, isShelf, SHELF, CHISELLED, STORAGE_CONTROLLER, STORAGE_INTERFACE, EGG_DRAGON } from '../config/blocks.js';
+import { AMBER_LOG, TELEPORT_PAD, AIR, WATER, BLOCKS_BY_ID, logOnFace, materialOf, isFlowing, turns, turned, doorPart, doorBlock, mirrored, isChest, isCatapult, isFluid, trapdoorOnFace, slabOnFace, slabMerge, panelOnFace, stationOf, pairPart, pairOther, isPainting, isShelf, SHELF, CHISELLED, STORAGE_CONTROLLER, STORAGE_INTERFACE, EGG_DRAGON } from '../config/blocks.js';
 import { FINAL_AGE } from '../config/ages.js';
 import { SAPLING, SAPLING_GROUND } from '../duilt/Saplings.js';
 import { mushyOf } from '../duilt/MushyLogs.js';
@@ -20,6 +20,7 @@ import { LOGS } from '../world/leafDecay.js';
 import { toolEffectiveness, itemName, ITEMS_BY_ID, isTool, BARE_HANDS, ITEM_FOR_BLOCK } from '../config/items.js';
 import { cropOf } from '../config/crops.js';
 import { inPast } from '../world/past.js';
+import { inFuture } from '../world/future.js';
 import { isAxeItem } from '../duilt/HandWork.js';
 // Game.js imports this file and this file imports Game.js: REACH, EGG_TYPE and
 // swings are only read inside functions, after both modules have loaded.
@@ -1103,7 +1104,9 @@ export function applyChanges(changes, { viaSymmetry = false, chargeResources = t
     const centreX = this.world.gen?.biomes.centreX ?? 0;
     // A dragon's egg is there to be carried off: every nest lies outside your land.
     const taken = (c) => c.prev === EGG_DRAGON && c.next === AIR;
-    const outside = changes.find((c) => !taken(c) && !this.duilt.territory.contains(c.x, c.z) && !inPast(c.x, centreX));
+    // PAST-2: a teleport pad may stand in the Future too, which is nobody's land to build on.
+    const pad = (c) => inFuture(c.x, centreX) && ((c.next === TELEPORT_PAD && c.prev === AIR) || (c.prev === TELEPORT_PAD && c.next === AIR));
+    const outside = changes.find((c) => !taken(c) && !pad(c) && !this.duilt.territory.contains(c.x, c.z) && !inPast(c.x, centreX));
     if (outside) {
       this.ui?.toast({
         kind: 'xp',
@@ -1162,6 +1165,12 @@ export function applyChanges(changes, { viaSymmetry = false, chargeResources = t
     for (const c of changes) {
       // FOOD-6: a Pantry Shelf's left half gets its 12 slots; they go when it is broken (DuiltGame.onBlocksBroken).
       if (c.next >= SHELF && c.next < SHELF + 4) this.duilt.shelves.ensure(`${c.x},${c.y},${c.z}`, c.next - SHELF);
+      if (c.next === TELEPORT_PAD && c.prev !== TELEPORT_PAD) { // PAST-2
+        const to = this.duilt.pads.add(c.x, c.y, c.z);
+        this.ui?.toast(to
+          ? { kind: 'achievement', title: 'The pads are joined', body: 'Stand on one and you come out on the other.' }
+          : { kind: 'challenge', title: 'One pad down', body: 'Set down another, as far off as you like, and the two join.' });
+      } else if (c.prev === TELEPORT_PAD && c.next !== TELEPORT_PAD) this.duilt.pads.remove(c.x, c.y, c.z);
       if (isChest(c.next) && !isChest(c.prev)) this.duilt.chestAt(c.x, c.y, c.z);
       else if (isChest(c.prev) && !isChest(c.next)) this.duilt.removeChest(c.x, c.y, c.z);
       const was = cropOf(c.prev), is = cropOf(c.next);

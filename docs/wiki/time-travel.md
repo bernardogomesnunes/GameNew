@@ -22,7 +22,7 @@ A world that visited the Past before the camp existed keeps its machine where it
 
 Craft **Rope** at a Workbench (4 String and 1 Hide make 2). Hold it, face a wild dinosaur within 9 blocks and Place. Hold to pull while it is calm. Let go while it bucks: pulling then wears the rope, and a worn rope snaps. Never pulling lets it slip away. A Raptor tires first and a Long-neck last.
 
-A caught dinosaur follows you. One touch opens all three of the pen's gates. Walk in, let it come after you, then shut the gates. Get more than 18 blocks away and it slips the rope.
+A caught dinosaur follows you. One touch opens all three of the pen's gates. Walk in, let it come after you, then shut the gates. If a trunk or a post holds it up, the rope brings it up behind you.
 
 ### Amber
 
@@ -35,6 +35,29 @@ The jungle also has a rare **Basilisk**. It is hostile and cannot be tamed. Defe
 Arrive in a city of glass towers, lit windows, neon, maglev trams and flying cars. Futurians walk around its central plaza. The university stands **east of the plaza**.
 
 Find the university's **Archive** and use Read. You learn how to make the city's paving, asphalt, tinted glass, steel panels, neon, screens, maglev rail and lamps. Return home and craft those recipes at an Engineering Centre. Visiting the Future alone does not unlock them; reading the Archive does.
+
+### Iris and her amber stall
+
+Iris stands behind a lit counter on the plaza. She trades in **Amber**, which you cut or dig up in the Past.
+
+| She sells | Amber |
+| --- | --- |
+| Teleport Pad | 6 |
+| Recall Potion | 2 |
+| Slow Time Potion | 3 |
+| Shrink Potion | 2 |
+| 4 Cyan Neon | 1 |
+| 2 Future Lamps | 1 |
+
+### Teleport pads
+
+Set down two **Teleport Pads** and they join. Stand on one for about a second and you come out on the other, your following animals with you. Distance does not matter, and one of the two may stand at your camp in the Past or in the Future. A third pad waits for a fourth. Break one of a pair and the other waits for the next pad you set down. With the Archive read you can also make a pad at an Engineering Centre from 2 Steel Panels, 1 Cyan Neon and 4 Amber.
+
+### The Future's potions
+
+- **Recall** takes you home at once, from anywhere and any time.
+- **Slow Time** slows animals, people and arrows to a third of their pace for 45 seconds. You keep yours.
+- **Shrink** makes you half your size for 90 seconds, so you fit through a gap one block high. You stay small until there is room to stand up.
 
 The city vehicles supply its traffic. The player's buildable flying vehicle is the [Helix](vehicles.md#helix); the Plainer is wearable gliding gear.
 

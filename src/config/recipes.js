@@ -232,6 +232,17 @@ export const RECIPES = [
     output: { id: 'dino_whistle', count: 1 },
     blurb: 'Place to call your tamed dinosaurs: they follow you and fight what comes at you. Place again and they stay where they are.',
   },
+  // PAST-2
+  {
+    id: 'teleport_pad',
+    name: 'Teleport Pad',
+    station: 'engineering',
+    age: 11,
+    future: true,
+    inputs: { steel_panel: 2, neon_cyan: 1, amber: 4 },
+    output: { id: 'teleport_pad', count: 1 },
+    blurb: 'Set down two and they join. Stand on one and you come out on the other, however far it is, the Past and the Future included.',
+  },
   // PAST-1
   {
     id: 'rope',

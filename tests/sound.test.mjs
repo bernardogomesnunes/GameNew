@@ -40,7 +40,7 @@ const called = new Set([...game.matchAll(/this\.sound(?:\?)?\.(\w+)(?:\?\.)?\(/g
 const missing = [...called].filter((m) => typeof Sound.prototype[m] !== 'function');
 ok(`every sound Game.js plays is a Sound method (${called.size} of them)`, called.size >= 20 && !missing.length);
 ok('the actions that were silent or borrowed another sound now have their own',
-  /drinkSelected[\s\S]{0,200}sound\?\.drink\(\)/.test(game)
+  /drinkSelected[\s\S]{0,300}sound\?\.drink\(\)/.test(game)
   && /fillBucket[\s\S]{0,900}sound\?\.bucket\(true\)/.test(game) && /emptyBucket[\s\S]{0,900}sound\?\.bucket\(false\)/.test(game)
   && /openChest[\s\S]{0,300}sound\?\.chest\(\)/.test(game)
   && /blowHorn\(\) \{[\s\S]{0,120}sound\?\.horn\(\)/.test(game)

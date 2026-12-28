@@ -104,7 +104,7 @@ import { MODE_WORDS } from './world/Guardian.js';
 import { DINOSAURS, tameInto } from './duilt/Ranch.js';
 import { Wanderers, compass } from './world/Wanderers.js';
 import { ArmyView, EngineView } from './render/ArmyView.js';
-import { SKY_LIFT, STORAGE_CONTROLLER, STORAGE_INTERFACE, CHAIN, isTent, TIME_MACHINE, EGG_RAPTOR, EGG_TRIKE, EGG_LONGNECK, ARCHIVE, WAR_STANDARD } from './config/blocks.js';
+import { SKY_LIFT, STORAGE_CONTROLLER, STORAGE_INTERFACE, CHAIN, isTent, TIME_MACHINE, EGG_RAPTOR, EGG_TRIKE, EGG_LONGNECK, ARCHIVE, WAR_STANDARD, TELEPORT_PAD } from './config/blocks.js';
 import { inPast } from './world/past.js';
 import { CAMP_HALF } from './duilt/Camp.js';
 import { inFuture, futureArrival, FUTURE_GROUND } from './world/future.js';
@@ -127,6 +127,7 @@ import { RainView } from './render/RainView.js';
 import * as GameEvents from './game/GameEvents.js';
 import * as GameSkyPath from './game/GameSkyPath.js';
 import * as GameCamp from './game/GameCamp.js';
+import * as GameFuture from './game/GameFuture.js'; // PAST-2
 import { DODGE_CAUSES } from './config/armour.js';
 import { difficulty as hardnessOf } from './config/difficulty.js';
 import { WaterFlow, LavaFlow } from './world/WaterFlow.js';
@@ -911,6 +912,15 @@ export class Game {
   tickTug(...args) { return GameCamp.tickTug.apply(this, args); }
   tickLed(...args) { return GameCamp.tickLed.apply(this, args); }
   amberNear(...args) { return GameCamp.amberNear.apply(this, args); }
+  // PAST-2 (game/GameFuture.js)
+  worldPace(...args) { return GameFuture.worldPace.apply(this, args); }
+  tickSize(...args) { return GameFuture.tickSize.apply(this, args); }
+  tickPads(...args) { return GameFuture.tickPads.apply(this, args); }
+  stepThrough(...args) { return GameFuture.stepThrough.apply(this, args); }
+  goTo(...args) { return GameFuture.goTo.apply(this, args); }
+  recallRefuses(...args) { return GameFuture.recallRefuses.apply(this, args); }
+  recallHome(...args) { return GameFuture.recallHome.apply(this, args); }
+  futureStall(...args) { return GameFuture.futureStall.apply(this, args); }
   tickSkyPath(...args) { return GameSkyPath.tickSkyPath.apply(this, args); }
   freeCaptive(...args) { return GameSkyPath.freeCaptive.apply(this, args); }
   returnHeirloom(...args) { return GameSkyPath.returnHeirloom.apply(this, args); }
@@ -918,6 +928,7 @@ export class Game {
   askPeace(...args) { return GameSkyPath.askPeace.apply(this, args); }
   beginSkyVisit(...args) { return GameSkyPath.beginSkyVisit.apply(this, args); }
   endSkyVisit(...args) { return GameSkyPath.endSkyVisit.apply(this, args); }
+  showSkyVisit(...args) { return GameSkyPath.showSkyVisit.apply(this, args); }
   moveSkyVisit(...args) { return GameSkyPath.moveSkyVisit.apply(this, args); }
   skyKingOffer(...args) { return GameSkyPath.skyKingOffer.apply(this, args); }
   fightNear(...args) { return GameWar.fightNear.apply(this, args); }
@@ -2234,10 +2245,14 @@ export class Game {
    */
   drinkSelected() {
     if (!this.duilt) return;
-    const r = this.duilt.drink(this.selectedItemId);
+    const no = this.selectedItemId === 'potion_recall' ? this.recallRefuses() : null;
+    const r = no ? { ok: false, reason: no } : this.duilt.drink(this.selectedItemId);
     if (r.ok) this.sound?.drink();
+    if (r.recall) this.recallHome();
     this.ui.toast(!r.ok
       ? { kind: 'xp', title: r.reason }
+      : r.recall
+        ? { kind: 'xp', title: 'Home again', body: 'The potion brought you back.' }
       : r.boost
         ? { kind: 'challenge', title: `${BOOSTS[r.boost].name}: ${BOOSTS[r.boost].says.toLowerCase()}`, body: `For ${clockOf(r.seconds)}` }
         : { kind: 'challenge', title: 'Blessed', body: `+${r.healed / 2} hearts` });
@@ -2325,7 +2340,7 @@ export class Game {
       if (d.army?.active) add('warrior', this.warriorView.pickAt(d.army.field, eye, dir, REACH));
     }
     if (this.wanderers) {
-      const f = this.wanderView.pickAt(this.wanderers.list.filter((p) => TALKERS.has(p.kind) && !(p.fear > 0) && !p.angry && !p.dead && !p.freed), eye, dir, REACH);
+      const f = this.wanderView.pickAt(this.wanderers.list.filter((p) => TALKERS.has(p.kind) && !p.trader && !(p.fear > 0) && !p.angry && !p.dead && !p.freed), eye, dir, REACH);
       if (f) add(f.person.kind, f);
     }
     if (!found.length) return null;
@@ -2520,7 +2535,7 @@ export class Game {
     // Your markets' goblins, and a living city's merchants while they'll
     // still deal with you.
     const list = [...(this.duilt?.marketTraders() ?? []),
-      ...(this.wanderers?.list.filter((p) => p.kind === 'merchant' && p.trader && !p.dead && !p.angry && !(p.fear > 0)) ?? [])];
+      ...(this.wanderers?.list.filter((p) => (p.trader === 'iris' || p.kind === 'merchant' && p.trader) && !p.dead && !p.angry && !(p.fear > 0)) ?? [])];
     if (!list.length) return null;
     const eye = this.player.eyePosition(), dir = this.player.lookDirection();
     const found = this.wanderView.pickAt(list, eye, dir, REACH);
@@ -3381,6 +3396,13 @@ export class Game {
     this.ui.toast({ kind: 'achievement', title: 'The Future', body: first ? 'Towers of glass, trams and flying cars. The university is just east of the square — find its Archive.' : 'Back in the city to come.', duration: 7000 });
   }
 
+  /** A world saved in the Future opens with its people about. */
+  backInTheFuture() {
+    const gen = this.world?.gen;
+    if (!this.duilt || !gen?.biomes || !inFuture(this.player.position.x, this.world.centreX)) return;
+    this.peopleTheFuture(futureArrival(gen.biomes.centreX, gen.biomes.centreZ), FUTURE_GROUND);
+  }
+
   /** The Future's people, about its plaza: a dozen of them, going about their day. */
   peopleTheFuture(at, y) {
     if (!this.wanderers) return;
@@ -3391,6 +3413,9 @@ export class Game {
       const x = at.x + 0.5 + Math.cos(a) * r, z = at.z + 0.5 + Math.sin(a) * r;
       this.wanderers.list.push(this.wanderers.person('futurian', x, y, z, { landmark: lm, home: { x, z } }));
     }
+    // PAST-2: Iris, behind her counter.
+    const s = this.futureStall(at, y);
+    this.wanderers.list.push(this.wanderers.person('futurian', s.x, s.y, s.z, { landmark: lm, home: { x: s.x, z: s.z }, still: true, facing: 0, trader: 'iris', name: 'Iris' }));
   }
 
   /**
@@ -3455,6 +3480,15 @@ export class Game {
     this.editedAt = Date.now();
     this.sound?.lift?.();
     this.ui.toast({ kind: 'xp', title: 'Home again', body: 'The present, where you left it.' });
+  }
+
+  /** PAST-2: what a pad says under the crosshair: where it leads. */
+  padHint(hit) {
+    const pads = this.duilt?.pads, pad = pads?.find(hit.x, hit.y, hit.z), to = pad && pads.other(pad);
+    if (!to) return 'Teleport Pad · waits for a second one';
+    const cx = this.world.centreX, era = (x) => (inPast(x, cx) ? 'past' : inFuture(x, cx) ? 'future' : 'now');
+    if (era(to.x) !== era(hit.x)) return era(to.x) === 'past' ? 'Teleport Pad · stand on it to go to the Past' : era(to.x) === 'future' ? 'Teleport Pad · stand on it to go to the Future' : 'Teleport Pad · stand on it to go home';
+    return `Teleport Pad · stand on it to go ${Math.round(Math.hypot(to.x - hit.x, to.z - hit.z))} blocks`;
   }
 
   /** Your tamed dinosaurs: the ones that fight (config/mobs.js `fight`), wherever they are. */
@@ -3919,9 +3953,9 @@ export class Game {
    * Where you wake after dying: beside the painting you chose, if it still
    * hangs (playtest, P1); otherwise a safe spot near the middle of your land.
    */
-  respawnPoint() {
+  respawnPoint({ home = false } = {}) {
     // PAST-1: fallen in the Past with a hut standing there, you wake in it.
-    const hut = this.duilt && inPast(this.player.position.x, this.world.centreX) ? this.duilt.campBuilding('camp_hut') : null;
+    const hut = !home && this.duilt && inPast(this.player.position.x, this.world.centreX) ? this.duilt.campBuilding('camp_hut') : null;
     if (hut) {
       const r = hut.region, near = this.standingNear(Math.round((r.minX + r.maxX) / 2), r.minY + 1, Math.round((r.minZ + r.maxZ) / 2));
       if (near) return near;
@@ -4430,8 +4464,10 @@ export class Game {
       this.grass.update(this.world, this.player.position, performance.now(), { enabled: this.graphics.grass !== false });
       // The wind in the leaves (ChunkMesher's WIND).
       WIND.value = performance.now() / 1000;
+      this.tickPads(dt); // PAST-2
+      this.tickSize(dt);
       this.tickCamp(dt); // PAST-1: before the animals move, so the roped one goes where the rope says
-      this.mobs.tick(dt, this.player.position, { lure: LURES.has(this.selectedItemId), look: { x: -Math.sin(this.player.yaw), z: -Math.cos(this.player.yaw) } });
+      this.mobs.tick(dt * this.worldPace(), this.player.position, { lure: LURES.has(this.selectedItemId), look: { x: -Math.sin(this.player.yaw), z: -Math.cos(this.player.yaw) } });
       this.tamePens();
       if (this.world.gen) {
         this.world.gen.sky = this.skyOpen();
@@ -4444,7 +4480,7 @@ export class Game {
       this.skyBeacon.update(this.skyOpen() ? skyAt(this.world.gen) : null, this.player.position, 1 - daylightAt(this.dayCycle.time).day, this.dayCycle.cloudColor);
       this.tickPotions(dt);
       this.syncWizard();
-      this.wanderers.tick(dt, this.player.position);
+      this.wanderers.tick(dt * this.worldPace(), this.player.position);
       this.tickWar();
       this.tickRivals();
       this.tickDefence(dt);
@@ -4701,6 +4737,7 @@ export class Game {
         onSkyKing: () => this.skyKingDown(),
         onRoyal: () => this.ui?.toast({ kind: 'challenge', title: 'A royal guard runs to the King\'s side', body: 'There are always two beside him while he lives — be quick, or bring your army.' }),
       });
+      this.backInTheFuture(); // PAST-2
     }
     if (this.duilt) this.duilt.dodging = () => (this.player?.dodgeTime ?? 0) > 0; // LAUNCH-35
     this.wanderers.hardness = () => this.duilt?.hardness ?? hardnessOf();
@@ -4891,6 +4928,7 @@ export class Game {
       const spec = WANDERERS[stranger.kind];
       const fights = spec.hp && !spec.flees && this.wanderers.hostileOf(stranger);
       this.ui?.setPersonHint(stranger.name, spec.flees && stranger.fear > 0 ? `${spec.noun} — running from you`
+        : stranger.trader === 'iris' ? `${TRADERS_BY_ID.get('iris').trade.toLowerCase()} for amber — ${this.ui?.isTouch ? 'tap' : 'right click'} to trade`
         : stranger.kind === 'merchant' && stranger.trader && !stranger.angry ? `${(TRADERS_BY_ID.get(stranger.trader)?.trade ?? 'goods').toLowerCase()} for coins — ${this.ui?.isTouch ? 'tap' : 'right click'} to trade`
         : !fights ? `${spec.about}${TALKERS.has(stranger.kind) && !stranger.freed ? ` · ${this.ui?.isTouch ? 'tap' : 'right click'} to ${stranger.kind === 'captive' ? 'free' : 'talk'}` : ''}`
         : stranger.hp <= spec.fleeBelow ? `${spec.noun} — running for it`
@@ -5006,6 +5044,8 @@ export class Game {
         ? `Anchor chain — break it to cut it (${sw.chainsCut} of ${CHAINS} cut)`
       : mill
         ? `${BLOCKS_BY_ID.get(hit.block).name} — ${how}`
+      : hit && hit.block === TELEPORT_PAD
+        ? this.padHint(hit)
       : painting
         ? (this.isSpawnAt(hit) ? 'Painting · you wake here after a fall' : `Painting — ${how} to wake here after a fall`)
       : sapling && !onBuilding
@@ -5015,7 +5055,7 @@ export class Game {
           + (onBuilding.locked === false ? ' · unlocked' : '')
       : waiting
         ? `${STRUCTURES_BY_ID.get(waiting.type)?.name ?? 'Building'} · not working yet — ${waiting.reason}`
-        : null, { manage: waiting ? 'see why' : ((!swing && !sapling && !lift) || !!onBuilding) });
+        : null, { manage: waiting ? 'see why' : ((!swing && !sapling && !lift && hit?.block !== TELEPORT_PAD) || !!onBuilding) });
     // The single block under the crosshair, except while a roof is queued —
     // there the whole building is highlighted and one more box on top of it is
     // just noise.

@@ -17,7 +17,7 @@ import { askConfirm } from './Confirm.js';
 import { askPlayerName } from './NamePrompt.js';
 import { agoText } from '../net/CloudAuth.js';
 import { BOOK, BOOK_GROUPS, bookGroup } from '../duilt/Collection.js';
-import { TRADERS, CITY_TRADERS, buysFor } from '../config/traders.js';
+import { TRADERS, CITY_TRADERS, FUTURE_TRADER, buysFor } from '../config/traders.js';
 import { ago } from '../duilt/Notices.js';
 import { LORE, loreKnowledge } from '../config/lore.js';
 import { talesBook } from '../config/tales.js';
@@ -2237,7 +2237,7 @@ export class UIManager {
     const detail = list.querySelector('#book-detail');
     list.querySelectorAll('[data-book]').forEach((b) => b.addEventListener('click', () => {
       const item = ITEMS_BY_ID.get(b.dataset.book);
-      const sold = [...TRADERS, ...CITY_TRADERS].filter((t) => t.goods.some(([id]) => id === item.id)).map((t) => t.name);
+      const sold = [...TRADERS, ...CITY_TRADERS, FUTURE_TRADER].filter((t) => t.goods.some(([id]) => id === item.id)).map((t) => t.name);
       const bought = [...TRADERS, ...CITY_TRADERS].filter((t) => buysFor(t).some((r) => r[0] === item.id)).map((t) => t.name);
       detail.hidden = false;
       detail.innerHTML = `<strong>${escapeHtml(item.name)}</strong>${c.have.has(item.id) ? ' ✓' : ''}

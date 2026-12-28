@@ -170,6 +170,7 @@ export class PlayerController {
     this.lookRamp = 0; // 0..1 charge of the turn acceleration
     // Duilt scales this with hunger and Athletics; 1 everywhere else.
     this.speedScale = 1;
+    this.size = 1; // PAST-2: less while a Shrink potion works
     this.sprint = false;
     this.jumpQueued = false;
     this.jumpWait = 0; // how much longer a press of Jump waits for the ground
@@ -305,7 +306,7 @@ export class PlayerController {
     this.resolveStuck();
     // Checked at chest height, not the feet: wading through ankle-deep water
     // should still walk and jump normally, not float.
-    this.swimming = !this.flying && this.isWaterAt(this.position.x, this.position.y + HEIGHT * 0.5, this.position.z);
+    this.swimming = !this.flying && this.isWaterAt(this.position.x, this.position.y + HEIGHT * this.size * 0.5, this.position.z);
 
     const k = 1 - Math.exp(-LOOK_SMOOTHING * dt); // frame-rate independent ease
     this.lookSmoothed.x += (this.lookInput.x - this.lookSmoothed.x) * k;
@@ -526,7 +527,7 @@ export class PlayerController {
           p.y = Math.max(...hits.map((h) => h.maxY));
           this.grounded = true;
         } else {
-          p.y = Math.min(...hits.map((h) => h.minY)) - HEIGHT - 0.001;
+          p.y = Math.min(...hits.map((h) => h.minY)) - HEIGHT * this.size - 0.001;
         }
         this.velocity.y = 0;
       } else {
@@ -630,18 +631,27 @@ export class PlayerController {
     // One cell lower than the feet: a fence's box reaches half a block above
     // its own cell (see World.collisionBoxAt), so it can be in the way of a
     // player whose feet are already in the cell over it.
-    const minY = Math.floor(y) - 1, maxY = Math.floor(y + HEIGHT);
+    const minY = Math.floor(y) - 1, tall = HEIGHT * this.size, maxY = Math.floor(y + tall);
     const minZ = Math.floor(z - HALF_WIDTH), maxZ = Math.floor(z + HALF_WIDTH);
     const hits = [];
     for (let bx = minX; bx <= maxX; bx++) {
       for (let by = minY; by <= maxY; by++) {
         for (let bz = minZ; bz <= maxZ; bz++) {
           const box = this.world.collisionBoxAt(bx, by, bz);
-          if (box && y + HEIGHT > box.minY && y < box.maxY) hits.push(box);
+          if (box && y + tall > box.minY && y < box.maxY) hits.push(box);
         }
       }
     }
     return hits;
+  }
+
+  /** Whether you would fit where you stand at `size` of your full height. */
+  fitsAt(size) {
+    const was = this.size;
+    this.size = size;
+    const fits = !this.collisionBoxesAt(this.position.x, this.position.y + 0.02, this.position.z).length;
+    this.size = was;
+    return fits;
   }
 
   /** Whether a single point sits inside a water block — see `swimming`. */
@@ -650,7 +660,7 @@ export class PlayerController {
   }
 
   syncCamera() {
-    const eyeY = this.position.y + EYE_HEIGHT + this.seatHeight - this.stepLag - this.sneakLag;
+    const eyeY = this.position.y + EYE_HEIGHT * this.size + this.seatHeight - this.stepLag - this.sneakLag;
     this.camera.position.set(this.position.x, eyeY, this.position.z);
     this.camera.rotation.set(this.pitch, this.yaw, 0);
     // Out of your own eyes (playtest, P3): behind your shoulder, or in front
@@ -690,7 +700,7 @@ export class PlayerController {
   }
 
   eyePosition() {
-    return new THREE.Vector3(this.position.x, this.position.y + EYE_HEIGHT + (this.seatHeight || 0), this.position.z);
+    return new THREE.Vector3(this.position.x, this.position.y + EYE_HEIGHT * this.size + (this.seatHeight || 0), this.position.z);
   }
 
   /**

@@ -150,7 +150,20 @@ export const CITY_TRADERS = [
   },
 ];
 
-export const TRADERS_BY_ID = new Map([...TRADERS, ...CITY_TRADERS].map((t) => [t.id, t]));
+/**
+ * PAST-2: Iris, on the Future's plaza. She takes amber, which her time has
+ * run out of: [item, how many, price in amber]. Kept out of the lists above,
+ * whose prices are all in coins.
+ */
+export const FUTURE_TRADER = {
+  id: 'iris',
+  name: 'Iris',
+  trade: 'Teleport pads and potions',
+  currency: 'amber',
+  goods: [['teleport_pad', 1, 6], ['potion_recall', 1, 2], ['potion_slow_time', 1, 3], ['potion_shrink', 1, 2], ['neon_cyan', 4, 1], ['future_lamp', 2, 1]],
+};
+
+export const TRADERS_BY_ID = new Map([...TRADERS, ...CITY_TRADERS, FUTURE_TRADER].map((t) => [t.id, t]));
 
 /**
  * What a trader has out today: their own goods, then the rare shelf's pick

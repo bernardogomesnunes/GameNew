@@ -259,6 +259,7 @@ Current item reference, generated from the item registry by `node scripts/update
 | Cauldron | Made by hand from cobblestone and clay. Place it and cook meals of dried mushroom, meat and vegetables | 10 | — |
 | Magic Cauldron | Given by the wizard for his fourth quest. Place it and brew the potions he teaches | 10 | — |
 | Moonwater | Water, a pale mushroom and leaves, brewed in a Magic Cauldron. The base of the wizard's potions | 100 | — |
+| Teleport Pad | Iris sells it for amber in the Future, or make it at an engineering centre once you have read the Archive | 10 | Set down two and step from one to the other |
 | Training Target | Made at a workbench from planks and string. Hit it with the wand for Magic points; the wizard puts three by his hut | 10 | — |
 | White Table | Built at the workshop — in white wood — keep a Carpentry Saw in your bag | 100 | — |
 | White Chair | Built at the workshop — in white wood — keep a Carpentry Saw in your bag | 100 | — |
@@ -347,6 +348,9 @@ Current item reference, generated from the item registry by `node scripts/update
 | Fire Potion | Brewed in a Magic Cauldron once the wizard has taught it. Flames rise from you; mobs that touch or feel your blows burn, for 2.5 minutes (longer at higher Magic levels) | 10 | — |
 | Frost Potion | Brewed in a Magic Cauldron once the wizard has taught it. Snow where you walk; mobs that touch or feel your blows freeze, for 3 minutes (longer at higher Magic levels) | 10 | — |
 | Invisibility Potion | Brewed in a Magic Cauldron once the wizard has taught it. Mobs and bandits ignore you until you hit them, for 2 minutes (longer at higher Magic levels) | 10 | — |
+| Recall Potion | Iris sells it for amber, at her stall on the Future's plaza. Home at once, from anywhere and any time | 10 | — |
+| Slow Time Potion | Iris sells it for amber, at her stall on the Future's plaza. Everything but you slows down | 10 | — |
+| Shrink Potion | Iris sells it for amber, at her stall on the Future's plaza. Half your size: you fit through a gap one block high | 10 | — |
 
 ## Tools and weapons
 

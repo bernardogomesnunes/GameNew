@@ -1,6 +1,6 @@
 import { ITEMS } from './items.js';
 import { CROPS } from './crops.js';
-import { POTIONS } from './potions.js';
+import { ALL_POTIONS } from './potions.js';
 import { FRUIT_PLANTS, potBoxes } from './fruitPlants.js';
 import { ARMOUR_PIECES, BACKPACKS, SHIELDS } from './armour.js';
 import { UPGRADES, UPGRADABLE_SWORDS, upgradedId } from './upgrades.js';
@@ -588,6 +588,11 @@ ITEM_MODELS.rope = [
   }),
   box(0.3, 0.55, 0.62, 0.42, 0.8, 0.74, 0xd0ae7c), box(0.42, 0.68, 0.62, 0.66, 0.8, 0.74, 0xb9966a),
 ];
+ITEM_MODELS.teleport_pad = [
+  box(0.04, 0.3, 0.04, 0.96, 0.38, 0.96, 0x3d434d), box(0.08, 0.38, 0.08, 0.92, 0.46, 0.92, 0x9aa3ad),
+  box(0.2, 0.46, 0.2, 0.8, 0.5, 0.3, 0x7fe9ff), box(0.2, 0.46, 0.7, 0.8, 0.5, 0.8, 0x7fe9ff), box(0.2, 0.46, 0.3, 0.3, 0.5, 0.7, 0x7fe9ff), box(0.7, 0.46, 0.3, 0.8, 0.5, 0.7, 0x7fe9ff),
+  box(0.42, 0.46, 0.42, 0.58, 0.52, 0.58, 0xe8fbff),
+];
 ITEM_MODELS.amber = [
   box(0.24, 0.1, 0.28, 0.76, 0.3, 0.72, 0xb86a1c), box(0.18, 0.3, 0.24, 0.82, 0.56, 0.76, 0xe08a24),
   box(0.28, 0.56, 0.3, 0.74, 0.74, 0.7, 0xf2a83c), box(0.38, 0.74, 0.38, 0.62, 0.84, 0.62, 0xffcb6a),
@@ -611,7 +616,7 @@ ITEM_MODELS.god_wand = [
 ];
 
 // POT-1: a flask in the potion's colour, its stopper and a bright surface.
-for (const p of POTIONS) {
+for (const p of ALL_POTIONS) {
   ITEM_MODELS[`potion_${p.id}`] = [
     box(0.3, 0, 0.3, 0.7, 0.42, 0.7, p.color), box(0.4, 0.42, 0.4, 0.6, 0.64, 0.6, 0xe6f0ff), box(0.42, 0.64, 0.42, 0.58, 0.74, 0.58, 0x8a6a48),
     box(0.34, 0.34, 0.34, 0.66, 0.44, 0.66, 0xffffff),

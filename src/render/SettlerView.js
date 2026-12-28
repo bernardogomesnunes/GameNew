@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { SETTLERS } from '../config/settlers.js';
 import { BANDS } from '../config/mood.js'; // PLAY-13
 import { SKINS, HAIRS } from '../config/avatar.js';
-import { outfitOf, JOB_OUTFITS } from '../config/outfits.js';
+import { outfitOf, JOB_OUTFITS, STALL_OUTFITS } from '../config/outfits.js';
 import { modelKit, Crowds } from './Models.js';
 import { makePose, makeState, posePerson, traitsOf, GEAR_BOW, ATTACK_TIME, DRAW_TIME } from './personPose.js';
 
@@ -300,6 +300,7 @@ export class SettlerView {
         for (let k = 0; k < 4; k++) this.limbs.setMatrixAt(i * 4 + k, NOTHING);
         for (let k = 0; k < SLOTS; k++) this.parts.setMatrixAt(i * SLOTS + k, NOTHING);
         if (p.job && JOB_OUTFITS[p.job]) this.workClothes(i, crowd, kit, JOB_OUTFITS[p.job]);
+        else if (STALL_OUTFITS[p.trader]) this.workClothes(i, crowd, kit, STALL_OUTFITS[p.trader]);
         p.y = realY;
         continue;
       }
