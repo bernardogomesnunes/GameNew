@@ -175,7 +175,12 @@ ok('break hits a bandit before an animal or a block', /if \(this\.hitBandit\(hit
 ok('swords hit with their damage, and wear', /this\.wanderers\.hit\(p, this\.blowDamage\(tool(, \{[^}]*\})?\)( \* \(ambush \? AMBUSH : 1\))?, x, z, this\.blowKnock\(tool\)\)/.test(game) && /return \(tool\?\.damage \?\? FIST_DAMAGE\)/.test(game) && /hitBandit[\s\S]{0,1300}useTool\(tool\.id\)/.test(game));
 ok('bandits are hostile from Age 3, never in Creative', /hostile: \(\) => !!\(this\.duilt && !this\.duilt\.sandbox && this\.duilt\.age >= 3\)/.test(game));
 ok('a bandit\'s blow costs you hearts', /this\.duilt\.hurt\(hits, p\.war \? 'army' : WANDERERS\[p\.kind\]\?\.sky \? 'sky' : 'bandit'\)/.test(game));
-ok('and dying to one says so', /bandit: 'The bandits beat you'/.test(game));
+{ // Falling to the stone god said "The bandits beat you".
+  const { beatenBy } = await import('../src/game/GameWar.js');
+  ok('and dying to one says so', beatenBy({ kind: 'bandit' }) === 'The bandits beat you' && /cause === 'bandit' \? GameWar\.beatenBy\(this\.foe\)/.test(game));
+  ok('each foe by its own name', beatenBy({ kind: 'dark_god' }) === 'The god beat you' && beatenBy({ kind: 'seraph' }) === 'The god beat you'
+    && beatenBy({ kind: 'tribe' }) === 'The tree people beat you' && beatenBy({ kind: 'city_guard' }) === 'The city guard beat you');
+}
 ok('a raid is announced, a robbery too', /Bandits on the road/.test(game) && /robbed your/.test(game));
 
 process.exit(f ? 1 : 0);

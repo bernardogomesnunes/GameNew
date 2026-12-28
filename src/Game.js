@@ -3706,11 +3706,15 @@ export class Game {
     // painting or camp you'd have woken by.
     const routed = !!this.duilt.skyWar.attack && !this.duilt.sandbox;
     const home = routed ? this.homeSpawn() : this.respawnPoint();
+    // Beaten in the god's cube you are out of it: it stayed "inside", and the next time
+    // the world was opened it put you where you had gone in.
+    if (this.duilt.cube?.inside) this.backFromCube();
     this.player.teleport(home.x, home.y, home.z);
     this.duilt.health.restore();
     this.sound?.die?.();
     this.ui?.duiltUI?.flashHurt(true);
-    const how = { fall: 'You fell too far', lava: 'The lava took you', bandit: 'The bandits beat you', catapult: 'Your own stone came down on you', army: 'The Stone Kingdom\'s army beat you', sky: 'The Sky Kingdom\'s guards beat you' }[cause] ?? 'You died';
+    const how = { fall: 'You fell too far', lava: 'The lava took you', catapult: 'Your own stone came down on you', army: this.foe?.rival ? 'The rival city beat you' : 'The Stone Kingdom\'s army beat you', sky: 'The Sky Kingdom\'s guards beat you', dinosaur: 'A dinosaur beat you', dragon: 'A dragon beat you' }[cause]
+      ?? (cause === 'bandit' ? GameWar.beatenBy(this.foe) : 'You died');
     this.ui?.toast({
       kind: 'xp',
       title: `${how} — you woke ${this.duilt.spawn && !routed ? 'by your painting' : 'at home'}`,

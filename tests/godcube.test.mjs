@@ -100,6 +100,19 @@ ok('their creatures: shades for the stone god, seraphs for the white', WANDERERS
     && /if \(this\.duilt\.cube\?\.back\)/.test(game));
 }
 
+{ // Beaten in there: you wake at home and are out of it. It stayed "inside", and the next load put you where you went in.
+  const { Game } = await import('../src/Game.js');
+  const at = [];
+  const g = Object.create(Game.prototype);
+  Object.assign(g, { dying: false, cube: { lm: {} }, wanderers: { list: [{ landmark: { kind: 'cube' } }, { kind: 'explorer' }] },
+    world: { getBlock: () => 0, setBlock() {} }, remeshDirty() {}, respawnPoint: () => ({ x: 1, y: 2, z: 3 }), tellMoment() {},
+    player: { position: { x: 30055, y: 151, z: 44, set(x, y, z) { at.push([x, y, z]); } }, teleport(x, y, z) { at.push([x, y, z]); } },
+    duilt: { cube: { inside: true, back: { x: 8, y: 9, z: 10 } }, skyWar: {}, health: { restore() {} }, leaveGrave: () => true } });
+  g.die('bandit');
+  ok('beaten inside, you wake at home and are out of the cube', g.duilt.cube.inside === false && !g.duilt.cube.back && g.cube === null
+    && at.at(-1).join() === '1,2,3' && g.wanderers.list.length === 1);
+}
+
 ok('from the Sanctuary\'s pop-up, saying why not till it\'s open', /structure\.type === 'sanctuary_white' \|\| structure\.type === 'sanctuary_black' \? this\.cubeHtml\(\)/.test(ui) && /Step through to his cube/.test(ui));
 ok('the way out lets you go only once he\'s beaten, or his stash is yours', /if \(!d\.cube\.beaten && !d\.cube\.stash\)/.test(game) && /aimed\.block === WAY_OUT\) return void this\.leaveCube\(\)/.test(game));
 ok('taking from the stash is noticed', /The god\\'s stash is yours/.test(game));

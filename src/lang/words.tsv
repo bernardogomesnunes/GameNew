@@ -270,7 +270,17 @@ The tree people saw that	O povo das árvores viu isso	El pueblo de los árboles 
 Thief! Arrows from the decks — get out from under the trees	Ladrão! Flechas das plataformas. Sai de baixo das árvores	¡Ladrón! Flechas desde las plataformas. Sal de debajo de los árboles	Game.js
 You fell too far	Caíste de muito alto	Has caído desde muy alto	Game.js
 The lava took you	A lava apanhou-te	La lava te ha atrapado	Game.js
-The bandits beat you	Os bandidos venceram-te	Los bandidos te han vencido	Game.js
+The bandits beat you	Os bandidos venceram-te	Los bandidos te han vencido	game/GameWar.js
+The god beat you	O deus venceu-te	El dios te ha vencido	game/GameWar.js
+The Stone Kingdom's guards beat you	Os guardas do Reino da Pedra venceram-te	Los guardias del Reino de la Piedra te han vencido	game/GameWar.js
+The Stone King beat you	O Rei da Pedra venceu-te	El Rey de la Piedra te ha vencido	game/GameWar.js
+The tree people beat you	O povo das árvores venceu-te	El pueblo de los árboles te ha vencido	game/GameWar.js
+The city guard beat you	A guarda da cidade venceu-te	La guardia de la ciudad te ha vencido	game/GameWar.js
+The rival city beat you	A cidade rival venceu-te	La ciudad rival te ha vencido	game/GameWar.js
+The caravan's guards beat you	Os guardas da caravana venceram-te	Los guardias de la caravana te han vencido	game/GameWar.js
+The mossfolk's guards beat you	Os guardas do povo do musgo venceram-te	Los guardias de la gente del musgo te han vencido	game/GameWar.js
+A dinosaur beat you	Um dinossauro venceu-te	Un dinosaurio te ha vencido	Game.js
+A dragon beat you	Um dragão venceu-te	Un dragón te ha vencido	Game.js
 Your own stone came down on you	As tuas próprias pedras caíram-te em cima	Tus propias piedras te han caído encima	Game.js
 The Stone Kingdom's army beat you	O exército do Reino da Pedra venceu-te	El ejército del Reino de la Piedra te ha vencido	Game.js
 The Sky Kingdom's guards beat you	Os guardas do Reino do Céu venceram-te	Los guardias del Reino del Cielo te han vencido	Game.js

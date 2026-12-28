@@ -577,9 +577,21 @@ export function dodgeTip() {
   this.ui?.toast({ kind: 'challenge', title: 'You can sidestep', body: `${this.ui.isTouch ? 'Tap Dodge, where Sneak was,' : 'Tap your Sneak key'} while you walk any way. For a moment nothing they swing or shoot hits you.`, duration: 8000 });
 }
 
+/** Who beat you, in words. The god, a city's guard and the tree people all used to be "the bandits". */
+export function beatenBy(foe) {
+  const kind = foe?.kind;
+  const spec = WANDERERS[kind];
+  if (spec?.god || kind === 'shade' || kind === 'seraph') return 'The god beat you';
+  return {
+    guard: 'The Stone Kingdom\'s guards beat you', king: 'The Stone King beat you', tribe: 'The tree people beat you', city_guard: 'The city guard beat you',
+    rival_soldier: 'The rival city beat you', rival_guard: 'The rival city beat you', caravan_guard: 'The caravan\'s guards beat you', moss_guard: 'The mossfolk\'s guards beat you',
+  }[kind] ?? 'The bandits beat you';
+}
+
 /** A bandit's blow landing on you — a heavy one throws you back. */
 export function banditHits(p, hits, blow = {}) {
   if (!this.duilt || this.duilt.sandbox) return;
+  this.foe = { kind: p.kind, rival: p.rival != null };
   const taken = this.duilt.hurt(hits, p.war ? 'army' : WANDERERS[p.kind]?.sky ? 'sky' : 'bandit');
   if (!taken) return;
   this.dodgeTip();
