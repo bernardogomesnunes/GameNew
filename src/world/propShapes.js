@@ -655,6 +655,18 @@ PROP_SHAPES.time_machine = [
   { minX: 0.04, maxX: 0.96, minY: 0.84, maxY: 0.92, minZ: 0.04, maxZ: 0.96, color: BRASS },
   { minX: 0.44, maxX: 0.56, minY: 0.92, maxY: 1.04, minZ: 0.44, maxZ: 0.56, color: TM_DARK },
 ];
+// PAST-2: a teleport pad, a steel plate with a lit square ring and a lit heart.
+const PAD_STEEL = 0x9aa3ad, PAD_DARK = 0x3d434d, PAD_LIGHT = 0x7fe9ff;
+PROP_SHAPES.teleport_pad = [
+  { minX: 0.02, maxX: 0.98, minY: 0, maxY: 0.06, minZ: 0.02, maxZ: 0.98, color: PAD_DARK },
+  { minX: 0.06, maxX: 0.94, minY: 0.06, maxY: 0.1, minZ: 0.06, maxZ: 0.94, color: PAD_STEEL },
+  { minX: 0.16, maxX: 0.84, minY: 0.1, maxY: 0.12, minZ: 0.16, maxZ: 0.24, color: PAD_LIGHT, glow: true },
+  { minX: 0.16, maxX: 0.84, minY: 0.1, maxY: 0.12, minZ: 0.76, maxZ: 0.84, color: PAD_LIGHT, glow: true },
+  { minX: 0.16, maxX: 0.24, minY: 0.1, maxY: 0.12, minZ: 0.24, maxZ: 0.76, color: PAD_LIGHT, glow: true },
+  { minX: 0.76, maxX: 0.84, minY: 0.1, maxY: 0.12, minZ: 0.24, maxZ: 0.76, color: PAD_LIGHT, glow: true },
+  { minX: 0.42, maxX: 0.58, minY: 0.1, maxY: 0.12, minZ: 0.42, maxZ: 0.58, color: 0xe8fbff, glow: true },
+  ...[[0.02, 0.02], [0.84, 0.02], [0.02, 0.84], [0.84, 0.84]].map(([x, z]) => ({ minX: x, maxX: x + 0.14, minY: 0.06, maxY: 0.14, minZ: z, maxZ: z + 0.14, color: PAD_DARK })),
+];
 // A dinosaur's egg: an oval of three stacked boxes, speckled, on a little
 // ring of straw.
 PROP_SHAPES.egg = [

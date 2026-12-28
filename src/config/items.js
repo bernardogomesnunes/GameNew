@@ -4,7 +4,7 @@ import { FRUIT_PLANTS, POT_BLOCK, plantBlock } from './fruitPlants.js';
 import { ARMOUR_PIECES, BACKPACKS, SHIELDS } from './armour.js';
 import { tieredItems } from './tiers.js';
 import { UPGRADES, UPGRADABLE_SWORDS, upgradedId } from './upgrades.js';
-import { POTIONS } from './potions.js';
+import { POTIONS, FUTURE_POTIONS } from './potions.js';
 
 /**
  * Item registry for Duilt.
@@ -629,6 +629,11 @@ export const ITEMS = [
   // POT-1: the potions, one drink each, lasting `boostSeconds` at Magic level 1.
   ...POTIONS.map((p) => ({ id: `potion_${p.id}`, name: `${p.name} Potion`, kind: 'drink', stackTo: 10, color: p.color, glyph: 'flask', boost: p.boost, boostSeconds: p.seconds,
     madeBy: `Brewed in a Magic Cauldron once the wizard has taught it. ${p.says}, for ${Math.round(p.seconds / 60 * 10) / 10} minutes (longer at higher Magic levels)` })),
+  // PAST-2: the Future's, for amber.
+  ...FUTURE_POTIONS.map((p) => ({ id: `potion_${p.id}`, name: `${p.name} Potion`, kind: 'drink', stackTo: 10, color: p.color, glyph: 'flask', boost: p.boost, boostSeconds: p.seconds, recall: p.instant,
+    madeBy: `Iris sells it for amber, at her stall on the Future's plaza. ${p.says}` })),
+  { id: 'teleport_pad', name: 'Teleport Pad', kind: 'refined', stackTo: 10, color: 0x9aa3ad, glyph: 'crystal', block: 634,
+    madeBy: 'Iris sells it for amber in the Future, or make it at an engineering centre once you have read the Archive', unlocks: 'Set down two and step from one to the other' },
   // WAND-3: the last quest's reward. Not in the book, not upgradable: only the wizard gives it.
   { id: 'wizard_hat', name: 'Wizard Hat', kind: 'armour', stackTo: STACK_TOOL, color: 0x3e2a6b, glyph: 'helm', wears: 'head', armour: 3, durability: 800, noBook: true,
     madeBy: 'Given by the wizard for his last quest. Defence 3, +2 wand damage, and a mob that hits you takes 2 back' },

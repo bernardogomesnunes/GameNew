@@ -38,6 +38,7 @@ import { MILESTONES } from '../config/skills.js';
 import { STRUCTURES, STRUCTURES_BY_ID, structuresForAge, CAMP_STRUCTURES, hasLevels, producesAt, intervalAt, yieldAt, scaleProduce, forestYield, PRODUCTION_PACE, FOREST_WOODS } from '../config/structures.js';
 import { campLand, campSpot, oldSpot, eraRefuses, amberLeft, noteAmber } from './Camp.js'; // PAST-1
 import { inPast } from '../world/past.js';
+import { Pads } from './Pads.js'; // PAST-2
 import { HandWork, isAxeItem, isPickaxeItem, QUARRY_ROUND, QUARRY_CRACKS, SWINGS, TREE_LOGS, prayerPays } from './HandWork.js'; // WORK-2
 import { TAVERN_MAX_GOLD, tavernUnlocked, lockedText } from '../config/tavern.js'; // MINI-16
 import { afterRound as dartsAfter } from '../games/dartsRules.js'; // MINI-16
@@ -185,6 +186,7 @@ export class DuiltGame {
     // only runs while you play (Game adds each day as the clock turns).
     this.saplings = new Saplings();
     this.mushyLogs = new MushyLogs(); // PLAY-15
+    this.pads = new Pads(); // PAST-2: teleport pads, joined two by two
     this.jars = new Jars(); // FOOD-5: placed Glass Jars, "x,y,z" -> { food, portions, used }
     this.shelves = new Shelves({ bus: this.bus }); // FOOD-6: Pantry Shelves, left half's "x,y,z" -> Shelf of 12 jars
     this.fruitPlants = new FruitPlants(); // FRUIT-4
@@ -2350,10 +2352,10 @@ export class DuiltGame {
     const g = goodsFor(t, { day: this.days, age: this.sandbox ? Infinity : this.age })[index];
     if (!g) return { ok: false, reason: 'They have nothing like that.' };
     const [id, n, price] = g;
-    const have = this.inventory.countOf('coin');
-    if (!this.sandbox && have < price) return { ok: false, reason: `Needs ${price - have} more coin${price - have === 1 ? '' : 's'}.` };
+    const pays = t.currency ?? 'coin', have = this.inventory.countOf(pays); // PAST-2: Iris takes amber
+    if (!this.sandbox && have < price) return { ok: false, reason: pays === 'amber' ? `Needs ${price - have} more amber.` : `Needs ${price - have} more coin${price - have === 1 ? '' : 's'}.` };
     if (this.inventory.roomFor(id, n) < n) return { ok: false, reason: 'Your bag is full — nowhere to put it.' };
-    if (!this.sandbox) this.inventory.remove('coin', price);
+    if (!this.sandbox) this.inventory.remove(pays, price);
     this.inventory.add(id, n);
     this.tally.trade += 1;
     this.tradedWith.add(traderId);
@@ -3297,8 +3299,9 @@ export class DuiltGame {
    */
   drink(itemId) {
     const spec = ITEMS_BY_ID.get(itemId);
-    if (!spec?.heals && !spec?.boost) return { ok: false, reason: `You can't drink ${spec?.name?.toLowerCase() ?? 'that'}.` };
+    if (!spec?.heals && !spec?.boost && !spec?.recall) return { ok: false, reason: `You can't drink ${spec?.name?.toLowerCase() ?? 'that'}.` };
     if (!this.inventory.has(itemId, 1)) return { ok: false, reason: 'You have none of that.' };
+    if (spec.recall) { this.inventory.remove(itemId, 1); return { ok: true, recall: true }; }
     if (spec.boost) {
       this.inventory.remove(itemId, 1);
       // POT-1: a potion lasts its own time, longer at higher Magic levels; a beer or coffee, three minutes.
@@ -3535,6 +3538,7 @@ export class DuiltGame {
       kilnOvens: this.kilnOvens.toJSON(),
       dehydrators: this.dehydrators.toJSON(), // PLAY-16
       cauldrons: this.cauldrons.toJSON(), // PLAY-19
+      pads: this.pads.toJSON(), // PAST-2
       jars: this.jars.toJSON(), // FOOD-5
       shelves: this.shelves.toJSON(), // FOOD-6
       herd: herdToJSON(this.herd),
@@ -3659,6 +3663,7 @@ export class DuiltGame {
     this.kilnOvens.loadJSON(data.kilnOvens);
     this.dehydrators.loadJSON(data.dehydrators); // PLAY-16
     this.cauldrons.loadJSON(data.cauldrons); // PLAY-19
+    this.pads.loadJSON(data.pads);
     this.jars.loadJSON(data.jars); // FOOD-5
     this.shelves.loadJSON(data.shelves); // FOOD-6
     // Plain records until Game's Mobs takes them in (Mobs.adopt) and gives

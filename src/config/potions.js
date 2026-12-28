@@ -26,8 +26,22 @@ export const POTIONS = [
   { id: 'invisibility', name: 'Invisibility', boost: 'p_invis', color: 0xdfe6ee, seconds: 120, brew: 45,
     says: 'Mobs and bandits ignore you until you hit them', inputs: { moonwater: 1, mushroom_pale: 3, dried_pale: 1, string: 1 } },
 ];
+/**
+ * PAST-2: the Future's potions. Owner: "bring some cool tech to the present,
+ * like teletransport, or potions both". Iris sells them on the Future's plaza
+ * for amber (config/traders.js); nobody brews them. Recall has no time to run:
+ * it takes you home as you drink it.
+ */
+export const FUTURE_POTIONS = [
+  { id: 'recall', name: 'Recall', color: 0x7fe9ff, instant: true, says: 'Home at once, from anywhere and any time' },
+  { id: 'slow_time', name: 'Slow Time', boost: 'p_slow', color: 0x5a78ff, seconds: 45, says: 'Everything but you slows down' },
+  { id: 'shrink', name: 'Shrink', boost: 'p_small', color: 0xff8ad0, seconds: 90, says: 'Half your size: you fit through a gap one block high' },
+];
+export const ALL_POTIONS = [...POTIONS, ...FUTURE_POTIONS];
+/** Under Slow Time the world moves at this share of its pace; under Shrink you are this share of your size. */
+export const SLOW_TIME = 0.35, SHRUNK = 0.5;
 export const POTIONS_BY_ID = new Map(POTIONS.map((p) => [p.id, p]));
-export const POTIONS_BY_BOOST = new Map(POTIONS.map((p) => [p.boost, p]));
+export const POTIONS_BY_BOOST = new Map(ALL_POTIONS.filter((p) => p.boost).map((p) => [p.boost, p]));
 
 /** The item a potion is: `potion_speed`. */
 export const potionItem = (id) => `potion_${id}`;

@@ -3629,7 +3629,7 @@ export class DuiltUI {
     const sub = this.q('#trade-sub');
     if (sub) sub.textContent = `${t.name} — ${t.trade.toLowerCase()}`;
     // Creative has an endless bag and coins buy nothing there: no Sell tab.
-    const canSell = !d.sandbox && !d.inventory.endless;
+    const canSell = !d.sandbox && !d.inventory.endless && !t.currency;
     if (!canSell) this.tradeTab = 'buy';
     const tab = this.tradeTab === 'sell' ? 'sell' : 'buy';
     const sw = this.q('#trade-switch');
@@ -3646,8 +3646,8 @@ export class DuiltUI {
 
   renderBuy(person, t) {
     const d = this.duilt;
-    const coins = d.inventory.countOf('coin');
-    this.q('#trade-coins').innerHTML = `${itemChip('coin', coins)} <span>${d.sandbox ? 'Free in Creative' : `You have ${coins} coin${coins === 1 ? '' : 's'}. Strike more at a foundry, or find them in chests.`}</span>`;
+    const pays = t.currency ?? 'coin', coins = d.inventory.countOf(pays); // PAST-2: Iris takes amber
+    this.q('#trade-coins').innerHTML = `${itemChip(pays, coins)} <span>${d.sandbox ? 'Free in Creative' : pays === 'amber' ? `You have ${coins} amber. Cut more from the glowing trunks in the Past.` : `You have ${coins} coin${coins === 1 ? '' : 's'}. Strike more at a foundry, or find them in chests.`}</span>`;
     const list = this.q('#trade-list');
     // Their own goods, then the rare shelf — what nobody can make, a new
     // pick every couple of days (config/traders.js goodsFor).
@@ -3662,14 +3662,14 @@ export class DuiltUI {
         <div class="recipe-tile ${afford ? '' : 'blocked'}${rare ? ' rare' : ''}">
           <span class="recipe-icon" role="button" tabindex="0" data-tip="${escapeAttr(itemName(id))}" data-tip-info="${escapeAttr(spec?.madeBy ?? '')}">${icon}${n > 1 ? `<b>×${n}</b>` : ''}</span>
           <strong class="recipe-name">${escapeHtml(itemName(id))}</strong>
-          <span class="recipe-cost">${itemChip('coin', price, { have: coins, short: !afford })}</span>
+          <span class="recipe-cost">${itemChip(pays, price, { have: coins, short: !afford })}</span>
           <div class="recipe-actions"><button class="secondary${afford ? '' : ' cannot'}" data-buy="${i}">Buy</button></div>
         </div>`;
     }).join('');
     list.querySelectorAll('[data-buy]').forEach((b) => b.addEventListener('click', () => {
       const res = d.buyFrom(t.id, Number(b.dataset.buy));
       this.bus.emit('toast', res.ok
-        ? { kind: 'challenge', title: `Bought ${res.n} ${res.name.toLowerCase()}`, body: d.sandbox ? undefined : `${res.price} coin${res.price === 1 ? '' : 's'} to ${t.name}` }
+        ? { kind: 'challenge', title: `Bought ${res.n} ${res.name.toLowerCase()}`, body: d.sandbox ? undefined : pays === 'amber' ? `${res.price} amber to ${t.name}` : `${res.price} coin${res.price === 1 ? '' : 's'} to ${t.name}` }
         : { kind: 'xp', title: 'Cannot buy that', body: res.reason });
       this.showTrader(person);
     }));

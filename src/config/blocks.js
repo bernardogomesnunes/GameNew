@@ -937,6 +937,12 @@ BLOCKS.push(
     light: { color: 0x8fe0ff, intensity: 4, distance: 14, decay: 1 } },
 );
 
+// PAST-2: the pads you step between (duilt/Pads.js).
+export const TELEPORT_PAD = 634;
+BLOCKS.push(
+  { id: TELEPORT_PAD, name: 'Teleport Pad', glyph: 'crystal', color: 0x9aa3ad, shape: 'teleport_pad', material: 'stone', unlock: null },
+);
+
 // Battle (world/rivals.js): a rival city's standard, on its plinth in the
 // plaza. Nothing breaks it; Place on it, once its garrison is beaten, and
 // the city is yours until they win it back.

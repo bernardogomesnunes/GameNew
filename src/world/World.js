@@ -276,6 +276,7 @@ export class World {
     if (shape === 'trapdoor') return { minY: y + 0.8125, maxY: y + 1 };
     // And one shut on the floor is a low step, like a slab's thinner cousin.
     if (shape === 'trapdoor_low') return { minY: y, maxY: y + 0.1875 };
+    if (shape === 'teleport_pad') return { minY: y, maxY: y + 0.125 };
     return { minY: y, maxY: y + 1 };
   }
 

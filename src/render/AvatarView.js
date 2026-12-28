@@ -160,6 +160,7 @@ export class AvatarView {
     const p = player.position;
     this.group.position.set(p.x, p.y + (player.seatHeight || 0), p.z);
     this.group.rotation.y = player.yaw;
+    this.group.scale.setScalar(player.size ?? 1); // PAST-2
 
     const c = lookColours(look);
     const m = this.mats;
