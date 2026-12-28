@@ -1808,7 +1808,7 @@ export class Game {
     this.wanderers.list = this.wanderers.list.filter((p) => p.landmark?.kind !== 'cube');
     const throne = abs(plan.throne);
     const kind = `${god}_god`;
-    const godPerson = this.wanderers.person(kind, throne.x, throne.y, throne.z, { landmark: lm, home: { x: throne.x, z: throne.z }, angry: true, name: `the ${god} god`, facing: 0 });
+    const godPerson = this.wanderers.person(kind, throne.x, throne.y, throne.z, { landmark: lm, home: { x: throne.x, z: throne.z }, angry: true, name: WANDERERS[kind].noun, facing: 0 });
     this.wanderers.list.push(godPerson);
     this.cube = { lm, god: godPerson, stash, exit: abs(plan.exit) };
     const p = this.player.position;

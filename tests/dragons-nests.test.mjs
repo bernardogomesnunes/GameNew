@@ -76,6 +76,27 @@ console.log('PASS the Dragon Axe fells anything but a god, and heals you while h
   assert.equal(burnt[0][1], 6, 'twice as hard as a wild one breathes');
   console.log('PASS a dragon egg in every nest; your hatched dragon follows you and burns what comes for you');
 }
+// Playing the whole game, 28 December: every nest lies outside your land, and the border refused the egg to everybody.
+{
+  const { applyChanges } = await import('../src/game/GameBuild.js');
+  const { EGG_DRAGON } = await import('../src/config/blocks.js');
+  const said = [];
+  const game = (age) => ({
+    world: { isIndestructible: () => false, gen: { biomes: { centreX: 0 } } },
+    withUprooted: (c) => c, withBedHalves: (c) => c, withDoorHalves: (c) => c, withPlants: (c) => c,
+    ui: { toast: (t) => said.push(t) },
+    duilt: { age, territory: { contains: () => false }, structures: { blocking: () => { throw new Error('past the border'); } } },
+  });
+  const at = { x: 900, y: 105, z: 0 };
+  assert.throws(() => applyChanges.call(game(9), [{ ...at, prev: EGG_DRAGON, next: 0 }]), /past the border/, 'the egg comes away outside your land');
+  assert.equal(said.length, 0);
+  assert.equal(applyChanges.call(game(9), [{ ...at, prev: 0, next: EGG_DRAGON }]), false, 'but is not set down there');
+  assert.equal(applyChanges.call(game(9), [{ ...at, prev: 1, next: 0 }]), false, 'nor is anything else dug there');
+  assert.equal(said.at(-1).body, 'Finish this age to push the border out');
+  applyChanges.call(game(12), [{ ...at, prev: 1, next: 0 }]);
+  assert.equal(said.at(-1).body, 'You can build and dig inside your border', 'after the last Age no other pushes the border out');
+  console.log('PASS a dragon egg can be taken from its nest, outside your land');
+}
 const g2 = (readFileSync(new URL('../src/Game.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/game/GameWar.js', import.meta.url), 'utf8'));
 assert.ok(/\[EGG_DRAGON\]: 'dragon_egg'/.test(g2) && /HATCHLINGS\[/.test(g2), 'a dragon egg hatches into one of the smaller dragons');
 assert.ok(/this\.tickPetDragons\(\);/.test(g2), 'your dragons look for what is coming for you every frame');

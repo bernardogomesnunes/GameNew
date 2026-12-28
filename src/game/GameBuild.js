@@ -11,7 +11,8 @@ import { clearPlan, clearCells, cellBounds } from '../tools/ClearTool.js';
 import { HATCH_DAYS } from '../duilt/DuiltGame.js';
 import { soundOf } from '../audio/Sound.js';
 import { STRUCTURES_BY_ID } from '../config/structures.js';
-import { AIR, WATER, BLOCKS_BY_ID, logOnFace, materialOf, isFlowing, turns, turned, doorPart, doorBlock, mirrored, isChest, isCatapult, isFluid, trapdoorOnFace, slabOnFace, slabMerge, panelOnFace, stationOf, pairPart, pairOther, isPainting, isShelf, SHELF, CHISELLED, STORAGE_CONTROLLER, STORAGE_INTERFACE } from '../config/blocks.js';
+import { AIR, WATER, BLOCKS_BY_ID, logOnFace, materialOf, isFlowing, turns, turned, doorPart, doorBlock, mirrored, isChest, isCatapult, isFluid, trapdoorOnFace, slabOnFace, slabMerge, panelOnFace, stationOf, pairPart, pairOther, isPainting, isShelf, SHELF, CHISELLED, STORAGE_CONTROLLER, STORAGE_INTERFACE, EGG_DRAGON } from '../config/blocks.js';
+import { FINAL_AGE } from '../config/ages.js';
 import { SAPLING, SAPLING_GROUND } from '../duilt/Saplings.js';
 import { mushyOf } from '../duilt/MushyLogs.js';
 import { plantOf, POT_BLOCK, FRUIT_PLANTS_BY_KIND, STAGES, PICK_BY_STAGE, REGROW_HOURS, cellsAt, LOW_STAGE } from '../config/fruitPlants.js';
@@ -1091,12 +1092,14 @@ export function applyChanges(changes, { viaSymmetry = false, chargeResources = t
   if (this.duilt) {
     // The Past (world/past.js) is nobody's land: dig there, take its eggs, build.
     const centreX = this.world.gen?.biomes.centreX ?? 0;
-    const outside = changes.find((c) => !this.duilt.territory.contains(c.x, c.z) && !inPast(c.x, centreX));
+    // A dragon's egg is there to be carried off: every nest lies outside your land.
+    const taken = (c) => c.prev === EGG_DRAGON && c.next === AIR;
+    const outside = changes.find((c) => !taken(c) && !this.duilt.territory.contains(c.x, c.z) && !inPast(c.x, centreX));
     if (outside) {
       this.ui?.toast({
         kind: 'xp',
         title: 'Outside your land',
-        body: 'Finish this age to push the border out',
+        body: this.duilt.age >= FINAL_AGE ? 'You can build and dig inside your border' : 'Finish this age to push the border out',
       });
       return false;
     }

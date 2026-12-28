@@ -145,4 +145,7 @@ ok('Break picks a block to copy, or looses a beam at anything further off', /god
 ok('Place puts down a copy, a coin each, in your own land', /god_wand: 'wandPlace'/.test(game) && /chargeResources: false/.test(game) && /d\.inventory\.remove\('coin', 1\)/.test(game));
 ok('on a phone, a tap puts down the copy once one\'s picked', /if \(item === 'god_wand'\) return this\.wandBlock && aimed \? places\(\) : breaks\(\);/.test(game));
 
+// His name is the one everybody uses for him ("Beat the dark god, the stone god" was what the message said).
+ok('the god goes by the name in the tales', game.includes('name: WANDERERS[kind].noun, facing: 0') && WANDERERS.dark_god.noun === 'the stone god' && WANDERERS.white_god.noun === 'the sky god');
+
 process.exit(f ? 1 : 0);

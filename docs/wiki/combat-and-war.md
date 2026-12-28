@@ -153,7 +153,7 @@ In a fight, tap Sneak quickly (Left Shift, or the button that says Dodge on a ph
 
 ## Battle worlds
 
-Choose Battle when creating a world to add three rival computer-controlled cities. They grow in strength as game days pass. Your first working Barracks starts their attack schedule: the first army is due after half a game day, and the others follow at staggered intervals. A warning precedes an attack. Only one rival army fights at a time.
+Choose Battle when creating a world to add three rival computer-controlled cities. They stay small until your first working Barracks, and grow in strength with each game day after it. That Barracks starts their attack schedule: the first army is due after half a game day, and the others follow at staggered intervals. A warning precedes an attack. Only one rival army fights at a time.
 
 Beat an army to earn Gold and weaken its city. A defeat strengthens it. Enter a rival city, defeat its garrison and use its War Standard to claim it. That halves the rival's strength, pays tribute, and stops its armies for three game days while it rebuilds. Take each of the three cities at least once and their armies gather for one last battle, 24 to 36 attackers from three sides at once. Beat them and a result screen counts your days, armies, cities and Gold. The world goes on after it: the rivals rebuild and attack one at a time again. Battle state saves with the world.
 

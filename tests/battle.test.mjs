@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { ChunkGen, WORLD_HEIGHT } from '../src/world/ChunkGen.js';
 import { World } from '../src/world/World.js';
 import { Wanderers } from '../src/world/Wanderers.js';
-import { RIVALS, RIVAL_AWAY, rivalSites, standardAt } from '../src/world/rivals.js';
+import { RIVALS, RIVAL_AWAY, rivalSites, rivalCityDesign, standardAt } from '../src/world/rivals.js';
 import { Rivals, START_STRENGTH, FIRST_DAYS, ATTACK_GAP, FALL_DAYS, MAX_STRENGTH, LAST_DAYS, LAST_GOLD } from '../src/duilt/Rivals.js';
 import { WAR_STANDARD, BLOCKS_BY_ID } from '../src/config/blocks.js';
 import { WANDERERS } from '../src/config/wanderers.js';
@@ -34,6 +34,14 @@ ok('  spread round the compass, not bunched', angles.every((a, i) => i === 0 || 
 ok('  on dry ground', sites.every((s) => !gen.waterLevelAt(s.x, s.z)));
 ok('  and somewhere else in another world', rivalSites(new ChunkGen({ seed: 77, height: WORLD_HEIGHT }))[0].x !== sites[0].x);
 ok('  the same places every time for the same world', rivalSites(new ChunkGen({ seed: 41, height: WORLD_HEIGHT }))[1].z === sites[1].z);
+
+{
+  // Two guards stood inside the plaza's lamp posts: no blow reached them, and the standard can't be taken while one stands.
+  const { blocks, people } = rivalCityDesign();
+  const filled = new Set(blocks.filter((b) => b[3]).map(([x, y, z]) => `${x},${y},${z}`));
+  const inside = people.filter((p) => p.kind === 'rival_guard' && [0, 1].some((h) => filled.has(`${Math.floor(p.dx)},${p.dy + h},${Math.floor(p.dz)}`)));
+  ok('nobody in the garrison stands inside a block', people.filter((p) => p.kind === 'rival_guard').length === 10 && inside.length === 0);
+}
 
 {
   const s = sites[0], at = standardAt(s);
@@ -79,6 +87,17 @@ ok('  the same places every time for the same world', rivalSites(new ChunkGen({ 
   ok('  and leave you be before your barracks', [0, 1, 2, 5].every((d) => b.tick(d) == null));
   b.grow(5);
   ok('  growing all the while', b.list.every((r) => r.strength > START_STRENGTH && r.strength <= MAX_STRENGTH));
+  {
+    const late = new Rivals();
+    late.grow(0); late.grow(33); late.arm(33);
+    const first = Object.fromEntries(late.company(late.list[0]));
+    ok(`however late the barracks, the first army is a small one (${JSON.stringify(first)})`, first.rival_soldier <= 5 && first.archer <= 2 && !first.ram && !first.siege_catapult);
+    late.grow(53);
+    ok('  and from then on they grow to their strongest', late.list.every((r) => r.strength === MAX_STRENGTH));
+    const old = Rivals.fromJSON({ armed: false, grownTo: 30, list: [{ id: 0, strength: 12 }] });
+    old.arm(30);
+    ok('  an older world too', old.list[0].strength <= 3);
+  }
   ok('a barracks: from then on they come', b.arm(5) && !b.arm(5));
   ok('  not at once', b.tick(5) == null);
   const warn = b.tick(5 + FIRST_DAYS);
