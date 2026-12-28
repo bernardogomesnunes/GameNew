@@ -41,6 +41,7 @@ export class TugBar {
     this.tired = this.el.querySelector('[data-tired] i');
     this.strain = this.el.querySelector('[data-strain] i');
     this.line = null;
+    this.update({ tired: 0, strain: 0, bucking: false, pulling: false });
   }
 
   update({ tired, strain, bucking, pulling }) {

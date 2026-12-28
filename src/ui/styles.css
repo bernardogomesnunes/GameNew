@@ -2880,3 +2880,10 @@ body.touch #ctl-pad { display: flex; }
 .tug-row .research-bar { flex: 1; margin: 0; }
 .tug-bar [data-strain] i { background: #c9562f; }
 .tug-bar [data-pull] { touch-action: none; user-select: none; -webkit-user-select: none; }
+@media (max-height: 480px) {
+  .tug-bar { width: min(420px, calc(100vw - 32px - var(--sal) - var(--sar))); padding: 6px 10px; bottom: max(8px, var(--sab)); }
+  .tug-bar .counter-say { margin: 0; font-size: 15px; }
+  .tug-row { margin: 2px 0; }
+  .tug-bar .counter-actions { margin-top: 4px; }
+  .tug-bar .counter-actions button { padding-top: 7px; padding-bottom: 7px; }
+}
