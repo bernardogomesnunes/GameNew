@@ -21,7 +21,7 @@ export function oldSpot(gen) {
   return at;
 }
 
-/** How poor a camp the square round x, z would make: its rise and fall, 60 for each wet corner, 12 without jungle. */
+/** How poor a camp the square round x, z would make: its rise and fall, 60 for each wet corner and up to 30 for too little jungle, where the logs and the amber are. */
 export function campFault(gen, x, z) {
   let low = Infinity, high = -Infinity, wet = 0, jungle = 0;
   for (let dx = -CAMP_HALF; dx <= CAMP_HALF; dx += 8) {
@@ -32,14 +32,14 @@ export function campFault(gen, x, z) {
       if (BIOMES[gen.biomeIndexAt(x + dx, z + dz)]?.trees?.amber) jungle++;
     }
   }
-  return high - low + wet * 60 + (jungle ? 0 : 12);
+  return high - low + wet * 60 + Math.max(0, 10 - jungle) * 3;
 }
 
-/** Where the machine in the Past stands: the flattest dry ground by the jungle within 200 blocks of the arrival spot. */
+/** Where the machine in the Past stands: the flattest dry ground by the jungle within 360 blocks of the arrival spot. */
 export function campSpot(gen) {
   const from = pastArrival(gen.biomes.centreX, gen.biomes.centreZ);
   let best = null, least = Infinity;
-  for (let ring = 0; ring <= 5; ring++) {
+  for (let ring = 0; ring <= 9; ring++) {
     for (let i = -ring; i <= ring; i++) for (let j = -ring; j <= ring; j++) {
       if (Math.max(Math.abs(i), Math.abs(j)) !== ring) continue;
       const at = { x: from.x + i * 40, z: from.z + j * 40 };
