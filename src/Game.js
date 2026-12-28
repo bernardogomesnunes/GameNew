@@ -195,6 +195,8 @@ const IMMEDIATE_CHUNKS = 25;  // meshed before the first frame; the rest stream 
 // one on the surface can see it, and it was most of every chunk's triangles;
 // this is enough to cover the biggest caverns once you're down in one.
 const DEEP_RANGE = 80;
+/** Inside the god's cube: corner to corner. It's a sealed hall, so every wall of it counts as deep. */
+const CUBE_RANGE = Math.ceil(CUBE_SIZE * Math.SQRT2);
 /** How far past DEEP_RANGE a chunk's deep mesh is kept, so walking back and forth doesn't rebuild it. */
 const DEEP_SLACK = 32;
 /** Milliseconds a frame for making and drawing land while the loading screen is up. */
@@ -374,7 +376,7 @@ export class Game {
 
     this.mesher = new ChunkMesher(this.scene);
     // Sealed caves are only meshed near you — see updateDeep.
-    this.mesher.deepNear = (chunk) => this.chunkDistSq(chunk) <= DEEP_RANGE * DEEP_RANGE;
+    this.mesher.deepNear = (chunk) => this.chunkDistSq(chunk) <= this.deepRange ** 2;
     this.mesher.ao = this.graphics.ao !== false;
     this.farTerrain = new FarTerrain(this.scene);
     this.clouds = new SkyClouds(this.scene);
@@ -1722,7 +1724,7 @@ export class Game {
     if (at === this.deepAt && this.world === this.deepWorld) return;
     this.deepAt = at;
     this.deepWorld = this.world;
-    const near = DEEP_RANGE * DEEP_RANGE, far = (DEEP_RANGE + DEEP_SLACK) ** 2;
+    const near = this.deepRange ** 2, far = (this.deepRange + DEEP_SLACK) ** 2;
     for (const chunk of this.world.allChunks()) {
       const d = this.chunkDistSq(chunk);
       if (chunk.deepSkipped) { if (d <= near && chunk.mesh) this.remeshQueue.add(chunk); }
@@ -1730,10 +1732,14 @@ export class Game {
     }
   }
 
+  /** How far off the sealed parts are drawn: a cave's length, or the whole of the god's cube. */
+  get deepRange() { return this.cube ? CUBE_RANGE : DEEP_RANGE; }
+
   updateChunkVisibility() {
     const px = this.player.position.x, pz = this.player.position.z;
-    const maxSq = this.renderDistance * this.renderDistance;
-    const deepSq = Math.min(DEEP_RANGE * DEEP_RANGE, maxSq);
+    const range = this.cube ? Math.max(this.renderDistance, CUBE_RANGE) : this.renderDistance;
+    const maxSq = range * range;
+    const deepSq = Math.min(this.deepRange ** 2, maxSq);
     const drawn = new Set();
     for (const mesh of this.mesher.activeMeshes) {
       const chunk = mesh.userData.chunk;
@@ -1808,7 +1814,7 @@ export class Game {
     this.wanderers.list = this.wanderers.list.filter((p) => p.landmark?.kind !== 'cube');
     const throne = abs(plan.throne);
     const kind = `${god}_god`;
-    const godPerson = this.wanderers.person(kind, throne.x, throne.y, throne.z, { landmark: lm, home: { x: throne.x, z: throne.z }, angry: true, name: `the ${god} god`, facing: 0 });
+    const godPerson = this.wanderers.person(kind, throne.x, throne.y, throne.z, { landmark: lm, home: { x: throne.x, z: throne.z }, angry: true, name: WANDERERS[kind].noun, facing: 0 });
     this.wanderers.list.push(godPerson);
     this.cube = { lm, god: godPerson, stash, exit: abs(plan.exit) };
     const p = this.player.position;
@@ -1819,9 +1825,28 @@ export class Game {
     p.set(at.x, at.y, at.z);
     this.player.velocity?.set?.(0, 0, 0);
     this.player.yaw = 0;
+    this.drawCube(site);
     this.tellMoment(god === 'dark' ? 'cube_dark' : 'cube_white');
     this.ui?.toast({ kind: 'story', title: god === 'dark' ? "The stone god's cube" : "The sky god's cube", body: 'Beat him — or take his stash from the altar and get back to the way out alive.', duration: 8000 });
     this.editedAt = Date.now();
+  }
+
+  /**
+   * All of the cube drawn before you see it (its far walls too: see deepRange).
+   * The hall stood open to a blue sky until you had walked 20 blocks towards the
+   * god. Coming in is a cut, so a short wait is hidden there.
+   */
+  drawCube(site) {
+    const c0x = Math.floor(site.x / CHUNK_SIZE), c1x = Math.floor((site.x + CUBE_SIZE - 1) / CHUNK_SIZE);
+    const c0z = Math.floor(site.z / CHUNK_SIZE), c1z = Math.floor((site.z + CUBE_SIZE - 1) / CHUNK_SIZE);
+    for (let cx = c0x; cx <= c1x; cx++) {
+      for (let cz = c0z; cz <= c1z; cz++) {
+        const chunk = this.world.getChunk(cx, cz);
+        if (!chunk) continue;
+        this.remeshQueue.delete(chunk);
+        this.mesher.rebuild(this.world, chunk);
+      }
+    }
   }
 
   /** Out through the way out — only once the god's beaten, or his stash taken. */
@@ -4845,6 +4870,8 @@ export class Game {
         : !fights ? `${spec.about}${TALKERS.has(stranger.kind) && !stranger.freed ? ` · ${this.ui?.isTouch ? 'tap' : 'right click'} to ${stranger.kind === 'captive' ? 'free' : 'talk'}` : ''}`
         : stranger.hp <= spec.fleeBelow ? `${spec.noun} — running for it`
           : stranger.hp < spec.hp ? `${spec.noun} — hurt, keep at it`
+            // A Battle rival's army marches in no round, and none of it is the Stone Kingdom's.
+            : stranger.rival != null ? `${spec.aboutRival ?? spec.about} — hit to fight`
             : stranger.war ? `${spec.about} — ${roundName(stranger.round).toLowerCase()}, hit to fight`
               : stranger.raider ? 'a bandit, raiding — hit to fight' : spec.aboutHostile);
       return;

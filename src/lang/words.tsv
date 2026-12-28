@@ -337,6 +337,7 @@ on guard at the barracks — {0} of {1} strength	de guarda no quartel: força {0
 · {0} to {1}	· {0} para {1}	· {0} para {1}	Game.js
 {0} — running for it	{0}: a fugir	{0}: huye	Game.js
 {0} — hurt, keep at it	{0}: já tem pouca vida, continua	{0}: le queda poca vida, sigue así	Game.js
+{0} — hit to fight	{0}: bate para lutar	{0}: golpea para luchar	Game.js
 {0} — {1}, hit to fight	{0}: {1}, bate para lutar	{0}: {1}, golpea para luchar	Game.js
 a bandit, raiding — hit to fight	um bandido a pilhar: bate para lutar	un bandido saqueando: golpea para luchar	Game.js
 {0} the trader	{0}, comerciante	{0}, comerciante	Game.js
@@ -2500,6 +2501,7 @@ a bandit — watching you from the camp	um bandido, a observar-te do acampamento
 a bandit — hit to fight	um bandido: bate para lutar	un bandido: golpea para luchar	config/wanderers.js
 a Stone archer	um arqueiro da Pedra	un arquero de la Piedra	config/wanderers.js
 an archer	um arqueiro	un arquero	config/wanderers.js
+an archer of a rival city	um arqueiro de uma cidade rival	un arquero de una ciudad rival	config/wanderers.js
 an archer of the Stone Kingdom	um arqueiro do Reino da Pedra	un arquero del Reino de la Piedra	config/wanderers.js
 a Stone soldier	um soldado da Pedra	un soldado de la Piedra	config/wanderers.js
 Stone soldiers	soldados da Pedra	soldados de la Piedra	config/wanderers.js
@@ -3084,6 +3086,7 @@ Wait for the host connection	Espera pela ligação ao anfitrião	Espera la conex
 Wait for the host world to finish loading	Espera que o mundo do anfitrião acabe de carregar	Espera a que termine de cargar el mundo del anfitrión	game/GameBuild.js
 Outside your land	Fora do teu terreno	Fuera de tu terreno	game/GameBuild.js
 Finish this age to push the border out	Acaba esta era para alargares a fronteira	Termina esta era para ampliar la frontera	game/GameBuild.js
+You can build and dig inside your border	Podes construir e cavar dentro da tua fronteira	Puedes construir y cavar dentro de tu frontera	game/GameBuild.js
 {0} is locked	Está bloqueado: {0}	Está bloqueado: {0}	game/GameBuild.js
 That building	Esse edifício	Ese edificio	game/GameBuild.js
 Point at it and press C to unlock or remove it	Aponta para ele e prime C para o desbloqueares ou tirares	Apunta a él y pulsa C para desbloquearlo o quitarlo	game/GameBuild.js

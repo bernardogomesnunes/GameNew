@@ -118,7 +118,7 @@ ok('and when it falls, its taxes end', /Its taxes end\./.test(game));
   ok('fallen: the island is your land — build anywhere on it', g.territory.contains(at.x, at.z) && g.territory.contains(at.x + ISLAND_R - 5, at.z) && g.canEditAt(at.x + 30, at.z - 30).ok);
   ok('but not the sky round it, nor the country between', !g.territory.contains(at.x + ISLAND_R + 10, at.z) && !g.territory.contains((at.x + g.territory.centreX) / 2, (at.z + g.territory.centreZ) / 2));
   ok('a building there must be wholly on it', g.territory.containsRegion({ minX: at.x, maxX: at.x + 8, minZ: at.z, maxZ: at.z + 8 }) && !g.territory.containsRegion({ minX: at.x + ISLAND_R - 4, maxX: at.x + ISLAND_R + 6, minZ: at.z, maxZ: at.z + 3 }));
-  ok('and the Stone path\'s ending is told — whatever age you\'re at', events.some(([e, d]) => e === 'duilt:won' && d?.path === 'dark') && g.finished);
+  ok('and the Stone path\'s ending is told — whatever age you\'re at', events.some(([e, d]) => e === 'duilt:won' && d?.path === 'dark') && g.ended);
   const back = new DuiltGame({ world, scene: new THREE.Scene(), bus });
   back.loadJSON(JSON.parse(JSON.stringify(g.toJSON())));
   ok('the island stays yours in the save', back.territory.contains(at.x, at.z));
