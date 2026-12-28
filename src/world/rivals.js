@@ -72,8 +72,10 @@ export function rivalCityDesign() {
     // Nobody idling in the plaza to stand between you and the standard.
     .filter((p) => p.kind !== 'merchant' && !(p.kind === 'citizen' && Math.abs(p.dx) < 6 && Math.abs(p.dz) < 6))
     .map((p) => (p.kind === 'city_guard' ? { ...p, kind: 'rival_guard' } : p));
-  // More of the garrison round the plaza, by the standard.
-  for (const [dx, dz] of [[-3, 0], [3, 0], [0, -3], [0, 3], [-3, -3], [3, 3]]) {
+  // More of the garrison round the plaza, by the standard. Never at (-3, -3)
+  // or (3, 3): the lamp posts are there, and a guard put inside one can't
+  // step out or be struck, so the city could never be taken.
+  for (const [dx, dz] of [[-3, 0], [3, 0], [0, -3], [0, 3], [-2, -2], [2, 2]]) {
     people.push({ kind: 'rival_guard', dx: dx + 0.5, dy: 0, dz: dz + 0.5, plaza: true });
   }
   return { half: d.half, clear: d.clear, blocks, people };
