@@ -512,9 +512,9 @@ function glowCubes() {
   mat.onBeforeCompile = (shader, renderer) => {
     before?.call(mat, shader, renderer);
     shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>',
-      `#include <emissivemap_fragment>\n      totalEmissiveRadiance += diffuseColor.rgb * ${GLOW_SELF.toFixed(2)};`);
+      `#include <emissivemap_fragment>\n      totalEmissiveRadiance += diffuseColor.rgb * ${GLOW_SELF.toFixed(2)} * smoothstep(0.1, 0.3, max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)));`);
   };
-  mat.customProgramCacheKey = function () { return `${key.call(this)}|glow1`; };
+  mat.customProgramCacheKey = function () { return `${key.call(this)}|glow2`; };
   glowCubeMaterial = withHeightFog(mat);
   return glowCubeMaterial;
 }

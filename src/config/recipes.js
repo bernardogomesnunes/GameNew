@@ -236,7 +236,7 @@ export const RECIPES = [
   {
     id: 'rope',
     name: 'Rope',
-    station: 'hand',
+    station: 'workbench',
     age: 11,
     inputs: { string: 4, hide: 1 },
     output: { id: 'rope', count: 2 },

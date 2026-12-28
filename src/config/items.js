@@ -505,7 +505,7 @@ export const ITEMS = [
   { id: 'amber_log', name: 'Amber Log', kind: 'raw', stackTo: STACK_GOODS, color: 0x6b4a3a, glyph: 'log', block: 632, madeBy: 'A trunk in the Past\'s jungle with amber grown into it. An axe frees the amber' },
   { id: 'amber_block', name: 'Amber Block', kind: 'refined', stackTo: STACK_BULK, color: 0xe09a3c, glyph: 'crystal', block: 633, madeBy: 'Four amber at a Workbench. It glows softly' },
   { id: 'rope', name: 'Rope', kind: 'tool', stackTo: STACK_GOODS, color: 0xc9a878, glyph: 'rope', durability: null,
-    madeBy: 'String and hide, twisted by hand', unlocks: 'Place on a wild dinosaur to rope it' },
+    madeBy: 'String and hide, twisted at a Workbench', unlocks: 'Place on a wild dinosaur to rope it' },
   // The whistle your tamed dinosaurs answer to (Game.blowWhistle): follow,
   // or stay.
   { id: 'dino_whistle', name: 'Dinosaur Whistle', kind: 'tool', stackTo: STACK_TOOL, color: 0xd8c39a, glyph: 'whistle', durability: null,

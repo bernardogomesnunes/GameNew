@@ -909,8 +909,7 @@ BLOCKS.push(
 // with an axe, and the block cast from what you bring home.
 export const AMBER_LOG = 632, AMBER_BLOCK = 633;
 BLOCKS.push(
-  { id: AMBER_LOG, name: 'Amber Log', glyph: 'log', color: 0x553826, material: 'wood', drops: 'amber', unlock: null,
-    light: { color: 0xffb04a, intensity: 1.6, distance: 6, decay: 1 } },
+  { id: AMBER_LOG, name: 'Amber Log', glyph: 'log', color: 0x553826, material: 'wood', drops: 'amber', glows: true, unlock: null },
   { id: AMBER_BLOCK, name: 'Amber Block', glyph: 'crystal', color: 0xe09a3c, material: 'stone', unlock: null,
     light: { color: 0xffb04a, intensity: 2.4, distance: 9, decay: 1 } },
 );
