@@ -5437,3 +5437,71 @@ a messenger	um mensageiro	un mensajero	in wanderers.js
 bandits	bandidos	bandidos	in wanderers.js
 archers	arqueiros	arqueros	in wanderers.js
 warlords	senhores da guerra	señores de la guerra	in wanderers.js
+Your camp	O teu acampamento	Tu campamento	Game.js
+The ground {0} blocks each way from the time machine is yours. Open Buildings for a hut, a dinosaur pen and a lookout. Glowing jungle trunks hold amber: cut it out with an axe.	O terreno até {0} blocos para cada lado da máquina do tempo é teu. Abre Edifícios para uma cabana, um curral de dinossauros e um mirante. Os troncos da selva que brilham têm âmbar: tira-o com um machado.	El terreno hasta {0} bloques a cada lado de la máquina del tiempo es tuyo. Abre Edificios para una cabaña, un corral de dinosaurios y un mirador. Los troncos de la selva que brillan tienen ámbar: sácalo con un hacha.	Game.js
+in your camp hut	na cabana do teu acampamento	en la cabaña de tu campamento	Game.js
+Rope	Corda	Cuerda	Game.js
+on your rope — lead it into the pen	na tua corda: leva-o para o curral	en tu cuerda: llévalo al corral	Game.js
+yours — it digs for amber	teu: escava à procura de âmbar	tuyo: excava en busca de ámbar	Game.js
+Place to rope it	Colocar para o laçar	Colocar para echarle el lazo	Game.js
+Amber	Âmbar	Ámbar	config/items.js
+Amber Log	Tronco com Âmbar	Tronco con Ámbar	config/blocks.js
+Amber Block	Bloco de Âmbar	Bloque de Ámbar	config/blocks.js
+Fall in the Past and you wake here. Sleep in its bed at night.	Se caíres no Passado, acordas aqui. Dorme na cama durante a noite.	Si caes en el Pasado, despiertas aquí. Duerme en su cama por la noche.	config/buildingWords.js
+Rope a dinosaur and lead it in here. The first two each dig up 1 amber every 20 minutes, {0} in a day at most.	Laça um dinossauro e trá-lo para aqui. Os dois primeiros desenterram 1 âmbar cada um a cada 20 minutos, no máximo {0} por dia.	Echa el lazo a un dinosaurio y tráelo aquí. Los dos primeros desentierran 1 ámbar cada uno cada 20 minutos, {0} al día como mucho.	config/buildingWords.js
+Raptors and the Basilisk keep out of your camp. Your map shows the amber trees near it.	Os raptores e o Basilisco não entram no teu acampamento. O teu mapa mostra as árvores com âmbar por perto.	Los raptores y el Basilisco no entran en tu campamento. Tu mapa muestra los árboles con ámbar cercanos.	config/buildingWords.js
+Cut with an axe from the glowing lumps in the Past's jungle trunks. The dinosaurs in your camp's pen dig it up too	Tira-se com um machado dos troncos que brilham nas selvas do Passado. Os dinossauros no curral do teu acampamento também o desenterram	Se saca con un hacha de los troncos que brillan en las selvas del Pasado. Los dinosaurios del corral de tu campamento también lo desentierran	config/items.js
+A trunk in the Past's jungle with amber grown into it. An axe frees the amber	Um tronco das selvas do Passado com âmbar lá dentro. Um machado solta o âmbar	Un tronco de las selvas del Pasado con ámbar dentro. Un hacha suelta el ámbar	config/items.js
+Four amber at a Workbench. It glows softly	Quatro âmbares numa Bancada de Trabalho. Tem um brilho suave	Cuatro ámbares en un Banco de Trabajo. Brilla suavemente	config/items.js
+String and hide, twisted at a Workbench	Fio e pele, torcidos numa Bancada de Trabalho	Hilo y piel, trenzados en un Banco de Trabajo	config/items.js
+Place on a wild dinosaur to rope it	Usa Colocar num dinossauro selvagem para o laçar	Usa Colocar en un dinosaurio salvaje para echarle el lazo	config/items.js
+Place it on a wild dinosaur in the Past. Hold to pull while it is calm and ease off while it bucks, then lead it to the pen at your camp.	Usa Colocar num dinossauro selvagem no Passado. Mantém premido para puxar enquanto está calmo e alivia quando ele se agita. Depois leva-o ao curral do teu acampamento.	Usa Colocar en un dinosaurio salvaje en el Pasado. Mantén pulsado para tirar mientras está tranquilo y afloja cuando se revuelve. Luego llévalo al corral de tu campamento.	config/recipes.js
+Four amber, cast as one block that glows softly.	Quatro âmbares fundidos num bloco com um brilho suave.	Cuatro ámbares fundidos en un bloque que brilla suavemente.	config/recipes.js
+An amber block, back into its four amber.	Um bloco de âmbar volta a ser quatro âmbares.	Un bloque de ámbar vuelve a ser cuatro ámbares.	config/recipes.js
+Camp Hut	Cabana do Acampamento	Cabaña del Campamento	config/structures.js
+Dinosaur Pen	Curral de Dinossauros	Corral de Dinosaurios	config/structures.js
+Camp Lookout	Mirante do Acampamento	Mirador del Campamento	config/structures.js
+Logs, planks and leaves from the jungle, with a bed.	Troncos, tábuas e folhas da selva, com uma cama.	Troncos, tablones y hojas de la selva, con una cama.	config/starterDesigns.js
+Open the gates and lead a roped dinosaur in.	Abre os portões e leva para dentro um dinossauro na corda.	Abre los portones y mete dentro un dinosaurio con la cuerda.	config/starterDesigns.js
+A stair winds up to the floor under the roof.	Uma escada sobe em volta até ao piso debaixo do telhado.	Una escalera sube en espiral hasta el piso bajo el tejado.	config/starterDesigns.js
+A log hut with a bed and a light. Fall in the Past and you wake here, not at home.	Uma cabana de troncos com uma cama e uma luz. Se caíres no Passado, acordas aqui e não em casa.	Una cabaña de troncos con una cama y una luz. Si caes en el Pasado, despiertas aquí y no en casa.	config/structures.js
+A strong fence for the dinosaurs you rope. Each one digs for amber, for the first two in it.	Uma cerca forte para os dinossauros que laçares. Os dois primeiros escavam à procura de âmbar.	Una valla fuerte para los dinosaurios que atrapes con el lazo. Los dos primeros excavan en busca de ámbar.	config/structures.js
+A log tower over the trees. Raptors keep out of the camp, and your map shows the amber near it.	Uma torre de troncos acima das árvores. Os raptores não entram no acampamento e o teu mapa mostra o âmbar por perto.	Una torre de troncos sobre los árboles. Los raptores no entran en el campamento y tu mapa muestra el ámbar cercano.	config/structures.js
+Needs {0} in it	Precisa de {0}	Necesita {0}	config/structures.js
+Needs a bed to wake in	Precisa de uma cama onde acordares	Necesita una cama donde despertar	config/structures.js
+Needs a lantern on top	Precisa de uma lanterna no topo	Necesita un farol arriba	config/structures.js
+Needs {0} for its posts	Precisa de {0} para os postes	Necesita {0} para los postes	config/structures.js
+Needs {0} more fence round it. It has to hold them	Faltam {0} cercas à volta. Tem de os segurar	Faltan {0} vallas alrededor. Tiene que retenerlos	config/structures.js
+Needs two gates side by side: a dinosaur is wide	Precisa de dois portões lado a lado: um dinossauro é largo	Necesita dos portones juntos: un dinosaurio es ancho	config/structures.js
+Needs to stand at least 9 blocks tall. Yours is {0}	Precisa de ter pelo menos 9 blocos de altura. A tua tem {0}	Necesita al menos 9 bloques de altura. La tuya tiene {0}	config/structures.js
+Needs a stair up it: {0}	Precisa de uma escada até cima: {0}	Necesita una escalera hasta arriba: {0}	config/structures.js
+{0} more log	mais {0} {0:tronco/troncos}	{0} {0:tronco/troncos} más	config
+{0} more stair	mais {0} {0:degrau/degraus}	{0} {0:escalón/escalones} más	config
+This only stands at your camp in the Past	Isto só se constrói no teu acampamento no Passado	Esto solo se construye en tu campamento en el Pasado	duilt/Camp.js
+Your camp in the Past takes a hut, a dinosaur pen and a lookout	O teu acampamento no Passado leva uma cabana, um curral de dinossauros e um mirante	En tu campamento del Pasado caben una cabaña, un corral de dinosaurios y un mirador	duilt/Camp.js
+Leave the time machine clear. Move it a few blocks away.	Deixa a máquina do tempo livre. Afasta isto alguns blocos.	Deja libre la máquina del tiempo. Aleja esto unos bloques.	duilt/DuiltGame.js
+Amber needs an axe	O âmbar precisa de um machado	El ámbar necesita un hacha	game/GameBuild.js
+Hold an axe and cut here. The lump gives 1 or 2.	Pega num machado e corta aqui. Dá 1 ou 2.	Toma un hacha y corta aquí. Da 1 o 2.	game/GameBuild.js
+You let it go	Deixaste-o ir	Lo has soltado	game/GameCamp.js
+The {0} is on your rope	O {0} está na tua corda	El {0} está en tu cuerda	game/GameCamp.js
+Walk into the dinosaur pen at your camp and it follows you in.	Entra no curral de dinossauros do teu acampamento e ele vai atrás de ti.	Entra en el corral de dinosaurios de tu campamento y te sigue.	game/GameCamp.js
+No dinosaur near	Nenhum dinossauro por perto	Ningún dinosaurio cerca	game/GameCamp.js
+Get within 9 blocks of a wild one in the Past and face it, then Place.	Chega a menos de 9 blocos de um selvagem no Passado, vira-te para ele e usa Colocar.	Acércate a menos de 9 bloques de uno salvaje en el Pasado, mírale y usa Colocar.	game/GameCamp.js
+You caught a {0}	Apanhaste um {0}	Has atrapado un {0}	game/GameCamp.js
+It follows you. Lead it into the pen at your camp.	Ele segue-te. Leva-o para o curral do teu acampamento.	Te sigue. Llévalo al corral de tu campamento.	game/GameCamp.js
+It follows you. Build a Dinosaur Pen at your camp, then lead it in.	Ele segue-te. Constrói um Curral de Dinossauros no teu acampamento e leva-o para dentro.	Te sigue. Construye un Corral de Dinosaurios en tu campamento y mételo dentro.	game/GameCamp.js
+The rope snapped	A corda rebentou	La cuerda se ha roto	game/GameCamp.js
+Let go while it bucks and the rope rests.	Alivia enquanto ele se agita e a corda descansa.	Afloja mientras se revuelve y la cuerda descansa.	game/GameCamp.js
+It slipped the rope	Soltou-se da corda	Se ha soltado de la cuerda	game/GameCamp.js
+Hold to pull while it is calm.	Mantém premido para puxar enquanto está calmo.	Mantén pulsado para tirar mientras está tranquilo.	game/GameCamp.js
+The {0} is in the pen	O {0} está no curral	El {0} está en el corral	game/GameCamp.js
+It digs for amber while you play. Shut the gates behind you.	Escava à procura de âmbar enquanto jogas. Fecha os portões quando saíres.	Excava en busca de ámbar mientras juegas. Cierra los portones al salir.	game/GameCamp.js
+The {0} slipped the rope	O {0} soltou-se da corda	El {0} se ha soltado de la cuerda	game/GameCamp.js
+You went too far from it.	Afastaste-te demasiado dele.	Te has alejado demasiado de él.	game/GameCamp.js
+Hold to pull	Mantém para puxar	Mantén para tirar	ui/TugBar.js
+It bucks! Ease off	Está a agitar-se! Alivia	¡Se revuelve! Afloja	ui/TugBar.js
+Keep pulling	Continua a puxar	Sigue tirando	ui/TugBar.js
+It is calm. Hold to pull	Está calmo. Mantém para puxar	Está tranquilo. Mantén para tirar	ui/TugBar.js
+At the end of a rope	Na ponta da corda	Al final de la cuerda	config/secrets.js
+Three kinds, one fence.	Três espécies, uma cerca.	Tres especies, una valla.	config/secrets.js
+Had a raptor, a triceratops and a long-neck in the pen at your camp in the Past.	Tiveste um raptor, um tricerátops e um pescoço-longo no curral do teu acampamento no Passado.	Tuviste un raptor, un triceratops y un cuellilargo en el corral de tu campamento en el Pasado.	config/secrets.js

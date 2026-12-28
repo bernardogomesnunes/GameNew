@@ -501,7 +501,7 @@ export const ITEMS = [
     madeBy: 'From the Basilisk, a crowned beast out of legend deep in the Past\'s jungle — if you can bring it down' },
   // PAST-1: amber, the rope a dinosaur is caught with, and the block amber casts.
   { id: 'amber', name: 'Amber', kind: 'raw', stackTo: STACK_GOODS, color: 0xe89a30, glyph: 'crystal',
-    madeBy: 'Cut with an axe from the glowing lumps in the Past\'s jungle trunks, or dug up by the dinosaurs in your camp\'s pen' },
+    madeBy: 'Cut with an axe from the glowing lumps in the Past\'s jungle trunks. The dinosaurs in your camp\'s pen dig it up too' },
   { id: 'amber_log', name: 'Amber Log', kind: 'raw', stackTo: STACK_GOODS, color: 0x6b4a3a, glyph: 'log', block: 632, madeBy: 'A trunk in the Past\'s jungle with amber grown into it. An axe frees the amber' },
   { id: 'amber_block', name: 'Amber Block', kind: 'refined', stackTo: STACK_BULK, color: 0xe09a3c, glyph: 'crystal', block: 633, madeBy: 'Four amber at a Workbench. It glows softly' },
   { id: 'rope', name: 'Rope', kind: 'tool', stackTo: STACK_GOODS, color: 0xc9a878, glyph: 'rope', durability: null,
