@@ -171,4 +171,6 @@ ok('Place on a standard (a tap too): taken once the garrison\'s down', /if \(aim
 ok('their cities on your map from the start, in their colours', /if \(d\.battle\) for \(const r of rivalSites\(gen\)\) out\.push\(\{ kind: 'rival'/.test(game)
   && /s\.colour \?\? SITE_COLOURS/.test(src('render/WorldMap.js')));
 
+ok('a rival\'s people are named as theirs, in no round of the Stone war', game.includes('stranger.rival != null ? `${spec.aboutRival ?? spec.about} — hit to fight`') && WANDERERS.archer.aboutRival === 'an archer of a rival city');
+
 process.exit(f ? 1 : 0);

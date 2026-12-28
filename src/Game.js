@@ -4870,6 +4870,8 @@ export class Game {
         : !fights ? `${spec.about}${TALKERS.has(stranger.kind) && !stranger.freed ? ` · ${this.ui?.isTouch ? 'tap' : 'right click'} to ${stranger.kind === 'captive' ? 'free' : 'talk'}` : ''}`
         : stranger.hp <= spec.fleeBelow ? `${spec.noun} — running for it`
           : stranger.hp < spec.hp ? `${spec.noun} — hurt, keep at it`
+            // A Battle rival's army marches in no round, and none of it is the Stone Kingdom's.
+            : stranger.rival != null ? `${spec.aboutRival ?? spec.about} — hit to fight`
             : stranger.war ? `${spec.about} — ${roundName(stranger.round).toLowerCase()}, hit to fight`
               : stranger.raider ? 'a bandit, raiding — hit to fight' : spec.aboutHostile);
       return;

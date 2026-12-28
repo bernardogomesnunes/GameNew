@@ -148,6 +148,7 @@ export const WANDERERS = {
   archer: {
     noun: 'a Stone archer', one: 'an archer', many: 'archers',
     about: 'an archer of the Stone Kingdom',
+    aboutRival: 'an archer of a rival city',
     colours: [0x4a4636, 0x3d4a3a, 0x4f4234],
     helm: 0x3b3328,
     speed: 1.9,
