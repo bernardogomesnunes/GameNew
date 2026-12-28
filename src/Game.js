@@ -4667,7 +4667,7 @@ export class Game {
     if (this.mobs?.world !== this.world) {
       this.mobs = new Mobs({
         world: this.world,
-        avoid: (x, z) => !!(this.duilt && !this.duilt.sandbox && this.duilt.territory.contains(x, z)),
+        avoid: (x, z) => !!(this.duilt && !this.duilt.sandbox && this.duilt.nearBuildings(x, z)),
         onBite: (m, damage) => this.dinoBites(m, damage),
         onBreath: (m, damage) => this.dragonFire(m, damage),
         onPetBreath: (m, foe, damage) => this.petDragonFire(m, foe, damage),
