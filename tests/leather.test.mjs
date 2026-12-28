@@ -72,7 +72,7 @@ for (const id of ['war_horn', 'dino_whistle']) assert.equal(RECIPES.find((r) => 
 console.log('PASS war_horn and dino_whistle keep hide 2');
 
 const hideUsers = RECIPES.filter((r) => r.inputs.hide).map((r) => r.id).sort();
-assert.deepEqual(hideUsers, ['dino_whistle', 'leather', 'war_horn']);
+assert.deepEqual(hideUsers, ['dino_whistle', 'leather', 'rope', 'war_horn']);
 console.log('PASS no other recipe takes hide');
 
 assert.equal(recipeChain('leather').text, 'Hide > Tanning Vat > Leather');

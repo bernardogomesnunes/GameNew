@@ -1,4 +1,5 @@
 import { pastArrival, inPast } from '../world/past.js';
+import { BIOMES } from '../config/biomes.js';
 
 /**
  * The camp in the Past, its rope and its amber (PAST-1). Asked for directly:
@@ -13,11 +14,41 @@ import { pastArrival, inPast } from '../world/past.js';
 /** The camp's half side: a square 48 blocks across, as big as a first settlement. */
 export const CAMP_HALF = 24;
 
-/** Where the machine in the Past stands: the arrival spot, moved along until the ground is dry. */
-export function campSpot(gen) {
+/** Where the machine stood in worlds that went to the Past before there was a camp: the arrival spot, moved along until the ground is dry. */
+export function oldSpot(gen) {
   let at = pastArrival(gen.biomes.centreX, gen.biomes.centreZ);
   for (let i = 0; i < 40 && gen.waterLevelAt(at.x, at.z); i++) at = { x: at.x, z: at.z + 8 };
   return at;
+}
+
+/** How poor a camp the square round x, z would make: its rise and fall, 60 for each wet corner, 12 without jungle. */
+export function campFault(gen, x, z) {
+  let low = Infinity, high = -Infinity, wet = 0, jungle = 0;
+  for (let dx = -CAMP_HALF; dx <= CAMP_HALF; dx += 8) {
+    for (let dz = -CAMP_HALF; dz <= CAMP_HALF; dz += 8) {
+      const h = gen.heightAt(x + dx, z + dz);
+      low = Math.min(low, h); high = Math.max(high, h);
+      if (gen.waterLevelAt(x + dx, z + dz)) wet++;
+      if (BIOMES[gen.biomeIndexAt(x + dx, z + dz)]?.trees?.amber) jungle++;
+    }
+  }
+  return high - low + wet * 60 + (jungle ? 0 : 12);
+}
+
+/** Where the machine in the Past stands: the flattest dry ground by the jungle within 200 blocks of the arrival spot. */
+export function campSpot(gen) {
+  const from = pastArrival(gen.biomes.centreX, gen.biomes.centreZ);
+  let best = null, least = Infinity;
+  for (let ring = 0; ring <= 5; ring++) {
+    for (let i = -ring; i <= ring; i++) for (let j = -ring; j <= ring; j++) {
+      if (Math.max(Math.abs(i), Math.abs(j)) !== ring) continue;
+      const at = { x: from.x + i * 40, z: from.z + j * 40 };
+      const fault = campFault(gen, at.x, at.z) + ring * 0.5;
+      if (fault < least) { least = fault; best = at; }
+    }
+    if (least <= 8) break;
+  }
+  return least < 60 ? best : oldSpot(gen);
 }
 
 /** The camp's land, as Territory.held takes it. */

@@ -106,7 +106,7 @@ import { Wanderers, compass } from './world/Wanderers.js';
 import { ArmyView, EngineView } from './render/ArmyView.js';
 import { SKY_LIFT, STORAGE_CONTROLLER, STORAGE_INTERFACE, CHAIN, isTent, TIME_MACHINE, EGG_RAPTOR, EGG_TRIKE, EGG_LONGNECK, ARCHIVE, WAR_STANDARD } from './config/blocks.js';
 import { inPast } from './world/past.js';
-import { campSpot, CAMP_HALF } from './duilt/Camp.js';
+import { CAMP_HALF } from './duilt/Camp.js';
 import { inFuture, futureArrival, FUTURE_GROUND } from './world/future.js';
 import { FutureView } from './render/FutureView.js';
 import { RECIPES } from './config/recipes.js';
@@ -3415,7 +3415,7 @@ export class Game {
     const d = this.duilt, gen = this.world.gen, w = this.world;
     const p = this.player.position;
     d.time.back = { x: p.x, y: p.y, z: p.z };
-    const at = campSpot(gen);
+    const at = d.campSpot();
     const y = gen.heightAt(at.x, at.z);
     // A clearing to land in — whatever grew there is cut back — and the
     // machine beside it, on firm ground.

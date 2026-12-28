@@ -36,7 +36,7 @@ import { inCellar } from './Cellar.js'; // FOOD-7
 import { ITEM_FOR_BLOCK, ITEMS_BY_ID, ITEMS, itemName, isTool, isFood, stackLimit, migrateSavedItems } from '../config/items.js';
 import { MILESTONES } from '../config/skills.js';
 import { STRUCTURES, STRUCTURES_BY_ID, structuresForAge, CAMP_STRUCTURES, hasLevels, producesAt, intervalAt, yieldAt, scaleProduce, forestYield, PRODUCTION_PACE, FOREST_WOODS } from '../config/structures.js';
-import { campLand, campSpot, eraRefuses, amberLeft, noteAmber } from './Camp.js'; // PAST-1
+import { campLand, campSpot, oldSpot, eraRefuses, amberLeft, noteAmber } from './Camp.js'; // PAST-1
 import { inPast } from '../world/past.js';
 import { HandWork, isAxeItem, isPickaxeItem, QUARRY_ROUND, QUARRY_CRACKS, SWINGS, TREE_LOGS, prayerPays } from './HandWork.js'; // WORK-2
 import { TAVERN_MAX_GOLD, tavernUnlocked, lockedText } from '../config/tavern.js'; // MINI-16
@@ -169,7 +169,7 @@ export class DuiltGame {
     this.cube = { beaten: false, stash: false, entered: false };
     // Time travel (world/past.js): whether you've been to the Past, and,
     // while you're there, where to come back to.
-    this.time = { pastVisited: false, back: null, hatched: 0, penned: 0, futureVisited: false, futureKnown: false };
+    this.time = { pastVisited: false, back: null, camp: null, hatched: 0, penned: 0, futureVisited: false, futureKnown: false };
     // A Battle world's rivals (duilt/Rivals.js), or null in any other world.
     this.battle = null;
     // Dinosaur eggs set down, each { x, y, z, type, laid } — `laid` on the
@@ -716,7 +716,7 @@ export class DuiltGame {
   onMachine(region) {
     const gen = this.world?.gen;
     if (!gen?.biomes || !inPast(region.minX, gen.biomes.centreX)) return false;
-    const at = campSpot(gen);
+    const at = this.campSpot();
     return region.minX <= at.x + 2 && region.maxX >= at.x - 1 && region.minZ <= at.z + 1 && region.maxZ >= at.z - 1;
   }
 
@@ -1736,10 +1736,18 @@ export class DuiltGame {
       const at = skyAt(gen);
       held.push({ x: at.x, z: at.z, r: ISLAND_R });
     }
-    if (this.time.pastVisited) held.push(campLand(campSpot(gen)));
+    const camp = this.campSpot();
+    if (this.time.pastVisited && camp) held.push(campLand(camp));
     const drawn = this.territory.camp;
     this.territory.held = held;
     if (!drawn !== !this.territory.camp) this.territory.rebuildFence();
+  }
+
+  /** PAST-1: where the machine stands in the Past. Chosen once and saved; a world that had been there keeps its old spot. */
+  campSpot() {
+    const gen = this.world?.gen;
+    if (!gen?.biomes) return null;
+    return this.time.camp ??= this.time.pastVisited ? oldSpot(gen) : campSpot(gen);
   }
 
   /** PAST-1: a working building of the camp, or null. */
@@ -3497,7 +3505,7 @@ export class DuiltGame {
       ...(this.battle ? { battle: this.battle.toJSON() } : {}),
       time: {
         pastVisited: this.time.pastVisited || undefined, back: this.time.back ?? undefined, hatched: this.time.hatched || undefined,
-        penned: this.time.penned || undefined,
+        penned: this.time.penned || undefined, camp: this.time.camp ?? undefined,
         futureVisited: this.time.futureVisited || undefined, futureKnown: this.time.futureKnown || undefined,
       },
       eggs: this.eggs,
@@ -3602,6 +3610,7 @@ export class DuiltGame {
       back: time.back && Number.isFinite(time.back.x) ? { x: time.back.x, y: time.back.y, z: time.back.z } : null,
       hatched: Number.isInteger(time.hatched) ? time.hatched : 0,
       penned: Number.isInteger(time.penned) ? time.penned : 0,
+      camp: Number.isFinite(time.camp?.x) && Number.isFinite(time.camp?.z) ? { x: time.camp.x, z: time.camp.z } : null,
       futureVisited: time.futureVisited === true,
       futureKnown: time.futureKnown === true,
     };
