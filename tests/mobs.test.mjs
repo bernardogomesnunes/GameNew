@@ -133,6 +133,16 @@ ok('a tool hits harder than a fist', ['axe', 'pickaxe', 'shovel'].every((id) => 
   ok('walking out of range forgets it', (() => { mobs.tick(0.05, { x: 80 + 200, y: 5, z: 80 }); return mobs.list.length === 0; })());
 }
 
+// --- what leads an animal ---------------------------------------------------------------
+{
+  const { isLuring } = await import('../src/duilt/lures.js');
+  const { ITEMS_BY_ID } = await import('../src/config/items.js');
+  ok('carrots in the hand lead an animal', isLuring('vegetables', null) && isLuring('apple', 3));
+  // The hotbar holds a seed as the block it plants, with no item selected.
+  ok('so do seeds, as the pen says', isLuring(null, ITEMS_BY_ID.get('seeds_carrot').block) && isLuring(null, ITEMS_BY_ID.get('seeds_potato').block));
+  ok('a tool, a wall block and an empty hand do not', !isLuring('axe', ITEMS_BY_ID.get('seeds_carrot').block) && !isLuring(null, 3) && !isLuring(null, null));
+}
+
 // --- animals at home -------------------------------------------------------------------
 {
   // The land of Age 6 (95 blocks each way) round one small settlement: a player who

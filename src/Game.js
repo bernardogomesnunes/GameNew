@@ -83,13 +83,14 @@ import { CrackView } from './render/CrackView.js';
 import { LEAVES, leafHeld, orphanLeaves } from './world/leafDecay.js';
 import { talkLine } from './config/talk.js';
 import { cubeSite, cubeDesign, WAY_OUT, CUBE_SIZE, CUBE_FLOOR } from './world/godCube.js';
-import { isFood, TOOL_FOR, ITEMS_BY_ID, itemName, BARE_HANDS, FRUITS, JAR_PORTIONS } from './config/items.js';
+import { isFood, TOOL_FOR, ITEMS_BY_ID, itemName, BARE_HANDS, JAR_PORTIONS } from './config/items.js';
 import { MAX_HUNGER } from './survival/Hunger.js';
 
 import { Jars, isJarItem, fillsJar } from './duilt/Jars.js';
 import { freshnessText } from './ui/freshness.js';
 import { MOBS_BY_ID } from './config/mobs.js';
-import { CROPS, cropOf } from './config/crops.js';
+import { cropOf } from './config/crops.js';
+import { isLuring } from './duilt/lures.js';
 import { Mobs, rayBox, surfaceAt } from './world/Mobs.js';
 import { Crowd, gatherCrowd } from './world/bodies.js';
 import { landmarksFor, PLACE_NAMES } from './world/landmarks.js';
@@ -220,8 +221,6 @@ const AUTOSAVE_INTERVAL_MS = 5 * 60_000, CHECKPOINT_INTERVAL_MS = 60_000;
 // blocks of walking is never a new biome. Desktop only anyway (see
 // Minimap.js's own note), so this is dead weight on a phone regardless.
 const MINIMAP_INTERVAL_MS = 500;
-// What a farm animal will follow you for. See Mobs.think.
-const LURES = new Set(['vegetables', ...FRUITS, ...CROPS.flatMap((c) => [c.produce, `seeds_${c.kind}`])]);
 /** How often planted crops are brought up to the stage their age says. */
 const CROP_TICK_SECONDS = 2;
 /** How near you come to a place, past its edge, to have found it. */
@@ -4467,7 +4466,7 @@ export class Game {
       this.tickPads(dt); // PAST-2
       this.tickSize(dt);
       this.tickCamp(dt); // PAST-1: before the animals move, so the roped one goes where the rope says
-      this.mobs.tick(dt * this.worldPace(), this.player.position, { lure: LURES.has(this.selectedItemId), look: { x: -Math.sin(this.player.yaw), z: -Math.cos(this.player.yaw) } });
+      this.mobs.tick(dt * this.worldPace(), this.player.position, { lure: isLuring(this.selectedItemId, this.selectedBlockId), look: { x: -Math.sin(this.player.yaw), z: -Math.cos(this.player.yaw) } });
       this.tamePens();
       if (this.world.gen) {
         this.world.gen.sky = this.skyOpen();
