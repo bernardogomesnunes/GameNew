@@ -133,6 +133,38 @@ ok('a tool hits harder than a fist', ['axe', 'pickaxe', 'shovel'].every((id) => 
   ok('walking out of range forgets it', (() => { mobs.tick(0.05, { x: 80 + 200, y: 5, z: 80 }); return mobs.list.length === 0; })());
 }
 
+// --- what leads an animal ---------------------------------------------------------------
+{
+  const { isLuring } = await import('../src/duilt/lures.js');
+  const { ITEMS_BY_ID } = await import('../src/config/items.js');
+  ok('carrots in the hand lead an animal', isLuring('vegetables', null) && isLuring('apple', 3));
+  // The hotbar holds a seed as the block it plants, with no item selected.
+  ok('so do seeds, as the pen says', isLuring(null, ITEMS_BY_ID.get('seeds_carrot').block) && isLuring(null, ITEMS_BY_ID.get('seeds_potato').block));
+  ok('a tool, a wall block and an empty hand do not', !isLuring('axe', ITEMS_BY_ID.get('seeds_carrot').block) && !isLuring(null, 3) && !isLuring(null, null));
+}
+
+// --- animals at home -------------------------------------------------------------------
+{
+  // The land of Age 6 (95 blocks each way) round one small settlement: a player who
+  // never leaves it must still meet animals, and none may arrive among the houses.
+  const { DuiltGame, HERD_GAP } = await import('../src/duilt/DuiltGame.js');
+  const homes = [{ region: { minX: 76, maxX: 84, minY: 5, maxY: 9, minZ: 76, maxZ: 84 } }];
+  const d = { structures: { list: () => homes }, jobs: { builds: [{ region: { minX: 95, maxX: 99, minZ: 76, maxZ: 80 } }] }, waiting: [] };
+  const near = (x, z) => DuiltGame.prototype.nearBuildings.call(d, x, z);
+  ok('beside a house is near a building', near(86, 80) && near(84 + HERD_GAP, 80));
+  ok('so is beside one going up', near(99 + HERD_GAP, 78));
+  ok('open land further off is not', !near(80, 84 + HERD_GAP + 1) && !near(40, 40));
+  const mobs = new Mobs({ world: plains(), rand: rng(5), avoid: near });
+  const at = [];
+  const make = mobs.make.bind(mobs);
+  mobs.make = (spec, x, y, z) => { at.push([x, z]); return make(spec, x, y, z); };
+  for (let i = 0; i < 20 * 60; i++) mobs.tick(0.05, { x: 80.5, y: 6, z: 80.5 });
+  ok(`a minute at home brings animals (${at.length})`, at.length > 0);
+  ok('none of them arrives among the houses', at.every(([x, z]) => !near(Math.floor(x), Math.floor(z))));
+  const src = (await import('node:fs')).readFileSync(new URL('../src/Game.js', import.meta.url), 'utf8');
+  ok('the game keeps herds off the buildings, and lets them onto your land', /avoid: \(x, z\) => [^\n]*nearBuildings\(x, z\)/.test(src));
+}
+
 // --- hunting -------------------------------------------------------------------------
 
 {

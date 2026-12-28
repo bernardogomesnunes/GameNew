@@ -142,6 +142,9 @@ const FARM_ROUND_FOOD = 5;
 
 const CLEAR_MACHINE = 'Leave the time machine clear. Move it a few blocks away.';
 
+/** Blocks a wild herd keeps from your buildings when it arrives. */
+export const HERD_GAP = 12;
+
 export class DuiltGame {
   constructor({ world, scene, bus, age = 1, sandbox = false }) {
     this.world = world;
@@ -795,6 +798,18 @@ export class DuiltGame {
   }
 
   // ---- designs waiting to count ----
+
+  /**
+   * Whether (x, z) is within HERD_GAP blocks of a building, one going up or
+   * one waiting to be claimed. Wild animals come no nearer than that. It was
+   * the whole of your land once: by Age 6 the border is 95 blocks out and
+   * animals come at most 60 from you, so none ever came to anybody at home,
+   * and until Age 10 there is no leaving.
+   */
+  nearBuildings(x, z, gap = HERD_GAP) {
+    const near = (r) => !!r && x >= r.minX - gap && x <= r.maxX + gap && z >= r.minZ - gap && z <= r.maxZ + gap;
+    return this.structures.list().some((s) => near(s.region)) || this.jobs.builds.some((b) => near(b.region)) || this.waiting.some((w) => near(w.region));
+  }
 
   /**
    * A design you put down that wasn't a building yet — a granary with no

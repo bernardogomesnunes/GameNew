@@ -62,8 +62,8 @@ const PET_RADIUS = 7, PET_ALT = 7;
 
 export class Mobs {
   /**
-   * @param avoid  (x, z) => true where nothing should spawn — your own
-   *               settlement, so a herd doesn't appear in the middle of it.
+   * @param avoid  (x, z) => true where nothing should spawn: close to your
+   *               buildings, so a herd doesn't appear between the houses.
    */
   constructor({ world, rand = Math.random, avoid = null, cap = CAP, onBite = null, onBreath = null, onPetBreath = null, onBurn = null }) {
     this.world = world;

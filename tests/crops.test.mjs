@@ -121,7 +121,8 @@ ok('and forgotten when broken', /this\.duilt\.crops\.remove\(c\.x, c\.y, c\.z\)/
 ok('the game grows its crops as it runs', /this\.growCrops\(dt\)/.test(game) && /this\.duilt\.crops\.grow\(this\.world\)/.test(game));
 ok('no mixed seeds any more (backlog batch 2)', !/plantMixed/.test(game));
 ok('taking the soil away takes the crop with it', /withUprooted\(this\.with(Bed|Door)Halves/.test(game));
-ok('animals follow you holding any of it', CROPS.every((c) => game.includes('c.produce, `seeds_${c.kind}`')));
+const { isLuring } = await import('../src/duilt/lures.js');
+ok('animals follow you holding any of it', CROPS.every((c) => isLuring(c.produce, null) && isLuring(null, ITEMS_BY_ID.get(`seeds_${c.kind}`).block)));
 
 // --- the icons -------------------------------------------------------------------
 
