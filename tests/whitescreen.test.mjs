@@ -46,7 +46,7 @@ ok('normals are a byte each, not a float', any.attributes.normal.array instanceo
 ok('the texture layer is a byte', any.attributes.layer.array instanceof Uint8Array);
 
 const game = (readFileSync(new URL('../src/Game.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/game/GameSave.js', import.meta.url), 'utf8'));
-ok('the game asks for deep meshes only within DEEP_RANGE', /this\.mesher\.deepNear = \(chunk\) => this\.chunkDistSq\(chunk\) <= DEEP_RANGE \* DEEP_RANGE;/.test(game));
+ok('the game asks for deep meshes only within DEEP_RANGE (all of the god\'s cube, inside it)', /this\.mesher\.deepNear = \(chunk\) => this\.chunkDistSq\(chunk\) <= this\.deepRange \*\* 2;/.test(game));
 ok('and keeps them following you, frame by frame', /runStreamingWork\([^;]*\);\s*this\.updateDeep\(\);/.test(game));
 
 // --- and if it happens anyway: saved, and said ------------------------------------------

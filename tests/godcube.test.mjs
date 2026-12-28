@@ -148,4 +148,9 @@ ok('on a phone, a tap puts down the copy once one\'s picked', /if \(item === 'go
 // His name is the one everybody uses for him ("Beat the dark god, the stone god" was what the message said).
 ok('the god goes by the name in the tales', game.includes('name: WANDERERS[kind].noun, facing: 0') && WANDERERS.dark_god.noun === 'the stone god' && WANDERERS.white_god.noun === 'the sky god');
 
+// A sealed hall counts as a cave, drawn from 80 blocks: there was blue sky behind the god, 90 off.
+ok('the whole cube is drawn before you see it', /this\.drawCube\(site\);\s*this\.tellMoment\(god/.test(game) && /drawCube\(site\) \{[\s\S]{0,700}this\.mesher\.rebuild\(this\.world, chunk\);/.test(game));
+
+ok('  walls and all, corner to corner', /const CUBE_RANGE = Math\.ceil\(CUBE_SIZE \* Math\.SQRT2\);/.test(game) && /get deepRange\(\) \{ return this\.cube \? CUBE_RANGE : DEEP_RANGE; \}/.test(game) && !/DEEP_RANGE \* DEEP_RANGE/.test(game));
+
 process.exit(f ? 1 : 0);

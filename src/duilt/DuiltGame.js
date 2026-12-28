@@ -230,6 +230,9 @@ export class DuiltGame {
     this.heard = new Set(); // the tales you've been told (config/tales.js)
     // The Stone path's end: the Sky King brought down (world/skyKingdom.js).
     this.skyFallen = false;
+    /** The path's ending was told; and the last Age is done, its page shown. Saved, so neither comes back at every load. */
+    this.ended = false;
+    this.finished = false;
     /** IMP-31: whether the Sky King has given his gifts. */
     this.skyGift = false;
     // The Sky side's own story: captives freed, peace, the Sky King's visit (SkyPath.js).
@@ -1553,7 +1556,10 @@ export class DuiltGame {
       if (this.ring === 'black' && !this.skyFallen) return null;
       if (!this.finished) {
         this.finished = true;
-        this.bus?.emit('duilt:won', { age: this.age, structures: this.structures.list().length });
+        // `told`: the path's ending was shown when the war was won, Ages ago — only the page now.
+        const told = this.ended;
+        this.ended = true;
+        this.bus?.emit('duilt:won', { age: this.age, structures: this.structures.list().length, told });
       }
       return null;
     }
@@ -1666,8 +1672,9 @@ export class DuiltGame {
 
   /** The Ten Rounds won: the Sky path's end, told whatever age you're at (once). */
   endWhitePath() {
-    if (this.sandbox || this.finished) return false;
-    this.finished = true;
+    if (this.sandbox || this.ended) return false;
+    this.ended = true;
+    if (this.won) this.finished = true;
     this.bus?.emit('duilt:won', { path: 'white' });
     return true;
   }
@@ -1682,8 +1689,9 @@ export class DuiltGame {
     this.skyWar.attack = null;
     this.holdSky();
     // The Stone path's end, whatever age you're at: the ending tells it.
-    if (!this.sandbox && !this.finished) {
-      this.finished = true;
+    if (!this.sandbox && !this.ended) {
+      this.ended = true;
+      if (this.won) this.finished = true;
       this.bus?.emit('duilt:won', { path: 'dark' });
     }
     this.checkAgeAdvance();
@@ -3418,6 +3426,8 @@ export class DuiltGame {
       studying: this.studying,
       armouryStudy: this.armouryStudy,  // PLAY-12
       skyFallen: this.skyFallen || undefined,
+      ended: this.ended || undefined,
+      finished: this.finished || undefined,
       skyGift: this.skyGift || undefined,
       skyPath: this.skyPath.toJSON(),
       // CRAFT-9 part 4: written by every save from now on, so the gift on load comes once.
@@ -3639,6 +3649,9 @@ export class DuiltGame {
     installEmergingPlaces(this.world.gen, this.emergingPlaces);
     this.war.loadJSON(data.war);
     this.skyWar.loadJSON(data.skyWar);
+    // An older save has neither flag: a path at its end has had its ending told.
+    this.ended = data.ended === true || !!endingFor(this);
+    this.finished = data.finished === true;
     this.defenders.loadJSON(data.defenders, { battle: !!this.battle });  // PLAY-12: marches need rivals
     this.army.loadJSON(data.army);
     // A world already at the last age from before there was a war: it starts now.
