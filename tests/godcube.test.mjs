@@ -148,4 +148,7 @@ ok('on a phone, a tap puts down the copy once one\'s picked', /if \(item === 'go
 // His name is the one everybody uses for him ("Beat the dark god, the stone god" was what the message said).
 ok('the god goes by the name in the tales', game.includes('name: WANDERERS[kind].noun, facing: 0') && WANDERERS.dark_god.noun === 'the stone god' && WANDERERS.white_god.noun === 'the sky god');
 
+// Its walls came a chunk a frame, the far one last: 4 seconds of blue sky behind the god.
+ok('the whole cube is drawn before you see it', /this\.drawCube\(site\);\s*this\.tellMoment\(god/.test(game) && /drawCube\(site\) \{[\s\S]{0,700}this\.mesher\.rebuild\(this\.world, chunk\);/.test(game));
+
 process.exit(f ? 1 : 0);

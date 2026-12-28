@@ -63,7 +63,7 @@ ok('the island yielded to its chains: that one', endingFor({ ring: 'black', skyF
 
 ok('a new Duilt world opens on the intro, and the welcome after it', /if \(mode === DUILT && !battle\) this\.ui\.story\.play\(INTRO, \{ onDone: welcome \}\);\s*else welcome\(\);/.test(game));
 ok('not over the story: pointer lock waits for it', /requestPointerLock\(\) \{\s*\/\/[^\n]*\n\s*if \(this\.ui\.story\?\.open\) return;/.test(game));
-ok('a path\'s end plays its ending, then what you built', /this\.bus\.on\('duilt:won', \(\) => \{\s*const which = endingFor\(this\.game\.duilt\);[\s\S]{0,120}this\.story\.play\(ENDINGS\[which\], \{ last: 'Continue', onDone: \(\) => this\.openPanel\('panel-finish'\) \}\);/.test(ui));
+ok('a path\'s end plays its ending, then what you built', /this\.bus\.on\('duilt:won', \(\{ told \} = \{\}\) => \{\s*const which = told \? null : endingFor\(this\.game\.duilt\);[\s\S]{0,120}this\.story\.play\(ENDINGS\[which\], \{ last: 'Continue', onDone: \(\) => this\.openPanel\('panel-finish'\) \}\);/.test(ui));
 ok('the Ten Rounds won ends the Sky path there and then', /The Stone army is broken[\s\S]{0,300}d\.endWhitePath\(\);/.test(game));
 ok('pixel art, scaled up blocky', /\.story-art \{[\s\S]{0,200}image-rendering: pixelated/.test(css));
 
@@ -71,8 +71,16 @@ ok('pixel art, scaled up blocky', /\.story-art \{[\s\S]{0,200}image-rendering: p
   const events = [];
   const bus = { emit: (e, d) => events.push([e, d]), on() {} };
   const g = new DuiltGame({ world: new World({ sizeX: 32, sizeZ: 32, height: 32 }), scene: new THREE.Scene(), bus });
-  ok('the Sky path\'s end is told once', g.endWhitePath() && !g.endWhitePath() && g.finished
+  ok('the Sky path\'s end is told once', g.endWhitePath() && !g.endWhitePath() && g.ended
     && events.filter(([e, d]) => e === 'duilt:won' && d?.path === 'white').length === 1);
+  // The flag was never saved: a finished world told its ending again at every load.
+  const again = (data) => { const n = new DuiltGame({ world: new World({ sizeX: 32, sizeZ: 32, height: 32 }), scene: new THREE.Scene(), bus }); n.loadJSON(data); return n; };
+  const saved = JSON.parse(JSON.stringify(g.toJSON()));
+  ok('  and stays told after a save and a load', again(saved).ended && !again(saved).endWhitePath());
+  g.finished = true;
+  ok('  as the last Age\'s own page does', again(JSON.parse(JSON.stringify(g.toJSON()))).finished === true);
+  const old = JSON.parse(JSON.stringify(g.toJSON())); delete old.ended; delete old.finished; old.war = { ...old.war, stage: 'won' };
+  ok('  an older save with the war won counts as told', again(old).ended && !again(old).finished);
   const sandbox = new DuiltGame({ world: new World({ sizeX: 32, sizeZ: 32, height: 32 }), scene: new THREE.Scene(), bus, sandbox: true });
   ok('never in Creative', !sandbox.endWhitePath());
 }

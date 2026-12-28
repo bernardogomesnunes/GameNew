@@ -1819,9 +1819,28 @@ export class Game {
     p.set(at.x, at.y, at.z);
     this.player.velocity?.set?.(0, 0, 0);
     this.player.yaw = 0;
+    this.drawCube(site);
     this.tellMoment(god === 'dark' ? 'cube_dark' : 'cube_white');
     this.ui?.toast({ kind: 'story', title: god === 'dark' ? "The stone god's cube" : "The sky god's cube", body: 'Beat him — or take his stash from the altar and get back to the way out alive.', duration: 8000 });
     this.editedAt = Date.now();
+  }
+
+  /**
+   * All of the cube drawn before you see it. Left to the queue, its walls came
+   * a chunk a frame, the far one last: the hall stood open to a blue sky for
+   * the first seconds of the fight. Coming in is a cut, so a short wait is hidden there.
+   */
+  drawCube(site) {
+    const c0x = Math.floor(site.x / CHUNK_SIZE), c1x = Math.floor((site.x + CUBE_SIZE - 1) / CHUNK_SIZE);
+    const c0z = Math.floor(site.z / CHUNK_SIZE), c1z = Math.floor((site.z + CUBE_SIZE - 1) / CHUNK_SIZE);
+    for (let cx = c0x; cx <= c1x; cx++) {
+      for (let cz = c0z; cz <= c1z; cz++) {
+        const chunk = this.world.getChunk(cx, cz);
+        if (!chunk) continue;
+        this.remeshQueue.delete(chunk);
+        this.mesher.rebuild(this.world, chunk);
+      }
+    }
   }
 
   /** Out through the way out — only once the god's beaten, or his stash taken. */
