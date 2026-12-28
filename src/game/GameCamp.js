@@ -80,7 +80,7 @@ export function endTug(how) {
   m.tugged = false; m.target = null; m.speed = 0;
   if (how === 'caught') {
     m.led = true;
-    this.led = m;
+    this.led = m; this.ledFor = 0; this.ledBest = Infinity;
     this.duilt.skills.record('foraging', 5);
     this.sound?.lift?.();
     const pen = this.duilt.campBuilding('dino_pen');
@@ -175,13 +175,14 @@ export function tickLed(dt) {
     return;
   }
   const dx = p.x - m.x, dz = p.z - m.z, d = Math.hypot(dx, dz) || 1;
-  if (d > LOST) {
+  if (d > LOST * 2) {
     this.freeLed();
     return void this.ui.toast({ kind: 'xp', title: `The ${nameOf(m)} slipped the rope`, body: 'You went too far from it.' });
   }
   const heel = HEEL + spec.body.l / 2;
   if (d < (this.ledBest ?? Infinity) - 0.4 || d < heel + 1) { this.ledBest = d; this.ledFor = 0; } else this.ledFor = (this.ledFor ?? 0) + dt;
-  if (this.ledFor > STUCK && d > heel + 1) {
+  // Held up behind a trunk or a post while you walk on: a taut rope brings it up behind you.
+  if (d > LOST - 4 || (this.ledFor > STUCK && d > heel + 1)) {
     const back = this.player.yaw ?? 0, x = p.x + Math.sin(back) * heel, z = p.z + Math.cos(back) * heel;
     const y = this.mobs.groundAt(x, z, p.y + 2, spec);
     if (y != null) { m.x = x; m.z = z; m.y = y; m.vy = 0; m.target = null; m.detour = 0; }
