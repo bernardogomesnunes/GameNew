@@ -51,6 +51,6 @@ ok('with no lift at the chain\'s end, it goes nowhere', Game.prototype.chainLift
 ok('and with no chain at all', Game.prototype.chainLift.call(fake, 5, 1, 9) === null);
 ok('Place on one rides it — an anchor tower\'s as before, else your own chain, else it says how', /const own = this\.chainLift\(x, y, z\);\s*if \(!own\) return void this\.ui\?\.toast\(\{ kind: 'xp', title: 'It goes nowhere yet'/.test(game));
 ok('its hint says where it goes', /lift\.tower \? \(lift\.up \? 'up to the Sky Kingdom' : 'down to the ground'\) : \(lift\.up \? 'up the chain' : 'down the chain'\)/.test(game));
-ok('tapping a lift\'s hint rides it — never the "What is this?" claim panel', /this\.hintUses = \(!!swing \|\| !!lift\) && !onBuilding;/.test(game) && /\(!swing && !sapling && !lift\) \|\| !!onBuilding/.test(game));
+ok('tapping a lift\'s hint rides it — never the "What is this?" claim panel', /this\.hintUses = \(!!swing \|\| !!lift\) && !onBuilding;/.test(game) && /\(!swing && !sapling && !lift && hit\?\.block !== TELEPORT_PAD\) \|\| !!onBuilding/.test(game));
 
 process.exit(f ? 1 : 0);

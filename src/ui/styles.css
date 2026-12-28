@@ -2889,4 +2889,4 @@ body.touch #ctl-pad { display: flex; }
 }
 
 /* PAST-2: Slow Time, a cold edge round the picture while it lasts. */
-body.slow-time::after { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 1; box-shadow: inset 0 0 90px 18px rgba(70, 110, 255, 0.5); }
+body.slow-time #game-canvas-root::after { content: ''; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 90px 18px rgba(70, 110, 255, 0.5); }

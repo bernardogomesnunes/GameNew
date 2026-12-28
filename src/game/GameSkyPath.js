@@ -194,8 +194,8 @@ export function showSkyVisit(dt) {
   const want = v.stage === 'here' ? 0 : 1;
   v.light = v.stage === 'coming' && v.light == null ? 1 : Math.max(0, Math.min(1, (v.light ?? 0) + Math.sign(want - (v.light ?? 0)) * dt * 0.8));
   const [a, b] = [v.people[1] ?? v.king, v.people[2] ?? v.king], k = v.king;
-  this.skyBeam ??= new LightBeam(this.scene, { colour: 0xffe2a0 });
-  this.skyBeam.show(dt, { x: k.x, y: k.landsAt, z: k.z, width: 5.2, height: FROM_UP + 14, strength: v.light * 0.8 });
+  this.skyBeam ??= new LightBeam(this.scene, { colour: 0xffc765 });
+  this.skyBeam.show(dt, { x: k.x, y: k.landsAt, z: k.z, width: 5.2, height: FROM_UP + 14, strength: v.light * 0.28 });
   this.skyCloud ??= new CloudStep(this.scene);
   this.skyCloud.show(dt, { x: k.x, y: Math.max(k.y, k.landsAt + 0.02), z: k.z, turn: Math.atan2(-(b.z - a.z), b.x - a.x), size: v.light });
 }

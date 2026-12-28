@@ -2535,7 +2535,7 @@ export class Game {
     // Your markets' goblins, and a living city's merchants while they'll
     // still deal with you.
     const list = [...(this.duilt?.marketTraders() ?? []),
-      ...(this.wanderers?.list.filter((p) => (p.kind === 'merchant' || p.trader === 'iris') && p.trader && !p.dead && !p.angry && !(p.fear > 0)) ?? [])];
+      ...(this.wanderers?.list.filter((p) => (p.trader === 'iris' || p.kind === 'merchant' && p.trader) && !p.dead && !p.angry && !(p.fear > 0)) ?? [])];
     if (!list.length) return null;
     const eye = this.player.eyePosition(), dir = this.player.lookDirection();
     const found = this.wanderView.pickAt(list, eye, dir, REACH);
@@ -4737,6 +4737,7 @@ export class Game {
         onSkyKing: () => this.skyKingDown(),
         onRoyal: () => this.ui?.toast({ kind: 'challenge', title: 'A royal guard runs to the King\'s side', body: 'There are always two beside him while he lives — be quick, or bring your army.' }),
       });
+      this.backInTheFuture(); // PAST-2
     }
     if (this.duilt) this.duilt.dodging = () => (this.player?.dodgeTime ?? 0) > 0; // LAUNCH-35
     this.wanderers.hardness = () => this.duilt?.hardness ?? hardnessOf();
@@ -4927,6 +4928,7 @@ export class Game {
       const spec = WANDERERS[stranger.kind];
       const fights = spec.hp && !spec.flees && this.wanderers.hostileOf(stranger);
       this.ui?.setPersonHint(stranger.name, spec.flees && stranger.fear > 0 ? `${spec.noun} — running from you`
+        : stranger.trader === 'iris' ? `${TRADERS_BY_ID.get('iris').trade.toLowerCase()} for amber — ${this.ui?.isTouch ? 'tap' : 'right click'} to trade`
         : stranger.kind === 'merchant' && stranger.trader && !stranger.angry ? `${(TRADERS_BY_ID.get(stranger.trader)?.trade ?? 'goods').toLowerCase()} for coins — ${this.ui?.isTouch ? 'tap' : 'right click'} to trade`
         : !fights ? `${spec.about}${TALKERS.has(stranger.kind) && !stranger.freed ? ` · ${this.ui?.isTouch ? 'tap' : 'right click'} to ${stranger.kind === 'captive' ? 'free' : 'talk'}` : ''}`
         : stranger.hp <= spec.fleeBelow ? `${spec.noun} — running for it`
@@ -4942,9 +4944,7 @@ export class Game {
     if (trader) {
       this.hoverBox.visible = false;
       const spec = TRADERS_BY_ID.get(trader.trader);
-      this.ui?.setPersonHint(`${trader.name} the trader`, spec?.currency === 'amber'
-        ? `${spec.trade.toLowerCase()} for amber — ${this.ui?.isTouch ? 'tap' : 'right click'} to trade`
-        : `${spec?.trade.toLowerCase() ?? 'goods'} for coins — ${this.ui?.isTouch ? 'tap' : 'right click'} to trade`);
+      this.ui?.setPersonHint(`${trader.name} the trader`, `${spec?.trade.toLowerCase() ?? 'goods'} for coins — ${this.ui?.isTouch ? 'tap' : 'right click'} to trade`);
       return;
     }
     // Your guardian.
@@ -5055,7 +5055,7 @@ export class Game {
           + (onBuilding.locked === false ? ' · unlocked' : '')
       : waiting
         ? `${STRUCTURES_BY_ID.get(waiting.type)?.name ?? 'Building'} · not working yet — ${waiting.reason}`
-        : null, { manage: waiting ? 'see why' : ((!swing && !sapling && !lift) || !!onBuilding) });
+        : null, { manage: waiting ? 'see why' : ((!swing && !sapling && !lift && hit?.block !== TELEPORT_PAD) || !!onBuilding) });
     // The single block under the crosshair, except while a roof is queued —
     // there the whole building is highlighted and one more box on top of it is
     // just noise.

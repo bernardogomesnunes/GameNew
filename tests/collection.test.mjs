@@ -5,7 +5,7 @@ import { ITEMS_BY_ID, ITEM_FOR_BLOCK, FRUITS, ANY_FRUIT } from '../src/config/it
 import { LEAF_DROPS, OAK_DROPS } from '../src/duilt/DuiltGame.js';
 import { RECIPES } from '../src/config/recipes.js';
 import { BLOCKS } from '../src/config/blocks.js';
-import { TRADERS, CITY_TRADERS } from '../src/config/traders.js';
+import { TRADERS, CITY_TRADERS, FUTURE_TRADER } from '../src/config/traders.js';
 import { LOOT } from '../src/duilt/Loot.js';
 import { STRUCTURES } from '../src/config/structures.js';
 import { WANDERERS } from '../src/config/wanderers.js';
@@ -29,7 +29,7 @@ const ui = readFileSync(new URL('../src/ui/UIManager.js', import.meta.url), 'utf
 const source = new Set(['fireflies']); // caught in a jar at night (Game.catchFireflies)
 for (const r of RECIPES) if (r.output?.id) source.add(r.output.id);
 for (const b of BLOCKS) { if (b.drops) source.add(b.drops); const it = ITEM_FOR_BLOCK.get(b.id); if (it) source.add(it); }
-for (const t of [...TRADERS, ...CITY_TRADERS]) for (const [id] of t.goods) source.add(id);
+for (const t of [...TRADERS, ...CITY_TRADERS, FUTURE_TRADER]) for (const [id] of t.goods) source.add(id);
 for (const l of Object.values(LOOT)) for (const [id] of l.items) source.add(id);
 for (const s of STRUCTURES) { for (const id of Object.keys(s.produces ?? {})) source.add(id); for (const t of s.tiers ?? []) for (const id of Object.keys(t.produces ?? {})) source.add(id); }
 for (const w of Object.values(WANDERERS)) for (const id of Object.keys(w.drops ?? {})) source.add(id);

@@ -291,6 +291,7 @@ Generated from the current recipe registry by `node scripts/update-wiki.mjs`. Co
 | Recipe / result | Ingredients | Reusable tools | Age | Condition |
 | --- | --- | --- | --- | --- |
 | Time Machine → 1 Time Machine | 24 Iron Ingot, 8 Gold Ingot, 10 Glass, 2 Diamond, 2 Ruby | — | 11 | — |
+| Teleport Pad → 1 Teleport Pad | 2 Steel Panel, 1 Neon Cyan, 4 Amber | — | 11 | Read the Future Archive first |
 | Pavement → 4 Pavement | 2 Stone | — | 11 | Read the Future Archive first |
 | Asphalt → 4 Asphalt | 3 Gravel, 1 Coal | — | 11 | Read the Future Archive first |
 | Tinted Glass → 2 Tinted Glass | 2 Glass, 1 Iron Ingot | — | 11 | Read the Future Archive first |

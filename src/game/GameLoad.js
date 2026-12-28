@@ -211,7 +211,6 @@ export function loadFromData(data, { silent } = {}) {
     }
   }
   this.outOfSavedCube();
-  this.backInTheFuture(); // PAST-2
   if (sandbox) this.duilt.grantCreativeKit();
   // CRAFT-9 part 4: an older world past Age 3 was given a Mason's Bench on load.
   if (this.duilt.gifted && this.ui) setTimeout(() => this.ui.toast({ kind: 'challenge', title: "A Mason's Bench, in your bag",

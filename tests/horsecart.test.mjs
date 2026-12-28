@@ -83,7 +83,7 @@ ok('you never hunt your own horse', /if \(mob\.owned\) return true;/.test(game))
 const ui = readFileSync(new URL('../src/ui/DuiltUI.js', import.meta.url), 'utf8');
 ok('the cart panel says Cart and has Ride', /summary\.mount \? 'Cart'/.test(ui) && /data-store-ride>Ride the horse</.test(ui));
 const pc = readFileSync(new URL('../src/player/PlayerController.js', import.meta.url), 'utf8');
-ok('you sit up high', /EYE_HEIGHT \+ this\.seatHeight/.test(pc));
+ok('you sit up high', /EYE_HEIGHT \* this\.size \+ this\.seatHeight/.test(pc));
 
 // --- the cart, drawn ---------------------------------------------------------------------
 const scene = new THREE.Scene();

@@ -107,6 +107,9 @@ export const JOB_OUTFITS = {
   hauler: { name: 'Carrier', vest: 0x7a5a3a, hat: 'cap', hatColour: 0x5a4030, tool: 'sack' },
 };
 
+/** PAST-2: Iris wears amber, so you find her among the others on the Future's plaza. */
+export const STALL_OUTFITS = { iris: { name: 'Iris', vest: 0xf2a83c, hat: 'cap', hatColour: 0xf2a83c } };
+
 /** The job a building gives the villager working it (config/structures.js ids). */
 export const JOB_FOR_BUILDING = {
   forest: 'woodcutter', farm: 'farmer', village: 'farmer', quarry: 'miner', mine: 'miner',

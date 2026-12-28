@@ -31,9 +31,11 @@ export function tickSize(dt) {
 export function tickPads(dt) {
   const d = this.duilt;
   if (!d) return;
+  // From inside, the light would hide the world: under half of it, seen with your own eyes.
+  const dim = (this.player.view ?? 'first') === 'first' ? 0.4 : 1;
   if (this.padGlow > 0) {
     this.padGlow -= dt;
-    this.padBeam.show(dt, { ...this.padAt, strength: Math.max(0, this.padGlow / AFTERGLOW) });
+    this.padBeam.show(dt, { ...this.padAt, strength: dim * Math.max(0, this.padGlow / AFTERGLOW) });
     if (this.padGlow <= 0) this.padBeam.hide();
   }
   if (!d.pads.list.length) return;
@@ -52,7 +54,7 @@ export function tickPads(dt) {
   if (!(this.padFor > 0)) this.sound?.lift?.();
   this.padFor = (this.padFor ?? 0) + dt;
   this.padBeam ??= new LightBeam(this.scene);
-  this.padBeam.show(dt, { x: pad.x + 0.5, y: pad.y + 0.1, z: pad.z + 0.5, width: 0.92, height: 3.4, strength: Math.min(1, this.padFor / PAD_CHARGE) });
+  this.padBeam.show(dt, { x: pad.x + 0.5, y: pad.y + 0.1, z: pad.z + 0.5, width: 0.92, height: 3.4, strength: dim * Math.min(1, this.padFor / PAD_CHARGE) });
   if (this.padFor >= PAD_CHARGE) this.stepThrough(pad, to);
 }
 
@@ -67,7 +69,6 @@ export function stepThrough(from, to) {
   this.padSpent = true;
   this.padGlow = AFTERGLOW;
   this.padAt = { x: at.x, y: at.y, z: at.z, width: 0.92, height: 3.4 };
-  this.padBeam?.show(0, { ...this.padAt, strength: 1 });
   this.editedAt = Date.now();
 }
 
