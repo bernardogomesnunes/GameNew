@@ -97,7 +97,25 @@ ok('their creatures: shades for the stone god, seraphs for the white', WANDERERS
   const back = new DuiltGame({ world: new World({ sizeX: 16, sizeZ: 16, height: 16 }), scene: new THREE.Scene(), bus: null });
   back.loadJSON(JSON.parse(JSON.stringify({ ...b.toJSON(), cube: { beaten: true, stash: true, inside: true, back: { x: 1, y: 2, z: 3 } } })));
   ok('kept with the world — and saved inside, you come back out where you went in', back.cube.beaten && back.cube.stash && back.cube.back?.y === 2
-    && /if \(this\.duilt\.cube\?\.back\)/.test(game));
+    && /this\.outOfSavedCube\(\);/.test(readFileSync(new URL('../src/game/GameLoad.js', import.meta.url), 'utf8')));
+}
+
+{ // Saved in there and opened again: out where you went in. It never happened: the check ran before the save was read.
+  const { Game } = await import('../src/Game.js');
+  const gen = { heightAt: () => 60 };
+  const site = cubeSite(gen, { x: 10, z: 20 });
+  const load = (cube, pos) => {
+    const g = Object.create(Game.prototype);
+    const position = { ...pos, set(x, y, z) { Object.assign(this, { x, y, z }); } };
+    Object.assign(g, { cube: { old: true }, world: { gen }, respawnPoint: () => ({ x: 1, y: 2, z: 3 }), player: { position },
+      duilt: { cube, territory: { centreX: 10, centreZ: 20 } } });
+    g.outOfSavedCube();
+    return [position.x, position.y, position.z].join();
+  };
+  const inside = { x: site.x + 50, y: CUBE_FLOOR + 1, z: site.z + 90 };
+  ok('a world saved in the cube opens where you went in', load({ entered: true, back: { x: 8, y: 9, z: 10 } }, inside) === '8,9,10');
+  ok('one already shut in there opens at home', load({ entered: true }, inside) === '1,2,3');
+  ok('and nobody else is moved', load({ entered: true }, { x: 5, y: 60, z: 6 }) === '5,60,6' && load({}, { x: 5, y: 170, z: 6 }) === '5,170,6');
 }
 
 { // Beaten in there: you wake at home and are out of it. It stayed "inside", and the next load put you where you went in.

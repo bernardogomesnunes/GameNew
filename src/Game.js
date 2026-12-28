@@ -82,7 +82,7 @@ import { LAVA_PER_SECOND, fallDamage } from './survival/Health.js';
 import { CrackView } from './render/CrackView.js';
 import { LEAVES, leafHeld, orphanLeaves } from './world/leafDecay.js';
 import { talkLine } from './config/talk.js';
-import { cubeSite, cubeDesign, WAY_OUT, CUBE_SIZE } from './world/godCube.js';
+import { cubeSite, cubeDesign, WAY_OUT, CUBE_SIZE, CUBE_FLOOR } from './world/godCube.js';
 import { isFood, TOOL_FOR, ITEMS_BY_ID, itemName, BARE_HANDS, FRUITS, JAR_PORTIONS } from './config/items.js';
 import { MAX_HUNGER } from './survival/Hunger.js';
 
@@ -1554,14 +1554,7 @@ export class Game {
     // game is taking too long to load").
     if (sandbox && !title) this.duilt.grantCreativeKit();
     if (battle) { this.duilt.battle = new Rivals(); this.duilt.battle.localAI = localAI; this.world.gen.battle = true; }
-    // Saved inside the god's cube: back out where you went in.
-    if (this.duilt.cube?.back) {
-      const b = this.duilt.cube.back;
-      this.player.position.set(b.x, b.y, b.z);
-      this.duilt.cube.inside = false;
-      delete this.duilt.cube.back;
-    }
-    else if (!title) this.duilt.grantStartingKit();
+    if (!title) this.duilt.grantStartingKit();
     // Every new world starts in the morning.
     if (this.dayCycle) this.dayCycle.time = MORNING;
     // After the rules exist, not before: this reads the border off `duilt`,
@@ -1851,6 +1844,26 @@ export class Game {
     if (d) { d.cube.inside = false; delete d.cube.back; }
     this.cube = null;
     this.editedAt = Date.now();
+  }
+
+  /**
+   * A world saved inside the cube opens where you went in. Nobody is in the cube after a
+   * load, its walls don't break and its way out asks for a beaten god: anyone left in there
+   * was shut in for good. A save from while that was so has no `back`: home, then.
+   */
+  outOfSavedCube() {
+    const d = this.duilt, p = this.player.position;
+    this.cube = null;
+    if (!d) return;
+    let back = d.cube.back;
+    if (!back && d.cube.entered && p.y >= CUBE_FLOOR) {
+      const s = cubeSite(this.world.gen, { x: d.territory.centreX, z: d.territory.centreZ });
+      if (p.x >= s.x && p.x <= s.x + CUBE_SIZE && p.z >= s.z && p.z <= s.z + CUBE_SIZE) back = this.respawnPoint();
+    }
+    if (!back) return;
+    p.set(back.x, back.y, back.z);
+    d.cube.inside = false;
+    delete d.cube.back;
   }
 
   /** Every frame: has the god fallen? */
