@@ -37,7 +37,9 @@ ok('the names fit a card heading', MENU.every((m) => m.name.length <= 20));
 // --- every card goes somewhere ----------------------------------------------
 
 for (const m of MENU) {
-  if (m.opens) {
+  if (m.asks) {
+    ok(`${m.id} asks with a card the menu knows`, ui.includes(`def?.asks === '${m.asks}'`));
+  } else if (m.opens) {
     ok(`${m.id} opens a panel that exists`, PANELS_BY_ID.has(m.opens));
   } else {
     // Rendered inside the menu, so the markup has to carry it — with a way back.
@@ -65,7 +67,8 @@ ok('the goals are not a settings card', !MENU_BY_ID.has('menu-achievements'));
   const plain = menuFor({ cloud: true });
   // PLAY-3 (owner, 22 November): Files left Settings.
   ok('settings holds the notifications, the world, the graphics and the controls',
-    plain.map((m) => m.id).join() === 'menu-notices,menu-world,menu-graphics,menu-controls,menu-reading,menu-profile');
+    plain.map((m) => m.id).join() === 'menu-notices,menu-world,menu-graphics,menu-controls,menu-reading,menu-problem,menu-profile');
+  ok('a games site, which allows no other servers, has no report card', !menuFor({ server: false }).some((m) => m.id === 'menu-problem'));
   // The switch has one thing behind it now: the showcase, a workshop tool
   // for judging how the game looks (docs/history/plan-look-and-sound.md, section 1).
   ok('and none of it is behind a switch any more', plain.every((m) => !m.dev));
