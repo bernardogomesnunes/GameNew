@@ -51,7 +51,7 @@ const SWIM_SLOW = 0.6;      // how much of its speed an animal keeps in water
 
 const LEAVES = new Set([5, 42, 44, 517]);
 /** The trunks of wild trees. */
-const TRUNKS = new Set([4, 41, 43]);
+const TRUNKS = new Set([4, 41, 43, 632]);
 
 /** IMP-45: how often nests are looked at, how near you must be, and how long a fallen nest's dragon takes to come back. */
 const NEST_EVERY = 3, NEST_NEAR = 160, NEST_RESPAWN_MS = 20 * 60 * 1000;
@@ -105,7 +105,7 @@ export class Mobs {
     let kept = 0;
     for (let i = 0; i < list.length; i++) {
       const m = list[i];
-      if (!m.dead && (m.penId || m.owned || m.still || Math.hypot(m.x - player.x, m.z - player.z) < DESPAWN)) list[kept++] = m;
+      if (!m.dead && (m.penId || m.owned || m.still || m.led || Math.hypot(m.x - player.x, m.z - player.z) < DESPAWN)) list[kept++] = m;
     }
     list.length = kept;
     this.sinceNests += dt;
@@ -193,7 +193,7 @@ export class Mobs {
     const about = this.kindsAbout();
     const free = this.list.filter((m) => {
       const spec = MOBS_BY_ID.get(m.type);
-      return spec && !spec.flies && !m.nest && !m.penId && !m.owned && !m.still && !m.ridden && !m.follow && !m.chasing
+      return spec && !spec.flies && !m.nest && !m.penId && !m.owned && !m.still && !m.ridden && !m.follow && !m.led && !m.tugged && !m.chasing
         && !m.dead && !(m.dying > 0) && !(m.angryFor > 0) && !(m.burning > 0) && !(m.frozen > 0) && m.hp >= spec.hp
         && Math.hypot(m.x - player.x, m.z - player.z) > LEAVE_MIN && !(look && this.inView(m.x, m.z, player, look));
     });
@@ -396,8 +396,11 @@ export class Mobs {
     m.biteIn = Math.max(0, (m.biteIn ?? 0) - dt);
     if (m.angryFor > 0) m.angryFor -= dt;
     const unseen = !m.noticed && this.unseen?.();
-    const attack = m.owned || player.y == null || unseen ? null
-      : spec.hunts && (d < spec.hunts.aggro || (m.chasing && d < spec.hunts.give)) ? spec.hunts
+    // PAST-1: on the rope or led by it, Game moves it (game/GameCamp.js); and
+    // a hunter leaves you be in a pen, or while you stand in a watched camp.
+    if (m.tugged || m.led) { m.chasing = false; m.grazing = false; return; }
+    const attack = m.owned || m.penId || player.y == null || unseen ? null
+      : spec.hunts && !this.warded?.(player.x, player.z) && (d < spec.hunts.aggro || (m.chasing && d < spec.hunts.give)) ? spec.hunts
       : spec.charges && m.angryFor > 0 ? spec.charges : null;
     if (attack && Math.abs(m.y - player.y) < 3) {
       m.chasing = true;
@@ -549,7 +552,7 @@ export class Mobs {
         if (step > 1e-6) {
           m.facing = turnTo(m.facing, Math.atan2(nx - m.x, nz - m.z), (m.fleeFor > 0 || m.chasing ? TURN_FAST : TURN) * dt);
         }
-        if (ground == null && (m.chasing || m.follow)) {
+        if (ground == null && (m.chasing || m.follow || m.led)) {
           // Coming for you and something's in the way: off to one side a
           // few steps, then at you again (see think) — a raptor in the
           // jungle would otherwise stand against the first trunk for good.
@@ -594,7 +597,7 @@ export class Mobs {
    * minutes, since a walk ended only on arriving.
    */
   held(m, dist, dt) {
-    if (m.chasing || m.follow || m.owned || m.fleeFor > 0) { m.wentFor = null; return false; }
+    if (m.chasing || m.follow || m.led || m.tugged || m.owned || m.fleeFor > 0) { m.wentFor = null; return false; }
     if (m.wentFor !== m.target || dist < m.closest - 0.2) { m.wentFor = m.target; m.closest = dist; m.heldFor = 0; return false; }
     m.heldFor += dt;
     return m.heldFor > GIVE_UP;

@@ -15,7 +15,7 @@
  */
 
 import { knownText, t } from '../lang.js';
-import { stationOf } from './blocks.js'; // PLAY-11
+import { stationOf, BED, BED_HEAD } from './blocks.js'; // PLAY-11
 
 const GRASS = 1, DIRT = 2, STONE = 3, WOOD = 4, LEAVES = 5, SAND = 6, PLANKS = 7,
       COBBLE = 8, BRICK = 9, GLASS = 10, WATER = 11, GOLD = 13, MARBLE = 17,
@@ -1699,6 +1699,50 @@ STRUCTURES.push({
 });
 // --- end WIZ-1 ---
 
+// --- PAST-1: the camp in the Past (duilt/Camp.js). `era` keeps them there. ---
+// All three are cut from the jungle round you: dark logs, planks, leaves.
+const BEDS = [...Array(4).keys()].flatMap((f) => [BED + f, BED_HEAD + f]);
+STRUCTURES.push(
+  {
+    id: 'camp_hut', name: 'Camp Hut', icon: '🛖', age: 11, optional: true, era: 'past',
+    blurb: 'A log hut with a bed and a light. Fall in the Past and you wake here, not at home.',
+    minSize: 4, maxSize: 12, cost: {},
+    requires: [
+      { id: 'logs', test: (ctx) => count(ctx, HUT_LOGS) >= 8, say: (ctx) => `Needs ${plural(8 - count(ctx, HUT_LOGS), 'log')} in it` },
+      { id: 'bed', test: (ctx) => count(ctx, BEDS) >= 2, say: () => 'Needs a bed to wake in' },
+      { id: 'light', test: (ctx) => count(ctx, LIGHTS) >= 1, say: () => 'Needs a lantern' },
+      { id: 'room', test: (ctx) => ctx.shelteredVolume() >= 6, say: () => 'Needs a room: walls all round and a roof over it' },
+    ],
+    produces: {}, everySeconds: 0, skill: 'building',
+  },
+  {
+    id: 'dino_pen', name: 'Dinosaur Pen', icon: '🦕', age: 11, optional: true, era: 'past',
+    blurb: 'A strong fence for the dinosaurs you rope. Each one digs for amber, for the first two in it.',
+    minSize: 8, maxSize: 24, cost: {},
+    requires: [
+      { id: 'posts', test: (ctx) => count(ctx, HUT_LOGS) >= 8, say: (ctx) => `Needs ${plural(8 - count(ctx, HUT_LOGS), 'log')} for its posts` },
+      { id: 'fenced', test: (ctx) => count(ctx, [FENCE, GATE, GATE_OPEN]) >= 24, say: (ctx) => `Needs ${24 - count(ctx, [FENCE, GATE, GATE_OPEN])} more fence round it. It has to hold them` },
+      { id: 'gate', test: (ctx) => count(ctx, [GATE, GATE_OPEN]) >= 2, say: () => 'Needs two gates side by side: a dinosaur is wide' },
+    ],
+    // One amber a dinosaur, for two of them, every 20 minutes you play; 12 in a
+    // real day at most (Camp.js AMBER_A_DAY). `selfKept`: no villager works here.
+    produces: {}, fromAnimals: true, selfKept: true, flat: true, everySeconds: 23040, skill: 'foraging',
+  },
+  {
+    id: 'camp_lookout', name: 'Camp Lookout', icon: '🗼', age: 11, optional: true, era: 'past',
+    blurb: 'A log tower over the trees. Raptors keep out of the camp, and your map shows the amber near it.',
+    minSize: 4, maxSize: 10, cost: {},
+    requires: [
+      { id: 'height', test: (ctx) => tall(ctx) >= 9, say: (ctx) => `Needs to stand at least 9 blocks tall. Yours is ${tall(ctx)}` },
+      { id: 'logs', test: (ctx) => count(ctx, HUT_LOGS) >= 24, say: (ctx) => `Needs ${plural(24 - count(ctx, HUT_LOGS), 'log')}` },
+      { id: 'stairs', test: (ctx) => count(ctx, STAIRS) >= 5, say: (ctx) => `Needs a stair up it: ${plural(5 - count(ctx, STAIRS), 'stair')}` },
+      { id: 'light', test: (ctx) => count(ctx, LIGHTS) >= 1, say: () => 'Needs a lantern on top' },
+    ],
+    produces: {}, everySeconds: 0, skill: 'politics',
+  },
+);
+// --- end PAST-1 ---
+
 /**
  * Levels for every building that makes something. Asked for directly:
  * "Let's work on the level up farms and buildings as a whole please. Let's
@@ -1757,7 +1801,7 @@ function standardTiers(spec) {
 }
 
 for (const spec of STRUCTURES) {
-  if (spec.tiers?.length) continue;
+  if (spec.tiers?.length || spec.flat) continue;
   const makes = Object.keys(spec.produces ?? {}).length || spec.fromCrops || spec.fromAnimals;
   if (makes && spec.everySeconds) spec.tiers = standardTiers(spec);
 }
@@ -1770,8 +1814,11 @@ for (const spec of STRUCTURES) if (spec.id === 'factory' || spec.id === 'market'
 export const STRUCTURES_BY_ID = new Map(STRUCTURES.map((s) => [s.id, s]));
 
 export function structuresForAge(age) {
-  return STRUCTURES.filter((s) => s.age <= age);
+  return STRUCTURES.filter((s) => s.age <= age && !s.era);
 }
+
+/** The camp's buildings (PAST-1): offered in the Past, and nothing else is. */
+export const CAMP_STRUCTURES = STRUCTURES.filter((s) => s.era === 'past');
 
 export function structureName(id) {
   return STRUCTURES_BY_ID.get(id)?.name ?? id;
@@ -1819,10 +1866,11 @@ export function producesAt(spec, tier = 0) {
 
 /**
  * WORK-1: whether a building of this kind makes goods on a clock, and so
- * needs a villager at it. Pens and farms make what is in them.
+ * needs a villager at it. Pens and farms make what is in them. A dinosaur
+ * pen (`selfKept`) needs nobody: no villager can walk to the Past.
  */
 export function makesGoods(spec) {
-  return !!spec?.everySeconds && !!(Object.keys(spec.produces ?? {}).length || spec.fromCrops || spec.fromAnimals);
+  return !!spec?.everySeconds && !spec.selfKept && !!(Object.keys(spec.produces ?? {}).length || spec.fromCrops || spec.fromAnimals);
 }
 
 /** How long a cycle takes at a given tier — see producesAt, same fallback. */

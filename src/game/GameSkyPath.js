@@ -1,3 +1,4 @@
+import { inPast } from '../world/past.js';
 import { itemName } from '../config/items.js';
 import { ENDINGS } from '../ui/StoryText.js';
 import { daylightAt } from '../render/DayCycle.js';
@@ -46,7 +47,7 @@ export function tickSkyPath(dt, playing) {
     }
   }
   if (!this.skyVisit && d.skyVisitDue() && d.war.live.stage !== 'fighting' && daylightAt(this.dayCycle.time).day > 0.5
-    && d.territory.contains(p.x, p.z) && !this.player.flying && !this.eventOpen) this.beginSkyVisit();
+    && d.territory.contains(p.x, p.z) && !inPast(p.x, this.world.centreX) && !this.player.flying && !this.eventOpen) this.beginSkyVisit();
 }
 
 // ---- the captives (LAUNCH-30) ----

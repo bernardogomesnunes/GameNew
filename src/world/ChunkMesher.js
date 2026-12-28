@@ -605,7 +605,7 @@ for (const [id, amount] of Object.entries({
   6: 0.16, 23: 0.20, 24: 0.15, // sand, gravel, clay
   3: 0.17, 8: 0.19,            // stone, cobblestone
   5: 0.28, 42: 0.28, 44: 0.28, // leaves vary most of all — every kind of them
-  4: 0.13, 41: 0.13, 43: 0.13, // wood a little
+  4: 0.13, 41: 0.13, 43: 0.13, 632: 0.13, // wood a little
   12: 0.07,                    // snow, barely — it is meant to read as clean
 })) VARIATION[id] = amount;
 

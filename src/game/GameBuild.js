@@ -11,7 +11,7 @@ import { clearPlan, clearCells, cellBounds } from '../tools/ClearTool.js';
 import { HATCH_DAYS } from '../duilt/DuiltGame.js';
 import { soundOf } from '../audio/Sound.js';
 import { STRUCTURES_BY_ID } from '../config/structures.js';
-import { AIR, WATER, BLOCKS_BY_ID, logOnFace, materialOf, isFlowing, turns, turned, doorPart, doorBlock, mirrored, isChest, isCatapult, isFluid, trapdoorOnFace, slabOnFace, slabMerge, panelOnFace, stationOf, pairPart, pairOther, isPainting, isShelf, SHELF, CHISELLED, STORAGE_CONTROLLER, STORAGE_INTERFACE, EGG_DRAGON } from '../config/blocks.js';
+import { AMBER_LOG, AIR, WATER, BLOCKS_BY_ID, logOnFace, materialOf, isFlowing, turns, turned, doorPart, doorBlock, mirrored, isChest, isCatapult, isFluid, trapdoorOnFace, slabOnFace, slabMerge, panelOnFace, stationOf, pairPart, pairOther, isPainting, isShelf, SHELF, CHISELLED, STORAGE_CONTROLLER, STORAGE_INTERFACE, EGG_DRAGON } from '../config/blocks.js';
 import { FINAL_AGE } from '../config/ages.js';
 import { SAPLING, SAPLING_GROUND } from '../duilt/Saplings.js';
 import { mushyOf } from '../duilt/MushyLogs.js';
@@ -20,6 +20,7 @@ import { LOGS } from '../world/leafDecay.js';
 import { toolEffectiveness, itemName, ITEMS_BY_ID, isTool, BARE_HANDS, ITEM_FOR_BLOCK } from '../config/items.js';
 import { cropOf } from '../config/crops.js';
 import { inPast } from '../world/past.js';
+import { isAxeItem } from '../duilt/HandWork.js';
 // Game.js imports this file and this file imports Game.js: REACH, EGG_TYPE and
 // swings are only read inside functions, after both modules have loaded.
 import { REACH, EGG_TYPE, swings } from '../Game.js';
@@ -665,6 +666,14 @@ export function breakBlock() {
     if (this.tapFruitPlant(hit)) { this.digTarget = null; return; } // POT-10: picks, never breaks
     const key = `${hit.x},${hit.y},${hit.z}`;
     const isNewTarget = !this.digTarget || this.digTarget.key !== key;
+    // PAST-1: amber comes out of the trunk with an axe, and only so.
+    if (!this.duilt.sandbox && this.world.getBlock(hit.x, hit.y, hit.z) === AMBER_LOG && !isAxeItem(this.selectedItemId)) {
+      if (isNewTarget) {
+        this.digTarget = { key, startedAt: performance.now() };
+        this.ui.toast({ kind: 'xp', title: 'Amber needs an axe', body: 'Hold an axe and cut here. The lump gives 1 or 2.' });
+      }
+      return;
+    }
     const { ms, blocked, tier } = this.breakDelayFor(this.world.getBlock(hit.x, hit.y, hit.z));
     if (blocked) {
       if (isNewTarget) {

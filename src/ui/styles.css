@@ -2870,3 +2870,13 @@ body.touch #ctl-pad { display: flex; }
 #ctl-pad .ctl-key { justify-content: flex-start; gap: 10px; }
 #ctl-pad b { flex: 0 0 104px; }
 #ctl-pad span { font-size: 13px; }
+
+/* PAST-1: a dinosaur on the rope. The bar's edge reddens while it bucks. */
+.tug-bar .counter-say { font-size: 17px; font-weight: 700; text-align: center; }
+.tug-bar.bucking { border-color: #c23a22; }
+.tug-bar.bucking .counter-say { color: #a52c16; }
+.tug-row { display: flex; align-items: center; gap: 10px; margin: 6px 0; }
+.tug-row > span { flex: 0 0 92px; font-size: 14px; }
+.tug-row .research-bar { flex: 1; margin: 0; }
+.tug-bar [data-strain] i { background: #c9562f; }
+.tug-bar [data-pull] { touch-action: none; user-select: none; -webkit-user-select: none; }

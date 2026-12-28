@@ -587,7 +587,7 @@ export class StructureRegistry {
       let produces = spec.fromAnimals || spec.fromCrops ? scaleProduce(producesFor?.(s) ?? {}, yieldAt(spec, tier)) : producesAt(spec, tier);
       if (spec.woods && s.wood) produces = forestYield(produces, s.wood);
       if (!everySeconds) continue;
-      if (worked && !worked.has(s.id)) {
+      if (worked && !worked.has(s.id) && !spec.selfKept) {
         const period = everySeconds * 1000 * this.dayScale;
         s.lastPaidAt = Math.min(now, (s.lastPaidAt ?? now) + idle);
         // Whole cycles owed from before (an old world) are not paid later.
@@ -694,6 +694,8 @@ export class StructureRegistry {
         excludes: s.excludes ?? [],
         // A farm's crops: one seed each, put in by hand (duilt/Crops.js).
         ...(s.seeds?.length ? { seeds: s.seeds } : {}),
+        // PAST-1: the amber a dinosaur pen gave today (duilt/Camp.js).
+        ...(s.dug ? { dug: s.dug } : {}),
         // A town hall's controller, not yet handed over for want of room.
         ...(s.owed ? { owed: s.owed } : {}),
         // What Evolve took from the bag instead of it being built in, and

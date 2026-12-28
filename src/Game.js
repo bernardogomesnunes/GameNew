@@ -101,11 +101,12 @@ import { Fireflies } from './world/Fireflies.js';
 import { FireflyView } from './render/FireflyView.js';
 import { GuardianView } from './render/GuardianView.js';
 import { MODE_WORDS } from './world/Guardian.js';
-import { tameInto } from './duilt/Ranch.js';
+import { DINOSAURS, tameInto } from './duilt/Ranch.js';
 import { Wanderers, compass } from './world/Wanderers.js';
 import { ArmyView, EngineView } from './render/ArmyView.js';
 import { SKY_LIFT, STORAGE_CONTROLLER, STORAGE_INTERFACE, CHAIN, isTent, TIME_MACHINE, EGG_RAPTOR, EGG_TRIKE, EGG_LONGNECK, ARCHIVE, WAR_STANDARD } from './config/blocks.js';
-import { inPast, pastArrival } from './world/past.js';
+import { inPast } from './world/past.js';
+import { campSpot, CAMP_HALF } from './duilt/Camp.js';
 import { inFuture, futureArrival, FUTURE_GROUND } from './world/future.js';
 import { FutureView } from './render/FutureView.js';
 import { RECIPES } from './config/recipes.js';
@@ -125,6 +126,7 @@ import { roundName } from './config/war.js';
 import { RainView } from './render/RainView.js';
 import * as GameEvents from './game/GameEvents.js';
 import * as GameSkyPath from './game/GameSkyPath.js';
+import * as GameCamp from './game/GameCamp.js';
 import { DODGE_CAUSES } from './config/armour.js';
 import { difficulty as hardnessOf } from './config/difficulty.js';
 import { WaterFlow, LavaFlow } from './world/WaterFlow.js';
@@ -900,6 +902,15 @@ export class Game {
   watchRivals(...args) { return GameWar.watchRivals.apply(this, args); }
   tickAgeEvents(...args) { return GameEvents.tickAgeEvents.apply(this, args); }
   showAgeEvent(...args) { return GameEvents.showAgeEvent.apply(this, args); }
+  ropeTarget(...args) { return GameCamp.ropeTarget.apply(this, args); }
+  throwRope(...args) { return GameCamp.throwRope.apply(this, args); }
+  ropeHint(...args) { return GameCamp.ropeHint.apply(this, args); }
+  endTug(...args) { return GameCamp.endTug.apply(this, args); }
+  freeLed(...args) { return GameCamp.freeLed.apply(this, args); }
+  tickCamp(...args) { return GameCamp.tickCamp.apply(this, args); }
+  tickTug(...args) { return GameCamp.tickTug.apply(this, args); }
+  tickLed(...args) { return GameCamp.tickLed.apply(this, args); }
+  amberNear(...args) { return GameCamp.amberNear.apply(this, args); }
   tickSkyPath(...args) { return GameSkyPath.tickSkyPath.apply(this, args); }
   freeCaptive(...args) { return GameSkyPath.freeCaptive.apply(this, args); }
   returnHeirloom(...args) { return GameSkyPath.returnHeirloom.apply(this, args); }
@@ -1480,6 +1491,7 @@ export class Game {
     this.terrainWorker = null;
     if (!this.duilt) return;
     this.duilt.territory.dispose();
+    this.tug = null; this.led = null; this.tugBar?.hide(); this.ropeView?.hide();
     this.duilt = null;
   }
 
@@ -3403,9 +3415,7 @@ export class Game {
     const d = this.duilt, gen = this.world.gen, w = this.world;
     const p = this.player.position;
     d.time.back = { x: p.x, y: p.y, z: p.z };
-    let at = pastArrival(gen.biomes.centreX, gen.biomes.centreZ);
-    // Not in a river: a little further along until the ground's dry.
-    for (let i = 0; i < 40 && gen.waterLevelAt(at.x, at.z); i++) at = { x: at.x, z: at.z + 8 };
+    const at = campSpot(gen);
     const y = gen.heightAt(at.x, at.z);
     // A clearing to land in — whatever grew there is cut back — and the
     // machine beside it, on firm ground.
@@ -3423,10 +3433,13 @@ export class Game {
     this.player.velocity?.set?.(0, 0, 0);
     const first = !d.time.pastVisited;
     d.time.pastVisited = true;
+    d.holdLand(); // PAST-1: the ground round the machine is your camp
     this.editedAt = Date.now();
     this.gamification?.checkAchievements(null);
     this.sound?.lift?.();
     this.ui.toast({ kind: 'achievement', title: 'The Past', body: first ? 'Long before the kingdoms. Mind the raptors — and look for eggs in the ferns.' : 'Back among the dinosaurs.', duration: 6000 });
+    // Where the work is, until the pen stands.
+    if (!d.sandbox && !d.campBuilding('dino_pen')) this.ui.toast({ kind: 'challenge', title: 'Your camp', body: `The ground ${CAMP_HALF} blocks each way from the time machine is yours. Open Buildings for a hut, a dinosaur pen and a lookout. Glowing jungle trunks hold amber: cut it out with an axe.`, duration: 12000 });
   }
 
   /** Home from the Past or the Future: back where you left. */
@@ -3755,7 +3768,7 @@ export class Game {
       ?? (cause === 'bandit' ? GameWar.beatenBy(this.foe) : 'You died');
     this.ui?.toast({
       kind: 'xp',
-      title: `${how} — you woke ${this.duilt.spawn && !routed ? 'by your painting' : 'at home'}`,
+      title: `${how} — you woke ${inPast(home.x, this.world.centreX) ? 'in your camp hut' : this.duilt.spawn && !routed ? 'by your painting' : 'at home'}`,
       body: left
         ? `What you were carrying is in a chest where you fell, at ${x}, ${z}`
         : 'You had nothing with you to leave behind',
@@ -3907,6 +3920,12 @@ export class Game {
    * hangs (playtest, P1); otherwise a safe spot near the middle of your land.
    */
   respawnPoint() {
+    // PAST-1: fallen in the Past with a hut standing there, you wake in it.
+    const hut = this.duilt && inPast(this.player.position.x, this.world.centreX) ? this.duilt.campBuilding('camp_hut') : null;
+    if (hut) {
+      const r = hut.region, near = this.standingNear(Math.round((r.minX + r.maxX) / 2), r.minY + 1, Math.round((r.minZ + r.maxZ) / 2));
+      if (near) return near;
+    }
     const s = this.duilt?.spawn;
     if (s) {
       const at = this.world.getBlock(s.x, s.y, s.z);
@@ -4411,6 +4430,7 @@ export class Game {
       this.grass.update(this.world, this.player.position, performance.now(), { enabled: this.graphics.grass !== false });
       // The wind in the leaves (ChunkMesher's WIND).
       WIND.value = performance.now() / 1000;
+      this.tickCamp(dt); // PAST-1: before the animals move, so the roped one goes where the rope says
       this.mobs.tick(dt, this.player.position, { lure: LURES.has(this.selectedItemId), look: { x: -Math.sin(this.player.yaw), z: -Math.cos(this.player.yaw) } });
       this.tamePens();
       if (this.world.gen) {
@@ -4664,7 +4684,8 @@ export class Game {
         }),
         // The war's siege engines (config/war.js): your buildings are what
         // they're after, and what's in the way inside your land they break.
-        buildings: () => (this.duilt && !this.duilt.sandbox ? this.duilt.structures.list() : []),
+        // The camp in the Past (PAST-1) is out of any army's reach.
+        buildings: () => (this.duilt && !this.duilt.sandbox ? this.duilt.structures.list().filter((s) => !STRUCTURES_BY_ID.get(s.type)?.era) : []),
         inLand: (x, z) => !!(this.duilt && !this.duilt.sandbox && this.duilt.territory.contains(x, z)),
         onBatter: (p, cells) => this.siegeBreak(cells.map((c) => ({ ...c, id: this.world.getBlock(c.x, c.y, c.z) }))),
         onThrow: (p, at) => this.enemyThrows(p, at),
@@ -4760,6 +4781,7 @@ export class Game {
     if (talker) return { label: talker.who === 'captive' ? 'Free' : 'Talk', icon: 'person', run: () => this.talkTo(talker) };
     if (this.kingTarget(hit) || this.hermitTarget(hit)) return { label: 'Talk', icon: 'person', run: place };
     if (this.traderTarget(hit)) return { label: 'Trade', icon: 'bag', run: place };
+    if (this.selectedItemId === 'rope' && !this.led && !(hit && swings(hit.block)) && this.ropeTarget()) return { label: 'Rope', icon: 'place', run: place };
     const horse = this.horseTarget(hit);
     if (horse?.owned) return { label: horse.cart ? 'Open' : 'Ride', icon: 'up', run: place };
     const swing = hit ? swingLabel(hit.block) : null;
@@ -4923,6 +4945,9 @@ export class Game {
       const spec = MOBS_BY_ID.get(mob.type);
       this.hoverBox.visible = false;
       this.ui?.setPersonHint(spec.name, mob.owned ? (mob.cart ? 'yours — Place to open the cart' : 'yours — Place to ride')
+        : mob === this.led ? 'on your rope — lead it into the pen'
+        : mob.penId && spec.rideable ? 'yours — it digs for amber'
+        : this.selectedItemId === 'rope' && DINOSAURS.includes(mob.type) ? 'Place to rope it'
         : mob.hp < spec.hp ? 'hurt — keep at it'
         : spec.rideable && this.duilt ? (spec.tameWith?.includes('raw_meat') ? 'hold raw meat, Place to tame' : 'hold fruit or carrots, Place to tame')
         : mob.penId ? 'yours — kept in the pen'

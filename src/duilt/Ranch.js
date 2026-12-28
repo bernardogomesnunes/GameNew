@@ -54,6 +54,13 @@ export function penProduce(pen, herd) {
   return out;
 }
 
+/** PAST-1: the dinosaurs a rope catches and a dinosaur pen holds. */
+export const DINOSAURS = ['raptor', 'trike', 'longneck'];
+/** The amber a dinosaur pen digs up each cycle: one a dinosaur, for the first PER_KIND of them. */
+export function amberFrom(pen, herd) {
+  return Math.min(PER_KIND, penAnimals(pen, herd).filter((m) => DINOSAURS.includes(m.type)).length);
+}
+
 /** The kinds with a task in the pen close-up: those standing in the pen that give something, in PEN_YIELD's order. */
 export function penKinds(pen, herd) {
   const here = new Set(penAnimals(pen, herd).map((m) => m.type));

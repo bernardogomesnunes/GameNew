@@ -232,6 +232,18 @@ export const RECIPES = [
     output: { id: 'dino_whistle', count: 1 },
     blurb: 'Place to call your tamed dinosaurs: they follow you and fight what comes at you. Place again and they stay where they are.',
   },
+  // PAST-1
+  {
+    id: 'rope',
+    name: 'Rope',
+    station: 'hand',
+    age: 11,
+    inputs: { string: 4, hide: 1 },
+    output: { id: 'rope', count: 2 },
+    blurb: 'Place it on a wild dinosaur in the Past. Hold to pull while it is calm and ease off while it bucks, then lead it to the pen at your camp.',
+  },
+  { id: 'amber_block', name: 'Amber Block', station: 'workbench', age: 11, inputs: { amber: 4 }, output: { id: 'amber_block', count: 1 }, blurb: 'Four amber, cast as one block that glows softly.' },
+  { id: 'amber_from_block', name: 'Amber', station: 'workbench', age: 11, inputs: { amber_block: 1 }, output: { id: 'amber', count: 4 }, blurb: 'An amber block, back into its four amber.' },
   // The Future's materials (world/future.js): known only once you've read
   // the Archive in its university — see DuiltGame's `locked`.
   {

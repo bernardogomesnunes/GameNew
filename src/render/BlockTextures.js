@@ -233,6 +233,7 @@ function paint(recipe, spec, salt) {
   if (recipe.strips) strips(c, recipe, salt, depth);
   if (recipe.gem != null) ore(c, recipe, salt, depth, spec);
   else if (recipe.ore) spots(c, recipe, salt, depth);
+  if (recipe.lump != null) lump(c, recipe, salt, spec);
   if (recipe.cracks) cracks(c, recipe, salt, depth);
   if (recipe.marks) marks(c, recipe, salt, depth);
   // A fine grain over everything, much quieter than it was (asked for
@@ -956,6 +957,31 @@ function ore(c, recipe, salt, depth, spec) {
     // A pixel here and there takes less of the metal, so a clod is never one flat patch.
     const rgb = mix(hash01(x * 31 + y, 93, salt) < 0.16 ? m * 0.6 : m);
     for (let k = 0; k < 3; k++) c.T[at(x, y) * 3 + k] *= rgb[k];
+  });
+}
+
+/**
+ * PAST-1: a lump grown into the face, like amber in bark. Two-pixel chunks in
+ * a ragged round, bright at the top left and brown at the foot, with a dark
+ * lip of bark round it.
+ */
+function lump(c, recipe, salt, spec) {
+  const ch = (v) => [16, 8, 0].map((s) => (v >> s) & 255);
+  const base = ch(spec?.color ?? 0xffffff), gem = ch(recipe.lump);
+  const mid = TILE / 2;
+  const reach = (x, y) => {
+    const qx = (x >> 1) * 2 + 1 - mid, qy = (y >> 1) * 2 + 1 - mid;
+    return Math.hypot(qx, qy * 0.82) + (hash01(x >> 1, y >> 1, salt + 71) - 0.5) * 2.6;
+  };
+  each((x, y) => {
+    const d = reach(x, y);
+    if (d > 11.5) return;
+    if (d > 9.4) { shade(c, x, y, 0.6); return; }
+    // The tones step in chunks, as the dirt's do: four of them, close together.
+    const lit = (mid - (x >> 1) * 2) * 0.02 + ((y >> 1) * 2 - mid) * 0.026;
+    const tone = [0.8, 0.92, 1.04, 1.18][Math.max(0, Math.min(3, Math.floor((lit + 0.5) * 4 + (hash01(x >> 1, y >> 1, salt + 73) - 0.5) * 1.3)))];
+    for (let k = 0; k < 3; k++) c.T[at(x, y) * 3 + k] = (gem[k] / Math.max(24, base[k])) * tone;
+    c.L[at(x, y)] = 1;
   });
 }
 

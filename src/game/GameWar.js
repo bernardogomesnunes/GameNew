@@ -1049,7 +1049,7 @@ export function syncDefence() {
     // The patrol's loop goes round all your buildings (IMP-37).
     let village = null;
     for (const s of d.structures.list()) {
-      if (!s.valid || !s.region) continue;
+      if (!s.valid || !s.region || STRUCTURES_BY_ID.get(s.type)?.era) continue;
       const r = s.region;
       village = village ? { minX: Math.min(village.minX, r.minX), maxX: Math.max(village.maxX, r.maxX), minZ: Math.min(village.minZ, r.minZ), maxZ: Math.max(village.maxZ, r.maxZ) } : { minX: r.minX, maxX: r.maxX, minZ: r.minZ, maxZ: r.maxZ };
     }

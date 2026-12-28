@@ -12,7 +12,7 @@ import { Jars } from './Jars.js'; // FOOD-5
 import { Shelves } from './Shelves.js'; // FOOD-6
 import { MushyLogs, MUSHY_KINDS, mushyOf, mushyYield } from './MushyLogs.js'; // PLAY-14..21
 import { TurfSpread } from './TurfSpread.js';
-import { penProduce, penRoundProduce, herdToJSON } from './Ranch.js';
+import { penProduce, penRoundProduce, amberFrom, herdToJSON } from './Ranch.js';
 import { MOBS_BY_ID } from '../config/mobs.js';
 import { Inventory, DEFAULT_SLOTS, PLAYABLE_SLOTS } from '../items/Inventory.js';
 import { Territory } from '../world/Territory.js';
@@ -35,11 +35,13 @@ import { inCellar } from './Cellar.js'; // FOOD-7
 
 import { ITEM_FOR_BLOCK, ITEMS_BY_ID, ITEMS, itemName, isTool, isFood, stackLimit, migrateSavedItems } from '../config/items.js';
 import { MILESTONES } from '../config/skills.js';
-import { STRUCTURES, STRUCTURES_BY_ID, structuresForAge, hasLevels, producesAt, intervalAt, yieldAt, scaleProduce, forestYield, PRODUCTION_PACE, FOREST_WOODS } from '../config/structures.js';
+import { STRUCTURES, STRUCTURES_BY_ID, structuresForAge, CAMP_STRUCTURES, hasLevels, producesAt, intervalAt, yieldAt, scaleProduce, forestYield, PRODUCTION_PACE, FOREST_WOODS } from '../config/structures.js';
+import { campLand, campSpot, eraRefuses, amberLeft, noteAmber } from './Camp.js'; // PAST-1
+import { inPast } from '../world/past.js';
 import { HandWork, isAxeItem, isPickaxeItem, QUARRY_ROUND, QUARRY_CRACKS, SWINGS, TREE_LOGS, prayerPays } from './HandWork.js'; // WORK-2
 import { TAVERN_MAX_GOLD, tavernUnlocked, lockedText } from '../config/tavern.js'; // MINI-16
 import { afterRound as dartsAfter } from '../games/dartsRules.js'; // MINI-16
-import { AIR, BLOCKS_BY_ID, isFluid, doorPart, stationOf, JAR_BLOCK, SHELF } from '../config/blocks.js';
+import { AIR, BLOCKS_BY_ID, isFluid, doorPart, stationOf, JAR_BLOCK, SHELF, AMBER_LOG } from '../config/blocks.js';
 import { WEAR_SLOTS, HIT_CAUSES, DODGE_CAUSES, FOE_CAUSES, throughArmour } from '../config/armour.js';
 import { AgeEvents, billFor } from './AgeEvents.js';
 import { DEFAULT_DIFFICULTY, difficulty } from '../config/difficulty.js';
@@ -137,6 +139,8 @@ export const SKY_GIFT = { sword_sky: 1, armour_sky_head: 1, armour_sky_body: 1, 
 /** MINI-1: food a farm close-up picks, and logs a forest close-up cuts. */
 const FARM_ROUND_FOOD = 5;
 
+const CLEAR_MACHINE = 'Leave the time machine clear. Move it a few blocks away.';
+
 export class DuiltGame {
   constructor({ world, scene, bus, age = 1, sandbox = false }) {
     this.world = world;
@@ -165,7 +169,7 @@ export class DuiltGame {
     this.cube = { beaten: false, stash: false, entered: false };
     // Time travel (world/past.js): whether you've been to the Past, and,
     // while you're there, where to come back to.
-    this.time = { pastVisited: false, back: null, hatched: 0, futureVisited: false, futureKnown: false };
+    this.time = { pastVisited: false, back: null, hatched: 0, penned: 0, futureVisited: false, futureKnown: false };
     // A Battle world's rivals (duilt/Rivals.js), or null in any other world.
     this.battle = null;
     // Dinosaur eggs set down, each { x, y, z, type, laid } — `laid` on the
@@ -502,7 +506,9 @@ export class DuiltGame {
    * the game actually wants to encourage: claim a forest rather than strip the
    * trees by hand.
    */
-  yieldFor(blockId) {
+  yieldFor(blockId, at = null) {
+    // PAST-1: a lump of amber is 1 or 2, by where it grew. It goes back into no trunk, so nothing repeats.
+    if (blockId === AMBER_LOG) return { itemId: 'amber', amount: at && (at.x * 7 + at.z * 13) % 2 ? 2 : 1 };
     // An ore that gives what's in it, not itself back: coal ore, coal.
     const itemId = BLOCKS_BY_ID.get(blockId)?.drops ?? ITEM_FOR_BLOCK.get(blockId);
     if (!itemId) return null;
@@ -579,7 +585,7 @@ export class DuiltGame {
           if (this.inventory.add(id, 1) === 0) gained[id] = (gained[id] ?? 0) + 1;
         }
       }
-      const drop = this.yieldFor(c.prev);
+      const drop = this.yieldFor(c.prev, c);
       if (!drop) continue;
       const leftover = this.inventory.add(drop.itemId, drop.amount);
       const stored = drop.amount - leftover;
@@ -706,13 +712,27 @@ export class DuiltGame {
   // ---- claiming ----
 
   /** Every structure the current age offers, each with whether this region qualifies — every structure there is, in a sandbox, which has no ages to gate them behind. */
+  /** PAST-1: whether a region covers the spot you arrive on in the Past, which every arrival clears. */
+  onMachine(region) {
+    const gen = this.world?.gen;
+    if (!gen?.biomes || !inPast(region.minX, gen.biomes.centreX)) return false;
+    const at = campSpot(gen);
+    return region.minX <= at.x + 2 && region.maxX >= at.x - 1 && region.minZ <= at.z + 1 && region.maxZ >= at.z - 1;
+  }
+
+  /** The buildings on offer at `x`: the camp's in the Past, your age's at home, all of them in Creative. */
+  buildingsAt(x) {
+    if (this.sandbox) return STRUCTURES;
+    return x != null && inPast(x, this.world?.gen?.biomes?.centreX ?? 0) ? CAMP_STRUCTURES : structuresForAge(this.age);
+  }
+
   claimOptionsFor(region) {
-    const offered = this.sandbox ? STRUCTURES : structuresForAge(this.age);
+    const offered = this.buildingsAt(region.minX);
     return offered.map((spec) => {
       const check = validateStructure(this.world, region, spec.id);
       const overlapping = this.structures.overlaps(region);
       const inside = this.territory.containsRegion(region);
-      const wrongGod = this.buildingRefuses(spec);
+      const wrongGod = this.buildingRefuses(spec, region.minX);
       let ok = check.ok && !overlapping && inside && !wrongGod;
       let reason = check.reason;
       if (wrongGod) reason = wrongGod;
@@ -745,11 +765,12 @@ export class DuiltGame {
   }
 
   claim(region, typeId, { planned = false } = {}) {
-    const wrongGod = this.buildingRefuses(STRUCTURES_BY_ID.get(typeId));
+    const wrongGod = this.buildingRefuses(STRUCTURES_BY_ID.get(typeId), region.minX);
     if (wrongGod) return { ok: false, reason: wrongGod };
     if (!this.territory.containsRegion(region)) {
       return { ok: false, reason: 'That reaches outside your land' };
     }
+    if (this.onMachine(region)) return { ok: false, reason: CLEAR_MACHINE };
     const result = this.structures.claim(region, typeId, {
       // A plan's blocks are its whole price: it is not charged again when it stands.
       discount: this.skills.claimDiscount(), free: this.sandbox || planned,
@@ -853,9 +874,14 @@ export class DuiltGame {
     return { ok: true, changes, design };
   }
 
+  /** PAST-1: why this building does not belong at `x`: the camp's in the Past, the rest at home. Or null. */
+  eraRefuses(spec, x) {
+    return this.sandbox ? null : eraRefuses(spec, x, this.world?.gen?.biomes?.centreX ?? 0);
+  }
+
   /** Why a building can't be yours yet, wherever you put it: its ring, its study, the story (PLAY-11). Or null. */
-  buildingRefuses(spec) {
-    return this.ringRefuses(spec) ?? this.researchRefuses(spec) ?? this.storyRefuses(spec);
+  buildingRefuses(spec, x = null) {
+    return this.eraRefuses(spec, x) ?? this.ringRefuses(spec) ?? this.researchRefuses(spec) ?? this.storyRefuses(spec);
   }
 
   /**
@@ -866,7 +892,7 @@ export class DuiltGame {
    */
   planRefuses(typeId, plan, region) {
     if (this.sandbox) return null;
-    const why = this.buildingRefuses(STRUCTURES_BY_ID.get(typeId));
+    const why = this.buildingRefuses(STRUCTURES_BY_ID.get(typeId), region.minX) ?? (this.onMachine(region) ? CLEAR_MACHINE : null);
     // A mine's workings are dug as it goes down (Game.digMineStairs), so its plan alone never passes.
     if (why || typeId === 'mine') return why;
     const laid = new Map(plan.changes.map((c) => [`${c.x},${c.y},${c.z}`, c.next]));
@@ -1659,7 +1685,7 @@ export class DuiltGame {
       this.collect({ ...STAY_GIFT });
     }
     this.skyPath.answer = answer;
-    this.holdSky();
+    this.holdLand();
     return { ok: true };
   }
 
@@ -1687,7 +1713,7 @@ export class DuiltGame {
     if (this.skyFallen) return false;
     this.skyFallen = true;
     this.skyWar.attack = null;
-    this.holdSky();
+    this.holdLand();
     // The Stone path's end, whatever age you're at: the ending tells it.
     if (!this.sandbox && !this.ended) {
       this.ended = true;
@@ -1698,12 +1724,27 @@ export class DuiltGame {
     return true;
   }
 
-  /** The island is yours, fallen or given back to you: you can build on it, as on your own land. */
-  holdSky() {
+  /**
+   * Land beyond the border that is yours to build on: the Sky island, fallen
+   * or given back to you, and the camp in the Past once you have been there.
+   */
+  holdLand() {
     const gen = this.world?.gen;
-    if (!(this.skyFallen || this.skyPath.answer === 'returned') || !gen || this.sandbox) return;
-    const at = skyAt(gen);
-    this.territory.held = [{ x: at.x, z: at.z, r: ISLAND_R }];
+    if (!gen || this.sandbox) return;
+    const held = [];
+    if (this.skyFallen || this.skyPath.answer === 'returned') {
+      const at = skyAt(gen);
+      held.push({ x: at.x, z: at.z, r: ISLAND_R });
+    }
+    if (this.time.pastVisited) held.push(campLand(campSpot(gen)));
+    const drawn = this.territory.camp;
+    this.territory.held = held;
+    if (!drawn !== !this.territory.camp) this.territory.rebuildFence();
+  }
+
+  /** PAST-1: a working building of the camp, or null. */
+  campBuilding(type) {
+    return this.structures.list().find((s) => s.type === type && s.valid) ?? null;
   }
 
   // ---- the clock ----
@@ -1907,6 +1948,7 @@ export class DuiltGame {
         producesFor: (s) => this.producesFor(s),
         taxRate: this.skyTaxRate(),
       });
+      this.countAmber(); // PAST-1
       this.settlers.creditMade(this.structures.lastMade); // VIL-4: experience for what they made
       this.runFactories(now); // PLAY-11: after the other buildings
       this.countTaxes();
@@ -2726,7 +2768,19 @@ export class DuiltGame {
   producesFor(s) {
     const spec = STRUCTURES_BY_ID.get(s.type);
     if (spec?.fromCrops) return farmProduce(s);
+    if (s.type === 'dino_pen') {
+      const amber = amberLeft(s, amberFrom(s, this.herd));
+      return amber ? { amber } : {};
+    }
     return penProduce(s, this.herd);
+  }
+
+  /** PAST-1: what the dinosaur pens have just given counts against today's 12. */
+  countAmber() {
+    for (const s of this.structures.list()) {
+      const n = s.type === 'dino_pen' ? this.structures.lastMade?.[s.id] : 0;
+      if (n > 0) noteAmber(s, n);
+    }
   }
 
   /**
@@ -3443,6 +3497,7 @@ export class DuiltGame {
       ...(this.battle ? { battle: this.battle.toJSON() } : {}),
       time: {
         pastVisited: this.time.pastVisited || undefined, back: this.time.back ?? undefined, hatched: this.time.hatched || undefined,
+        penned: this.time.penned || undefined,
         futureVisited: this.time.futureVisited || undefined, futureKnown: this.time.futureKnown || undefined,
       },
       eggs: this.eggs,
@@ -3534,7 +3589,6 @@ export class DuiltGame {
     this.skyFallen = data.skyFallen === true;
     this.skyGift = data.skyGift === true;
     this.skyPath.loadJSON(data.skyPath);
-    this.holdSky();
     const sp = data.spawn;
     this.spawn = sp && [sp.x, sp.y, sp.z].every(Number.isFinite) ? { x: sp.x, y: sp.y, z: sp.z } : null;
     this.found = new Set(Array.isArray(data.found) ? data.found.filter((k) => typeof k === 'string') : []);
@@ -3547,9 +3601,11 @@ export class DuiltGame {
       pastVisited: time.pastVisited === true,
       back: time.back && Number.isFinite(time.back.x) ? { x: time.back.x, y: time.back.y, z: time.back.z } : null,
       hatched: Number.isInteger(time.hatched) ? time.hatched : 0,
+      penned: Number.isInteger(time.penned) ? time.penned : 0,
       futureVisited: time.futureVisited === true,
       futureKnown: time.futureKnown === true,
     };
+    this.holdLand();
     this.eggs = Array.isArray(data.eggs) ? data.eggs.filter((e) => Number.isFinite(e?.x) && typeof e.type === 'string' && Number.isFinite(e.laid)) : [];
     this.firsts = new Set(Array.isArray(data.firsts) ? data.firsts.filter((k) => typeof k === 'string') : []);
     this.quests = {};
@@ -3672,6 +3728,7 @@ export class DuiltGame {
       producesFor: (s) => this.producesFor(s),
       taxRate: this.skyTaxRate(),
     });
+    this.countAmber(); // PAST-1
     this.runFactories(Date.now()); // PLAY-11
     this.countTaxes();
     return gained;

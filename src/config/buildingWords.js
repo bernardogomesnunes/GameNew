@@ -5,6 +5,7 @@ import { SETTLERS } from './settlers.js';
 import { TOWER_ARCHER } from './soldiers.js';
 import { KEEP_DAYS, cellarDays } from './food.js';
 import { makesGoods } from './structures.js';
+import { AMBER_A_DAY } from '../duilt/Camp.js';
 
 /**
  * The words in a building's pop-up that say what it is for, who works it and
@@ -32,6 +33,9 @@ export const STANDS_FOR = {
   sanctuary_white: 'Home of the sky guardian, a great stag of light. It fights for you.',
   sanctuary_black: 'Home of the stone guardian, a beast of shadow. It fights for you.',
   wizard_hut: 'A wizard lives here. Talk to the wizard for quests, spells and spores.',
+  camp_hut: 'Fall in the Past and you wake here. Sleep in its bed at night.',
+  dino_pen: `Rope a dinosaur and lead it in here. The first two each dig up 1 amber every 20 minutes, ${AMBER_A_DAY} in a day at most.`,
+  camp_lookout: 'Raptors and the Basilisk keep out of your camp. Your map shows the amber trees near it.',
   monument: 'Makes nothing. An age goal asks for one.',
 };
 

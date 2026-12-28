@@ -3289,7 +3289,7 @@ export class DuiltUI {
       search.addEventListener('input', () => this.renderBuildings());
     }
     const query = search?.value ?? '';
-    let offered = (d.sandbox ? STRUCTURES : structuresForAge(d.age)).filter((spec) => matchesSearch(query, [
+    let offered = d.buildingsAt(this.game.player?.position.x).filter((spec) => matchesSearch(query, [
       spec.name, spec.blurb, this.whatItGivesYou(spec),
       ...designsForStructure(spec.id).flatMap(design => [design.name, design.description ?? '', ...Object.keys(design.cost).map(itemName)]),
     ]));
@@ -3367,7 +3367,7 @@ export class DuiltUI {
             <button class="secondary" data-stamp="${spec.id}" ${canStamp ? '' : 'disabled'}>
               ${design.workers ? `Queue builders for a ${design.footprint} building` : `Place a ${design.footprint} starter`}
             </button>
-            ${!design.workers && d.structures.countOf('work_hall')>0 ? `<button class="secondary" data-worker-stamp="${spec.id}" ${canStamp?'':'disabled'}>Build with villagers</button>`:''}
+            ${!design.workers && !spec.era && d.structures.countOf('work_hall')>0 ? `<button class="secondary" data-worker-stamp="${spec.id}" ${canStamp?'':'disabled'}>Build with villagers</button>`:''}
           </div>` : ''}
         </div>`;
     }).join('');

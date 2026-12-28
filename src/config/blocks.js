@@ -905,6 +905,16 @@ BLOCKS.push(
   { id: EGG_LONGNECK, name: 'Long-neck Egg', glyph: 'egg', color: 0xb7c4cf, shape: 'egg', material: 'wood', unlock: null },
 );
 
+// PAST-1: a lump of amber in an old jungle trunk (world/ChunkGen.js), freed
+// with an axe, and the block cast from what you bring home.
+export const AMBER_LOG = 632, AMBER_BLOCK = 633;
+BLOCKS.push(
+  { id: AMBER_LOG, name: 'Amber Log', glyph: 'log', color: 0x553826, material: 'wood', drops: 'amber', unlock: null,
+    light: { color: 0xffb04a, intensity: 1.6, distance: 6, decay: 1 } },
+  { id: AMBER_BLOCK, name: 'Amber Block', glyph: 'crystal', color: 0xe09a3c, material: 'stone', unlock: null,
+    light: { color: 0xffb04a, intensity: 2.4, distance: 9, decay: 1 } },
+);
+
 // The Future (world/future.js): a city of glass towers. Its streets and
 // walls, and the lights that keep it bright all night — `glows` blocks are
 // drawn shining by their own light (see ChunkMesher's glow material). The

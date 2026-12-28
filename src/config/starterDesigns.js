@@ -11,7 +11,7 @@
  * the same stamping path saved templates already use.
  */
 
-import { ITEM_FOR_BLOCK } from './items.js';
+import { ITEM_FOR_BLOCK, ITEMS_BY_ID } from './items.js';
 import {
   doorBlock, roofBlock, roofPart, turned, CHEST, BED, BED_HEAD, FACING_STEP, PAINTING, WEAPON_RACK, TRAINING_DUMMY, ARCHERY_TARGET,
   TRAPDOOR_OPEN, TOOL_RACK, STONE_BRICK, CHIMNEYS, LOG_SIDE_BASE,
@@ -1462,6 +1462,76 @@ STARTER_DESIGNS.push({
 });
 // --- end WIZ-1 ---
 
+// --- PAST-1: the camp in the Past, cut from its own jungle. ---
+const DARK_LEAVES = 44, DARK_PLANKS_ = ITEMS_BY_ID.get('dark_planks').block, DARK_FENCE = ITEMS_BY_ID.get('fence_dark').block, DARK_GATE = ITEMS_BY_ID.get('gate_dark').block;
+
+/** A roof of leaves in steps: a w x w square at (0, dy, 0), a ring less each course. */
+function thatch(g, w, dy) {
+  for (let i = 0; i * 2 < w; i++) {
+    const a = i, b = w - 1 - i;
+    for (let x = a; x <= b; x++) for (let z = a; z <= b; z++) if (x === a || x === b || z === a || z === b || b - a < 3) g.put(x, dy + i, z, DARK_LEAVES);
+  }
+}
+
+/** A hut on short stilts: a plank floor, log posts, half walls, a bed and a leaf roof. Outside is -z. */
+function campHutBlocks() {
+  const g = grid();
+  g.box(1, 0, 1, 5, 0, 5, DARK_PLANKS_);
+  for (const [x, z] of [[1, 1], [5, 1], [1, 5], [5, 5]]) g.box(x, 0, z, x, 3, z, DARK_WOOD);
+  for (let i = 2; i <= 4; i++) {
+    for (const y of [1, 3]) { g.put(i, y, 5, DARK_PLANKS_); g.put(1, y, i, DARK_PLANKS_); g.put(5, y, i, DARK_PLANKS_); }
+    g.put(i, 2, 5, i === 3 ? WINDOW : DARK_PLANKS_);
+    g.put(1, 2, i, i === 3 ? WINDOW + 1 : DARK_PLANKS_);
+    g.put(5, 2, i, i === 3 ? WINDOW + 1 : DARK_PLANKS_);
+    g.put(i, 3, 1, DARK_PLANKS_);
+  }
+  for (const x of [2, 4]) g.box(x, 1, 1, x, 2, 1, DARK_PLANKS_);
+  g.add(door(3, 1, 1));
+  g.put(3, 0, 0, turned(30, 2));
+  thatch(g, 7, 4);
+  g.add(bed(2, 1, 3, 2));
+  g.put(4, 1, 4, LANTERN);
+  return g.blocks();
+}
+
+/** A ring of fence twelve across on log posts, three gates wide, a lantern either side of them. Outside is -z. */
+function dinoPenBlocks() {
+  const g = grid(), W = 12;
+  g.add(ring(0, 0, W, W, 0, DARK_FENCE));
+  g.add(ring(0, 0, W, W, 1, DARK_FENCE));
+  for (const [x, z] of [[0, 0], [4, 0], [8, 0], [11, 0], [0, 4], [0, 8], [11, 4], [11, 8], [0, 11], [4, 11], [8, 11], [11, 11]]) g.box(x, 0, z, x, 2, z, DARK_WOOD);
+  for (const x of [5, 6, 7]) { g.put(x, 0, 0, DARK_GATE); g.put(x, 1, 0, null); }
+  g.put(4, 3, 0, LANTERN); g.put(8, 3, 0, LANTERN);
+  return g.blocks();
+}
+
+/** Four log legs, a stair winding up round a log, a railed floor under a leaf roof. In from -z. */
+function campLookoutBlocks() {
+  const g = grid(), F = 8;
+  for (const [x, z] of [[1, 1], [5, 1], [1, 5], [5, 5]]) g.box(x, 0, z, x, F + 3, z, DARK_WOOD);
+  g.box(3, 0, 3, 3, F - 1, 3, DARK_WOOD);
+  for (const y of [3, 6]) for (let i = 2; i <= 4; i++) { g.put(i, y, 5, LOG_ALONG_X + 4); g.put(1, y, i, LOG_ALONG_Z + 4); g.put(5, y, i, LOG_ALONG_Z + 4); }
+  const RING = [[2, 2], [3, 2], [4, 2], [4, 3], [4, 4], [3, 4], [2, 4], [2, 3]];
+  const towards = (a, b) => (b[0] > a[0] ? 1 : b[0] < a[0] ? 3 : b[1] > a[1] ? 2 : 0);
+  g.box(1, F, 1, 5, F, 5, DARK_PLANKS_);
+  for (let k = 0; k <= F; k++) {
+    const i = k % 8, at = RING[i];
+    g.put(at[0], k, at[1], turned(30, towards(RING[(i + 7) % 8], at)));
+  }
+  for (const [x, z] of [[2, 3], [2, 4]]) g.put(x, F, z, null);
+  for (const [x, z] of [[1, 1], [5, 1], [1, 5], [5, 5]]) g.put(x, F, z, DARK_WOOD);
+  for (let i = 2; i <= 4; i++) for (const [x, z] of [[i, 1], [i, 5], [1, i], [5, i]]) g.put(x, F + 1, z, DARK_FENCE);
+  thatch(g, 7, F + 4);
+  g.put(4, F + 1, 4, LANTERN);
+  return g.blocks();
+}
+STARTER_DESIGNS.push(
+  { id: 'starter_camp_hut', structure: 'camp_hut', name: 'Camp Hut', size: 7, footprint: '7 x 7', note: 'Logs, planks and leaves from the jungle, with a bed.', blocks: campHutBlocks() },
+  { id: 'starter_dino_pen', structure: 'dino_pen', name: 'Dinosaur Pen', size: 12, footprint: '12 x 12', note: 'Open the gates and lead a roped dinosaur in.', blocks: dinoPenBlocks() },
+  { id: 'starter_camp_lookout', structure: 'camp_lookout', name: 'Camp Lookout', size: 7, footprint: '7 x 7', note: 'A stair winds up to the floor under the roof.', blocks: campLookoutBlocks() },
+);
+// --- end PAST-1 ---
+
 // The first themed designs established the house, storehouse and market
 // motifs. Carry that visual language through the rest of the catalogue while
 // giving each roof its own pastel pairing. The transformation only replaces
@@ -1511,7 +1581,7 @@ function timberFrame(blocks, structure) {
 
 for (const design of STARTER_DESIGNS) {
   const occupiedBefore = new Set(design.blocks.map((b) => `${b.dx},${b.dy},${b.dz}`)).size;
-  if (!['mine', 'farm', 'pen', 'cellar'].includes(design.structure)) {
+  if (!['mine', 'farm', 'pen', 'cellar', 'dino_pen'].includes(design.structure)) {
     design.blocks = timberFrame(storybookShell(design.blocks, design.structure), design.structure);
   }
   const occupiedAfter = new Set(design.blocks.map((b) => `${b.dx},${b.dy},${b.dz}`)).size;
