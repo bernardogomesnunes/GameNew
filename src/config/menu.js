@@ -25,7 +25,9 @@
  *   blurb  one line saying what is in there, so the card is a signpost
  *   opens  an existing panel id, for sections that already have somewhere
  *          to live. Without it, the section renders inside the menu.
+ *   asks   a card over the menu, neither a panel nor a section: 'problem'.
  *   needs  'cloud' — only shown when cloud sync is configured for this build
+ *          'server' — not on a games site, which allows no other servers
  *   dev    folded away behind one switch. Nothing is marked this way now —
  *          Graphics and Files were, and they are things people go to the
  *          settings for. The switch stays for whatever earns it next.
@@ -66,6 +68,15 @@ export const MENU = [
     icon: 'text',
     blurb: 'Bigger text, and colours that work with colour blindness.',
   },
+  // For the closed test: the player's own words, with Age, device and version (net/problem.js).
+  {
+    id: 'menu-problem',
+    name: 'Report a problem',
+    icon: 'flag',
+    blurb: 'Tell us what went wrong.',
+    asks: 'problem',
+    needs: 'server',
+  },
   // PLAY-3 (owner, 22 November): Files (export and import) left Settings.
   {
     id: 'menu-profile',
@@ -98,8 +109,8 @@ export const MENU_BY_ID = new Map(MENU.map((m) => [m.id, m]));
  * the render settings and the file import — and they were sitting in front of
  * the things a player opens the menu to do.
  */
-export function menuFor({ cloud = false, dev = false } = {}) {
-  return MENU.filter((m) => (m.needs !== 'cloud' || cloud) && (!m.dev || dev));
+export function menuFor({ cloud = false, dev = false, server = true } = {}) {
+  return MENU.filter((m) => (m.needs !== 'cloud' || cloud) && (m.needs !== 'server' || server) && (!m.dev || dev));
 }
 
 /** Whether anything is hidden behind the switch at all. */
@@ -112,5 +123,5 @@ export function workshopAllowed(search = globalThis.location?.search ?? '') {
 
 /** Sections that render inside the menu rather than opening a panel. */
 export function inlineSections() {
-  return MENU.filter((m) => !m.opens);
+  return MENU.filter((m) => !m.opens && !m.asks);
 }

@@ -5434,3 +5434,15 @@ a messenger	um mensageiro	un mensajero	in wanderers.js
 bandits	bandidos	bandidos	in wanderers.js
 archers	arqueiros	arqueros	in wanderers.js
 warlords	senhores da guerra	señores de la guerra	in wanderers.js
+Report a problem	Comunicar um problema	Informar de un problema	config/menu.js
+Tell us what went wrong.	Conta-nos o que correu mal.	Cuéntanos qué ha ido mal.	config/menu.js
+What went wrong?	O que correu mal?	¿Qué ha ido mal?	ui/ProblemPrompt.js
+What you did, and what happened.	O que fizeste e o que aconteceu.	Qué hiciste y qué pasó.	ui/ProblemPrompt.js
+Nobody can write back, so leave out your name and email.	Ninguém te pode responder, por isso não escrevas o teu nome nem o teu email.	Nadie puede responderte, así que no pongas tu nombre ni tu correo.	ui/ProblemPrompt.js
+Write a few words first.	Escreve primeiro algumas palavras.	Escribe primero unas palabras.	ui/ProblemPrompt.js
+Sending…	A enviar…	Enviando…	ui/ProblemPrompt.js
+It did not arrive. Your words are still here: try again in a moment.	Não chegou. O teu texto continua aqui: tenta de novo daqui a pouco.	No ha llegado. Tu texto sigue aquí: inténtalo de nuevo en un momento.	ui/ProblemPrompt.js
+Sent with it: {0}. Nothing else.	Segue também: {0}. Mais nada.	Se envía también: {0}. Nada más.	ui/UIManager.js
+version {0}	versão {0}	versión {0}	ui/UIManager.js
+Report sent	Mensagem enviada	Informe enviado	ui/UIManager.js
+Thank you. It helps fix the game.	Obrigado. Ajuda a corrigir o jogo.	Gracias. Ayuda a arreglar el juego.	ui/UIManager.js

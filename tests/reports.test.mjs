@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { GameReports, band, loadBand, speedBand, deviceKind, errorLabel, reportsOn, setReports, shouldReport, KINDS, MAX_ITEMS, MAX_LABEL } from '../src/net/reports.js';
-import { report, readItems } from '../api/report.js';
+import { report, readItems, readProblem } from '../api/report.js';
 import { Diagnostics } from '../src/core/Diagnostics.js';
+import { cleanWords, deviceName, gameVersion, problemDetails, sendProblem, MIN_WORDS, MAX_WORDS, MAX_FIELD } from '../src/net/problem.js';
 
 /** LAUNCH-6: crash, speed and Age counts, with nothing in them about the player. */
 let f = 0;
@@ -57,6 +58,34 @@ ok('the table takes the same kinds and length', sql.split(`(${KINDS.map((k) => `
 ok('nobody reads or writes the table directly', /revoke all on public\.game_reports from public, anonymous, authenticated/.test(sql) && !/create policy/.test(sql));
 const v = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'));
 ok('the function finds the database address', v.functions['api/report.js'].includeFiles === '.env');
+
+// --- "Report a problem": the player's own words ---
+const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Mobile/15E148 Safari/604.1';
+ok('an email in the words is taken out, and the length is kept to the table', cleanWords('  my  pig\n\n\nate anna@mail.test ') === 'my pig\nate [email]' && cleanWords('w'.repeat(900)).length === MAX_WORDS);
+ok('the device is a kind and a browser', deviceName(IPHONE, { touch: true, width: 390, height: 844 }) === 'iPhone, Safari'
+  && deviceName('Mozilla/5.0 (Linux; Android 15; Pixel 9) Chrome/131.0 Mobile Safari/537.36', { touch: true, width: 412, height: 915 }) === 'Android phone, Chrome'
+  && deviceName('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Version/18.2 Safari/605.1.15', { touch: true, width: 1024, height: 768 }) === 'iPad, Safari'
+  && deviceName('Mozilla/5.0 (Windows NT 10.0) Chrome/131.0 Safari/537.36 Edg/131.0', { width: 1280, height: 800 }) === 'computer, Edge');
+const page = (src) => ({ querySelectorAll: () => [{ getAttribute: () => src }] });
+ok('the version is the name of the build', gameVersion(page('/assets/index-Ab3_xY9z.js')) === 'Ab3_xY9z' && gameVersion(page('/src/main.js')) === 'local');
+const details = problemDetails({ duilt: { age: 7 }, ui: { isTouch: true }, user: { email: 'anna@mail.test' }, worldName: 'Anna' }, { nav: { userAgent: IPHONE }, width: 390, height: 844, doc: page('/assets/index-Ab3_xY9z.js') });
+ok('only the Age, the device and the version go with the words', JSON.stringify(details) === '{"age":7,"device":"iPhone, Safari","version":"Ab3_xY9z"}');
+const out = [];
+const answer = (st) => async (url, o) => { out.push([url, o]); if (!st) throw new Error('offline'); return new Response(null, { status: st }); };
+ok('the player is told whether it arrived', await sendProblem('The pig is stuck', details, { fetchFn: answer(204) }) && !(await sendProblem('The pig is stuck', details, { fetchFn: answer(202) })) && !(await sendProblem('The pig is stuck', details, { fetchFn: answer(0) })));
+ok('no cookie goes with it', out[0][1].credentials === 'omit' && out[0][1].body === '{"problem":{"words":"The pig is stuck","age":7,"device":"iPhone, Safari","version":"Ab3_xY9z"}}');
+ok('the server reads only what it knows', JSON.stringify(readProblem(JSON.stringify({ problem: { words: ' The pig  is stuck, mail anna@mail.test ', age: 99, device: 'd'.repeat(90), version: 5, who: 'anna' } }))) === JSON.stringify({ p_words: 'The pig is stuck, mail [email]', p_age: 12, p_device: 'd'.repeat(MAX_FIELD), p_version: '' })
+  && readProblem('{"problem":{"words":"hi"}}') === null && readProblem('{') === null && readProblem('null') === null);
+{
+  const seen = [];
+  const tell = (st, body, now) => report(new Request('https://duilt.test/api/report', { method: 'POST', body: out[0][1].body, headers: { origin: 'https://duilt.test', host: 'duilt.test' } }),
+    { authUrl: 'https://auth.test/auth', dataApi: 'https://data.test/rest/v1', now, fetchFn: async (url, o = {}) => { seen.push([url, o.body]); return url.endsWith('/anonymous') ? new Response('{"token":"T"}') : new Response(body, { status: st }); } });
+  ok('a problem goes to its own function', (await tell(200, 'true', 2e12)).status === 204 && seen.at(-1)[0] === 'https://data.test/rest/v1/rpc/add_problem_report' && seen.at(-1)[1] === '{"p_words":"The pig is stuck","p_age":7,"p_device":"iPhone, Safari","p_version":"Ab3_xY9z"}');
+  ok('before migration 0013, or on a full day, the player is told it did not arrive', (await tell(404, '{}', 2e12)).status === 202 && (await tell(200, 'false', 2e12)).status === 202);
+}
+const sql13 = readFileSync(new URL('../migrations/0013_problem_reports.sql', import.meta.url), 'utf8');
+ok('the table takes the same lengths, and nobody reads it directly', sql13.includes(`between ${MIN_WORDS} and ${MAX_WORDS}`) && sql13.split(`<= ${MAX_FIELD}`).length === 3
+  && /revoke all on public\.problem_reports from public, anonymous, authenticated/.test(sql13) && !/create policy/.test(sql13));
 
 console.log(f ? `\n${f} failed` : '\nall passed');
 process.exit(f ? 1 : 0);

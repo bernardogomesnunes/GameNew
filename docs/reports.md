@@ -15,3 +15,15 @@ select kind, label, sum(n) as times, max(day) as last_day
 from game_reports where day > current_date - 7
 group by kind, label order by kind, times desc;
 ```
+
+## Report a problem
+
+Settings has "Report a problem". The card says what goes with the player's words: the Age, the kind of device and the version of the game.
+The path is `src/net/problem.js`, then `api/report.js`, then `add_problem_report()` from migration 0013.
+**Migration 0013 is not applied.** It waits for the owner's yes. Until then the card says that the report did not arrive and keeps the words.
+
+Reading them, newest first:
+
+```sql
+select day, age, device, version, words from problem_reports order by id desc limit 100;
+```

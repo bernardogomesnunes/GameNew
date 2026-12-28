@@ -1447,6 +1447,7 @@ Faults reach us, and the legal pages exist.
 | ID | Task | Who | Size | Status |
 |---|---|---|---|---|
 | LAUNCH-6 | **Crash and speed reports.** Anonymous crash, frame rate and Age-reached counts. | Claude | Medium | done (#486), and migration 0012 is live since 25 December 2026: a test count from the live site arrived |
+| LAUNCH-51 | **Report a problem.** A card in Settings: the player's words, with the Age, the kind of device and the version of the game. | Claude, owner approves the table | Small | in review; migration 0013 waits for the owner's yes |
 | LAUNCH-7 | **Privacy page, terms and age check.** Same as ACCT-6. The reports in LAUNCH-6 are described there. | Claude drafts, owner approve | Medium | drafted (#485): waits on the owner for a name, a country, a contact email and a yes |
 | LAUNCH-21 | **Browser tests by themselves.** All 53 files run on GitHub. Tests older than the current game are updated. | Claude | Medium | done: `.github/workflows/browser-tests.yml`, Sundays 02:43 UTC, eight parts (nightly until 25 December: the owner wants the repository private, which has 2,000 free minutes a month); also on a pull request that changes a browser test |
 | LAUNCH-22 | **Numbers from a real phone.** Speed, heat and memory on your iPhone. Same as TECH-18. | Owner, ten minutes | Small | waiting on the owner |

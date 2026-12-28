@@ -2161,6 +2161,7 @@ button.primary:disabled, button.secondary:disabled { filter: grayscale(0.6) brig
 .account-name-text strong { font-size: 15px; overflow-wrap: anywhere; }
 .account-name button { flex: none; min-height: 44px; min-width: 120px; }
 .name-card #name-input { width: 100%; padding: 10px 12px; font-size: 16px; min-height: 44px; box-sizing: border-box; margin-bottom: 8px; }
+.name-card #problem-words { display: block; width: 100%; padding: 8px 10px; font-size: 16px; line-height: 1.35; box-sizing: border-box; margin-bottom: 8px; resize: none; }
 .name-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
 .name-actions button { min-height: 44px; width: 100%; }
 .name-card .form-error { margin: 0 0 8px; }

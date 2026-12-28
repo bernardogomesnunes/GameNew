@@ -30,4 +30,5 @@ export const PROBES = {
   '0010': `select (${has.table('player_names')} and ${has.fn('claim_player_name')} and ${has.fn('my_player_name')}) as applied`,
   '0011': `select ${has.fn('player_name_blocked')} as applied`,
   '0012': `select (${has.table('game_reports')} and ${has.fn('add_game_reports')}) as applied`,
+  '0013': `select (${has.table('problem_reports')} and ${has.fn('add_problem_report')}) as applied`,
 };

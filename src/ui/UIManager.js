@@ -15,6 +15,8 @@ import { LazyStoryView } from './LazyStoryView.js';
 import { html, escapeHtml } from './html.js';
 import { askConfirm } from './Confirm.js';
 import { askPlayerName } from './NamePrompt.js';
+import { askProblem } from './ProblemPrompt.js';
+import { problemDetails, sendProblem } from '../net/problem.js';
 import { agoText } from '../net/CloudAuth.js';
 import { BOOK, BOOK_GROUPS, bookGroup } from '../duilt/Collection.js';
 import { TRADERS, CITY_TRADERS, buysFor } from '../config/traders.js';
@@ -1825,7 +1827,7 @@ export class UIManager {
   renderMenuIndex() {
     const box = this.q('#menu-index');
     if (!box) return;
-    const sections = menuFor({ cloud: !!this.cb.isCloudConfigured?.(), dev: this.devOpen });
+    const sections = menuFor({ cloud: !!this.cb.isCloudConfigured?.(), dev: this.devOpen, server: !import.meta.env?.VITE_PORTAL });
     const card = (m) => `
       <button class="menu-card" data-menu="${m.id}">
         <span class="menu-card-icon">${icon(m.icon, 20)}</span>
@@ -1852,6 +1854,7 @@ export class UIManager {
       btn.addEventListener('click', () => {
         const def = MENU_BY_ID.get(btn.dataset.menu);
         if (def?.opens) this.openPanel(def.opens);
+        else if (def?.asks === 'problem') this.reportProblem();
         else this.showMenuSection(btn.dataset.menu);
       });
     });
@@ -2785,6 +2788,14 @@ export class UIManager {
       try { localStorage.setItem(this.nameSkipKey(user), '1'); } catch { /* asked again next time */ }
     }
     return saved;
+  }
+
+  /** "Report a problem": the player's words, and what the card says goes with them. */
+  async reportProblem() {
+    const d = problemDetails(this.game);
+    const what = [d.age ? `Age ${d.age}` : '', d.device, `version ${d.version}`].filter(Boolean).join(' · ');
+    const sent = await askProblem(this.root, { details: `Sent with it: ${what}. Nothing else.`, send: (words) => sendProblem(words, d) });
+    if (sent) this.toast({ kind: 'xp', title: 'Report sent', body: 'Thank you. It helps fix the game.' });
   }
 
   /** Fetches and draws the session list. Once per sign-in unless forced. */
