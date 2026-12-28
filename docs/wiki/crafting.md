@@ -94,6 +94,9 @@ Generated from the current recipe registry by `node scripts/update-wiki.mjs`. Co
 | Iron Hammer → 1 Iron Hammer | 1 Oak Log, 2 Iron Ingot | — | 5 | — |
 | Cart → 1 Cart | 16 Oak Planks, 4 Oak Log | — | 3 | — |
 | Dinosaur Whistle → 1 Dinosaur Whistle | 2 Hide, 2 String | — | 11 | — |
+| Rope → 2 Rope | 4 String, 1 Hide | — | 11 | — |
+| Amber Block → 1 Amber Block | 4 Amber | — | 11 | — |
+| Amber → 4 Amber | 1 Amber Block | — | 11 | — |
 | Storage Controller → 1 Storage Controller | 8 Oak Planks, 2 Glass, 4 Brick | — | 5 | — |
 | Stone Sword → 1 Stone Sword | 2 Oak Log, 5 Stone | Chisel | 3 | — |
 | Pantry Shelf → 1 Pantry Shelf | 8 Oak Planks | — | 4 | — |

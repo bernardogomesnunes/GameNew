@@ -13,7 +13,8 @@ import { PLAYABLE_SLOTS } from '../items/Inventory.js';
 import { Granary } from '../items/Granary.js';
 import { Shelf } from '../duilt/Shelves.js'; // FOOD-6
 import { isJarItem } from '../duilt/Jars.js'; // FOOD-6
-import { penProduce } from '../duilt/Ranch.js';
+import { penProduce, penAnimals } from '../duilt/Ranch.js';
+import { AMBER_A_DAY, amberLeft } from '../duilt/Camp.js';
 import { farmSeedSlots } from '../duilt/Crops.js';
 import { UNITS, UNITS_BY_ID, unitCost, soldierCap, SOLDIER_CAPS } from '../config/soldiers.js';
 import { learntNames } from '../config/research.js';  // PLAY-12
@@ -27,7 +28,7 @@ import { TRAIN_DAYS, MAX_SOLDIERS, ORDERS } from '../world/Defenders.js';
 import { GAME_DAY_SECONDS, gameDaysText } from '../render/DayCycle.js';
 import { stationName } from '../duilt/Crafting.js';
 import { CROPS } from '../config/crops.js';
-import { STRUCTURES, STRUCTURES_BY_ID, structuresForAge, PRODUCIBLE_ITEMS, producesAt, intervalAt, PRODUCTION_PACE, FOREST_WOODS, forestYield, isStore, holdsAt } from '../config/structures.js';
+import { STRUCTURES, STRUCTURES_BY_ID, PRODUCIBLE_ITEMS, producesAt, intervalAt, PRODUCTION_PACE, FOREST_WOODS, forestYield, isStore, holdsAt } from '../config/structures.js';
 import { maxLines } from '../structures/Factory.js';
 import { BLOCKS, stationOf } from '../config/blocks.js';
 import { STANDS_FOR, workerLine, goesToLine, counted } from '../config/buildingWords.js';
@@ -1500,7 +1501,7 @@ export class DuiltUI {
   buildingDoes(structure, spec, level, summary) {
     const out = [];
     if (spec?.fromCrops && !Object.keys(this.duilt?.producesFor(structure) ?? {}).length) out.push('Put seeds in below and it grows them.');
-    if (spec?.fromAnimals && !Object.keys(penProduce(structure, this.duilt?.herd ?? [])).length) out.push('Lead sheep, cows, pigs or chickens in with food in your hand, then shut the gate. They give wool, milk, eggs, meat and hide.');
+    if (spec?.fromAnimals && !spec.selfKept && !Object.keys(penProduce(structure, this.duilt?.herd ?? [])).length) out.push('Lead sheep, cows, pigs or chickens in with food in your hand, then shut the gate. They give wool, milk, eggs, meat and hide.');
     if (spec?.grantsCapacity) out.push(`Home for ${spec.grantsCapacity === 1 ? 'one family' : `${spec.grantsCapacity} families`}.`);
     if (STANDS_FOR[structure.type]) out.push(STANDS_FOR[structure.type]);
     else if (spec?.station === 'university') out.push('Research skills and engineering here.');
@@ -1516,7 +1517,12 @@ export class DuiltUI {
     const worker = workerLine(this.duilt, structure, spec), goes = goesToLine(this.duilt, spec);
     if (worker) out.push(worker);
     if (goes) out.push(goes);
-    if (goes && spec.fromAnimals && this.duilt.cellarChests?.().length) out.push('Meat, eggs and milk go to your cellar chests first.');
+    if (goes && spec.fromAnimals && !spec.selfKept && this.duilt.cellarChests?.().length) out.push('Meat, eggs and milk go to your cellar chests first.');
+    // PAST-1: who is in the dinosaur pen, and today's amber.
+    if (spec?.selfKept) {
+      const n = penAnimals(structure, this.duilt?.herd ?? []).length;
+      if (n) out.push(`Dinosaurs in it: ${n}. Amber dug up today: ${AMBER_A_DAY - amberLeft(structure, AMBER_A_DAY)} of ${AMBER_A_DAY}.`);
+    }
     const tax = this.duilt?.skyTaxRate?.() ?? 0;
     // The Sky Kingdom's share, after a lost attack on it (duilt/SkyWar.js).
     if (tax > 0 && this.makesOf(structure, spec, level)) out.push(`Taxes: the Sky Kingdom takes ${Math.round(tax * 100)}% of what it makes, until it falls.`);
@@ -1532,6 +1538,7 @@ export class DuiltUI {
 
   /** What a building makes a game day, as { item: n }, or null. */
   makesOf(structure, spec, level) {
+    if (spec?.selfKept) return null; // the dinosaur pen: buildingDoes says it
     const rate = level?.rate ?? (spec && Object.keys(spec.produces ?? {}).length ? { produces: spec.produces, everySeconds: spec.everySeconds } : null);
     let produces = spec?.fromCrops ? this.duilt?.producesFor(structure)
       : spec?.fromAnimals ? penProduce(structure, this.duilt?.herd ?? []) : rate?.produces;
@@ -3289,7 +3296,7 @@ export class DuiltUI {
       search.addEventListener('input', () => this.renderBuildings());
     }
     const query = search?.value ?? '';
-    let offered = (d.sandbox ? STRUCTURES : structuresForAge(d.age)).filter((spec) => matchesSearch(query, [
+    let offered = d.buildingsAt(this.game.player?.position.x).filter((spec) => matchesSearch(query, [
       spec.name, spec.blurb, this.whatItGivesYou(spec),
       ...designsForStructure(spec.id).flatMap(design => [design.name, design.description ?? '', ...Object.keys(design.cost).map(itemName)]),
     ]));
@@ -3367,7 +3374,7 @@ export class DuiltUI {
             <button class="secondary" data-stamp="${spec.id}" ${canStamp ? '' : 'disabled'}>
               ${design.workers ? `Queue builders for a ${design.footprint} building` : `Place a ${design.footprint} starter`}
             </button>
-            ${!design.workers && d.structures.countOf('work_hall')>0 ? `<button class="secondary" data-worker-stamp="${spec.id}" ${canStamp?'':'disabled'}>Build with villagers</button>`:''}
+            ${!design.workers && !spec.era && d.structures.countOf('work_hall')>0 ? `<button class="secondary" data-worker-stamp="${spec.id}" ${canStamp?'':'disabled'}>Build with villagers</button>`:''}
           </div>` : ''}
         </div>`;
     }).join('');

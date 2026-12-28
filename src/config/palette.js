@@ -52,7 +52,7 @@ export const BLOCK_COLOURS = {
   Gravel: 0xa09da4, Clay: 0xc2988a, Silt: 0x8f9a8a, 'Sand Path': 0xe2c290,
   // Trees.
   'Oak Log': P.plumwood, Leaves: P.teal, Sapling: 0x9cc08e,
-  'White Log': 0xefe6ea, 'White Leaves': 0xeeeef0, 'Pink Leaves': 0xf7cddc, 'Dark Log': 0x4e3646, 'Dark Leaves': P.deepTeal,
+  'White Log': 0xefe6ea, 'White Leaves': 0xeeeef0, 'Pink Leaves': 0xf7cddc, 'Dark Log': 0x4e3646, 'Dark Leaves': P.deepTeal, 'Amber Log': 0xb07850,
   'Stripped Oak Log': 0xd6a87e, 'Stripped White Log': 0xf2e8ee, 'Stripped Dark Log': 0x8a5e6a,
   // Stone.
   Stone: P.stone, Cobblestone: 0xb4b0ba, 'Stone Brick': 0xaeabb6, 'Stone Mill': 0x9c99a6,
@@ -84,7 +84,7 @@ export const BLOCK_COLOURS = {
   // Glass, water, lava, light.
   Glass: 0xd8e2f8, 'Red Glass': 0xec7a92, 'Blue Glass': 0x8a96e8, 'Tinted Glass': 0x5a8fbe,
   Water: P.water, Lava: 0xff7a3a, Lantern: P.lantern, 'Firefly Lantern': 0xe2f2a0, 'Lit Window': 0xffe2a0,
-  Amethyst: 0xb48ae6, 'Way Out': 0xc4a8ff, 'Gold Block': 0xeac15c, 'Gold Trim': 0xeac15c, Chandelier: 0x5d5568, Chain: 0x5e5e74,
+  'Amber Block': 0xe0a04c, Amethyst: 0xb48ae6, 'Way Out': 0xc4a8ff, 'Gold Block': 0xeac15c, 'Gold Trim': 0xeac15c, Chandelier: 0x5d5568, Chain: 0x5e5e74,
   // Cloth.
   'Red Chair': 0xc75a72, 'Red Rug': 0xc4566e, 'Blue Rug': 0x6c7fd0, 'Green Rug': 0x7fa894, Bed: 0xc4566e,
   'White Banner': 0xf7f2f4, 'Black Banner': 0x2e2a3e, 'War Tent': 0x6e5c5a, 'War Standard': 0xd0a84a,

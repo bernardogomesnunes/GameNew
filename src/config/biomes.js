@@ -264,7 +264,7 @@ export const BIOMES = [
     base: 106, amplitude: 9, rough: 3,
     flat: 0.9,
     surface: { top: 445, under: DIRT, depth: 4, rock: STONE },
-    trees: { chance: 0.06, trunk: [8, 12], canopy: 3, wood: DARK_WOOD, leaves: DARK_LEAVES, giants: 0.35 },
+    trees: { chance: 0.06, trunk: [8, 12], canopy: 3, wood: DARK_WOOD, leaves: DARK_LEAVES, giants: 0.35, amber: 9 },
     scatter: [{ block: 443, chance: 0.0009 }, { block: 442, chance: 0.0006 }],
   },
   {

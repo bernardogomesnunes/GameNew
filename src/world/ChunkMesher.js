@@ -512,9 +512,9 @@ function glowCubes() {
   mat.onBeforeCompile = (shader, renderer) => {
     before?.call(mat, shader, renderer);
     shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>',
-      `#include <emissivemap_fragment>\n      totalEmissiveRadiance += diffuseColor.rgb * ${GLOW_SELF.toFixed(2)};`);
+      `#include <emissivemap_fragment>\n      totalEmissiveRadiance += diffuseColor.rgb * ${GLOW_SELF.toFixed(2)} * smoothstep(0.1, 0.3, max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)));`);
   };
-  mat.customProgramCacheKey = function () { return `${key.call(this)}|glow1`; };
+  mat.customProgramCacheKey = function () { return `${key.call(this)}|glow2`; };
   glowCubeMaterial = withHeightFog(mat);
   return glowCubeMaterial;
 }
@@ -605,7 +605,7 @@ for (const [id, amount] of Object.entries({
   6: 0.16, 23: 0.20, 24: 0.15, // sand, gravel, clay
   3: 0.17, 8: 0.19,            // stone, cobblestone
   5: 0.28, 42: 0.28, 44: 0.28, // leaves vary most of all — every kind of them
-  4: 0.13, 41: 0.13, 43: 0.13, // wood a little
+  4: 0.13, 41: 0.13, 43: 0.13, 632: 0.13, // wood a little
   12: 0.07,                    // snow, barely — it is meant to read as clean
 })) VARIATION[id] = amount;
 

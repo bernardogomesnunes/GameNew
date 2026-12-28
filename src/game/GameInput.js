@@ -29,7 +29,7 @@ import { swings } from '../Game.js';
  */
 // Any food not listed eats on Break and throws on Place — see foodOverride.
 const BREAK_OVERRIDE = { bucket: 'fillBucket', apple: 'eatSelected', vegetables: 'eatSelected', grape: 'eatSelected', raspberry: 'eatSelected', passion_fruit: 'eatSelected', holy_water: 'drinkSelected', beer: 'drinkSelected', kombucha: 'drinkSelected', coffee: 'drinkSelected', war_horn: 'blowHorn', bow: 'shootBow', god_wand: 'useWand', wizard_wand: 'castWand', ...Object.fromEntries(POTIONS.map((p) => [`potion_${p.id}`, 'drinkSelected'])), carpentry_chisel: 'chiselBlock' };
-const PLACE_OVERRIDE = { bucket_water: 'emptyBucket', apple: 'throwSelected', vegetables: 'throwSelected', grape: 'throwSelected', raspberry: 'throwSelected', passion_fruit: 'throwSelected', coffee_beans: 'throwSelected', compost: 'compostSelected', locomotive: 'setDownTrain', rail_car: 'railCarHint', god_wand: 'wandPlace', helix: 'setDownMachine', flying_machine: 'wearSelected', dino_whistle: 'blowWhistle' };
+const PLACE_OVERRIDE = { bucket_water: 'emptyBucket', apple: 'throwSelected', vegetables: 'throwSelected', grape: 'throwSelected', raspberry: 'throwSelected', passion_fruit: 'throwSelected', coffee_beans: 'throwSelected', compost: 'compostSelected', locomotive: 'setDownTrain', rail_car: 'railCarHint', god_wand: 'wandPlace', helix: 'setDownMachine', flying_machine: 'wearSelected', dino_whistle: 'blowWhistle', rope: 'ropeHint' };
 
 export function wireInput() {
   const canvas = this.renderer.domElement;
@@ -193,7 +193,7 @@ export function toggleFullscreen() {
 }
 
 export function primaryAction() {
-  if (this.sleeping) return;
+  if (this.sleeping || this.tug) return;
   this.avatarView?.strike();
   this.handView?.strike();
   if (this.moving) return void this.cancelMove();
@@ -224,7 +224,7 @@ export function primaryAction() {
  * to eat, a bucket to fill. Returns 'place' or 'break'.
  */
 export function tapAction(at = null) {
-  if (this.sleeping) return;
+  if (this.sleeping || this.tug) return;
   if (this.moving) { this.secondaryAction(); return 'place'; }
   const breaks = () => { this.primaryAction(); return 'break'; };
   const places = () => { this.secondaryAction(); return 'place'; };
@@ -250,6 +250,8 @@ export function tapAction(at = null) {
   // A horse or a dinosaur: yours, a tap gets on; wild, a tap with what it
   // eats in your hand tames it. Without, a tap hunts it as any animal.
   // (Taming used to be Place only, and a tap always struck it.)
+  // PAST-1: with a rope in hand a tap at a wild dinosaur throws it, unless it is a gate you point at.
+  if (this.selectedItemId === 'rope' && !(aimed && swings(aimed.block)) && this.ropeTarget()) return places();
   const mount = this.horseTarget(aimed);
   if (mount && (mount.owned || MOBS_BY_ID.get(mount.type)?.tameWith?.includes(this.selectedItemId))) return places();
   if (this.banditTarget(aimed) || this.mobTarget(aimed) || this.fireflyTarget(aimed)) return breaks();
@@ -275,7 +277,7 @@ export function tapAction(at = null) {
 }
 
 export function secondaryAction() {
-  if (this.sleeping) return;
+  if (this.sleeping || this.tug) return;
   this.avatarView?.strike();
   this.handView?.strike();
   // The held remote uses this world's existing shelves, wherever you aim.
@@ -310,6 +312,7 @@ export function secondaryAction() {
   // Pointing at a gate, Place opens or shuts it — before anything you're
   // holding gets a say, the same way you'd reach for a latch.
   const aimed = this.raycast();
+  if (this.selectedItemId === 'rope' && !(aimed && swings(aimed.block)) && this.throwRope()) return;
   // At a horse: tame it, put a cart on it, open the cart, or ride it.
   const horse = this.horseTarget(aimed);
   if (horse) return void this.useHorse(horse);

@@ -114,11 +114,11 @@ export class HandView {
       // fist, the head up and leaning away from you, and its blade (always
       // -x, see heldModel.js) turned a quarter round to face ahead, into
       // the screen. Anything else — a block, food, a bucket — sits upright.
-      const pointing = ITEMS_BY_ID.get(held.itemId)?.kind === 'tool' && held.itemId !== 'bucket' && held.itemId !== 'bucket_water';
+      const pointing = ITEMS_BY_ID.get(held.itemId)?.kind === 'tool' && held.itemId !== 'rope' && held.itemId !== 'bucket' && held.itemId !== 'bucket_water';
       if (pointing) this.item.rotation.set(HOLD_TIP, -Math.PI / 2 + HOLD_TURN, 0);
       else this.item.rotation.set(0.1, 0.35, 0.15);
       // A block sits smaller in the hand than a sword is long.
-      this.item.scale.setScalar(pointing ? 0.34 : held.itemId ? 0.24 : 0.18);
+      this.item.scale.setScalar(pointing ? 0.34 : held.itemId === 'rope' ? 0.17 : held.itemId ? 0.24 : 0.18);
       this.cube.rotation.copy(this.item.rotation);
       this.cube.scale.setScalar(0.18);
     }

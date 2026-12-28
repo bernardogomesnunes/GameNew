@@ -3653,10 +3653,11 @@ export class UIManager {
     // IMP-7: in the Past or the Future the map is that land, read off its
     // blocks; home's border, its kingdoms and places belong to the present.
     const cx = gen.biomes?.centreX ?? 0, era = inPast(x, cx) || inFuture(x, cx);
-    const territory = duilt && !duilt.sandbox && !era ? duilt.territory.bounds() : null;
+    // PAST-1: in the Past the camp is the land that is yours.
+    const territory = duilt && !duilt.sandbox ? (!era ? duilt.territory.bounds() : inPast(x, cx) ? duilt.territory.camp : null) : null;
     const home = gen.biomes && !era ? { x: gen.biomes.centreX, z: gen.biomes.centreZ } : null;
     const sites = era ? [] : this.game.kingdomSites?.() ?? [];
-    const places = era ? [] : (duilt?.foundPlaces() ?? []).filter((p) => !(p.kind === 'kingdom' && sites.some((s) => s.kind === 'kingdom')));
+    const places = era ? (this.game.amberNear?.() ?? []) : (duilt?.foundPlaces() ?? []).filter((p) => !(p.kind === 'kingdom' && sites.some((s) => s.kind === 'kingdom')));
     drawWorldMap(canvas, gen, x, z, yaw, { radius: era ? Math.min(radius, ERA_MAP_RADIUS) : radius, home, territory, places, sites, pins: duilt?.pins ?? [], world: era ? this.game.world : null });
     // Owner, 15 November: "Map should show coordinates where I'm standing".
     // Owner, 27 November: "the axes should be called x y z not east height south".

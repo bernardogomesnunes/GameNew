@@ -16,7 +16,7 @@ import { CELLAR_DEPTH } from '../config/food.js';
 import { miniGames } from './miniGames.js';
 import { tavernUnlocked, lockedText } from '../config/tavern.js';
 import { ITEMS_BY_ID, BARE_HANDS } from '../config/items.js';
-import { AIR, WATER, quarterTurned, doorPart, doorBlock, isTrapdoor, isOpenTrapdoor, swungTrapdoor, isOpenGate, swungGate } from '../config/blocks.js';
+import { AIR, WATER, quarterTurned, doorPart, doorBlock, isTrapdoor, isOpenTrapdoor, swungTrapdoor, isGate, isOpenGate, swungGate } from '../config/blocks.js';
 
 // The column claim tool — see beginClaimColumn. The height always grows up
 // from the block you're pointing at, never down, so a claim never reaches
@@ -845,6 +845,15 @@ export function toggleGate(hit) {
   const door = doorPart(hit.block);
   const trap = isTrapdoor(hit.block);
   const cells = door ? [...this.doorCells(hit), ...this.doorPartnerCells(hit, door)] : [{ x: hit.x, y: hit.y, z: hit.z, block: hit.block }];
+  // PAST-1: the dinosaur pen's three gates swing as one, wide enough for a long-neck.
+  if (!door && !trap && this.duilt?.structures.at(hit.x, hit.y, hit.z)?.type === 'dino_pen') {
+    for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (let k = 1; k < 4; k++) {
+      const c = { x: hit.x + dx * k, y: hit.y, z: hit.z + dz * k };
+      c.block = this.world.getBlock(c.x, c.y, c.z);
+      if (!isGate(c.block) || isOpenGate(c.block) !== isOpenGate(hit.block)) break;
+      cells.push(c);
+    }
+  }
   const shutting = door ? door.open : trap ? isOpenTrapdoor(hit.block) : isOpenGate(hit.block);
   if (shutting && cells.some((c) => this.blockOverlapsPlayerAABB(c))) {
     this.ui.toast({ kind: 'xp', title: door ? 'Step out of the doorway first' : trap ? 'Step out from under it first' : 'Step out of the gateway first' });

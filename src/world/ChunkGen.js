@@ -1,6 +1,6 @@
 import { createNoise2D, createNoise3D } from 'simplex-noise';
 import { BIOMES, BIOME_INDEX, surfaceFor } from '../config/biomes.js';
-import { LOG_SIDE_BASE, AMETHYST_ORE } from '../config/blocks.js';
+import { LOG_SIDE_BASE, AMETHYST_ORE, AMBER_LOG } from '../config/blocks.js';
 import { BiomeMap } from './biomeMap.js';
 import { CHUNK_SIZE } from './World.js';
 import { stampLandmarks, landmarksFor } from './landmarks.js';
@@ -522,6 +522,16 @@ export class ChunkGen {
   }
 
   /**
+   * PAST-1: where the lump of amber sits in the tree at x, z, or null: in one
+   * jungle trunk of the Past in nine (biomes.js `amber`), at eye height, clear
+   * of a giant's roots.
+   */
+  amberAt(x, z, tree = this.treeAt(x, z)) {
+    if (!tree || !tree.style.amber || hash01(x, z, this.seed ^ 0x2a7b) * tree.style.amber >= 1) return null;
+    return { x, y: tree.ground + 2 + Math.floor(hash01(x, z, this.seed ^ 0x5d13) * 2), z };
+  }
+
+  /**
    * Whether a giant can stand here: its 2×2 trunk needs four dry columns at
    * about the same height, and it stays clear of the starting plot.
    */
@@ -858,8 +868,10 @@ export class ChunkGen {
       if (fillAirOnly && chunk.get(lx, by, lz) !== 0) return;
       chunk.set(lx, by, lz, block);
     };
-    if (tree.giant) return this.plantGiant(put, x, z, tree);
-    treeShape(put, x, z, tree, this.seed);
+    if (tree.giant) this.plantGiant(put, x, z, tree);
+    else treeShape(put, x, z, tree, this.seed);
+    const amber = this.amberAt(x, z, tree);
+    if (amber) put(amber.x, amber.y, amber.z, AMBER_LOG, false);
   }
 
   /** See crownShape. */

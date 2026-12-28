@@ -10,7 +10,7 @@ import { tierStatus } from '../src/structures/validate.js';
 let f = 0;
 const ok = (n, c) => { console.log((c ? 'PASS ' : 'FAIL ') + n); if (!c) f++; };
 
-const makers = STRUCTURES.filter((s) => s.everySeconds && (Object.keys(s.produces ?? {}).length || s.fromCrops || s.fromAnimals));
+const makers = STRUCTURES.filter((s) => s.everySeconds && (Object.keys(s.produces ?? {}).length || s.fromCrops || s.fromAnimals) && !s.flat); // PAST-1: the dinosaur pen stays at its 12 amber a day
 ok('every building that makes something has levels', makers.length >= 10 && makers.every(hasLevels));
 ok('farms and pens included', hasLevels(STRUCTURES_BY_ID.get('farm')) && hasLevels(STRUCTURES_BY_ID.get('pen')));
 ok('a house, a workshop, a wall: nothing to level', !hasLevels(STRUCTURES_BY_ID.get('house')) && !hasLevels(STRUCTURES_BY_ID.get('workshop')));

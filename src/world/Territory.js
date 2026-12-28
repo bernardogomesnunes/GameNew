@@ -45,7 +45,8 @@ export class Territory {
    */
   constructor({ world, scene, bus, age = 1, sandbox = false }) {
     // Land held beyond the border: the fallen Sky Kingdom's island, once
-    // it's yours (DuiltGame.holdSky) — circles, { x, z, r }.
+    // it's yours (DuiltGame.holdLand), a circle { x, z, r }, and the camp in
+    // the Past, a square { camp, minX, maxX, minZ, maxZ }.
     this.held = [];
     this.world = world;
     this.scene = scene;
@@ -108,7 +109,24 @@ export class Territory {
 
   /** Whether (x, z) is on land held beyond the border (the fallen Sky Kingdom). */
   holds(x, z) {
-    return this.held.some((h) => Math.hypot(x - h.x, z - h.z) <= h.r);
+    return this.held.some((h) => (h.camp ? x >= h.minX && x <= h.maxX && z >= h.minZ && z <= h.maxZ : Math.hypot(x - h.x, z - h.z) <= h.r));
+  }
+
+  /** The camp in the Past (PAST-1), or null. */
+  get camp() {
+    return this.held.find((h) => h.camp) ?? null;
+  }
+
+  /** The border on show: the camp's while you are in the Past, your settlement's anywhere else. */
+  drawnBounds() {
+    return (this.atCamp && this.camp) || this.bounds();
+  }
+
+  /** PAST-1: you came to the Past or left it, so the other border is drawn. */
+  showCamp(on) {
+    if (this.sandbox || !!this.atCamp === on) return;
+    this.atCamp = on;
+    this.rebuildFence();
   }
 
   /** True when the whole region is claimed — a structure may not straddle the border. */
@@ -154,7 +172,7 @@ export class Territory {
       child.material?.dispose?.();
     }
 
-    const b = this.bounds();
+    const b = this.drawnBounds();
     // Columns along the edge whose ground wasn't there yet (an endless world
     // makes it as you go): drawn again once it is — see refreshIfStale.
     this.gaps = 0;
@@ -199,7 +217,7 @@ export class Territory {
         indices.push(at, at + 1, at + 2, at, at + 2, at + 3);
       });
     };
-    const n = this.size;
+    const n = b.maxX - b.minX + 1;
     const run = (f) => Array.from({ length: n }, (_, i) => f(i));
     curtain(run((i) => [b.minX + i, b.minZ]), (x, z) => [[x, z], [x + 1, z]]);
     curtain(run((i) => [b.minX + i, b.maxZ]), (x, z) => [[x, z + 1], [x + 1, z + 1]]);
@@ -264,7 +282,7 @@ export class Territory {
       }
     };
 
-    const n = this.size;
+    const n = b.maxX - b.minX + 1;
     // A block at (x, z) occupies x..x+1 and z..z+1, so the outward face of the
     // low-side rows is at the block coordinate and the high-side rows at +1.
     side(n, (i) => [b.minX + i, b.minZ], (x, z) => [[x, z], [x + 1, z]]);
@@ -297,7 +315,7 @@ export class Territory {
    */
   onBlocksChanged(changes) {
     if (this.sandbox) return;
-    const b = this.bounds();
+    const b = this.drawnBounds();
     const touches = changes.some(({ x, z }) =>
       (x === b.minX || x === b.maxX || z === b.minZ || z === b.maxZ) && this.contains(x, z));
     if (touches) this.rebuildFence();

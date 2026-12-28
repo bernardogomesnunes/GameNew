@@ -22,6 +22,9 @@ import { TRADERS } from './traders.js';
 const PLACE_KINDS = ['ruin', 'ruined_temple', 'mine', 'monument', 'camp', 'hermit', 'kingdom'];
 const placesFound = (d) => new Set((d?.foundPlaces?.() ?? []).map((p) => p.kind));
 
+const DINOSAURS = ['raptor', 'trike', 'longneck'];
+const pennedKinds = (d) => DINOSAURS.filter((k) => d?.herd?.some((m) => m.type === k && m.penId)).length;
+
 export const SECRETS = [
   {
     id: 's_cartographer', name: 'Cartographer', icon: '🗺️', xpReward: 300,
@@ -78,6 +81,13 @@ export const SECRETS = [
     description: 'Travelled to the Past, and to the Future.',
     check: (c) => !!(c.duilt?.time?.pastVisited && c.duilt?.time?.futureVisited),
     count: (c) => [Number(!!c.duilt?.time?.pastVisited) + Number(!!c.duilt?.time?.futureVisited), 2],
+  },
+  {
+    id: 's_rope', name: 'At the end of a rope', icon: '🦕', xpReward: 250,
+    hint: 'Three kinds, one fence.',
+    description: 'Had a raptor, a triceratops and a long-neck in the pen at your camp in the Past.',
+    check: (c) => pennedKinds(c.duilt) === DINOSAURS.length,
+    count: (c) => [pennedKinds(c.duilt), DINOSAURS.length],
   },
   {
     id: 's_archive', name: 'Tomorrow\'s scholar', icon: '📚', xpReward: 200,

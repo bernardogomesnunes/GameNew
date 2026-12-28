@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { World } from '../src/world/World.js';
 import { DuiltGame } from '../src/duilt/DuiltGame.js';
 import { STARTER_DESIGNS } from '../src/config/starterDesigns.js';
+import { STRUCTURES_BY_ID } from '../src/config/structures.js';
 
 /**
  * Found in the playthrough of 27 December: an engineering centre and a granary
@@ -35,6 +36,7 @@ const said = [];
 for (const s of STARTER_DESIGNS) {
   d.ring = s.structure === 'sanctuary_black' ? 'black' : 'white';
   d.finished = true; d.war.stage = 'won';
+  if (STRUCTURES_BY_ID.get(s.structure).era) continue; // the camp's stand in the Past only: tests/camp.test.mjs
   const why = ask(s, 56, 40);
   if (why) said.push(`${s.id}: ${why}`);
 }

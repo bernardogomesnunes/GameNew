@@ -499,6 +499,13 @@ export const ITEMS = [
     madeBy: 'Lying in the Past\'s fern plains — set it down and it hatches, tame, in two days' },
   { id: 'basilisk_scale', name: 'Basilisk Scale', kind: 'raw', stackTo: STACK_GOODS, color: 0x3a5a32, glyph: 'crystal',
     madeBy: 'From the Basilisk, a crowned beast out of legend deep in the Past\'s jungle — if you can bring it down' },
+  // PAST-1: amber, the rope a dinosaur is caught with, and the block amber casts.
+  { id: 'amber', name: 'Amber', kind: 'raw', stackTo: STACK_GOODS, color: 0xe89a30, glyph: 'crystal',
+    madeBy: 'Cut with an axe from the glowing lumps in the Past\'s jungle trunks. The dinosaurs in your camp\'s pen dig it up too' },
+  { id: 'amber_log', name: 'Amber Log', kind: 'raw', stackTo: STACK_GOODS, color: 0x6b4a3a, glyph: 'log', block: 632, madeBy: 'A trunk in the Past\'s jungle with amber grown into it. An axe frees the amber' },
+  { id: 'amber_block', name: 'Amber Block', kind: 'refined', stackTo: STACK_BULK, color: 0xe09a3c, glyph: 'crystal', block: 633, madeBy: 'Four amber at a Workbench. It glows softly' },
+  { id: 'rope', name: 'Rope', kind: 'tool', stackTo: STACK_GOODS, color: 0xc9a878, glyph: 'rope', durability: null,
+    madeBy: 'String and hide, twisted at a Workbench', unlocks: 'Place on a wild dinosaur to rope it' },
   // The whistle your tamed dinosaurs answer to (Game.blowWhistle): follow,
   // or stay.
   { id: 'dino_whistle', name: 'Dinosaur Whistle', kind: 'tool', stackTo: STACK_TOOL, color: 0xd8c39a, glyph: 'whistle', durability: null,

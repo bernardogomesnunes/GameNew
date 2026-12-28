@@ -233,6 +233,8 @@ function paint(recipe, spec, salt) {
   if (recipe.strips) strips(c, recipe, salt, depth);
   if (recipe.gem != null) ore(c, recipe, salt, depth, spec);
   else if (recipe.ore) spots(c, recipe, salt, depth);
+  if (recipe.hide != null) hide(c, recipe, spec);
+  if (recipe.lump != null) lump(c, recipe, salt, spec);
   if (recipe.cracks) cracks(c, recipe, salt, depth);
   if (recipe.marks) marks(c, recipe, salt, depth);
   // A fine grain over everything, much quieter than it was (asked for
@@ -956,6 +958,38 @@ function ore(c, recipe, salt, depth, spec) {
     // A pixel here and there takes less of the metal, so a clod is never one flat patch.
     const rgb = mix(hash01(x * 31 + y, 93, salt) < 0.16 ? m * 0.6 : m);
     for (let k = 0; k < 3; k++) c.T[at(x, y) * 3 + k] *= rgb[k];
+  });
+}
+
+/**
+ * PAST-1: draws the tile so far in another colour than the block's own. A tile
+ * can only darken or lift its block's colour so far, so a block with a bright
+ * part in a dark face takes the bright colour and draws the dark over it.
+ */
+function hide(c, recipe, spec) {
+  const over = rgbOf(recipe.hide), base = rgbOf(spec?.color ?? 0xffffff);
+  for (let i = 0; i < TILE * TILE * 3; i++) c.T[i] *= over[i % 3] / Math.max(24, base[i % 3]);
+}
+const rgbOf = (v) => [16, 8, 0].map((s) => (v >> s) & 255);
+
+/**
+ * PAST-1: a lump grown into the face, like amber in bark. Two-pixel chunks in
+ * a ragged round, one step of colour to a chunk: honey at the top left, brown
+ * at the foot, a glint, and a dark lip of bark round it. `lump` lists its
+ * colours from dark to light.
+ */
+function lump(c, recipe, salt, spec) {
+  const base = rgbOf(spec?.color ?? 0xffffff), tones = recipe.lump.map(rgbOf), mid = TILE / 2;
+  each((x, y) => {
+    const qx = (x >> 1) * 2 + 1 - mid, qy = (y >> 1) * 2 + 1 - mid;
+    const roll = hash01(x >> 1, y >> 1, salt + 71);
+    const d = Math.hypot(qx, qy * 0.82) + (roll - 0.5) * 2.6;
+    if (d > 11.5) return;
+    if (d > 9.4) { shade(c, x, y, 0.55); return; }
+    const lit = 0.5 - qx * 0.026 + qy * 0.036 + (hash01(x >> 1, y >> 1, salt + 73) - 0.5) * 0.34;
+    const tone = tones[Math.max(0, Math.min(tones.length - 1, Math.floor(lit * tones.length)))];
+    for (let k = 0; k < 3; k++) c.T[at(x, y) * 3 + k] = tone[k] / Math.max(24, base[k]);
+    c.L[at(x, y)] = 1;
   });
 }
 

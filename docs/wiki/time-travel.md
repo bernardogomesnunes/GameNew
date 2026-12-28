@@ -8,6 +8,26 @@ The Past has jungle and fern plains with dinosaurs and nests. Raptors hunt; Tric
 
 Collect eggs and bring them home. Place an egg and wait **two game days**: it hatches into a tame companion. Pick it back up before hatching to move it. Craft a **Dinosaur Whistle** and use Break to switch nearby companions between following and staying. Following dinosaurs fight nearby enemies. A companion left far away waits there until you return for it.
 
+### Your camp
+
+The time machine in the Past stands on flat ground by the jungle, and **24 blocks each way from it are yours**. The Buildings list there offers three buildings, which stand nowhere else:
+
+- **Camp Hut:** fall in the Past and you wake here, not at home.
+- **Dinosaur Pen:** holds the dinosaurs you rope. The first two each dig up 1 Amber every 20 minutes, 12 in a real day at most. No villager is needed.
+- **Camp Lookout:** Raptors and the Basilisk keep out of the camp, and the map shows the amber trees within 48 blocks of it.
+
+A world that visited the Past before the camp existed keeps its machine where it stood.
+
+### Roping a dinosaur
+
+Craft **Rope** at a Workbench (4 String and 1 Hide make 2). Hold it, face a wild dinosaur within 9 blocks and Place. Hold to pull while it is calm. Let go while it bucks: pulling then wears the rope, and a worn rope snaps. Never pulling lets it slip away. A Raptor tires first and a Long-neck last.
+
+A caught dinosaur follows you. One touch opens all three of the pen's gates. Walk in, let it come after you, then shut the gates. Get more than 18 blocks away and it slips the rope.
+
+### Amber
+
+About one jungle trunk in nine holds a glowing lump of **Amber**, 2 or 3 blocks up. Cut it with an axe for 1 or 2. Four Amber make an **Amber Block** at a Workbench, a soft light that turns back into four.
+
 The jungle also has a rare **Basilisk**. It is hostile and cannot be tamed. Defeating it yields Basilisk Scales.
 
 ## The Future
