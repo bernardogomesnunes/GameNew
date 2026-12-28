@@ -5,6 +5,8 @@ import { daylightAt } from '../render/DayCycle.js';
 import { groundAt, bodyFits } from '../world/Mobs.js';
 import { compass } from '../world/Wanderers.js';
 import { CAPTIVES_WANTED, STAY_GIFT } from '../duilt/SkyPath.js';
+import { LightBeam } from '../render/LightBeam.js';
+import { CloudStep } from '../render/CloudStep.js';
 
 /**
  * Showing the Sky side's story (duilt/SkyPath.js): captives in the Stone
@@ -168,6 +170,7 @@ export function beginSkyVisit() {
   }));
   this.wanderers.list.push(...people);
   this.skyVisit = { people, king: people[0], stage: 'coming', of: this.duilt };
+  this.showSkyVisit(0);
   this.sound?.horn();
   this.ui?.toast({ kind: 'story', title: 'Someone is coming down out of the sky', body: 'White and gold, and two guards beside him.', duration: 6000 });
   return true;
@@ -176,10 +179,29 @@ export function beginSkyVisit() {
 export function endSkyVisit() {
   const v = this.skyVisit;
   this.skyVisit = null;
+  this.skyBeam?.hide(); this.skyCloud?.hide();
   if (v && this.wanderers) this.wanderers.list = this.wanderers.list.filter((q) => !v.people.includes(q));
 }
 
+/**
+ * SKY-ARRIVE: a column of gold light from the sky to where he lands, and the
+ * cloud he and his guards stand on. Down, the light goes out and the cloud
+ * melts from under them; when he leaves both come back.
+ */
+export function showSkyVisit(dt) {
+  const v = this.skyVisit;
+  if (!v || !this.scene) return;
+  const want = v.stage === 'here' ? 0 : 1;
+  v.light = v.stage === 'coming' && v.light == null ? 1 : Math.max(0, Math.min(1, (v.light ?? 0) + Math.sign(want - (v.light ?? 0)) * dt * 0.8));
+  const [a, b] = [v.people[1] ?? v.king, v.people[2] ?? v.king], k = v.king;
+  this.skyBeam ??= new LightBeam(this.scene, { colour: 0xffe2a0 });
+  this.skyBeam.show(dt, { x: k.x, y: k.landsAt, z: k.z, width: 5.2, height: FROM_UP + 14, strength: v.light * 0.8 });
+  this.skyCloud ??= new CloudStep(this.scene);
+  this.skyCloud.show(dt, { x: k.x, y: Math.max(k.y, k.landsAt + 0.02), z: k.z, turn: Math.atan2(-(b.z - a.z), b.x - a.x), size: v.light });
+}
+
 export function moveSkyVisit(dt) {
+  this.showSkyVisit(dt);
   const v = this.skyVisit, d = this.duilt, p = this.player.position;
   if (!v) return;
   if (v.of !== d || !this.wanderers.list.includes(v.king)) return void this.endSkyVisit();

@@ -144,6 +144,7 @@ export const FUTURIAN_TALK = [
   'Clothes like yours! Is it a costume? It\'s very good.',
   'Everyone up there flies. Walking is for the square, and for visitors.',
   'There were kingdoms here once, they say. And before that, dinosaurs. Imagine.',
+  'Iris will give you a teleport pad for amber. Ours ran out a thousand years ago.', // PAST-2
 ];
 const FUTURIAN_AFTER_ARCHIVE_TALK = [
   'So you read the Archive? Then you know more about this city than most of us.',

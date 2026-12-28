@@ -928,6 +928,7 @@ export class Game {
   askPeace(...args) { return GameSkyPath.askPeace.apply(this, args); }
   beginSkyVisit(...args) { return GameSkyPath.beginSkyVisit.apply(this, args); }
   endSkyVisit(...args) { return GameSkyPath.endSkyVisit.apply(this, args); }
+  showSkyVisit(...args) { return GameSkyPath.showSkyVisit.apply(this, args); }
   moveSkyVisit(...args) { return GameSkyPath.moveSkyVisit.apply(this, args); }
   skyKingOffer(...args) { return GameSkyPath.skyKingOffer.apply(this, args); }
   fightNear(...args) { return GameWar.fightNear.apply(this, args); }
@@ -4941,7 +4942,9 @@ export class Game {
     if (trader) {
       this.hoverBox.visible = false;
       const spec = TRADERS_BY_ID.get(trader.trader);
-      this.ui?.setPersonHint(`${trader.name} the trader`, `${spec?.trade.toLowerCase() ?? 'goods'} for ${spec?.currency === 'amber' ? 'amber' : 'coins'} — ${this.ui?.isTouch ? 'tap' : 'right click'} to trade`);
+      this.ui?.setPersonHint(`${trader.name} the trader`, spec?.currency === 'amber'
+        ? `${spec.trade.toLowerCase()} for amber — ${this.ui?.isTouch ? 'tap' : 'right click'} to trade`
+        : `${spec?.trade.toLowerCase() ?? 'goods'} for coins — ${this.ui?.isTouch ? 'tap' : 'right click'} to trade`);
       return;
     }
     // Your guardian.
