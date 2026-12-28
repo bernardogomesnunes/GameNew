@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
 /** PAST-1: the rope from your hand to a dinosaur's neck, short square lengths that sag when it is slack. */
-const PIECES = 14, THICK = 0.09;
+const PIECES = 14, THICK = 0.055;
 const CALM = new THREE.Color(0xc9a878), WORN = new THREE.Color(0xd2452c);
 const X = new THREE.Vector3(1, 0, 0);
 

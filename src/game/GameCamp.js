@@ -123,7 +123,7 @@ function drawRope(m, sag, strain) {
   this.ropeView ??= new RopeView(this.scene);
   const p = this.player.position, yaw = this.player.yaw ?? 0;
   // From your right hand, a little ahead of you.
-  const from = { x: p.x + Math.cos(yaw) * 0.42 - Math.sin(yaw) * 0.55, y: p.y + 1.05, z: p.z - Math.sin(yaw) * 0.42 - Math.cos(yaw) * 0.55 };
+  const from = { x: p.x + Math.cos(yaw) * 0.5 - Math.sin(yaw) * 0.9, y: p.y + 1.1, z: p.z - Math.sin(yaw) * 0.5 - Math.cos(yaw) * 0.9 };
   this.ropeView.update(from, { x: m.x, y: neckOf(m), z: m.z }, { sag, strain });
 }
 

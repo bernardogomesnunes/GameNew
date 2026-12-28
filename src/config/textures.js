@@ -177,8 +177,9 @@ export const BLOCK_TEXTURES = {
   'Dark Log':      { strips: 1, dashes: 20, marks: 6, flecks: [[0.86, 0.95, 0.82]], depth: 0.5, bump: 0.7,
                      top: { rings: 2.5, heart: [1.85, 1.7, 1.55], depth: 0.25, speck: 0.04, lift: 0 } },
   // PAST-1: the dark trunk with a lump of amber grown into it, in square chunks.
-  'Amber Log':     { strips: 1, dashes: 20, marks: 6, flecks: [[0.86, 0.95, 0.82]], depth: 0.5, bump: 0.7, lump: 0xe89a30,
-                     top: { rings: 2.5, heart: [1.85, 1.7, 1.55], depth: 0.25, speck: 0.04, lift: 0 } },
+  'Amber Log':     { strips: 1, dashes: 20, marks: 6, flecks: [[0.86, 0.95, 0.82]], depth: 0.5, bump: 0.7, hide: 0x4e3646,
+                     lump: [0xa8541c, 0xd07a22, 0xf09a2c, 0xffbc4a, 0xffe08c], lift: 0,
+                     top: { rings: 2.5, heart: [1.85, 1.7, 1.55], depth: 0.25, speck: 0.04, hide: 0x4e3646, lift: 0 } },
   'Amber Block':   { clods: 5, crack: 0.4, sealed: 0.8, lip: 1.8, tints: 0.35, depth: 0.2, bump: 0.25, rampStep: 0.035, shine: 0.2 },
   'White Leaves': { leaves: 74, long: 7, wide: 2.1, flecks: [[1.02, 1.01, 0.98], [1, 1, 1], [0.97, 0.98, 1.0], [1.01, 1.02, 0.96]], deep: [0.95, 0.97, 0.97], depth: 0.12, rampStep: 0.03, open: 0.5, bite: 2 },
   'Pink Leaves': { leaves: 40, long: 7, wide: 2.3, flecks: [[1, 0.94, 0.97], [0.99, 0.9, 0.94], [1, 0.97, 0.98]], deep: [0.95, 0.82, 0.88], blossom: 40, petals: [[1.01, 1.07, 1.05], [1.01, 1.03, 1.02], [1, 0.98, 0.99]], heart: [1, 0.8, 0.82], depth: 0.13, rampStep: 0.03, open: 0.5, bite: 2 },

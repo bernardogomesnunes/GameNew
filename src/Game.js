@@ -4840,6 +4840,9 @@ export class Game {
       return;
     }
 
+    // PAST-1: the tug has its own bar to say what to do.
+    if (this.tug) { this.hoverBox.visible = false; return void this.ui?.setBuildingHint(null); }
+
     if (this.selectedItemId === 'storage_remote' && !this.armed) {
       this.hoverBox.visible = false;
       this.hintUses = true;

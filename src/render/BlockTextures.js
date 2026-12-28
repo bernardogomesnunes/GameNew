@@ -233,6 +233,7 @@ function paint(recipe, spec, salt) {
   if (recipe.strips) strips(c, recipe, salt, depth);
   if (recipe.gem != null) ore(c, recipe, salt, depth, spec);
   else if (recipe.ore) spots(c, recipe, salt, depth);
+  if (recipe.hide != null) hide(c, recipe, spec);
   if (recipe.lump != null) lump(c, recipe, salt, spec);
   if (recipe.cracks) cracks(c, recipe, salt, depth);
   if (recipe.marks) marks(c, recipe, salt, depth);
@@ -961,26 +962,33 @@ function ore(c, recipe, salt, depth, spec) {
 }
 
 /**
+ * PAST-1: draws the tile so far in another colour than the block's own. A tile
+ * can only darken or lift its block's colour so far, so a block with a bright
+ * part in a dark face takes the bright colour and draws the dark over it.
+ */
+function hide(c, recipe, spec) {
+  const over = rgbOf(recipe.hide), base = rgbOf(spec?.color ?? 0xffffff);
+  for (let i = 0; i < TILE * TILE * 3; i++) c.T[i] *= over[i % 3] / Math.max(24, base[i % 3]);
+}
+const rgbOf = (v) => [16, 8, 0].map((s) => (v >> s) & 255);
+
+/**
  * PAST-1: a lump grown into the face, like amber in bark. Two-pixel chunks in
- * a ragged round, bright at the top left and brown at the foot, with a dark
- * lip of bark round it.
+ * a ragged round, one step of colour to a chunk: honey at the top left, brown
+ * at the foot, a glint, and a dark lip of bark round it. `lump` lists its
+ * colours from dark to light.
  */
 function lump(c, recipe, salt, spec) {
-  const ch = (v) => [16, 8, 0].map((s) => (v >> s) & 255);
-  const base = ch(spec?.color ?? 0xffffff), gem = ch(recipe.lump);
-  const mid = TILE / 2;
-  const reach = (x, y) => {
-    const qx = (x >> 1) * 2 + 1 - mid, qy = (y >> 1) * 2 + 1 - mid;
-    return Math.hypot(qx, qy * 0.82) + (hash01(x >> 1, y >> 1, salt + 71) - 0.5) * 2.6;
-  };
+  const base = rgbOf(spec?.color ?? 0xffffff), tones = recipe.lump.map(rgbOf), mid = TILE / 2;
   each((x, y) => {
-    const d = reach(x, y);
+    const qx = (x >> 1) * 2 + 1 - mid, qy = (y >> 1) * 2 + 1 - mid;
+    const roll = hash01(x >> 1, y >> 1, salt + 71);
+    const d = Math.hypot(qx, qy * 0.82) + (roll - 0.5) * 2.6;
     if (d > 11.5) return;
-    if (d > 9.4) { shade(c, x, y, 0.6); return; }
-    // The tones step in chunks, as the dirt's do: four of them, close together.
-    const lit = (mid - (x >> 1) * 2) * 0.02 + ((y >> 1) * 2 - mid) * 0.026;
-    const tone = [0.8, 0.92, 1.04, 1.18][Math.max(0, Math.min(3, Math.floor((lit + 0.5) * 4 + (hash01(x >> 1, y >> 1, salt + 73) - 0.5) * 1.3)))];
-    for (let k = 0; k < 3; k++) c.T[at(x, y) * 3 + k] = (gem[k] / Math.max(24, base[k])) * tone;
+    if (d > 9.4) { shade(c, x, y, 0.55); return; }
+    const lit = 0.5 - qx * 0.026 + qy * 0.036 + (hash01(x >> 1, y >> 1, salt + 73) - 0.5) * 0.34;
+    const tone = tones[Math.max(0, Math.min(tones.length - 1, Math.floor(lit * tones.length)))];
+    for (let k = 0; k < 3; k++) c.T[at(x, y) * 3 + k] = tone[k] / Math.max(24, base[k]);
     c.L[at(x, y)] = 1;
   });
 }
