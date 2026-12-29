@@ -37,7 +37,7 @@ const LANTERN = 26, SLAB_STONE = 27, STAIRS_STONE = 29, CHAIR_OAK = 33, RUG_GREE
   ok('a chair is shaped', shapeOf(CHAIR_OAK) === 'chair');
   ok('a rug is shaped', shapeOf(RUG_GREEN) === 'rug');
   ok('an ordinary block defaults to cube', shapeOf(STONE) === 'cube');
-  ok('every shaped block has real prop geometry registered', BLOCKS.filter((b) => b.shape).every((b) => boxesFor(b.shape).length > 0));
+  ok('every shaped block has real prop geometry registered', BLOCKS.filter((b) => b.shape && b.shape !== 'vault_rim').every((b) => boxesFor(b.shape).length > 0)); // UNDER-7: the rim of a vault's door is drawn by the door's middle
   ok('every new block id is unique', new Set(BLOCKS.map((b) => b.id)).size === BLOCKS.length);
   ok('every new block places freely — Duilt gates by recipe, not by unlock', BLOCKS.filter((b) => b.id >= 26).every((b) => b.unlock === null));
 }
