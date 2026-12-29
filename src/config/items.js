@@ -651,7 +651,7 @@ export const ITEMS = [
     madeBy: 'Made at a workbench from stone, iron and copper', unlocks: 'Slides the blocks in front of it: a wall that opens' },
   { id: 'lever', name: 'Lever', kind: 'refined', stackTo: 20, color: 0xa9794a, glyph: 'lever', block: 652,
     madeBy: 'Made at a workbench from a plank, a stone and copper', unlocks: 'Switches every Mover within 6 blocks' },
-  { id: 'bookcase', name: 'Bookcase', kind: 'refined', stackTo: STACK_BULK, color: 0xa9794a, glyph: 'bookcase', block: 657, madeBy: 'Made at a workbench from planks and hide' },
+  { id: 'bookcase', name: 'Bookcase', kind: 'refined', stackTo: STACK_BULK, color: 0xa9794a, glyph: 'bookcase', block: 657, madeBy: 'Made at a workbench from planks and leather' },
   { id: 'secret_lever', name: 'Secret Lever', kind: 'refined', stackTo: 20, color: 0xa9794a, glyph: 'bookcase', block: 658,
     madeBy: 'Made at a workbench from a bookcase and copper', unlocks: 'A bookcase whose red book is a lever' },
   { id: 'teleport_pad', name: 'Teleport Pad', kind: 'refined', stackTo: 10, color: 0x9aa3ad, glyph: 'crystal', block: 634,

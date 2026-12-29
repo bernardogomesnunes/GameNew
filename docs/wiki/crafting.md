@@ -97,7 +97,7 @@ Generated from the current recipe registry by `node scripts/update-wiki.mjs`. Co
 | Mover → 1 Mover | 6 Stone, 2 Iron Ingot, 1 Copper Ingot | — | 5 | — |
 | Lever → 2 Lever | 1 Oak Planks, 1 Stone, 1 Copper Ingot | — | 5 | — |
 | Secret Lever → 1 Secret Lever | 1 Bookcase, 1 Copper Ingot | — | 5 | — |
-| Bookcase → 2 Bookcase | 4 Oak Planks, 1 Hide | — | 4 | — |
+| Bookcase → 2 Bookcase | 4 Oak Planks, 1 Leather | — | 4 | — |
 | Rope → 2 Rope | 4 String, 1 Hide | — | 11 | — |
 | Amber Block → 1 Amber Block | 4 Amber | — | 11 | — |
 | Amber → 4 Amber | 1 Amber Block | — | 11 | — |

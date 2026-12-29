@@ -263,7 +263,7 @@ Current item reference, generated from the item registry by `node scripts/update
 | Moonwater | Water, a pale mushroom and leaves, brewed in a Magic Cauldron. The base of the wizard's potions | 100 | — |
 | Mover | Made at a workbench from stone, iron and copper | 20 | Slides the blocks in front of it: a wall that opens |
 | Lever | Made at a workbench from a plank, a stone and copper | 20 | Switches every Mover within 6 blocks |
-| Bookcase | Made at a workbench from planks and hide | 500 | — |
+| Bookcase | Made at a workbench from planks and leather | 500 | — |
 | Secret Lever | Made at a workbench from a bookcase and copper | 20 | A bookcase whose red book is a lever |
 | Teleport Pad | Iris sells it for amber in the Future, or make it at an engineering centre once you have read the Archive | 10 | Set down two and step from one to the other |
 | Training Target | Made at a workbench from planks and string. Hit it with the wand for Magic points; the wizard puts three by his hut | 10 | — |

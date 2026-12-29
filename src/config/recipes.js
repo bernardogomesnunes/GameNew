@@ -276,9 +276,9 @@ export const RECIPES = [
     name: 'Bookcase',
     station: 'workbench',
     age: 4,
-    inputs: { planks: 4, hide: 1 },
+    inputs: { planks: 4, leather: 1 },
     output: { id: 'bookcase', count: 2 },
-    blurb: 'Two shelves of books, bound in hide. For a study, or a wall with something behind it.',
+    blurb: 'Two shelves of books, bound in leather. For a study, or a wall with something behind it.',
   },
   {
     id: 'hoe', name: 'Stone Hoe', station: 'hand', age: 1, inputs: { wood: 2, stone: 2 }, output: { id: 'hoe', count: 1 },
