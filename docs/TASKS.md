@@ -1579,3 +1579,19 @@ was done; nothing in them is open that isn't listed above.
 | PLAY-28 | **No wild animals ever came to your own land.** Found by PLAY-FULL-2: 26 minutes for 3 wool in Age 5. Herds never arrived inside the border, and by Age 6 the border is 95 blocks out while animals come at most 60 from you. They now keep 12 blocks from your buildings instead. | Small | done (#512) |
 | PLAY-29 | **Seeds in the hand did not lead animals into a pen.** The pen says "with carrots or seeds in your hand". The hotbar holds a seed as the block it plants, so the check for a lure never saw it. Carrots and fruit already worked. | Small | done (#512) |
 | PLAY-30 | **Repair what an attack broke.** Found by PLAY-FULL-2: war stones knocked 6 blocks out of the foundry and 13 out of the university. Both stopped, nothing said so, the pop-up blamed the furnace chamber, and the building was still locked, so a block could not be put back. Now a message names the building when it stops and again after the attack, each building remembers the blocks it lost, and its pop-up has a Repair button that takes those blocks from the bag, then the storehouses. Damage from before this change is not remembered. | Medium | done in the PR that adds this line |
+| PLAY-31 | **Fewer diamonds from a full mine.** Owner, 29 December: "It should not give so many diamonds tho, we need to shorten that up a bit." A villager no longer makes more diamonds: 2 a round with full Foraging, before 5. Sunstone stays on the mine's last level and unchanged ("It takes time to get stuff but thats the point of the game"). | Small | done in the PR that adds this line |
+
+### The underground (29 December)
+
+Owner: "in the middle we need stuff to make players move", "we need cave generation. And I mean caves that give megalophobia". The plan and three open decisions are in the "Duilt underground plan" artifact. Nothing starts before the owner's yes.
+
+| ID | Task | Size | Status |
+|---|---|---|---|
+| UNDER-1 | **Huge caves.** "30 blocks below the minimum point of top soil contacting air, we should start seeing caves that are like natural tunes, with big galleries full of ores". Speed on a phone measured first. | Large | waiting on the owner |
+| UNDER-2 | **The library under 0, 0.** "This structure should be super super low". Hallway, ballroom, library, a room of chests. | Large | waiting on the owner |
+| UNDER-3 | **Tablets.** "Tablets are a new thing that should be found with messages from the past." One is a time traveller's, and tells that the past and the future have things to do. | Medium | waiting on the owner |
+| UNDER-4 | **Secret door, moving blocks, Zing.** "I think we need some kind of mechanic that allows moving blocks". Old Seeds give Zing, "a purple round fruit with two leaves, like a plum but more oval, and like indigo purple". A hoe and basic armour in the chests. | Medium | waiting on the owner |
+| UNDER-5 | **Abandoned mines** in the caves. | Medium | waiting on the owner |
+| UNDER-6 | **Goblin towns.** "The little people are miners that live in caves", with "big bunkers full of bricks, and gold iron and diamond blocks", drawn with small cubes. Our own design, no film likeness. A furniture set "that can only be made at home when the user finds one of this towns". | Large | waiting on the owner |
+| UNDER-7 | **Vault, key and mining machine.** The goblins hold the keys. "vaults are super OP loot structures". The machine digs 5x5, 7x7 or 10x10 tunnels, stores what it digs, and "should stop when reaches any structure too". | Large | waiting on the owner |
+| UNDER-8 | **Tremors.** Proposal: a cave wall cracks for a few minutes and shows a rich seam. | Medium | waiting on the owner |
