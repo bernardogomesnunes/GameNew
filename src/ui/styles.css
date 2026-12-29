@@ -97,6 +97,21 @@ html, body { margin: 0; height: 100%; background: var(--bg); overscroll-behavior
 #draw-meter[hidden] { display: none; }
 #draw-meter i { display: block; height: 100%; width: 0; background: #f2e2a4; }
 #draw-meter.full i { background: #ffffff; }
+/* A fight by hand (GameFight). The ring round the crosshair fills while a
+   blow is charged; the slim bar under it is stamina, and only there while
+   there is a fight or it is not full. */
+#charge-ring { position: absolute; left: 50%; top: 50%; width: 42px; height: 42px; transform: translate(-50%, -50%) rotate(-90deg); pointer-events: none; z-index: 5; }
+#charge-ring circle { fill: none; stroke: rgba(0,0,0,0.35); stroke-width: 4; }
+#charge-ring .fill { stroke: #f2e2a4; stroke-dasharray: 100; stroke-dashoffset: 100; stroke-width: 3.5; }
+#charge-ring.ready .fill { stroke: #ffffff; stroke-width: 5; }
+#stamina { position: absolute; left: 50%; top: calc(50% + 23px); width: 84px; height: 5px; transform: translateX(-50%);
+  border-radius: 999px; background: rgba(0,0,0,0.42); box-shadow: 0 0 0 1px rgba(0,0,0,0.25); overflow: hidden; pointer-events: none; z-index: 5; }
+#stamina i { display: block; height: 100%; width: 100%; background: #9fe07a; }
+#draw-meter:not([hidden]) ~ #stamina { opacity: 0; } /* the bow's own bar has the place while it is drawn */
+#stamina.low i { background: #ffc05a; }
+#stamina.broken { background: rgba(214,69,58,0.85); }
+#special-key { position: absolute; left: 50%; top: calc(50% - 52px); transform: translateX(-50%); display: flex; gap: 6px; align-items: center;
+  padding: 3px 9px; border-radius: 999px; background: rgba(241, 200, 75, 0.92); color: #2b2113; font-size: 13px; pointer-events: none; z-index: 5; }
 #crosshair::after { top: 50%; left: 0; right: 0; height: 2px; transform: translateY(-50%); }
 
 /* Blocker / pointer-lock prompt */
@@ -109,7 +124,7 @@ html, body { margin: 0; height: 100%; background: var(--bg); overscroll-behavior
    landscape is the picture: no dark wash over it, and none of the game's
    own controls — there's no game going on to control. */
 body.at-home #blocker { background: linear-gradient(180deg, rgba(10, 16, 22, 0) 35%, rgba(10, 16, 22, 0.45)); }
-body.at-home #crosshair, body.at-home #hud-top, body.at-home #top-buttons, body.at-home #hotbar-wrap,
+body.at-home :is(#crosshair, #stamina, #charge-ring, #special-key), body.at-home #hud-top, body.at-home #top-buttons, body.at-home #hotbar-wrap,
 body.at-home #touch-controls, body.at-home #vitals, body.at-home #minimap { display: none !important; }
 #blocker .card { max-width: 460px; }
 #blocker h1 { font-size: 28px; margin: 0 0 8px; }
@@ -451,6 +466,7 @@ body.touch #touch-controls { display: block; }
  * sets this from the one shared Panels registry instead — every panel
  * there is, or ever will be, with no list of ids to keep in sync by hand.
  */
+body.panel-open :is(#stamina, #charge-ring, #special-key),
 body.panel-open #touch-controls,
 body.panel-open #hud-top,
 body.panel-open #top-buttons,
@@ -563,6 +579,14 @@ body.touch #hotbar-wrap { bottom: calc(14px + env(safe-area-inset-bottom)); }
 }
 #side-left { left: calc(var(--stick-edge) + var(--stick-size) + 10px); }
 #side-right { right: var(--stick-edge); }
+/* Guard and the special move: a second column inboard of Jump and Dodge, there only in a fight. */
+#side-fight { right: calc(var(--stick-edge) + var(--side-btn) + 10px); }
+#side-fight #t-special { border-radius: 50%; }
+#side-fight #t-special { --full: 0%; background: conic-gradient(rgba(241, 200, 75, 0.55) var(--full), rgba(13, 17, 23, 0.4) 0); }
+#side-fight #t-special.ready { background: #f1c84b; color: #2b2113; box-shadow: 0 0 0 3px rgba(255, 246, 214, 0.85), 0 0 16px rgba(241, 200, 75, 0.9); }
+#side-fight #t-guard.active { background: rgba(255, 246, 214, 0.92); color: #2b2113; }
+#t-special.ready .icon, #t-guard.active .icon { filter: none; }
+#t-special.ready span, #t-guard.active span { color: #2b2113; text-shadow: none; }
 .touch-btn.small { width: var(--side-btn); height: var(--side-btn); border-radius: 15px; }
 
 /* Which side is which is yours to choose — requested directly: "controls in
@@ -583,6 +607,7 @@ body.touch-walk-right #stick-right { right: auto; left: 0; }
 body.touch-walk-right #stick-left .stick-base { left: auto; right: var(--stick-edge); }
 body.touch-walk-right #stick-right .stick-base { right: auto; left: var(--stick-inset); }
 body.touch-walk-right #side-right { right: auto; left: var(--stick-edge); }
+body.touch-walk-right #side-fight { right: auto; left: calc(var(--stick-edge) + var(--side-btn) + 10px); }
 body.touch-walk-right #side-left { left: auto; right: calc(var(--stick-edge) + var(--stick-size) + 10px); }
 body.touch-walk-right #touch-buttons-left { left: auto; right: 12px; align-items: flex-end; }
 
@@ -2503,7 +2528,7 @@ button.busy { cursor: progress; opacity: 0.92; }
 #sleep-overlay .sleep-wake:active { transform: translate(-50%, 2px); }
 @media (prefers-reduced-motion: reduce) { #sleep-overlay .sleep-zs span { animation: none; opacity: 0.9; } #sleep-overlay .sleep-zs span:nth-child(2) { transform: translate(18px, -26px); } #sleep-overlay .sleep-zs span:nth-child(3) { transform: translate(34px, -50px); } }
 /* Asleep (PLAY-8 review): only the sky, the bed, the Zs and Wake up. */
-body.is-sleeping #crosshair, body.is-sleeping #hotbar-wrap, body.is-sleeping #touch-controls,
+body.is-sleeping :is(#crosshair, #stamina, #charge-ring, #special-key), body.is-sleeping #hotbar-wrap, body.is-sleeping #touch-controls,
 body.is-sleeping #building-hint { visibility: hidden; }
 
 /* PLAY-22/23: a trader's Buy / Sell switch, the Sell tiles and the standing orders. */

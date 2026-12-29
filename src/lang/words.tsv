@@ -3469,10 +3469,7 @@ Left stick	Manípulo esquerdo	Palanca izquierda	game/Gamepad.js
 Walk. Press it to run	Andar. Prime-o para correres	Caminar. Púlsala para correr	game/Gamepad.js
 Right stick	Manípulo direito	Palanca derecha	game/Gamepad.js
 Look. Press it to fly	Olhar. Prime-o para voares	Mirar. Púlsala para volar	game/Gamepad.js
-Break, hit, shoot, eat	Partir, bater, disparar, comer	Romper, golpear, disparar, comer	game/Gamepad.js
-Place, open, talk	Colocar, abrir, falar	Colocar, abrir, hablar	game/Gamepad.js
 Sneak, or dodge in a fight. Puts away what you hold	Agachar, ou desviar numa luta. Arruma o que tens na mão	Agachar, o esquivar en una pelea. Guarda lo que llevas en la mano	game/Gamepad.js
-The action offered above the hotbar	A ação que aparece por cima da barra	La acción que aparece sobre la barra	game/Gamepad.js
 LB and RB	LB e RB	LB y RB	game/Gamepad.js
 Hotbar	Barra de itens	Barra de objetos	game/Gamepad.js
 View	Vista	Vista	game/Gamepad.js
@@ -5588,3 +5585,30 @@ Left by about one Sky Cow in four. Set it down and it glows a soft teal	Deixado 
 Sky Cow	Vaca do Céu	Vaca del Cielo	config/mobs.js
 1 armour, worn on the feet. Sewn from the hide of Sky Cows. You jump higher, and a fall counts for half.	1 de armadura, usa-se nos pés. Cosidas com a pele das Vacas do Céu. Saltas mais alto, e uma queda conta metade.	1 de armadura, se lleva en los pies. Cosidas con la piel de las Vacas del Cielo. Saltas más alto, y una caída cuenta la mitad.	config (made of parts)
 Swift Cloud Boots	Botas de Nuvem Velozes	Botas de Nube Veloces	config (made of parts)
+Guard	Defender	Cubrirse	ui/UIManager.js
+Guard with your shield (hold)	Defender com o escudo (manter)	Cubrirse con el escudo (mantener)	config/controls.js
+Special move	Golpe especial	Golpe especial	config/controls.js
+Whirl	Remoinho	Torbellino	config/fighting.js
+Slam	Abalo	Temblor	config/fighting.js
+Dash	Investida	Embestida	config/fighting.js
+Three arrows	Três flechas	Tres flechas	config/fighting.js
+Three bolts	Três raios	Tres rayos	config/fighting.js
+Their shield stops light blows	O escudo trava golpes leves	Su escudo para los golpes ligeros	game/GameFight.js
+You can hit harder	Podes bater com mais força	Puedes golpear más fuerte	game/GameFight.js
+Hold a finger still on them until the ring is full, then let go. It throws them off and knocks a shield down.	Mantém o dedo parado sobre o inimigo até o anel encher e larga. O golpe desequilibra-o e baixa-lhe o escudo.	Mantén el dedo quieto sobre el enemigo hasta que se llene el anillo y suelta. El golpe lo desequilibra y le baja el escudo.	game/GameFight.js
+Hold the button until the ring is full, then let go. It throws them off and knocks a shield down.	Mantém o botão até o anel encher e larga. O golpe desequilibra o inimigo e baixa-lhe o escudo.	Mantén el botón hasta que se llene el anillo y suelta. El golpe desequilibra al enemigo y le baja el escudo.	game/GameFight.js
+You can guard with your shield	Podes defender-te com o escudo	Puedes cubrirte con el escudo	game/GameFight.js
+Hold Guard when they raise an arm. It stops most of a blow from the front and costs stamina.	Mantém Defender quando levantarem o braço. Trava quase todo o golpe vindo da frente e gasta fôlego.	Mantén Cubrirse cuando levanten el brazo. Para casi todo el golpe que viene de frente y gasta aliento.	game/GameFight.js
+Hold your Guard key when they raise an arm. It stops most of a blow from the front and costs stamina.	Mantém a tua tecla de Defender quando levantarem o braço. Trava quase todo o golpe vindo da frente e gasta fôlego.	Mantén tu tecla de Cubrirse cuando levanten el brazo. Para casi todo el golpe que viene de frente y gasta aliento.	game/GameFight.js
+Guard at the last moment	Defende no último instante	Cúbrete en el último momento	game/GameFight.js
+Raise your shield just as the blow comes and you throw it back. They are off balance for a second.	Levanta o escudo mesmo quando o golpe chega e devolves-lho. O inimigo fica desequilibrado um segundo.	Levanta el escudo justo cuando llega el golpe y lo devuelves. El enemigo queda desequilibrado un segundo.	game/GameFight.js
+Your guard broke	A tua defesa cedeu	Tu defensa cedió	game/GameFight.js
+With no stamina left you are open for a second. Lower the shield between blows to get it back.	Sem fôlego ficas exposto um segundo. Baixa o escudo entre golpes para o recuperar.	Sin aliento quedas expuesto un segundo. Baja el escudo entre golpes para recuperarlo.	game/GameFight.js
+Your special move is ready	O teu golpe especial está pronto	Tu golpe especial está listo	game/GameFight.js
+Tap the gold button. It empties if you change weapon.	Toca no botão dourado. Esvazia se mudares de arma.	Toca el botón dorado. Se vacía si cambias de arma.	game/GameFight.js
+Press your Special move key. It empties if you change weapon.	Carrega na tua tecla de Golpe especial. Esvazia se mudares de arma.	Pulsa tu tecla de Golpe especial. Se vacía si cambias de arma.	game/GameFight.js
+Watch for the orange sign	Atenção ao sinal laranja	Atento a la señal naranja	game/GameFight.js
+It means a heavy blow. Step back or dodge it, and hit them while they catch their breath.	Quer dizer golpe pesado. Recua ou desvia-te e bate enquanto recuperam o fôlego.	Significa golpe pesado. Retrocede o esquívalo y golpea mientras recuperan el aliento.	game/GameFight.js
+Break, hit, shoot, eat. In a fight, hold it and let go to hit hard	Partir, bater, disparar, comer. Numa luta, mantém e larga para bater com força	Romper, golpear, disparar, comer. En una pelea, mantén y suelta para golpear fuerte	game/Gamepad.js
+Place, open, talk. In a fight, hold it to guard with your shield	Colocar, abrir, falar. Numa luta, mantém para te defenderes com o escudo	Colocar, abrir, hablar. En una pelea, mantén para cubrirte con el escudo	game/Gamepad.js
+The action offered above the hotbar, or your special move when it is ready	A ação mostrada acima da barra, ou o golpe especial quando está pronto	La acción que aparece sobre la barra, o tu golpe especial cuando está listo	game/Gamepad.js

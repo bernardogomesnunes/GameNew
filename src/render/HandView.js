@@ -78,9 +78,14 @@ export class HandView {
     this.blocked = 1;
   }
 
-  /** Strike or place: a quick chop down and back. */
-  strike() {
+  /**
+   * Strike or place: a quick chop down and back. In a chain (GameFight) the
+   * second blow comes across from the other side (1) and the third is a big
+   * one (2); 3 is a charged blow and 4 a sweep all the way round.
+   */
+  strike(kind = 0) {
     this.swing = 1;
+    this.stroke = kind;
   }
 
   /**
@@ -88,7 +93,7 @@ export class HandView {
    * in towards the middle, upright, with an arrow on the string pulled back
    * as far as you've drawn it.
    */
-  update(dt, player, { held = {}, look, visible, draw = 0, offhand = null }) {
+  update(dt, player, { held = {}, look, visible, draw = 0, offhand = null, charge = 0, guard = false, open = false }) {
     this.group.visible = visible;
     this.left.visible = visible && !!offhand && !(draw > 0);
     if (offhand !== this.offKey) {
@@ -131,7 +136,8 @@ export class HandView {
     const speed = player.flying ? 0 : Math.hypot(v.x, v.z);
     this.phase += dt * speed * 1.9;
     const bob = Math.min(1, speed / 4.3) * (1 + 0.5 * Math.min(1, Math.max(0, (speed - 4.6) / 2.5)));
-    this.swing = Math.max(0, this.swing - dt * 4.2);
+    const stroke = this.stroke ?? 0;
+    this.swing = Math.max(0, this.swing - dt * (stroke === 4 ? 1.7 : stroke >= 2 ? 3.2 : 4.2));
     // Quick into the blow, slower coming back from it.
     const chop = this.swing > 0 ? Math.sin(Math.pow(1 - this.swing, 0.7) * Math.PI) : 0;
     // Breathing; trailing a jump and a fall; a dip on landing.
@@ -156,6 +162,20 @@ export class HandView {
       -REACH + chop * 0.06 + pull * 0.08,
     );
     this.group.rotation.set(-chop * 0.9, chop * 0.25, pull * 0.25 - chop * 0.15);
+    if (stroke === 1) this.group.rotation.set(-chop * 0.55, -chop * 0.5, chop * 0.95);
+    else if (stroke === 2 || stroke === 3) { this.group.rotation.set(-chop * 1.35, chop * 0.3, -chop * 0.3); this.group.position.z -= chop * 0.12; }
+    else if (stroke === 4 && chop > 0) { this.group.rotation.set(-0.9 * chop, (this.swing - 0.5) * 2.6 * chop, 1.15 * chop); this.group.position.x -= (1 - this.swing) * 0.5 * chop; }
+    // A blow being charged: drawn back over the shoulder, and shaking once it is ready.
+    this.back = (this.back ?? 0) + (charge - (this.back ?? 0)) * Math.min(1, dt * 14);
+    if (this.back > 0.01) {
+      const k = this.back, shake = charge >= 1 ? Math.sin(this.clock * 70) * 0.006 : 0;
+      this.group.position.x += 0.06 * k + shake; this.group.position.y += 0.1 * k; this.group.position.z += 0.1 * k;
+      this.group.rotation.x += 0.75 * k; this.group.rotation.z -= 0.3 * k;
+    }
+    // Behind the shield, or thrown open, the weapon hangs low.
+    this.up = (this.up ?? 0) + ((guard ? 1 : 0) - (this.up ?? 0)) * Math.min(1, dt * 22);
+    this.lost = (this.lost ?? 0) + ((open ? 1 : 0) - (this.lost ?? 0)) * Math.min(1, dt * 12);
+    this.group.position.y -= 0.06 * this.up + 0.14 * this.lost;
     // The shield, low on the left, bobbing with your stride the other way,
     // and jerking up towards the middle when it turns a blow aside.
     this.blocked = Math.max(0, (this.blocked ?? 0) - dt * 4);
@@ -165,6 +185,11 @@ export class HandView {
       -halfH * (0.9 - 0.3 * jerk) - Math.abs(Math.cos(this.phase)) * 0.025 * bob + drift,
       -REACH + jerk * 0.05,
     );
+    // Up before you while you guard (clear of the cross on a tall screen); down and aside when the guard is broken.
+    this.left.position.x += halfW * (halfW < halfH ? 0.28 : 0.52) * this.up - halfW * 0.1 * this.lost;
+    this.left.position.y += halfH * 0.44 * this.up - halfH * 0.35 * this.lost;
+    this.left.position.z += 0.06 * this.up;
+    this.left.rotation.set(0, -0.12 * this.up, 0.5 * this.lost);
     // The arrow on the string, its tail coming back towards you as you draw.
     if (!this.nocked) {
       this.nocked = new THREE.Group();

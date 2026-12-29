@@ -26,7 +26,7 @@ const duiltUi = readFileSync(new URL('../src/ui/DuiltUI.js', import.meta.url), '
 const column = ui.slice(ui.indexOf('id="touch-buttons-left"'), ui.indexOf('</div>\n    `;', ui.indexOf('id="touch-buttons-left"')));
 // Asked for directly: the left stick walks, the picture turns you, Place stays in the column, Jump goes on the right.
 const sideLeft = ui.slice(ui.indexOf('id="side-left"'), ui.indexOf('id="side-right"'));
-const sideRight = ui.slice(ui.indexOf('id="side-right"'), ui.indexOf('id="touch-buttons-left"'));
+const sideRight = ui.slice(ui.indexOf('id="side-right"'), ui.indexOf('id="side-fight"'));
 const tray = ui.slice(ui.indexOf('id="touch-tray"'), ui.indexOf('</div>', ui.indexOf('id="touch-tray"')));
 
 // --- which thumb does what ---------------------------------------------------

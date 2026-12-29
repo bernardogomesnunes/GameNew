@@ -231,6 +231,52 @@ const EFFECTS = {
     blow(t, false, 0.1);
     t.modes({ at: 0.1, modes: [[1050, 1, 0.07], [1730, 0.5, 0.05], [2480, 0.2, 0.03]], gain: 0.09 });
   }],
+  // A charged blow let go: the same air, slower and heavier.
+  heavySwing: [0.45, (t) => {
+    t.sweep({ len: 0.3, f: 150, peak: t.r(560, 640), q: 1.3, gain: 0.75 });
+    t.sweep({ at: 0.05, len: 0.2, f: 300, peak: 1000, q: 2, gain: 0.25 });
+  }],
+  // Ready to let go: one dull ring from the blade.
+  charged: [0.4, (t) => t.modes({ modes: [[640, 1, 0.12], [1310, 0.35, 0.08]], gain: 0.16, attack: 0.01, jitter: 0.01 })],
+  // A blow taken on the shield, one thrown back, and one that beats it down.
+  guard: [0.35, (t) => {
+    t.modes({ modes: MATERIALS.wood.modes, gain: 0.5, scale: 0.7 });
+    t.modes({ modes: MATERIALS.metal.modes, gain: 0.12, scale: 0.9 });
+    t.thump({ f: 105, to: 60, decay: 0.07, gain: 0.7 });
+  }],
+  parry: [0.7, (t) => {
+    t.noise({ f: 3200, q: 1.2, decay: 0.012, gain: 0.35 });
+    t.modes({ modes: [[930, 1, 0.3], [1480, 0.7, 0.24], [2390, 0.4, 0.16], [3520, 0.18, 0.1]], gain: 0.34, jitter: 0.01 });
+    t.sweep({ at: 0.03, len: 0.2, f: 500, peak: 1700, q: 2, gain: 0.2 });
+  }],
+  guardBreak: [0.8, (t) => {
+    t.modes({ modes: MATERIALS.wood.modes, gain: 0.7, scale: 0.55 });
+    t.grains({ at: 0.02, len: 0.3, f: 1100, q: 1, rate: 240, gain: 0.4 });
+    t.thump({ f: 90, to: 38, decay: 0.16, gain: 0.95 });
+    t.voice({ at: 0.06, len: 0.22, f: 140, to: 85, formants: [[520, 4, 1], [900, 5, 0.5]], gain: 0.22 });
+  }],
+  // Your special moves.
+  whirl: [0.8, (t) => {
+    for (const at of [0, 0.28]) {
+      t.sweep({ at, len: 0.3, f: 260, peak: 1250, q: 1.7, gain: 0.6 });
+      t.modes({ at: at + 0.12, modes: [[1050, 1, 0.09], [1730, 0.5, 0.06]], gain: 0.08 });
+    }
+  }],
+  slam: [1, (t) => {
+    t.thump({ f: 95, to: 34, decay: 0.28, gain: 1 });
+    t.noise({ filter: 'lowpass', f: 420, decay: 0.16, gain: 0.7 });
+    t.grains({ at: 0.05, len: 0.5, f: 800, q: 0.9, rate: 260, gain: 0.4 });
+  }],
+  dash: [0.45, (t) => t.sweep({ len: 0.36, f: 220, peak: 1500, q: 1.1, gain: 0.7 })],
+  // Somebody raising an arm at you: a short breath of cloth, or a long low growl.
+  windup: [0.3, (t) => {
+    t.sweep({ len: 0.18, f: 420, peak: 900, q: 1.8, gain: 0.35 });
+    t.modes({ at: 0.03, modes: [[1900, 1, 0.05], [2850, 0.4, 0.03]], gain: 0.06 });
+  }],
+  windupHeavy: [0.8, (t) => {
+    t.voice({ len: 0.5, f: 78, to: 120, formants: [[430, 4, 1], [820, 5, 0.6], [2100, 6, 0.1]], gain: 0.5 });
+    t.sweep({ at: 0.1, len: 0.5, f: 140, peak: 460, q: 1.4, gain: 0.4 });
+  }],
   hurt: [0.4, (t) => {
     blow(t, false);
     t.voice({ at: 0.01, len: 0.2, f: 150, to: 100, formants: [[560, 4, 1], [950, 5, 0.55], [2300, 6, 0.12]], gain: 0.35 });
