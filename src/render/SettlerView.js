@@ -215,6 +215,8 @@ export class SettlerView {
         const dx = p.target.x - p.x, dz = p.target.z - p.z;
         if (dx || dz) p._heading = Math.atan2(dx, dz);
       }
+      // Somebody fighting you keeps their eyes on you, whichever way they step.
+      if (p.faces != null) p._heading = p.faces;
       if (p._heading != null) {
         if (p.facing == null) p.facing = p._heading;
         const turn = Math.atan2(Math.sin(p._heading - p.facing), Math.cos(p._heading - p.facing));
