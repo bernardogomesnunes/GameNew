@@ -41,6 +41,7 @@ export async function askForKey(person) {
   this.editedAt = Date.now();
   this.sound?.chime?.();
   this.ui.toast({ kind: 'achievement', title: 'A goblin key', body: this.vaultWay() ?? 'It opens one vault', duration: 12000 });
+  if (first && d.territory && !d.territory.open) this.ui.toast({ kind: 'xp', title: 'It is past your border', body: 'Your border stops you until Age 10. The vault will wait.', duration: 12000 });
   if (first) this.tellMoment('first_key');
   this.gamification?.checkAchievements(null);
   return true;

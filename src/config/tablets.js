@@ -46,7 +46,7 @@ export const TABLETS = [
     note: 'A goblin town is cut into the wall of the cave under your land. A lamplit walk goes to it from the library\'s island.' },
   { id: 'door', title: 'Notice, by order of the book',
     text: 'The round door is not a gate, a gong, or a table. It is not to be rolled for fun. There is one key and I am wearing it. If you want it, bring me something I have lost.',
-    note: 'The keeper of the book gives a key for the lost ledger and five Zing. The vault is a little past the border of Age 8.' },
+    note: 'The keeper of the book gives a key for the lost ledger and five Zing. The vault lies past the last closed border: you can walk there from Age 10.' },
   { id: 'digger', title: 'About the machine',
     text: 'It eats rock and it does not get bored. That is why it is in here. We let it run one night, and in the morning there was a tunnel to somebody\'s kitchen. It stops for walls now. Point it at nothing you like.',
     note: 'A Mining Drill digs a tunnel by itself and keeps what it digs. It stops at anything somebody built.' },

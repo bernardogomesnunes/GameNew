@@ -94,6 +94,7 @@ export function* deepen(world, { terrain }) {
     yield ++done / total;
   }
   gen.depths = DEPTHS;
+  gen._deep = null; // what stood where in the land as it was
   for (const [k, c] of world.chunks) if (!c.touched) { world.forgetLights(c); world.chunks.delete(k); }
   return cut;
 }

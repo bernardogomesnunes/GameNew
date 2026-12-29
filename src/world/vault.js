@@ -16,22 +16,24 @@ import { turned, STRONGBOX, TABLET, VAULT_PLATE, VAULT_DOOR, VAULT_DOOR_OPEN, VA
  * chests, and the first Mining Drill on a dais in the middle.
  *
  * Each goblin town has one, in the wall of a gallery beside its own. The first
- * town's is 130 to 145 blocks from the middle of your land, so the border has
- * to be at Age 9's 160 before you can stand in front of it.
+ * town's lies past Age 9's border, 160 blocks out, which is the last that stops
+ * you: "I think vaults are post borders open". At Age 10 you can walk to it.
  *
  * Places are [a, h, s] as in goblinTown.js: a blocks into the rock from the
  * steel wall, h up from the floor, s to the right as you walk in.
  */
 export const VAULT_DEPTHS = 5;
+/** From here on the first vault is past the last closed border. A world from before has it at 129 to 150. */
+export const PAST_BORDER_DEPTHS = 7;
 const STEP = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 /** The chamber before the door, the room behind it, and how high they are. */
 export const HALL = 13, WIDE = 13, ROOM = 12, ROUND = 9, HIGH = 10, DEEP = 23;
 /** The door: how high its middle is, half its width, and how far it rolls. */
 export const DOOR_AT = 2, DOOR_R = 3.5, ROLL = 8;
-/** The first vault's room, counted from the middle of the settlement: past Age 8's 128, inside Age 9's 160. */
-const NEAR = 129, FAR = 150;
-/** One land in thirty has no room there; its vault is further out, inside Age 10's 192. */
-const LAST = 182;
+/** The first vault in a world from before: its room, counted from the middle of the settlement, and how far when there is no place there. */
+const NEAR = 129, FAR = 150, LAST = 182;
+/** The first vault now: all of its steel is this far out, so nobody reaches the door from inside Age 9's 160, and none of it further than OUTER. */
+const OUT = 168, OUTER = 232;
 /** From a gallery's wall to the steel: the shortest that has room is taken. */
 const LENGTHS = [22, 27, 31, 38, 46], LONGER = [20, 24, 29, 34, 41, 50];
 
@@ -49,16 +51,17 @@ export function vaultOf(gen, gx, gz) {
     for (let k = 0; k < 8 && !g.vault; k++) g.vault = findVault(gen, g, 3, LENGTHS, FAR, BESIDE[(k + Math.floor(hash01(gx, gz, gen.seed ^ 0x3b7) * 4)) % 4 + (k & 4)]);
     return g.vault ??= null;
   }
+  if (gen.depths >= PAST_BORDER_DEPTHS) return g.vault = findVault(gen, g, 3, LENGTHS, OUTER) ?? findVault(gen, g, 1, LONGER, OUTER);
   return g.vault = findVault(gen, g, 3, LENGTHS) ?? findVault(gen, g, 1, LONGER) ?? findVault(gen, g, 1, LONGER, LAST);
 }
 
 const BESIDE = [[1, 0], [0, 1], [-1, 0], [0, -1], [1, 1], [-1, 1], [-1, -1], [1, -1]];
 
 function findVault(gen, home, step, lengths, last = FAR, only = null) {
-  const { centreX, centreZ } = gen.biomes, town = townSite(gen, home.gx, home.gz);
+  const { centreX, centreZ } = gen.biomes, town = townSite(gen, home.gx, home.gz), past = last === OUTER;
   // Every place first, then the rock round the cheapest: the first that is whole is the one.
   const places = [];
-  const wide = last > FAR ? 2 : 1;
+  const wide = last === LAST ? 2 : 1;
   for (let i = -wide; i <= wide; i++) for (let j = -wide; j <= wide; j++) {
     const g = (i || j) && (!only || (i === only[0] && j === only[1])) && galleryAt(gen, home.gx + i, home.gz + j);
     if (!g) continue;
@@ -73,14 +76,22 @@ function findVault(gen, home, step, lengths, last = FAR, only = null) {
       for (const long of lengths) {
         const face = edge + long, [x, z] = at(face), [rx, rz] = at(face + ROOM), off = Math.max(Math.abs(rx - centreX), Math.abs(rz - centreZ));
         const [dx, dz] = at(face + DEEP), end = Math.max(Math.abs(dx - centreX), Math.abs(dz - centreZ));
-        if (home.home && (off < NEAR || off > last || end > last + 8)) continue;
-        const cost = long + hash01(g.gx * 9 + dir, side, gen.seed ^ 0x7e3) * 6 + (home.home ? Math.abs(off - 136) * 0.4 : 0);
+        const near = past ? steelFrom(at, face, centreX, centreZ) : 0;
+        if (past ? near < OUT || end > last || off > last : home.home && (off < NEAR || off > last || end > last + 8)) continue;
+        const cost = long + hash01(g.gx * 9 + dir, side, gen.seed ^ 0x7e3) * 6 + (past ? (near - OUT) * 0.4 : home.home ? Math.abs(off - 136) * 0.4 : 0);
         places.push({ cost, x, z, dir, long, face, at, g, others, points });
       }
     }
   }
   const p = places.sort((a, b) => a.cost - b.cost).find((q) => clear(gen, q.g, q.others, q.points, q.at, q.face, town));
   return p ? { x: p.x, z: p.z, y: p.g.floor + 1, dir: p.dir, long: p.long, cost: p.cost, wet: p.g.wet, home: home.home, gx: home.gx, gz: home.gz, by: [p.g.gx, p.g.gz] } : null;
+}
+
+/** How far the nearest of the steel and the door is from the middle of the settlement, as the border counts it. */
+function steelFrom(at, face, centreX, centreZ) {
+  const [ax, az] = at(face - 1, -WIDE), [bx, bz] = at(face + DEEP, WIDE);
+  const gap = (a, b, c) => Math.max(0, Math.min(a, b) - c, c - Math.max(a, b));
+  return Math.max(gap(ax, bx, centreX), gap(az, bz, centreZ));
 }
 
 /** Whether the rock round the chamber and the room is whole, and nobody else's. */

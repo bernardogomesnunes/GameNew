@@ -12,27 +12,40 @@ import { Inventory } from '../src/items/Inventory.js';
 import { askForKey, openVault, vaultShut, vaultWay, FIRST_KEY, NEXT_KEY } from '../src/game/GameVault.js';
 import { Drills } from '../src/duilt/Drills.js';
 import { oldPlaceIn, oldPlaceName } from '../src/world/oldPlaces.js';
+import { RINGS } from '../src/config/ages.js';
+import { canOpenDeep } from '../src/game/GameDeep.js';
+import { deepen } from '../src/world/deepen.js';
 import { vaultDoorBoxes } from '../src/world/propShapes.js';
 
 let p = 0, f = 0;
 const ok = (n, c, more = '') => { if (c) p++; else { f++; console.log('FAIL', n, more); } };
+const CLOSED = Math.max(...RINGS.filter((r) => !r.open).map((r) => r.size)) / 2;
 const genOf = (seed, depths = DEPTHS) => new ChunkGen({ seed, height: WORLD_HEIGHT, homeX: 0, homeZ: 0, depths });
 
 // --- where ---
-let early = 0;
 for (let seed = 1; seed <= 30; seed++) {
   const gen = genOf(seed), v = vaultOf(gen, 0, 0);
   ok(`${seed}: the first town has a vault`, !!v);
   if (!v) continue;
-  const reach = [[0, 0], [20, -8], [20, 8]].map(([a, s]) => { const [x, z] = fromVault(v, a, s); return Math.max(Math.abs(x), Math.abs(z)); });
-  const [rx, rz] = fromVault(v, 12, 0), room = Math.max(Math.abs(rx), Math.abs(rz));
-  ok(`${seed}: past Age 8's border`, room > 128, room);
-  ok(`${seed}: inside Age 10's`, Math.max(...reach) < 192, reach);
-  if (Math.max(...reach) < 160) early++;
+  // "I think vaults are post borders open": no part of the steel is within reach from Age 9's land, the last with a closed border.
+  const reach = [];
+  for (let a = -1; a <= 23; a++) for (let s = -13; s <= 13; s++) { const [x, z] = fromVault(v, a, s); reach.push(Math.max(Math.abs(x), Math.abs(z))); }
+  ok(`${seed}: past the last closed border`, Math.min(...reach) >= CLOSED + 7, Math.min(...reach));
+  ok(`${seed}: and not far past it`, Math.max(...reach) <= 232, Math.max(...reach));
   const [x0, z0] = fromVault(v, -13, -13), [x1, z1] = fromVault(v, 23, 13);
   ok(`${seed}: clear of the town`, !overTown(townOf(gen, 0, 0), x0, z0, x1, z1));
 }
-ok('nearly all inside Age 9\'s border', early >= 28, early);
+ok('the last closed border is Age 9\'s', CLOSED === 160 && RINGS.find((r) => r.open).age === 10);
+{ const before = vaultOf(genOf(5, 6), 0, 0), now = vaultOf(genOf(5), 0, 0);
+  ok('a world from before has its vault where it was', Math.max(Math.abs(before.x), Math.abs(before.z)) < 160 && (before.x !== now.x || before.z !== now.z));
+  const world = new World({ height: WORLD_HEIGHT, gen: genOf(5, 6) }), can = (vaultKeys) => canOpenDeep.call({ duilt: { vaultKeys }, world });
+  Object.defineProperty(world, 'endless', { value: true });
+  ok('it moves with the land until a key is cut, and then it stays', can(0) === true && can(1) === false);
+  vaultOf(world.gen, 0, 0);
+  const t = { seed: 5, height: WORLD_HEIGHT, homeX: 0, homeZ: 0, depths: 6 };
+  for (const step of deepen(world, { terrain: t })) void step;
+  const moved = vaultOf(world.gen, 0, 0);
+  ok('and the game looks for it where it went', moved.x === now.x && moved.z === now.z && vaultShut(world, moved)); }
 ok('a world from before has none', vaultOf(genOf(5, 4), 0, 0) === null && vaultNear(genOf(5, 4), 60, 60) === null);
 
 // --- what is there ---
