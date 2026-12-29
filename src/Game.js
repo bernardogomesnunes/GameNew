@@ -1493,13 +1493,13 @@ export class Game {
       // Whether the last Break started digging into something not yet through.
       isDigging: () => !!this.digTarget,
       onBreakHold: (held, opts) => this.setBreaking(held, opts),
+      onPlaceTap: () => this.secondaryAction(),
+      onPlaceHold: (held) => this.setPlacing(held),
       // A fight under a thumb (GameFight): a hold on a foe charges a blow, Guard is held, the special is tapped.
       onCharge: (from) => this.touchCharge(from),
       onChargeDrop: () => this.dropCharge(),
       onGuard: (held) => this.raiseGuard(held),
       onSpecial: () => this.useSpecial(),
-      onPlaceTap: () => this.secondaryAction(),
-      onPlaceHold: (held) => this.setPlacing(held),
       onAct: () => this.doAct(),
       onToolSize: (step) => this.adjustClaimColumnHeight(step),
       onTalk: () => { const t = this.talkTarget(); if (t) this.talkTo(t); }, // WIZ-7
