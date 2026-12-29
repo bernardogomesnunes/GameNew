@@ -1,4 +1,5 @@
 import { vaultNear, vaultOf, doorCells, ROLL } from '../world/vault.js';
+import { wayTo } from './GameTremor.js';
 import { VAULT_DOOR, FACING_STEP } from '../config/blocks.js';
 
 /**
@@ -50,10 +51,9 @@ export function vaultWay() {
   const gen = this.world?.gen, t = this.town, v = gen && vaultOf(gen, t?.gx ?? 0, t?.gz ?? 0);
   if (!v || !vaultShut(this.world, v)) return null;
   const d = this.duilt, name = 'Goblin vault', pinned = d.pins.some((p) => p.x === v.x && p.z === v.z) || d.addPin(v.x, v.z, name).ok;
-  const { centreX, centreZ } = gen.biomes, dx = v.x - centreX, dz = v.z - centreZ;
-  const ways = ['north', 'north east', 'east', 'south east', 'south', 'south west', 'west', 'north west'];
-  const way = ways[Math.round(Math.atan2(dx, -dz) / (Math.PI / 4) + 8) % 8], far = Math.round(Math.hypot(dx, dz) / 5) * 5;
-  return `The vault is in a cave wall ${far} blocks ${way} of the middle of your land.${pinned ? ' It is marked on your map.' : ''}`;
+  const { centreX, centreZ } = gen.biomes, dx = v.x - centreX, dz = v.z - centreZ, way = wayTo(dx, dz), far = Math.round(Math.hypot(dx, dz) / 5) * 5;
+  return pinned ? `The vault is in a cave wall ${far} blocks ${way} of the middle of your land. It is marked on your map.`
+    : `The vault is in a cave wall ${far} blocks ${way} of the middle of your land.`;
 }
 
 /** Place on the brass door. */

@@ -13,7 +13,7 @@ export const OPEN_SECONDS = 240, WARN_SECONDS = 45;
 /** Nothing closes on you: it waits until you are this far from it. */
 const CLEAR = 7;
 
-const WAYS = ['north', 'north east', 'east', 'south east', 'south', 'south west', 'west', 'north west'];
+const WAYS = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
 export const wayTo = (dx, dz) => WAYS[Math.round(Math.atan2(dx, -dz) / (Math.PI / 4) + 8) % 8];
 
 /** Each frame: the shaking, and the clock of whatever is open. */

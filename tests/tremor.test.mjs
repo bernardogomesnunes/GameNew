@@ -77,7 +77,7 @@ ok('most places have a wall to split', found >= asked * 0.6 && found >= 6, `${fo
     ok('it does once you have walked off', !d.tremor.cells);
   }
 }
-ok('the way is said right', wayTo(10, 0) === 'east' && wayTo(0, -10) === 'north' && wayTo(-10, 10) === 'south west');
+ok('the way is said right', wayTo(10, 0) === 'east' && wayTo(0, -10) === 'north' && wayTo(-10, 10) === 'south-west');
 ok('the camera is thrown a tenth of a block at most', shakeNow.call({ shake: 0 }) === null && shakeNow.call({ shake: 2 }).every((v) => Math.abs(v) <= 0.1));
 const game = readFileSync(new URL('../src/Game.js', import.meta.url), 'utf8');
 ok('the game ticks it', /this\.tickTremor\(dt\);/.test(game));
