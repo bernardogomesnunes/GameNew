@@ -646,6 +646,17 @@ export function railCurve({ px = 0, nx = 0, pz = 0, nz = 0 } = {}) {
 // The time machine (world/past.js): a brass plinth, four posts and a ring
 // round a glass drum with a glowing core — the seat you sit in to go.
 const BRASS = 0xc9a55a, TM_GLASS = 0x9fe8ff, TM_DARK = 0x3a3a42;
+// UNDER-3: a tablet, a slab leaning a little back with three lines of lit letters. Its front is +z.
+const SLAB = 0x6f7683, SLAB_DARK = 0x4c5260, RUNE = 0xffd98a;
+PROP_SHAPES.tablet = [
+  { minX: 0.1, maxX: 0.9, minY: 0, maxY: 0.12, minZ: 0.28, maxZ: 0.78, color: SLAB_DARK },
+  { minX: 0.16, maxX: 0.84, minY: 0.12, maxY: 0.98, minZ: 0.4, maxZ: 0.62, color: SLAB },
+  { minX: 0.24, maxX: 0.76, minY: 0.98, maxY: 1.08, minZ: 0.4, maxZ: 0.62, color: SLAB },
+  { minX: 0.16, maxX: 0.2, minY: 0.12, maxY: 0.98, minZ: 0.62, maxZ: 0.65, color: SLAB_DARK },
+  { minX: 0.8, maxX: 0.84, minY: 0.12, maxY: 0.98, minZ: 0.62, maxZ: 0.65, color: SLAB_DARK },
+  ...[[0.82, 0.27, 0.33], [0.82, 0.39, 0.55], [0.82, 0.61, 0.72], [0.66, 0.27, 0.45], [0.66, 0.52, 0.72], [0.5, 0.27, 0.37], [0.5, 0.43, 0.49], [0.5, 0.55, 0.72], [0.34, 0.27, 0.5], [0.34, 0.57, 0.65]]
+    .map(([y, x0, x1]) => ({ minX: x0, maxX: x1, minY: y - 0.07, maxY: y, minZ: 0.62, maxZ: 0.632, color: RUNE })),
+];
 PROP_SHAPES.time_machine = [
   { minX: 0.02, maxX: 0.98, minY: 0, maxY: 0.16, minZ: 0.02, maxZ: 0.98, color: TM_DARK },
   { minX: 0.08, maxX: 0.92, minY: 0.16, maxY: 0.22, minZ: 0.08, maxZ: 0.92, color: BRASS },

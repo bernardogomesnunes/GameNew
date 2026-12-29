@@ -13,7 +13,8 @@ let passed = 0, failed = 0;
 const ok = (name, cond, extra = '') => { if (cond) { passed++; console.log(`  ok  ${name}`); } else { failed++; console.log(`FAIL  ${name} ${extra}`); } };
 
 const WATER = 11, LAVA = 45;
-const make = (seed, depths = DEPTHS, home = {}) => new ChunkGen({ seed, height: WORLD_HEIGHT, homeX: 0, homeZ: 0, depths, ...home });
+// The caves alone: tests/library.test.mjs has what stands in them.
+const make = (seed, depths = 1, home = {}) => new ChunkGen({ seed, height: WORLD_HEIGHT, homeX: 0, homeZ: 0, depths, ...home });
 
 ok('a new world has the deep', generateEndlessWorld({ seed: 7 }).world.gen.depths === DEPTHS);
 ok('a world from before has none', make(7, 0).depths === 0 && deepChunk(make(7, 0), 0, 0) === null);

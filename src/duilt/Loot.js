@@ -14,6 +14,12 @@ import { FRUITS, ANY_FRUIT } from '../config/items.js';
  * ring ore — Sunstone or Nightstone, whichever the roll says.
  */
 export const LOOT = {
+  // UNDER-2: the four chests behind the library's shelves (world/library.js). Every one holds the same in every world.
+  library_seeds: { name: 'A jar of seeds, kept dry', items: [['old_seeds', 1, 6, 6], ['any_fruit', 1, 2, 2]], ring: 0 },
+  library_garden: { name: 'A gardener\'s chest', items: [['hoe', 1, 1, 1], ['seeds_cabbage', 1, 4, 4], ['torch', 1, 8, 8]], ring: 0 },
+  library_armour: { name: 'Somebody\'s armour, folded',
+    items: [['armour_leather_head', 1, 1, 1], ['armour_leather_body', 1, 1, 1], ['armour_leather_legs', 1, 1, 1], ['armour_leather_feet', 1, 1, 1]], ring: 0 },
+  library_road: { name: 'Packed for the road', items: [['sword_stone', 1, 1, 1], ['cooked_meat', 1, 4, 4], ['coin', 1, 25, 25], ['iron_ingot', 1, 4, 4]], ring: 0 },
   cave: {
     name: 'An old chest',
     items: [['gold', 0.7, 2, 5], ['iron_ingot', 0.5, 1, 3], ['copper_ingot', 0.4, 1, 3], ['cooked_meat', 0.3, 1, 3], ['lantern', 0.25, 1, 1], ['coffee', 0.2, 1, 2], ['coin', 0.6, 5, 20]],

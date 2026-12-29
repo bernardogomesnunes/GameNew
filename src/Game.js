@@ -94,6 +94,7 @@ import { isLuring } from './duilt/lures.js';
 import { Mobs, rayBox, surfaceAt } from './world/Mobs.js';
 import { Crowd, gatherCrowd } from './world/bodies.js';
 import { landmarksFor, PLACE_NAMES } from './world/landmarks.js';
+import { libraryChest } from './world/library.js';
 import { DRAGON_SCALE, DRAGON_CLAW, EGG_DRAGON, FROST_LAYER, isFluid } from './config/blocks.js';
 import { LOOT } from './duilt/Loot.js';
 import { Projectiles } from './world/Projectiles.js';
@@ -105,7 +106,7 @@ import { MODE_WORDS } from './world/Guardian.js';
 import { DINOSAURS, tameInto } from './duilt/Ranch.js';
 import { Wanderers, compass } from './world/Wanderers.js';
 import { ArmyView, EngineView } from './render/ArmyView.js';
-import { isLever, isMover, SKY_LIFT, STORAGE_CONTROLLER, STORAGE_INTERFACE, CHAIN, isTent, TIME_MACHINE, EGG_RAPTOR, EGG_TRIKE, EGG_LONGNECK, ARCHIVE, WAR_STANDARD, TELEPORT_PAD } from './config/blocks.js';
+import { isLever, isMover, SKY_LIFT, STORAGE_CONTROLLER, STORAGE_INTERFACE, CHAIN, isTent, TIME_MACHINE, EGG_RAPTOR, EGG_TRIKE, EGG_LONGNECK, ARCHIVE, WAR_STANDARD, TELEPORT_PAD, isTablet } from './config/blocks.js';
 import { inPast } from './world/past.js';
 import { CAMP_HALF } from './duilt/Camp.js';
 import { inFuture, futureArrival, FUTURE_GROUND } from './world/future.js';
@@ -253,7 +254,7 @@ export function swingLabel(id) {
   if (isCatapult(id)) return 'Man';
   if (isPainting(id)) return 'Home';
   if (id === TIME_MACHINE) return 'Travel';
-  if (id === ARCHIVE) return 'Read';
+  if (id === ARCHIVE || isTablet(id)) return 'Read';
   if (id === WAR_STANDARD) return 'Take';
   if (id === WAY_OUT) return 'Leave';
   if (isTrapdoor(id)) return isOpenTrapdoor(id) ? 'Close' : 'Open';
@@ -970,6 +971,8 @@ export class Game {
   canOpenDeep(...args) { return GameDeep.canOpenDeep.apply(this, args); }
   offerDeep(...args) { return GameDeep.offerDeep.apply(this, args); }
   openDeep(...args) { return GameDeep.openDeep.apply(this, args); }
+  deepMoments(...args) { return GameDeep.deepMoments.apply(this, args); }
+  readTablet(...args) { return GameDeep.readTablet.apply(this, args); }
   dodgeTip(...args) { return GameWar.dodgeTip.apply(this, args); }
   sendLastBattle(...args) { return GameWar.sendLastBattle.apply(this, args); }
   watchLastBattle(...args) { return GameWar.watchLastBattle.apply(this, args); }
@@ -3396,7 +3399,7 @@ export class Game {
    */
   unpackFound(x, y, z) {
     const near = this.world.gen ? landmarksFor(this.world.gen).find((l) => Math.abs(l.x - x) <= l.half + 1 && Math.abs(l.z - z) <= l.half + 1) : null;
-    const kind = near ? (LOOT[near.kind] ? near.kind : 'camp') : 'cave';
+    const kind = libraryChest(this.world.gen, x, y, z) ?? (near ? (LOOT[near.kind] ? near.kind : 'camp') : 'cave');
     const loot = this.duilt.unpackFound(x, y, z, kind, this.world.gen?.seed ?? 0);
     if (!loot) return null;
     const rare = loot.sunstone ? 'Sunstone' : loot.nightstone ? 'Nightstone' : null;
@@ -4497,7 +4500,7 @@ export class Game {
       if (this.duilt) {
         if(this.peerSession?.role!=='guest')this.duilt.tick(dt, { resting: this.restingAtHome(wasAt), regen: this.selectedItemId === 'dragon_axe' });
         this.feelHurt(dt);
-        if (!this.duilt.deepAsked && !this.ui?.isAnyPanelOpen?.() && this.canOpenDeep()) this.offerDeep();
+        if ((!this.duilt.deepAsked || this.world.gen?.depths > 0) && !this.ui?.isAnyPanelOpen?.() && this.canOpenDeep()) this.offerDeep();
         // The Sky Ring (Phase 7c): faster on your feet, and a higher jump.
         const white = this.duilt.ringWorn() === 'white';
         this.player.speedScale = this.duilt.hunger.speedFactor * this.duilt.skills.moveSpeed() * (white ? WHITE_RING_SPEED : 1)
@@ -5087,7 +5090,7 @@ export class Game {
     // Says the button you'd actually press: the Open/Close thumb button, or
     // right click at a desk.
     const swing = hit && (gate || door || chest || catapult || trapdoor || painting || mill || (lift && lift !== 'nowhere' && lift !== 'cut')
-      || hit.block === TIME_MACHINE || hit.block === ARCHIVE || hit.block === WAR_STANDARD || hit.block === WAY_OUT) && swingLabel(hit.block);
+      || hit.block === TIME_MACHINE || hit.block === ARCHIVE || isTablet(hit.block) || hit.block === WAR_STANDARD || hit.block === WAY_OUT) && swingLabel(hit.block);
     const how = swing && (this.ui?.isTouch ? `tap ${swing}` : `right click to ${swing.toLowerCase()}`);
     // What tapping the hint itself does: the same thing, for a chest, a door
     // or a gate — not the claim panel (reported: tapping "Chest — tap Open"

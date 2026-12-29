@@ -3,6 +3,9 @@ import { deepen } from '../world/deepen.js';
 import { terrainConfig } from '../world/terrainPayload.js';
 import { loadingProgress } from '../ui/loading.js';
 import { isTransparent, shapeOf } from '../config/blocks.js';
+import { LIBRARY_BOX, librarySite } from '../world/library.js';
+import { tabletAt, tabletsIn } from '../world/tablets.js';
+import { TABLETS, TABLETS_BY_ID } from '../config/tablets.js';
 
 /**
  * The deep (UNDER-1), as you go down into it: how dark it is, how far you
@@ -49,7 +52,35 @@ export function tickDeep(dt) {
   this.deep = Math.abs(want - was) < 0.004 ? want : was + (want - was) * Math.min(1, dt * 1.6);
   this.dayCycle.deep = this.deep;
   this.dayCycle.deepSight = this.deepSight;
+  if (this.deep > 0.9 && this.deepLook === LOOK_S) this.deepMoments(p, gen);
   if (this.sound) this.sound.echo = this.deep > 0.5 ? clamp01((this.roofOver - 9) / 22) : 0;
+}
+
+/** What you say to yourself the first time in a gallery, and the first time in the library (config/moments.js). */
+export function deepMoments(p, gen) {
+  if (this.roofOver > 18) this.tellMoment('first_deep');
+  const at = librarySite(gen), b = LIBRARY_BOX;
+  if (at && p.y >= at.y && p.y < at.y + 16 && p.x >= at.x + b.minX && p.x <= at.x + b.maxX && p.z >= at.z + b.minZ && p.z <= at.z + 19) this.tellMoment('first_library');
+}
+
+/** Place on a tablet (UNDER-3): what is cut into it, kept in the Lore tab from then on. */
+export async function readTablet(hit) {
+  const d = this.duilt, at = tabletAt(this.world.gen, hit.x, hit.y, hit.z);
+  const t = TABLETS_BY_ID.get(at?.id);
+  if (!d || !t) return;
+  const first = !d.tablets.includes(t.id);
+  if (first) {
+    d.tablets.push(t.id);
+    this.editedAt = Date.now();
+    this.sound?.lift?.();
+    this.gamification?.checkAchievements(null);
+  }
+  const all = tabletsIn(this.world.gen).length;
+  await this.ui.confirm({ title: t.title, body: t.text, note: t.note, ok: 'Close', cancel: 'Close', look: 'tablet' });
+  if (first && this.duilt === d) {
+    this.ui?.toast({ kind: 'story', title: `Tablet ${d.tablets.length} of ${all}`,
+      body: d.tablets.length >= all ? 'You have read every tablet there is. They are in the Lore tab.' : t.id === TABLETS[0].id ? 'It is kept in the Lore tab. More of them stand in the caves round this one.' : 'It is kept in the Lore tab.', duration: 7000 });
+  }
 }
 
 const open = (id) => !id || isTransparent(id) || shapeOf(id) !== 'cube';
@@ -91,7 +122,10 @@ export function canOpenDeep() {
 /** Asked once in a world from before the caves, when nothing else is on the screen. */
 export async function offerDeep() {
   const d = this.duilt;
-  if (d.deepAsked || this.deepAsking || !this.canOpenDeep()) return;
+  if (this.deepAsking || !this.canOpenDeep()) return;
+  // It has the caves already: what was added to them since goes in without asking again.
+  if (this.world.gen.depths > 0) return void await this.openDeep();
+  if (d.deepAsked) return;
   this.deepAsking = true;
   const yes = await this.ui.confirm({
     title: 'Open the deep under this land?',
@@ -108,7 +142,7 @@ export async function offerDeep() {
 /** Cuts the caves into this world (world/deepen.js), behind the loading screen. */
 export async function openDeep() {
   if (!this.canOpenDeep()) return false;
-  const world = this.world;
+  const world = this.world, had = world.gen.depths > 0;
   this.duilt.deepAsked = true;
   await this.withLoading('Opening the deep…', async () => {
     const work = deepen(world, { terrain: terrainConfig(world) });
@@ -126,6 +160,8 @@ export async function openDeep() {
     this.editedAt = Date.now();
   });
   this.saveNow?.();
-  this.ui?.toast({ kind: 'challenge', title: 'The deep is open', body: 'Thirty blocks under the lowest ground, the caves begin. Bring torches.', duration: 9000 });
+  this.ui?.toast(had
+    ? { kind: 'challenge', title: 'Something new in the deep', body: 'An old hall stands in the cave under the middle of your land.', duration: 9000 }
+    : { kind: 'challenge', title: 'The deep is open', body: 'Thirty blocks under the lowest ground, the caves begin. Bring torches.', duration: 9000 });
   return true;
 }

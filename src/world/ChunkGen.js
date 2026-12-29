@@ -10,6 +10,8 @@ import { stampSky } from './skyKingdom.js';
 import { inFuture, stampFuture, FUTURE_GROUND } from './future.js';
 import { stampRivals, rivalSites } from './rivals.js';
 import { deepChunk } from './theDeep.js';
+import { stampLibrary } from './library.js';
+import { stampTablets } from './tablets.js';
 import { deepCaveColumn, stampDeepCaves, stampCaveRuins } from './deepCaves.js';
 
 /** Which BIOMES entry is the short range — used for its streams. */
@@ -795,6 +797,9 @@ export class ChunkGen {
 
     stampDeepCaves(this, chunk, CHUNK_SIZE);
     stampCaveRuins(this, chunk, CHUNK_SIZE);
+    // The old library under the start, and the tablets (UNDER-2, UNDER-3).
+    stampLibrary(this, chunk);
+    stampTablets(this, chunk);
 
     // Trees. Every column within a canopy's reach of this chunk is asked
     // whether it holds one, and only the blocks that land inside these walls

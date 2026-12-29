@@ -13,7 +13,7 @@
  *   when   (s) => whether it fits where you are in the story — s is
  *          DuiltGame.storyState(): { age, temple (its level, -1 for none),
  *          ring, sworn, skyFallen, war (its stage), guardian, freed (captives),
- *          settled (peace made), skyAnswer }
+ *          settled (peace made), skyAnswer, deep (the library is under it) }
  *   learn  what it teaches you, for the lore book
  *   hint   what the book says while you haven't heard it (LAUNCH-46)
  *   line   what's said
@@ -36,6 +36,9 @@ export const TALES = [
   { id: 'm_gods', who: 'messenger', when: (s) => s.age >= 4 && s.temple < 0, learn: 'gods',
     hint: 'From Age 4, before you raise a temple.',
     line: 'Travellers swear there are two gods: one of the sky with no name, and one of the stone with too many. Raise a temple and see which answers.' },
+  { id: 'm_deep', who: 'messenger', when: (s) => s.age >= 3 && s.deep, learn: 'deep',
+    hint: 'From Age 3, in a land with the great caves.',
+    line: 'The ground rings hollow in the middle of your land. Old people say there is a hall down there, with a stair to the south and west of it.' },
   { id: 'm_shrine', who: 'messenger', when: (s) => s.temple >= 0 && !s.ring, learn: 'gods',
     hint: 'Raise a temple, and wear no ring yet.',
     line: 'Word is you\'ve raised a shrine. The faithful will come — and when it stands high enough, a god will answer.' },

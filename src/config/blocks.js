@@ -486,6 +486,16 @@ BLOCKS.push({
   light: { color: 0x7ff0d2, intensity: 3, distance: 14, decay: 1, y: 0.5 }, unlock: null,
 });
 
+// UNDER-3: a tablet (world/tablets.js), 669 to 672, a quarter turn each. Nothing breaks it, and Place on it reads it.
+export const TABLET = 669;
+for (let f = 0; f < 4; f++) {
+  BLOCKS.push({
+    id: TABLET + f, name: 'Tablet', glyph: 'stone', color: 0x6f7683, shape: 'tablet', material: 'stone', facing: f, quad: TABLET, system: true, ...(f ? { stateOf: TABLET } : {}),
+    light: { color: 0xffd98a, intensity: 3.2, distance: 13, decay: 1, y: 0.8 }, unlock: null,
+  });
+}
+export const isTablet = (id) => id >= TABLET && id < TABLET + 4;
+
 export const SUNSTONE_ORE = 191;
 export const NIGHTSTONE_ORE = 192;
 BLOCKS.push(

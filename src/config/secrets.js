@@ -2,6 +2,7 @@ import { QUESTS } from './quests.js';
 import { MOMENTS } from './moments.js';
 import { MOBS } from './mobs.js';
 import { TRADERS } from './traders.js';
+import { TABLETS } from './tablets.js';
 
 /**
  * Secrets: achievements you don't see coming. Asked for as part of the story
@@ -26,6 +27,19 @@ const DINOSAURS = ['raptor', 'trike', 'longneck'];
 const pennedKinds = (d) => DINOSAURS.filter((k) => d?.herd?.some((m) => m.type === k && m.penId)).length;
 
 export const SECRETS = [
+  {
+    id: 's_library', name: 'The oldest room', icon: '📜', xpReward: 200,
+    hint: 'The land you woke on has a cellar nobody dug.',
+    description: 'Read the traveller\'s tablet in the library under your land.',
+    check: (c) => !!c.duilt?.tablets?.includes('traveller'),
+  },
+  {
+    id: 's_tablets', name: 'Every last word', icon: '🪨', xpReward: 400,
+    hint: 'Somebody left messages in the great caves.',
+    description: 'Read every tablet in the caves round the library.',
+    check: (c) => (c.duilt?.tablets?.length ?? 0) >= TABLETS.length,
+    count: (c) => [c.duilt?.tablets?.length ?? 0, TABLETS.length],
+  },
   {
     id: 's_cartographer', name: 'Cartographer', icon: '🗺️', xpReward: 300,
     hint: 'Some places can only be found on foot.',

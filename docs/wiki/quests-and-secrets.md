@@ -83,6 +83,8 @@ Hidden achievements appear as hints until earned. None blocks an age.
 
 | Secret | Hint | What it takes | XP |
 | --- | --- | --- | --- |
+| The oldest room | The land you woke on has a cellar nobody dug. | Read the traveller's tablet in the library under your land. | 200 |
+| Every last word | Somebody left messages in the great caves. | Read every tablet in the caves round the library. | 400 |
 | Cartographer | Some places can only be found on foot. | Found every kind of place out in the world: ruin, forgotten temple, old mine, monument, bandit camp, the hermit's hut and the Stone Kingdom. | 300 |
 | Every last stone | There is never only one ruin. | Found all four ruins. | 200 |
 | Keeper of lights | Warm nights, and plenty of jars. | Held five jars of fireflies at once. | 150 |

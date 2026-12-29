@@ -34,7 +34,7 @@ export function loreKnowledge(d) {
   const found = new Set((d?.foundPlaces?.() ?? []).map((p) => p.kind));
   const state = d?.storyState?.() ?? { age: 1, temple: -1, ring: null, sworn: false, skyFallen: false, war: 'peace', guardian: false, freed: 0, settled: false, skyAnswer: null };
   const hermit = [...(d?.heard ?? [])].some((id) => TALES_BY_ID.get(id)?.who === 'hermit');
-  return { topics, found, state, hermit, ending: endingFor(d) };
+  return { topics, found, state, hermit, ending: endingFor(d), tablets: d?.tablets ?? [] };
 }
 
 const learned = (k, topic) => k.topics.has(topic);
@@ -104,6 +104,14 @@ export const LORE = [
     text: (k) => (k.state.guardian
       ? (k.state.ring === 'black' ? 'The stone guardian, your god\'s own beast. It keeps you as long as your Sanctuary stands.' : 'The sky guardian, your god\'s own beast. It keeps you as long as your Sanctuary stands.')
       : 'People talk of a beast that walks some lord\'s land at night — a guardian, sent by a god.'),
+  },
+  {
+    id: 'deep', title: 'The hall under your land', icon: '▤',
+    known: (k) => learned(k, 'deep') || k.tablets.length > 0,
+    hint: 'The ground rings hollow under the middle of your land. A messenger may know why, from Age 3.',
+    text: (k) => (k.tablets.includes('traveller')
+      ? 'A ballroom, a hallway and a library, in a cave you could lose a town in. The people who built it hid from dragons. A traveller through time came after them, and left a tablet and lit the lamps.'
+      : 'There is a cave under the middle of your land, and somebody built in it. A stair comes down from a small room over its roof, about 30 blocks to the south, 11 to the west, and 30 down from the lowest ground.'),
   },
   {
     id: 'dragons', title: 'The dragons', icon: '🐉',

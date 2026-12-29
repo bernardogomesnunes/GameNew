@@ -27,6 +27,7 @@ ok('every line fits a phone\'s toast', TALES.every((t) => t.line.length <= 150) 
 ok('Age 1: the messengers have no story yet — just news of places', told('messenger', at({})).length === 0);
 ok('Age 2: still no story', told('messenger', at({ age: 2 })).length === 0);
 ok('Age 3: a light in the sky, and the Stone Kingdom on the roads', told('messenger', at({ age: 3 })).join() === 'm_light,m_stone');
+ok('and over the great caves, the hall under your land', told('messenger', at({ age: 3, deep: true })).includes('m_deep'));
 ok('Age 4, no temple: two gods, so build one', told('messenger', at({ age: 4 })).includes('m_gods'));
 ok('a shrine raised: a god will answer', told('messenger', at({ age: 4, temple: 0 })).includes('m_shrine') && !told('messenger', at({ age: 4, temple: 0 })).includes('m_gods'));
 ok('Age 5: the two kings', told('messenger', at({ age: 5 })).includes('m_kings'));
@@ -69,7 +70,7 @@ ok('a messenger brings the story half the time, while there\'s more to tell', /b
 {
   const book = talesBook(at({ age: 3 }), new Set(['h_fell']));
   const of = (id) => book.find((t) => t.id === id).status;
-  ok('every tale has its place in the book, and a hint', book.length === 27 && book.every((t) => t.hint?.endsWith('.')));
+  ok('every tale has its place in the book, and a hint', book.length === 28 && book.every((t) => t.hint?.endsWith('.')));
   ok('heard, there to hear now, or still to come', of('h_fell') === 'heard' && of('h_gods') === 'now' && of('m_won') === 'later');
   const ui = readFileSync(new URL('../src/ui/UIManager.js', import.meta.url), 'utf8');
   ok('a tale not heard yet shows its hint, never its line', /t\.status === 'now' \? now\[who\] : t\.hint/.test(ui));

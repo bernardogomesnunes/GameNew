@@ -15,7 +15,7 @@ import { BENCH_MACHINES } from '../duilt/BenchWork.js';
 import { isLever, isMover, bedPart, isChest, isCatapult, isPainting, stationOf, JAR_BLOCK, isShelf } from '../config/blocks.js';
 import { isJarItem } from '../duilt/Jars.js';
 import { fruitPlantCell, tills } from './GameBuild.js';
-import { NIGHTSTONE_ORE, SKY_LIFT, STORAGE_CONTROLLER, STORAGE_INTERFACE, isTent, TIME_MACHINE, ARCHIVE, WAR_STANDARD } from '../config/blocks.js';
+import { NIGHTSTONE_ORE, SKY_LIFT, STORAGE_CONTROLLER, STORAGE_INTERFACE, isTent, TIME_MACHINE, ARCHIVE, WAR_STANDARD, isTablet } from '../config/blocks.js';
 import { WAY_OUT } from '../world/godCube.js';
 // Game.js imports this file and this file imports Game.js: swings is only read
 // inside functions, after both modules have loaded.
@@ -264,7 +264,7 @@ export function tapAction(at = null) {
   if (this.trainTarget(aimed) || this.machineTarget(aimed)) return places();
   if (aimed && (swings(aimed.block) || isChest(aimed.block) || aimed.block === JAR_BLOCK || isShelf(aimed.block) || isPainting(aimed.block) || bedPart(aimed.block) || isTent(aimed.block)
     || aimed.block === STORAGE_CONTROLLER || aimed.block === STORAGE_INTERFACE || stationOf(aimed.block)
-    || aimed.block === SKY_LIFT || aimed.block === WAY_OUT || aimed.block === TIME_MACHINE || aimed.block === ARCHIVE || aimed.block === WAR_STANDARD || isCatapult(aimed.block)
+    || aimed.block === SKY_LIFT || aimed.block === WAY_OUT || aimed.block === TIME_MACHINE || aimed.block === ARCHIVE || isTablet(aimed.block) || aimed.block === WAR_STANDARD || isCatapult(aimed.block)
     || (aimed.block === NIGHTSTONE_ORE && this.isAltar(aimed)))) return places();
   // UNDER-4: a lever is thrown whatever you hold; a Mover is set, or built against. A hoe turns the ground it is tapped on.
   if (aimed && (isLever(aimed.block) || isMover(aimed.block))) return places();
@@ -369,6 +369,7 @@ export function secondaryAction() {
   if (aimed && aimed.block === TIME_MACHINE) return void this.useTimeMachine();
   // The Archive, in the Future's university: its knowledge, to take home.
   if (aimed && aimed.block === ARCHIVE) return void this.readArchive();
+  if (aimed && isTablet(aimed.block)) return void this.readTablet(aimed);
   // A rival city's standard (Battle): take it, once its garrison's beaten.
   if (aimed && aimed.block === WAR_STANDARD) return void this.takeStandard(aimed);
   // And at a catapult, Place takes hold of it.

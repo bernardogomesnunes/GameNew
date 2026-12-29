@@ -2114,6 +2114,11 @@ button.primary:disabled, button.secondary:disabled { filter: grayscale(0.6) brig
   box-shadow: inset 0 0 0 3px var(--px-paper-2);
 }
 .confirm-title { font-weight: 700; }
+/* A tablet (UNDER-3): cut stone in place of paper. */
+.confirm-card.tablet { max-width: 460px; background: #4c5260; color: #f3e3bd; border-color: #2c303a; box-shadow: inset 0 0 0 3px #6f7683; }
+.confirm-card.tablet .confirm-title { color: #ffd98a; font-size: 18px; }
+.confirm-card.tablet .confirm-body { color: #f3e3bd; font-size: 15px; line-height: 1.6; }
+.confirm-note { margin: 0 0 14px; font-size: 13px; line-height: 1.5; color: #c6ccda; }
 .story-card { --px-cut: 4px; border: 4px solid var(--px-wood-dark); background: var(--px-paper); }
 /* On parchment now, so dark ink in the pixel font (asked for directly: "The
    text should be black and with the pixel font here"), off the frame's

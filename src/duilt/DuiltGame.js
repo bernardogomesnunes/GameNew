@@ -51,6 +51,8 @@ import { lootFor, LOOT } from './Loot.js';
 import { tradersFor, TRADERS_BY_ID, GOBLIN_SKIN, goodsFor, PURSE, sellPrice, buysFor, orderSlots, wornCoins } from '../config/traders.js';
 import { QUESTS, QUESTS_BY_ID } from '../config/quests.js';
 import { MOMENTS } from '../config/moments.js';
+import { TABLETS_BY_ID } from '../config/tablets.js';
+import { librarySite, overLibrary } from '../world/library.js';
 import { RECIPES, RECIPES_BY_ID } from '../config/recipes.js';
 import { BOOSTS, BOOST_SECONDS } from '../config/drinks.js';
 import { Guardian } from '../world/Guardian.js';
@@ -203,6 +205,7 @@ export class DuiltGame {
     this.difficulty = DEFAULT_DIFFICULTY; // LAUNCH-36 (config/difficulty.js)
     this.dodging = () => false; // LAUNCH-35: Game says when you are mid sidestep
     this.dodgeTipTold = false;
+    this.tablets = []; // UNDER-3: the tablets read, in order (config/tablets.js)
     this.deepAsked = false; // UNDER-1: whether this world was asked about its caves
     this.ageEvents = new AgeEvents(); // LAUNCH-39
     this.foodTipTold = false; // FOOD-2: the once-only tip, told the first time food passes half its life
@@ -913,6 +916,7 @@ export class DuiltGame {
   planRefuses(typeId, plan, region) {
     if (this.sandbox) return null;
     const why = this.buildingRefuses(STRUCTURES_BY_ID.get(typeId), region.minX) ?? (this.onMachine(region) ? CLEAR_MACHINE : null);
+    if (overLibrary(this.world?.gen, region, typeId === 'mine' ? 6 : 0)) return 'An old hall stands deep under this spot. Put it about 40 blocks from the middle of your land.';
     // A mine's workings are dug as it goes down (Game.digMineStairs), so its plan alone never passes.
     if (why || typeId === 'mine') return why;
     const laid = new Map(plan.changes.map((c) => [`${c.x},${c.y},${c.z}`, c.next]));
@@ -1648,6 +1652,7 @@ export class DuiltGame {
       freed: this.skyPath.freed.size,
       settled: this.war.settled,
       skyAnswer: this.skyPath.answer,
+      deep: !!librarySite(this.world?.gen),
     };
   }
 
@@ -3600,6 +3605,7 @@ export class DuiltGame {
       difficulty: this.difficulty,
       dodgeTipTold: this.dodgeTipTold,
       deepAsked: this.deepAsked,
+      tablets: this.tablets,
       ageEvents: this.ageEvents.toJSON(),
       purses: { day: this.purses.day, spent: { ...this.purses.spent } },
       marketDay: this.marketDay,
@@ -3730,6 +3736,7 @@ export class DuiltGame {
     this.difficulty = difficulty(data.difficulty).id;
     this.dodgeTipTold = data.dodgeTipTold === true;
     this.deepAsked = data.deepAsked === true;
+    this.tablets = Array.isArray(data.tablets) ? [...new Set(data.tablets)].filter((id) => TABLETS_BY_ID.has(id)) : [];
     this.ageEvents.loadJSON(data.ageEvents);
     // WORK-1: a save from before the rule has no mark: its buildings run on
     // their own for WORK_GRACE_DAYS more, with a notice. Later saves keep theirs.
