@@ -43,6 +43,7 @@ import { Minimap } from '../render/Minimap.js';
 import { nextPaint } from './loading.js';
 import { SHOWCASE_SPOTS, SHOWCASE_TIMES } from '../world/showcase.js';
 import { inPast } from '../world/past.js';
+import { skyGroupAt } from '../world/skyPlains.js';
 import { isTurnstileEnabled, mountTurnstile } from '../net/turnstile.js';
 import { reportsOn, setReports } from '../net/reports.js';
 import { inFuture } from '../world/future.js';
@@ -93,6 +94,7 @@ const TOOL_ACTION_LABELS = {
   passion_fruit: ['Eat', 'Throw'],
   holy_water: ['Drink', 'Place'],
   beer: ['Drink', 'Place'],
+  sky_milk: ['Drink', 'Place'],
   kombucha: ['Drink', 'Place'],
   coffee: ['Drink', 'Place'],
   carpentry_chisel: ['Chisel', 'Place'],
@@ -3742,6 +3744,7 @@ export class UIManager {
     const home = gen.biomes && !era ? { x: gen.biomes.centreX, z: gen.biomes.centreZ } : null;
     const sites = era ? [] : this.game.kingdomSites?.() ?? [];
     const places = era ? (this.game.amberNear?.() ?? []) : (duilt?.foundPlaces() ?? []).filter((p) => !(p.kind === 'kingdom' && sites.some((s) => s.kind === 'kingdom')));
+    for (const p of places) if (p.kind === 'sky_plains') Object.assign(p, { name: 'Sky Plains', rocks: skyGroupAt(gen, p.x, p.z)?.rocks ?? [] });
     drawWorldMap(canvas, gen, x, z, yaw, { radius: era ? Math.min(radius, ERA_MAP_RADIUS) : radius, home, territory, places, sites, pins: duilt?.pins ?? [], world: era ? this.game.world : null });
     // Owner, 15 November: "Map should show coordinates where I'm standing".
     // Owner, 27 November: "the axes should be called x y z not east height south".

@@ -19,6 +19,8 @@ export const BOOSTS = {
   haste: { drink: 'beer', name: 'Beer', says: 'Quicker blows', color: '#e0a83a' },
   strength: { drink: 'kombucha', name: 'Kombucha', says: '+2 on every hit', color: '#d0705a' },
   speed: { drink: 'coffee', name: 'Coffee', says: 'Faster on your feet', color: '#8a5a3a' },
+  // From Sky Cows (config/mobs.js). Shorter than a brewed drink: it is for getting down.
+  sky_milk: { drink: 'sky_milk', name: 'Sky Milk', says: 'No fall hurts you', color: '#7fd8d0', seconds: 120 },
   // POT-1: the wizard's potions, one boost each (config/potions.js).
   ...Object.fromEntries(ALL_POTIONS.filter((p) => p.boost).map((p) => [p.boost, { drink: `potion_${p.id}`, name: `${p.name} potion`, says: p.says, color: `#${p.color.toString(16).padStart(6, '0')}`, potion: true }])),
 };

@@ -696,6 +696,17 @@ PROP_SHAPES.teleport_pad = [
   { minX: 0.42, maxX: 0.58, minY: 0.1, maxY: 0.12, minZ: 0.42, maxZ: 0.58, color: 0xe8fbff, glow: true },
   ...[[0.02, 0.02], [0.84, 0.02], [0.02, 0.84], [0.84, 0.84]].map(([x, z]) => ({ minX: x, maxX: x + 0.14, minY: 0.06, maxY: 0.14, minZ: z, maxZ: z + 0.14, color: PAD_DARK })),
 ];
+// A Sky Cow's crystal: a tall point, two short ones leaning on it, on a scrap of rock.
+const SKY_GEM = 0x5fd3c8, SKY_GEM_PALE = 0xb8f4ec, SKY_GEM_DEEP = 0x35a79e;
+PROP_SHAPES.sky_crystal = [
+  { minX: 0.24, maxX: 0.76, minY: 0, maxY: 0.08, minZ: 0.24, maxZ: 0.76, color: 0x8d949c },
+  { minX: 0.4, maxX: 0.6, minY: 0.08, maxY: 0.62, minZ: 0.4, maxZ: 0.6, color: SKY_GEM, glow: true },
+  { minX: 0.44, maxX: 0.56, minY: 0.62, maxY: 0.76, minZ: 0.44, maxZ: 0.56, color: SKY_GEM_PALE, glow: true },
+  { minX: 0.26, maxX: 0.4, minY: 0.08, maxY: 0.36, minZ: 0.46, maxZ: 0.6, color: SKY_GEM_DEEP, glow: true },
+  { minX: 0.29, maxX: 0.37, minY: 0.36, maxY: 0.43, minZ: 0.49, maxZ: 0.57, color: SKY_GEM_PALE, glow: true },
+  { minX: 0.58, maxX: 0.72, minY: 0.08, maxY: 0.28, minZ: 0.32, maxZ: 0.46, color: SKY_GEM_DEEP, glow: true },
+  { minX: 0.61, maxX: 0.69, minY: 0.28, maxY: 0.34, minZ: 0.35, maxZ: 0.43, color: SKY_GEM_PALE, glow: true },
+];
 // A dinosaur's egg: an oval of three stacked boxes, speckled, on a little
 // ring of straw.
 PROP_SHAPES.egg = [
