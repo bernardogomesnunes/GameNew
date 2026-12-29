@@ -78,6 +78,16 @@ export function mineChest(gen, x, y, z) {
   return null;
 }
 
+/** Standing in a mine's main drift or its last room? (the story moment, config/moments.js) */
+export function inMine(gen, x, y, z) {
+  for (const m of minesNear(gen, Math.floor(x) >> 4, Math.floor(z) >> 4)) {
+    if (y < m.y - 1 || y > m.y + 4) continue;
+    const [fx, fz] = STEP[m.dir], dx = x - m.x - 0.5, dz = z - m.z - 0.5, along = dx * fx + dz * fz;
+    if (along > 2 && along < LONG + 8 && Math.abs(dx * fz - dz * fx) < 4) return true;
+  }
+  return false;
+}
+
 /** Every block of a mine: calls put(x, y, z, id, how) — how 'floor' only fills a hole, 'prop' stands down to the ground. */
 function build(gen, m, put) {
   const roll = (a, b, salt) => hash01(m.x + a * 13, m.z + b * 29, gen.seed ^ salt);

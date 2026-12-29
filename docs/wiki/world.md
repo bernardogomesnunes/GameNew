@@ -58,6 +58,14 @@ It stands in the first gallery, under the middle of your land, on an island in a
 - One book in the library's east wall is red. Pull it and the shelves beside it sink into the floor. The room behind has four chests: 6 Old Seeds with 2 fruit, a Stone Hoe with 4 Cabbage Seeds and 8 Torches, a set of leather armour, and a Stone Sword with food, 4 Iron Ingots and 25 coins.
 - No mine can be placed over it.
 
+### Abandoned mines
+
+The gallery under your land always has one, about 45 blocks from the middle, and about half of the others do. Look for a wooden jetty and a lantern against the wall.
+
+- A timbered tunnel goes 34 blocks into the rock, with three side tunnels that each end at a face of ore.
+- The miners' room at the end has a chest, and the long side tunnel has another: ingots, gold, coal, torches and coins.
+- The last chest of the mine under your land holds the Lost Ledger. Its owners live down here too.
+
 ### The tablets
 
 Nine in all: the traveller's, and one on an island in the middle of each of the eight galleries round the library. Place on one to read it. The Lore tab keeps what you have read.

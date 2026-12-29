@@ -222,6 +222,7 @@ Current item reference, generated from the item registry by `node scripts/update
 | Green Rug | Woven at the workshop, left undyed | 100 | — |
 | Red Glass | Fired from sand, tinted red | 500 | — |
 | Blue Glass | Fired from sand, tinted blue | 500 | — |
+| Lost Ledger | In the last chest of the old mine nearest your land, down in the great caves. A goblin family's name is on the cover, with 212 years of sums inside | 1 | — |
 | Iron Ingot | Smelted at a foundry | 100 | — |
 | Copper Ingot | Smelted at a foundry | 100 | — |
 | Coins | Struck at a foundry, or found in old chests | 500 | — |

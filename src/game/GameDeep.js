@@ -5,6 +5,7 @@ import { loadingProgress } from '../ui/loading.js';
 import { isTransparent, shapeOf } from '../config/blocks.js';
 import { LIBRARY_BOX, librarySite } from '../world/library.js';
 import { tabletAt, tabletsIn } from '../world/tablets.js';
+import { inMine } from '../world/deepMines.js';
 import { TABLETS, TABLETS_BY_ID } from '../config/tablets.js';
 
 /**
@@ -61,6 +62,8 @@ export function deepMoments(p, gen) {
   if (this.roofOver > 18) this.tellMoment('first_deep');
   const at = librarySite(gen), b = LIBRARY_BOX;
   if (at && p.y >= at.y && p.y < at.y + 16 && p.x >= at.x + b.minX && p.x <= at.x + b.maxX && p.z >= at.z + b.minZ && p.z <= at.z + 19) this.tellMoment('first_library');
+  if (inMine(gen, p.x, p.y, p.z)) this.tellMoment('first_mine');
+  if (this.duilt?.inventory.countOf('goblin_ledger') > 0) this.tellMoment('first_ledger');
 }
 
 /** Place on a tablet (UNDER-3): what is cut into it, kept in the Lore tab from then on. */
