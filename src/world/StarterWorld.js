@@ -88,13 +88,13 @@ const WATER_SEARCH_STEP = 4;
  * it, before a single chunk of the world exists.
  */
 function findNearbyWater(gen, cx, cz) {
-  if (gen.waterLevelAt(cx, cz) > 0) return { x: cx, z: cz };
+  if (gen.waterLevelAt(cx, cz) > gen.heightAt(cx, cz)) return { x: cx, z: cz };
   for (let r = WATER_SEARCH_STEP; r <= WATER_SEARCH_RADIUS; r += WATER_SEARCH_STEP) {
     for (let dx = -r; dx <= r; dx += WATER_SEARCH_STEP) {
       for (let dz = -r; dz <= r; dz += WATER_SEARCH_STEP) {
         if (Math.max(Math.abs(dx), Math.abs(dz)) !== r) continue;
         const x = cx + dx, z = cz + dz;
-        if (gen.waterLevelAt(x, z) > 0) return { x, z };
+        if (gen.waterLevelAt(x, z) > gen.heightAt(x, z)) return { x, z };
       }
     }
   }

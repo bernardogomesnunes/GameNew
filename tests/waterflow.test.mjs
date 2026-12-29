@@ -155,7 +155,7 @@ function settle(flow, max = 200) {
   const P = water.geometry.attributes.position.array, N = Float32Array.from(water.geometry.attributes.normal.array, (v) => v / 127);
   let low = null, high = null;
   for (let i = 0; i < P.length; i += 3) {
-    if (N[i + 1] !== 1) continue;
+    if (N[i + 1] < 0.9) continue; // the surface of a spill slopes
     const x = P[i] + 16, z = P[i + 2] + 16, y = P[i + 1];
     if (x > 22 && x <= 23 && z > 16 && z <= 17) low = y;
     if (x > 17 && x <= 18 && z > 16 && z <= 17) high = y;

@@ -2,7 +2,8 @@ import { DEPTHS, deepChunk } from '../world/theDeep.js';
 import { deepen } from '../world/deepen.js';
 import { terrainConfig } from '../world/terrainPayload.js';
 import { loadingProgress } from '../ui/loading.js';
-import { isTransparent, shapeOf } from '../config/blocks.js';
+import { isTransparent, isWater, shapeOf } from '../config/blocks.js';
+import { WATER_DIP } from '../render/WaterLook.js';
 import { LIBRARY_BOX, librarySite } from '../world/library.js';
 import { tabletAt, tabletsIn } from '../world/tablets.js';
 import { inMine } from '../world/deepMines.js';
@@ -26,6 +27,14 @@ const TORCH_LIGHT = { color: 0xffb870, intensity: 5, distance: 24, decay: 1, y: 
 const BRIGHT_ITEMS = /torch|lantern|candle|firefly/;
 
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
+
+/** Whether your eye is under water: the surface stands a little under the top of its block. */
+export function eyeInWater(world, eye) {
+  if (!world || !eye) return false;
+  const x = Math.floor(eye.x), y = Math.floor(eye.y), z = Math.floor(eye.z);
+  if (!world.hasChunk?.(x >> 4, z >> 4)) return false;
+  return isWater(world.getBlock(x, y, z)) && (eye.y - y < 1 - WATER_DIP || isWater(world.getBlock(x, y + 1, z)));
+}
 
 /** How deep in the dark you are, 0..1, and how high the roof is over you: looked at four times a second, eased every frame. */
 export function tickDeep(dt) {
@@ -53,6 +62,7 @@ export function tickDeep(dt) {
   this.deep = Math.abs(want - was) < 0.004 ? want : was + (want - was) * Math.min(1, dt * 1.6);
   this.dayCycle.deep = this.deep;
   this.dayCycle.deepSight = this.deepSight;
+  this.dayCycle.under = eyeInWater(this.world, this.camera?.position) ? 1 : 0;
   if (this.deep > 0.9 && this.deepLook === LOOK_S) { this.deepMoments(p, gen); this.lookForTown(p, gen); } else if (this.town && this.deep < 0.5) this.town = null;
   if (this.sound) this.sound.echo = this.deep > 0.5 ? clamp01((this.roofOver - 9) / 22) : 0;
 }

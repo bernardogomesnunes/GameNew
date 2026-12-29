@@ -15,7 +15,7 @@ import {
  *   - a source is a source (8), always;
  *   - water directly above means it's falling into this cell: 7;
  *   - otherwise the strongest neighbour beside it, less one — counting only
- *     neighbours resting on solid ground or still water. Water with air
+ *     neighbours resting on solid ground, or sources on still water. Water with air
  *     under it falls rather than spreading, and so does water on top of a
  *     falling column: without that, a waterfall filled in sideways at every
  *     height on the way down, into a wall of water.
@@ -124,6 +124,9 @@ export class FluidFlow {
       // feed its neighbours; only water resting on something does.
       const under = y > 0 ? this.block(nx, y - 1, nz) : -1;
       if (under === AIR || r.flows(under)) continue;
+      // Running water that comes down on a lake goes into it. It used to run
+      // out over the top, a sheet a block high on the water (29 December).
+      if (r.is(under) && r.flows(this.block(nx, y, nz))) continue;
       best = level - 1;
     }
     return best;

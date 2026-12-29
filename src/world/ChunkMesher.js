@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { blockTextureArray, layerFor, topLayerFor, TILE_SIZE } from '../render/BlockTextures.js';
-import { withHeightFog, waterSky } from '../render/atmosphere.js';
+import { withHeightFog } from '../render/atmosphere.js';
+import { DEPTHS_SHOWN, FALLS, LIES, RUNS, SHORE_E, SHORE_N, SHORE_S, SHORE_W, WATER_DIP, waterColor, waterMaterial } from '../render/WaterLook.js';
 import {
   BLOCKS_BY_ID, AIR, isTransparent, shapeOf, facingOf, isWater, isFlowing, waterLevel, isLava, isLavaFlow, lavaLevel, LAVA,
   roofPart, roofStyle, doorPart, endAxisOf, pushOf, ID_COUNT,
@@ -177,12 +178,22 @@ for (let id = 1; id < IDS; id++) {
 }
 /** Each fluid's cells, running cells, how high a running cell stands, and the source it's drawn as. */
 const FLUIDS = [
-  { any: IS_WATER, flow: IS_FLOWING, height: (id) => flowHeight(waterLevel(id)), still: STILL_WATER },
-  { any: IS_LAVA, flow: IS_LAVA_FLOW, height: (id) => 0.25 + lavaLevel(id) * 0.2, still: LAVA },
+  { any: IS_WATER, flow: IS_FLOWING, height: (id) => flowHeight(waterLevel(id)), still: STILL_WATER, rest: 1 - WATER_DIP },
+  { any: IS_LAVA, flow: IS_LAVA_FLOW, height: (id) => 0.25 + lavaLevel(id) * 0.2, still: LAVA, rest: 1 },
 ];
 // A face in the mask is its block id in the low ID_BITS bits, then flags.
 const ID_BITS = 12;
 const ID_MASK = (1 << ID_BITS) - 1;
+/*
+ * A water face has no shade in its corners; those eight bits say how it looks
+ * (render/WaterLook.js): which sides of a top face are shore, how deep it is
+ * there, and whether a side face ends at the surface.
+ */
+const WATER_DEEP = 4, WATER_TOP = 1 << 7;
+/** Where a river steps down: how far a fall is looked for, how high the water stands on the edge, how far the fall leans out. */
+const FALL_SEEN = 12, LIP = 0.1, LEAN = 0.08;
+/** The eight cells round one, in the padded copy. */
+const ROUND = [1, -1, PAD, -PAD, PAD + 1, PAD - 1, 1 - PAD, -1 - PAD];
 // A mask bit marking a face that looks into a sealed cave.
 const DEEP = 1 << ID_BITS;
 /** Mask flag: a leaf face open to the air — drawn on its own (playtest, P2). */
@@ -520,48 +531,18 @@ function glowCubes() {
   return glowCubeMaterial;
 }
 
-/**
- * Water: looked down into, it is its own colour and lets the bed show; looked
- * along, it takes the sky's, with slow ripples and glints of the sun on them.
- */
-function withWaterLight(mat) {
-  const before = mat.onBeforeCompile, key = mat.customProgramCacheKey;
-  mat.onBeforeCompile = (shader, renderer) => {
-    before?.call(mat, shader, renderer);
-    shader.uniforms.waterSky = waterSky;
-    shader.uniforms.wind = WIND;
-    shader.fragmentShader = `uniform vec3 waterSky;\nuniform float wind;\n${shader.fragmentShader}`.replace('#include <opaque_fragment>', `
-      {
-        vec3 eyeDir = normalize(cameraPosition - vMistWorld);
-        vec3 w = vec3(vMistWorld.x, wind * 0.35, vMistWorld.z);
-        float a = landNoise(w * vec3(0.9, 1.0, 0.9)), b = landNoise(w * vec3(2.1, 1.7, 2.1) + 5.0);
-        vec3 wave = normalize(vec3((a - 0.5) * 0.34 + (b - 0.5) * 0.2, 1.0, (b - 0.5) * 0.34 - (a - 0.5) * 0.2));
-        float along = pow(1.0 - clamp(dot(eyeDir, wave), 0.0, 1.0), 3.0);
-        outgoingLight = mix(outgoingLight, waterSky, 0.08 + 0.72 * along);
-        diffuseColor.a = mix(diffuseColor.a, 0.96, along);
-        #if NUM_DIR_LIGHTS > 0
-          vec3 sunWorld = normalize((vec4(directionalLights[0].direction, 0.0) * viewMatrix).xyz);
-          outgoingLight += directionalLights[0].color * 0.55 * pow(max(dot(wave, normalize(sunWorld + eyeDir)), 0.0), 220.0);
-        #endif
-      }
-      #include <opaque_fragment>`);
-  };
-  mat.customProgramCacheKey = function () { return `${key.call(this)}|water1`; };
-  return mat;
-}
-
 function getMaterial(key) {
   if (key === OPAQUE_KEY) return opaqueMaterial;
   if (key === GLOW_KEY) return glowCubes();
   if (materialCache.has(key)) return materialCache.get(key);
   const cfg = BLOCKS_BY_ID.get(key);
-  const mat = withHeightFog((isWater(key) ? withWaterLight : (m) => m)(withBlockTextures(new THREE.MeshLambertMaterial({
+  const mat = isWater(key) ? waterMaterial(WIND) : withHeightFog(withBlockTextures(new THREE.MeshLambertMaterial({
     color: 0xffffff,
     vertexColors: true,
     transparent: true,
     opacity: cfg?.opacity ?? 1,
     depthWrite: false,
-  }))));
+  })));
   materialCache.set(key, mat);
   return mat;
 }
@@ -891,8 +872,12 @@ export class ChunkMesher {
               // own, with its own tone (see leafTone); one facing another
               // leaf, seen only through the gaps, still merges.
               if (face && LEAFY[self] && other === AIR) face |= EXPOSED;
-              if (!face) { mask[n] = 0; continue; }
+              const wet = IS_WATER[self];
+              // Water against water, or against its own bed and banks, is never seen.
+              if (wet && face && (IS_WATER[other] || (other > 0 && IS_CUBE[other] && !IS_TRANSPARENT[other]))) face = 0;
+              if (!face || (wet && d !== 1 && this.isBrink(idx)) || (wet && d === 1 && sign > 0 && this.isBrink(idx))) { mask[n] = 0; continue; }
               const f = idx + step;
+              if (wet) { mask[n] = face | (sky[f] !== 1 ? DEEP : 0) | (d === 1 && sign < 0 ? 0 : this.waterBits(idx, d === 1)) << AO_SHIFT; continue; }
               if (sky[f] !== 1) face |= DEEP;
               // Sealed caves go without: they are most of a chunk's faces,
               // seen only from inside them, and splitting them for shadow
@@ -946,6 +931,7 @@ export class ChunkMesher {
     }
 
     for (const fluid of FLUIDS) this.emitFlowing(byType, lo, top, fluid);
+    this.emitBrinks(byType, deepByType, lo, top);
     this.emitRoofSides(byType, deepByType, lo, top);
 
     const meshes = new Map();
@@ -1124,18 +1110,105 @@ export class ChunkMesher {
   }
 
   /**
+   * How far down the water is that a still cell's edge looks over, `off` away:
+   * the river's next step (owner, 29 December: "like it downs one block the
+   * water should be flowing"). 0 for none within FALL_SEEN blocks, or no edge.
+   */
+  dropAt(idx, off) {
+    const vol = this.padded, P2 = PAD * PAD;
+    let i = idx + off;
+    for (let down = 0; down <= FALL_SEEN && i >= P2; down++, i -= P2) {
+      const id = vol[i];
+      if (IS_WATER[id]) return down;
+      if (id < 0 || (id > 0 && IS_CUBE[id])) return 0;
+    }
+    return 0;
+  }
+
+  /** Whether still water's surface in cell `idx` runs over an edge to water below. */
+  isBrink(idx) {
+    const vol = this.padded;
+    if (vol[idx] !== STILL_WATER || vol[idx + PAD * PAD] !== AIR) return false;
+    // Nearly all water has water round it, so that is asked first.
+    for (const off of ROUND) if (vol[idx + off] === AIR && this.dropAt(idx, off)) return true;
+    return false;
+  }
+
+  /**
+   * The cells isBrink finds: the surface slopes down to the edge and runs, and
+   * past the edge it falls in front of the bed to the water below.
+   */
+  emitBrinks(byType, deepByType, lo, top) {
+    const vol = this.padded, P2 = PAD * PAD, rest = 1 - WATER_DIP, layer = layerTable()[STILL_WATER], key = bufferKeyFor(STILL_WATER);
+    for (let y = lo; y <= top; y++) for (let lz = 0; lz < CHUNK_SIZE; lz++) for (let lx = 0; lx < CHUNK_SIZE; lx++) {
+      const idx = (y + 1) * P2 + (lz + 1) * PAD + lx + 1;
+      if (vol[idx] !== STILL_WATER || !this.isBrink(idx)) continue;
+      const types = this.sky[idx + P2] === 1 ? byType : deepByType;
+      let buf = types.get(key);
+      if (!buf) { buf = this.takeBuffer(); types.set(key, buf); }
+      // A corner is down where any of the cells round it is over the edge, so the cells beside agree.
+      const lip = (sx, sz) => ([sx, sz, sx + sz].some((o) => vol[idx + o] === AIR && this.dropAt(idx, o)) ? LIP : rest);
+      const nw = lip(-1, -PAD), ne = lip(1, -PAD), se = lip(1, PAD), sw = lip(-1, PAD);
+      const x0 = lx, x1 = lx + 1, z0 = lz, z1 = lz + 1;
+      const bits = this.waterBits(idx, true);
+      // Looking over the edge is no shore.
+      let shore = bits & 15;
+      for (const [off, bit] of [[1, SHORE_E], [-1, SHORE_W], [PAD, SHORE_S], [-PAD, SHORE_N]]) if (vol[idx + off] === AIR && this.dropAt(idx, off)) shore &= ~bit;
+      const n = [(nw + sw - ne - se) / 2, 1, (nw + ne - sw - se) / 2], long = Math.hypot(...n);
+      this.pushQuad(buf, [x0, y + nw, z0, x0, y + sw, z1, x1, y + se, z1, x1, y + ne, z0], n.map((v) => v / long), waterColor((bits >> WATER_DEEP & 7) + 1, shore, RUNS), layer, 1, 1);
+      // [step, outward, the side's two top corners in outward winding order]
+      for (const [off, ox, oz, a, b] of [
+        [1, 1, 0, [x1, ne, z0], [x1, se, z1]], [-1, -1, 0, [x0, sw, z1], [x0, nw, z0]],
+        [PAD, 0, 1, [x1, se, z1], [x0, sw, z1]], [-PAD, 0, -1, [x0, nw, z0], [x1, ne, z0]],
+      ]) {
+        const id = vol[idx + off];
+        if (IS_WATER[id] || (id > 0 && IS_CUBE[id] && !IS_TRANSPARENT[id])) continue;
+        const down = id === AIR ? this.dropAt(idx, off) : 0;
+        // Down to the water below, leaning out so it never lies in the bed's own face; in two, the foot white.
+        const end = down ? y - down + rest : y, foot = down > 1 ? end + 1 : Infinity;
+        const side = (top0, top1, bottom, outTop, outEnd, white) => this.pushQuad(buf,
+          [a[0] + ox * outEnd, bottom, a[2] + oz * outEnd, a[0] + ox * outTop, top0, a[2] + oz * outTop, b[0] + ox * outTop, top1, b[2] + oz * outTop, b[0] + ox * outEnd, bottom, b[2] + oz * outEnd],
+          [ox, 0, oz], waterColor(white ? DEPTHS_SHOWN : 0, 0, FALLS), layer, 1, 1);
+        const lean = down ? LEAN : 0;
+        if (foot < y + LIP) {
+          side(y + a[1], y + b[1], foot, 0, lean, false);
+          side(foot, foot, end, lean, lean, true);
+        } else side(y + a[1], y + b[1], end, 0, lean, !!down);
+      }
+    }
+  }
+
+  /** What a water face in cell `idx` carries (see WATER_TOP): a top face its shores and depth, a side whether the surface is at its top. */
+  waterBits(idx, up) {
+    const vol = this.padded, P2 = PAD * PAD;
+    const over = vol[idx + P2];
+    if (!up) return IS_WATER[over] || (over > 0 && IS_CUBE[over] && !IS_TRANSPARENT[over]) ? 0 : WATER_TOP;
+    let deep = 1;
+    while (deep < DEPTHS_SHOWN && IS_WATER[vol[idx - deep * P2]]) deep++;
+    return (IS_WATER[vol[idx + 1]] ? 0 : SHORE_E) | (IS_WATER[vol[idx - 1]] ? 0 : SHORE_W)
+      | (IS_WATER[vol[idx + PAD]] ? 0 : SHORE_S) | (IS_WATER[vol[idx - PAD]] ? 0 : SHORE_N) | (deep - 1) << WATER_DEEP | WATER_TOP;
+  }
+
+  /**
    * Flowing water (and lava), drawn as low as it is weak and full height
    * where it's falling, into the same mesh and material as the still source
    * it runs from. Only the faces that show: none against solid ground or
    * against the same fluid standing at least as high.
    */
-  emitFlowing(byType, lo, top, { any, flow, height, still }) {
-    const vol = this.padded, P2 = PAD * PAD;
-    const heightOf = (i) => {
-      const id = vol[i];
-      if (!any[id]) return 0;
-      if (!flow[id] || any[vol[i + P2]]) return 1;
-      return height(id);
+  emitFlowing(byType, lo, top, { any, flow, height, still, rest }) {
+    const vol = this.padded, P2 = PAD * PAD, wet = still === STILL_WATER;
+    // Covered, a cell is full to the top; uncovered, its surface slopes to meet its neighbours'.
+    const covered = (i) => any[vol[i + P2]];
+    /** The surface at a corner, from the up to four cells round it. */
+    const cornerAt = (i, sx, sz) => {
+      let sum = 0, n = 0;
+      for (const j of [i, i + sx, i + sz, i + sx + sz]) {
+        const id = vol[j];
+        if (!any[id] || covered(j)) continue;
+        if (!flow[id]) return rest;
+        sum += height(id); n++;
+      }
+      return n ? sum / n : height(vol[i]);
     };
     const solid = (id) => id > 0 && IS_CUBE[id] && !IS_TRANSPARENT[id];
     const col = baseColor(still);
@@ -1151,27 +1224,39 @@ export class ChunkMesher {
             buf = byType.get(key);
             if (!buf) { buf = this.takeBuffer(); byType.set(key, buf); }
           }
-          const h = heightOf(idx);
-          const x0 = lx, x1 = lx + 1, y0 = y, y1 = y + h, z0 = lz, z1 = lz + 1;
-          const face = (pts, n, shade, w, hh) => this.pushQuad(buf, pts, n, col, shade, layer, w, hh);
-          if (!any[vol[idx + P2]]) face([x0, y1, z0, x0, y1, z1, x1, y1, z1, x1, y1, z0], [0, 1, 0], SHADE.py, 1, 1);
-          if (vol[idx - P2] === AIR) face([x0, y0, z0, x1, y0, z0, x1, y0, z1, x0, y0, z1], [0, -1, 0], SHADE.ny, 1, 1);
-          const side = (off) => !solid(vol[idx + off]) && heightOf(idx + off) < h;
-          if (side(1)) face([x1, y0, z0, x1, y1, z0, x1, y1, z1, x1, y0, z1], [1, 0, 0], SHADE.px, 1, h);
-          if (side(-1)) face([x0, y0, z0, x0, y0, z1, x0, y1, z1, x0, y1, z0], [-1, 0, 0], SHADE.nx, 1, h);
-          if (side(PAD)) face([x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1], [0, 0, 1], SHADE.pz, 1, h);
-          if (side(-PAD)) face([x0, y0, z0, x0, y1, z0, x1, y1, z0, x1, y0, z0], [0, 0, -1], SHADE.nz, 1, h);
+          const full = covered(idx), x0 = lx, x1 = lx + 1, y0 = y, z0 = lz, z1 = lz + 1;
+          // The corners: north-west, north-east, south-east, south-west.
+          const nw = full ? 1 : cornerAt(idx, -1, -PAD), ne = full ? 1 : cornerAt(idx, 1, -PAD), se = full ? 1 : cornerAt(idx, 1, PAD), sw = full ? 1 : cornerAt(idx, -1, PAD);
+          const under = vol[idx - P2];
+          const tone = !wet ? null : (how) => waterColor(how === FALLS ? (solid(under) || (any[under] && !flow[under]) ? DEPTHS_SHOWN : 0) : 1, how === FALLS ? 0 : this.waterBits(idx, true) & 15, how);
+          const face = (pts, n, shade, w, hh, how) => this.pushQuad(buf, pts, n, tone ? tone(how) : [col.r * shade, col.g * shade, col.b * shade], layer, w, hh);
+          if (!full) {
+            const n = [(nw + sw - ne - se) / 2, 1, (nw + ne - sw - se) / 2], long = Math.hypot(...n);
+            face([x0, y + nw, z0, x0, y + sw, z1, x1, y + se, z1, x1, y + ne, z0], n.map((v) => v / long), SHADE.py, 1, 1, RUNS);
+          }
+          if (under === AIR) face([x0, y0, z0, x1, y0, z0, x1, y0, z1, x0, y0, z1], [0, -1, 0], SHADE.ny, 1, 1, RUNS);
+          // A side shows against anything but rock; against the same fluid only over its surface, where this one falls into it.
+          const from = (off) => {
+            const id = vol[idx + off];
+            if (solid(id)) return -1;
+            if (!any[id]) return y0;
+            return full && !covered(idx + off) ? y0 + (flow[id] ? height(id) * 0.8 : rest) : -1;
+          };
+          let b;
+          if ((b = from(1)) >= 0) face([x1, b, z0, x1, y + ne, z0, x1, y + se, z1, x1, b, z1], [1, 0, 0], SHADE.px, 1, se, FALLS);
+          if ((b = from(-1)) >= 0) face([x0, b, z0, x0, b, z1, x0, y + sw, z1, x0, y + nw, z0], [-1, 0, 0], SHADE.nx, 1, sw, FALLS);
+          if ((b = from(PAD)) >= 0) face([x0, b, z1, x1, b, z1, x1, y + se, z1, x0, y + sw, z1], [0, 0, 1], SHADE.pz, 1, se, FALLS);
+          if ((b = from(-PAD)) >= 0) face([x0, b, z0, x0, y + nw, z0, x1, y + ne, z0, x1, b, z0], [0, 0, -1], SHADE.nz, 1, ne, FALLS);
         }
       }
     }
   }
 
   /** One quad, its corners already in outward-facing order, into a buffer. */
-  pushQuad(buf, pts, [nx, ny, nz], col, shade, layer, w, h) {
+  pushQuad(buf, pts, [nx, ny, nz], [r, g, b], layer, w, h) {
     if (buf.quads === buf.cap) buf.grow(buf.cap * 2);
     const q = buf.quads, p = q * 12;
     buf.position.set(pts, p);
-    const r = col.r * shade, g = col.g * shade, b = col.b * shade;
     for (let k = 0; k < 12; k += 3) {
       buf.normal[p + k] = nx; buf.normal[p + k + 1] = ny; buf.normal[p + k + 2] = nz;
       buf.color[p + k] = r; buf.color[p + k + 1] = g; buf.color[p + k + 2] = b;
@@ -1655,7 +1740,12 @@ export class ChunkMesher {
     // patchy cloud — the hue has to move as well, or it is still one colour.
     const vary = VARIATION[id];
     let r = col.r * shade, g = col.g * shade, b = col.b * shade;
-    if (LEAFY[id] && exposed) {
+    if (IS_WATER[id]) {
+      // The surface stands a little under its bank; the colour says how it looks (WaterLook.js).
+      if (occl & WATER_TOP) for (let k = 1; k < 12; k += 3) if (d === 1 || P[p + k] > oy) P[p + k] -= WATER_DIP;
+      [r, g, b] = d === 1 ? waterColor((occl >> WATER_DEEP & 7) + 1, occl & 15, LIES) : waterColor(0, 0, FALLS);
+      occl = 0;
+    } else if (LEAFY[id] && exposed) {
       [r, g, b] = this.leafTone(col, d, u, v, sign, slice, i, j);
     } else if (LEAFY[id]) {
       // Inside the canopy, glimpsed through its gaps: in its shade.
