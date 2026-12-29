@@ -32,6 +32,12 @@ const MAX_OFFLINE_HOURS = 8; // beyond this, idle income stops being a reward
 const MAX_OFFLINE_DAYS = 2;
 /** A real day: what `everySeconds` in config/structures.js is written against. */
 const REAL_DAY_SECONDS = 86400;
+/**
+ * What a villager at work does not make more of (PLAY-31, owner: "It should
+ * not give so many diamonds tho"). A villager and a full Foraging skill made
+ * a level 5 mine pay 5 diamonds a cycle; the skill alone makes it 2.
+ */
+const UNHURRIED = new Set(['diamond']);
 
 export class StructureRegistry {
   /**
@@ -614,7 +620,7 @@ export class StructureRegistry {
       const carry = { ...(s.taxCarry ?? {}) }, took = {};
       for (const [item, per] of Object.entries(produces)) {
         // Foraging pays out here rather than at the pickaxe — see DuiltGame.yieldFor.
-        let amount = Math.round(per * cycles * yieldMultiplier * staffing);
+        let amount = Math.round(per * cycles * yieldMultiplier * (UNHURRIED.has(item) ? 1 : staffing));
         if (amount > 0 && taxRate > 0) {
           const due = amount * taxRate + (carry[item] ?? 0);
           const take = Math.min(amount, Math.floor(due));

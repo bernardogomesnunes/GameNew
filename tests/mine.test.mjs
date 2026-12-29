@@ -2,6 +2,8 @@ import { STRUCTURES_BY_ID, producesAt, intervalAt } from '../src/config/structur
 import { RECIPES } from '../src/config/recipes.js';
 import { AGES } from '../src/config/ages.js';
 import { ITEMS_BY_ID } from '../src/config/items.js';
+import { StructureRegistry } from '../src/structures/StructureRegistry.js';
+import { Inventory } from '../src/items/Inventory.js';
 
 /**
  * Asked for directly: "a mine building, which generates ores, with 5 levels
@@ -43,5 +45,13 @@ const fake = (tier) => ({ structures: { list: () => [{ type: 'mine', valid: true
 const iron = goal(/mine down to iron/), gold = goal(/mine down to gold/);
 ok(`Age ${iron?.age}: dig your mine down to iron`, iron?.age === 6 && !iron.test(fake(0)) && iron.test(fake(1)));
 ok(`Age ${gold?.age}: dig it down to gold`, gold?.age === 8 && !gold.test(fake(1)) && gold.test(fake(2)));
+
+// PLAY-31: a villager with a full Foraging skill (2.2 x 2.2) paid 5 diamonds a cycle.
+{
+  const reg = new StructureRegistry({ world: null, inventory: new Inventory(), dayLengthSeconds: 86400 });
+  reg.structures = [{ id: 1, type: 'mine', tier: 4, valid: true, region: { minX: 0, maxX: 4, minY: 0, maxY: 4, minZ: 0, maxZ: 4 }, lastPaidAt: 0 }];
+  const paid = reg.collect({ now: intervalAt(mine, 4) * 1000, yieldMultiplier: 2.2, bonusFor: () => 2.2 });
+  ok(`a villager does not dig diamonds faster (${paid.diamond} a cycle, ${paid.sunstone} sunstone)`, paid.diamond === 2 && paid.sunstone === 5);
+}
 
 process.exit(f ? 1 : 0);
