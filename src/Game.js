@@ -936,6 +936,7 @@ export class Game {
   watchLastBattle(...args) { return GameWar.watchLastBattle.apply(this, args); }
   takeStandard(...args) { return GameWar.takeStandard.apply(this, args); }
   siegeBreak(...args) { return GameWar.siegeBreak.apply(this, args); }
+  sayDamage(...args) { return GameWar.sayDamage.apply(this, args); }
   enemyThrows(...args) { return GameWar.enemyThrows.apply(this, args); }
   shutGates(...args) { return GameWar.shutGates.apply(this, args); }
   tickDefence(...args) { return GameWar.tickDefence.apply(this, args); }
@@ -1945,6 +1946,7 @@ export class Game {
   sowFarm(...args) { return GameStructures.sowFarm.apply(this, args); }
   compostFarm(...args) { return GameStructures.compostFarm.apply(this, args); }
   evolveBuilding(...args) { return GameStructures.evolveBuilding.apply(this, args); }
+  repairBuilding(...args) { return GameStructures.repairBuilding.apply(this, args); }
   startEditing(...args) { return GameStructures.startEditing.apply(this, args); }
   growEditing(...args) { return GameStructures.growEditing.apply(this, args); }
   updateEditOutline(...args) { return GameStructures.updateEditOutline.apply(this, args); }

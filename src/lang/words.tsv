@@ -5545,3 +5545,20 @@ The cube holds you. Only its Way Out leads home.	O cubo prende-te. Só a Saída 
 Iris will give you a teleport pad for amber. Ours ran out a thousand years ago.	A Iris dá-te uma placa de teletransporte em troca de âmbar. O nosso acabou há mil anos.	Iris te da una placa de teletransporte a cambio de ámbar. El nuestro se acabó hace mil años.	config/talk.js
 {0} for amber — {1} to trade	{0} a troco de âmbar: {1} para trocar	{0} por ámbar: {1} para comerciar	Game.js
 teleport pads and potions	placas de teletransporte e poções	placas de teletransporte y pociones	in Game.js
+Can't repair the {0} yet	Ainda não dá para reparar: {0}	Aún no se puede reparar: {0}	game/GameStructures.js
+Step out first	Sai daí primeiro	Sal de ahí primero	game/GameStructures.js
+You are standing where a block goes back	Estás no sítio onde um bloco tem de voltar	Estás donde tiene que volver un bloque	game/GameStructures.js
+{0} repaired	{0}: reparado	{0}: reparado	game/GameStructures.js
+1 block put back	1 bloco de volta ao lugar	1 bloque de vuelta en su sitio	game/GameStructures.js
+{0} blocks put back	{0} blocos de volta ao lugar	{0} bloques de vuelta en su sitio	game/GameStructures.js
+{0} is still stopped	{0}: continua parado	{0}: sigue parado	game/GameStructures.js
+1 building needs repair	1 edifício precisa de reparação	1 edificio necesita reparación	game/GameWar.js
+{0} buildings need repair	{0} edifícios precisam de reparação	{0} edificios necesitan reparación	game/GameWar.js
+{0}. Tap one, then Repair.	{0}. Toca num deles e depois em Reparar.	{0}. Toca uno y luego Reparar.	game/GameWar.js
+{0} has stopped	{0}: parou de trabalhar	{0}: ha dejado de funcionar	game/GameWar.js
+The attack knocked blocks out of it. Tap it, then Repair.	O ataque arrancou-lhe blocos. Toca nele e depois em Reparar.	El ataque le arrancó bloques. Tócalo y luego Reparar.	game/GameWar.js
+Damaged. Blocks an attack knocked out: {0}	Danificado. Blocos arrancados num ataque: {0}	Dañado. Bloques arrancados en un ataque: {0}	ui/DuiltUI.js
+Stopped. Blocks an attack knocked out: {0}	Parado. Blocos arrancados num ataque: {0}	Parado. Bloques arrancados en un ataque: {0}	ui/DuiltUI.js
+Repair takes	A reparação leva	Reparar cuesta	ui/DuiltUI.js
+Repair	Reparar	Reparar	ui/DuiltUI.js
+Blocks come from your bag, then your storehouses.	Os blocos saem da mochila e depois dos armazéns.	Los bloques salen de la mochila y luego de los almacenes.	ui/DuiltUI.js

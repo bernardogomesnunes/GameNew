@@ -702,6 +702,8 @@ export class StructureRegistry {
         // the highest level paid for — see climb and evolve.
         ...(s.credit ? { credit: s.credit } : {}),
         ...(s.paidTo ? { paidTo: s.paidTo } : {}),
+        // PLAY-30: the blocks a siege knocked out, not yet put back (duilt/repairs.js).
+        ...(s.lost?.length ? { lost: s.lost } : {}),
         ...(s.wood && s.wood !== 'oak' ? { wood: s.wood } : {}),
         // MINI-16: a tavern's darts drift level and Champion.
         ...(s.darts ? { darts: s.darts } : {}),

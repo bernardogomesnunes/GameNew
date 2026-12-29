@@ -38,6 +38,7 @@ import { StationWork, usesSpots, batchSeconds } from '../duilt/StationWork.js';
 import { howToGet, RECIPES, RECIPES_BY_ID } from '../config/recipes.js';
 import { fillPictures, pictureHtml } from './buildingArt.js';
 import { designsForStructure, starterDesign } from '../prefabs/HouseDesigns.js';
+import { repairPlan } from '../duilt/repairs.js';
 import { MAX_HUNGER } from '../survival/Hunger.js';
 import { WEAR_SLOTS, SLOT_NAMES, ARMOUR_PER_POINT } from '../config/armour.js';
 import { glyphSvg } from '../config/glyphs.js';
@@ -761,6 +762,7 @@ export class DuiltUI {
 
     if (structure.type==='work_hall') this.renderWorkHall(structure);
     body.querySelector('[data-evolve]')?.addEventListener('click', () => actions.onEvolve?.());
+    body.querySelector('[data-repair]')?.addEventListener('click', () => actions.onRepair?.());
     this.wireCraft(body, () => this.building?.id === structure.id && this.showBuilding(structure, this.buildingActionsCache));
     body.querySelectorAll('[data-open-station]').forEach((b) => b.addEventListener('click', () => {
       const [x, y, z] = b.dataset.openStation.split(',').map(Number), at = { x, y, z };
@@ -906,7 +908,7 @@ export class DuiltUI {
           ${this.evolveHtml(structure, next)}`}
       </div>`;
     return `
-      ${structure.valid ? '' : `<div class="building-state bad">Stopped: ${escapeHtml(structure.brokenReason ?? 'something it needs is missing')}</div>`}
+      ${this.damageHtml(structure)}
       <div class="building-sec">
         ${this.makesHtml(made)}
         ${does.map((t) => `<p class="building-line">${escapeHtml(t)}</p>`).join('')}
@@ -928,6 +930,21 @@ export class DuiltUI {
       ${structure.type === 'factory' ? this.factoryLinesHtml(structure) : '' /* PLAY-11 */}
       ${this.stationRecipesHtml(spec, structure)}
       ${this.buildingToolsHtml(structure, spec, locked)}`;
+  }
+
+  /** Why a building has stopped; and what an attack knocked out of it, with the button that puts it back (PLAY-30). */
+  damageHtml(structure) {
+    const d = this.duilt;
+    const plan = d && structure.lost?.length ? repairPlan(d, structure) : null;
+    const n = plan?.changes.length ?? 0;
+    if (!n) return structure.valid ? '' : `<div class="building-state bad">Stopped: ${escapeHtml(structure.brokenReason ?? 'something it needs is missing')}</div>`;
+    const pills = Object.entries(plan.bill).map(([id, k]) => itemChip(id, k, { have: plan.have[id], short: !!plan.short[id] })).join('');
+    return `<div class="building-state bad">${structure.valid ? `Damaged. Blocks an attack knocked out: ${n}` : `Stopped. Blocks an attack knocked out: ${n}`}</div>
+      <div class="building-sec building-repair">
+        ${pills ? `<p class="evolve-cost">Repair takes <span class="recipe-cost">${pills}</span></p>` : ''}
+        <button class="${plan.ok ? 'primary' : 'secondary cannot'}" data-repair>Repair</button>
+        <p class="dim">Blocks come from your bag, then your storehouses.</p>
+      </div>`;
   }
 
   /**
