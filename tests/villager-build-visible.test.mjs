@@ -8,13 +8,13 @@ import { World } from '../src/world/World.js';
 function setup(n = 3) {
   const world = new World({ sizeX: 48, sizeZ: 32, height: 24 });
   for (let x = 0; x < 48; x++) for (let z = 0; z < 32; z++) world.setBlock(x, 0, z, 2);
-  const inventory = new Inventory(); inventory.add('planks', 40);
+  const inventory = new Inventory(); inventory.add('planks', Math.max(40, n));
   const hall = { id: 1, type: 'work_hall', valid: true, region: { minX: 1, maxX: 3, minY: 1, maxY: 4, minZ: 1, maxZ: 3 } };
   const structures = { list: () => [hall], storeFor: () => null };
   const person = { id: 0, x: 11.5, y: 1, z: 8.5, homeId: 3, hungry: false };
   const jobs = new VillagerJobs({ world, settlers: { people: [person] }, structures, inventory });
   jobs.assign(0, 'builder', 1);
-  const changes = Array.from({ length: n }, (_, i) => ({ x: 12 + i, y: 1, z: 7, prev: 0, next: 7 }));
+  const changes = Array.from({ length: n }, (_, i) => ({ x: 12 + i % 32, y: 1 + Math.floor(i / 32), z: 7, prev: 0, next: 7 }));
   jobs.enqueueBuild({ name: 'Wall', type: 'house', region: { minX: 12, maxX: 12 + n - 1, minY: 1, maxY: 1, minZ: 7, maxZ: 7 }, changes });
   return { world, jobs, person };
 }
@@ -46,6 +46,29 @@ function setup(n = 3) {
   jobs.owe(3600 * 1000);
   assert.equal(jobs.owedSeconds, 2 * BLOCK_SECONDS_AWAY, 'never more than what is left to build');
   console.log('PASS what is owed never exceeds the blocks left');
+}
+{
+  // A Town Hall took 36 minutes by itself and a Barracks 46: no building takes more than 15 now, or 10 with a builder.
+  const { selfBlockSeconds, builderBlockSeconds, SELF_BLOCK_SECONDS } = await import('../src/duilt/VillagerJobs.js');
+  const { STARTER_DESIGNS } = await import('../src/config/starterDesigns.js');
+  for (const d of STARTER_DESIGNS) {
+    const n = d.blocks.length;
+    assert.ok(n * selfBlockSeconds(n) <= 900.01 && n * builderBlockSeconds(n) <= 600.01, `${d.id}: ${(n * selfBlockSeconds(n) / 60).toFixed(1)} min`);
+  }
+  assert.equal(selfBlockSeconds(150), SELF_BLOCK_SECONDS, 'a small one is as slow as it was');
+  const time = (n) => {
+    const { world, jobs } = setup(n);
+    let t = 0, most = 0, was = 0;
+    while (jobs.builds[0]?.state === 'queued' && t < 1200) {
+      jobs.tick(0.1); t += 0.1;
+      const now = jobs.builds[0]?.cursor ?? n; most = Math.max(most, now - was); was = now;
+    }
+    return { t, most };
+  };
+  const big = time(640), small = time(12);
+  assert.equal(small.most, 1, 'a small building goes in one block at a time');
+  assert.ok(big.most === 4 && big.t < 700, `a builder puts 4 at a time into a big one (${big.most}, ${(big.t / 60).toFixed(1)} min)`);
+  console.log('PASS no building takes more than 15 minutes by itself, and a builder is quicker');
 }
 {
   // IMP-20: your own building goes up by itself, 1.5 times as slow, no Work Hall needed.

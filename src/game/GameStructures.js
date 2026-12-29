@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import { claimRegion, blocksIn, claimHint } from '../tools/ClaimArea.js';
 import { wallFootprintAt } from '../tools/PointerPick.js';
 import { groundHeightAt } from '../world/skyPlains.js';
-import { SELF_BLOCK_SECONDS } from '../duilt/VillagerJobs.js';
+import { selfBlockSeconds } from '../duilt/VillagerJobs.js';
 import { STRUCTURES_BY_ID, MINE_FLOOR } from '../config/structures.js';
 import { starterDesign } from '../prefabs/HouseDesigns.js';
 import { mineStairs } from '../duilt/mineStairs.js';
@@ -806,7 +806,7 @@ export function stampStarter(typeId, designId = null, workers = false) {
     const e = design.extent;
     const region = {minX:b.x,maxX:b.x+e.x,minY:b.y,maxY:b.y+e.y,minZ:b.z,maxZ:b.z+e.z};
     const result = this.duilt.jobs.enqueueBuild({...plan,name:design.name,type:typeId,designId:design.id,region},undefined,{self:true});
-    const minutes = result.ok ? Math.max(1, Math.round(result.job.changes.length * SELF_BLOCK_SECONDS / 60)) : 0;
+    const minutes = result.ok ? Math.max(1, Math.round(result.job.changes.length * selfBlockSeconds(result.job.changes.length) / 60)) : 0;
     this.ui.toast({kind:result.ok?'challenge':'xp',title:result.ok?`${design.name} is going up`:'Cannot place that',body:result.ok?`About ${minutes} min. Builders at a Work Hall are faster.`:result.reason});
     if (result.ok) this.editedAt=Date.now();
     return;

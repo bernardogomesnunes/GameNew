@@ -6,7 +6,7 @@ A building must be valid to work. Use Change it to repair or enlarge it. Evolve 
 
 ## Work Hall and larger designs
 
-The Work Hall unlocks at Age 1. Assign villagers as Builders or Haulers, and deposit supplies for them. Builders walk to queued designs and place paid blocks over time; haulers carry actual stacks to stores with space. Hunger, an obstructed route or a changed site pauses work. Work orders, reserved materials, hall supplies and carried goods save with the world.
+The Work Hall unlocks at Age 1. Assign villagers as Builders or Haulers, and deposit supplies for them. Builders walk to queued designs and place paid blocks over time, about 10 minutes for the biggest building with one builder. A building you place yourself goes up on its own in at most 15 minutes; haulers carry actual stacks to stores with space. Hunger, an obstructed route or a changed site pauses work. Work orders, reserved materials, hall supplies and carried goods save with the world.
 
 The Timber homestead, Goods hall and Great workshop offer larger projects under the same claim types as their smaller counterparts. Cancel a queued build to recover its unspent materials. If your bag is full, the remainder stays available to collect later.
 
