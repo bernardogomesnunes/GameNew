@@ -1,6 +1,6 @@
 import { BLOCKS, BLOCKS_BY_ID, WOOD_FURNITURE } from './blocks.js';
 import { CROPS, cropBaseOf } from './crops.js';
-import { FRUIT_PLANTS, POT_BLOCK, plantBlock } from './fruitPlants.js';
+import { FRUIT_PLANTS, OLD_PLANTS, POT_BLOCK, plantBlock } from './fruitPlants.js';
 import { ARMOUR_PIECES, BACKPACKS, SHIELDS } from './armour.js';
 import { tieredItems } from './tiers.js';
 import { UPGRADES, UPGRADABLE_SWORDS, upgradedId } from './upgrades.js';
@@ -118,6 +118,11 @@ export const ITEMS = [
     id: p.seed, name: `${p.name.replace(/ (Tree|Vine|Bush)$/, '')} Seeds`, kind: 'raw', stackTo: STACK_GOODS, color: p.crop, glyph: 'seeds',
     block: plantBlock(p.kind, 'sprout'), madeBy: `Plant it in a Plant Pot: ${/^[AEIOU]/.test(p.name) ? 'an' : 'a'} ${p.name.toLowerCase()} in 6 stages over ${p.days} days, with fruit to pick from stage 2`,
   })),
+  // UNDER-4: only in old chests under the ground, so not in the collection book until there are some.
+  ...OLD_PLANTS.map((p) => ({
+    id: p.seed, name: p.seedName, kind: 'raw', stackTo: STACK_GOODS, color: p.crop, glyph: 'seeds', noBook: true,
+    block: plantBlock(p.kind, 'sprout'), madeBy: 'Found in old chests deep under the ground, and now and then in a Zing you pick. Plant it in a Plant Pot',
+  })),
   { id: 'sapling', name: 'Sapling', kind: 'raw', stackTo: STACK_GOODS, color: 0x9fcd8b, glyph: 'sprout', block: 20, madeBy: 'Craft from Leaves, or find when breaking leaves — place on soil to grow a tree' },
 
   // --- food. All of it goes bad in 3 to 7 game days (config/food.js) ------
@@ -127,6 +132,8 @@ export const ITEMS = [
   { id: 'apple', name: 'Apple', kind: 'food', stackTo: STACK_FOOD, color: 0xd4584f, glyph: 'fruit', feeds: 8, madeBy: 'Picked from a forest, or grown on an apple tree in a pot' },
   { id: 'grape', name: 'Grapes', kind: 'food', stackTo: STACK_FOOD, color: 0x7b4a9c, glyph: 'grape', feeds: 8, madeBy: 'Picked from a grape vine in a pot' },
   { id: 'raspberry', name: 'Raspberries', kind: 'food', stackTo: STACK_FOOD, color: 0xc2305a, glyph: 'berry', feeds: 8, madeBy: 'Picked from a raspberry bush in a pot' },
+  { id: 'zing', name: 'Zing', kind: 'food', stackTo: STACK_FOOD, color: 0x5a35b0, glyph: 'fruit', feeds: 6, seesDark: 120, lastResort: true, noBook: true,
+    madeBy: 'Picked from a Zing bush in a pot, grown from Old Seeds. Eat one and you see in the dark for 2 minutes' },
   { id: 'passion_fruit', name: 'Passion Fruit', kind: 'food', stackTo: STACK_FOOD, color: 0x8a4a86, glyph: 'passion', feeds: 8, madeBy: 'Picked from a passion fruit vine in a pot' },
   // FRUIT-2: oak leaves drop these. Barely a snack.
   { id: 'acorn', name: 'Acorn', kind: 'food', lastResort: true, stackTo: STACK_FOOD, color: 0xa87a45, glyph: 'acorn', feeds: 1, madeBy: 'Dropped by oak leaves' },
@@ -171,6 +178,12 @@ export const ITEMS = [
     durability: 120, madeBy: 'Crafted from wood and stone', unlocks: 'Cutting trees quickly',
     damage: 3, // how hard it hits an animal; bare hands are 1 — see Game.hitMob
     effectiveness: { wood: 'fast', plant: 'fast', dirt: 'slow', stone: 'impossible' },
+  },
+  {
+    id: 'hoe', name: 'Stone Hoe', kind: 'tool', stackTo: STACK_TOOL, color: 0xafafb7, glyph: 'hoe',
+    durability: 120, madeBy: 'Crafted from wood and stone', unlocks: 'Tap turf or dirt to turn the soil for seeds',
+    damage: 2,
+    effectiveness: { dirt: 'slow', wood: 'slow', plant: 'slow', stone: 'slow' },
   },
   {
     id: 'pickaxe', name: 'Stone Pickaxe', kind: 'tool', stackTo: STACK_TOOL, color: 0xafafb7, glyph: 'pickaxe',
@@ -633,6 +646,14 @@ export const ITEMS = [
   // PAST-2: the Future's, for amber.
   ...FUTURE_POTIONS.map((p) => ({ id: `potion_${p.id}`, name: `${p.name} Potion`, kind: 'drink', stackTo: 10, color: p.color, glyph: 'flask', boost: p.boost, boostSeconds: p.seconds, recall: p.instant,
     madeBy: `Iris sells it for amber, at her stall on the Future's plaza. ${p.says}` })),
+  // UNDER-4
+  { id: 'mover', name: 'Mover', kind: 'refined', stackTo: 20, color: 0x9c958b, glyph: 'mover', block: 646,
+    madeBy: 'Made at a workbench from stone, iron and copper', unlocks: 'Slides the blocks in front of it: a wall that opens' },
+  { id: 'lever', name: 'Lever', kind: 'refined', stackTo: 20, color: 0xa9794a, glyph: 'lever', block: 652,
+    madeBy: 'Made at a workbench from a plank, a stone and copper', unlocks: 'Switches every Mover within 6 blocks' },
+  { id: 'bookcase', name: 'Bookcase', kind: 'refined', stackTo: STACK_BULK, color: 0xa9794a, glyph: 'bookcase', block: 657, madeBy: 'Made at a workbench from planks and hide' },
+  { id: 'secret_lever', name: 'Secret Lever', kind: 'refined', stackTo: 20, color: 0xa9794a, glyph: 'bookcase', block: 658,
+    madeBy: 'Made at a workbench from a bookcase and copper', unlocks: 'A bookcase whose red book is a lever' },
   { id: 'teleport_pad', name: 'Teleport Pad', kind: 'refined', stackTo: 10, color: 0x9aa3ad, glyph: 'crystal', block: 634,
     madeBy: 'Iris sells it for amber in the Future, or make it at an engineering centre once you have read the Archive', unlocks: 'Set down two and step from one to the other' },
   // WAND-3: the last quest's reward. Not in the book, not upgradable: only the wizard gives it.
@@ -702,7 +723,7 @@ for (const [key, e] of Object.entries(UPGRADES)) {
 export const JAR_PORTIONS = 4;
 ITEMS.push(...ITEMS.filter((i) => i.kind === 'food').map((f) => ({
   id: `jar_${f.id}`, name: `Jar of ${f.name}`, kind: 'food', stackTo: JAR_PORTIONS, color: f.color, glyph: 'vase',
-  feeds: f.feeds, jarOf: f.id, noBook: true, ...(f.lastResort ? { lastResort: true } : {}),
+  feeds: f.feeds, jarOf: f.id, noBook: true, ...(f.lastResort ? { lastResort: true } : {}), ...(f.seesDark ? { seesDark: f.seesDark } : {}),
   madeBy: `${f.name} kept in a Glass Jar: ${JAR_PORTIONS} portions, and it keeps 3 times longer. Eating a portion leaves the jar for you to refill`,
 })));
 

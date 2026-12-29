@@ -35,7 +35,17 @@ export const FRUIT_PLANTS = [
   { kind: 'raspberry', name: 'Raspberry Bush', fruit: 'raspberry', seed: 'seeds_raspberry', days: 3, tall: false, leaf: 0x3d7f34, leaf2: 0x5c9c46, stem: 0x8a4a3a, crop: 0xd42a4c },
   { kind: 'passion', name: 'Passion Fruit Vine', fruit: 'passion_fruit', seed: 'seeds_passion', days: 4, tall: true, leaf: 0x2f7d45, leaf2: 0x3f9052, stem: 0x9aa84a, crop: 0x5a2560 },
 ];
-export const FRUIT_PLANTS_BY_KIND = new Map(FRUIT_PLANTS.map((p) => [p.kind, p]));
+/**
+ * UNDER-4: the Zing, a plant nobody grows any more. Its Old Seeds are in no
+ * shop and no explorer's pack, so it stays out of FRUIT_PLANTS and FRUIT_SEEDS.
+ * Its 9 blocks are 659 to 667: stages 5 and 6 share one look.
+ */
+export const ZING_BASE = 659;
+export const OLD_PLANTS = [
+  { kind: 'zing', name: 'Zing Bush', fruit: 'zing', seed: 'old_seeds', seedName: 'Old Seeds', days: 5, tall: false, base: ZING_BASE, looks: 5, seedAgain: 1 / 6, leaf: 0x1f5a5c, leaf2: 0x2c7470, stem: 0x4a3b4f, crop: 0x5a35b0 },
+];
+export const ALL_FRUIT_PLANTS = [...FRUIT_PLANTS, ...OLD_PLANTS];
+export const FRUIT_PLANTS_BY_KIND = new Map(ALL_FRUIT_PLANTS.map((p) => [p.kind, p]));
 export const FRUIT_SEEDS = FRUIT_PLANTS.map((p) => p.seed);
 
 /** Cells a plant of `kind` fills at `stage`: 2 for a vine or tree from stage 4, else 1. */
@@ -51,8 +61,9 @@ export const isRipeSegment = (segment) => segment.endsWith('_ripe');
 export const PLANT_BLOCKS = [];
 {
   let id = PLANT_BASE;
-  for (const p of FRUIT_PLANTS) {
-    for (let stage = 1; stage <= STAGES; stage++) {
+  for (const p of ALL_FRUIT_PLANTS) {
+    if (p.base) id = p.base;
+    for (let stage = 1; stage <= (p.looks ?? STAGES); stage++) {
       for (let cell = 0; cell < cellsAt(p.kind, stage); cell++) {
         for (const fruit of stage >= FRUIT_FROM ? [false, true] : [false]) {
           const segment = segmentName(stage, cell, fruit);
@@ -64,6 +75,9 @@ export const PLANT_BLOCKS = [];
 }
 const BY_ID = new Map(PLANT_BLOCKS.map((b) => [b.id, b]));
 const BY_KEY = new Map(PLANT_BLOCKS.map((b) => [`${b.kind}:${b.segment}`, b]));
+
+// A plant with fewer looks than stages keeps its last one to the end.
+for (const p of OLD_PLANTS) for (const ripe of ['', '_ripe']) BY_KEY.set(`${p.kind}:s6${ripe}`, BY_KEY.get(`${p.kind}:s${p.looks}${ripe}`));
 
 /** FRUIT-4's segments, as the new stage, cell and fruit they show as. */
 export const LEGACY_STAGE = {
@@ -184,6 +198,7 @@ export function plantModel(kind, stage, fruit) {
   const p = FRUIT_PLANTS_BY_KIND.get(kind);
   if (kind === 'grape' || kind === 'passion') return vineModel(p, stage, fruit);
   if (kind === 'raspberry') return bushModel(p, stage, fruit);
+  if (kind === 'zing') return zingModel(p, stage, fruit);
   return treeModel(p, stage, fruit);
 }
 
@@ -326,6 +341,62 @@ function bushModel(p, stage, fruit) {
       const x = c(s.x + 0.04 * Math.cos(a)), z = c(s.z + 0.04 * Math.sin(a));
       const y = Math.max(0.1, s.y - 0.03 - 0.04 * hash(i + 5));
       out.push(box(c(x - 0.035), y - 0.075, c(z - 0.035), c(x + 0.035), y, c(z + 0.035), p.crop));
+    }
+  }
+  return out;
+}
+
+/** One Zing: a plum but longer, a lighter side, and two leaves on top. `s` is half its width. Its top is at y. */
+export function zingBoxes(x, y, z, s, p = OLD_PLANTS[0]) {
+  return [
+    box(x - s * 0.68, y - s * 3, z - s * 0.68, x + s * 0.68, y, z + s * 0.68, 0x4b2a9a),
+    box(x - s, y - s * 2.45, z - s, x + s, y - s * 0.5, z + s, p.crop),
+    box(x - s * 1.02, y - s * 1.35, z - s * 0.4, x + s * 1.02, y - s * 0.75, z + s * 0.5, 0x7450cc),
+    box(x - s * 1.15, y, z - s * 0.28, x - s * 0.1, y + s * 0.34, z + s * 0.28, 0x4f9a52),
+    box(x + s * 0.1, y + s * 0.1, z - s * 0.28, x + s * 1.15, y + s * 0.44, z + s * 0.28, 0x63b05c),
+  ];
+}
+
+/**
+ * Zing (UNDER-4): a low bush of broad dark blue-green leaves in rings, the
+ * lowest widest, with its fruits standing out round the edge.
+ */
+function zingModel(p, stage, fruit) {
+  const out = [];
+  const c = (v) => clamp01(v, 0.01);
+  if (stage === 1) {
+    out.push(box(0.47, 0, 0.47, 0.53, 0.2, 0.53, p.stem));
+    out.push(box(0.28, 0.16, 0.42, 0.48, 0.2, 0.58, p.leaf2), box(0.52, 0.2, 0.42, 0.72, 0.24, 0.58, p.leaf));
+    return out;
+  }
+  const n = Math.min(stage, 5);
+  const W = [0, 0, 0.28, 0.35, 0.41, 0.46][n], H = [0, 0, 0.34, 0.48, 0.62, 0.76][n];
+  out.push(box(0.46, 0, 0.46, 0.54, H * 0.8, 0.54, p.stem));
+  // Rings of leaves, each a flat blade with a raised rib, the upper ring turned an eighth.
+  const rings = [0, 0, 2, 2, 3, 3][n];
+  for (let r = 0; r < rings; r++) {
+    const y = H * (0.3 + 0.62 * (r / (rings - 1 || 1))), reach = W * (1 - 0.26 * r), w = reach * 0.4;
+    const tone = r % 2 ? p.leaf2 : p.leaf;
+    for (let k = 0; k < 4; k++) {
+      const dx = [1, 0, -1, 0][k], dz = [0, 1, 0, -1][k], y0 = y + (k % 2) * 0.03;
+      if (r % 2) {
+        // The diagonal ones: a square blade out at the corner.
+        const cx = 0.5 + (dx - dz) * reach * 0.52, cz = 0.5 + (dx + dz) * reach * 0.52, h = reach * 0.36;
+        out.push(box(c(cx - h), y0, c(cz - h), c(cx + h), y0 + 0.045, c(cz + h), tone));
+      } else {
+        const a0 = 0.04, a1 = reach;
+        out.push(box(
+          c(0.5 + (dx ? Math.min(dx * a0, dx * a1) : -w)), y0, c(0.5 + (dz ? Math.min(dz * a0, dz * a1) : -w)),
+          c(0.5 + (dx ? Math.max(dx * a0, dx * a1) : w)), y0 + 0.045, c(0.5 + (dz ? Math.max(dz * a0, dz * a1) : w)), tone));
+      }
+    }
+  }
+  out.push(box(0.5 - W * 0.3, H - 0.06, 0.5 - W * 0.3, 0.5 + W * 0.3, H, 0.5 + W * 0.3, p.leaf2));
+  if (fruit) {
+    const k = [0, 0, 1, 2, 3, 4][n], s = 0.075 + 0.005 * n;
+    for (let i = 0; i < k; i++) {
+      const a = 0.5 + i * (Math.PI / 2), r = W * 0.78;
+      out.push(...zingBoxes(0.5 + r * Math.cos(a), H * 0.92 - 0.05 * (i % 2), 0.5 + r * Math.sin(a), s, p));
     }
   }
   return out;

@@ -14,6 +14,11 @@
  */
 
 export const GLYPHS = {
+  // UNDER-4: a block with an arrow out of it, a lever on its plate, a bookcase, a hoe.
+  mover: 'M4 6h9v12H4zM13 12h7M17 8.5l3.5 3.5-3.5 3.5',
+  lever: 'M6 18h12v3H6zM12 18l5-12M17 6a1.6 1.6 0 1 0 .01 0',
+  bookcase: 'M4 4h16v16H4zM4 12h16M8 4v8M11 4v8M15 6v6M7 12v8M12 14v6M16 12v8',
+  hoe: 'M17 3 8 21M17 3c-3-1-6 0-8 2.5l2 1.5',
   // ground
   // A tuft standing on ground. Without the baseline the three blades read as
   // a lowercase "ıl" at 26px.

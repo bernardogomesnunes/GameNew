@@ -64,6 +64,7 @@ const TOOL_HOTBAR_NOTES = {
   grape: 'Break to eat',
   raspberry: 'Break to eat',
   passion_fruit: 'Break to eat',
+  hoe: 'Place to turn the soil',
 };
 
 /**
@@ -95,6 +96,7 @@ const TOOL_ACTION_LABELS = {
   kombucha: ['Drink', 'Place'],
   coffee: ['Drink', 'Place'],
   carpentry_chisel: ['Chisel', 'Place'],
+  hoe: ['Break', 'Till'],
 };
 
 function el(html) {
@@ -3342,6 +3344,12 @@ export class UIManager {
   openWizard() {
     this.openPanel('panel-wizard');
     this.duiltUI?.showWizard();
+  }
+
+  /** UNDER-4: how far the Mover at `at` pushes, and which way. */
+  openMover(at) {
+    this.openPanel('panel-mover');
+    this.duiltUI?.showMover(at);
   }
 
   /** A market's trader, and what they sell. */

@@ -1,4 +1,4 @@
-import { feedValue, isFood } from '../config/items.js';
+import { feedValue, isFood, ITEMS_BY_ID } from '../config/items.js';
 
 /**
  * Hunger — the reason the forest-to-farm chain is urgent rather than merely
@@ -72,7 +72,7 @@ export class Hunger {
     if (!isFood(itemId)) return { ok: false, reason: `You can't eat ${itemId}.` };
     if (!inventory.has(itemId, 1)) return { ok: false, reason: 'You have none of that.' };
     const feeds = feedValue(itemId);
-    if (this.value >= MAX_HUNGER - 1) return { ok: false, reason: 'You are not hungry.' };
+    if (this.full) return { ok: false, reason: 'You are not hungry.' };
 
     inventory.remove(itemId, 1);
     const before = this.value;
@@ -81,12 +81,15 @@ export class Hunger {
     return { ok: true, restored: Math.round(this.value - before) };
   }
 
+  /** Whether there is no room for a meal. */
+  get full() { return this.value >= MAX_HUNGER - 1; }
+
   /** Picks the food that wastes the least — what an "Eat" button should do. */
   bestFoodIn(inventory) {
     const room = MAX_HUNGER - this.value;
     let best = null;
     for (const id of inventory.heldIds()) {
-      if (!isFood(id)) continue;
+      if (!isFood(id) || ITEMS_BY_ID.get(id)?.seesDark) continue; // UNDER-4: a Zing is for you to choose
       const feeds = feedValue(id);
       const waste = Math.max(0, feeds - room);
       if (!best || waste < best.waste || (waste === best.waste && feeds > best.feeds)) {

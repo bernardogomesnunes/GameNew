@@ -1,10 +1,11 @@
 import { ITEMS } from './items.js';
 import { CROPS } from './crops.js';
 import { ALL_POTIONS } from './potions.js';
-import { FRUIT_PLANTS, potBoxes } from './fruitPlants.js';
+import { FRUIT_PLANTS, OLD_PLANTS, potBoxes } from './fruitPlants.js';
 import { ARMOUR_PIECES, BACKPACKS, SHIELDS } from './armour.js';
 import { UPGRADES, UPGRADABLE_SWORDS, upgradedId } from './upgrades.js';
 import { TOOL_TIERS } from './tiers.js';
+import { leverBoxes } from '../world/propShapes.js';
 
 /**
  * Little voxel models for the things you carry that aren't blocks — the
@@ -194,6 +195,22 @@ for (const p of FRUIT_PLANTS) {
     [0.34, 0.2, 0.66, 0.5, p.crop],
   ]);
 }
+// UNDER-4: Old Seeds, a browned packet tied with string; and the Zing, a long plum with two leaves.
+for (const p of OLD_PLANTS) {
+  ITEM_MODELS[p.seed] = packet([
+    [0.2, 0.62, 0.8, 0.68, 0x7a5a3a],
+    [0.36, 0.52, 0.48, 0.58, p.leaf2], [0.52, 0.52, 0.64, 0.58, p.leaf2],
+    [0.4, 0.14, 0.6, 0.5, p.crop], [0.36, 0.22, 0.64, 0.42, p.crop],
+  ]).map((b) => ({ ...b, color: b.color === 0xeadcb4 ? 0xc3a877 : b.color === 0xc9b88f ? 0xa0855a : b.color }));
+}
+ITEM_MODELS.zing = [
+  ...stack([
+    [0.13, 0.13, 0.02, 0.1, 0x43258c], [0.21, 0.21, 0.1, 0.24, 0x4b2a9a], [0.26, 0.26, 0.24, 0.56, 0x5a35b0],
+    [0.21, 0.21, 0.56, 0.7, 0x6440bc], [0.12, 0.12, 0.7, 0.77, 0x7450cc],
+  ]),
+  box(0.47, 0.77, 0.47, 0.53, 0.86, 0.53, 0x4a3b4f),
+  box(0.16, 0.82, 0.42, 0.46, 0.88, 0.58, 0x4f9a52), box(0.54, 0.86, 0.42, 0.86, 0.92, 0.58, 0x63b05c),
+];
 ITEM_MODELS.plant_pot = potBoxes();
 
 // WIZ-10: spore packets, a mushroom cap on the front in the kind's colour.
@@ -389,6 +406,15 @@ const hammerModel = (metal, edge) => [
 ];
 ITEM_MODELS.hammer_stone = hammerModel(STONE_HEAD, STONE_EDGE);
 ITEM_MODELS.hammer_iron = hammerModel(0xc9ced6, 0xeef1f5);
+// UNDER-4: a hoe, its blade across the top of the haft and turned down.
+ITEM_MODELS.hoe = [
+  box(0.45, 0, 0.45, 0.55, 0.92, 0.55, HAFT),
+  box(0.42, 0.78, 0.42, 0.78, 0.9, 0.58, STONE_HEAD),
+  box(0.68, 0.54, 0.4, 0.78, 0.78, 0.6, STONE_HEAD),
+  box(0.68, 0.5, 0.4, 0.78, 0.54, 0.6, STONE_EDGE),
+  box(0.44, 0, 0.44, 0.56, 0.1, 0.56, GRIP),
+];
+ITEM_MODELS.lever = leverBoxes({ wall: false, down: false });
 ITEM_MODELS.axe = axeModel(STONE_HEAD, STONE_EDGE);
 ITEM_MODELS.pickaxe = pickaxeModel(STONE_HEAD, STONE_EDGE);
 ITEM_MODELS.shovel = shovelModel(STONE_HEAD, STONE_EDGE);

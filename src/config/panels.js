@@ -212,6 +212,15 @@ export const PANELS = [
     label: 'Wizard',
   },
   {
+    // UNDER-4: opened from the Mover itself, so it has no key.
+    id: 'panel-mover',
+    title: 'Mover',
+    sub: 'Slides the block it faces and every block of the same kind joined to it, up to 12. A lever within 6 blocks switches it.',
+    layer: 'duilt',
+    mode: 'duilt',
+    label: 'Mover',
+  },
+  {
     id: 'panel-finish',
     title: 'Finished',
     subId: 'finish-sub',

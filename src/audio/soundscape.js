@@ -57,6 +57,7 @@ export const ACTION_SOUNDS = {
   gong: 'gong', rumble: 'rumble', boom: 'boom', catapult: 'catapult', chain: 'chain', lift: 'lift',
   doorOpen: 'doorOpen', doorClose: 'doorClose', gateOpen: 'gateOpen', gateClose: 'gateClose',
   trapdoor: 'trapdoor', chest: 'chest',
+  stoneSlide: 'stoneSlide', stoneStuck: 'stoneStuck', lever: 'lever',
   splash: 'splash', bucketFill: 'bucketFill', bucketPour: 'bucketPour', sizzle: 'sizzle',
   eat: 'eat', drink: 'drink', click: 'click', chime: 'chime',
 };

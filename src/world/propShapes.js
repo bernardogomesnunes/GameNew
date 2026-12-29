@@ -655,6 +655,35 @@ PROP_SHAPES.time_machine = [
   { minX: 0.04, maxX: 0.96, minY: 0.84, maxY: 0.92, minZ: 0.04, maxZ: 0.96, color: BRASS },
   { minX: 0.44, maxX: 0.56, minY: 0.92, maxY: 1.04, minZ: 0.44, maxZ: 0.56, color: TM_DARK },
 ];
+// UNDER-4: a lever, a copper-knobbed stick in a stone plate, on the floor or
+// on the wall behind it (-z). `down` is thrown: a Mover near it is out.
+export function leverBoxes({ wall, down }) {
+  const b = (x0, y0, z0, x1, y1, z1, color) => ({ minX: x0, minY: y0, minZ: z0, maxX: x1, maxY: y1, maxZ: z1, color });
+  const STONE = 0x9a938a, DARK = 0x6f6962, WOOD = 0x8a6238, LIGHT = 0xa9794a, COPPER = 0xb87c50, SHINE = 0xd69264;
+  // The stick leans one way or the other in four steps.
+  const steps = [0, 1, 2, 3].map((i) => {
+    const lean = (down ? 1 : -1) * (0.02 + 0.075 * i), up = 0.12 + 0.13 * i;
+    return { lean, up, color: i % 2 ? LIGHT : WOOD };
+  });
+  const tip = (down ? 1 : -1) * 0.32;
+  if (!wall) {
+    return [
+      b(0.26, 0, 0.18, 0.74, 0.1, 0.82, STONE), b(0.32, 0.1, 0.24, 0.68, 0.14, 0.76, DARK),
+      ...steps.map((s) => b(0.45, s.up, 0.45 + s.lean, 0.55, s.up + 0.15, 0.55 + s.lean, s.color)),
+      b(0.41, 0.62, 0.41 + tip, 0.59, 0.78, 0.59 + tip, COPPER), b(0.44, 0.78, 0.44 + tip, 0.56, 0.81, 0.56 + tip, SHINE),
+    ];
+  }
+  return [
+    b(0.26, 0.18, 0, 0.74, 0.82, 0.1, STONE), b(0.32, 0.24, 0.1, 0.68, 0.76, 0.14, DARK),
+    ...steps.map((s) => b(0.45, 0.45 - s.lean, s.up, 0.55, 0.55 - s.lean, s.up + 0.15, s.color)),
+    b(0.41, 0.41 - tip, 0.62, 0.59, 0.59 - tip, 0.78, COPPER), b(0.44, 0.44 - tip, 0.78, 0.56, 0.56 - tip, 0.81, SHINE),
+  ];
+}
+PROP_SHAPES.lever_floor = leverBoxes({ wall: false, down: false });
+PROP_SHAPES.lever_wall = leverBoxes({ wall: true, down: false });
+PROP_SHAPES.lever_floor_down = leverBoxes({ wall: false, down: true });
+PROP_SHAPES.lever_wall_down = leverBoxes({ wall: true, down: true });
+
 // PAST-2: a teleport pad, a steel plate with a lit square ring and a lit heart.
 const PAD_STEEL = 0x9aa3ad, PAD_DARK = 0x3d434d, PAD_LIGHT = 0x7fe9ff;
 PROP_SHAPES.teleport_pad = [

@@ -39,6 +39,7 @@ import { STRUCTURES, STRUCTURES_BY_ID, structuresForAge, CAMP_STRUCTURES, hasLev
 import { campLand, campSpot, oldSpot, eraRefuses, amberLeft, noteAmber } from './Camp.js'; // PAST-1
 import { inPast } from '../world/past.js';
 import { Pads } from './Pads.js'; // PAST-2
+import { Movers } from './Movers.js';
 import { HandWork, isAxeItem, isPickaxeItem, QUARRY_ROUND, QUARRY_CRACKS, SWINGS, TREE_LOGS, prayerPays } from './HandWork.js'; // WORK-2
 import { TAVERN_MAX_GOLD, tavernUnlocked, lockedText } from '../config/tavern.js'; // MINI-16
 import { afterRound as dartsAfter } from '../games/dartsRules.js'; // MINI-16
@@ -190,6 +191,7 @@ export class DuiltGame {
     this.saplings = new Saplings();
     this.mushyLogs = new MushyLogs(); // PLAY-15
     this.pads = new Pads(); // PAST-2: teleport pads, joined two by two
+    this.movers = new Movers(); // UNDER-4: what each Mover pushes, and holds out
     this.jars = new Jars(); // FOOD-5: placed Glass Jars, "x,y,z" -> { food, portions, used }
     this.shelves = new Shelves({ bus: this.bus }); // FOOD-6: Pantry Shelves, left half's "x,y,z" -> Shelf of 12 jars
     this.fruitPlants = new FruitPlants(); // FRUIT-4
@@ -3440,7 +3442,17 @@ export class DuiltGame {
   eat(itemId = null) {
     const id = itemId ?? this.hunger.bestFoodIn(this.inventory);
     if (!id) return { ok: false, reason: 'You have nothing to eat.' };
-    return this.hunger.eat(this.inventory, id);
+    // UNDER-4: a Zing is eaten for its eyes as much as its food, so a full stomach does not refuse it.
+    const sees = ITEMS_BY_ID.get(id)?.seesDark;
+    if (sees && this.inventory.has(id, 1) && this.hunger.full) {
+      this.inventory.remove(id, 1);
+      this.boosts.p_night = Math.max(this.boosts.p_night ?? 0, sees);
+      return { ok: true, restored: 0, sees };
+    }
+    const r = this.hunger.eat(this.inventory, id);
+    if (!r.ok || !sees) return r;
+    this.boosts.p_night = Math.max(this.boosts.p_night ?? 0, sees);
+    return { ...r, sees };
   }
 
   // ---- persistence ----
@@ -3555,6 +3567,7 @@ export class DuiltGame {
       dehydrators: this.dehydrators.toJSON(), // PLAY-16
       cauldrons: this.cauldrons.toJSON(), // PLAY-19
       pads: this.pads.toJSON(), // PAST-2
+      movers: this.movers.toJSON(), // UNDER-4
       jars: this.jars.toJSON(), // FOOD-5
       shelves: this.shelves.toJSON(), // FOOD-6
       herd: herdToJSON(this.herd),
@@ -3681,6 +3694,7 @@ export class DuiltGame {
     this.dehydrators.loadJSON(data.dehydrators); // PLAY-16
     this.cauldrons.loadJSON(data.cauldrons); // PLAY-19
     this.pads.loadJSON(data.pads);
+    this.movers.loadJSON(data.movers);
     this.jars.loadJSON(data.jars); // FOOD-5
     this.shelves.loadJSON(data.shelves); // FOOD-6
     // Plain records until Game's Mobs takes them in (Mobs.adopt) and gives

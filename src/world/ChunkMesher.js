@@ -3,7 +3,7 @@ import { blockTextureArray, layerFor, topLayerFor, TILE_SIZE } from '../render/B
 import { withHeightFog, waterSky } from '../render/atmosphere.js';
 import {
   BLOCKS_BY_ID, AIR, isTransparent, shapeOf, facingOf, isWater, isFlowing, waterLevel, isLava, isLavaFlow, lavaLevel, LAVA,
-  roofPart, roofStyle, doorPart, endAxisOf, ID_COUNT,
+  roofPart, roofStyle, doorPart, endAxisOf, pushOf, ID_COUNT,
 } from '../config/blocks.js';
 import { boxesFor, fenceBoxes, fenceStubs, rugBoxes, railBoxes, railCurve, wallBoxes, pillarBoxes, chimneyBoxes, pathBoxes, pathCornerGaps, windowBoxes, turn, boxColor } from './propShapes.js';
 import { SLOPE_KIND, cornerOf, slopeGeometry, orient } from './slopes.js';
@@ -721,6 +721,10 @@ export function freeAfterUpload(geo) {
 /** Which axis each block's end faces (its `top` texture) point along — see blocks.js endAxisOf. */
 const END_AXIS = new Uint8Array(IDS).map((_, id) => endAxisOf(id));
 
+const IS_LEVER = new Uint8Array(IDS).map((_, id) => (shapeOf(id).startsWith('lever') ? 1 : 0));
+/** UNDER-4: which end of a Mover has its plate, +1 or -1; 0 for a block whose two ends are alike. */
+const END_SIGN = new Int8Array(IDS).map((_, id) => pushOf(id)?.reduce((a, b) => a + b, 0) ?? 0);
+
 let LAYER = null; // block id -> texture layer, filled on first use
 function layerTable() {
   if (LAYER) return LAYER;
@@ -749,6 +753,8 @@ export class ChunkMesher {
      * after a while). Null builds them everywhere.
      */
     this.deepNear = null;
+    /** UNDER-4: whether the lever at (x, y, z) is drawn thrown (duilt/Movers.js); null: none is. */
+    this.leverDown = null;
     this.origin = [0, 0, 0];
     /** Counts the chunks near you built again, so the sun's shadow knows when to be taken anew (`shadesNear` says which are near). */
     this.shadeChanges = 0;
@@ -1018,6 +1024,13 @@ export class ChunkMesher {
       }
       if (any) top = y;
       if (open && lowestOpen < 0) lowestOpen = y;
+    }
+    // UNDER-4: cells a Mover is sliding blocks into, drawn by MoverView until they are there.
+    for (const c of world.veil ?? []) {
+      const lx = c.x - chunk.cx * C + 1, lz = c.z - chunk.cz * C + 1;
+      if (lx < 0 || lx > C + 1 || lz < 0 || lz > C + 1 || c.y >= H) continue;
+      vol[(c.y + 1) * P2 + lz * PAD + lx] = AIR;
+      if (lowestOpen < 0 || c.y < lowestOpen) lowestOpen = c.y;
     }
     // Below the lowest open cell (this chunk's or the neighbours' edge) is
     // solid rock through and through, with no face in it — the sweep starts
@@ -1352,7 +1365,7 @@ export class ChunkMesher {
                   const local = boxesFor(shape);
                   return turn(doorMirrored(id, vol[idx + hx + hz * PAD]) ? mirrorX(local) : local, FACING[id]);
                 })()
-                : turn(boxesFor(shape), FACING[id]);
+                : turn(boxesFor(IS_LEVER[id] && this.leverDown?.(baseX + lx, ly, baseZ + lz) ? `${shape}_down` : shape), FACING[id]);
           // A path's rounded corners are filled with the ground beside them —
           // grass, sand, whatever it's cut into — in that ground's own
           // texture, so the rounding reads as the path's edge, not a notch.
@@ -1644,7 +1657,7 @@ export class ChunkMesher {
     }
     // A log's rings go on its ends: up and down for one standing, along x
     // or z for one lying down.
-    const layer = (d === END_AXIS[id] ? topLayerTable() : layerTable())[id];
+    const layer = (d === END_AXIS[id] && (!END_SIGN[id] || END_SIGN[id] === sign) ? topLayerTable() : layerTable())[id];
     const L = buf.layer, l = q * 4;
     L[l] = layer; L[l + 1] = layer; L[l + 2] = layer; L[l + 3] = layer;
     // Corners of the quad in tile space: 0,0 to w,h along u and v, so one

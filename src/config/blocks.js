@@ -1163,6 +1163,40 @@ BLOCKS.push(
 quad(SHELF, { name: 'Pantry Shelf', glyph: 'rack', color: 0x9a7350, shape: 'shelf_left', material: 'wood', facesYou: true, unlock: null });
 quad(SHELF_RIGHT, { name: 'Pantry Shelf', glyph: 'rack', color: 0x9a7350, shape: 'shelf_right', material: 'wood', stateOf: SHELF, part: 'right', unlock: null });
 
+// UNDER-4: the Mover, the levers and the bookcase (duilt/Movers.js).
+// 646 to 651: the Mover, one id for each way it pushes (PUSH_STEP).
+export const MOVER = 646;
+/** The way a Mover pushes, by its `push`: the four FACING_STEP ways, then up and down. */
+export const PUSH_STEP = [[0, 0, -1], [1, 0, 0], [0, 0, 1], [-1, 0, 0], [0, 1, 0], [0, -1, 0]];
+for (let push = 0; push < 6; push++) {
+  BLOCKS.push({ id: MOVER + push, name: 'Mover', glyph: 'mover', color: 0x9c958b, material: 'stone', push, unlock: null, ...(push ? { stateOf: MOVER } : {}) });
+}
+// 652 the lever on a floor, 653 to 656 on a wall: facing f has the wall on its FACING_STEP[f] side.
+export const LEVER = 652, LEVER_WALL = 653;
+BLOCKS.push({ id: LEVER, name: 'Lever', glyph: 'lever', color: 0xa9794a, shape: 'lever_floor', material: 'wood', unlock: null });
+for (let f = 0; f < 4; f++) {
+  BLOCKS.push({ id: LEVER_WALL + f, name: 'Lever', glyph: 'lever', color: 0xa9794a, shape: 'lever_wall', material: 'wood', facing: f, quad: LEVER_WALL, stateOf: LEVER, unlock: null });
+}
+// The bookcase, and one whose red book is a lever.
+export const BOOKCASE = 657, SECRET_LEVER = 658;
+BLOCKS.push(
+  { id: BOOKCASE, name: 'Bookcase', glyph: 'bookcase', color: 0xa9794a, material: 'wood', unlock: null },
+  { id: SECRET_LEVER, name: 'Secret Lever', glyph: 'bookcase', color: 0xa9794a, material: 'wood', unlock: null },
+);
+export const isMover = (id) => id >= MOVER && id < MOVER + 6;
+/** Any lever: on a floor, on a wall, or the book in a bookcase. */
+export const isLever = (id) => (id >= LEVER && id < LEVER_WALL + 4) || id === SECRET_LEVER;
+/** The way the Mover pushes: [dx, dy, dz], or null for another block. */
+export const pushOf = (id) => (isMover(id) ? PUSH_STEP[id - MOVER] : null);
+/** The Mover for a way to push: an index into PUSH_STEP. */
+export const moverFor = (push) => MOVER + push;
+/** The lever that sits against the face pointed at; null under a ceiling. */
+export function leverOnFace(normal) {
+  if (!normal || normal.y > 0) return LEVER;
+  if (normal.y < 0) return null;
+  return LEVER_WALL + (normal.z > 0 ? 0 : normal.x < 0 ? 1 : normal.z < 0 ? 2 : 3);
+}
+
 // The storybook palette (config/palette.js) paints every block it names; the
 // colour each was written with above is kept as `formerColor`, which an item
 // made of the block reads to stay as much lighter or darker than it as it was.
@@ -1244,13 +1278,16 @@ export function quarterTurned(id) {
   if (!b) return id;
   if (b.axis === 0) return id + 1;
   if (b.axis === 2) return id - 1;
+  if (b.push < 4) return MOVER + ((b.push + 1) & 3);
   if (b.facing != null) return turned(id, (b.facing + 1) & 3);
   return id;
 }
 
-/** Which axis a block's ends point along: 0 x, 1 y (upright, and anything not a lying log), 2 z. */
+/** Which axis a block's ends point along: 0 x, 1 y (upright, and anything not a lying log), 2 z. A Mover's run the way it pushes. */
 export function endAxisOf(id) {
-  return BLOCKS_BY_ID.get(id)?.axis ?? 1;
+  const b = BLOCKS_BY_ID.get(id);
+  if (b?.push != null) return PUSH_STEP[b.push].findIndex((v) => v !== 0);
+  return b?.axis ?? 1;
 }
 
 /**
@@ -1399,6 +1436,10 @@ export function turned(id, facing) {
  * doesn't face a way is its own reflection.
  */
 export function mirrored(id, { flipX = false, flipZ = false } = {}) {
+  if (isMover(id)) {
+    const push = id - MOVER;
+    return push < 4 && (push & 1 ? flipX : flipZ) ? MOVER + (push ^ 2) : id;
+  }
   if (!turns(id) || (!flipX && !flipZ)) return id;
   let f = facingOf(id);
   if (flipX && (f & 1)) f ^= 2;
