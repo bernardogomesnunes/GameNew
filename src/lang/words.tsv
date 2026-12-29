@@ -5653,3 +5653,4 @@ Push	Empurrar	Empujar	ui/DuiltUI.js
  Draw it back to change it.	 Recolhe-o para o mudar.	 Recógelo para cambiarlo.	ui/DuiltUI.js
 Place to turn the soil	Coloca para lavrar o solo	Coloca para labrar el suelo	ui/UIManager.js
 Till	Lavrar	Labrar	ui/UIManager.js
+Worn out. Make another	Gasta. Faz outra	Gastada. Haz otra	game/GameBuild.js

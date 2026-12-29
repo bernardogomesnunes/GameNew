@@ -887,7 +887,7 @@ export function tillSoil() {
   }
   const change = { x: hit.x, y: hit.y, z: hit.z, prev: hit.block, next: FARMLAND };
   if (!this.applyChanges([change], { chargeResources: false, gather: false })) return;
-  if (this.duilt?.inventory.useTool('hoe') === 'worn') this.ui.toast({ kind: 'xp', title: `${itemName('hoe')} broke`, body: 'Worn out — craft another' });
+  if (this.duilt?.inventory.useTool('hoe') === 'worn') this.ui.toast({ kind: 'xp', title: `${itemName('hoe')} broke`, body: 'Worn out. Make another' });
 }
 
 /** What a Mushy Log under the crosshair says: how long until it is covered (PLAY-15). */
