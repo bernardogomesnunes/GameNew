@@ -3,6 +3,7 @@ import { BIOMES } from '../config/biomes.js';
 import { isFluid } from '../config/blocks.js';
 import { knock, drift, ease, turnTo, freeFall } from './bodies.js';
 // How long a hit shows red, and a kill plays out (PLAY-4).
+import { BITE_WINDUP } from '../config/fighting.js';
 import { HURT_FLASH, DYING_TIME } from './mobDeath.js';
 
 /**
@@ -65,7 +66,7 @@ export class Mobs {
    * @param avoid  (x, z) => true where nothing should spawn: close to your
    *               buildings, so a herd doesn't appear between the houses.
    */
-  constructor({ world, rand = Math.random, avoid = null, cap = CAP, onBite = null, onBreath = null, onPetBreath = null, onBurn = null }) {
+  constructor({ world, rand = Math.random, avoid = null, cap = CAP, onBite = null, onRear = null, onBreath = null, onPetBreath = null, onBurn = null }) {
     this.world = world;
     // POT-4: () => whether you are invisible: mobs ignore you until you hit them (`noticed`).
     this.unseen = null;
@@ -73,6 +74,8 @@ export class Mobs {
     this.onBurn = onBurn;
     // (dragon, damage): a dragon's fire reaching you (IMP-45).
     this.onBreath = onBreath;
+    // About to bite: seen and heard (config/fighting.js, BITE_WINDUP).
+    this.onRear = onRear;
     // (your dragon, its foe, damage): your pet's fire reaching what came for you.
     this.onPetBreath = onPetBreath;
     /** IMP-45: the dragon nests, { key, x, y, z, type }, each keeping one dragon. */
@@ -413,14 +416,23 @@ export class Mobs {
         if (m.target) { m.target.x = player.x; m.target.z = player.z; } else m.target = { x: player.x, z: player.z };
         m.speed = spec.run;
       } else { m.target = null; m.speed = 0; m.facing = turnTo(m.facing, Math.atan2(-dx, -dz), TURN_FAST * dt); }
-      if (d <= attack.reach && m.biteIn <= 0 && this.reaches(m, player, spec)) {
-        m.biteIn = attack.every;
-        this.onBite?.(m, attack.damage);
+      // It rears back first (config/fighting.js), and bites if you are still there.
+      if (m.biteWind > 0) {
+        m.biteWind -= dt;
+        if (m.biteWind <= 0) {
+          m.biteWind = 0;
+          m.biteIn = Math.max(0, attack.every - BITE_WINDUP);
+          if (d <= attack.reach + 0.5 && this.reaches(m, player, spec)) this.onBite?.(m, attack.damage);
+        }
+      } else if (d <= attack.reach && m.biteIn <= 0 && this.reaches(m, player, spec)) {
+        m.biteWind = BITE_WINDUP;
+        this.onRear?.(m);
       }
       m.timer = 0;
       return;
     }
     m.chasing = false;
+    m.biteWind = 0;
 
     // Your own horse doesn't bolt from you.
     if (spec.skittish && !m.owned && !unseen && d < SCARE && m.fleeFor <= 0) m.fleeFor = FLEE_TIME * 0.6;

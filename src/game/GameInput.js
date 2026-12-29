@@ -89,6 +89,7 @@ export function wireInput() {
   // browser taking the pointer back.
   for (const [target, event] of [[window, 'mouseup'], [window, 'blur'], [document, 'visibilitychange']]) {
     target.addEventListener(event, () => {
+      if (event !== 'mouseup') { this.dropCharge(); this.raiseGuard(false); }
       this.setBreaking(false); this.setPlacing(false);
       // Let go of the button: the arrow goes. Taken away from the game: it doesn't.
       this.releaseDraw({ cancel: event !== 'mouseup' });
@@ -96,6 +97,7 @@ export function wireInput() {
   }
 
   window.addEventListener('keyup', (e) => {
+    if (e.code === this.controls.keys.guard) this.raiseGuard(false);
     if (e.code === 'Space' && this.closeUp?.active) this.closeUp.machine.keyUp?.();
     if (e.code === 'Space' && this.closeUp?.machine?.keyHold) this.closeUp.machine.keyHold(false);
   });
@@ -160,6 +162,9 @@ export function wireInput() {
     // Everything below acts on the world, so it only applies while you are in
     // it. Escape, above, is the way out and always works.
     if (!this.isPlaying) return;
+    // Your shield up while the key is down, and your special move (GameFight).
+    if (e.code === this.controls.keys.guard) return void this.raiseGuard(true);
+    if (e.code === this.controls.keys.special) return void this.useSpecial();
     if (/^Digit[1-9]$/.test(e.code)) this.ui.cycleHotbarByKey(Number(e.code.slice(5)));
     // R turns whatever is queued. One key for both, because "turn the thing
     // before you put it down" is one idea however it got queued.
@@ -193,7 +198,7 @@ export function toggleFullscreen() {
 }
 
 export function primaryAction() {
-  if (this.sleeping || this.tug) return;
+  if (this.sleeping || this.tug || this.armsBusy?.()) return;
   this.avatarView?.strike();
   this.handView?.strike();
   if (this.moving) return void this.cancelMove();

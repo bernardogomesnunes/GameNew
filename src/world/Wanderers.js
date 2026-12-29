@@ -4,6 +4,7 @@ import { STUN_SECONDS, BURN_SECONDS, BURN_DAMAGE, FREEZE_SECONDS, FREEZE_SLOW } 
 import { landmarksFor } from './landmarks.js';
 import { groundAt, surfaceAt, isLoaded, bodyFits } from './Mobs.js';
 import { knock, drift, freeFall } from './bodies.js';
+import { FOES, SHIELD_FOES, FOE_SHIELD, ARCHER_BACK, BOSS_HP, BOSS_STAGGER_EVERY } from '../config/fighting.js';
 import { t } from '../lang.js';
 
 /**
@@ -46,6 +47,11 @@ export const BLOW_JITTER = 0.4;
 export const HEAVY_CHANCE = 1 / 6;
 /** How long a struck blow shows: the arms come down. */
 export const STRIKE_SHOWS = 0.3;
+const DEG = Math.PI / 180;
+/** Within this of you, someone who comes to fight hand to hand is one of those round you (takeTurns). */
+const ROUND_YOU = 7;
+/** Somebody whose turn it is but who can't get to you gives it up after this. */
+const TURN_LASTS = 2.5;
 /** The royal guard: a fallen one's place is filled this long after, while the King lives. */
 export const ROYAL_EVERY = 18;
 /** How long someone who doesn't fight runs from you once struck. */
@@ -90,7 +96,7 @@ export class Wanderers {
     onAttack = null, onSteal = null, onRaid = null, kingdomHostile = () => false,
     buildings = () => [], inLand = () => false, onBatter = null, onThrow = null,
     foes = () => [], onFoe = null, villagers = () => [],
-    sky = () => null, skyHostile = () => false, onSkyKing = null, onRoyal = null,
+    sky = () => null, skyHostile = () => false, onSkyKing = null, onRoyal = null, onWindup = null, onMiss = null,
   }) {
     this.world = world;
     this.rand = rand;
@@ -125,6 +131,15 @@ export class Wanderers {
     this.skyHostile = skyHostile;
     this.onSkyKing = onSkyKing;
     this.onRoyal = onRoyal;
+    // A swing starting at you, and one that found nothing: (who, blow).
+    this.onWindup = onWindup;
+    this.onMiss = onMiss;
+    // Those round you now, hand to hand, and how many of them have the turn to swing.
+    this.near = [];
+    this.turns = 0;
+    this.mostTurns = FOES.swingers;
+    this.keptTurns = 0;
+    this.clock = 0;
     // When the next royal guard comes, by landmark (royalWatch).
     this.royalDue = new Map();
     // Archers' arrows in flight — { x, y, z, vx, vy, vz, from, age, stuck }.
@@ -177,8 +192,13 @@ export class Wanderers {
     }
 
     this.raids(dt, home);
+    this.clock += dt;
+    this.takeTurns(dt, player);
 
     for (const p of this.list) {
+      if (p.open > 0) p.open = Math.max(0, p.open - dt);
+      if (p.shieldDown > 0) p.shieldDown = Math.max(0, p.shieldDown - dt);
+      if (p.floored > 0) p.floored = Math.max(0, p.floored - dt);
       if (p.hurt > 0) p.hurt = Math.max(0, p.hurt - dt);
       if (p.strike > 0) p.strike = Math.max(0, p.strike - dt);
       if (p.fear > 0) p.fear = Math.max(0, p.fear - dt);
@@ -214,7 +234,7 @@ export class Wanderers {
     if (!home || p.retreat || p.done || p.mount || p.stage === 'leaving' || p.perch != null) return;
     const dx = home.x - p.x, dz = home.z - p.z, d = Math.hypot(dx, dz);
     // Coming on, or in a fight: nothing to do.
-    if (p.nearest == null || d < p.nearest - 1 || p.hurt > 0 || p.strike > 0 || p.cooldown > 0) {
+    if (p.nearest == null || d < p.nearest - 1 || p.hurt > 0 || p.strike > 0 || p.winding || p.cooldown > 0) {
       p.nearest = Math.min(p.nearest ?? Infinity, d);
       p.heldUp = 0;
       p.stranded = 0;
@@ -539,10 +559,26 @@ export class Wanderers {
    * A blow from you, at (fromX, fromZ). Only a bandit can be fought; for
    * anyone else this is null and the swing goes on to whatever's behind.
    * Hitting one makes the whole camp angry, whatever the age.
+   *
+   * `you` is set for a blow of your own by hand: { charged }. Only those meet
+   * a raised shield, and only those do more to somebody off balance.
    */
-  hit(p, damage, fromX, fromZ, power = 1) {
+  hit(p, damage, fromX, fromZ, power = 1, you = null) {
     const spec = WANDERERS[p.kind];
     if (!spec?.hp) return null;
+    if (you && this.shieldUp(p) && this.inFront(p, fromX, fromZ, FOE_SHIELD.arc)) {
+      p.angry = true;
+      p.noticed = true;
+      if (you.charged) p.shieldDown = FOE_SHIELD.down;
+      else {
+        p.blocks = (p.blocks ?? 0) + 1;
+        if (p.blocks >= FOE_SHIELD.blocks) { p.blocks = 0; p.shieldDown = FOE_SHIELD.down; }
+        return { killed: false, drops: {}, blocked: true, dropped: p.shieldDown > 0 };
+      }
+    }
+    if (you && this.offBalance(p)) damage *= FOES.openDamage;
+    // In the middle of a swing they lean into it: a light blow hardly moves them.
+    if (you && !you.charged && p.winding) power *= FOES.braced;
     p.hp -= damage;
     p.hurt = HURT_FLASH;
     p.angry = true;
@@ -568,6 +604,135 @@ export class Wanderers {
     if (spec.siege || spec.beast || spec.noKnock || p.mount) return { killed: false, drops: {} };
     knock(p, fromX, fromZ, power);
     return { killed: false, drops: {} };
+  }
+
+  /** Whether `p` holds a shield between you and them just now: not while they swing, and not once it is knocked down. */
+  shieldUp(p) {
+    return SHIELD_FOES.has(p.kind) && !p.winding && !(p.strike > 0) && !(p.shieldDown > 0) && !(p.open > 0)
+      && !(p.stunned > 0) && !(p.frozen > 0) && !(p.fear > 0) && !!p.engaged;
+  }
+
+  /** Whether (x, z) is in the `arc` degrees `p` looks at. */
+  inFront(p, x, z, arc) {
+    const looks = p.faces ?? p.facing;
+    if (looks == null) return true;
+    const a = Math.atan2(x - p.x, z - p.z) - looks;
+    return Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) <= (arc * DEG) / 2;
+  }
+
+  /** Off balance: after a heavy blow of their own, or thrown back by yours. */
+  offBalance(p) { return p.open > 0 || p.floored > 0; }
+
+  /**
+   * Thrown off by a heavy blow or a parry: their swing is over, and for
+   * `seconds` they do nothing. `floored` puts them on their back. The strong
+   * ones shake it off at once if it was not long since the last time, unless
+   * `sure`. Returns whether it took.
+   */
+  stagger(p, seconds, { floored = false, sure = false } = {}) {
+    const spec = WANDERERS[p.kind];
+    if (!spec?.hp || p.dead || spec.siege) return false;
+    if ((spec.god || spec.hp >= BOSS_HP) && !sure) {
+      if (this.clock - (p.staggeredAt ?? -Infinity) < BOSS_STAGGER_EVERY) return false;
+      seconds *= 0.7;
+    }
+    p.staggeredAt = this.clock;
+    p.winding = null; p.windup = 0; p.turn = 0;
+    p.stunned = Math.max(p.stunned ?? 0, seconds);
+    p.open = Math.max(p.open ?? 0, seconds);
+    p.shieldDown = Math.max(p.shieldDown ?? 0, seconds);
+    if (floored && !spec.god && !spec.beast && !p.mount) p.floored = Math.max(p.floored ?? 0, seconds);
+    p.cooldown = Math.max(p.cooldown ?? 0, 0.3);
+    return true;
+  }
+
+  /**
+   * Who is round you, and whose turn it is. No more than FOES.swingers have
+   * the turn at once (fewer on Calm); a strong one always gets one of them.
+   * `engaged` was set by fight() a frame ago, for whoever came at you by hand.
+   */
+  takeTurns(dt, player) {
+    this.near.length = 0;
+    this.turns = 0;
+    let boss = 0;
+    for (const p of this.list) {
+      const on = p.engaged && !p.dead && Math.abs(player.x - p.x) < ROUND_YOU && Math.abs(player.z - p.z) < ROUND_YOU;
+      if (!on) { p.turn = 0; continue; }
+      const spec = WANDERERS[p.kind];
+      p.strong = !!spec.god || spec.hp >= BOSS_HP;
+      if (p.turn > 0) {
+        if (!p.winding) p.turn = Math.max(0, p.turn - dt);
+        if (p.turn > 0) this.turns++;
+      }
+      if (p.strong) boss = 1;
+      this.near.push(p);
+    }
+    this.mostTurns = this.hardness?.().swingers ?? FOES.swingers;
+    this.keptTurns = boss;
+  }
+
+  /** Takes the turn to swing for `p`, if there is one going. */
+  myTurn(p) {
+    if (p.turn > 0) return true;
+    if (this.turns >= this.mostTurns - (p.strong ? 0 : this.keptTurns)) return false;
+    p.turn = TURN_LASTS;
+    this.turns++;
+    return true;
+  }
+
+  /**
+   * Where `p` stands round you: `r` off, on the side they are on, a little
+   * aside of whoever else is there. One at a time, that is a ring round you.
+   */
+  placeRound(p, player, d, r) {
+    let push = 0;
+    for (const q of this.near) {
+      if (q === p) continue;
+      const a = Math.atan2(Math.sin(p.around - q.around), Math.cos(p.around - q.around)), gap = FOES.apart * DEG - Math.abs(a);
+      if (gap > 0) push += gap * (a === 0 ? (p.id < q.id ? -1 : 1) : Math.sign(a));
+    }
+    const straight = Math.abs(d - r) > 0.25;
+    if (Math.abs(push) > 0.12) {
+      const a = p.around + Math.max(-0.5, Math.min(0.5, push));
+      const x = player.x + Math.sin(a) * r, z = player.z + Math.cos(a) * r, far = Math.hypot(x - p.x, z - p.z) || 1;
+      // Never off into a wall or a drop to get there: then it is straight on.
+      if (this.footing(p, p.x + ((x - p.x) / far) * 0.4, p.z + ((z - p.z) / far) * 0.4) != null) return { x, z };
+    }
+    return straight ? { x: player.x + Math.sin(p.around) * r, z: player.z + Math.cos(p.around) * r } : null;
+  }
+
+  /** The start of a swing at you: long enough to see, longer for a heavy one. */
+  windUp(p, spec) {
+    const b = this.blow(spec);
+    // Fewer swing at once than there are round you, so those who do put more into it.
+    const more = this.near.length - this.mostTurns;
+    if (more > 0) b.hits = Math.floor(b.hits * Math.min(FOES.pressedMost, 1 + FOES.pressed * more) + this.rand());
+    p.winding = b;
+    p.windup = p.windFor = b.heavy ? spec.windup ?? FOES.heavy : FOES.light[0] + this.rand() * (FOES.light[1] - FOES.light[0]);
+    this.onWindup?.(p, b);
+  }
+
+  /**
+   * A swing going on: they come on a step while a light one is in the air,
+   * and stand planted for the end of a heavy one. It lands if you are still there.
+   * `dy` is how far you are above them.
+   */
+  carryOnSwing(p, dt, player, spec, d, dy) {
+    p.faces = p.facing = Math.atan2(player.x - p.x, player.z - p.z);
+    const b = p.winding;
+    if (d > spec.reach * 0.75 && (!b.heavy || (!spec.windup && p.windup > p.windFor / 2))) { p.target = { x: player.x, z: player.z }; p.speed = spec.run * FOES.step; }
+    else { p.target = null; p.speed = 0; }
+    p.windup -= dt;
+    if (p.windup > 0) return;
+    p.winding = null;
+    p.windup = 0;
+    p.turn = 0;
+    p.strike = STRIKE_SHOWS;
+    // The wind-up is part of the time between two blows, so they come as often as ever.
+    p.cooldown = Math.max(0.1, this.nextBlow(spec) - (b.heavy && spec.windup ? 0 : p.windFor));
+    if (b.heavy) { p.open = FOES.open; p.cooldown = Math.max(p.cooldown, FOES.open); }
+    if (d <= spec.reach + (b.heavy ? FOES.heavySlack : FOES.slack) && dy) this.onAttack?.(p, b.hits, b);
+    else this.onMiss?.(p, b);
   }
 
   /**
@@ -801,6 +966,9 @@ export class Wanderers {
 
   think(p, dt, player) {
     const spec = WANDERERS[p.kind];
+    // Set again below by whoever comes at you by hand this frame.
+    p.engaged = false;
+    p.faces = null;
     // Called off — the round lost, or the war over: home the way they came.
     if (p.retreat) {
       p.mount = null;
@@ -819,13 +987,9 @@ export class Wanderers {
     if (spec.god && !p.dead) this.summon(p, dt, spec);
     // Up on his beast, the Warlord only swings: the beast does the going.
     if (p.mount && !p.mount.dead) {
-      const d = Math.hypot(player.x - p.x, player.z - p.z);
-      if (d <= spec.reach + 0.6 && Math.abs(player.y - (p.y - MOUNTED)) < 2.5 && p.cooldown <= 0) {
-        p.cooldown = this.nextBlow(spec);
-        p.strike = STRIKE_SHOWS;
-        const b = this.blow(spec);
-        this.onAttack?.(p, b.hits, b);
-      }
+      const d = Math.hypot(player.x - p.x, player.z - p.z), level = Math.abs(player.y - (p.y - MOUNTED)) < 2.5;
+      if (p.winding) this.carryOnSwing(p, dt, player, spec, d - 0.6, level);
+      else if (d <= spec.reach + 0.6 && level && p.cooldown <= 0) this.windUp(p, spec);
       return;
     }
     if (p.detour > 0) { p.detour -= dt; return; }
@@ -921,18 +1085,10 @@ export class Wanderers {
       return true;
     }
 
-    // A heavy blow being wound up (the Sky King's): feet planted, arms
-    // raised — then it comes down, on you if you're still in reach.
+    // A swing on its way: you see it coming, and can step back or aside.
     if (p.winding) {
-      p.target = null; p.speed = 0;
-      p.facing = Math.atan2(dx, dz);
-      p.windup -= dt;
-      if (p.windup > 0) return true;
-      const b = p.winding;
-      p.winding = null;
-      p.cooldown = this.nextBlow(spec);
-      p.strike = STRIKE_SHOWS;
-      if (d <= spec.reach + 0.6 && Math.abs(player.y - p.y) < 2) this.onAttack?.(p, b.hits, b);
+      p.engaged = true;
+      this.carryOnSwing(p, dt, player, spec, d, Math.abs(player.y - p.y) < 2);
       return true;
     }
 
@@ -942,9 +1098,12 @@ export class Wanderers {
     // An archer keeps its distance and shoots.
     if (hostile && spec.shoots && d < spec.shoots && Math.abs(player.y - p.y) < (spec.shootsDown ?? 6)) {
       const keep = spec.standOff;
+      // With you right on top of it, it runs: a moment at a time, and then it has to breathe.
+      p.backing = d < ARCHER_BACK.near && !(p.backing > 0) && !(p.backing < 0) ? ARCHER_BACK.run : p.backing;
+      if (p.backing > 0) { p.backing -= dt; if (p.backing <= 0) p.backing = -ARCHER_BACK.rest; } else if (p.backing < 0) p.backing = Math.min(0, p.backing + dt);
       p.target = d < keep - 2 ? { x: p.x - (dx / d) * 4, z: p.z - (dz / d) * 4 }
         : d > keep + 2 ? { x: player.x - (dx / d) * keep, z: player.z - (dz / d) * keep } : null;
-      p.speed = spec.speed;
+      p.speed = p.backing > 0 ? spec.run ?? spec.speed : spec.speed;
       if (!p.target) p.facing = Math.atan2(dx, dz);
       if (p.cooldown <= 0) { p.cooldown = spec.every; this.loose(p, player); }
       return true;
@@ -977,22 +1136,18 @@ export class Wanderers {
       return true;
     }
     if (hostile && !leashed && d < aggro && Math.abs(player.y - p.y) < 4) {
-      // Up to just inside striking reach, not into your face.
-      const stand = spec.reach * 0.75;
-      p.target = d > stand ? { x: player.x - (dx / d) * stand, z: player.z - (dz / d) * stand } : null;
+      p.engaged = true;
       p.speed = spec.run;
-      if (d <= spec.reach && Math.abs(player.y - p.y) < 2 && p.cooldown <= 0) {
-        const b = this.blow(spec);
-        if (b.heavy && spec.windup) {
-          // Telegraphed: you see it coming, and can step back.
-          p.winding = b;
-          p.windup = spec.windup;
-          return true;
-        }
-        p.cooldown = this.nextBlow(spec);
-        p.strike = STRIKE_SHOWS;
-        this.onAttack?.(p, b.hits, b);
-      }
+      // From afar, straight at you.
+      p.around = Math.atan2(-dx, -dz);
+      if (d > ROUND_YOU) { p.target = { x: player.x, z: player.z }; return true; }
+      p.faces = p.facing = Math.atan2(dx, dz);
+      // Up to just inside striking reach, not into your face, and round you:
+      // a few at a time, while the rest wait their turn a step further off.
+      const mine = p.cooldown <= 0 ? this.myTurn(p) : p.turn > 0;
+      const waits = !mine && this.near.length > this.mostTurns;
+      p.target = this.placeRound(p, player, d, waits ? Math.max(FOES.ring, spec.reach + 0.8) : spec.reach * 0.75);
+      if (mine && p.cooldown <= 0 && d <= spec.reach + (spec.windup ? 0 : FOES.from) && Math.abs(player.y - p.y) < 2) this.windUp(p, spec);
       return true;
     }
     if (p.landmark && p.angry && leashed) {
