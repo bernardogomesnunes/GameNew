@@ -148,6 +148,21 @@ export const CITY_TRADERS = [
     // The same prices as Bramble's rare shelf gives (sellPrice reads the cheapest offer).
     buys: [['potato', 12, 5], ['cabbage', 12, 5], ['lettuce', 12, 5], ['pepper', 12, 5], ['zucchini', 12, 5], ['broccoli', 12, 5], ['raw_meat', 8, 3]],
   },
+  // UNDER-6: a goblin town's own (world/goblinTown.js), at the long table in the brick hall.
+  {
+    id: 'lamplender',
+    name: 'Tallow',
+    trade: 'Lamps, bricks and dug things',
+    coat: 0x7a3f2a,
+    cap: 0x4a2b1e,
+    goods: [
+      ['lantern', 2, 4], ['torch', 8, 3], ['brick', 32, 6], ['dark_brick', 8, 6], ['coal', 8, 5], ['iron_ore', 4, 4], ['copper_ore', 4, 7],
+      ['iron_ingot', 2, 6], ['rail', 8, 6], ['chain', 4, 6], ['chandelier', 1, 6], ['amethyst', 2, 8],
+    ],
+    rare: [['ruby', 1, 30, 6], ['diamond', 1, 45, 8], ['old_seeds', 2, 9, 4]],
+    // Nothing grows down there. They would do a great deal for a Zing.
+    buys: [['zing', 1, 2]],
+  },
 ];
 
 /**

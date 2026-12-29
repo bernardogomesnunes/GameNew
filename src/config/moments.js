@@ -27,6 +27,10 @@ export const MOMENTS = {
     title: 'Two hundred and twelve years',
     text: 'It is all in the same small hand: bricks out, bread in, a lamp lent, a lamp returned. The last page asks who has the book. Somebody down here has been looking for this.',
   },
+  first_town: {
+    title: 'Somebody lives in the wall',
+    text: 'You took the lights for stars, down where there are none. Then one of them opened, and a very small person leaned out and emptied a teapot into the lake.',
+  },
   first_night: {
     title: 'The first night',
     text: 'It gets darker down here than it ever did in the Sky Kingdom — there were always fireflies there. Somewhere above the clouds the island you fell from is lit like a lantern, and nobody up there is looking down.',

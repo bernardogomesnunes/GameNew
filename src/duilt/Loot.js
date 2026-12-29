@@ -21,6 +21,8 @@ export const LOOT = {
     ring: 0.1,
   },
   deep_mine_ledger: { name: 'A ledger, wrapped in oilcloth', items: [['goblin_ledger', 1, 1, 1], ['coal', 1, 8, 8], ['iron_ingot', 1, 4, 4], ['coin', 1, 20, 20]], ring: 0 },
+  // UNDER-6: the two chests at the back of a goblin town's bunker. Taking from one is robbing them.
+  goblin_bunker: { name: 'The goblins\' savings', items: [['coin', 1, 40, 80], ['gold', 1, 6, 12], ['diamond', 0.8, 1, 3], ['ruby', 0.6, 1, 3], ['amethyst', 0.8, 2, 6], ['old_seeds', 0.5, 2, 4], ['iron_ingot', 0.8, 6, 12]], ring: 0.15 },
   // UNDER-2: the four chests behind the library's shelves (world/library.js). Every one holds the same in every world.
   library_seeds: { name: 'A jar of seeds, kept dry', items: [['old_seeds', 1, 6, 6], ['any_fruit', 1, 2, 2]], ring: 0 },
   library_garden: { name: 'A gardener\'s chest', items: [['hoe', 1, 1, 1], ['seeds_cabbage', 1, 4, 4], ['torch', 1, 8, 8]], ring: 0 },

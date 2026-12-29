@@ -159,6 +159,30 @@ export const CITY_GUARD_TALK = [
   'Quiet day. Let\'s keep it that way.',
 ];
 
+/** The people of a goblin town (world/goblinTown.js). */
+export const GOBLIN_TALK = [
+  'Mind your head. No, higher. There.',
+  'We don\'t live in the cave. We live in the wall. The cave is where the weather is.',
+  'Grub up at your market is my cousin. Don\'t believe what he says stone costs.',
+  'Every lamp down here is lent. You only ever lend a lamp.',
+  'Two bricks a day each. It adds up, if you start early enough. We started early.',
+  'You fell out of the sky? I fell out of a bunk once.',
+  'Look at the bricks all you like. Looking is free.',
+  'Nothing grows down here. I had a Zing when I was forty. I still think about it.',
+];
+export const GOBLIN_GUARD_TALK = [
+  'Hall\'s open. Bunker\'s open too, for looking. Hands in your pockets.',
+  'I counted those bricks this morning. I\'ll count them again tonight.',
+  'This lid has stopped a falling rock. It can stop you.',
+];
+export const GOBLIN_CHIEF_TALK = [
+  'Sit, if you can find a chair that fits. You are the one who built on our roof.',
+  'I kept a book. Two hundred and twelve years of who owes who. We lost it when the old mine closed.',
+  'The old mine is in the wall of the cave under your land. Nobody here will go back in. Too quiet.',
+  'A town without its book is just some people in a wall.',
+  'Whoever finds that book can ask me for something. I mean that.',
+];
+
 /** A soldier or tower archer of yours. */
 export const SOLDIER_TALK = [
   'All quiet on the walls.',
@@ -228,6 +252,9 @@ export function talkLine({ who, person, job = null, jobId = null, at = null, lan
   if (who === 'citizen') return fill(pick(CITIZEN_TALK), vars);
   if (who === 'city_guard') return fill(pick(CITY_GUARD_TALK), vars);
   if (who === 'futurian') return fill(pick(archiveRead ? FUTURIAN_AFTER_ARCHIVE_TALK : FUTURIAN_TALK), vars);
+  if (who === 'goblin_miner') return fill(pick(GOBLIN_TALK), vars);
+  if (who === 'goblin_guard') return fill(pick(GOBLIN_GUARD_TALK), vars);
+  if (who === 'goblin_chief') return fill(GOBLIN_CHIEF_TALK[said % GOBLIN_CHIEF_TALK.length], vars);
   if (who === 'warrior') return fill(pick(WARRIOR_TALK), vars);
 
   // A settler: what's on their mind first, then whatever else.

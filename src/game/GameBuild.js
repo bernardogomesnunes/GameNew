@@ -698,6 +698,7 @@ export function breakBlock() {
     this.digTarget = null;
     // A breath before the next one, longer without the right tool.
     this.breakRestUntil = performance.now() + (tier === 'fast' ? BREAK_REST_MS.right : BREAK_REST_MS.other);
+    this.robTown(hit.x, hit.y, hit.z); // UNDER-6
     // A tap that carries on digging (UIManager's bindLookSurface) stops
     // here, once its block is through — not on into the one behind it.
     if (this.breakOnce) this.setBreaking(false);

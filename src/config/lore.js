@@ -34,7 +34,7 @@ export function loreKnowledge(d) {
   const found = new Set((d?.foundPlaces?.() ?? []).map((p) => p.kind));
   const state = d?.storyState?.() ?? { age: 1, temple: -1, ring: null, sworn: false, skyFallen: false, war: 'peace', guardian: false, freed: 0, settled: false, skyAnswer: null };
   const hermit = [...(d?.heard ?? [])].some((id) => TALES_BY_ID.get(id)?.who === 'hermit');
-  return { topics, found, state, hermit, ending: endingFor(d), tablets: d?.tablets ?? [] };
+  return { topics, found, state, hermit, ending: endingFor(d), tablets: d?.tablets ?? [], towns: d?.townsFound?.length ?? 0 };
 }
 
 const learned = (k, topic) => k.topics.has(topic);
@@ -112,6 +112,14 @@ export const LORE = [
     text: (k) => (k.tablets.includes('traveller')
       ? 'A ballroom, a hallway and a library, in a cave you could lose a town in. The people who built it hid from dragons. A traveller through time came after them, and left a tablet and lit the lamps.'
       : 'There is a cave under the middle of your land, and somebody built in it. A stair comes down from a small room over its roof, about 30 blocks to the south, 11 to the west, and 30 down from the lowest ground.'),
+  },
+  {
+    id: 'goblins', title: 'The people in the wall', icon: '♜',
+    known: (k) => learned(k, 'goblins') || k.towns > 0,
+    hint: 'Somebody has lit lamps over the black water, down in the great caves. A messenger may know who, from Age 5.',
+    text: (k) => (k.towns > 0
+      ? 'The goblins came in through the rock, hats first, and never saw a reason to build a house when there was a wall. They dig, they bake bricks, and they lend each other lamps. What is in the bunker is theirs, and they count it twice a day.'
+      : 'The goblins at the markets come from a town cut into the wall of a cave. From the library\'s island a lamplit walk runs out over the lake to it.'),
   },
   {
     id: 'dragons', title: 'The dragons', icon: '🐉',

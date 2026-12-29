@@ -53,7 +53,7 @@ export function tickDeep(dt) {
   this.deep = Math.abs(want - was) < 0.004 ? want : was + (want - was) * Math.min(1, dt * 1.6);
   this.dayCycle.deep = this.deep;
   this.dayCycle.deepSight = this.deepSight;
-  if (this.deep > 0.9 && this.deepLook === LOOK_S) this.deepMoments(p, gen);
+  if (this.deep > 0.9 && this.deepLook === LOOK_S) { this.deepMoments(p, gen); this.lookForTown(p, gen); } else if (this.town && this.deep < 0.5) this.town = null;
   if (this.sound) this.sound.echo = this.deep > 0.5 ? clamp01((this.roofOver - 9) / 22) : 0;
 }
 

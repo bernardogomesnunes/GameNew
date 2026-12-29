@@ -53,6 +53,8 @@ import { QUESTS, QUESTS_BY_ID } from '../config/quests.js';
 import { MOMENTS } from '../config/moments.js';
 import { TABLETS_BY_ID } from '../config/tablets.js';
 import { librarySite, overLibrary } from '../world/library.js';
+import { townNear } from '../world/goblinTown.js';
+import { overTown } from '../world/townSite.js';
 import { RECIPES, RECIPES_BY_ID } from '../config/recipes.js';
 import { BOOSTS, BOOST_SECONDS } from '../config/drinks.js';
 import { Guardian } from '../world/Guardian.js';
@@ -917,6 +919,7 @@ export class DuiltGame {
     if (this.sandbox) return null;
     const why = this.buildingRefuses(STRUCTURES_BY_ID.get(typeId), region.minX) ?? (this.onMachine(region) ? CLEAR_MACHINE : null);
     if (overLibrary(this.world?.gen, region, typeId === 'mine' ? 6 : 0)) return 'An old hall stands deep under this spot. Put it about 40 blocks from the middle of your land.';
+    if (typeId === 'mine' && overTown(townNear(this.world?.gen, region.minX, region.minZ, { more: 20 }), region.minX - 6, region.minZ - 6, region.maxX + 6, region.maxZ + 6)) return 'Somebody lives in the rock deep under this spot. Dig your mine a little way off.';
     // A mine's workings are dug as it goes down (Game.digMineStairs), so its plan alone never passes.
     if (why || typeId === 'mine') return why;
     const laid = new Map(plan.changes.map((c) => [`${c.x},${c.y},${c.z}`, c.next]));

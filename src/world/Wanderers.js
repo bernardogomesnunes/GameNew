@@ -1,4 +1,4 @@
-import { WANDERERS, WANDERER_NAMES, NEWS, rollExplorerGifts } from '../config/wanderers.js';
+import { WANDERERS, WANDERER_NAMES, GOBLIN_NAMES, NEWS, rollExplorerGifts } from '../config/wanderers.js';
 import { FRUITS, ANY_FRUIT } from '../config/items.js';
 import { STUN_SECONDS, BURN_SECONDS, BURN_DAMAGE, FREEZE_SECONDS, FREEZE_SLOW } from '../config/upgrades.js';
 import { landmarksFor } from './landmarks.js';
@@ -141,6 +141,8 @@ export class Wanderers {
     this.unseen = null;
     // LAUNCH-30: (fort, i) => whether that captive has been freed.
     this.captiveFreed = null;
+    // UNDER-6: () => the goblin town near you, as a place with people.
+    this.towns = null;
     // LAUNCH-36: () => this world's difficulty (config/difficulty.js); null is Normal.
     this.hardness = null;
     this.untilExplorer = this.between(EXPLORER_EVERY) * 0.3;
@@ -158,6 +160,7 @@ export class Wanderers {
       if (lm.kind !== 'hermit' && lm.kind !== 'camp' && lm.kind !== 'kingdom' && lm.kind !== 'tribe' && lm.kind !== 'city' && lm.kind !== 'outpost' && lm.kind !== 'rival' && lm.kind !== 'caravan' && lm.kind !== 'mossfolk') continue;
       if (!this.present.has(lm) && Math.hypot(lm.x - player.x, lm.z - player.z) < VISIT) this.populate(lm);
     }
+    for (const lm of this.towns?.() ?? []) if (!this.present.has(lm)) this.populate(lm);
     const sky = this.sky();
     if (sky && !this.present.has(sky) && Math.hypot(sky.x - player.x, sky.z - player.z) < (sky.visit ?? VISIT)) this.populate(sky);
     this.royalWatch(dt);
@@ -597,6 +600,7 @@ export class Wanderers {
     const there = this.list.filter((q) => q.landmark === lm && !q.dead && q.captive == null);
     for (const q of there) {
       q.angry = true;
+      if (WANDERERS[q.kind]?.chases) q.perch = null;
       // Those who don't fight run from you.
       if (WANDERERS[q.kind]?.flees) q.fear = Math.max(q.fear ?? 0, FLEE_SECONDS);
     }
@@ -641,7 +645,9 @@ export class Wanderers {
   gone(p, player) {
     if (p.still) return false;
     if (p.landmark) {
-      if (Math.hypot(p.landmark.x - player.x, p.landmark.z - player.z) <= (p.landmark.leave ?? LEAVE)) return false;
+      // Back up on the grass, the town below is let go of.
+      if (p.landmark.kind === 'goblin_town' ? (this.towns?.() ?? []).includes(p.landmark) :
+        Math.hypot(p.landmark.x - player.x, p.landmark.z - player.z) <= (p.landmark.leave ?? LEAVE)) return false;
       this.present.delete(p.landmark);
       return true;
     }
@@ -700,6 +706,15 @@ export class Wanderers {
         if (at.captive != null && this.captiveFreed?.(lm, at.captive)) continue;
         const x = lm.x + at.dx, z = lm.z + at.dz, y = lm.y + at.dy;
         this.list.push(this.person(at.kind, x, y, z, { landmark: lm, home: { x, z }, ...(at.trader ? { trader: at.trader } : {}), ...(at.captive != null ? { captive: at.captive, facing: at.facing } : {}) }));
+      }
+      return;
+    }
+    if (lm.kind === 'goblin_town') {
+      // On every storey of the rock (world/goblinTown.js). `perch`: nobody steps off their own floor.
+      const from = Math.floor(this.rand() * GOBLIN_NAMES.length);
+      for (const [i, at] of lm.people.entries()) {
+        const x = lm.x + at.dx, z = lm.z + at.dz, y = lm.y + at.dy;
+        this.list.push(this.person(at.kind, x, y, z, { landmark: lm, home: { x, z }, perch: y, name: at.name ?? GOBLIN_NAMES[(from + i) % GOBLIN_NAMES.length], ...(at.trader ? { trader: at.trader } : {}) }));
       }
       return;
     }

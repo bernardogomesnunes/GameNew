@@ -386,6 +386,13 @@ export const WANDERER_NAMES = [
   'Ulla', 'Vesk', 'Wyn', 'Yara', 'Zed',
 ];
 
+/** A goblin town's people (world/goblinTown.js): enough that no two in one town share a name. */
+export const GOBLIN_NAMES = [
+  'Nib', 'Pock', 'Wattle', 'Crumb', 'Soot', 'Button', 'Rind', 'Mudge', 'Thimble', 'Gribble', 'Pewter', 'Latch', 'Burr', 'Fettle', 'Wicket', 'Tansy',
+  'Dob', 'Snick', 'Hobnail', 'Marl', 'Tuppence', 'Grist', 'Clinker', 'Spool', 'Tack', 'Wodge', 'Bodkin', 'Smidge', 'Peg', 'Ember', 'Cobb', 'Nettle',
+  'Trivet', 'Dibble', 'Jot', 'Slate', 'Murk', 'Flint', 'Bung', 'Quoin', 'Sprig', 'Lath', 'Tinder', 'Cog', 'Snuff', 'Bracket',
+];
+
 /**
  * What a messenger says when they reach your settlement. `{dir}` becomes the
  * compass direction of the place from your settlement, so the news is also a

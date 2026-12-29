@@ -83,6 +83,12 @@ export function inBunker(t, x, y, z) {
   return a >= BUNKER.a0 && a <= BUNKER.a1 && Math.abs(s) <= BUNKER.half && h >= 0 && h <= BUNKER.high;
 }
 
+/** The kind of loot in a town's chest at (x, y, z), or null when it is not one. */
+export function townChest(gen, x, y, z) {
+  const t = townNear(gen, x, z);
+  return t && inBunker(t, x, y, z) && townPlan(gen, t).chests.some((c) => c.x === x && c.y === y && c.z === z) ? 'goblin_bunker' : null;
+}
+
 const KEEP = 0xffff;
 
 /** A town's blocks: a box counted in [a, h, s], and its boardwalk; and the people in it. Worked out once and kept. */
@@ -206,9 +212,9 @@ function design(gen, t) {
   }
   for (let s = -2; s <= 2; s++) put(11, 0, s, TABLE);
   put(11, 1, -2, LANTERN); put(11, 1, 2, LANTERN);
-  live('goblin_keeper', 12, 0, 0, { trader: 'lamplender', facing: 2 });
+  live('goblin_keeper', 12, 0, 0, { trader: 'lamplender', name: 'Tallow' });
   live('goblin_chief', 8, 0, -3); live('goblin_guard', 14, 0, -3); live('goblin_guard', 14, 0, 3);
-  live('goblin_miner', 7, 0, 3); live('goblin_miner', 14, y(1), 0); live('goblin_miner', 8, y(2), 7);
+  live('goblin_miner', 7, 0, 3); live('goblin_miner', 15, y(1), 0); live('goblin_miner', 8, y(2), 7);
 
   // --- the gate ---
   fill(-1, 1, -1, 6, -4, 4, (a, h, s) => (Math.abs(s) === 4 && h > 5 ? get(a, h, s) : h === 6 && Math.abs(s) === 3 ? get(a, h, s) : bricks(a, h, s)));
@@ -327,6 +333,16 @@ function design(gen, t) {
   for (const s of [-7, 7]) { put(-6, 0, s, DARK_FENCE); put(-6, 1, s, DARK_FENCE); put(-6, 2, s, LANTERN); }
   live('goblin_guard', -3, 0, -4); live('goblin_guard', -3, 0, 4); live('goblin_miner', -5, 0, 1);
 
+  // Nobody stands in the furniture: the nearest free place on the same floor is theirs.
+  const free = (a, h, s) => get(a, h, s) === AIR && get(a, h + 1, s) === AIR && ![AIR, WATER, LANTERN].includes(get(a, h - 1, s));
+  for (const p of people) {
+    if (free(p.a, p.h, p.s)) continue;
+    let best = 9;
+    for (const [a0, s0] of [[p.a, p.s]]) for (let a = a0 - 2; a <= a0 + 2; a++) for (let s = s0 - 2; s <= s0 + 2; s++) {
+      const far = Math.hypot(a - a0, s - s0);
+      if (far < best && free(a, p.h, s)) { best = far; p.a = a; p.s = s; }
+    }
+  }
   for (const p of people) { const [x, z] = fromTown(t, p.a, p.s); p.dx = x - t.x + 0.5; p.dy = p.h; p.dz = z - t.z + 0.5; }
   return { cells, A0, nA, nH, nS, S0, people, walk: boardwalk(gen, t, g), chests: [[33, 0, 3], [33, 0, 7]].map(([a, h, s]) => { const [x, z] = fromTown(t, a, s); return { x, y: t.y + h, z }; }) };
 }

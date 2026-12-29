@@ -96,6 +96,7 @@ import { Crowd, gatherCrowd } from './world/bodies.js';
 import { landmarksFor, PLACE_NAMES } from './world/landmarks.js';
 import { libraryChest } from './world/library.js';
 import { mineChest } from './world/deepMines.js';
+import { townChest } from './world/goblinTown.js';
 import { DRAGON_SCALE, DRAGON_CLAW, EGG_DRAGON, FROST_LAYER, isFluid } from './config/blocks.js';
 import { LOOT } from './duilt/Loot.js';
 import { Projectiles } from './world/Projectiles.js';
@@ -131,6 +132,7 @@ import * as GameEvents from './game/GameEvents.js';
 import * as GameSkyPath from './game/GameSkyPath.js';
 import * as GameCamp from './game/GameCamp.js';
 import * as GameDeep from './game/GameDeep.js'; // UNDER-1
+import * as GameTown from './game/GameTown.js';
 import { DeepView } from './render/DeepView.js';
 import * as GameFuture from './game/GameFuture.js'; // PAST-2
 import * as GameMover from './game/GameMover.js'; // UNDER-4
@@ -170,7 +172,7 @@ const HATCHLINGS = ['fire_drake', 'frost_wyvern', 'storm_dragon'];
 const PET_FIGHT = 28;
 const WHISTLE_REACH = 60, PACK_HEEL = 4, PACK_FIGHT = 14, PACK_CATCH_UP = 40, PACK_STUCK = 3, PACK_LOST = 120, PACK_TRAVEL = 24;
 /** Out in the world, who'll stop for a word (config/talk.js). */
-const TALKERS = new Set(['wizard', 'explorer', 'messenger', 'tribe', 'citizen', 'city_guard', 'futurian', 'caravaner', 'mossfolk', 'captive', 'sky_visitor']);
+const TALKERS = new Set(['wizard', 'explorer', 'messenger', 'tribe', 'citizen', 'city_guard', 'futurian', 'caravaner', 'mossfolk', 'captive', 'sky_visitor', 'goblin_miner', 'goblin_guard', 'goblin_chief']);
 /** How much land round the title scene's middle, and under its camera, is ready before the worlds screen shows. */
 const TITLE_READY_REACH = 24, TITLE_EYE_REACH = 16;
 /** How fast the touch stick walks at its rim, against a key's full walking pace. */
@@ -974,6 +976,11 @@ export class Game {
   openDeep(...args) { return GameDeep.openDeep.apply(this, args); }
   deepMoments(...args) { return GameDeep.deepMoments.apply(this, args); }
   readTablet(...args) { return GameDeep.readTablet.apply(this, args); }
+  // UNDER-6 (game/GameTown.js)
+  lookForTown(...args) { return GameTown.lookForTown.apply(this, args); }
+  townFolk(...args) { return GameTown.townFolk.apply(this, args); }
+  enterTown(...args) { return GameTown.enterTown.apply(this, args); }
+  robTown(...args) { return GameTown.robTown.apply(this, args); }
   dodgeTip(...args) { return GameWar.dodgeTip.apply(this, args); }
   sendLastBattle(...args) { return GameWar.sendLastBattle.apply(this, args); }
   watchLastBattle(...args) { return GameWar.watchLastBattle.apply(this, args); }
@@ -2543,6 +2550,9 @@ export class Game {
       if (who === 'settler' && person.ask) line += ` I would love ${/^[aeiou]/i.test(itemName(person.ask.item)) ? 'an' : 'a'} ${itemName(person.ask.item).toLowerCase()}. Hold one and use Place on me.`; // VIL-2
       if (who === 'explorer') { title = `${person.name}, an explorer`; gift = this.explorerGift(person); }
       if (who === 'tribe') title = `${person.name} of the tree people`;
+      if (who === 'goblin_miner') title = `${person.name}, a goblin miner`;
+      if (who === 'goblin_guard') title = `${person.name}, on the gate`;
+      if (who === 'goblin_chief') title = 'Old Wick, who keeps the book';
       if (who === 'city_guard') title = `${person.name}, of the city guard`;
     }
     // A settler stops and turns to you while they talk, then goes back to
@@ -2598,7 +2608,7 @@ export class Game {
     // Your markets' goblins, and a living city's merchants while they'll
     // still deal with you.
     const list = [...(this.duilt?.marketTraders() ?? []),
-      ...(this.wanderers?.list.filter((p) => (p.trader === 'iris' || p.kind === 'merchant' && p.trader) && !p.dead && !p.angry && !(p.fear > 0)) ?? [])];
+      ...(this.wanderers?.list.filter((p) => (p.trader === 'iris' || (p.kind === 'merchant' || p.kind === 'goblin_keeper') && p.trader) && !p.dead && !p.angry && !(p.fear > 0)) ?? [])];
     if (!list.length) return null;
     const eye = this.player.eyePosition(), dir = this.player.lookDirection();
     const found = this.wanderView.pickAt(list, eye, dir, REACH);
@@ -3400,7 +3410,7 @@ export class Game {
    */
   unpackFound(x, y, z) {
     const near = this.world.gen ? landmarksFor(this.world.gen).find((l) => Math.abs(l.x - x) <= l.half + 1 && Math.abs(l.z - z) <= l.half + 1) : null;
-    const kind = libraryChest(this.world.gen, x, y, z) ?? mineChest(this.world.gen, x, y, z) ?? (near ? (LOOT[near.kind] ? near.kind : 'camp') : 'cave');
+    const kind = libraryChest(this.world.gen, x, y, z) ?? mineChest(this.world.gen, x, y, z) ?? townChest(this.world.gen, x, y, z) ?? (near ? (LOOT[near.kind] ? near.kind : 'camp') : 'cave');
     const loot = this.duilt.unpackFound(x, y, z, kind, this.world.gen?.seed ?? 0);
     if (!loot) return null;
     const rare = loot.sunstone ? 'Sunstone' : loot.nightstone ? 'Nightstone' : null;
@@ -3757,8 +3767,9 @@ export class Game {
     if (hatched) this.gamification?.checkAchievements(null);
   }
 
-  tookFromChest({ x, z }) {
+  tookFromChest({ x, y, z }) {
     if (!this.world.gen || !this.wanderers) return false;
+    if (this.robTown(x, y, z)) return true;
     // The god's stash: taken, and the way out opens.
     const stash = this.cube?.stash;
     if (stash && x === stash.x && z === stash.z && this.duilt && !this.duilt.cube.stash) {
@@ -4809,6 +4820,7 @@ export class Game {
     }
     if (this.duilt) this.duilt.dodging = () => (this.player?.dodgeTime ?? 0) > 0; // LAUNCH-35
     this.wanderers.hardness = () => this.duilt?.hardness ?? hardnessOf();
+    this.wanderers.towns = () => this.townFolk(); // UNDER-6
     this.wanderers.captiveFreed = (fort, i) => !!this.duilt?.skyPath.isFree(fort, i); // LAUNCH-30
     this.syncRivals();
     // Your penned animals come back with the save, and join the wild ones.
@@ -4998,7 +5010,7 @@ export class Game {
       const fights = spec.hp && !spec.flees && this.wanderers.hostileOf(stranger);
       this.ui?.setPersonHint(stranger.name, spec.flees && stranger.fear > 0 ? `${spec.noun} — running from you`
         : stranger.trader === 'iris' ? `${TRADERS_BY_ID.get('iris').trade.toLowerCase()} for amber — ${this.ui?.isTouch ? 'tap' : 'right click'} to trade`
-        : stranger.kind === 'merchant' && stranger.trader && !stranger.angry ? `${(TRADERS_BY_ID.get(stranger.trader)?.trade ?? 'goods').toLowerCase()} for coins — ${this.ui?.isTouch ? 'tap' : 'right click'} to trade`
+        : (stranger.kind === 'merchant' || stranger.kind === 'goblin_keeper') && stranger.trader && !stranger.angry ? `${(TRADERS_BY_ID.get(stranger.trader)?.trade ?? 'goods').toLowerCase()} for coins — ${this.ui?.isTouch ? 'tap' : 'right click'} to trade`
         : !fights ? `${spec.about}${TALKERS.has(stranger.kind) && !stranger.freed ? ` · ${this.ui?.isTouch ? 'tap' : 'right click'} to ${stranger.kind === 'captive' ? 'free' : 'talk'}` : ''}`
         : stranger.hp <= spec.fleeBelow ? `${spec.noun} — running for it`
           : stranger.hp < spec.hp ? `${spec.noun} — hurt, keep at it`
