@@ -66,7 +66,7 @@ export const BLOCK_COLOURS = {
   Calçada: 0xf5efe8, 'Calçada Wave': 0xf5efe8,
   // Ores: the same stone, a breath of the metal in it. The lumps carry the colour (config/textures.js).
   'Iron Ore': 0xb0aaae, 'Copper Ore': 0xb0a8a8, 'Gold Ore': 0xb1aca6, 'Coal Ore': 0xa5a2aa, 'Amethyst Ore': 0xaca5b4,
-  'Diamond Ore': 0xacb0b7, 'Ruby Ore': 0xafa7ad, 'Sunstone Ore': 0xb1aba2, 'Nightstone Ore': 0x5c5670,
+  'Diamond Ore': 0xacb0b7, 'Ruby Ore': 0xafa7ad, 'Sunstone Ore': 0xb1aba2, 'Nightstone Ore': 0x5c5670, 'Lichen Stone': 0x6d8a88,
   // Brick and roofs.
   Brick: 0xab6550, 'Brick Chimney': 0xab6550, 'Brick Roof Tiles': 0xd98a8c,
   'Dark Brick': 0x6a3a40, 'Stone Brick Chimney': 0xaeabb6,

@@ -1,5 +1,6 @@
 import { World } from './World.js';
 import { ChunkGen, WORLD_HEIGHT } from './ChunkGen.js';
+import { DEPTHS } from './theDeep.js';
 import { generateTerrain } from './TerrainGenerator.js';
 import { planSites, outlook } from './siteFinder.js';
 import { buildSites } from './features.js';
@@ -57,7 +58,7 @@ function rng(seed) {
  * roughly nine of them.
  */
 export function generateEndlessWorld({ height = WORLD_HEIGHT, seed = Date.now() % 1000000, settle = true } = {}) {
-  const gen = new ChunkGen({ seed, height, homeX: 0, homeZ: 0 });
+  const gen = new ChunkGen({ seed, height, homeX: 0, homeZ: 0, depths: DEPTHS });
   const world = new World({ height, gen });
   // Scenery (the title scene behind the worlds screen) has no settlement:
   // laying one out made sixty-odd chunks of land nobody looks at, before the

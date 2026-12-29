@@ -73,6 +73,7 @@ Current item reference, generated from the item registry by `node scripts/update
 | Iron Ore | Mined from the Summit, or brought up by a mine from its second level | 100 | — |
 | Copper Ore | Mined from the Summit, or brought up by any mine | 100 | — |
 | Gold Ore | Mined from the Summit, or brought up by a mine from its third level | 100 | — |
+| Lichen Stone | Mined from the walls of the deep caves, where the lichen glows | 500 | — |
 | Sunstone | Very rare — deep in the caves, in a chest, or brought up by a mine at its fifth level. For the Sky Ring | 100 | — |
 | Nightstone | Very rare — deep in the caves, in a chest, or brought up by a mine at its fifth level. For the Stone Ring | 100 | — |
 | Devotion | Gathered at a temple — from worshippers and offerings | 100 | — |

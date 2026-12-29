@@ -1,7 +1,7 @@
 import { WORLDS_MODE_VALUES } from '../../db/schema.mjs';
 import { validateEmergingDescriptors, validateEmergingState } from '../world/emergingPlaceState.js';
 
-/** @typedef {{seed:number, homeX?:number, homeZ?:number}} TerrainMetadata */
+/** @typedef {{seed:number, homeX?:number, homeZ?:number, depths?:number}} TerrainMetadata */
 /** @typedef {{name:string, mode:'creative'|'campaign'|'duilt', height:number, sizeX:number|null, sizeZ:number|null, worldGen?:TerrainMetadata|null, spawn?:{x:number,y:number,z:number,yaw?:number,pitch?:number}|null}} SaveMetadata */
 /** @typedef {{id:number,name:string,color:number,shape?:string,glyph?:string,material?:string,transparent?:boolean,opacity?:number,light?:{color:number,intensity:number,distance:number,decay?:number,y?:number}}} BlockMetadata */
 
@@ -22,6 +22,7 @@ export function validateSaveMetadata(meta) {
   if (meta.worldGen != null) {
     saveAssert(record(meta.worldGen) && int(meta.worldGen.seed, -2147483648, 2147483647), 'invalid terrain seed');
     for (const field of ['homeX', 'homeZ']) saveAssert(meta.worldGen[field] == null || Number.isFinite(meta.worldGen[field]), `invalid ${field}`);
+    saveAssert(meta.worldGen.depths == null || int(meta.worldGen.depths, 0, 99), 'invalid depths');
     validateEmergingDescriptors(meta.worldGen.emergingPlaces);
     saveAssert(meta.sizeX == null && meta.sizeZ == null, 'endless world must not have fixed dimensions');
   } else {

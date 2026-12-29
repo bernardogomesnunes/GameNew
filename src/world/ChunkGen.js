@@ -9,6 +9,7 @@ import { stampKingdom } from './kingdom.js';
 import { stampSky } from './skyKingdom.js';
 import { inFuture, stampFuture, FUTURE_GROUND } from './future.js';
 import { stampRivals, rivalSites } from './rivals.js';
+import { deepChunk } from './theDeep.js';
 import { deepCaveColumn, stampDeepCaves, stampCaveRuins } from './deepCaves.js';
 
 /** Which BIOMES entry is the short range — used for its streams. */
@@ -169,8 +170,10 @@ export class ChunkGen {
    * @param homePull how hard the middle of the world is dragged towards the
    *   home biome, so the starting plot is buildable ground
    */
-  constructor({ seed = 1, height = WORLD_HEIGHT, homePull = 1, homeX = 0, homeZ = 0 } = {}) {
+  constructor({ seed = 1, height = WORLD_HEIGHT, homePull = 1, homeX = 0, homeZ = 0, depths = 0 } = {}) {
     this.seed = seed | 0;
+    /** The deep this land was made with (world/theDeep.js DEPTHS), or 0: none, a world from before it. */
+    this.depths = depths;
     this.height = height;
     this.shape = createNoise2D(seeded(seed));
     this.detail = createNoise2D(seeded(seed + 1337));
@@ -694,6 +697,7 @@ export class ChunkGen {
 
     const patches = this.patchCentres(ox, oz);
     const oreSeeds = [];
+    const deep = deepChunk(this, chunk.cx, chunk.cz);
     for (let lx = 0; lx < CHUNK_SIZE; lx++) {
       for (let lz = 0; lz < CHUNK_SIZE; lz++) {
         const x = ox + lx, z = oz + lz;
@@ -740,7 +744,9 @@ export class ChunkGen {
         let below = 0;
         for (let y = 0; y < h; y++) {
           let block;
-          if (y < rockFloor) {
+          const delved = deep && y <= deep.top && y < rockFloor ? deep.block(lx, y, lz) : -1;
+          if (delved >= 0) block = delved;
+          else if (y < rockFloor) {
             // Caves only cut into deep rock — never within reach of the
             // soil sitting on top of it, so there is always a solid roof
             // between a cave and the surface.

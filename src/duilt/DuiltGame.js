@@ -201,6 +201,7 @@ export class DuiltGame {
     this.difficulty = DEFAULT_DIFFICULTY; // LAUNCH-36 (config/difficulty.js)
     this.dodging = () => false; // LAUNCH-35: Game says when you are mid sidestep
     this.dodgeTipTold = false;
+    this.deepAsked = false; // UNDER-1: whether this world was asked about its caves
     this.ageEvents = new AgeEvents(); // LAUNCH-39
     this.foodTipTold = false; // FOOD-2: the once-only tip, told the first time food passes half its life
     // WORK-1: buildings make goods only while a villager works there. Worlds
@@ -3585,6 +3586,7 @@ export class DuiltGame {
       foodTipTold: this.foodTipTold,
       difficulty: this.difficulty,
       dodgeTipTold: this.dodgeTipTold,
+      deepAsked: this.deepAsked,
       ageEvents: this.ageEvents.toJSON(),
       purses: { day: this.purses.day, spent: { ...this.purses.spent } },
       marketDay: this.marketDay,
@@ -3713,6 +3715,7 @@ export class DuiltGame {
     this.foodTipTold = data.foodTipTold === true;
     this.difficulty = difficulty(data.difficulty).id;
     this.dodgeTipTold = data.dodgeTipTold === true;
+    this.deepAsked = data.deepAsked === true;
     this.ageEvents.loadJSON(data.ageEvents);
     // WORK-1: a save from before the rule has no mark: its buildings run on
     // their own for WORK_GRACE_DAYS more, with a notice. Later saves keep theirs.

@@ -479,6 +479,13 @@ BLOCKS.push({ id: STORAGE_CONTROLLER, name: 'Storage Controller', glyph: 'contro
 export const STORAGE_INTERFACE = 526;
 BLOCKS.push({ id: STORAGE_INTERFACE, name: 'Storage Interface', glyph: 'controller', color: 0x91b9a1, material: 'wood', unlock: null });
 
+// UNDER-1: rock with glowing lichen on it, in the walls of the deep (world/theDeep.js).
+export const LICHEN_STONE = 668;
+BLOCKS.push({
+  id: LICHEN_STONE, name: 'Lichen Stone', glyph: 'moss', color: 0x6fd6bf, material: 'stone',
+  light: { color: 0x7ff0d2, intensity: 3, distance: 14, decay: 1, y: 0.5 }, unlock: null,
+});
+
 export const SUNSTONE_ORE = 191;
 export const NIGHTSTONE_ORE = 192;
 BLOCKS.push(

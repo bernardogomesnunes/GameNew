@@ -56,7 +56,7 @@ export class CloudWorlds {
       // World.serialize(), which the local save path already does the same
       // thing for.
       worldGen: world.endless
-        ? { seed: world.gen.seed, homeX: world.gen.biomes.centreX, homeZ: world.gen.biomes.centreZ,
+        ? { seed: world.gen.seed, homeX: world.gen.biomes.centreX, homeZ: world.gen.biomes.centreZ, depths: world.gen.depths ?? 0,
           emergingPlaces: emergingState(world.gen.emergingPlaces).places }
         : null,
       spawn: player ? { x: player.position.x, y: player.position.y, z: player.position.z, yaw: player.yaw, pitch: player.pitch } : null,
@@ -113,7 +113,7 @@ export class CloudWorlds {
         height: meta.height,
         gen: new ChunkGen({
           seed: meta.worldGen.seed, height: meta.height,
-          homeX: meta.worldGen.homeX, homeZ: meta.worldGen.homeZ,
+          homeX: meta.worldGen.homeX, homeZ: meta.worldGen.homeZ, depths: meta.worldGen.depths ?? 0,
         }),
       })
       : new World({ sizeX: meta.sizeX, sizeZ: meta.sizeZ, height: meta.height });

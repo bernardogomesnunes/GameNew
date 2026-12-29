@@ -193,6 +193,7 @@ export const BLOCK_TEXTURES = {
   'Copper Ore': { clods: 8, sealed: 0.5, tints: 0.2, depth: 0.2, bump: 0.3, rampStep: 0.035, ore: 16, gem: 0xbd7348 },
   'Sunstone Ore': { clods: 8, sealed: 0.5, tints: 0.2, depth: 0.2, bump: 0.3, rampStep: 0.035, ore: 12, gem: 0xdba844 },
   'Nightstone Ore': { clods: 8, sealed: 0.5, tints: 0.2, depth: 0.2, bump: 0.3, rampStep: 0.035, ore: 12, gem: 0x8a68d0 },
+  'Lichen Stone': { clods: 8, sealed: 0.5, tints: 0.2, depth: 0.2, bump: 0.3, rampStep: 0.035, ore: 26, gem: 0x74f0cf },
   // A cabinet: boards between brass bands.
   'Storage Controller': { lines: 'planks', band: 4, marks: 6, flecks: [[0.8, 0.7, 0.62]], depth: 0.4, speck: 0.03, bump: 0.6, shine: 0.25 },
   // The Future (world/future.js): pale paving slabs, black tarmac with grit

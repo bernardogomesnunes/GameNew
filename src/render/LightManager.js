@@ -41,18 +41,21 @@ export class LightManager {
   }
 
   /** Call once a frame. Cheap to call when nothing has changed — it throttles itself. */
-  update(world, playerPos, { enabled = true, now = performance.now(), look = null, night = 0 } = {}) {
-    if (!enabled || !world?.lights?.size) {
+  update(world, playerPos, { enabled = true, now = performance.now(), look = null, night = 0, carried = null } = {}) {
+    if (!enabled || (!world?.lights?.size && !carried)) {
       for (const light of this.pool) light.visible = false;
       this.glows.show([], 0);
       return;
     }
     if (now - this.lastScan >= RESCAN_INTERVAL_MS) {
       this.lastScan = now;
-      this.assign(world, playerPos, look);
+      this.assign(world, playerPos, look, carried);
       this.glows.show(nearestLights(world.lights.values(), playerPos, MAX_GLOWS), night);
     }
     this.glows.setNight(night);
+    // The light you carry goes with you every frame (UNDER-1).
+    const own = this.pool[0];
+    if (own.userData.own && carried) own.position.set(carried.x + 0.5, carried.y + (carried.light.y ?? 0.5), carried.z + 0.5);
     // A fire's light wavers every frame, after any rescan has set it.
     for (const light of this.pool) {
       const e = light.userData.entry;
@@ -65,8 +68,10 @@ export class LightManager {
    * first, those in front of you (`look`, the way you face) before those
    * behind, and lanterns close together as one (see CLUSTER).
    */
-  assign(world, playerPos, look = null) {
-    const groups = lightGroups(world.lights.values(), playerPos, look, this.pool.length);
+  assign(world, playerPos, look = null, carried = null) {
+    const groups = lightGroups(world.lights.values(), playerPos, look, this.pool.length - (carried ? 1 : 0));
+    if (carried) groups.unshift({ ...carried, x: carried.x + 0.5, y: carried.y + (carried.light.y ?? 0.5), z: carried.z + 0.5, entry: carried, intensity: carried.light.intensity * carried.strength, distance: carried.light.distance });
+    this.pool[0].userData.own = !!carried;
     for (let i = 0; i < this.pool.length; i++) {
       const light = this.pool[i];
       const g = groups[i];
