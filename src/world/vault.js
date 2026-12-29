@@ -172,7 +172,7 @@ function blockAt(gen, v, a, h, s) {
     const r = Math.hypot(a - ROOM, s), wall = a <= 2;
     if (a > DEEP || Math.abs(s) > WIDE || h < -2 || h > HIGH + 1) return -1;
     const top = HIGH - 1 - Math.round((r / ROUND) ** 3 * 3);
-    const hole = Math.abs(s) <= 2 && h >= 0 && h <= 4 && Math.hypot(h - 2, s) < 2.9;
+    const hole = Math.abs(s) <= 2 && h >= 0 && h <= 4 && Math.hypot(h - 2, s) < 2.6;
     if (a < ROOM - 6 && Math.abs(s) <= 3 && hole) return AIR;
     if (r <= ROUND + 0.4 && !wall) {
       if (h === -1) return r < 2.4 ? GOLD_TRIM : r > 7.6 ? DARK_BRICK : r > 5.4 && r < 6.5 ? GOLD_TRIM : STONE_BRICK;
@@ -208,7 +208,7 @@ function blockAt(gen, v, a, h, s) {
     if (h < -2 || h > HIGH + 3 || Math.abs(s) > WIDE + 1) return -1;
     if (h <= -1) return h === -2 ? GREY_STONE : a >= -3 && Math.abs(s) < 8 ? DARK_BRICK : Math.abs(s) <= 1 && a > -HALL ? STONE_BRICK : COBBLE;
     // Four lamps on posts, up to the door.
-    if ((a === -4 || a === -9) && Math.abs(s) === 5) return h < 3 ? DARK_FENCE : h === 3 ? LANTERN : AIR;
+    if ((a === -4 || a === -9) && (s === -5 || s === (a === -4 ? 11 : 6))) return h < 3 ? DARK_FENCE : h === 3 ? LANTERN : AIR;
     if (u <= 1 && h <= top && (end < 1 || Math.hypot(s, h - 2) < 4.6)) return AIR;
     return IN_ROCK + (hash01(Math.floor(a / 3), Math.floor(h / 3), gen.seed ^ 0x615) < 0.07 && u > 0.9 ? LICHEN : h > 6 ? STONE : GREY_STONE);
   }
