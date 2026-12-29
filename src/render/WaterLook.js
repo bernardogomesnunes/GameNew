@@ -86,10 +86,12 @@ export function waterMaterial(wind) {
           float down = 1.0 - exp( -0.42 * max( 0.0, deep - 0.75 + ( wNoise( vec3( p.x * 0.9, 3.0, p.y * 0.9 ) ) - 0.5 ) * 1.8 ) );
           tint = mix( mix( ${SHALLOW}, ${MIDDLE}, clamp( down * 2.0, 0.0, 1.0 ) ), ${DEEP}, clamp( down * 2.0 - 1.0, 0.0, 1.0 ) );
           tint *= 1.0 + 0.5 * ( tones( ( waterHigh - 0.5 ) * 1.7 + 0.5, 6.0 ) - 0.5 ) * ( 1.0 - 0.7 * waterFar );
-          // Thin bright lines, wandering, as light makes on a pool.
-          float line = abs( wNoise( vec3( at.x * 1.15 + b * 0.5, tick * 0.24 + 20.0, at.y * 1.15 + a * 0.5 ) ) - 0.5 );
-          // Only here and there along them: whole, they read as the lines of a map.
-          waterLit = step( line, 0.03 ) * step( 0.56, wNoise( vec3( at.x * 1.7 + 40.0, tick * 0.35, at.y * 1.7 ) ) ) * ( 1.0 - waterFar ) * mix( 0.62, 0.3, down );
+          // Thin bright lines, wandering, as light makes on a pool. Too fine to see from afar, so not worked out there.
+          if ( waterFar < 0.95 ) {
+            float line = abs( wNoise( vec3( at.x * 1.15 + b * 0.5, tick * 0.24 + 20.0, at.y * 1.15 + a * 0.5 ) ) - 0.5 );
+            // Only here and there along them: whole, they read as the lines of a map.
+            if ( line < 0.03 ) waterLit = step( 0.56, wNoise( vec3( at.x * 1.7 + 40.0, tick * 0.35, at.y * 1.7 ) ) ) * ( 1.0 - waterFar ) * mix( 0.62, 0.3, down );
+          }
           diffuseColor.a = mix( 0.58, 0.94, down );
           if ( vColor.b > 0.25 ) {
             // Running: white streaks along the way it goes, more where it is steep.
