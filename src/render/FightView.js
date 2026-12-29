@@ -70,10 +70,19 @@ export class FightView {
       s.age += dt;
       // Struck out of it, or the blow has come: the sign goes with it.
       if (s.age >= s.life || p.dead || (!p.winding && !(p.biteWind > 0))) { this.signs.splice(i, 1); continue; }
-      // Over their head, a little towards you; close up that would be off the top of the picture, so lower and smaller.
+      // Over their head, a little towards you, and always inside the picture: lower, smaller or in from the edge.
       const cam = this.camera.position, dx = cam.x - p.x, dz = cam.z - p.z, far = Math.hypot(dx, dz) || 1;
-      const d = Math.max(0.6, far - 0.45), x = p.x + (dx / far) * (far - d), z = p.z + (dz / far) * (far - d);
-      const y = Math.min(p.y + s.tall, cam.y + d * 0.4), size = Math.max(0.3, Math.min(1, d / 3.2));
+      const d = Math.max(0.6, far - 0.45), at = this._o.set(p.x + (dx / far) * (far - d), p.y + s.tall, p.z + (dz / far) * (far - d));
+      at.sub(cam).applyQuaternion(this._q.copy(facing).invert());
+      let size = Math.max(0.3, Math.min(1, d / 3.2));
+      if (at.z < -0.3) {
+        const high = Math.tan(((this.camera.fov ?? 70) * Math.PI) / 360) * -at.z, wide = high * (this.camera.aspect ?? 1);
+        size = Math.min(size, wide * 0.8);
+        at.x = Math.max(-wide * 0.8, Math.min(wide * 0.8, at.x));
+        at.y = Math.min(at.y, high * 0.55);
+      }
+      at.applyQuaternion(facing).add(cam);
+      const { x, y, z } = at;
       if (s.heavy) {
         const k = (1 + 0.18 * Math.sin(s.age * 18)) * size;
         this._o.set(0, 0.17 * k, 0).applyQuaternion(facing);

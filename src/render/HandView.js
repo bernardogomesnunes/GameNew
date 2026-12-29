@@ -185,8 +185,8 @@ export class HandView {
       -halfH * (0.9 - 0.3 * jerk) - Math.abs(Math.cos(this.phase)) * 0.025 * bob + drift,
       -REACH + jerk * 0.05,
     );
-    // Up before you while you guard; down and aside when the guard is broken.
-    this.left.position.x += halfW * 0.52 * this.up - halfW * 0.1 * this.lost;
+    // Up before you while you guard (clear of the cross on a tall screen); down and aside when the guard is broken.
+    this.left.position.x += halfW * (halfW < halfH ? 0.28 : 0.52) * this.up - halfW * 0.1 * this.lost;
     this.left.position.y += halfH * 0.44 * this.up - halfH * 0.35 * this.lost;
     this.left.position.z += 0.06 * this.up;
     this.left.rotation.set(0, -0.12 * this.up, 0.5 * this.lost);

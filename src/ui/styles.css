@@ -584,8 +584,9 @@ body.touch #hotbar-wrap { bottom: calc(14px + env(safe-area-inset-bottom)); }
 #side-fight #t-special { border-radius: 50%; }
 #side-fight #t-special { --full: 0%; background: conic-gradient(rgba(241, 200, 75, 0.55) var(--full), rgba(13, 17, 23, 0.4) 0); }
 #side-fight #t-special.ready { background: #f1c84b; color: #2b2113; box-shadow: 0 0 0 3px rgba(255, 246, 214, 0.85), 0 0 16px rgba(241, 200, 75, 0.9); }
-#t-special.ready .icon { filter: none; }
-#t-special.ready span { color: #2b2113; text-shadow: none; }
+#side-fight #t-guard.active { background: rgba(255, 246, 214, 0.92); color: #2b2113; }
+#t-special.ready .icon, #t-guard.active .icon { filter: none; }
+#t-special.ready span, #t-guard.active span { color: #2b2113; text-shadow: none; }
 .touch-btn.small { width: var(--side-btn); height: var(--side-btn); border-radius: 15px; }
 
 /* Which side is which is yours to choose — requested directly: "controls in

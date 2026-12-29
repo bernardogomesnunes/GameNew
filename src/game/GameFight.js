@@ -392,7 +392,7 @@ export function spark(foe, color, fx = 'chip', near = 0) {
   if (!this.hitFx || !foe) return;
   const at = this.player.position, d = Math.hypot(foe.x - at.x, foe.z - at.z) || 1;
   const k = near ? Math.min(near, d) / d : Math.max(0, 1 - 0.4 / d);
-  this.hitFx.play({ fx, color, silent: true, scale: 0.45, at: { x: at.x + (foe.x - at.x) * k, y: (near ? at.y : foe.y) + 1.25, z: at.z + (foe.z - at.z) * k } });
+  this.hitFx.play({ fx, color, silent: true, scale: 0.3, at: { x: at.x + (foe.x - at.x) * k, y: (near ? at.y : foe.y) + 1.25, z: at.z + (foe.z - at.z) * k } });
 }
 
 /** The world holds its breath for a few hundredths of a second. */
