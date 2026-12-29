@@ -25,7 +25,7 @@ import { turned, STRONGBOX, TABLET, VAULT_PLATE, VAULT_DOOR, VAULT_DOOR_OPEN, VA
 export const VAULT_DEPTHS = 5;
 const STEP = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 /** The chamber before the door, the room behind it, and how high they are. */
-const HALL = 13, WIDE = 13, ROOM = 12, ROUND = 9, HIGH = 10, DEEP = 23;
+export const HALL = 13, WIDE = 13, ROOM = 12, ROUND = 9, HIGH = 10, DEEP = 23;
 /** The door: how high its middle is, half its width, and how far it rolls. */
 export const DOOR_AT = 2, DOOR_R = 3.5, ROLL = 8;
 /** The first vault's room, counted from the middle of the settlement: past Age 8's 128, inside Age 9's 160. */

@@ -10,6 +10,8 @@ import { LOOT, lootFor } from '../src/duilt/Loot.js';
 import { ITEMS_BY_ID } from '../src/config/items.js';
 import { Inventory } from '../src/items/Inventory.js';
 import { askForKey, openVault, vaultShut, vaultWay, FIRST_KEY, NEXT_KEY } from '../src/game/GameVault.js';
+import { Drills } from '../src/duilt/Drills.js';
+import { oldPlaceIn, oldPlaceName } from '../src/world/oldPlaces.js';
 import { vaultDoorBoxes } from '../src/world/propShapes.js';
 
 let p = 0, f = 0;
@@ -73,7 +75,7 @@ for (const seed of [71823, 5, 4242]) {
   ok(`${seed}: steel nobody can break, right across`, weak === 0 && BLOCKS_BY_ID.get(VAULT_PLATE).system, weak);
 
   // The door, opened by hand here as the game does it.
-  const key = { inventory: new Inventory({ slots: 12 }), vaultKeys: 1, vaultsOpened: 0, sandbox: false, pins: [], addPin: () => ({ ok: true }) }, said = [], moved = [];
+  const key = { inventory: new Inventory({ slots: 12 }), vaultKeys: 1, vaultsOpened: 0, drills: new Drills(), sandbox: false, pins: [], addPin: () => ({ ok: true }) }, said = [], moved = [];
   const game = { duilt: key, world, ui: { toast: (t) => said.push(t.title), confirm: async () => true }, moverView: { start: (m) => moved.push(m), veil: () => [] }, afterMove: () => {}, tellMoment: (m) => said.push(m), vaultWay };
   const [dx, dz] = fromVault(v, -1, 2), hit = { x: dx, y: v.y + 1, z: dz };
   ok(`${seed}: its rim is the door too`, isVaultDoor(world.getBlock(hit.x, hit.y, hit.z)));
@@ -85,6 +87,9 @@ for (const seed of [71823, 5, 4242]) {
   ok(`${seed}: and comes to rest beside the way in`, at(-1, 2, ROLL) >= VAULT_DOOR_OPEN && at(-1, 2, ROLL) < VAULT_RIM && at(-1, 2, 0) === 0);
   openVault.call(game, hit);
   ok(`${seed}: once is enough`, key.vaultsOpened === 1);
+  ok(`${seed}: one drill stands on the dais`, key.drills.list.length === 1 && key.drills.list[0].y === vaultDais(v).y);
+  { const box = (a, h, s) => { const [x, z] = fromVault(v, a, s); return { minX: x, maxX: x, minY: v.y + h, maxY: v.y + h, minZ: z, maxZ: z }; };
+    ok(`${seed}: a digging machine keeps out of it`, [[0, 0, 5], [23, 4, 0], [12, 10, 0], [-10, 2, 0], [10, -2, 9]].every((c) => oldPlaceIn(gen, box(...c)) === 'vault') && oldPlaceIn(gen, box(12, -9, 0)) !== 'vault' && oldPlaceName('vault') === 'A goblin vault'); }
   const inside = walk([-6, 0, 0]);
   const chests = [];
   for (let a = 2; a <= 21; a++) for (let s = -10; s <= 10; s++) if (isChest(at(a, 0, s))) { const [x, z] = fromVault(v, a, s); chests.push(vaultChest(gen, x, v.y, z)); ok(`${seed}: you can stand at the chest at ${a}, ${s}`, [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => inside.has(`${a + i},0,${s + j}`))); }

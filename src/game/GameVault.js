@@ -1,4 +1,4 @@
-import { vaultNear, vaultOf, doorCells, ROLL } from '../world/vault.js';
+import { vaultNear, vaultOf, vaultDais, doorCells, ROLL } from '../world/vault.js';
 import { wayTo } from './GameTremor.js';
 import { VAULT_DOOR, FACING_STEP } from '../config/blocks.js';
 
@@ -79,6 +79,12 @@ export function openVault(hit) {
   this.world.veil = this.moverView?.veil() ?? null;
   this.afterMove(changes, hit);
   this.sound?.vaultDoor?.();
+  // The first Mining Drill stands on the gold in the first vault, its nose to the door.
+  if (!d.vaultsOpened) {
+    const at = vaultDais(v);
+    d.drills.place(at.x, at.y, at.z, (v.dir + 2) & 3);
+    this.syncBulks?.();
+  }
   d.vaultsOpened++;
   this.tellMoment('first_vault');
   this.gamification?.checkAchievements(null);

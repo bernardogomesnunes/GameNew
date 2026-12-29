@@ -3,13 +3,14 @@ import { LIBRARY_BOX, librarySite } from './library.js';
 import { tabletsIn } from './tablets.js';
 import { mineBoxesNear } from './deepMines.js';
 import { DEEP, HALF, HIGH, fromTown, townNear, townPlan } from './goblinTown.js';
+import { DEEP as VAULT_DEEP, HALL, HIGH as VAULT_HIGH, WIDE, fromVault, vaultNear } from './vault.js';
 import { deepCaveSite } from './deepCaves.js';
 import { rivalSites } from './rivals.js';
 import { FLOOR as SKY_FLOOR, SKY_REACH, skyAt } from './skyKingdom.js';
 
 /**
  * Which place the world came with stands in a box of blocks, if any: the
- * library, a tablet's island, a mine, a goblin town, a ruin of the great
+ * library, a tablet's island, a mine, a goblin town, a vault, a ruin of the great
  * caves, a landmark or a city. A digging machine asks this before each step
  * (duilt/Drills.js).
  *
@@ -61,6 +62,14 @@ function overTown(gen, box) {
   return false;
 }
 
+/** A vault's steel, its room and the chamber before its door, as one. */
+function overVault(gen, box) {
+  const v = vaultNear(gen, (box.minX + box.maxX) >> 1, (box.minZ + box.maxZ) >> 1);
+  if (!v) return false;
+  const [ax, az] = fromVault(v, -HALL, -WIDE - 1), [bx, bz] = fromVault(v, VAULT_DEEP, WIDE + 1);
+  return meets(box, { minX: Math.min(ax, bx), maxX: Math.max(ax, bx), minZ: Math.min(az, bz), maxZ: Math.max(az, bz), minY: v.y - 2, maxY: v.y + VAULT_HIGH + 1 });
+}
+
 export function oldPlaceIn(gen, box) {
   if (!gen?.biomes) return null;
   if (overLibrary(gen, box)) return 'library';
@@ -69,6 +78,7 @@ export function oldPlaceIn(gen, box) {
     if (meets(box, { minX: t.x - 7, maxX: t.x + 7, minZ: t.z - 7, maxZ: t.z + 7, minY: t.floor - 1, maxY: t.floor + 9 })) return 'tablet';
   }
   if (overTown(gen, box)) return 'town';
+  if (overVault(gen, box)) return 'vault';
   if (mineBoxesNear(gen, box).some((b) => meets(box, b))) return 'mine';
   const ruin = deepCaveSite(gen, box.minX, box.minZ) ?? deepCaveSite(gen, box.maxX, box.maxZ);
   if (ruin && meets(box, { minX: ruin.x - 10, maxX: ruin.x + 10, minZ: ruin.z - 8, maxZ: ruin.z + 8, minY: ruin.y - 1, maxY: ruin.y + 10 })) return 'ruin';
@@ -84,7 +94,7 @@ export function oldPlaceIn(gen, box) {
 /** What a kind of place is called. */
 export const oldPlaceName = (kind) => PLACE[kind] ?? 'An old place';
 const PLACE = {
-  library: 'The old library', tablet: 'A tablet', town: 'A goblin town',
+  library: 'The old library', tablet: 'A tablet', town: 'A goblin town', vault: 'A goblin vault',
   ruin: 'An old ruin', ruined_temple: 'A forgotten temple', mine: 'An abandoned mine', monument: 'A monument',
   ruined_city: 'An abandoned city', city: 'A city', hermit: 'The hermit\'s hut', camp: 'A bandit camp',
 };

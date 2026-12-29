@@ -66,9 +66,30 @@ The gallery under your land always has one, about 45 blocks from the middle, and
 - The miners' room at the end has a chest, and the long side tunnel has another: ingots, gold, coal, torches and coins.
 - The last chest of the mine under your land holds the Lost Ledger. Its owners live down here too.
 
+### Goblin towns
+
+Cut into the wall of a cavern: rooms on several floors behind windows and balconies in the cliff. The first is in the wall of the gallery under your land.
+
+- The town has miners, a keeper of the book, a chief and guards. Place on one to talk. Tallow keeps the town's stall.
+- The bunker holds their savings: bricks, iron, gold and diamond blocks, and strongboxes. Take or break anything there and the guards come after you. Nobody trades until you have been away.
+- Finding a town opens eight recipes at the Workbench: Counting Desk, Coin Scales, Chain Lamp, Gear Clock, Iron Bed, Ledger Shelf, Strongbox and Brass Door.
+- Bring the Lost Ledger and 5 Zing to the keeper of the book, and you get a Goblin Key. Every key after that costs 20 Zing and 2 Diamond Blocks.
+
+### Goblin vaults
+
+A round brass door, 7 blocks across, in a cavern wall. The first lies about 130 to 150 blocks from the middle of your land, so you reach it at Age 9 (in a few worlds at Age 10). The key puts it on your map.
+
+- Place on the door with a Goblin Key. One key opens one vault. The steel round it cannot be dug.
+- Three strongboxes hold a full set of diamond armour with a shield, a diamond sword with a bow and 64 arrows, and three diamond tools. Each has 300 coins too.
+- The first [Mining Drill](vehicles.md) stands in the middle of the first vault. Hold Break on it to take it.
+
+### Tremors
+
+While you are down in the caves the ground shakes now and then, every 7 to 13 minutes. A crack opens in a wall near you and shows a seam of 9 to 13 ores. It closes after 4 minutes, with a warning 45 seconds before, and never while you stand in it. Tremors only come under your own land.
+
 ### The tablets
 
-Nine in all: the traveller's, and one on an island in the middle of each of the eight galleries round the library. Place on one to read it. The Lore tab keeps what you have read.
+Twelve in all: the traveller's, one on an island in the middle of each of the eight galleries round the library, and one each in the mine under your land, the first goblin town and the first vault. Place on one to read it. The Lore tab keeps what you have read.
 
 ## Places to find
 

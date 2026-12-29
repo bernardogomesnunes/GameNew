@@ -59,7 +59,7 @@ A machine that digs a tunnel by itself and keeps what it digs.
 | 7 x 7 | 49 | 40 s | about 2 |
 | 10 x 10 | 100 | 80 s | 4 |
 
-**Get one.** The first lies in the vault of a goblin town, in the great caves. Once you have held one you can make more at an Engineering Centre: 6 Iron Block, 12 Copper Ingot, 1 Chest, 4 Diamond (Age 9).
+**Get one.** The first stands in the middle of the first goblin vault, in the great caves ([how to get in](world.md)). Once you have held one you can make more at an Engineering Centre: 6 Iron Block, 12 Copper Ingot, 1 Chest, 4 Diamond (Age 9).
 
 **Set it down.** Hold it and Place on level ground on your own land. It stands on 3 by 3 blocks and faces the way you look. The floor of the tunnel is level with the ground it stands on.
 
@@ -72,7 +72,7 @@ A machine that digs a tunnel by itself and keeps what it digs.
 **It stops**, with a block to spare, and its panel says why:
 
 - a building, a plan you put down, or anything built, yours or not: a chest, a door, a lantern, a wall;
-- an old place: the library, a tablet, a mine, a goblin town, a ruin, a city;
+- an old place: the library, a tablet, a mine, a goblin town, a vault, a ruin, a city;
 - the border of your land;
 - water or lava;
 - no floor ahead for more than one block down;
