@@ -100,16 +100,17 @@ html, body { margin: 0; height: 100%; background: var(--bg); overscroll-behavior
 /* A fight by hand (GameFight). The ring round the crosshair fills while a
    blow is charged; the slim bar under it is stamina, and only there while
    there is a fight or it is not full. */
-#charge-ring { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; transform: translate(-50%, -50%) rotate(-90deg); pointer-events: none; z-index: 5; }
+#charge-ring { position: absolute; left: 50%; top: 50%; width: 42px; height: 42px; transform: translate(-50%, -50%) rotate(-90deg); pointer-events: none; z-index: 5; }
 #charge-ring circle { fill: none; stroke: rgba(0,0,0,0.35); stroke-width: 4; }
 #charge-ring .fill { stroke: #f2e2a4; stroke-dasharray: 100; stroke-dashoffset: 100; stroke-width: 3.5; }
 #charge-ring.ready .fill { stroke: #ffffff; stroke-width: 5; }
-#stamina { position: absolute; left: 50%; top: calc(50% + 34px); width: 84px; height: 5px; transform: translateX(-50%);
+#stamina { position: absolute; left: 50%; top: calc(50% + 23px); width: 84px; height: 5px; transform: translateX(-50%);
   border-radius: 999px; background: rgba(0,0,0,0.42); box-shadow: 0 0 0 1px rgba(0,0,0,0.25); overflow: hidden; pointer-events: none; z-index: 5; }
 #stamina i { display: block; height: 100%; width: 100%; background: #9fe07a; }
+#draw-meter:not([hidden]) ~ #stamina { opacity: 0; } /* the bow's own bar has the place while it is drawn */
 #stamina.low i { background: #ffc05a; }
 #stamina.broken { background: rgba(214,69,58,0.85); }
-#special-key { position: absolute; left: 50%; top: calc(50% + 48px); transform: translateX(-50%); display: flex; gap: 6px; align-items: center;
+#special-key { position: absolute; left: 50%; top: calc(50% - 52px); transform: translateX(-50%); display: flex; gap: 6px; align-items: center;
   padding: 3px 9px; border-radius: 999px; background: rgba(241, 200, 75, 0.92); color: #2b2113; font-size: 13px; pointer-events: none; z-index: 5; }
 #crosshair::after { top: 50%; left: 0; right: 0; height: 2px; transform: translateY(-50%); }
 

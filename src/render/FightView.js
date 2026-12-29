@@ -70,20 +70,23 @@ export class FightView {
       s.age += dt;
       // Struck out of it, or the blow has come: the sign goes with it.
       if (s.age >= s.life || p.dead || (!p.winding && !(p.biteWind > 0))) { this.signs.splice(i, 1); continue; }
-      const y = p.y + s.tall;
+      // Over their head, a little towards you; close up that would be off the top of the picture, so lower and smaller.
+      const cam = this.camera.position, dx = cam.x - p.x, dz = cam.z - p.z, far = Math.hypot(dx, dz) || 1;
+      const d = Math.max(0.6, far - 0.45), x = p.x + (dx / far) * (far - d), z = p.z + (dz / far) * (far - d);
+      const y = Math.min(p.y + s.tall, cam.y + d * 0.4), size = Math.max(0.3, Math.min(1, d / 3.2));
       if (s.heavy) {
-        const k = 1 + 0.18 * Math.sin(s.age * 18);
+        const k = (1 + 0.18 * Math.sin(s.age * 18)) * size;
         this._o.set(0, 0.17 * k, 0).applyQuaternion(facing);
-        this.put(p.x + this._o.x, y + this._o.y, p.z + this._o.z, facing, 0.13 * k, 0.36 * k, 0.02, ORANGE);
+        this.put(x + this._o.x, y + this._o.y, z + this._o.z, facing, 0.13 * k, 0.36 * k, 0.02, ORANGE);
         this._o.set(0, -0.14 * k, 0).applyQuaternion(facing);
-        this.put(p.x + this._o.x, y + this._o.y, p.z + this._o.z, facing, 0.13 * k, 0.13 * k, 0.02, ORANGE);
+        this.put(x + this._o.x, y + this._o.y, z + this._o.z, facing, 0.13 * k, 0.13 * k, 0.02, ORANGE);
       } else {
         // A star of two thin bars, opening and shutting.
-        const k = Math.sin((s.age / s.life) * Math.PI);
+        const k = Math.sin((s.age / s.life) * Math.PI) * size;
         for (let b = 0; b < 2; b++) {
           this._spin.setFromAxisAngle(this.z, Math.PI / 4 + (b * Math.PI) / 2);
           this._q.copy(facing).multiply(this._spin);
-          this.put(p.x, y, p.z, this._q, 0.07, 0.62 * k, 0.02, WHITE);
+          this.put(x, y, z, this._q, 0.07 * size, 0.62 * k, 0.02, WHITE);
         }
       }
     }
@@ -94,11 +97,11 @@ export class FightView {
       const t = r.age / r.life;
       if (r.kind === 'whirl') {
         // Two arms of blades, twice round, wide in the middle of it.
-        const out = r.reach * (0.55 + 0.45 * Math.sin(t * Math.PI)), turn = t * Math.PI * 4;
+        const out = 1.1 + 0.9 * Math.sin(t * Math.PI), turn = t * Math.PI * 4;
         for (let b = 0; b < 16; b++) {
           const lag = (b >> 1) * 0.16, a = turn - lag + (b & 1) * Math.PI, thin = 1 - (b >> 1) / 8;
           this._q.setFromEuler(this._e.set(0, -a, 0));
-          this.put(r.at.x + Math.cos(a) * out * 0.8, r.at.y + 1, r.at.z + Math.sin(a) * out * 0.8, this._q, out * 0.4 * thin, 0.07, 0.22 * thin, b < 4 ? WHITE : GOLD);
+          this.put(r.at.x + Math.cos(a) * out, r.at.y + 1.15, r.at.z + Math.sin(a) * out, this._q, 0.7 * thin, 0.05, 0.3, b < 4 ? WHITE : GOLD);
         }
       } else {
         const out = r.reach * (1 - (1 - t) * (1 - t));

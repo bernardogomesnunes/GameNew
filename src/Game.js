@@ -3191,8 +3191,8 @@ export class Game {
     who.soldiers = d?.defenders?.soldiers ?? null;
     who.warriors = d?.army?.field ?? null;
     who.guardian = d?.guardian ?? null;
-    // In the air, in the saddle or at the controls, you aren't in anybody's way.
-    who.player = this.player.flying || this.riding || this.piloting || this.driving ? null : self;
+    // In the air, in the saddle, at the controls or dashing through them, you aren't in anybody's way.
+    who.player = this.player.flying || this.riding || this.piloting || this.driving || this.specialOn?.spec.kind === 'dash' ? null : self;
     gatherCrowd(crowd, who).resolve(this.world);
     // You are moved through your own collision, so nobody walks you into a wall.
     if (who.player && (self.pushX || self.pushZ)) this.player.moveAndCollide(self.pushX, 0, self.pushZ);
