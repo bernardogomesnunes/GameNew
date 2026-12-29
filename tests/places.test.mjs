@@ -96,7 +96,7 @@ const KINDS = ['ruin', 'ruined_temple', 'mine', 'monument'];
   let rings = 0;
   for (let i = 0; i < 2000; i++) { const got = lootFor('ruin', i * 7, 40, i * 13, 99); if (got.sunstone || got.nightstone) rings++; }
   ok(`  about one ruin in twenty (${rings} in 2000)`, rings > 50 && rings < 160);
-  ok('the chest you open rolls the table of the place it stands in', /const kind = near \? \(LOOT\[near\.kind\] \? near\.kind : 'camp'\) : 'cave'/.test(game));
+  ok('the chest you open rolls the table of the place it stands in', /const kind = (?:\w+\(this\.world\.gen, x, y, z\) \?\? )*\(near \? \(LOOT\[near\.kind\] \? near\.kind : 'camp'\) : 'cave'\)/.test(game));
 }
 
 // --- finding them ------------------------------------------------------------------------------
