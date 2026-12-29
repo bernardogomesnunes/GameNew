@@ -224,7 +224,7 @@ export const PANELS = [
     // UNDER-7: opened from the drill itself, so it has no key.
     id: 'panel-drill',
     title: 'Mining Drill',
-    sub: 'Digs a tunnel straight ahead and keeps what it digs. It stops at anything built, at water or lava, and at your border.',
+    sub: 'Digs a tunnel straight ahead and keeps what it digs.',
     layer: 'duilt',
     mode: 'duilt',
     label: 'Mining Drill',

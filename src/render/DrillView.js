@@ -29,7 +29,7 @@ const TONES = {
   wood: [0x744b3a, 0x94654b, 0xa8724e, 0xc08e64],
   coal: [0x131218, 0x1f1d26, 0x2d2a36, 0x4d495a],
 };
-const LAMP_ON = new THREE.Color(0xfff0b8), LAMP_OFF = new THREE.Color(0x8f8468), FIRE_ON = new THREE.Color(0xff8a2e), FIRE_OFF = new THREE.Color(0x3a2622);
+const LAMP_ON = new THREE.Color(0xfff0b8), LAMP_OFF = new THREE.Color(0xb9b3a6), FIRE_ON = new THREE.Color(0xff8a2e), FIRE_OFF = new THREE.Color(0x3a2622);
 
 const hash = (a, b, c) => { let h = (a * 374761393 + b * 668265263 + c * 2147483647) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 
@@ -384,9 +384,9 @@ class OneDrill {
     const key = `drill:${d.id}`;
     if (this.lit <= 0.01) { if (this.light) { world.lights?.delete(key); this.light = null; } return; }
     this.light ??= { x: 0, y: 0, z: 0, light: { color: 0xffdf9e, intensity: 7, distance: 20, decay: 1, y: 0.5 } };
-    this.light.x = at.x + fx * 1.5 - 0.5; this.light.y = d.y + 1.2 + d.size * 0.12; this.light.z = at.z + fz * 1.5 - 0.5;
+    this.light.x = at.x + fx - 0.5; this.light.y = d.y + 1.2 + d.size * 0.12; this.light.z = at.z + fz - 0.5;
     // A bigger tunnel, a stronger lamp: the far corners of 10 by 10 are 7 blocks off.
-    this.light.light.intensity = (5.5 + d.size * 0.5) * this.lit;
+    this.light.light.intensity = (4.6 + d.size * 0.5) * this.lit;
     this.light.light.distance = 15 + d.size * 1.4;
     if (world.lights?.get(key) !== this.light) world.lights?.set(key, this.light);
     this.world = world; this.key = key;
@@ -396,12 +396,19 @@ class OneDrill {
   chips(d, dt, fx) {
     this.owed = (this.owed ?? 0) + dt * (d.size === 5 ? 34 : d.size === 7 ? 46 : 60);
     const [ax, az] = FACING_STEP[d.facing];
+    const onFace = (c) => ({ x: c.x + 0.5 - ax * 0.56 + (ax ? 0 : Math.random() - 0.5), y: c.y + Math.random(), z: c.z + 0.5 - az * 0.56 + (az ? 0 : Math.random() - 0.5) });
+    // A shower of sparks off one lump of ore or another, a few times a second.
+    if (this.orePlan !== d.plan) { this.orePlan = d.plan; this.ore = d.plan.cells.filter((c) => ORES.has(c.id)); }
+    this.flint = (this.flint ?? 0) - dt;
+    if (this.ore.length && this.flint <= 0) {
+      this.flint = 0.12 + Math.random() * 0.2;
+      const p = onFace(this.ore[Math.floor(Math.random() * this.ore.length)]);
+      for (let i = 0; i < 6; i++) fx.spark(p, ax, az);
+    }
     while (this.owed >= 1) {
       this.owed--;
-      const c = d.plan.cells[Math.floor(Math.random() * d.plan.cells.length)], ore = ORES.has(c.id);
-      const p = { x: c.x + 0.5 - ax * 0.56 + (ax ? 0 : Math.random() - 0.5), y: c.y + Math.random(), z: c.z + 0.5 - az * 0.56 + (az ? 0 : Math.random() - 0.5) };
+      const c = d.plan.cells[Math.floor(Math.random() * d.plan.cells.length)], p = onFace(c);
       const color = BLOCKS_BY_ID.get(c.id)?.color ?? 0xa8a4b0;
-      if (ore) for (let i = 0; i < 4; i++) fx.spark(p, ax, az);
       if (Math.random() < 0.55) fx.chip(p, color, ax, az); else fx.dust(p, color, ax, az);
     }
   }
@@ -449,10 +456,10 @@ class Bits {
   }
   dust(p, color, ax, az) {
     const r = () => Math.random() - 0.5;
-    this.add(0, { ...p, vx: -ax * (0.3 + Math.random() * 0.5) + r() * 0.5, vy: 0.12 + r() * 0.3, vz: -az * (0.3 + Math.random() * 0.5) + r() * 0.5, g: 0.25, s: 0.14, grow: 0.3, life: 1.4, age: 0, color, tone: 1.08 });
+    this.add(0, { ...p, vx: -ax * (0.3 + Math.random() * 0.5) + r() * 0.5, vy: 0.12 + r() * 0.3, vz: -az * (0.3 + Math.random() * 0.5) + r() * 0.5, g: 0.25, s: 0.09, grow: 0.17, life: 1.3, age: 0, color, tone: 1.08 });
   }
   smoke(p) {
-    this.add(0, { ...p, vx: (Math.random() - 0.5) * 0.15, vy: 0.75, vz: (Math.random() - 0.5) * 0.15, g: -0.1, s: 0.1, grow: 0.11, life: 1.4, age: 0, color: 0xc4c0cc, tone: 1 });
+    this.add(0, { ...p, vx: (Math.random() - 0.5) * 0.15, vy: 0.75, vz: (Math.random() - 0.5) * 0.15, g: -0.1, s: 0.09, grow: 0.08, life: 1.4, age: 0, color: 0xd6d2dc, tone: 1 });
   }
   spark(p, ax, az) {
     const r = () => Math.random() - 0.5;
