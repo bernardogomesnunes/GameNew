@@ -426,7 +426,8 @@ export class ChunkGen {
   /** A river's own water level over this column, or 0 away from one. */
   riverLevelAt(x, z) {
     if (inFuture(x, this.biomes.centreX)) return 0;
-    return this.riverCut(x, z) > RIVER_DEPTH * 0.35 ? this.heightAt(x, z) + 1 : 0;
+    const cut = this.riverCut(x, z);
+    return cut > RIVER_DEPTH * 0.35 ? this.levelInChannel(x, z, 2, cut > RIVER_DEPTH * 0.5) : 0;
   }
 
   /**
@@ -453,7 +454,47 @@ export class ChunkGen {
   streamLevelAt(x, z) {
     if (inFuture(x, this.biomes.centreX)) return 0;
     const { weights } = this.biomes.weigh(x, z);
-    return this.streamCut(x, z, weights) > STREAM_DEPTH * 0.4 ? this.heightAt(x, z) + 1 : 0;
+    const cut = this.streamCut(x, z, weights);
+    return cut > STREAM_DEPTH * 0.4 ? this.levelInChannel(x, z, 1, cut > STREAM_DEPTH * 0.45) : 0;
+  }
+
+  /**
+   * How high the water stands in the channel a river or a stream cut: `under`
+   * blocks below the land it was cut into, looked at in the nine places of
+   * BESIDE_CHANNEL, so it is level from bank to bank and steps down only
+   * along its course.
+   *
+   * It was one block of water on the bed, and the bed is a steep V: seven
+   * tenths of a river lay in steps up its own banks (owner, 29 December:
+   * "Water does not look good overall"). Which columns are wet has not
+   * changed, so nothing that keeps off water stands anywhere else. A world
+   * from before gets it through deepen.js.
+   */
+  levelInChannel(x, z, under, deepest) {
+    const bed = this.heightAt(x, z);
+    if (!(this.depths >= RIVERS_DEPTHS)) return bed + 1;
+    const key = `${x},${z}`, kept = this.channelLevels ??= new Map();
+    let land = kept.get(key);
+    if (land === undefined) {
+      // The third lowest of the nine: one hollow beside it does not drain a river.
+      land = BESIDE_CHANNEL.map(([dx, dz]) => this.uncutAt(x + dx, z + dz)).sort((a, b) => a - b)[2];
+      if (kept.size > 20000) kept.clear();
+      kept.set(key, land);
+    }
+    // Where the bed comes up to the water there is only its sand, a shore; the middle is always wet.
+    return Math.max(bed + (deepest ? 1 : 0), land - under);
+  }
+
+  /** The land as it was before the water cut it. Kept: a channel's columns look at the same land. */
+  uncutAt(x, z) {
+    const key = `${x},${z}`, all = this.uncut ??= new Map();
+    let land = all.get(key);
+    if (land === undefined) {
+      if (all.size > 20000) all.clear();
+      const { weights } = this.biomes.weigh(x, z);
+      all.set(key, land = this.heightOfColumn(x, z) + Math.round(this.riverCut(x, z) + this.streamCut(x, z, weights)));
+    }
+    return land;
   }
 
   /**
@@ -1013,6 +1054,10 @@ const FREQ_DETAIL = 0.12;
 const FREQ_RIVER = 0.006;
 const RIVER_WIDTH = 0.045;
 const RIVER_DEPTH = 6;
+/** Where the land over a channel is looked at, for how high its water stands. */
+const BESIDE_CHANNEL = [[0, 0], ...[1, 3].flatMap((k) => [[k, 0], [-k, 0], [0, k], [0, -k]])];
+/** The worlds whose channels are filled level (`depths`, see theDeep.js). */
+export const RIVERS_DEPTHS = 6;
 // A shorter, narrower ridge than the river's own — see streamCut. Several
 // of these can cross one mountain range, unlike the single river line.
 const FREQ_STREAM = 0.05;
@@ -1095,7 +1140,7 @@ const LOOT_CHANCE = 0.00007;
 const CHEST = 148;
 /** What an old road is laid with (playtest, P9), and what bridges water. */
 const ROAD_STONES = { calcada: 209, cobble: 8, gravel: 23 };
-const BRIDGE = 7;
+export const BRIDGE = 7;
 const NIGHTSTONE_ORE = 192;
 // Mountains 2's own enormous caverns: the same field, a much wider band, and
 // only down in a deep zone well under its peak — see caveAt.

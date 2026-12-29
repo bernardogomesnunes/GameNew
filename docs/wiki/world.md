@@ -40,6 +40,13 @@ Ten kinds of country. Similar ones sit together.
 | Wild hemp | Plains and birch forests |
 | Berry thickets | By water near the start |
 
+## Rivers and water
+
+- Pale water is shallow and dark water is deep: up to 5 blocks in the middle of a river.
+- A river lies level between its banks. Where the land drops a block it runs over the edge, and a bigger drop is a waterfall.
+- Under water you see about 30 blocks, less at night and in a cave.
+- A world from before gets the level rivers together with the great caves. The water within 2 blocks of anything you dug or built stays as it was.
+
 ## The great caves
 
 Galleries 40 to 55 blocks high and 80 to 150 long lie under the land, one right under the middle of your settlement and one about every 128 blocks. Each has at least 30 blocks of rock over its roof. Tunnels 5 to 9 wide join neighbours, and each comes out on a ridge you can walk down.

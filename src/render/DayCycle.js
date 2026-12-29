@@ -123,6 +123,8 @@ export function daylightAt(time) {
  * you a floor.
  */
 const DEEP_DARK = new THREE.Color(0x15232d), DEEP_LIGHT = new THREE.Color(0x8fa6c8), DEEP_AMBIENT = 0.19, DEEP_ABOVE = new THREE.Color(0x7fa8b8), DEEP_BELOW = new THREE.Color(0x1a1622), DEEP_HEMI = 0.34, DEEP_WATER = new THREE.Color(0x04080f);
+/** Under water: how far you see, and the colour it closes to by day. */
+const UNDER_SIGHT = 30, UNDER_DAY = new THREE.Color(0x2f86a8), UNDER_LIGHT = new THREE.Color(0xa8e6ea), UNDER_FOG = new THREE.Color();
 const STORM = new THREE.Color(), STORM_DAY = new THREE.Color(0x7f8b96), STORM_NIGHT = new THREE.Color(0x0c1016);
 
 export class DayCycle {
@@ -180,6 +182,8 @@ export class DayCycle {
     /** How far down in the dark you are, 0..1, and how far you see there (game/GameDeep.js, UNDER-1). */
     this.deep = 0;
     this.deepSight = 100;
+    /** 1 with your eye under water (game/GameDeep.js). */
+    this.under = 0;
     /** Toward the sun, unit length (render/SunShadows.js). */
     this.sunDir = new THREE.Vector3(0, 1, 0);
     this.zenith = new THREE.Color();
@@ -189,20 +193,21 @@ export class DayCycle {
 
   /** The deep takes the day away: the sun and sky go, and a fog of dark closes in (UNDER-1). */
   goDown() {
-    const d = this.deep, fog = this.scene.fog;
-    const all = d > 0.98;
+    const d = this.deep, u = this.under, fog = this.scene.fog;
+    const all = d > 0.98 || u > 0;
     this.dome.mesh.visible = !all;
     if (this.clouds?.mesh) this.clouds.mesh.visible = !all;
     if (fog) {
       if (this.fogFar == null || !this.sunk) { this.fogNear = fog.near; this.fogFar = fog.far; }
-      if (d > 0 || this.sunk) {
+      if (d > 0 || u > 0 || this.sunk) {
         // By thirds, so the dark closes in evenly from 500 blocks to 90.
         fog.near = this.fogNear * (1 - d) ** 3 + 5 * (1 - (1 - d) ** 3);
         fog.far = this.fogFar * (1 - d) ** 3 + this.deepSight * (this.nightSight ? 1.1 : 1) * (1 - (1 - d) ** 3);
         fog.color.lerp(DEEP_DARK, d);
       }
     }
-    this.sunk = d > 0;
+    this.sunk = d > 0 || u > 0;
+    if (u > 0) this.goUnder(fog);
     if (!d) return;
     if (this.scene.background?.isColor) this.scene.background.lerp(DEEP_DARK, d);
     const lit = this.nightSight ? NIGHT_SIGHT_AMBIENT : DEEP_AMBIENT;
@@ -217,6 +222,18 @@ export class DayCycle {
     // A black lake: water has no sky to mirror down there.
     waterSky.value.lerp(DEEP_WATER, d);
     if (all) this.stars.visible = this.sunDisc.visible = this.moonDisc.visible = false;
+  }
+
+  /** Your eye under water: blue all round, and close. By night and in a cave it is dark down there. */
+  goUnder(fog) {
+    const light = Math.max(0.12, this.light.day) * (1 - 0.85 * this.deep);
+    UNDER_FOG.copy(UNDER_DAY).multiplyScalar(light);
+    if (fog) { fog.near = 0.5; fog.far = Math.min(fog.far, UNDER_SIGHT); fog.color.copy(UNDER_FOG); }
+    if (this.scene.background?.isColor) this.scene.background.copy(UNDER_FOG);
+    this.hemi.color.lerp(UNDER_LIGHT, 0.6);
+    this.sunLight.color.lerp(UNDER_LIGHT, 0.6);
+    heightFog.mistDensity.value = 0;
+    this.stars.visible = this.sunDisc.visible = this.moonDisc.visible = false;
   }
 
   /** Runs the clock on by `dt` seconds. */

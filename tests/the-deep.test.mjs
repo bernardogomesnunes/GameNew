@@ -108,7 +108,7 @@ ok('lichen gives light and is yours when mined', lightOf(LICHEN_STONE) && ITEM_F
   ok('open air where a gallery is', world.getBlock(-20, y, -5) === 0 && world.getBlock(-20, y + 8, -5) === 0);
   ok('the tunnel keeps its floor and its roof', [3, 7, 12].every((x) => world.getBlock(x, y - 1, 5) && world.getBlock(x, y + 2, 5) && world.getBlock(x, y - 2, 5)));
   ok('the planks are still there', [4, 6, 8].every((x) => world.getBlock(x, y - 1, 11) === 7));
-  ok('the ground above is as it was', world.getChunk(0, 0).data.slice(100 * 256).every((v, i) => v === top[i]));
+  ok('the ground above is as it was, but for the water in its rivers', world.getChunk(0, 0).data.slice(100 * 256).every((v, i) => v === top[i] || ([0, 11].includes(v) && [0, 11].includes(top[i]))));
   ok('land nobody touched is made again', !world.hasChunk(far.cx, far.cz) && world.gen.depths === DEPTHS);
   ok('the saved chunks are still yours', world.getChunk(0, 0).touched);
   ok('asked again, there is nothing left to do', deepen(world, { terrain: terrainConfig(world) }).next().done);
