@@ -1,4 +1,6 @@
 import { generateEndlessWorld } from '../src/world/StarterWorld.js';
+import { townSite, EVERY } from '../src/world/townSite.js';
+import { vaultOf } from '../src/world/vault.js';
 import { ChunkMesher } from '../src/world/ChunkMesher.js';
 
 /**
@@ -41,6 +43,18 @@ ok(`crossing into new country makes nothing on the spot (${listMs.toFixed(1)}ms)
   !world.hasChunk(pcx, pcz) && listed.every((c) => !world.hasChunk(c.cx, c.cz)));
 ok(`it lists what's missing instead (${game.genQueue.length})`, game.genQueue.length > 100);
 ok('nearest first', game.genQueue.every((c, i, a) => i === 0 || a[i - 1].d2 <= c.d2));
+
+// UNDER-6, UNDER-7: where a goblin town and its vault stand is looked for once in every 512 blocks, by the first chunk that asks.
+{
+  const { centreX, centreZ } = world.gen.biomes, w = 128 * EVERY, at = [(pcx * 16 + 8 - centreX) / w, (pcz * 16 + 8 - centreZ) / w].map((v) => Math.round(v) * EVERY);
+  t0 = performance.now();
+  townSite(world.gen, ...at); vaultOf(world.gen, ...at);
+  const lookMs = performance.now() - t0;
+  ok(`looking for a town and its vault takes under 40ms, once (${lookMs.toFixed(1)}ms)`, lookMs < 40);
+  t0 = performance.now();
+  townSite(world.gen, ...at); vaultOf(world.gen, ...at);
+  ok('  and is kept', performance.now() - t0 < 1);
+}
 
 t0 = performance.now();
 G.generateQueued.call(game, 4);

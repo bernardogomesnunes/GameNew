@@ -31,7 +31,8 @@ function findTown(gen, g, firsts, step, longest, rock) {
   const points = tunnelPoints(gen, g.gx, g.gz), others = [];
   for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const o = (i || j) && galleryAt(gen, g.gx + i, g.gz + j); if (o) others.push(o); }
   const { centreX, centreZ } = gen.biomes, turn = Math.floor(hash01(g.gx, g.gz, gen.seed ^ 0x7a11) * 4);
-  let best = null;
+  // Every face first, then the rock behind the cheapest: the first that is whole is the one.
+  const faces = [];
   for (let q = 0; q < 4; q++) {
     const dir = (turn + q) & 3, [fx, fz] = STEP[dir], [sx, sz] = STEP[(dir + 1) & 3];
     for (let side = -54; side <= 54; side += step) {
@@ -43,13 +44,14 @@ function findTown(gen, g, firsts, step, longest, rock) {
       const off = (g.x - centreX) * fx + (g.z - centreZ) * fz;
       for (const first of g.home ? firsts : [0]) {
         const face = Math.max(edge + 14, first - off), long = face - edge, cost = long + (g.home ? (FIRST[0] - first) * 1.5 : 0);
-        if (long > longest || (best && cost >= best.cost) || !clear(gen, g, others, points, at, face, rock)) continue;
-        const [x, z] = at(face);
-        best = { x, z, y: g.floor + 1, dir, long, side, face, cost, wet: g.wet, home: g.home, gx: g.gx, gz: g.gz, middle: { x: g.x, z: g.z } };
+        if (long <= longest) faces.push({ cost, long, face, side, dir, at });
       }
     }
   }
-  return best;
+  const p = faces.sort((a, b) => a.cost - b.cost).find((f) => clear(gen, g, others, points, f.at, f.face, rock));
+  if (!p) return null;
+  const [x, z] = p.at(p.face);
+  return { x, z, y: g.floor + 1, dir: p.dir, long: p.long, side: p.side, face: p.face, cost: p.cost, wet: g.wet, home: g.home, gx: g.gx, gz: g.gz, middle: { x: g.x, z: g.z } };
 }
 
 /** Whether the rock behind a face is whole: no gallery, no tunnel, and enough of it overhead. */
@@ -57,14 +59,16 @@ function clear(gen, g, others, points, at, face, rock) {
   const [ax, az] = at(face - 8, -HALF - 3), [bx, bz] = at(face + DEEP + 3, HALF + 3);
   const x0 = Math.min(ax, bx), x1 = Math.max(ax, bx), z0 = Math.min(az, bz), z1 = Math.max(az, bz);
   for (const p of points) if (p.x > x0 - p.r - 2 && p.x < x1 + p.r + 2 && p.z > z0 - p.r - 2 && p.z < z1 + p.r + 2) return false;
-  let low = Infinity;
+  const under = [], roof = g.floor + 1 + HIGH + OVER + rock;
   for (let a = face - 1; a <= face + DEEP + 3; a += 8) for (let s = -HALF - 3; s <= HALF + 3; s += 8) {
     const [x, z] = at(a, s);
     if (insideBy(gen, g, x, z) > -3) return false;
     for (const o of others) if (insideBy(gen, o, x, z) > -5) return false;
-    low = Math.min(low, gen.heightAt(x, z));
+    under.push(x, z);
   }
-  return g.floor + 1 + HIGH + OVER <= low - rock;
+  // The land overhead last: a height costs more than all of the rest.
+  for (let i = 0; i < under.length; i += 2) if (gen.heightAt(under[i], under[i + 1]) < roof) return false;
+  return true;
 }
 
 /** Whether a box from (x0, z0) to (x1, z1) runs into a town's rock or its bay. */

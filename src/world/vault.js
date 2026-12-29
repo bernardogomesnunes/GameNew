@@ -44,15 +44,23 @@ export function vaultOf(gen, gx, gz) {
   if (!g || !townSite(gen, gx, gz)) return null;
   if (g.vault !== undefined) return g.vault;
   // Where the first look finds no room, a closer one: every block along the wall, and longer tunnels.
-  return g.vault = findVault(gen, g, 3, LENGTHS) ?? findVault(gen, g, 1, LONGER) ?? (g.home ? findVault(gen, g, 1, LONGER, LAST) : null);
+  // Far from home any cavern beside the town will do, so they are looked at one by one.
+  if (!g.home) {
+    for (let k = 0; k < 8 && !g.vault; k++) g.vault = findVault(gen, g, 3, LENGTHS, FAR, BESIDE[(k + Math.floor(hash01(gx, gz, gen.seed ^ 0x3b7) * 4)) % 4 + (k & 4)]);
+    return g.vault ??= null;
+  }
+  return g.vault = findVault(gen, g, 3, LENGTHS) ?? findVault(gen, g, 1, LONGER) ?? findVault(gen, g, 1, LONGER, LAST);
 }
 
-function findVault(gen, home, step, lengths, last = FAR) {
+const BESIDE = [[1, 0], [0, 1], [-1, 0], [0, -1], [1, 1], [-1, 1], [-1, -1], [1, -1]];
+
+function findVault(gen, home, step, lengths, last = FAR, only = null) {
   const { centreX, centreZ } = gen.biomes, town = townSite(gen, home.gx, home.gz);
-  let best = null;
+  // Every place first, then the rock round the cheapest: the first that is whole is the one.
+  const places = [];
   const wide = last > FAR ? 2 : 1;
   for (let i = -wide; i <= wide; i++) for (let j = -wide; j <= wide; j++) {
-    const g = (i || j) && galleryAt(gen, home.gx + i, home.gz + j);
+    const g = (i || j) && (!only || (i === only[0] && j === only[1])) && galleryAt(gen, home.gx + i, home.gz + j);
     if (!g) continue;
     const points = tunnelPoints(gen, g.gx, g.gz), others = [];
     for (let k = -1; k <= 1; k++) for (let l = -1; l <= 1; l++) { const o = (k || l) && galleryAt(gen, g.gx + k, g.gz + l); if (o) others.push(o); }
@@ -67,12 +75,12 @@ function findVault(gen, home, step, lengths, last = FAR) {
         const [dx, dz] = at(face + DEEP), end = Math.max(Math.abs(dx - centreX), Math.abs(dz - centreZ));
         if (home.home && (off < NEAR || off > last || end > last + 8)) continue;
         const cost = long + hash01(g.gx * 9 + dir, side, gen.seed ^ 0x7e3) * 6 + (home.home ? Math.abs(off - 136) * 0.4 : 0);
-        if ((best && cost >= best.cost) || !clear(gen, g, others, points, at, face, town)) continue;
-        best = { x, z, y: g.floor + 1, dir, long, cost, wet: g.wet, home: home.home, gx: home.gx, gz: home.gz, by: [g.gx, g.gz] };
+        places.push({ cost, x, z, dir, long, face, at, g, others, points });
       }
     }
   }
-  return best;
+  const p = places.sort((a, b) => a.cost - b.cost).find((q) => clear(gen, q.g, q.others, q.points, q.at, q.face, town));
+  return p ? { x: p.x, z: p.z, y: p.g.floor + 1, dir: p.dir, long: p.long, cost: p.cost, wet: p.g.wet, home: home.home, gx: home.gx, gz: home.gz, by: [p.g.gx, p.g.gz] } : null;
 }
 
 /** Whether the rock round the chamber and the room is whole, and nobody else's. */
@@ -92,16 +100,18 @@ function clear(gen, g, others, points, at, face, town) {
     const m = mineOf(gen, o.gx, o.gz);
     if (m && m.x > x0 - 44 && m.x < x1 + 44 && m.z > z0 - 44 && m.z < z1 + 44 && mineHits(m, x0, z0, x1, z1)) return false;
   }
-  let low = Infinity;
+  const under = [];
   for (let a = face - 5; a <= face + DEEP + 2; a += 6) for (let s = -WIDE - 3; s <= WIDE + 3; s += 8) {
     const [x, z] = at(a, s);
     // The corners behind the round room are nobody's.
     if (a > face + 3 && Math.hypot(a - face - ROOM, s) > 14) continue;
     if (insideBy(gen, g, x, z) > -1) return false;
     for (const o of others) if (insideBy(gen, o, x, z) > -3) return false;
-    low = Math.min(low, gen.heightAt(x, z));
+    under.push(x, z);
   }
-  return g.floor + HIGH + 14 < low;
+  // The land overhead last: a height costs more than all of the rest.
+  for (let i = 0; i < under.length; i += 2) if (g.floor + HIGH + 14 >= gen.heightAt(under[i], under[i + 1])) return false;
+  return true;
 }
 
 function mineHits(m, x0, z0, x1, z1) {
