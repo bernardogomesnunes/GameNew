@@ -52,7 +52,7 @@ ok('but the hermit tells it again, in turn', new Set(again).size >= 3);
 
 {
   const g = new DuiltGame({ world: new World({ sizeX: 32, sizeZ: 32, height: 32 }), scene: new THREE.Scene() });
-  ok('where you are in the story', JSON.stringify(g.storyState()) === JSON.stringify({ age: 1, temple: -1, ring: null, sworn: false, skyFallen: false, war: 'peace', guardian: false, freed: 0, settled: false, skyAnswer: null }));
+  ok('where you are in the story', JSON.stringify(g.storyState()) === JSON.stringify({ age: 1, temple: -1, ring: null, sworn: false, skyFallen: false, war: 'peace', guardian: false, freed: 0, settled: false, skyAnswer: null, deep: false }));
   const t = g.tale('hermit');
   ok('told, and remembered', t.id === 'h_fell' && g.heard.has('h_fell') && g.tale('hermit').id === 'h_gods');
   const back = new DuiltGame({ world: new World({ sizeX: 32, sizeZ: 32, height: 32 }), scene: new THREE.Scene() });
