@@ -12,10 +12,10 @@ import { saveControls } from '../config/controls.js';
 import { isFood } from '../config/items.js';
 import { MOBS_BY_ID } from '../config/mobs.js';
 import { BENCH_MACHINES } from '../duilt/BenchWork.js';
-import { bedPart, isChest, isCatapult, isPainting, stationOf, JAR_BLOCK, isShelf } from '../config/blocks.js';
+import { isLever, isMover, bedPart, isChest, isCatapult, isPainting, stationOf, JAR_BLOCK, isShelf } from '../config/blocks.js';
 import { isJarItem } from '../duilt/Jars.js';
-import { fruitPlantCell } from './GameBuild.js';
-import { NIGHTSTONE_ORE, SKY_LIFT, STORAGE_CONTROLLER, STORAGE_INTERFACE, isTent, TIME_MACHINE, ARCHIVE, WAR_STANDARD } from '../config/blocks.js';
+import { fruitPlantCell, tills } from './GameBuild.js';
+import { NIGHTSTONE_ORE, SKY_LIFT, STORAGE_CONTROLLER, STORAGE_INTERFACE, isTent, TIME_MACHINE, ARCHIVE, WAR_STANDARD, isTablet } from '../config/blocks.js';
 import { WAY_OUT } from '../world/godCube.js';
 // Game.js imports this file and this file imports Game.js: swings is only read
 // inside functions, after both modules have loaded.
@@ -29,7 +29,7 @@ import { swings } from '../Game.js';
  */
 // Any food not listed eats on Break and throws on Place — see foodOverride.
 const BREAK_OVERRIDE = { bucket: 'fillBucket', apple: 'eatSelected', vegetables: 'eatSelected', grape: 'eatSelected', raspberry: 'eatSelected', passion_fruit: 'eatSelected', holy_water: 'drinkSelected', beer: 'drinkSelected', kombucha: 'drinkSelected', coffee: 'drinkSelected', sky_milk: 'drinkSelected', war_horn: 'blowHorn', bow: 'shootBow', god_wand: 'useWand', wizard_wand: 'castWand', ...Object.fromEntries(ALL_POTIONS.map((p) => [`potion_${p.id}`, 'drinkSelected'])), carpentry_chisel: 'chiselBlock' };
-const PLACE_OVERRIDE = { bucket_water: 'emptyBucket', apple: 'throwSelected', vegetables: 'throwSelected', grape: 'throwSelected', raspberry: 'throwSelected', passion_fruit: 'throwSelected', coffee_beans: 'throwSelected', compost: 'compostSelected', locomotive: 'setDownTrain', rail_car: 'railCarHint', god_wand: 'wandPlace', helix: 'setDownMachine', flying_machine: 'wearSelected', dino_whistle: 'blowWhistle', rope: 'ropeHint' };
+const PLACE_OVERRIDE = { bucket_water: 'emptyBucket', apple: 'throwSelected', vegetables: 'throwSelected', grape: 'throwSelected', raspberry: 'throwSelected', passion_fruit: 'throwSelected', coffee_beans: 'throwSelected', compost: 'compostSelected', locomotive: 'setDownTrain', rail_car: 'railCarHint', god_wand: 'wandPlace', helix: 'setDownMachine', flying_machine: 'wearSelected', dino_whistle: 'blowWhistle', rope: 'ropeHint', hoe: 'tillSoil' };
 
 export function wireInput() {
   const canvas = this.renderer.domElement;
@@ -269,9 +269,12 @@ export function tapAction(at = null) {
   if (this.trainTarget(aimed) || this.machineTarget(aimed)) return places();
   if (aimed && (swings(aimed.block) || isChest(aimed.block) || aimed.block === JAR_BLOCK || isShelf(aimed.block) || isPainting(aimed.block) || bedPart(aimed.block) || isTent(aimed.block)
     || aimed.block === STORAGE_CONTROLLER || aimed.block === STORAGE_INTERFACE || stationOf(aimed.block)
-    || aimed.block === SKY_LIFT || aimed.block === WAY_OUT || aimed.block === TIME_MACHINE || aimed.block === ARCHIVE || aimed.block === WAR_STANDARD || isCatapult(aimed.block)
+    || aimed.block === SKY_LIFT || aimed.block === WAY_OUT || aimed.block === TIME_MACHINE || aimed.block === ARCHIVE || isTablet(aimed.block) || aimed.block === WAR_STANDARD || isCatapult(aimed.block)
     || (aimed.block === NIGHTSTONE_ORE && this.isAltar(aimed)))) return places();
+  // UNDER-4: a lever is thrown whatever you hold; a Mover is set, or built against. A hoe turns the ground it is tapped on.
+  if (aimed && (isLever(aimed.block) || isMover(aimed.block))) return places();
   const item = this.selectedItemId;
+  if (item === 'hoe') return tills(this.world, aimed) ? places() : breaks();
   if (isJarItem(item)) return places(); // FOOD-5: a tap puts a jar down
   // The wand: a tap puts down a copy once a block's picked; a hold (Break)
   // picks one, or looses a beam.
@@ -330,6 +333,9 @@ export function secondaryAction() {
   // At your guardian, Place gives it its next order.
   if (this.guardianTarget(aimed)) return void this.commandGuardian();
   if (aimed && swings(aimed.block)) return void this.toggleGate(aimed);
+  // UNDER-4: a lever is thrown; a Mover is set, unless there is a block in hand to put against it.
+  if (aimed && isLever(aimed.block)) return void this.pullLever(aimed);
+  if (aimed && isMover(aimed.block) && this.selectedItemId) return void this.openMover(aimed);
   // And at a chest, Place opens it.
   if (aimed && isChest(aimed.block)) return void this.openChest(aimed);
   // FOOD-5: a placed jar: food in hand fills it. Holding a jar, Place builds against it instead.
@@ -368,6 +374,7 @@ export function secondaryAction() {
   if (aimed && aimed.block === TIME_MACHINE) return void this.useTimeMachine();
   // The Archive, in the Future's university: its knowledge, to take home.
   if (aimed && aimed.block === ARCHIVE) return void this.readArchive();
+  if (aimed && isTablet(aimed.block)) return void this.readTablet(aimed);
   // A rival city's standard (Battle): take it, once its garrison's beaten.
   if (aimed && aimed.block === WAR_STANDARD) return void this.takeStandard(aimed);
   // And at a catapult, Place takes hold of it.

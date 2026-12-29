@@ -20,6 +20,7 @@ import { BOOK, BOOK_GROUPS, bookGroup } from '../duilt/Collection.js';
 import { TRADERS, CITY_TRADERS, FUTURE_TRADER, buysFor } from '../config/traders.js';
 import { ago } from '../duilt/Notices.js';
 import { LORE, loreKnowledge } from '../config/lore.js';
+import { TABLETS } from '../config/tablets.js';
 import { talesBook } from '../config/tales.js';
 import { GIVERS } from '../config/quests.js';
 import { MOMENTS } from '../config/moments.js';
@@ -65,6 +66,7 @@ const TOOL_HOTBAR_NOTES = {
   grape: 'Break to eat',
   raspberry: 'Break to eat',
   passion_fruit: 'Break to eat',
+  hoe: 'Place to turn the soil',
 };
 
 /**
@@ -97,6 +99,7 @@ const TOOL_ACTION_LABELS = {
   kombucha: ['Drink', 'Place'],
   coffee: ['Drink', 'Place'],
   carpentry_chisel: ['Chisel', 'Place'],
+  hoe: ['Break', 'Till'],
 };
 
 function el(html) {
@@ -2307,6 +2310,15 @@ export class UIManager {
     }).join('') + '<p class="dim lore-foot">One world never hears them all. Some belong to the Sky side, and some to the Stone side.</p>';
   }
 
+  /** The tablets of the deep (UNDER-3): what you have read, and that there are more. Nothing until the first. */
+  tabletsHtml(d) {
+    if (!d.tablets?.length) return '';
+    const left = TABLETS.length - d.tablets.length;
+    return `<div class="lore-count">Tablets: ${d.tablets.length} of ${TABLETS.length}</div>`
+      + TABLETS.filter((t) => d.tablets.includes(t.id)).map((t) => `<div class="lore-page tale"><div class="lore-head">${escapeHtml(t.title)}</div><p>${escapeHtml(t.text)}</p></div>`).join('')
+      + (left ? '<div class="lore-page tale locked"><p>More tablets stand in the great caves round the library, one in the middle of each.</p></div>' : '');
+  }
+
   renderLore() {
     const d = this.game.duilt;
     const tab = this.q('#lore-tab'), list = this.q('#lore-list');
@@ -2331,7 +2343,7 @@ export class UIManager {
         : `<div class="lore-page locked">
             <div class="lore-head"><span class="lore-icon">?</span>Unknown</div>
             <p>${escapeHtml(page.hint ?? '')}</p>
-          </div>`)).join('') + this.talesHtml(d);
+          </div>`)).join('') + this.tabletsHtml(d) + this.talesHtml(d);
     for (const b of list.querySelectorAll('[data-replay]')) {
       b.addEventListener('click', () => {
         const scenes = b.dataset.replay === 'intro' ? INTRO : ENDINGS[b.dataset.replay === 'answer' ? k.state.skyAnswer : k.ending];
@@ -3384,6 +3396,12 @@ export class UIManager {
   openWizard() {
     this.openPanel('panel-wizard');
     this.duiltUI?.showWizard();
+  }
+
+  /** UNDER-4: how far the Mover at `at` pushes, and which way. */
+  openMover(at) {
+    this.openPanel('panel-mover');
+    this.duiltUI?.showMover(at);
   }
 
   /** A market's trader, and what they sell. */

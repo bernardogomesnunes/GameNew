@@ -5570,6 +5570,152 @@ Opening the deep…	A abrir as profundezas…	Abriendo las profundidades…	game
 The deep is open	As profundezas estão abertas	Las profundidades están abiertas	game/GameDeep.js
 Thirty blocks under the lowest ground, the caves begin. Bring torches.	As grutas começam trinta blocos abaixo do chão mais baixo. Leva tochas.	Las cuevas empiezan treinta bloques por debajo del suelo más bajo. Lleva antorchas.	game/GameDeep.js
 Open the deep under this land	Abrir as profundezas desta terra	Abrir las profundidades bajo esta tierra	ui/UIManager.js
+Set	Regular	Ajustar	Game.js
+You see in the dark	Vês no escuro	Ves en la oscuridad	Game.js
+Mover	Empurrador	Empujador	config/blocks.js
+Lever	Alavanca	Palanca	config/blocks.js
+Bookcase	Estante de Livros	Librería	config/blocks.js
+Secret Lever	Alavanca Secreta	Palanca Secreta	config/blocks.js
+Zing Bush	Arbusto de Zing	Arbusto de Zing	config/fruitPlants.js
+Ripe Zing Bush	Arbusto de Zing com Fruta	Arbusto de Zing con Fruta	config (made of parts)
+Old Seeds	Sementes Antigas	Semillas Antiguas	config/fruitPlants.js
+Zing	Zing	Zing	config/items.js
+Jar of Zing	Frasco de Zing	Frasco de Zing	config (made of parts)
+Zing kept in a Glass Jar: 4 portions, and it keeps 3 times longer. Eating a portion leaves the jar for you to refill	Zing num Frasco de Vidro: 4 doses, e dura 3 vezes mais. Quando comeres uma dose, o frasco fica para o encheres de novo	Zing en un Frasco de Vidrio: 4 raciones, y dura 3 veces más. Al comer una ración, el frasco queda para que lo rellenes	config (made of parts)
+Found in old chests deep under the ground, and now and then in a Zing you pick. Plant it in a Plant Pot	Encontram-se em baús antigos muito debaixo da terra e, de vez em quando, num Zing que colhes. Planta-as num Vaso de Planta	Se encuentran en cofres antiguos muy bajo tierra y, de vez en cuando, en un Zing que recoges. Plántalas en una Maceta	config/items.js
+Picked from a Zing bush in a pot, grown from Old Seeds. Eat one and you see in the dark for 2 minutes	Colhe-se de um arbusto de Zing num vaso, nascido de Sementes Antigas. Come um e vês no escuro durante 2 minutos	Se recoge de un arbusto de Zing en maceta, nacido de Semillas Antiguas. Come uno y ves en la oscuridad durante 2 minutos	config/items.js
+Stone Hoe	Enxada de Pedra	Azada de Piedra	config/items.js
+Tap turf or dirt to turn the soil for seeds	Toca na relva ou na terra para lavrar o solo para sementes	Toca el césped o la tierra para labrar el suelo para semillas	config/items.js
+Made at a workbench from stone, iron and copper	Feito numa bancada de trabalho com pedra, ferro e cobre	Hecho en un banco de trabajo con piedra, hierro y cobre	config/items.js
+Slides the blocks in front of it: a wall that opens	Faz deslizar os blocos à sua frente: uma parede que se abre	Desliza los bloques que tiene delante: una pared que se abre	config/items.js
+Made at a workbench from a plank, a stone and copper	Feita numa bancada de trabalho com uma tábua, uma pedra e cobre	Hecha en un banco de trabajo con un tablón, una piedra y cobre	config/items.js
+Switches every Mover within 6 blocks	Aciona todos os Empurradores a 6 blocos	Acciona todos los Empujadores a 6 bloques	config/items.js
+Made at a workbench from planks and leather	Feita numa bancada de trabalho com tábuas e couro	Hecha en un banco de trabajo con tablones y cuero	config/items.js
+Made at a workbench from a bookcase and copper	Feita numa bancada de trabalho com uma estante de livros e cobre	Hecha en un banco de trabajo con una librería y cobre	config/items.js
+A bookcase whose red book is a lever	Uma estante cujo livro vermelho é uma alavanca	Una librería cuyo libro rojo es una palanca	config/items.js
+Slides the block it faces and every block of the same kind joined to it, up to 12. A lever within 6 blocks switches it.	Faz deslizar o bloco à sua frente e todos os do mesmo tipo unidos a ele, até 12. Uma alavanca a 6 blocos aciona-o.	Desliza el bloque que tiene delante y todos los del mismo tipo unidos a él, hasta 12. Una palanca a 6 bloques lo acciona.	config/panels.js
+Pushes the block you put it against, and up to 12 of the same kind joined to it, 1 to 4 blocks along. A lever within 6 blocks switches it.	Empurra o bloco a que o encostas, e até 12 do mesmo tipo unidos a ele, de 1 a 4 blocos. Uma alavanca a 6 blocos aciona-o.	Empuja el bloque contra el que lo pones, y hasta 12 del mismo tipo unidos a él, de 1 a 4 bloques. Una palanca a 6 bloques lo acciona.	config/recipes.js
+Put it on a wall or a floor. A tap switches every Mover within 6 blocks.	Põe-na numa parede ou no chão. Um toque aciona todos os Empurradores a 6 blocos.	Ponla en una pared o en el suelo. Un toque acciona todos los Empujadores a 6 bloques.	config/recipes.js
+A bookcase whose red book is a lever. A tap on it switches every Mover within 6 blocks.	Uma estante cujo livro vermelho é uma alavanca. Um toque aciona todos os Empurradores a 6 blocos.	Una librería cuyo libro rojo es una palanca. Un toque acciona todos los Empujadores a 6 bloques.	config/recipes.js
+Two shelves of books, bound in leather. For a study, or a wall with something behind it.	Duas prateleiras de livros encadernados em couro. Para um escritório, ou para uma parede com algo por trás.	Dos estantes de libros encuadernados en cuero. Para un estudio, o una pared con algo detrás.	config/recipes.js
+Tap turf or dirt with it to turn the soil, ready for seeds.	Toca com ela na relva ou na terra para lavrar o solo, pronto para sementes.	Toca con ella el césped o la tierra para labrar el suelo, listo para semillas.	config/recipes.js
+Nothing stands in front of it.	Não há nada à frente dele.	No hay nada delante.	duilt/Movers.js
+More than {0} {1} blocks are joined there.	Há mais de {0} blocos unidos ali: {1}.	Hay más de {0} bloques unidos ahí: {1}.	duilt/Movers.js
+{0} does not slide.	{0} não desliza.	{0} no se desliza.	duilt/Movers.js
+{0} is growing on it.	{0} cresce em cima dele.	{0} crece encima.	duilt/Movers.js
+The world ends there.	O mundo acaba ali.	El mundo acaba ahí.	duilt/Movers.js
+Somebody is in the way.	Está alguém no caminho.	Hay alguien en medio.	duilt/Movers.js
+You are in the way.	Estás no caminho.	Estás en medio.	duilt/Movers.js
+A building stands there. Unlock it first.	Há ali um edifício. Desbloqueia-o primeiro.	Ahí hay un edificio. Desbloquéalo primero.	duilt/Movers.js
+That would cross your border.	Isso atravessaria a tua fronteira.	Eso cruzaría tu frontera.	duilt/Movers.js
+{0} is in the way.	{0} está no caminho.	{0} está en medio.	duilt/Movers.js
+A secret door is 12 blocks at most, and 4 high.	Uma porta secreta tem 12 blocos no máximo, e 4 de altura.	Una puerta secreta tiene 12 bloques como mucho, y 4 de alto.	duilt/Movers.js
+The posts of a secret door are not bookcases.	Os postes de uma porta secreta não são estantes.	Los postes de una puerta secreta no son librerías.	duilt/Movers.js
+A lever goes on a wall or a floor	Uma alavanca põe-se numa parede ou no chão	Una palanca va en una pared o en el suelo	game/GameBuild.js
+Nothing to turn here	Não há nada para lavrar aqui	Aquí no hay nada que labrar	game/GameBuild.js
+Point at turf or dirt with nothing on top of it	Aponta para relva ou terra sem nada em cima	Apunta a césped o tierra sin nada encima	game/GameBuild.js
+Old Seeds in one of them	Sementes Antigas num deles	Semillas Antiguas en uno de ellos	game/GameBuild.js
+Plant them in another pot	Planta-as noutro vaso	Plántalas en otra maceta	game/GameBuild.js
+Only the host can switch it	Só o anfitrião o pode acionar	Solo el anfitrión puede accionarlo	game/GameMover.js
+No Mover near this lever	Não há nenhum Empurrador perto desta alavanca	No hay ningún Empujador cerca de esta palanca	game/GameMover.js
+It switches every Mover within {0} blocks.	Aciona todos os Empurradores a {0} blocos.	Acciona todos los Empujadores a {0} bloques.	game/GameMover.js
+The Mover is stuck	O Empurrador está preso	El Empujador está atascado	game/GameMover.js
+It holds {0} blocks out.	Tem {0} {0:bloco/blocos} para fora.	Tiene {0} {0:bloque/bloques} fuera.	game/GameMover.js
+It moves {0} x {1}.	Move {0} x {1}.	Mueve {0} x {1}.	game/GameMover.js
+Pushes north.	Empurra para norte.	Empuja hacia el norte.	game/GameMover.js
+Pushes south.	Empurra para sul.	Empuja hacia el sur.	game/GameMover.js
+Pushes east.	Empurra para este.	Empuja hacia el este.	game/GameMover.js
+Pushes west.	Empurra para oeste.	Empuja hacia el oeste.	game/GameMover.js
+Pushes up.	Empurra para cima.	Empuja hacia arriba.	game/GameMover.js
+Pushes down.	Empurra para baixo.	Empuja hacia abajo.	game/GameMover.js
+One red book · tap to push it in	Um livro vermelho · toca para o empurrar	Un libro rojo · toca para meterlo	game/GameMover.js
+One red book · right click to push it in	Um livro vermelho · clica com o botão direito para o empurrar	Un libro rojo · clic derecho para meterlo	game/GameMover.js
+One red book · tap to pull it	Um livro vermelho · toca para o puxar	Un libro rojo · toca para sacarlo	game/GameMover.js
+One red book · right click to pull it	Um livro vermelho · clica com o botão direito para o puxar	Un libro rojo · clic derecho para sacarlo	game/GameMover.js
+Lever · tap to draw the Movers back	Alavanca · toca para recolher os Empurradores	Palanca · toca para recoger los Empujadores	game/GameMover.js
+Lever · right click to draw the Movers back	Alavanca · clica com o botão direito para recolher os Empurradores	Palanca · clic derecho para recoger los Empujadores	game/GameMover.js
+Lever · tap to switch the Movers	Alavanca · toca para acionar os Empurradores	Palanca · toca para accionar los Empujadores	game/GameMover.js
+Lever · right click to switch the Movers	Alavanca · clica com o botão direito para acionar os Empurradores	Palanca · clic derecho para accionar los Empujadores	game/GameMover.js
+Mover · tap to set it	Empurrador · toca para o regular	Empujador · toca para ajustarlo	game/GameMover.js
+Mover · right click to set it	Empurrador · clica com o botão direito para o regular	Empujador · clic derecho para ajustarlo	game/GameMover.js
+Mover · tap here to set it	Empurrador · toca aqui para o regular	Empujador · toca aquí para ajustarlo	game/GameMover.js
+Mover · press C to set it	Empurrador · carrega em C para o regular	Empujador · pulsa C para ajustarlo	game/GameMover.js
+Mover · out. Tap to draw it back	Empurrador · para fora. Toca para o recolher	Empujador · fuera. Toca para recogerlo	game/GameMover.js
+Mover · out. Right click to draw it back	Empurrador · para fora. Clica com o botão direito para o recolher	Empujador · fuera. Clic derecho para recogerlo	game/GameMover.js
+How far it pushes	Até onde empurra	Hasta dónde empuja	ui/DuiltUI.js
+Blocks to push	Blocos a empurrar	Bloques que empuja	ui/DuiltUI.js
+Turn it	Virar	Girar	ui/DuiltUI.js
+Draw back	Recolher	Recoger	ui/DuiltUI.js
+Push	Empurrar	Empujar	ui/DuiltUI.js
+ Draw it back to change it.	 Recolhe-o para o mudar.	 Recógelo para cambiarlo.	ui/DuiltUI.js
+Place to turn the soil	Coloca para lavrar o solo	Coloca para labrar el suelo	ui/UIManager.js
+Till	Lavrar	Labrar	ui/UIManager.js
+Worn out. Make another	Gasta. Faz outra	Gastada. Haz otra	game/GameBuild.js
+Tablet	Tábua	Tablilla	config/blocks.js
+From Age 3, in a land with the great caves.	A partir da Era 3, numa terra com as grandes grutas.	Desde la Era 3, en una tierra con las grandes cuevas.	config/tales.js
+The hall under your land	O salão debaixo da tua terra	El salón bajo tu tierra	config/lore.js
+The ground rings hollow under the middle of your land. A messenger may know why, from Age 3.	O chão soa a oco no meio da tua terra. Um mensageiro talvez saiba porquê, a partir da Era 3.	El suelo suena a hueco en medio de tu tierra. Quizá un mensajero sepa por qué, desde la Era 3.	config/lore.js
+A ballroom, a hallway and a library, in a cave you could lose a town in. The people who built it hid from dragons. A traveller through time came after them, and left a tablet and lit the lamps.	Um salão de baile, um corredor e uma biblioteca, numa gruta onde caberia uma vila. Quem a construiu escondia-se dos dragões. Depois veio um viajante do tempo, que deixou uma tábua e acendeu os candeeiros.	Un salón de baile, un pasillo y una biblioteca, en una cueva donde cabría un pueblo. Quienes la construyeron se escondían de los dragones. Después llegó un viajero del tiempo, que dejó una tablilla y encendió las lámparas.	config/lore.js
+There is a cave under the middle of your land, and somebody built in it. A stair comes down from a small room over its roof, about 30 blocks to the south, 11 to the west, and 30 down from the lowest ground.	Há uma gruta debaixo do meio da tua terra, e alguém construiu lá dentro. Uma escada desce de uma sala pequena por cima do teto, cerca de 30 blocos a sul, 11 a oeste e 30 abaixo do chão mais baixo.	Hay una cueva bajo el centro de tu tierra, y alguien construyó dentro. Una escalera baja desde una sala pequeña sobre el techo, a unos 30 bloques al sur, 11 al oeste y 30 por debajo del suelo más bajo.	config/lore.js
+The land is hollow	A terra é oca	La tierra está hueca	config/moments.js
+You built on this. All of it, the walls and the beds and the fields, stands on a roof, and this is the room under it. You call out once, and it takes a long time to answer.	Construíste em cima disto. Tudo, as paredes, as camas e os campos, assenta num teto, e esta é a sala por baixo. Chamas uma vez, e a resposta demora muito a chegar.	Construiste encima de esto. Todo, las paredes, las camas y los campos, se apoya en un techo, y esta es la sala de debajo. Llamas una vez, y la respuesta tarda mucho en llegar.	config/moments.js
+Lamps in an empty house	Candeeiros numa casa vazia	Lámparas en una casa vacía	config/moments.js
+The floor was laid for dancing. The dust is as deep as your boots, and nobody has walked here before you. So you cannot say who lit the lamps.	O chão foi feito para dançar. O pó chega-te às botas, e ninguém passou por aqui antes de ti. Por isso não sabes quem acendeu os candeeiros.	El suelo se hizo para bailar. El polvo te llega a las botas, y nadie ha pasado por aquí antes que tú. Así que no sabes quién encendió las lámparas.	config/moments.js
+The oldest room	A sala mais antiga	La sala más antigua	config/secrets.js
+The land you woke on has a cellar nobody dug.	A terra onde acordaste tem uma cave que ninguém escavou.	La tierra donde despertaste tiene un sótano que nadie excavó.	config/secrets.js
+Read the traveller's tablet in the library under your land.	Leste a tábua do viajante na biblioteca debaixo da tua terra.	Leíste la tablilla del viajero en la biblioteca bajo tu tierra.	config/secrets.js
+Every last word	Até à última palavra	Hasta la última palabra	config/secrets.js
+Somebody left messages in the great caves.	Alguém deixou mensagens nas grandes grutas.	Alguien dejó mensajes en las grandes cuevas.	config/secrets.js
+Read every tablet in the caves round the library.	Leste todas as tábuas nas grutas à volta da biblioteca.	Leíste todas las tablillas de las cuevas que rodean la biblioteca.	config/secrets.js
+The ground rings hollow in the middle of your land. Old people say there is a hall down there, with a stair to the south and west of it.	O chão soa a oco no meio da tua terra. Os velhos dizem que há um salão lá em baixo, com uma escada a sudoeste.	El suelo suena a hueco en medio de tu tierra. Los viejos dicen que hay un salón ahí abajo, con una escalera al suroeste.	config/tales.js
+An old hall stands deep under this spot. Put it about 40 blocks from the middle of your land.	Há um salão antigo muito abaixo deste sítio. Põe-na a cerca de 40 blocos do meio da tua terra.	Hay un salón antiguo muy por debajo de este sitio. Ponla a unos 40 bloques del centro de tu tierra.	duilt/DuiltGame.js
+A jar of seeds, kept dry	Um frasco de sementes, bem seco	Un frasco de semillas, bien seco	duilt/Loot.js
+A gardener's chest	O baú de quem tratava do jardim	El cofre de quien cuidaba el jardín	duilt/Loot.js
+Somebody's armour, folded	A armadura de alguém, dobrada	La armadura de alguien, doblada	duilt/Loot.js
+Packed for the road	Pronto para a viagem	Listo para el viaje	duilt/Loot.js
+Tablet {0} of {1}	Tábua {0} de {1}	Tablilla {0} de {1}	game/GameDeep.js
+You have read every tablet there is. They are in the Lore tab.	Leste todas as tábuas que há. Estão no separador História.	Leíste todas las tablillas que hay. Están en la pestaña Historia.	game/GameDeep.js
+It is kept in the Lore tab. More of them stand in the caves round this one.	Fica guardada no separador História. Há mais nas grutas à volta desta.	Se guarda en la pestaña Historia. Hay más en las cuevas que rodean esta.	game/GameDeep.js
+It is kept in the Lore tab.	Fica guardada no separador História.	Se guarda en la pestaña Historia.	game/GameDeep.js
+Something new in the deep	Algo novo nas profundezas	Algo nuevo en las profundidades	game/GameDeep.js
+An old hall stands in the cave under the middle of your land.	Há um salão antigo na gruta debaixo do meio da tua terra.	Hay un salón antiguo en la cueva bajo el centro de tu tierra.	game/GameDeep.js
+Tablets: {0} of {1}	Tábuas: {0} de {1}	Tablillas: {0} de {1}	ui/UIManager.js
+More tablets stand in the great caves round the library, one in the middle of each.	Há mais tábuas nas grandes grutas à volta da biblioteca, uma no meio de cada uma.	Hay más tablillas en las grandes cuevas que rodean la biblioteca, una en medio de cada una.	ui/UIManager.js
+From a traveller	De um viajante	De un viajero	config/tablets.js
+I have stood on this spot three times. The first time there were ferns as tall as a tower, and beasts taller than the ferns. The last time there was a city overhead, all glass, and its lamps never went out. Both are still there, and both have room for you. Build long enough and you will learn to make the machine I came in. Go back. Go on. Then come home. I left the lamps lit.	Estive três vezes neste sítio. Da primeira vez havia fetos altos como torres, e animais mais altos do que os fetos. Da última vez havia uma cidade por cima, toda de vidro, com candeeiros que nunca se apagavam. As duas continuam lá, e as duas têm lugar para ti. Constrói durante tempo suficiente e aprenderás a fazer a máquina em que vim. Vai para trás. Vai para a frente. Depois volta a casa. Deixei os candeeiros acesos.	He estado tres veces en este sitio. La primera vez había helechos altos como torres, y bestias más altas que los helechos. La última vez había una ciudad encima, toda de cristal, con lámparas que nunca se apagaban. Las dos siguen ahí, y las dos tienen sitio para ti. Construye el tiempo suficiente y aprenderás a hacer la máquina en la que vine. Ve hacia atrás. Ve hacia delante. Después vuelve a casa. Dejé las lámparas encendidas.	config/tablets.js
+A Time Machine can be made at an Engineering Centre from Age 11. It goes to the Past and to the Future.	Podes fazer uma Máquina do Tempo num Centro de Engenharia a partir da Era 11. Vai ao Passado e ao Futuro.	Puedes hacer una Máquina del Tiempo en un Centro de Ingeniería desde la Era 11. Va al Pasado y al Futuro.	config/tablets.js
+Before the two kingdoms	Antes dos dois reinos	Antes de los dos reinos	config/tablets.js
+Nobody lived in the sky then, and nobody lived behind walls. The dragons had the land, so we took what was under it. We thought the roof would be enough.	Nesse tempo ninguém vivia no céu, e ninguém vivia atrás de muralhas. A terra era dos dragões, por isso ficámos com o que estava por baixo. Pensámos que o teto bastaria.	Entonces nadie vivía en el cielo, y nadie vivía tras murallas. La tierra era de los dragones, así que nos quedamos con lo que había debajo. Pensamos que el techo bastaría.	config/tablets.js
+Dragons still nest far out, past the cities.	Os dragões ainda fazem ninho muito longe, para lá das cidades.	Los dragones aún anidan muy lejos, más allá de las ciudades.	config/tablets.js
+What we ate	O que comíamos	Lo que comíamos	config/tablets.js
+Oil ran out before the winter did. So we grew the purple fruit. Eat one and the dark steps back, for as long as it takes to read two pages. The last of the seed is behind the books.	O azeite acabou antes do inverno. Por isso cultivámos a fruta roxa. Come uma e a escuridão recua, durante o tempo de ler duas páginas. As últimas sementes estão atrás dos livros.	El aceite se acabó antes que el invierno. Así que cultivamos la fruta morada. Come una y la oscuridad retrocede, durante lo que se tarda en leer dos páginas. Las últimas semillas están detrás de los libros.	config/tablets.js
+Old Seeds grow into a Zing bush in a pot. A Zing lets you see in the dark for 2 minutes.	As Sementes Antigas dão um arbusto de Zing num vaso. Um Zing deixa-te ver no escuro durante 2 minutos.	Las Semillas Antiguas dan un arbusto de Zing en una maceta. Un Zing te deja ver en la oscuridad durante 2 minutos.	config/tablets.js
+For whoever dusts the shelves	Para quem limpa o pó das estantes	Para quien quita el polvo de las estanterías	config/tablets.js
+One book in the east wall is red, and it is a handle. Pull it. The children have found it twice already.	Um dos livros da parede leste é vermelho, e é um puxador. Puxa-o. As crianças já o encontraram duas vezes.	Uno de los libros de la pared este es rojo, y es un tirador. Tira de él. Los niños ya lo han encontrado dos veces.	config/tablets.js
+The library's east shelves sink into the floor.	As estantes do lado leste da biblioteca descem para dentro do chão.	Las estanterías del lado este de la biblioteca se hunden en el suelo.	config/tablets.js
+The two stones	As duas pedras	Las dos piedras	config/tablets.js
+Two stones shine by themselves. One is warm in the hand, and one is cold. They grow by the lowest floors, where nobody sweeps. Take them to a forge and you will have to choose. We chose, and half of us never spoke to the other half again.	Há duas pedras que brilham sozinhas. Uma é quente na mão, e a outra é fria. Crescem junto aos chãos mais fundos, onde ninguém varre. Leva-as a uma forja e terás de escolher. Nós escolhemos, e metade de nós nunca mais falou com a outra metade.	Hay dos piedras que brillan solas. Una está caliente en la mano, y la otra está fría. Crecen junto a los suelos más hondos, donde nadie barre. Llévalas a una forja y tendrás que elegir. Nosotros elegimos, y la mitad nunca volvió a hablar con la otra mitad.	config/tablets.js
+Sunstone and Nightstone lie low in these caves. A ring needs 3 of one of them.	A Pedra do Sol e a Pedra da Noite estão no fundo destas grutas. Um anel precisa de 3 de uma delas.	La Piedra del Sol y la Piedra de la Noche están en lo hondo de estas cuevas. Un anillo necesita 3 de una de ellas.	config/tablets.js
+The night the hill left	A noite em que o monte partiu	La noche en que se fue la colina	config/tablets.js
+There was a hill above us. One night it tore loose and went up with the people still on it. We heard the chains being let out for a week.	Havia um monte por cima de nós. Uma noite soltou-se e subiu, ainda com as pessoas em cima. Ouvimos as correntes a desenrolar durante uma semana.	Había una colina encima de nosotros. Una noche se soltó y subió, con la gente todavía encima. Oímos las cadenas desenrollarse durante una semana.	config/tablets.js
+The Sky Kingdom hangs on four chains, about 5,000 blocks away.	O Reino do Céu está preso por quatro correntes, a cerca de 5000 blocos daqui.	El Reino del Cielo cuelga de cuatro cadenas, a unos 5000 bloques de aquí.	config/tablets.js
+The small people	A gente pequena	La gente pequeña	config/tablets.js
+They came in through the east rock, hats first. They asked for a wall to live in, and laughed when we offered them rooms. They have paid their rent in bricks every year since.	Entraram pela rocha a leste, os chapéus primeiro. Pediram uma parede para morar, e riram-se quando lhes oferecemos quartos. Desde então pagam a renda em tijolos, todos os anos.	Entraron por la roca del este, los sombreros primero. Pidieron una pared para vivir, y se rieron cuando les ofrecimos habitaciones. Desde entonces pagan el alquiler en ladrillos, cada año.	config/tablets.js
+Somebody else lives down here.	Há mais alguém a viver cá em baixo.	Alguien más vive aquí abajo.	config/tablets.js
+A count of the lamps	A conta dos candeeiros	La cuenta de las lámparas	config/tablets.js
+Forty when we opened the hall. Thirty when the lake rose. Nine tonight. Whoever reads this, please light one.	Quarenta quando abrimos o salão. Trinta quando o lago subiu. Nove esta noite. Quem ler isto, que acenda um, por favor.	Cuarenta cuando abrimos el salón. Treinta cuando subió el lago. Nueve esta noche. Quien lea esto, que encienda una, por favor.	config/tablets.js
+A torch in the hand lights more of the dark than you do alone.	Uma tocha na mão ilumina mais do escuro do que tu sem nada.	Una antorcha en la mano ilumina más oscuridad que tú sin nada.	config/tablets.js
+The last page	A última página	La última página	config/tablets.js
+We are going up. The stair is broken in more places than we can mend, and nobody is left who remembers how. The books stay. If the sky is where we left it, we will send word.	Vamos subir. A escada está partida em mais sítios do que conseguimos arranjar, e já não resta ninguém que saiba como. Os livros ficam. Se o céu estiver onde o deixámos, mandamos notícias.	Vamos a subir. La escalera está rota en más sitios de los que podemos arreglar, y ya no queda nadie que recuerde cómo. Los libros se quedan. Si el cielo está donde lo dejamos, mandaremos noticias.	config/tablets.js
+The broken stair climbs from the library to a small room over the cave's roof.	A escada partida sobe da biblioteca até uma sala pequena por cima do teto da gruta.	La escalera rota sube desde la biblioteca hasta una sala pequeña sobre el techo de la cueva.	config/tablets.js
+Lost Ledger	Livro de Contas Perdido	Libro de Cuentas Perdido	config/items.js
+In the last chest of the old mine nearest your land, down in the great caves. A goblin family's name is on the cover, with 212 years of sums inside	No último baú da mina velha mais perto da tua terra, lá em baixo nas grandes grutas. Tem na capa o nome de uma família de duendes, e lá dentro 212 anos de contas	En el último cofre de la vieja mina más cercana a tu tierra, abajo en las grandes cuevas. Lleva en la tapa el nombre de una familia de duendes, y dentro 212 años de cuentas	config/items.js
+The picks are still there	As picaretas ainda lá estão	Los picos siguen ahí	config/moments.js
+The timbers hold. The chairs are pushed back, the way you leave them when you mean to return. Whoever worked here stood as high as your belt, going by the height of the hooks.	As traves aguentam. As cadeiras estão afastadas da mesa, como se deixam quando se pensa voltar. Pela altura dos ganchos, quem aqui trabalhou dava-te pela cintura.	Las vigas aguantan. Las sillas están apartadas, como se dejan cuando uno piensa volver. Por la altura de los ganchos, quien trabajó aquí te llegaba a la cintura.	config/moments.js
+Two hundred and twelve years	Duzentos e doze anos	Doscientos doce años	config/moments.js
+It is all in the same small hand: bricks out, bread in, a lamp lent, a lamp returned. The last page asks who has the book. Somebody down here has been looking for this.	Está tudo na mesma letra miúda: tijolos que saem, pão que entra, um candeeiro emprestado, um candeeiro devolvido. A última página pergunta quem tem o livro. Alguém cá em baixo anda à procura disto.	Todo está en la misma letra pequeña: ladrillos que salen, pan que entra, una lámpara prestada, una lámpara devuelta. La última página pregunta quién tiene el libro. Alguien aquí abajo lo ha estado buscando.	config/moments.js
+The last shift's chest	O baú do último turno	El cofre del último turno	duilt/Loot.js
+A ledger, wrapped in oilcloth	Um livro de contas, embrulhado em oleado	Un libro de cuentas, envuelto en hule	duilt/Loot.js
 You found the Sky Plains	Encontraste as Planícies do Céu	Has encontrado las Llanuras del Cielo	Game.js
 A chain hangs from the lowest rock. Use the gold lift at its foot to ride up	Uma corrente pende da rocha mais baixa. Usa o elevador dourado na sua base para subir	Una cadena cuelga de la roca más baja. Usa el elevador dorado de su base para subir	Game.js
 Cloud Boots	Botas de Nuvem	Botas de Nube	config/armour.js

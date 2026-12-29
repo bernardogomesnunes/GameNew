@@ -243,6 +243,47 @@ export const RECIPES = [
     output: { id: 'teleport_pad', count: 1 },
     blurb: 'Set down two and they join. Stand on one and you come out on the other, however far it is, the Past and the Future included.',
   },
+  // UNDER-4: a wall that slides, what switches it, and the bookcase to hide it behind.
+  {
+    id: 'mover',
+    name: 'Mover',
+    station: 'workbench',
+    age: 5,
+    inputs: { stone: 6, iron_ingot: 2, copper_ingot: 1 },
+    output: { id: 'mover', count: 1 },
+    blurb: 'Pushes the block you put it against, and up to 12 of the same kind joined to it, 1 to 4 blocks along. A lever within 6 blocks switches it.',
+  },
+  {
+    id: 'lever',
+    name: 'Lever',
+    station: 'workbench',
+    age: 5,
+    inputs: { planks: 1, stone: 1, copper_ingot: 1 },
+    output: { id: 'lever', count: 2 },
+    blurb: 'Put it on a wall or a floor. A tap switches every Mover within 6 blocks.',
+  },
+  {
+    id: 'secret_lever',
+    name: 'Secret Lever',
+    station: 'workbench',
+    age: 5,
+    inputs: { bookcase: 1, copper_ingot: 1 },
+    output: { id: 'secret_lever', count: 1 },
+    blurb: 'A bookcase whose red book is a lever. A tap on it switches every Mover within 6 blocks.',
+  },
+  {
+    id: 'bookcase',
+    name: 'Bookcase',
+    station: 'workbench',
+    age: 4,
+    inputs: { planks: 4, leather: 1 },
+    output: { id: 'bookcase', count: 2 },
+    blurb: 'Two shelves of books, bound in leather. For a study, or a wall with something behind it.',
+  },
+  {
+    id: 'hoe', name: 'Stone Hoe', station: 'hand', age: 1, inputs: { wood: 2, stone: 2 }, output: { id: 'hoe', count: 1 },
+    blurb: 'Tap turf or dirt with it to turn the soil, ready for seeds.',
+  },
   // PAST-1
   {
     id: 'rope',

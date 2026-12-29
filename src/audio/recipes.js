@@ -339,6 +339,24 @@ const EFFECTS = {
     t.thump({ f: 95, to: 55, decay: 0.07, gain: 0.6 });
     t.noise({ filter: 'lowpass', f: 700, decay: 0.04, gain: 0.3 });
   }],
+  // UNDER-4: a slab dragged over stone for as long as a Mover's blocks slide, and the knock as it stops.
+  stoneSlide: [1.15, (t) => {
+    t.grains({ len: 0.8, f: 520, q: 0.8, rate: 420, gain: 0.55, grain: 0.006, shape: 'swell' });
+    t.noise({ filter: 'lowpass', f: 260, colour: 'brown', attack: 0.08, decay: 0.45, gain: 0.7 });
+    t.creak({ len: 0.75, r0: 24, r1: 34, body: [[190, 4, 1], [420, 5, 0.4]], gain: 0.2 });
+    t.thump({ at: 0.8, f: 78, to: 44, decay: 0.09, gain: 0.8 });
+    t.modes({ at: 0.8, modes: MATERIALS.stone.modes, gain: 0.35, scale: 0.7 });
+  }],
+  stoneStuck: [0.35, (t) => {
+    t.modes({ modes: MATERIALS.stone.modes, gain: 0.45, scale: 0.75 });
+    t.thump({ f: 85, to: 50, decay: 0.05, gain: 0.6 });
+    t.thump({ at: 0.12, f: 80, to: 48, decay: 0.05, gain: 0.4 });
+  }],
+  lever: [0.3, (t) => {
+    t.creak({ len: 0.09, r0: 60, r1: 110, body: [[520, 6, 1], [1100, 7, 0.4]], gain: 0.2 });
+    t.modes({ at: 0.09, modes: MATERIALS.wood.modes, gain: 0.4, scale: 1.1 });
+    t.modes({ at: 0.09, modes: [[1450, 1, 0.03], [2200, 0.4, 0.02]], gain: 0.12 });
+  }],
   chest: [0.6, (t) => {
     t.creak({ len: 0.3, r0: 45, r1: 80, body: [[420, 6, 1], [900, 7, 0.4]], gain: 0.22 });
     t.thump({ at: 0.28, f: 110, to: 70, decay: 0.04, gain: 0.3 });

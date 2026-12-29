@@ -95,6 +95,8 @@ import { isLuring } from './duilt/lures.js';
 import { Mobs, rayBox, surfaceAt } from './world/Mobs.js';
 import { Crowd, gatherCrowd } from './world/bodies.js';
 import { landmarksFor, PLACE_NAMES } from './world/landmarks.js';
+import { libraryChest } from './world/library.js';
+import { mineChest } from './world/deepMines.js';
 import { skyGroupAt } from './world/skyPlains.js';
 import { DRAGON_SCALE, DRAGON_CLAW, EGG_DRAGON, FROST_LAYER, isFluid } from './config/blocks.js';
 import { LOOT } from './duilt/Loot.js';
@@ -107,7 +109,7 @@ import { MODE_WORDS } from './world/Guardian.js';
 import { DINOSAURS, tameInto } from './duilt/Ranch.js';
 import { Wanderers, compass } from './world/Wanderers.js';
 import { ArmyView, EngineView } from './render/ArmyView.js';
-import { SKY_LIFT, STORAGE_CONTROLLER, STORAGE_INTERFACE, CHAIN, isTent, TIME_MACHINE, EGG_RAPTOR, EGG_TRIKE, EGG_LONGNECK, ARCHIVE, WAR_STANDARD, TELEPORT_PAD } from './config/blocks.js';
+import { isLever, isMover, SKY_LIFT, STORAGE_CONTROLLER, STORAGE_INTERFACE, CHAIN, isTent, TIME_MACHINE, EGG_RAPTOR, EGG_TRIKE, EGG_LONGNECK, ARCHIVE, WAR_STANDARD, TELEPORT_PAD, isTablet } from './config/blocks.js';
 import { inPast } from './world/past.js';
 import { CAMP_HALF } from './duilt/Camp.js';
 import { inFuture, futureArrival, FUTURE_GROUND } from './world/future.js';
@@ -133,6 +135,8 @@ import * as GameCamp from './game/GameCamp.js';
 import * as GameDeep from './game/GameDeep.js'; // UNDER-1
 import { DeepView } from './render/DeepView.js';
 import * as GameFuture from './game/GameFuture.js'; // PAST-2
+import * as GameMover from './game/GameMover.js'; // UNDER-4
+import { MoverView } from './render/MoverView.js';
 import { DODGE_CAUSES, CLOUD_JUMP, CLOUD_FALL } from './config/armour.js';
 import { difficulty as hardnessOf } from './config/difficulty.js';
 import { WaterFlow, LavaFlow } from './world/WaterFlow.js';
@@ -253,11 +257,13 @@ export function swingLabel(id) {
   if (isCatapult(id)) return 'Man';
   if (isPainting(id)) return 'Home';
   if (id === TIME_MACHINE) return 'Travel';
-  if (id === ARCHIVE) return 'Read';
+  if (id === ARCHIVE || isTablet(id)) return 'Read';
   if (id === WAR_STANDARD) return 'Take';
   if (id === WAY_OUT) return 'Leave';
   if (isTrapdoor(id)) return isOpenTrapdoor(id) ? 'Close' : 'Open';
   if (id === SKY_LIFT) return 'Ride';
+  if (isLever(id)) return 'Pull';
+  if (isMover(id)) return 'Set';
   const door = doorPart(id);
   return door ? (door.open ? 'Close' : 'Open') : null;
 }
@@ -471,6 +477,8 @@ export class Game {
     this.fireBreath = new FireBreathView(this.scene);
     this.smoke = new SmokeView(this.scene);
     this.jarView = new JarView(this.scene); // FOOD-5
+    this.moverView = new MoverView(this.scene); // UNDER-4
+    this.mesher.leverDown = (x, y, z) => !!this.duilt?.movers.leverDown(x, y, z);
     this.grass = new GrassView(this.scene);
     this.arrowView = new ArrowView(this.scene);
     this.handView = new HandView(this.scene, this.camera);
@@ -822,6 +830,7 @@ export class Game {
   setBreaking(...args) { return GameBuild.setBreaking.apply(this, args); }
   tickBreaking(...args) { return GameBuild.tickBreaking.apply(this, args); }
   setPlacing(...args) { return GameBuild.setPlacing.apply(this, args); }
+  tillSoil(...args) { return GameBuild.tillSoil.apply(this, args); }
   tickPlacing(...args) { return GameBuild.tickPlacing.apply(this, args); }
   wandPlace(...args) { return GameBuild.wandPlace.apply(this, args); }
   saveTemplate(...args) { return GameBuild.saveTemplate.apply(this, args); }
@@ -925,6 +934,20 @@ export class Game {
   tickTug(...args) { return GameCamp.tickTug.apply(this, args); }
   tickLed(...args) { return GameCamp.tickLed.apply(this, args); }
   amberNear(...args) { return GameCamp.amberNear.apply(this, args); }
+  // UNDER-4 (game/GameMover.js)
+  switchMover(...args) { return GameMover.switchMover.apply(this, args); }
+  moveRefused(...args) { return GameMover.moveRefused.apply(this, args); }
+  afterMove(...args) { return GameMover.afterMove.apply(this, args); }
+  redrawLevers(...args) { return GameMover.redrawLevers.apply(this, args); }
+  pullLever(...args) { return GameMover.pullLever.apply(this, args); }
+  tellMove(...args) { return GameMover.tellMove.apply(this, args); }
+  tickMovers(...args) { return GameMover.tickMovers.apply(this, args); }
+  moverState(...args) { return GameMover.moverState.apply(this, args); }
+  openMover(...args) { return GameMover.openMover.apply(this, args); }
+  setMover(...args) { return GameMover.setMover.apply(this, args); }
+  moverHint(...args) { return GameMover.moverHint.apply(this, args); }
+  moverAgainst(...args) { return GameMover.moverAgainst.apply(this, args); }
+  moversChanged(...args) { return GameMover.moversChanged.apply(this, args); }
   // PAST-2 (game/GameFuture.js)
   worldPace(...args) { return GameFuture.worldPace.apply(this, args); }
   tickSize(...args) { return GameFuture.tickSize.apply(this, args); }
@@ -951,6 +974,8 @@ export class Game {
   canOpenDeep(...args) { return GameDeep.canOpenDeep.apply(this, args); }
   offerDeep(...args) { return GameDeep.offerDeep.apply(this, args); }
   openDeep(...args) { return GameDeep.openDeep.apply(this, args); }
+  deepMoments(...args) { return GameDeep.deepMoments.apply(this, args); }
+  readTablet(...args) { return GameDeep.readTablet.apply(this, args); }
   dodgeTip(...args) { return GameWar.dodgeTip.apply(this, args); }
   nextStrike(...args) { return GameFight.nextStrike.apply(this, args); }
   struck(...args) { return GameFight.struck.apply(this, args); }
@@ -1557,6 +1582,7 @@ export class Game {
 
   /** Duilt owns scene objects (the border), so swapping worlds must clean up. */
   disposeDuilt() {
+    this.moverView?.clear();
     if (!this.acceptingPeerSnapshot) {
       this.peerPanel?.dispose();this.peerPanel=null;this.peerSession=null;
       this.clearPeerAvatar();
@@ -2342,7 +2368,9 @@ export class Game {
     if (!this.duilt) return;
     const r = this.duilt.eat(this.selectedItemId);
     if (r.ok) this.sound?.eat();
-    this.ui.toast(r.ok
+    this.ui.toast(r.ok && r.sees
+      ? { kind: 'challenge', title: 'You see in the dark', body: `For ${clockOf(r.sees)}` }
+      : r.ok
       ? { kind: 'challenge', title: 'That helps', body: `+${r.restored} hunger` }
       : { kind: 'xp', title: r.reason });
   }
@@ -3417,7 +3445,7 @@ export class Game {
    */
   unpackFound(x, y, z) {
     const near = this.world.gen ? landmarksFor(this.world.gen).find((l) => Math.abs(l.x - x) <= l.half + 1 && Math.abs(l.z - z) <= l.half + 1) : null;
-    const kind = near ? (LOOT[near.kind] ? near.kind : 'camp') : 'cave';
+    const kind = libraryChest(this.world.gen, x, y, z) ?? mineChest(this.world.gen, x, y, z) ?? (near ? (LOOT[near.kind] ? near.kind : 'camp') : 'cave');
     const loot = this.duilt.unpackFound(x, y, z, kind, this.world.gen?.seed ?? 0);
     if (!loot) return null;
     const rare = loot.sunstone ? 'Sunstone' : loot.nightstone ? 'Nightstone' : null;
@@ -4531,13 +4559,13 @@ export class Game {
       if (this.duilt) {
         if(this.peerSession?.role!=='guest')this.duilt.tick(dt, { resting: this.restingAtHome(wasAt), regen: this.selectedItemId === 'dragon_axe' });
         this.feelHurt(dt);
-        if (!this.duilt.deepAsked && !this.ui?.isAnyPanelOpen?.() && this.canOpenDeep()) this.offerDeep();
+        if ((!this.duilt.deepAsked || this.world.gen?.depths > 0) && !this.ui?.isAnyPanelOpen?.() && this.canOpenDeep()) this.offerDeep();
         // The Sky Ring (Phase 7c): faster on your feet, and a higher jump.
         const white = this.duilt.ringWorn() === 'white';
         this.player.speedScale = this.fightWalk() * this.duilt.hunger.speedFactor * this.duilt.skills.moveSpeed() * (white ? WHITE_RING_SPEED : 1)
           * (this.duilt.boosted('speed') ? COFFEE_SPEED : 1) * (this.duilt.boosted('p_speed') ? SPEED_POTION : 1) * (this.duilt.wearing('swift') ? SWIFT_SPEED : 1)
           * (this.riding ? RIDE_SPEED : 1);
-        this.dayCycle.nightSight = this.duilt.wearing('night') || this.duilt.boosted('p_night'); // POT-2
+        this.dayCycle.nightSight = this.duilt.wearing('night') || this.duilt.boosted('p_night'); // POT-2, and a Zing (UNDER-4)
         this.ui?.duiltUI?.renderBoosts();
         this.ui?.duiltUI?.renderMagic();
         this.ui?.duiltUI?.renderTraining();
@@ -4617,6 +4645,7 @@ export class Game {
     // Behind the worlds screen, the title scene keeps itself going.
     if (!playing && this.title) this.tickTitle(dt);
 
+    this.tickMovers(dt); // UNDER-4: a slide goes on behind an open panel
     // These run regardless: the world should finish drawing itself behind the
     // worlds screen rather than streaming in after you arrive.
     this.streamChunks();
@@ -4922,6 +4951,7 @@ export class Game {
     if (this.selectedItemId === 'rope' && !this.led && !(hit && swings(hit.block)) && this.ropeTarget()) return { label: 'Rope', icon: 'place', run: place };
     const horse = this.horseTarget(hit);
     if (horse?.owned) return { label: horse.cart ? 'Open' : 'Ride', icon: 'up', run: place };
+    if (hit && isMover(hit.block)) return { label: 'Set', icon: 'place', run: () => this.openMover(hit) }; // UNDER-4: whatever you hold
     const swing = hit ? swingLabel(hit.block) : null;
     if (swing) return { label: swing, icon: 'place', run: place };
     if (hit && this.duilt.structures.at(hit.x, hit.y, hit.z)) return { label: 'Open', icon: 'home', run: () => this.openClaim() };
@@ -5117,17 +5147,20 @@ export class Game {
     const sapling = hit && hit.block === SAPLING && this.duilt ? this.saplingHint(hit)
       : hit && this.duilt && isShelf(hit.block) ? 'Pantry Shelf · Place a jar on it, or open it' // FOOD-6
       : hit && this.duilt && hit.block === JAR_BLOCK ? `Glass Jar · ${this.jarSays(`${hit.x},${hit.y},${hit.z}`)}` // FOOD-5
+      : hit && this.duilt && (isLever(hit.block) || isMover(hit.block)) ? this.moverHint(hit) // UNDER-4
       : hit && this.duilt && mushyOf(hit.block) ? this.mushyHint(hit) // PLAY-15
       : hit && this.duilt && (plantOf(hit.block) || hit.block === POT_BLOCK) ? this.fruitPlantHint(hit) : null; // FRUIT-4, POT-9
     // Says the button you'd actually press: the Open/Close thumb button, or
     // right click at a desk.
     const swing = hit && (gate || door || chest || catapult || trapdoor || painting || mill || (lift && lift !== 'nowhere' && lift !== 'cut')
-      || hit.block === TIME_MACHINE || hit.block === ARCHIVE || hit.block === WAR_STANDARD || hit.block === WAY_OUT) && swingLabel(hit.block);
+      || hit.block === TIME_MACHINE || hit.block === ARCHIVE || isTablet(hit.block) || hit.block === WAR_STANDARD || hit.block === WAY_OUT) && swingLabel(hit.block);
     const how = swing && (this.ui?.isTouch ? `tap ${swing}` : `right click to ${swing.toLowerCase()}`);
     // What tapping the hint itself does: the same thing, for a chest, a door
     // or a gate — not the claim panel (reported: tapping "Chest — tap Open"
     // on a phone opened "What is this?").
+    const works = !!hit && !!this.duilt && (isLever(hit.block) || isMover(hit.block)); // UNDER-4
     this.hintUses = (!!swing || !!lift) && !onBuilding;
+    if (works) this.hintUses = isLever(hit.block); // a Mover's own panel is openClaim's
     this.ui?.setBuildingHint(gate
       ? (isOpenGate(hit.block) ? `Gate · open — ${how}` : `Gate · shut — ${how}`)
       : door
@@ -5149,14 +5182,14 @@ export class Game {
         ? this.padHint(hit)
       : painting
         ? (this.isSpawnAt(hit) ? 'Painting · you wake here after a fall' : `Painting — ${how} to wake here after a fall`)
-      : sapling && !onBuilding
+      : sapling && (works || !onBuilding)
         ? sapling
       : onBuilding
         ? (STRUCTURES_BY_ID.get(onBuilding.type)?.name ?? 'Building')
           + (onBuilding.locked === false ? ' · unlocked' : '')
       : waiting
         ? `${STRUCTURES_BY_ID.get(waiting.type)?.name ?? 'Building'} · not working yet — ${waiting.reason}`
-        : null, { manage: waiting ? 'see why' : ((!swing && !sapling && !lift && hit?.block !== TELEPORT_PAD) || !!onBuilding) });
+        : null, { manage: waiting ? 'see why' : !works && ((!swing && !sapling && !lift && hit?.block !== TELEPORT_PAD) || !!onBuilding) });
     // The single block under the crosshair, except while a roof is queued —
     // there the whole building is highlighted and one more box on top of it is
     // just noise.

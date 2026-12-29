@@ -25,7 +25,7 @@
 | Carrots | 10 |
 | Apple, Grapes, Raspberries, Passion Fruit, Milk | 8 |
 | Cabbage, Broccoli | 7 |
-| Potatoes, Peppers, Zucchini | 6 |
+| Zing, Potatoes, Peppers, Zucchini | 6 |
 | Lettuce | 5 |
 | Raw Meat, Egg | 4 |
 | Acorn | 1 |
@@ -108,6 +108,15 @@ Most mining tools and armour pieces have a number of uses. Carpentry tools, the 
 - Your land is a square that grows each age (32, 64, 96 ... up to 512 blocks).
 - Until Age 10 a visible wall stops you walking out of it. After that you can walk anywhere, but you can only build inside your land.
 - On the Stone path, the Sky Kingdom's island becomes yours once it falls. On the Sky path, it is yours to build on if you take your place back from the Sky King.
+
+## Movers and levers
+
+- A Mover pushes the block you put it against, and every block of the same kind joined to that one by its faces, up to 12. A wall of bookcases goes as one. The floor stays.
+- It pushes 1 to 4 blocks along. Until you set it, it pushes as far as its blocks are long, so a doorway comes clear.
+- A lever switches every Mover within 6 blocks. If one of them is out, they all come in.
+- A Secret Lever is a bookcase with one red book. Tap the book.
+- A Mover does not move into blocks, water, people, animals or you, across your border, or in a locked building. It does not move chests, doors, beds, stations, jars or plants. It says what is in the way.
+- Break a block that was pushed out and it is yours. Break the Mover while its blocks are out and they stay where they are.
 
 ## Saving
 

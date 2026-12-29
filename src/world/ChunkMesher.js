@@ -3,7 +3,7 @@ import { blockTextureArray, layerFor, topLayerFor, TILE_SIZE } from '../render/B
 import { withHeightFog, waterSky } from '../render/atmosphere.js';
 import {
   BLOCKS_BY_ID, AIR, isTransparent, shapeOf, facingOf, isWater, isFlowing, waterLevel, isLava, isLavaFlow, lavaLevel, LAVA,
-  roofPart, roofStyle, doorPart, endAxisOf, ID_COUNT,
+  roofPart, roofStyle, doorPart, endAxisOf, pushOf, ID_COUNT,
 } from '../config/blocks.js';
 import { boxesFor, fenceBoxes, fenceStubs, rugBoxes, railBoxes, railCurve, wallBoxes, pillarBoxes, chimneyBoxes, pathBoxes, pathCornerGaps, windowBoxes, turn, boxColor } from './propShapes.js';
 import { SLOPE_KIND, cornerOf, slopeGeometry, orient } from './slopes.js';
@@ -722,6 +722,10 @@ export function freeAfterUpload(geo) {
 /** Which axis each block's end faces (its `top` texture) point along — see blocks.js endAxisOf. */
 const END_AXIS = new Uint8Array(IDS).map((_, id) => endAxisOf(id));
 
+const IS_LEVER = new Uint8Array(IDS).map((_, id) => (shapeOf(id).startsWith('lever') ? 1 : 0));
+/** UNDER-4: which end of a Mover has its plate, +1 or -1; 0 for a block whose two ends are alike. */
+const END_SIGN = new Int8Array(IDS).map((_, id) => pushOf(id)?.reduce((a, b) => a + b, 0) ?? 0);
+
 let LAYER = null; // block id -> texture layer, filled on first use
 function layerTable() {
   if (LAYER) return LAYER;
@@ -750,6 +754,8 @@ export class ChunkMesher {
      * after a while). Null builds them everywhere.
      */
     this.deepNear = null;
+    /** UNDER-4: whether the lever at (x, y, z) is drawn thrown (duilt/Movers.js); null: none is. */
+    this.leverDown = null;
     this.origin = [0, 0, 0];
     /** Counts the chunks near you built again, so the sun's shadow knows when to be taken anew (`shadesNear` says which are near). */
     this.shadeChanges = 0;
@@ -795,6 +801,7 @@ export class ChunkMesher {
       }
       chunk.mesh = null;
     }
+    this.dropDeepProps(chunk);
     if (chunk?.propMesh) {
       this.disposeMesh(chunk.propMesh);
       this.activeMeshes.delete(chunk.propMesh);
@@ -802,9 +809,17 @@ export class ChunkMesher {
     }
   }
 
+  dropDeepProps(chunk) {
+    if (!chunk?.deepProps) return;
+    this.disposeMesh(chunk.deepProps);
+    this.activeMeshes.delete(chunk.deepProps);
+    chunk.deepProps = null;
+  }
+
   /** Lets go of a chunk's deep mesh; Game has it rebuilt when you come near again. */
   dropDeep(chunk) {
     chunk.deepSkipped = true;
+    this.dropDeepProps(chunk);
     if (!chunk.mesh) return;
     for (const [key, mesh] of chunk.mesh) {
       if (!mesh.userData.deep) continue;
@@ -815,7 +830,7 @@ export class ChunkMesher {
   }
 
   rebuild(world, chunk) {
-    if (chunk.mesh || chunk.propMesh) this.remove(chunk);
+    if (chunk.mesh || chunk.propMesh || chunk.deepProps) this.remove(chunk);
 
     const baseX = chunk.cx * CHUNK_SIZE;
     const baseZ = chunk.cz * CHUNK_SIZE;
@@ -931,7 +946,7 @@ export class ChunkMesher {
     }
 
     for (const fluid of FLUIDS) this.emitFlowing(byType, lo, top, fluid);
-    this.emitRoofSides(byType, lo, top);
+    this.emitRoofSides(byType, deepByType, lo, top);
 
     const meshes = new Map();
     const wantDeep = !this.deepNear || this.deepNear(chunk);
@@ -1019,6 +1034,13 @@ export class ChunkMesher {
       }
       if (any) top = y;
       if (open && lowestOpen < 0) lowestOpen = y;
+    }
+    // UNDER-4: cells a Mover is sliding blocks into, drawn by MoverView until they are there.
+    for (const c of world.veil ?? []) {
+      const lx = c.x - chunk.cx * C + 1, lz = c.z - chunk.cz * C + 1;
+      if (lx < 0 || lx > C + 1 || lz < 0 || lz > C + 1 || c.y >= H) continue;
+      vol[(c.y + 1) * P2 + lz * PAD + lx] = AIR;
+      if (lowestOpen < 0 || c.y < lowestOpen) lowestOpen = c.y;
     }
     // Below the lowest open cell (this chunk's or the neighbours' edge) is
     // solid rock through and through, with no face in it — the sweep starts
@@ -1168,7 +1190,7 @@ export class ChunkMesher {
    * sits on; buildProps leaves them out. A side against a solid neighbour is
    * never seen, and is skipped.
    */
-  emitRoofSides(byType, lo, top) {
+  emitRoofSides(byType, deepByType, lo, top) {
     const vol = this.padded, P2 = PAD * PAD;
     const layers = layerTable();
     const solid = (id) => id > 0 && IS_CUBE[id] && !IS_TRANSPARENT[id];
@@ -1182,8 +1204,9 @@ export class ChunkMesher {
           if (!solid(below)) continue;
           const g = slopeGeometry(shapeOf(id), FACING[id], this.slopeCorner(idx, id), { filled: true, style: roofStyle(roofPart(id).mat) });
           const key = bufferKeyFor(below);
-          let buf = byType.get(key);
-          if (!buf) { buf = this.takeBuffer(); byType.set(key, buf); }
+          const into = this.sky[idx] ? byType : deepByType;
+          let buf = into.get(key);
+          if (!buf) { buf = this.takeBuffer(); into.set(key, buf); }
           const col = baseColor(below), layer = layers[below];
           for (const f of g.faces) {
             if (f.color !== 'below') continue;
@@ -1261,11 +1284,11 @@ export class ChunkMesher {
   buildProps(chunk) {
     const baseX = chunk.cx * CHUNK_SIZE;
     const baseZ = chunk.cz * CHUNK_SIZE;
-    const buf = { position: [], normal: [], color: [], index: [] };
-    const glow = { position: [], normal: [], color: [], index: [] };
-    const pane = { position: [], normal: [], color: [], index: [] };
-    // Textured like the blocks: where in its tile each corner sits, and which tile.
-    const tex = { position: [], normal: [], color: [], index: [], uv: [], layer: [] };
+    const part = () => ({ position: [], normal: [], color: [], index: [] });
+    // Textured like the blocks (`tex`): where in its tile each corner sits, and which tile.
+    const parts = () => ({ buf: part(), glow: part(), pane: part(), tex: { ...part(), uv: [], layer: [] } });
+    // What stands in a sealed cave (UNDER-2: a whole library) goes with the cave's walls, in a mesh drawn only near you.
+    const open = parts(), sealed = parts(), sky = this.sky, wantDeep = !chunk.deepSkipped;
     // Reads the padded copy rebuild just made, so a fence at a chunk's edge
     // sees the fence in the next chunk and joins up with it.
     const vol = this.padded, P2 = PAD * PAD;
@@ -1276,6 +1299,8 @@ export class ChunkMesher {
           const id = vol[idx];
           // Running water and lava are drawn with their sources (emitFlowing).
           if (id <= 0 || IS_CUBE[id] || IS_FLOWING[id] || IS_LAVA_FLOW[id]) continue;
+          if (!sky[idx] && !wantDeep) continue;
+          const { buf, glow, pane, tex } = sky[idx] ? open : sealed;
           const shape = shapeOf(id);
           if (SLOPED[id]) {
             const at = (dx, dz) => {
@@ -1366,7 +1391,7 @@ export class ChunkMesher {
                   const local = boxesFor(shape);
                   return turn(doorMirrored(id, vol[idx + hx + hz * PAD]) ? mirrorX(local) : local, FACING[id]);
                 })()
-                : turn(boxesFor(shape), FACING[id]);
+                : turn(boxesFor(IS_LEVER[id] && this.leverDown?.(baseX + lx, ly, baseZ + lz) ? `${shape}_down` : shape), FACING[id]);
           // A path's rounded corners are filled with the ground beside them —
           // grass, sand, whatever it's cut into — in that ground's own
           // texture, so the rounding reads as the path's edge, not a notch.
@@ -1391,7 +1416,13 @@ export class ChunkMesher {
         }
       }
     }
-    if (!buf.position.length && !glow.position.length && !pane.position.length && !tex.position.length) return;
+    chunk.propMesh = this.propMeshOf(chunk, open, false);
+    chunk.deepProps = this.propMeshOf(chunk, sealed, true);
+  }
+
+  /** The props' parts as one mesh in the scene, or null when there are none. */
+  propMeshOf(chunk, { buf, glow, pane, tex }, deep) {
+    if (!buf.position.length && !glow.position.length && !pane.position.length && !tex.position.length) return null;
 
     // One mesh, four materials: the ordinary lit props, the glowing parts,
     // the glass, then the textured ones (slabs and stairs).
@@ -1424,13 +1455,14 @@ export class ChunkMesher {
     freeAfterUpload(geo);
 
     const mesh = new THREE.Mesh(geo, [propMaterial, glowMaterial, paneMaterial, opaqueMaterial]);
-    mesh.position.set(baseX, 0, baseZ);
+    mesh.position.set(chunk.cx * CHUNK_SIZE, 0, chunk.cz * CHUNK_SIZE);
     mesh.frustumCulled = true;
     mesh.userData.chunk = chunk;
+    mesh.userData.deep = deep;
     this.scene.add(mesh);
     this.activeMeshes.add(mesh);
-    mesh.castShadow = mesh.receiveShadow = true;
-    chunk.propMesh = mesh;
+    mesh.castShadow = mesh.receiveShadow = !deep;
+    return mesh;
   }
 
   /**
@@ -1658,7 +1690,7 @@ export class ChunkMesher {
     }
     // A log's rings go on its ends: up and down for one standing, along x
     // or z for one lying down.
-    const layer = (d === END_AXIS[id] ? topLayerTable() : layerTable())[id];
+    const layer = ((!END_SIGN[id] || END_SIGN[id] === sign) && d === END_AXIS[id] ? topLayerTable() : layerTable())[id];
     const L = buf.layer, l = q * 4;
     L[l] = layer; L[l + 1] = layer; L[l + 2] = layer; L[l + 3] = layer;
     // Corners of the quad in tile space: 0,0 to w,h along u and v, so one

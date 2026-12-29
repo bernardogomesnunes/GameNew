@@ -1,10 +1,11 @@
 import { ITEMS } from './items.js';
 import { CROPS } from './crops.js';
 import { ALL_POTIONS } from './potions.js';
-import { FRUIT_PLANTS, potBoxes } from './fruitPlants.js';
+import { FRUIT_PLANTS, OLD_PLANTS, potBoxes } from './fruitPlants.js';
 import { ARMOUR_PIECES, BACKPACKS, SHIELDS } from './armour.js';
 import { UPGRADES, UPGRADABLE_SWORDS, upgradedId } from './upgrades.js';
 import { TOOL_TIERS } from './tiers.js';
+import { leverBoxes } from '../world/propShapes.js';
 
 /**
  * Little voxel models for the things you carry that aren't blocks — the
@@ -194,6 +195,38 @@ for (const p of FRUIT_PLANTS) {
     [0.34, 0.2, 0.66, 0.5, p.crop],
   ]);
 }
+// UNDER-4: Old Seeds, a browned packet tied with string; and the Zing, a long plum with two leaves.
+for (const p of OLD_PLANTS) {
+  ITEM_MODELS[p.seed] = packet([
+    [0.2, 0.62, 0.8, 0.68, 0x7a5a3a],
+    [0.36, 0.52, 0.48, 0.58, p.leaf2], [0.52, 0.52, 0.64, 0.58, p.leaf2],
+    [0.4, 0.14, 0.6, 0.5, p.crop], [0.36, 0.22, 0.64, 0.42, p.crop],
+  ]).map((b) => ({ ...b, color: b.color === 0xeadcb4 ? 0xc3a877 : b.color === 0xc9b88f ? 0xa0855a : b.color }));
+}
+ITEM_MODELS.zing = [
+  ...stack([
+    [0.1, 0.1, 0, 0.07, 0x43258c], [0.16, 0.16, 0.07, 0.18, 0x4b2a9a], [0.2, 0.2, 0.18, 0.62, 0x5a35b0],
+    [0.16, 0.16, 0.62, 0.75, 0x6440bc], [0.09, 0.09, 0.75, 0.82, 0x7450cc],
+  ]),
+  box(0.47, 0.82, 0.47, 0.53, 0.9, 0.53, 0x4a3b4f),
+  box(0.22, 0.86, 0.43, 0.46, 0.92, 0.57, 0x4f9a52), box(0.54, 0.9, 0.43, 0.8, 0.96, 0.57, 0x63b05c),
+];
+// The Secret Lever is a bookcase like any other in a wall; in the bag its red book stands out.
+ITEM_MODELS.secret_lever = [
+  box(0.08, 0, 0.3, 0.92, 0.94, 0.7, 0x8a6238),
+  box(0.08, 0, 0.7, 0.92, 0.08, 0.86, 0xa9794a), box(0.08, 0.43, 0.7, 0.92, 0.5, 0.86, 0xa9794a), box(0.08, 0.86, 0.3, 0.92, 0.94, 0.86, 0xb98a58),
+  box(0.08, 0.08, 0.7, 0.15, 0.86, 0.86, 0xa9794a), box(0.85, 0.08, 0.7, 0.92, 0.86, 0.86, 0xa9794a),
+  ...[[0.17, 0.3, 0x3f5f78], [0.27, 0.27, 0x4f6b45], [0.37, 0.3, 0x8a6a3c], [0.5, 0.26, 0x6a4a72], [0.62, 0.29, 0x44606a], [0.73, 0.26, 0x7a5236]].map(([x, h, c]) => box(x, 0.08, 0.7, x + 0.09, 0.08 + h, 0.82, c)),
+  ...[[0.17, 0.26, 0x4f6b45], [0.28, 0.3, 0x6a4a72], [0.62, 0.3, 0x3f5f78], [0.73, 0.27, 0x9a7a52]].map(([x, h, c]) => box(x, 0.5, 0.7, x + 0.09, 0.5 + h, 0.82, c)),
+  box(0.42, 0.5, 0.76, 0.56, 0.83, 1, 0xc8402f),
+];
+// UNDER-5: the goblins' ledger, a thick brown book with brass corners and a strap.
+ITEM_MODELS.goblin_ledger = [
+  box(0.16, 0.04, 0.34, 0.84, 0.96, 0.42, 0x7a4a34), box(0.2, 0.08, 0.42, 0.82, 0.92, 0.6, 0xe6d6b0), box(0.16, 0.04, 0.6, 0.84, 0.96, 0.68, 0x8a563c),
+  box(0.12, 0.04, 0.34, 0.2, 0.96, 0.68, 0x5f3726), box(0.6, 0.02, 0.32, 0.7, 0.98, 0.7, 0x4a2b1e),
+  ...[[0.74, 0.86], [0.74, 0.02]].map(([x, y]) => box(x, y, 0.67, x + 0.12, y + 0.12, 0.71, 0xd8a94a)),
+  box(0.28, 0.62, 0.68, 0.54, 0.78, 0.7, 0xd8a94a), box(0.6, 0.42, 0.69, 0.7, 0.56, 0.74, 0xd8a94a),
+];
 ITEM_MODELS.plant_pot = potBoxes();
 
 // WIZ-10: spore packets, a mushroom cap on the front in the kind's colour.
@@ -389,6 +422,15 @@ const hammerModel = (metal, edge) => [
 ];
 ITEM_MODELS.hammer_stone = hammerModel(STONE_HEAD, STONE_EDGE);
 ITEM_MODELS.hammer_iron = hammerModel(0xc9ced6, 0xeef1f5);
+// UNDER-4: a hoe, its blade across the top of the haft and turned down.
+ITEM_MODELS.hoe = [
+  box(0.45, 0, 0.45, 0.55, 0.92, 0.55, HAFT),
+  box(0.42, 0.78, 0.42, 0.78, 0.9, 0.58, STONE_HEAD),
+  box(0.68, 0.54, 0.4, 0.78, 0.78, 0.6, STONE_HEAD),
+  box(0.68, 0.5, 0.4, 0.78, 0.54, 0.6, STONE_EDGE),
+  box(0.44, 0, 0.44, 0.56, 0.1, 0.56, GRIP),
+];
+ITEM_MODELS.lever = leverBoxes({ wall: false, down: false });
 ITEM_MODELS.axe = axeModel(STONE_HEAD, STONE_EDGE);
 ITEM_MODELS.pickaxe = pickaxeModel(STONE_HEAD, STONE_EDGE);
 ITEM_MODELS.shovel = shovelModel(STONE_HEAD, STONE_EDGE);

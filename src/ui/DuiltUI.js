@@ -434,6 +434,8 @@ export class DuiltUI {
             <button class="secondary" data-wiz-tab="recipes">Recipes</button>
           </div>
           <div id="wizard-body"></div>`,
+        'panel-mover': `
+          <div id="mover-body"></div>`,
         'panel-finish': `
           <div id="finish-body"></div>`,
         'panel-skills': `
@@ -1631,6 +1633,28 @@ export class DuiltUI {
     const next = m.toNext();
     box.title = `Magic level ${m.level}, ${m.points} points${next ? `, ${next} to the next level` : ', the highest level'}`;
     box.innerHTML = `<span class="magic-chip">\u2728 Magic ${m.level}</span>`;
+  }
+
+  /** UNDER-4: a Mover: how far, which way, and a button that does what a lever would. */
+  showMover(at) {
+    const g = this.game, body = this.q('#mover-body');
+    const s = g?.moverState(at);
+    if (!s) { this.closePanel?.('panel-mover'); return; }
+    const fixed = s.out || !s.mine;
+    body.innerHTML = `
+      <p class="export-note">${escapeHtml(s.line)}</p>
+      <div class="mover-far" role="group" aria-label="How far it pushes">
+        <span>Blocks to push</span>
+        ${Array.from({ length: s.max }, (_, i) => `<button class="secondary${s.far === i + 1 ? ' on' : ''}" data-far="${i + 1}" aria-pressed="${s.far === i + 1}"${fixed ? ' disabled' : ''}>${i + 1}</button>`).join('')}
+      </div>
+      <div class="mover-acts">
+        <button class="secondary" id="mover-turn"${fixed ? ' disabled' : ''}>Turn it</button>
+        <button class="primary" id="mover-push">${s.out ? 'Draw back' : 'Push'}</button>
+      </div>
+      <p class="export-note">${escapeHtml(s.way)}${s.out && s.mine ? ' Draw it back to change it.' : ''}</p>`;
+    body.querySelectorAll('[data-far]').forEach((b) => b.addEventListener('click', () => { g.setMover(at, { far: Number(b.dataset.far) }); this.showMover(at); }));
+    body.querySelector('#mover-turn').addEventListener('click', () => { g.setMover(at, { turn: true }); this.showMover(at); });
+    body.querySelector('#mover-push').addEventListener('click', () => { g.setMover(at, { push: true }); this.showMover(at); });
   }
 
   /** WIZ-3: the wizard's panel, on the tab last used. */

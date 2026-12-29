@@ -65,6 +65,10 @@
  *   gaps, bite, holes   real holes, corners taken off, light through them (`leaves` makes its own holes: `open`)
  */
 
+// (above) and UNDER-4's two:
+//   rim       a metal rim `width` pixels wide in `color`; `plate` a square plate in the middle
+//   books     a bookcase: the spines' colours, `wood` the case, `secret` one book of its own colour
+
 /** Warm and cool flecks for grey stone: river-stone browns, slate blues, a little rust. */
 const STONE_FLECKS = [[1.08, 1.0, 0.88], [0.9, 0.96, 1.08], [1.1, 1.04, 0.95], [0.82, 0.82, 0.86]];
 const EARTH_FLECKS = [[0.72, 0.64, 0.58], [1.12, 1.04, 0.92], [0.9, 0.86, 0.95], [1.05, 0.92, 0.8]];
@@ -143,7 +147,16 @@ export const TEXTURES = {
  * is laid like red brick; the ores are stone with metal in it.
  * Keyed by block name; each is a whole recipe, not a patch on the glyph's.
  */
+// UNDER-4: the spines on a bookcase's shelves.
+const SPINES = [0x7d3f3a, 0x3f5f78, 0x4f6b45, 0x8a6a3c, 0x6a4a72, 0x9a7a52, 0x44606a, 0x7a5236];
+const CASE_TOP = { lines: 'planks', depth: 0.22, mottle: 0.05, bump: 0.3 };
+
 export const BLOCK_TEXTURES = {
+  // UNDER-4: stone chunks in a copper rim. `top` is the face that pushes: a copper plate.
+  'Mover': { clods: 5, clodRows: 6, crack: 0.8, sealed: 0.6, lip: 2, tints: 0.25, depth: 0.22, bump: 0.35, rampStep: 0.035, rim: { width: 3, color: 0xb87c50 }, lift: 0,
+    top: { clods: 5, clodRows: 6, crack: 0.8, sealed: 0.6, lip: 2, tints: 0.25, depth: 0.22, bump: 0.35, rampStep: 0.035, rim: { width: 3, color: 0xb87c50, plate: 8 }, lift: 0 } },
+  'Bookcase': { books: SPINES, wood: 0xa9794a, bump: 0.4, rampStep: 0.04, lift: 0, top: CASE_TOP },
+  'Secret Lever': { books: SPINES, wood: 0xa9794a, secret: 0xb8392f, bump: 0.4, rampStep: 0.04, lift: 0, top: CASE_TOP },
   'Storage Interface': { lines: 'planks', band: 4, marks: 4, depth: 0.26, bump: 0.35, shine: 0.2 },
   'Wash Tub': { lines: 'planks', band: 3, depth: 0.2, bump: 0.25,
     top: { ripples: 3, mottle: 0.04, depth: 0.12 } },

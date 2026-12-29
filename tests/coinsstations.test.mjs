@@ -23,9 +23,11 @@ const strike = RECIPES.filter((r) => r.output?.id === 'coin');
 ok('struck at the foundry', strike.length >= 1 && strike.every((r) => r.station === 'crucible'));
 ok('and only there', recipesFor(9, 'crucible').some((r) => r.output.id === 'coin'));
 
-ok('every kind of chest can hold coins', Object.values(LOOT).every((t) => t.items.some(([id]) => id === 'coin')));
+// UNDER-2, UNDER-5: the packed chests of the library and the ledger's hold the same things every time.
+const ROLLED = Object.values(LOOT).filter((t) => t.ring > 0);
+ok('every kind of chest that is rolled can hold coins', ROLLED.length >= 16 && ROLLED.every((t) => t.items.some(([id]) => id === 'coin')));
 ok('added last, so a chest still rolls what it rolled before',
-  Object.values(LOOT).every((t) => t.items[t.items.length - 1][0] === 'coin'));
+  ROLLED.every((t) => t.items[t.items.length - 1][0] === 'coin'));
 let found = 0;
 for (let i = 0; i < 200; i++) if (lootFor('cave', i * 7, 20, i * 13, 1234).coin) found++;
 ok('and some do, but not all', found > 40 && found < 200);

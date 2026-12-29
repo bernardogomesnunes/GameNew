@@ -184,6 +184,7 @@ Messengers bring a line of the story about half the time. The hermit tells you t
 |---|---|
 | Age 3 or later | "They say there's a light that hangs in the sky, far off where the clouds are thickest, a whole kingdom, floating." |
 | Age 3 or later | "The Stone Kingdom's patrols are on the roads again. They say its army once tried to pull a kingdom down out of the sky." |
+| Age 3 or later, in a land with the great caves | "The ground rings hollow in the middle of your land. Old people say there is a hall down there, with a stair to the south and west of it." |
 | Age 4 or later, no temple yet | "Travellers swear there are two gods: one of the sky with no name, and one of the stone with too many. Raise a temple and see which answers." |
 | You have raised a shrine, no ring yet | "Word is you've raised a shrine. The faithful will come, and when it stands high enough, a god will answer." |
 | Age 5 or later | "At every tavern it's the same tale: a Stone King who wants the sky, and a Sky King who won't let go of it." |
@@ -229,6 +230,8 @@ Each is told once per world, the first time it happens, and kept in your Lore ta
 | A goblin with a ledger (first trader) | "His family has kept a stall at every crossroads since before the kingdoms, he says. He doesn't ask where you came from. That is its own kind of kindness." |
 | The ground let you go (first fall) | "You wake where you last slept, aching all over. You have fallen further than this before and lived. The ground let you go, this time." |
 | Older than kingdoms (a ruin) | "Walls falling into the grass, older than either kingdom. Someone built here to last, and still it fell. You find yourself checking your own walls in your head." |
+| The land is hollow (the first great cave) | "You built on this. All of it, the walls and the beds and the fields, stands on a roof, and this is the room under it. You call out once, and it takes a long time to answer." |
+| Lamps in an empty house (the old library) | "The floor was laid for dancing. The dust is as deep as your boots, and nobody has walked here before you. So you cannot say who lit the lamps." |
 | A forgotten altar (a forgotten temple) | "Someone prayed here once, to a god whose name has worn off the stone. The offering left on the altar is still there. Nobody came back for it." |
 | The Kingdom, out here (a fort) | "A fort of dark brick, black banners on its towers, guards in dark iron at the gate. The Stone Kingdom keeps a watch even this far out, and keeps its armoury full." |
 | A city (a living city) | "Walls, a gate with guards on it, streets of houses and a market in the square. People who have never heard of you, going about their day. They take coins." |
@@ -244,9 +247,25 @@ Each is told once per world, the first time it happens, and kept in your Lore ta
 | The sky god falls | "The seraphs fade like breath on glass. The sky god is gone, and the light in the cube goes out. The sky has no master now but you." |
 | The Stone Kingdom (finding it) | "Dark walls and a red tower, and an old road running straight to its gate. From out here it looks patient, like something that has never once had to hurry." |
 
+## The tablets
+
+Nine tablets stand in the great caves. See [The world](world.md#the-great-caves) for where.
+
+| Tablet | What it says | What it is good for |
+|---|---|---|
+| From a traveller | "I have stood on this spot three times. The first time there were ferns as tall as a tower, and beasts taller than the ferns. The last time there was a city overhead, all glass, and its lamps never went out. Both are still there, and both have room for you. Build long enough and you will learn to make the machine I came in. Go back. Go on. Then come home. I left the lamps lit." | A Time Machine can be made at an Engineering Centre from Age 11. It goes to the Past and to the Future. |
+| Before the two kingdoms | "Nobody lived in the sky then, and nobody lived behind walls. The dragons had the land, so we took what was under it. We thought the roof would be enough." | Dragons still nest far out, past the cities. |
+| What we ate | "Oil ran out before the winter did. So we grew the purple fruit. Eat one and the dark steps back, for as long as it takes to read two pages. The last of the seed is behind the books." | Old Seeds grow into a Zing bush in a pot. A Zing lets you see in the dark for 2 minutes. |
+| For whoever dusts the shelves | "One book in the east wall is red, and it is a handle. Pull it. The children have found it twice already." | The library's east shelves sink into the floor. |
+| The two stones | "Two stones shine by themselves. One is warm in the hand, and one is cold. They grow by the lowest floors, where nobody sweeps. Take them to a forge and you will have to choose. We chose, and half of us never spoke to the other half again." | Sunstone and Nightstone lie low in these caves. A ring needs 3 of one of them. |
+| The night the hill left | "There was a hill above us. One night it tore loose and went up with the people still on it. We heard the chains being let out for a week." | The Sky Kingdom hangs on four chains, about 5,000 blocks away. |
+| The small people | "They came in through the east rock, hats first. They asked for a wall to live in, and laughed when we offered them rooms. They have paid their rent in bricks every year since." | Somebody else lives down here. |
+| A count of the lamps | "Forty when we opened the hall. Thirty when the lake rose. Nine tonight. Whoever reads this, please light one." | A torch in the hand lights more of the dark than you do alone. |
+| The last page | "We are going up. The stair is broken in more places than we can mend, and nobody is left who remembers how. The books stay. If the sky is where we left it, we will send word." | The broken stair climbs from the library to a small room over the cave's roof. |
+
 ## The lore book
 
-The Lore tab in the Goals panel fills in as you learn. It has eleven pages, each locked until you hear it, find it or do it.
+The Lore tab in the Goals panel fills in as you learn. It has fifteen pages, each locked until you hear it, find it or do it.
 
 | Page | Opens when |
 |---|---|
@@ -258,6 +277,7 @@ The Lore tab in the Goals panel fills in as you learn. It has eleven pages, each
 | The stone god | You hear of him, or forge the Stone Ring |
 | The two kings | You hear of them, or find the Stone Kingdom |
 | The hermit | You talk to the hermit |
+| The hall under your land | You hear of it, or read a tablet |
 | Your guardian | You raise a Sanctuary, or hear of guardians |
 | The four chains | You hear of the towers, or swear the oath |
 | How it ended | Your path ends |

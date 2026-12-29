@@ -11,6 +11,22 @@
  */
 
 export const MOMENTS = {
+  first_deep: {
+    title: 'The land is hollow',
+    text: 'You built on this. All of it, the walls and the beds and the fields, stands on a roof, and this is the room under it. You call out once, and it takes a long time to answer.',
+  },
+  first_library: {
+    title: 'Lamps in an empty house',
+    text: 'The floor was laid for dancing. The dust is as deep as your boots, and nobody has walked here before you. So you cannot say who lit the lamps.',
+  },
+  first_mine: {
+    title: 'The picks are still there',
+    text: 'The timbers hold. The chairs are pushed back, the way you leave them when you mean to return. Whoever worked here stood as high as your belt, going by the height of the hooks.',
+  },
+  first_ledger: {
+    title: 'Two hundred and twelve years',
+    text: 'It is all in the same small hand: bricks out, bread in, a lamp lent, a lamp returned. The last page asks who has the book. Somebody down here has been looking for this.',
+  },
   first_night: {
     title: 'The first night',
     text: 'It gets darker down here than it ever did in the Sky Kingdom — there were always fireflies there. Somewhere above the clouds the island you fell from is lit like a lantern, and nobody up there is looking down.',

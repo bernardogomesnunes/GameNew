@@ -39,6 +39,7 @@ import { STRUCTURES, STRUCTURES_BY_ID, structuresForAge, CAMP_STRUCTURES, hasLev
 import { campLand, campSpot, oldSpot, eraRefuses, amberLeft, noteAmber } from './Camp.js'; // PAST-1
 import { inPast } from '../world/past.js';
 import { Pads } from './Pads.js'; // PAST-2
+import { Movers } from './Movers.js';
 import { HandWork, isAxeItem, isPickaxeItem, QUARRY_ROUND, QUARRY_CRACKS, SWINGS, TREE_LOGS, prayerPays } from './HandWork.js'; // WORK-2
 import { TAVERN_MAX_GOLD, tavernUnlocked, lockedText } from '../config/tavern.js'; // MINI-16
 import { afterRound as dartsAfter } from '../games/dartsRules.js'; // MINI-16
@@ -50,6 +51,8 @@ import { lootFor, LOOT } from './Loot.js';
 import { tradersFor, TRADERS_BY_ID, GOBLIN_SKIN, goodsFor, PURSE, sellPrice, buysFor, orderSlots, wornCoins } from '../config/traders.js';
 import { QUESTS, QUESTS_BY_ID } from '../config/quests.js';
 import { MOMENTS } from '../config/moments.js';
+import { TABLETS_BY_ID } from '../config/tablets.js';
+import { librarySite, overLibrary } from '../world/library.js';
 import { RECIPES, RECIPES_BY_ID } from '../config/recipes.js';
 import { BOOSTS, BOOST_SECONDS } from '../config/drinks.js';
 import { Guardian } from '../world/Guardian.js';
@@ -190,6 +193,7 @@ export class DuiltGame {
     this.saplings = new Saplings();
     this.mushyLogs = new MushyLogs(); // PLAY-15
     this.pads = new Pads(); // PAST-2: teleport pads, joined two by two
+    this.movers = new Movers(); // UNDER-4: what each Mover pushes, and holds out
     this.jars = new Jars(); // FOOD-5: placed Glass Jars, "x,y,z" -> { food, portions, used }
     this.shelves = new Shelves({ bus: this.bus }); // FOOD-6: Pantry Shelves, left half's "x,y,z" -> Shelf of 12 jars
     this.fruitPlants = new FruitPlants(); // FRUIT-4
@@ -201,6 +205,7 @@ export class DuiltGame {
     this.difficulty = DEFAULT_DIFFICULTY; // LAUNCH-36 (config/difficulty.js)
     this.dodging = () => false; // LAUNCH-35: Game says when you are mid sidestep
     this.dodgeTipTold = false;
+    this.tablets = []; // UNDER-3: the tablets read, in order (config/tablets.js)
     this.deepAsked = false; // UNDER-1: whether this world was asked about its caves
     // The fighting moves told about already (GameFight.fightTip).
     this.fightTips = [];
@@ -913,6 +918,7 @@ export class DuiltGame {
   planRefuses(typeId, plan, region) {
     if (this.sandbox) return null;
     const why = this.buildingRefuses(STRUCTURES_BY_ID.get(typeId), region.minX) ?? (this.onMachine(region) ? CLEAR_MACHINE : null);
+    if (overLibrary(this.world?.gen, region, typeId === 'mine' ? 6 : 0)) return 'An old hall stands deep under this spot. Put it about 40 blocks from the middle of your land.';
     // A mine's workings are dug as it goes down (Game.digMineStairs), so its plan alone never passes.
     if (why || typeId === 'mine') return why;
     const laid = new Map(plan.changes.map((c) => [`${c.x},${c.y},${c.z}`, c.next]));
@@ -1648,6 +1654,7 @@ export class DuiltGame {
       freed: this.skyPath.freed.size,
       settled: this.war.settled,
       skyAnswer: this.skyPath.answer,
+      deep: !!librarySite(this.world?.gen),
     };
   }
 
@@ -3454,7 +3461,17 @@ export class DuiltGame {
   eat(itemId = null) {
     const id = itemId ?? this.hunger.bestFoodIn(this.inventory);
     if (!id) return { ok: false, reason: 'You have nothing to eat.' };
-    return this.hunger.eat(this.inventory, id);
+    // UNDER-4: a Zing is eaten for its eyes as much as its food, so a full stomach does not refuse it.
+    const sees = ITEMS_BY_ID.get(id)?.seesDark;
+    if (sees && this.inventory.has(id, 1) && this.hunger.full) {
+      this.inventory.remove(id, 1);
+      this.boosts.p_night = Math.max(this.boosts.p_night ?? 0, sees);
+      return { ok: true, restored: 0, sees };
+    }
+    const r = this.hunger.eat(this.inventory, id);
+    if (!r.ok || !sees) return r;
+    this.boosts.p_night = Math.max(this.boosts.p_night ?? 0, sees);
+    return { ...r, sees };
   }
 
   // ---- persistence ----
@@ -3569,6 +3586,7 @@ export class DuiltGame {
       dehydrators: this.dehydrators.toJSON(), // PLAY-16
       cauldrons: this.cauldrons.toJSON(), // PLAY-19
       pads: this.pads.toJSON(), // PAST-2
+      movers: this.movers.toJSON(), // UNDER-4
       jars: this.jars.toJSON(), // FOOD-5
       shelves: this.shelves.toJSON(), // FOOD-6
       herd: herdToJSON(this.herd),
@@ -3601,6 +3619,7 @@ export class DuiltGame {
       difficulty: this.difficulty,
       dodgeTipTold: this.dodgeTipTold,
       deepAsked: this.deepAsked,
+      tablets: this.tablets,
       fightTips: this.fightTips,
       ageEvents: this.ageEvents.toJSON(),
       purses: { day: this.purses.day, spent: { ...this.purses.spent } },
@@ -3696,6 +3715,7 @@ export class DuiltGame {
     this.dehydrators.loadJSON(data.dehydrators); // PLAY-16
     this.cauldrons.loadJSON(data.cauldrons); // PLAY-19
     this.pads.loadJSON(data.pads);
+    this.movers.loadJSON(data.movers);
     this.jars.loadJSON(data.jars); // FOOD-5
     this.shelves.loadJSON(data.shelves); // FOOD-6
     // Plain records until Game's Mobs takes them in (Mobs.adopt) and gives
@@ -3731,6 +3751,7 @@ export class DuiltGame {
     this.difficulty = difficulty(data.difficulty).id;
     this.dodgeTipTold = data.dodgeTipTold === true;
     this.deepAsked = data.deepAsked === true;
+    this.tablets = Array.isArray(data.tablets) ? [...new Set(data.tablets)].filter((id) => TABLETS_BY_ID.has(id)) : [];
     this.fightTips = Array.isArray(data.fightTips) ? data.fightTips.filter((t) => typeof t === 'string') : [];
     this.ageEvents.loadJSON(data.ageEvents);
     // WORK-1: a save from before the rule has no mark: its buildings run on

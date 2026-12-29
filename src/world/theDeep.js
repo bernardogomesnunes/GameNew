@@ -21,8 +21,8 @@ import { LICHEN_STONE, SUNSTONE_ORE, NIGHTSTONE_ORE } from '../config/blocks.js'
  * from before keeps its rock until its player opens it.
  */
 
-/** What a new world is made with. A world saved with a lower number gets the difference (see deepen.js). */
-export const DEPTHS = 1;
+/** What a new world is made with: 1 the caves, 2 the library and the tablets too, 3 the abandoned mines. A world saved with a lower number gets the difference (see deepen.js). */
+export const DEPTHS = 3;
 /** From one gallery's middle to the next, before each is nudged. */
 export const CELL = 128;
 const NUDGE = 12;
@@ -102,7 +102,7 @@ function findGallery(gen, gx, gz) {
 }
 
 /** How many blocks inside a gallery's wall a column is: below 0 it is in the rock. */
-function insideBy(gen, g, x, z) {
+export function insideBy(gen, g, x, z) {
   const dx = x - g.x, dz = z - g.z;
   const q = Math.hypot((dx * g.cos + dz * g.sin) / g.a, (dz * g.cos - dx * g.sin) / g.b);
   if (q > 1.4) return -99;
@@ -155,6 +155,13 @@ function digTunnel(gen, gx, gz, south) {
       y: Math.round(y0 + (y1 - y0) * smooth(t)), r: TUBE + TUBE_MORE * (0.5 + 0.5 * floor(i / 7 + 40, gx * 13 - gz * 29 + south)) });
   }
   return { points, mouths: [A, B] };
+}
+
+/** Every point of the tunnels of a square and those round it, for whoever builds in the rock beside them. */
+export function tunnelPoints(gen, gx, gz) {
+  const out = [];
+  for (let i = -2; i <= 1; i++) for (let j = -2; j <= 1; j++) for (const south of [0, 1]) out.push(...tunnelAt(gen, gx + i, gz + j, south)?.points ?? []);
+  return out;
 }
 
 /** The tunnel mouths that open into a gallery. */

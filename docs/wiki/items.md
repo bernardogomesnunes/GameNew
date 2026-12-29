@@ -42,6 +42,7 @@ Current item reference, generated from the item registry by `node scripts/update
 | Grape Seeds | Plant it in a Plant Pot: a grape vine in 6 stages over 4 days, with fruit to pick from stage 2 | 100 | — |
 | Raspberry Seeds | Plant it in a Plant Pot: a raspberry bush in 6 stages over 3 days, with fruit to pick from stage 2 | 100 | — |
 | Passion Fruit Seeds | Plant it in a Plant Pot: a passion fruit vine in 6 stages over 4 days, with fruit to pick from stage 2 | 100 | — |
+| Old Seeds | Found in old chests deep under the ground, and now and then in a Zing you pick. Plant it in a Plant Pot | 100 | — |
 | Sapling | Craft from Leaves, or find when breaking leaves — place on soil to grow a tree | 100 | — |
 | Rotten Food | Food left too long. Not to be eaten. Two make one compost on a farm | 100 | — |
 | Broccoli Root | Dug up with a broccoli harvest. A potion ingredient | 100 | — |
@@ -223,6 +224,7 @@ Current item reference, generated from the item registry by `node scripts/update
 | Green Rug | Woven at the workshop, left undyed | 100 | — |
 | Red Glass | Fired from sand, tinted red | 500 | — |
 | Blue Glass | Fired from sand, tinted blue | 500 | — |
+| Lost Ledger | In the last chest of the old mine nearest your land, down in the great caves. A goblin family's name is on the cover, with 212 years of sums inside | 1 | — |
 | Iron Ingot | Smelted at a foundry | 100 | — |
 | Copper Ingot | Smelted at a foundry | 100 | — |
 | Coins | Struck at a foundry, or found in old chests | 500 | — |
@@ -262,6 +264,10 @@ Current item reference, generated from the item registry by `node scripts/update
 | Cauldron | Made by hand from cobblestone and clay. Place it and cook meals of dried mushroom, meat and vegetables | 10 | — |
 | Magic Cauldron | Given by the wizard for his fourth quest. Place it and brew the potions he teaches | 10 | — |
 | Moonwater | Water, a pale mushroom and leaves, brewed in a Magic Cauldron. The base of the wizard's potions | 100 | — |
+| Mover | Made at a workbench from stone, iron and copper | 20 | Slides the blocks in front of it: a wall that opens |
+| Lever | Made at a workbench from a plank, a stone and copper | 20 | Switches every Mover within 6 blocks |
+| Bookcase | Made at a workbench from planks and leather | 500 | — |
+| Secret Lever | Made at a workbench from a bookcase and copper | 20 | A bookcase whose red book is a lever |
 | Teleport Pad | Iris sells it for amber in the Future, or make it at an engineering centre once you have read the Archive | 10 | Set down two and step from one to the other |
 | Training Target | Made at a workbench from planks and string. Hit it with the wand for Magic points; the wizard puts three by his hut | 10 | — |
 | White Table | Built at the workshop — in white wood — keep a Carpentry Saw in your bag | 100 | — |
@@ -286,6 +292,7 @@ Current item reference, generated from the item registry by `node scripts/update
 | Apple | Picked from a forest, or grown on an apple tree in a pot | 50 | Restores 8 hunger |
 | Grapes | Picked from a grape vine in a pot | 50 | Restores 8 hunger |
 | Raspberries | Picked from a raspberry bush in a pot | 50 | Restores 8 hunger |
+| Zing | Picked from a Zing bush in a pot, grown from Old Seeds. Eat one and you see in the dark for 2 minutes | 50 | Restores 6 hunger |
 | Passion Fruit | Picked from a passion fruit vine in a pot | 50 | Restores 8 hunger |
 | Acorn | Dropped by oak leaves | 50 | Restores 1 hunger |
 | Carrots | Harvested from a farm | 50 | Restores 10 hunger |
@@ -312,6 +319,7 @@ Current item reference, generated from the item registry by `node scripts/update
 | Jar of Apple | Apple kept in a Glass Jar: 4 portions, and it keeps 3 times longer. Eating a portion leaves the jar for you to refill | 4 | Restores 8 hunger |
 | Jar of Grapes | Grapes kept in a Glass Jar: 4 portions, and it keeps 3 times longer. Eating a portion leaves the jar for you to refill | 4 | Restores 8 hunger |
 | Jar of Raspberries | Raspberries kept in a Glass Jar: 4 portions, and it keeps 3 times longer. Eating a portion leaves the jar for you to refill | 4 | Restores 8 hunger |
+| Jar of Zing | Zing kept in a Glass Jar: 4 portions, and it keeps 3 times longer. Eating a portion leaves the jar for you to refill | 4 | Restores 6 hunger |
 | Jar of Passion Fruit | Passion Fruit kept in a Glass Jar: 4 portions, and it keeps 3 times longer. Eating a portion leaves the jar for you to refill | 4 | Restores 8 hunger |
 | Jar of Acorn | Acorn kept in a Glass Jar: 4 portions, and it keeps 3 times longer. Eating a portion leaves the jar for you to refill | 4 | Restores 1 hunger |
 | Jar of Carrots | Carrots kept in a Glass Jar: 4 portions, and it keeps 3 times longer. Eating a portion leaves the jar for you to refill | 4 | Restores 10 hunger |
@@ -366,6 +374,7 @@ Current item reference, generated from the item registry by `node scripts/update
 | Carpentry Mallet | An old loose mallet. Joints are made at a placed Joinery Bench now — reusable; keep it in your bag | 1 | — |
 | Weapon Mold | Shapes a weapon before forging — reusable; keep it in your bag | 1 | — |
 | Stone Axe | Crafted from wood and stone | 1 | 120 durability; Cutting trees quickly |
+| Stone Hoe | Crafted from wood and stone | 1 | 120 durability; Tap turf or dirt to turn the soil for seeds |
 | Stone Pickaxe | Crafted from wood and stone | 1 | 120 durability; Mining stone quickly |
 | Stone Shovel | Crafted from wood and stone | 1 | 120 durability; Digging dirt and sand quickly |
 | Stone Hammer | Crafted from wood and stone | 1 | 120 durability; Working at the forge and the joinery bench |

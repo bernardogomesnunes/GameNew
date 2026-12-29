@@ -11,7 +11,7 @@ import { clearPlan, clearCells, cellBounds } from '../tools/ClearTool.js';
 import { HATCH_DAYS } from '../duilt/DuiltGame.js';
 import { soundOf } from '../audio/Sound.js';
 import { STRUCTURES_BY_ID } from '../config/structures.js';
-import { AMBER_LOG, TELEPORT_PAD, AIR, WATER, BLOCKS_BY_ID, logOnFace, materialOf, isFlowing, turns, turned, doorPart, doorBlock, mirrored, isChest, isCatapult, isFluid, trapdoorOnFace, slabOnFace, slabMerge, panelOnFace, stationOf, pairPart, pairOther, isPainting, isShelf, SHELF, CHISELLED, STORAGE_CONTROLLER, STORAGE_INTERFACE, EGG_DRAGON } from '../config/blocks.js';
+import { isLever, isMover, leverOnFace, LEVER, AMBER_LOG, TELEPORT_PAD, AIR, WATER, BLOCKS_BY_ID, logOnFace, materialOf, isFlowing, turns, turned, doorPart, doorBlock, mirrored, isChest, isCatapult, isFluid, trapdoorOnFace, slabOnFace, slabMerge, panelOnFace, stationOf, pairPart, pairOther, isPainting, isShelf, SHELF, CHISELLED, STORAGE_CONTROLLER, STORAGE_INTERFACE, EGG_DRAGON } from '../config/blocks.js';
 import { FINAL_AGE } from '../config/ages.js';
 import { SAPLING, SAPLING_GROUND } from '../duilt/Saplings.js';
 import { mushyOf } from '../duilt/MushyLogs.js';
@@ -399,6 +399,7 @@ export function stampRoof() {
     });
     return false;
   }
+  if (isLever(hit.block)) return; // UNDER-4: thrown, not built against
   const type = this.selectedBlockId;
   const availability = this.blockAvailability(type);
   if (!availability.ok) {
@@ -783,7 +784,14 @@ export function placeBlock() {
   // A log lies along the face it's put against, a trapdoor sits on it, a
   // slab goes in the half you pointed at (blocks.js logOnFace,
   // trapdoorOnFace, slabOnFace).
-  const held = panelOnFace(slabOnFace(trapdoorOnFace(logOnFace(this.placedBlock(type), hit.normal), hit.normal), hit.normal, upFace), hit.normal);
+  // UNDER-4: a Mover pushes the block it is put against; a lever sits on the face it is put on.
+  const wet = isFluid(hit.block);
+  const lever = type === LEVER ? (wet ? LEVER : leverOnFace(hit.normal)) : null;
+  if (type === LEVER && !lever) {
+    this.ui.toast({ kind: 'xp', title: 'A lever goes on a wall or a floor' });
+    return;
+  }
+  const held = isMover(type) ? this.moverAgainst(wet ? null : hit.normal) : lever ?? panelOnFace(slabOnFace(trapdoorOnFace(logOnFace(this.placedBlock(type), hit.normal), hit.normal), hit.normal, upFace), hit.normal);
   const door = doorPart(held);
   // A bed or a tent: one thing in two blocks (blocks.js PAIRS).
   const pair = pairPart(held);
@@ -864,6 +872,26 @@ export function placeBlock() {
     this.duilt.layEgg(c.x, c.y, c.z, EGG_TYPE[c.next]);
     this.ui.toast({ kind: 'challenge', title: 'An egg, set down', body: `It hatches in ${HATCH_DAYS} days — tame, and yours.` });
   }
+}
+
+// UNDER-4: what a hoe turns into soil: turf, dirt and a forest's floor.
+const TILLED = new Set([1, 2, 147]);
+/** Whether a hoe can turn the block pointed at: ground with nothing standing on it. */
+export function tills(world, hit) {
+  if (!hit || !TILLED.has(hit.block)) return false;
+  return world.getBlock(hit.x, hit.y + 1, hit.z) === AIR;
+}
+
+/** Place with a hoe in hand: the turf or dirt you point at is turned, ready for a seed. One use of the hoe. */
+export function tillSoil() {
+  const hit = this.raycast();
+  if (!tills(this.world, hit)) {
+    this.ui.toast({ kind: 'xp', title: 'Nothing to turn here', body: 'Point at turf or dirt with nothing on top of it' });
+    return;
+  }
+  const change = { x: hit.x, y: hit.y, z: hit.z, prev: hit.block, next: FARMLAND };
+  if (!this.applyChanges([change], { chargeResources: false, gather: false })) return;
+  if (this.duilt?.inventory.useTool('hoe') === 'worn') this.ui.toast({ kind: 'xp', title: `${itemName('hoe')} broke`, body: 'Worn out. Make another' });
 }
 
 /** What a Mushy Log under the crosshair says: how long until it is covered (PLAY-15). */
@@ -950,7 +978,10 @@ export function pickFruitPlant(x, y, z) {
   fp.markPicked(rec, today);
   const changes = fp.grow(this.world, today);
   if (changes.length) this.remeshDirty?.();
+  // UNDER-4: a seed no shop sells turns up now and then in what you pick (`seedAgain`).
+  const seed = spec.seedAgain && rand() < spec.seedAgain ? spec.seed : null;
   const gained = this.duilt.collect({ [spec.fruit]: n });
+  if (seed && Object.values(this.duilt.collect({ [seed]: 1 })).length) this.ui?.toast({ kind: 'challenge', title: 'Old Seeds in one of them', body: 'Plant them in another pot' });
   const got = Object.values(gained).reduce((a, b) => a + b, 0);
   this.ui?.toast({ kind: 'xp', title: `Picked ${got || n} ${itemName(spec.fruit).toLowerCase()}`, body: `Stage ${stage} of ${STAGES} · more fruit in ${REGROW_HOURS} h` });
   return true;
@@ -1174,6 +1205,7 @@ export function applyChanges(changes, { viaSymmetry = false, chargeResources = t
           ? { kind: 'achievement', title: 'The pads are joined', body: 'Stand on one and you come out on the other.' }
           : { kind: 'challenge', title: 'One pad down', body: 'Set down another, as far off as you like, and the two join.' });
       } else if (c.prev === TELEPORT_PAD && c.next !== TELEPORT_PAD) this.duilt.pads.remove(c.x, c.y, c.z);
+      if (isMover(c.prev) || isMover(c.next)) this.moversChanged([c]); // UNDER-4
       if (isChest(c.next) && !isChest(c.prev)) this.duilt.chestAt(c.x, c.y, c.z);
       else if (isChest(c.prev) && !isChest(c.next)) this.duilt.removeChest(c.x, c.y, c.z);
       const was = cropOf(c.prev), is = cropOf(c.next);

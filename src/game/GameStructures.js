@@ -18,7 +18,7 @@ import { CELLAR_DEPTH } from '../config/food.js';
 import { miniGames } from './miniGames.js';
 import { tavernUnlocked, lockedText } from '../config/tavern.js';
 import { ITEMS_BY_ID, BARE_HANDS } from '../config/items.js';
-import { AIR, WATER, quarterTurned, doorPart, doorBlock, isTrapdoor, isOpenTrapdoor, swungTrapdoor, isGate, isOpenGate, swungGate } from '../config/blocks.js';
+import { isMover, AIR, WATER, quarterTurned, doorPart, doorBlock, isTrapdoor, isOpenTrapdoor, swungTrapdoor, isGate, isOpenGate, swungGate } from '../config/blocks.js';
 
 // The column claim tool — see beginClaimColumn. The height always grows up
 // from the block you're pointing at, never down, so a claim never reaches
@@ -565,6 +565,8 @@ export function endMove() {
 
 export function openClaim() {
   if (!this.duilt) return;
+  // UNDER-4: a Mover asks how far to push, whatever it stands in.
+  if (this.hoverHit && isMover(this.hoverHit.block)) return void this.openMover(this.hoverHit);
 
   // Pointing at something you already claimed asks a different question —
   // not "what is this?" but "what do I want to do with it?".

@@ -10,7 +10,7 @@ import { FARM_ITEMS } from './crops.js';
  */
 export const KEEP_DAYS = {
   raw_meat: 3, milk: 3, lettuce: 3, raspberry: 3, mushroom_soup: 3,
-  cooked_meat: 4, grape: 4, passion_fruit: 4, zucchini: 4, broccoli: 4,
+  cooked_meat: 4, grape: 4, passion_fruit: 4, zing: 6, zucchini: 4, broccoli: 4,
   hunters_stew: 4, forest_broth: 4,
   carrot_stew: 4, potato_stew: 4, cabbage_stew: 4, pepper_stew: 4, zucchini_stew: 4, broccoli_stew: 4,
   pepper: 5, mushroom_dumplings: 5,
@@ -40,7 +40,7 @@ export function isCereal(id) {
 
 /** What a granary keeps as long as a cellar does: fruit and cereal (FOOD-9). */
 export function granaryKeeps(id) {
-  return FRUITS.includes(id) || isCereal(id);
+  return FRUITS.includes(id) || id === 'zing' || isCereal(id);
 }
 
 /** What a granary takes in: everything a farm grows, plus fruit and cereal (FOOD-9). */

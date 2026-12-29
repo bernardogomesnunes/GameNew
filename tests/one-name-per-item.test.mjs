@@ -7,7 +7,7 @@ import { BLOCKS_BY_ID } from '../src/config/blocks.js';
 
 // A block that is the item itself carries the item's name. Seeds and the plant
 // they grow into, and an ore and the gem it gives, are different things.
-const DIFFERENT_THINGS = /^seeds_|^(sunstone|nightstone)$/;
+const DIFFERENT_THINGS = /^seeds_|^(old_seeds|sunstone|nightstone)$/;
 const clash = ITEMS.filter((i) => i.block != null && !DIFFERENT_THINGS.test(i.id))
   .filter((i) => BLOCKS_BY_ID.get(i.block) && BLOCKS_BY_ID.get(i.block).name !== i.name)
   .map((i) => `${i.id}: "${i.name}" / block "${BLOCKS_BY_ID.get(i.block).name}"`);

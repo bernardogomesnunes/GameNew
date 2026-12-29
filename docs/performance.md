@@ -67,6 +67,11 @@ unchanged. The added slope caps are 13,500 surface triangles, 11.5 MB and 45
 meshes. Forest, cave, settlement and browser caps remain unchanged. This
 rebaseline accounts for intentional terrain changes and retains both windows.
 
+The settlement's mesh cap went from 37 to 45 with the library under the start
+(43 measured). Props and roofs in a sealed cave are now meshes of their own,
+drawn only near the player, so they add to the count and leave the settlement's
+surface triangles at 9,420.
+
 These are small representative windows, not whole-view-distance guarantees.
 The Node report includes all deep geometry; the browser also checks how much is
 actually submitted from its two camera positions. Times are reported rather

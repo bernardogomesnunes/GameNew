@@ -59,6 +59,12 @@ export function blockTextureArray() {
     // Shaped blocks (slabs, stairs, roof tiles, props) are drawn in their
     // plain colour, so they need no layer of their own.
     if (!recipe || spec.shape) continue;
+    // UNDER-4: a Mover's six ways share the tiles of the first.
+    if (spec.push) {
+      layerOf.set(spec.id, layerOf.get(spec.stateOf));
+      topOf.set(spec.id, topOf.get(spec.stateOf));
+      continue;
+    }
     layerOf.set(spec.id, tiles.length);
     tiles.push(tileFor(spec.id));
     // A block whose top and bottom aren't its sides — a log's cut ends.
@@ -235,6 +241,8 @@ function paint(recipe, spec, salt) {
   else if (recipe.ore) spots(c, recipe, salt, depth);
   if (recipe.hide != null) hide(c, recipe, spec);
   if (recipe.lump != null) lump(c, recipe, salt, spec);
+  if (recipe.rim) rim(c, recipe, spec);
+  if (recipe.books) books(c, recipe, spec);
   if (recipe.cracks) cracks(c, recipe, salt, depth);
   if (recipe.marks) marks(c, recipe, salt, depth);
   // A fine grain over everything, much quieter than it was (asked for
@@ -991,6 +999,73 @@ function lump(c, recipe, salt, spec) {
     for (let k = 0; k < 3; k++) c.T[at(x, y) * 3 + k] = tone[k] / Math.max(24, base[k]);
     c.L[at(x, y)] = 1;
   });
+}
+
+/** One pixel in a colour of its own, whatever the block's. */
+function paintPixel(c, x, y, rgb, base, k = 1) {
+  for (let ch = 0; ch < 3; ch++) c.T[at(x, y) * 3 + ch] = rgb[ch] / Math.max(24, base[ch]);
+  c.L[at(x, y)] = k;
+}
+
+/**
+ * UNDER-4: the Mover's metal rim, `width` pixels round the face in `color`,
+ * lit from the top left, a dark line inside it and a rivet in each corner.
+ * With `plate`, a square plate in the middle as well: the face that pushes.
+ */
+function rim(c, recipe, spec) {
+  const { width, color, plate: size = 0 } = recipe.rim, n = TILE, metal = rgbOf(color), base = rgbOf(spec?.color ?? 0xffffff);
+  each((x, y) => {
+    const top = n - 1 - y, right = n - 1 - x, e = Math.min(x, y, top, right);
+    const lit = Math.min(top, x) <= Math.min(y, right);
+    const patina = 0.94 + 0.12 * hash01(x >> 1, y >> 1, 646);
+    if (e < width) {
+      const rivet = Math.max(Math.min(x, right), Math.min(y, top)) < width && (e === 1 || e === 2);
+      paintPixel(c, x, y, metal, base, (e === 0 ? 0.72 : e === width - 1 ? (lit ? 0.86 : 0.66) : lit ? 1.16 : 0.92) * patina * (rivet ? 1.2 : 1));
+      lift(c, x, y, 1);
+      return;
+    }
+    if (e === width) { shade(c, x, y, 0.62); lift(c, x, y, 0.1); return; }
+    const d = Math.max(Math.abs(x - (n - 1) / 2), Math.abs(y - (n - 1) / 2));
+    if (d > size) { if (size && d < size + 1.5) shade(c, x, y, 0.6); return; }
+    const edgeLit = Math.min(n - 1 - y, x) <= Math.min(y, n - 1 - x), rimmed = d > size - 1.5;
+    const ring = d > size - 5 && d < size - 3.4;
+    paintPixel(c, x, y, metal, base, (rimmed ? (edgeLit ? 1.22 : 0.74) : ring ? (edgeLit ? 0.76 : 1.12) : 1) * patina);
+    lift(c, x, y, 1);
+  });
+}
+
+/**
+ * UNDER-4: two shelves of books in a wooden case. `books` lists the spines'
+ * colours. With `secret`, the book in the middle of the upper shelf is that colour.
+ */
+function books(c, recipe, spec) {
+  const n = TILE, base = rgbOf(spec?.color ?? 0xffffff), salt = 657;
+  const wood = rgbOf(recipe.wood), back = rgbOf(0x3b2a20), gold = rgbOf(0xd9b25a), spines = recipe.books.map(rgbOf);
+  each((x, y) => {
+    const board = y < 2 || y >= n - 2 || y === 15 || y === 16, post = x < 2 || x >= n - 2;
+    const grain = 0.95 + 0.1 * hash01(board ? x >> 2 : x, board ? y : y >> 2, salt + 5);
+    if (board || post) paintPixel(c, x, y, wood, base, grain * (board ? (y === n - 1 || y === 16 || y === 1 ? 1.16 : 0.84) : x === 0 || x === n - 2 ? 1.1 : 0.84));
+    else paintPixel(c, x, y, back, base, 1);
+    lift(c, x, y, board || post ? 1 : 0);
+  });
+  for (const row of [0, 1]) {
+    const foot = row ? 17 : 2;
+    for (let x = 2, b = 0; x < n - 2; b++) {
+      const roll = hash01(b, row, salt), left = n - 2 - x;
+      const secret = recipe.secret && row === 1 && x >= 14 && x <= 17;
+      let w = roll < 0.3 ? 2 : roll < 0.75 ? 3 : 4;
+      if (left - w < 2) w = left;
+      if (hash01(b, row + 7, salt) < 0.1 && !secret) { x += 1; continue; }
+      const tall = 9 + Math.floor(hash01(b, row + 3, salt) * 4), rgb = spines[Math.floor(hash01(b, row + 11, salt) * spines.length)];
+      for (let i = 0; i < w; i++) for (let j = 0; j < tall; j++) {
+        const band = (j === 2 || j === tall - 3) && w > 2;
+        const k = i === 0 ? 1.14 : i === w - 1 ? 0.78 : 1;
+        paintPixel(c, x + i, foot + j, band ? gold : secret ? rgbOf(recipe.secret) : rgb, base, k * (j === tall - 1 ? 1.1 : 1));
+        lift(c, x + i, foot + j, 0.6);
+      }
+      x += w;
+    }
+  }
 }
 
 /** Spots on a mushroom's cap: `ore` rounded lumps, coloured by the multiplier `nugget`. */

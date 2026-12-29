@@ -15,7 +15,8 @@ import { newXp, loadXp, gain as xpGain, statsFor, buildingBonuses, attackOf, wea
 import { DEFENCE } from '../config/levels.js';
 
 /** Everything edible, least nourishing first — what settlers work down through. */
-const FOODS = ITEMS.filter((i) => i.kind === 'food').sort(foodOrder);
+// A Zing (UNDER-4) is left for you.
+const FOODS = ITEMS.filter((i) => i.kind === 'food' && !i.seesDark).sort(foodOrder);
 
 /**
  * The population: who has moved in, where they sleep, and what they work on.

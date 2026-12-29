@@ -94,6 +94,10 @@ Generated from the current recipe registry by `node scripts/update-wiki.mjs`. Co
 | Iron Hammer → 1 Iron Hammer | 1 Oak Log, 2 Iron Ingot | — | 5 | — |
 | Cart → 1 Cart | 16 Oak Planks, 4 Oak Log | — | 3 | — |
 | Dinosaur Whistle → 1 Dinosaur Whistle | 2 Hide, 2 String | — | 11 | — |
+| Mover → 1 Mover | 6 Stone, 2 Iron Ingot, 1 Copper Ingot | — | 5 | — |
+| Lever → 2 Lever | 1 Oak Planks, 1 Stone, 1 Copper Ingot | — | 5 | — |
+| Secret Lever → 1 Secret Lever | 1 Bookcase, 1 Copper Ingot | — | 5 | — |
+| Bookcase → 2 Bookcase | 4 Oak Planks, 1 Leather | — | 4 | — |
 | Rope → 2 Rope | 4 String, 1 Hide | — | 11 | — |
 | Amber Block → 1 Amber Block | 4 Amber | — | 11 | — |
 | Amber → 4 Amber | 1 Amber Block | — | 11 | — |
@@ -198,6 +202,7 @@ Generated from the current recipe registry by `node scripts/update-wiki.mjs`. Co
 | Turn soil → 1 Turned Soil | 1 Dirt | — | 1 | — |
 | Sapling → 1 Sapling | 4 Leaves | — | 1 | — |
 | Planks → 2 Oak Planks | 1 Oak Log | — | 1 | — |
+| Stone Hoe → 1 Stone Hoe | 2 Oak Log, 2 Stone | — | 1 | — |
 | Plank Slab → 2 Plank Slab | 1 Oak Planks | — | 1 | — |
 | Plank Stairs → 1 Plank Stairs | 1 Oak Planks | — | 1 | — |
 | Chest → 1 Chest | 6 Oak Planks | — | 1 | — |
