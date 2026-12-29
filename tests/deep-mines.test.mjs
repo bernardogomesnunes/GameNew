@@ -2,6 +2,7 @@
 import { ChunkGen, WORLD_HEIGHT } from '../src/world/ChunkGen.js';
 import { DEPTHS, galleryAt } from '../src/world/theDeep.js';
 import { mineOf, mineChest, MINES_DEPTHS } from '../src/world/deepMines.js';
+import { overTown, townSite } from '../src/world/townSite.js';
 import { World } from '../src/world/World.js';
 import { LOOT, lootFor } from '../src/duilt/Loot.js';
 import { isChest, isFluid, shapeOf } from '../src/config/blocks.js';
@@ -10,6 +11,13 @@ import { ITEMS_BY_ID } from '../src/config/items.js';
 let p = 0, f = 0;
 const ok = (n, c, more = '') => { if (c) p++; else { f++; console.log('FAIL', n, more); } };
 const STEP = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+
+// The goblins' town (UNDER-6) is not dug yet, but its place is kept: no mine stands in it.
+for (let seed = 1; seed <= 24; seed++) {
+  const gen = new ChunkGen({ seed, height: WORLD_HEIGHT, homeX: 0, homeZ: 0, depths: DEPTHS }), t = townSite(gen, 0, 0), m = mineOf(gen, 0, 0);
+  ok(`${seed}: there is a place for a town, 48 to 80 blocks out`, t && Math.max(Math.abs(t.x), Math.abs(t.z)) >= 46 && Math.max(Math.abs(t.x), Math.abs(t.z)) <= 80);
+  ok(`${seed}: and the first mine is clear of it`, m && !overTown(t, m.x - 5, m.z - 5, m.x + 5, m.z + 5));
+}
 
 let found = 0;
 for (const seed of [71823, 5, 99, 4242]) {

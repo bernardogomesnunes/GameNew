@@ -157,6 +157,13 @@ function digTunnel(gen, gx, gz, south) {
   return { points, mouths: [A, B] };
 }
 
+/** Every point of the tunnels of a square and those round it, for whoever builds in the rock beside them. */
+export function tunnelPoints(gen, gx, gz) {
+  const out = [];
+  for (let i = -2; i <= 1; i++) for (let j = -2; j <= 1; j++) for (const south of [0, 1]) out.push(...tunnelAt(gen, gx + i, gz + j, south)?.points ?? []);
+  return out;
+}
+
 /** The tunnel mouths that open into a gallery. */
 function mouthsOf(gen, g) {
   if (g.mouths) return g.mouths;

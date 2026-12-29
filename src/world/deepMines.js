@@ -1,5 +1,6 @@
 import { hash01 } from './ChunkGen.js';
 import { galleryAt, insideBy } from './theDeep.js';
+import { overTown, townSite } from './townSite.js';
 import { turned } from '../config/blocks.js';
 
 /**
@@ -37,14 +38,17 @@ function findMine(gen, g) {
   const roll = (salt) => hash01(g.gx * 7 + 3, g.gz * 5 + 1, gen.seed ^ salt);
   if (!g.home && roll(0x91d) > ONE_IN) return null;
   // Between two of the tunnels, which leave to the four sides.
-  const corner = Math.floor(roll(0x92e) * 4);
+  const corner = Math.floor(roll(0x92e) * 4), town = townSite(gen, g.gx, g.gz);
   for (let i = 0; i < 4; i++) {
     const turn = Math.PI / 4 + ((corner + i) & 3) * Math.PI / 2, ux = Math.cos(turn), uz = Math.sin(turn);
     let r = 14;
     while (r < g.a * 1.35 && insideBy(gen, g, g.x + ux * (r + 1), g.z + uz * (r + 1)) > 2) r++;
     if (g.home && r < 36) continue;
     const dir = roll(0x93f) < 0.5 ? (ux > 0 ? 1 : 3) : (uz > 0 ? 2 : 0);
-    return { x: Math.round(g.x + ux * r), z: Math.round(g.z + uz * r), y: g.floor + 1, dir, home: g.home, gx: g.gx, gz: g.gz };
+    const x = Math.round(g.x + ux * r), z = Math.round(g.z + uz * r), [fx, fz] = STEP[dir], wide = 14;
+    // The goblins' town has the first pick of the walls.
+    if (overTown(town, x - fx * JETTY - fz * wide, z - fz * JETTY - fx * wide, x + fx * (LONG + 9) + fz * wide, z + fz * (LONG + 9) + fx * wide)) continue;
+    return { x, z, y: g.floor + 1, dir, home: g.home, gx: g.gx, gz: g.gz };
   }
   return null;
 }
