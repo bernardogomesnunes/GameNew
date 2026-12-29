@@ -1,8 +1,7 @@
 import { AIR, FACING_STEP, FROST_LAYER, blockName, isFluid, isLava, isLavaFlow, isSystemBlock } from '../config/blocks.js';
-import { stackLimit } from '../config/items.js';
 import { STRUCTURES_BY_ID } from '../config/structures.js';
 import { Inventory } from '../items/Inventory.js';
-import { oldPlaceIn } from '../world/oldPlaces.js';
+import { oldPlaceIn, oldPlaceName } from '../world/oldPlaces.js';
 
 /**
  * UNDER-7: the Mining Drill, a machine that digs a tunnel by itself. Owner:
@@ -28,6 +27,8 @@ export const DRILL_SIZES = {
 /** Blocks one coal is good for. */
 export const COAL_BLOCKS = 25;
 export const DRILL_SLOTS = 18;
+/** The most coal its slot holds, the same as a steam engine's bunker. */
+export const COAL_MAX = 64;
 /** Seconds a step takes when there is only air ahead: it just rolls on. */
 export const AIR_SECONDS = 2;
 /** The most drills one world holds. */
@@ -87,7 +88,9 @@ export function drillAt(d) {
 /** One line for why it stands still. */
 export function drillLine(why) {
   switch (why?.code) {
-    case 'claimed': case 'place': case 'built': return `${why.name} is ahead`;
+    case 'claimed': return `${STRUCTURES_BY_ID.get(why.of)?.name ?? 'A building'} is ahead`;
+    case 'place': return `${oldPlaceName(why.of)} is ahead`;
+    case 'built': return `${blockName(Number(why.of))} is ahead`;
     case 'plan': return 'A building you planned is ahead';
     case 'made': return 'Something you built is ahead';
     case 'drill': return 'Another Mining Drill is ahead';
@@ -113,23 +116,23 @@ export function fits(store, goods) {
 
 /**
  * What the next step would do, or why it may not be done.
- * { cells: [{ x, y, z, id }], cost, seconds } or { why: { code, name } }.
+ * { cells: [{ x, y, z, id }], cost, seconds } or { why: { code, of } }.
  * `duilt` answers for the buildings, the plans and the border.
  */
 export function planStep(world, duilt, d) {
   const [s0, s1] = spread(d.size), top = d.size - 1, a = d.cut;
-  const stop = (code, name) => ({ why: { code, ...(name ? { name } : {}) } });
+  const stop = (code, of = null) => ({ why: { code, ...(of !== null ? { of } : {}) } }); // `of`: which building, block or place
   if (d.y < 2) return stop('bottom');
   if (d.y + d.size >= world.height) return stop('top');
 
   // Whole places first: a claimed building, a plan, another drill, a place the world came with.
   const near = boxOf(d, a, a + 1, s0 - 1, s1 + 1, -1, top + 1);
   const claimed = duilt?.structures.list().find((s) => meets(near, s.region));
-  if (claimed) return stop('claimed', STRUCTURES_BY_ID.get(claimed.type)?.name ?? 'A building');
+  if (claimed) return stop('claimed', claimed.type);
   if (duilt?.waiting.some((w) => meets(near, w.region)) || duilt?.jobs.builds.some((b) => b.state === 'queued' && b.region && meets(near, b.region))) return stop('plan');
   if (duilt?.drills.list.some((o) => o !== d && meets(near, bodyBox(o)))) return stop('drill');
   const old = oldPlaceIn(world.gen, near);
-  if (old) return stop('place', old.name);
+  if (old) return stop('place', old);
 
   // Then every block of the layer, and one block round it.
   const cells = [];
@@ -145,7 +148,7 @@ export function planStep(world, duilt, d) {
       const mine = own && up <= top;
       if (id === FROST_LAYER) continue; // a potion's, and it melts by itself
       if (isSystemBlock(id)) return stop('hard');
-      if (!NATURAL.has(id)) return stop('built', blockName(id));
+      if (!NATURAL.has(id)) return stop('built', id);
       if (WALLING.has(id) && world.gen?.heightAt) {
         ground ??= world.gen.heightAt(c.x, c.z);
         if (c.y >= ground) return stop('made');
@@ -160,7 +163,7 @@ export function planStep(world, duilt, d) {
     for (let side = -1; side <= 1; side++) {
       for (let up = 0; up < BODY_TALL; up++) {
         const c = cellOf(d, FIRST, side, up);
-        if (world.isCollidable(c.x, c.y, c.z)) return stop('built', blockName(world.getBlock(c.x, c.y, c.z)));
+        if (world.isCollidable(c.x, c.y, c.z)) return stop('built', world.getBlock(c.x, c.y, c.z));
       }
       const c = cellOf(d, FIRST, side);
       if (world.isCollidable(c.x, c.y - 1, c.z) || world.isCollidable(c.x, c.y - 2, c.z)) held++;
@@ -190,8 +193,6 @@ export class Drills {
     return store;
   }
 
-  /** The most coal its slot holds. */
-  get coalMax() { return stackLimit('coal'); }
 
   /** Sets one down with the last one's settings. Returns the record. */
   place(x, y, z, facing = 0) {
@@ -306,9 +307,9 @@ export class Drills {
       const size = DRILL_SIZES[r.s] ? r.s : 5;
       this.list.push({
         id: this.nextId++, x: r.x, y: r.y, z: r.z, facing: whole(r.f, 3), size, running: !!r.on,
-        coal: whole(r.coal, this.coalMax), fuel: whole(r.fuel, COAL_BLOCKS), t: Math.max(0, Math.min(DRILL_SIZES[size].seconds, Number(r.t) || 0)),
+        coal: whole(r.coal, COAL_MAX), fuel: whole(r.fuel, COAL_BLOCKS), t: Math.max(0, Math.min(DRILL_SIZES[size].seconds, Number(r.t) || 0)),
         cut: Math.max(FIRST, Math.min(FACE, whole(r.cut, FACE))), store: this.makeStore(r.store),
-        why: r.why?.code ? { code: String(r.why.code), ...(r.why.name ? { name: String(r.why.name) } : {}) } : null, told: !r.on, plan: null,
+        why: r.why?.code ? { code: String(r.why.code), ...(['string', 'number'].includes(typeof r.why.of) ? { of: r.why.of } : {}) } : null, told: !r.on, plan: null,
       });
     }
   }

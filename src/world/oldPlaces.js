@@ -14,7 +14,7 @@ import { FLOOR as SKY_FLOOR, SKY_REACH, skyAt } from './skyKingdom.js';
  * (duilt/Drills.js).
  *
  * `box` is { minX, maxX, minY, maxY, minZ, maxZ }, all inclusive. Returns
- * { kind, name } or null. Every place is asked for by its own site function,
+ * its kind (see oldPlaceName) or null. Every place is asked for by its own site function,
  * so a place that moves in the generator moves here too.
  */
 const meets = (a, b) => a.minX <= b.maxX && a.maxX >= b.minX && a.minY <= b.maxY && a.maxY >= b.minY && a.minZ <= b.maxZ && a.maxZ >= b.minZ;
@@ -42,41 +42,49 @@ function overLibrary(gen, box) {
   return !!at && meets(box, { minX: at.x + b.minX, maxX: at.x + b.maxX, minZ: at.z + b.minZ, maxZ: at.z + b.maxZ, minY: at.y - 4, maxY: at.roof + 8 });
 }
 
-function overTownBox(gen, box) {
+function overTown(gen, box) {
   const mx = (box.minX + box.maxX) >> 1, mz = (box.minZ + box.maxZ) >> 1;
-  const t = townNear(gen, mx, mz, { more: 24 });
+  const t = townNear(gen, mx, mz, { more: 60 });
   if (!t) return false;
-  const [ax, az] = fromTown(t, -8, -HALF), [bx, bz] = fromTown(t, DEEP, HALF);
+  // Its rooms, with the rock between them, as one.
+  const [ax, az] = fromTown(t, -8, -HALF - 2), [bx, bz] = fromTown(t, DEEP + 2, HALF + 2);
   if (meets(box, { minX: Math.min(ax, bx), maxX: Math.max(ax, bx), minZ: Math.min(az, bz), maxZ: Math.max(az, bz), minY: t.y - 2, maxY: t.y + HIGH })) return true;
-  // The boardwalk over the lake, chunk by chunk.
+  // Its boardwalk over the lake, chunk by chunk: x, y, z, block, how.
   const { walk } = townPlan(gen, t);
   for (let cx = box.minX >> 4; cx <= box.maxX >> 4; cx++) for (let cz = box.minZ >> 4; cz <= box.maxZ >> 4; cz++) {
-    for (const [x, y, z] of walk.get(`${cx},${cz}`) ?? []) if (x >= box.minX && x <= box.maxX && y >= box.minY && y <= box.maxY && z >= box.minZ && z <= box.maxZ) return true;
+    const list = walk.get(`${cx},${cz}`) ?? [];
+    for (let i = 0; i < list.length; i += 5) {
+      const x = list[i], y = list[i + 1], z = list[i + 2];
+      if (x >= box.minX && x <= box.maxX && y >= box.minY && y <= box.maxY && z >= box.minZ && z <= box.maxZ) return true;
+    }
   }
   return false;
 }
 
 export function oldPlaceIn(gen, box) {
   if (!gen?.biomes) return null;
-  if (overLibrary(gen, box)) return { kind: 'library', name: 'The old library' };
+  if (overLibrary(gen, box)) return 'library';
   for (const t of tabletsIn(gen)) {
     if (t.floor == null) continue; // the traveller's own stands in the library
-    if (meets(box, { minX: t.x - 7, maxX: t.x + 7, minZ: t.z - 7, maxZ: t.z + 7, minY: t.floor - 1, maxY: t.floor + 9 })) return { kind: 'tablet', name: 'A tablet' };
+    if (meets(box, { minX: t.x - 7, maxX: t.x + 7, minZ: t.z - 7, maxZ: t.z + 7, minY: t.floor - 1, maxY: t.floor + 9 })) return 'tablet';
   }
-  if (overTownBox(gen, box)) return { kind: 'town', name: 'A goblin town' };
-  if (mineBoxesNear(gen, box).some((b) => meets(box, b))) return { kind: 'mine', name: 'An abandoned mine' };
+  if (overTown(gen, box)) return 'town';
+  if (mineBoxesNear(gen, box).some((b) => meets(box, b))) return 'mine';
   const ruin = deepCaveSite(gen, box.minX, box.minZ) ?? deepCaveSite(gen, box.maxX, box.maxZ);
-  if (ruin && meets(box, { minX: ruin.x - 10, maxX: ruin.x + 10, minZ: ruin.z - 8, maxZ: ruin.z + 8, minY: ruin.y - 1, maxY: ruin.y + 10 })) return { kind: 'ruin', name: 'An old ruin' };
+  if (ruin && meets(box, { minX: ruin.x - 10, maxX: ruin.x + 10, minZ: ruin.z - 8, maxZ: ruin.z + 8, minY: ruin.y - 1, maxY: ruin.y + 10 })) return 'ruin';
   for (const p of [...landmarksFor(gen), ...rivalSites(gen)]) {
     if (p.x + p.half < box.minX || p.x - p.half > box.maxX || p.z + p.half < box.minZ || p.z - p.half > box.maxZ) continue;
-    if (meets(box, footprint(p))) return { kind: p.kind ?? 'city', name: PLACE[p.kind] ?? 'An old place' };
+    if (meets(box, footprint(p))) return p.kind ?? 'city';
   }
   const sky = box.maxY >= SKY_FLOOR - 24 ? skyAt(gen) : null;
-  if (sky && Math.hypot((box.minX + box.maxX) / 2 - sky.x, (box.minZ + box.maxZ) / 2 - sky.z) < SKY_REACH) return { kind: 'sky', name: 'An old place' };
+  if (sky && Math.hypot((box.minX + box.maxX) / 2 - sky.x, (box.minZ + box.maxZ) / 2 - sky.z) < SKY_REACH) return 'sky';
   return null;
 }
 
+/** What a kind of place is called. */
+export const oldPlaceName = (kind) => PLACE[kind] ?? 'An old place';
 const PLACE = {
+  library: 'The old library', tablet: 'A tablet', town: 'A goblin town',
   ruin: 'An old ruin', ruined_temple: 'A forgotten temple', mine: 'An abandoned mine', monument: 'A monument',
   ruined_city: 'An abandoned city', city: 'A city', hermit: 'The hermit\'s hut', camp: 'A bandit camp',
 };

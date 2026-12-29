@@ -49,6 +49,41 @@ You need to build an Engineering Centre first, and study engineering at a Univer
 
 In Creative a train needs no engine item and its fire never goes out.
 
+## Mining Drill
+
+A machine that digs a tunnel by itself and keeps what it digs.
+
+| Tunnel | Blocks a step | Time a step | Coal a step |
+|---|---|---|---|
+| 5 x 5 | 25 | 20 s | 1 |
+| 7 x 7 | 49 | 40 s | about 2 |
+| 10 x 10 | 100 | 80 s | 4 |
+
+**Get one.** The first lies in the vault of a goblin town, in the great caves. Once you have held one you can make more at an Engineering Centre: 6 Iron Block, 12 Copper Ingot, 1 Chest, 4 Diamond (Age 9).
+
+**Set it down.** Hold it and Place on level ground on your own land. It stands on 3 by 3 blocks and faces the way you look. The floor of the tunnel is level with the ground it stands on.
+
+**Feed it.** Place on it to open its panel, or hold coal and Place on it. 1 coal clears 25 blocks. The slot holds 64.
+
+**Start it.** Pick the size, turn it left or right, press Start. It cuts one layer a step. The first two layers make room for its frame, and after that it moves on one block a step. Where there is only air ahead it rolls on in 2 seconds and burns nothing.
+
+**What you get.** The same as with a pickaxe: ore for ore, coal for coal ore. It goes in its own store of 18 slots. Digging with it gives no XP and does not count for quests.
+
+**It stops**, with a block to spare, and its panel says why:
+
+- a building, a plan you put down, or anything built, yours or not: a chest, a door, a lantern, a wall;
+- an old place: the library, a tablet, a mine, a goblin town, a ruin, a city;
+- the border of your land;
+- water or lava;
+- no floor ahead for more than one block down;
+- a full store, or no coal.
+
+It works only while you are near enough for its land to be loaded, and never while the game is closed. If it stops while you are away you are told once.
+
+**Take it up.** Hold Break on it, or use the button in its panel. It comes back with its coal and all it dug, if your bag has room. The next one you set down keeps its size.
+
+In Creative it digs, but keeps nothing.
+
 ## The Sky Lift
 
 The Sky Lift is a golden winch: 2 Gold, 2 Chain, 2 Planks, made by hand at Age 10. A Chain is 1 Iron Ingot for 4, at Age 5.

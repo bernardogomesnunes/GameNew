@@ -116,6 +116,7 @@ Current item reference, generated from the item registry by `node scripts/update
 | Marble | Dress Stone into Marble at a Mason's Bench | 500 | — |
 | Gold Ingot | Smelted from gold ore at a foundry. A mine brings the ore up from its third level | 100 | — |
 | Gold Block | Four gold ingots at a Workbench | 500 | — |
+| Diamond Block | Four diamonds at a Workbench, or out of a goblin town's bunker, if you dare | 500 | — |
 | Iron Block | Four iron ingots at a Workbench | 500 | — |
 | Torch | A stick of oak with coal at its head. A quarry digs coal | 100 | — |
 | Plant Pot | Made at a Workbench from clay. Place it, then put a fruit seed in it | 20 | — |
@@ -387,6 +388,7 @@ Current item reference, generated from the item registry by `node scripts/update
 | Chalk line | Crafted at the bench | 1 | Mirroring what you place |
 | Cart | Built from planks and wood | 1 | Carrying forty slots on a horse |
 | Helix | Built at an engineering centre from iron, glass and planks | 1 | Set it down and fly it |
+| Mining Drill | The first lies in a goblin vault. After that, built at an engineering centre | 1 | Set it down, feed it coal, and it digs a tunnel by itself |
 | Storage Remote | Hold and tap or right click to browse this world’s stores from anywhere — reusable | 1 | — |
 | Rope | String and hide, twisted at a Workbench | 100 | Place on a wild dinosaur to rope it |
 | Dinosaur Whistle | Carved from hide and string | 1 | Place to call your dinosaurs to follow — or to stay |

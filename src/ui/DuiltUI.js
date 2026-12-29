@@ -1675,7 +1675,7 @@ export class DuiltUI {
     body.innerHTML = `
       <div class="drill-top">
         <div class="drill-now" role="status"><p id="drill-line"></p><div class="drill-bar" aria-hidden="true"><i id="drill-share"></i></div></div>
-        <button class="primary drill-go${s.running ? ' stop' : ''}" data-drill="${s.running ? 'stop' : 'start'}">${s.running ? 'Stop' : 'Start'}</button>
+        <button class="${s.running ? 'danger' : 'primary'} drill-go" data-drill="${s.running ? 'stop' : 'start'}">${s.running ? 'Stop' : 'Start'}</button>
       </div>
       <h3 class="drill-h">Tunnel</h3>
       <div class="drill-sizes" role="group" aria-label="Tunnel size">
@@ -1694,7 +1694,7 @@ export class DuiltUI {
           <button class="secondary" data-drill="coal"${all > 0 ? '' : ' disabled'}>Fill it up</button>
         </div>
       </div>
-      <div class="drill-h drill-row"><h3>Store</h3><span>${s.slots.length - held} of ${s.slots.length} free</span></div>
+      <div class="drill-h drill-row"><h3>What it dug</h3><span>${s.slots.length - held} of ${s.slots.length} free</span></div>
       <div class="drill-store">${s.slots.map((x, i) => this.slotHtml(x, i, { attr: 'data-drill-slot', empty: 'Empty slot' })).join('')}</div>
       <div class="drill-pair">
         <button class="primary" data-drill="takeAll"${held ? '' : ' disabled'}>Take all</button>

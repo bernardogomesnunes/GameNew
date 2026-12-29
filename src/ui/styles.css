@@ -2533,7 +2533,8 @@ body.is-sleeping #building-hint { visibility: hidden; }
 .drill-sizes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 6px; }
 .drill-sizes button { min-height: 66px; padding: 8px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font-size: 12px; }
 .drill-sizes b { font-size: 16px; }
-.drill-sizes button.on { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); }
+.drill-sizes button.on { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); text-shadow: none; }
+.drill-sizes button.on * { text-shadow: none; }
 .drill-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .drill-pair button { min-height: 44px; }
 .drill-coal { display: grid; grid-template-columns: 56px 1fr; gap: 6px 10px; align-items: center; }

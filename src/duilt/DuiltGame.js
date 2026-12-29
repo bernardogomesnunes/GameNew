@@ -40,7 +40,7 @@ import { campLand, campSpot, oldSpot, eraRefuses, amberLeft, noteAmber } from '.
 import { inPast } from '../world/past.js';
 import { Pads } from './Pads.js'; // PAST-2
 import { Movers } from './Movers.js';
-import { DRILLS_MAX, Drills } from './Drills.js';
+import { COAL_MAX, DRILLS_MAX, Drills } from './Drills.js';
 import { HandWork, isAxeItem, isPickaxeItem, QUARRY_ROUND, QUARRY_CRACKS, SWINGS, TREE_LOGS, prayerPays } from './HandWork.js'; // WORK-2
 import { TAVERN_MAX_GOLD, tavernUnlocked, lockedText } from '../config/tavern.js'; // MINI-16
 import { afterRound as dartsAfter } from '../games/dartsRules.js'; // MINI-16
@@ -1115,7 +1115,7 @@ export class DuiltGame {
 
   /** Coal from your bag into a drill, up to `max`. Returns how much went in. */
   coalDrill(drill, max = Infinity) {
-    const n = Math.min(max, this.drills.coalMax - drill.coal, this.inventory.endless ? Infinity : this.inventory.countOf('coal'));
+    const n = Math.min(max, COAL_MAX - drill.coal, this.inventory.endless ? Infinity : this.inventory.countOf('coal'));
     if (!(n > 0)) return 0;
     if (!this.inventory.endless) this.inventory.remove('coal', n);
     drill.coal += n;

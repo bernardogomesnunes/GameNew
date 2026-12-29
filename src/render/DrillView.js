@@ -24,9 +24,9 @@ const SHEET_W = 256, SHEET_H = 256;
 const TONES = {
   iron: [0x5b5868, 0x7c7889, 0x9c98a9, 0xc4c0d0],
   dark: [0x24222c, 0x35323f, 0x474352, 0x635e70],
-  brass: [0x855a2a, 0xb07f38, 0xd2a24c, 0xf3d489],
-  steel: [0x6f6c80, 0xa3a0b2, 0xcbc8d6, 0xf4f1fa],
-  wood: [0x6b4433, 0x8f5f45, 0xaa7550, 0xc99468],
+  brass: [0x74583a, 0xa17f50, 0xc9a86c, 0xf0dcab],
+  steel: [0x6f6c80, 0x9f9cae, 0xc0bdcc, 0xefecf6],
+  wood: [0x744b3a, 0x94654b, 0xa8724e, 0xc08e64],
   coal: [0x131218, 0x1f1d26, 0x2d2a36, 0x4d495a],
 };
 const LAMP_ON = new THREE.Color(0xfff0b8), LAMP_OFF = new THREE.Color(0x8f8468), FIRE_ON = new THREE.Color(0xff8a2e), FIRE_OFF = new THREE.Color(0x3a2622);
@@ -64,6 +64,7 @@ class Sheet {
         if (y === 0 || x === w - 1) c = t[1];
         if (y === 0 && n < 0.6) c = t[0];
       }
+      if (mark.includes('flat')) c = y === h - 1 && h > 2 ? t[3] : t[2];
       if (mark.includes('rivet') && w > 7 && h > 7 && edge === 2 && (x === 2 || x === w - 3 || (w > 18 && x === (w >> 1))) && (y === 2 || y === h - 3)) c = t[3];
       if (mark.includes('plate') && h > 10 && y === (h >> 1)) c = t[0];
       if (mark.includes('plank')) { if (y % 4 === 0) c = t[0]; else if (y % 4 === 3 && n > 0.3) c = t[3]; else c = n < 0.25 ? t[1] : t[2]; }
@@ -134,7 +135,7 @@ class Parts {
 }
 
 /** The track runs round two ends of radius R, their middles at z = TZ0 and TZ1. */
-const TRACK = { x: 0.8, wide: 0.4, r: 0.3, y: 0.34, z0: -1.08, z1: 0.62, links: 15 };
+const TRACK = { x: 0.8, wide: 0.4, r: 0.3, y: 0.34, z0: -1.06, z1: 0.6, links: 15 };
 const TRACK_LONG = 2 * (TRACK.z1 - TRACK.z0) + 2 * Math.PI * TRACK.r;
 /** The lamps' middles, and where the boom leaves the body. */
 const LAMP = { x: 0.62, y: 1.62, z: 0.72 };
@@ -148,59 +149,61 @@ function makeKit() {
   // Tracks: the plate with its road wheels, and a guard over each.
   for (const s of [-1, 1]) {
     const inner = s * 0.62, outer = s * 0.94, x0 = Math.min(inner, outer), x1 = Math.max(inner, outer);
-    body.box(x0, 0.1, -1.2, x1, 0.56, 0.74, 'iron', { side: 'wheels', all: '' }, { skip: s > 0 ? 'left bottom top' : 'right bottom top' });
+    body.box(x0, 0.06, -1.3, x1, 0.66, 0.84, 'iron', { side: 'wheels', all: '' }, { skip: s > 0 ? 'left-bottom-top' : 'right-bottom-top' });
     body.box(s > 0 ? 0.6 : -1.02, 0.72, -1.4, s > 0 ? 1.02 : -0.6, 0.82, 0.92, 'brass', '');
   }
   // The frame, and the engine with its bands.
   body.box(-0.62, 0.2, -1.34, 0.62, 0.86, 0.86, 'dark', { all: 'rivet', front: 'stripe' });
-  body.box(-0.7, 0.82, -0.42, 0.7, 1.42, 0.78, 'iron', { side: 'rivet plate', front: 'rivet', top: 'rivet' }, { skip: 'bottom' });
+  body.box(-0.7, 0.82, -0.42, 0.7, 1.42, 0.78, 'iron', { side: 'rivet-plate', front: 'rivet', top: 'rivet' }, { skip: 'bottom' });
   body.box(-0.745, 0.82, -0.44, 0.745, 1.465, -0.3, 'brass', '', { skip: 'bottom' });
   body.box(-0.745, 0.82, 0.66, 0.745, 1.465, 0.82, 'brass', '', { skip: 'bottom' });
-  body.box(-0.78, 0.96, 0.02, 0.78, 1.26, 0.44, 'dark', { side: 'grille' }, { skip: 'front back top bottom' });
+  body.box(-0.78, 0.96, 0.02, 0.78, 1.26, 0.44, 'dark', { side: 'grille' }, { skip: 'front-back-top-bottom' });
   // The collar the boom comes out of.
   body.box(-0.42, 0.62, 0.8, 0.42, 1.34, 0.96, 'brass', 'rivet', { skip: 'back' });
   // The coal hopper: a neck, a flared mouth and the coal in it.
-  body.box(-0.34, 1.42, -0.2, 0.34, 1.58, 0.4, 'dark', '', { skip: 'bottom top' });
+  body.box(-0.34, 1.42, -0.2, 0.34, 1.58, 0.4, 'dark', '', { skip: 'bottom-top' });
   body.box(-0.5, 1.56, -0.34, 0.5, 1.92, 0.54, 'iron', { all: 'rivet', top: 'lumps' }, { skip: 'top' });
-  body.box(-0.43, 1.7, -0.27, 0.43, 1.86, 0.47, 'coal', 'lumps', { skip: 'bottom left right front back' });
-  for (const [x, z, s, h] of [[-0.24, -0.06, 0.24, 0.13], [0.1, 0.2, 0.28, 0.17], [0.2, -0.14, 0.2, 0.1], [-0.16, 0.26, 0.2, 0.08]]) body.box(x - s / 2, 1.84, z - s / 2, x + s / 2, 1.86 + h, z + s / 2, 'coal', 'lumps', { skip: 'bottom' });
+  body.box(-0.43, 1.76, -0.27, 0.43, 1.93, 0.47, 'coal', 'lumps', { skip: 'bottom-left-right-front-back' });
+  for (const [x, z, s, h] of [[-0.22, -0.06, 0.3, 0.16], [0.12, 0.2, 0.36, 0.22], [0.2, -0.12, 0.24, 0.12], [-0.18, 0.28, 0.24, 0.1]]) body.box(x - s / 2, 1.9, z - s / 2, x + s / 2, 1.93 + h, z + s / 2, 'coal', 'lumps', { skip: 'bottom' });
   body.box(-0.53, 1.88, -0.37, 0.53, 1.96, -0.27, 'brass', '');
   body.box(-0.53, 1.88, 0.47, 0.53, 1.96, 0.57, 'brass', '');
-  body.box(-0.53, 1.88, -0.27, -0.43, 1.96, 0.47, 'brass', '', { skip: 'front back' });
-  body.box(0.43, 1.88, -0.27, 0.53, 1.96, 0.47, 'brass', '', { skip: 'front back' });
+  body.box(-0.53, 1.88, -0.27, -0.43, 1.96, 0.47, 'brass', '', { skip: 'front-back' });
+  body.box(0.43, 1.88, -0.27, 0.53, 1.96, 0.47, 'brass', '', { skip: 'front-back' });
   // Its chimney.
   body.box(-0.68, 1.42, -0.36, -0.52, 2.06, -0.2, 'dark', '', { skip: 'bottom' });
   body.box(-0.72, 2.02, -0.4, -0.48, 2.12, -0.16, 'brass', '');
+  // A pipe along each side, from the cylinder to the engine.
+  for (const s of [-1, 1]) body.box(s > 0 ? 0.74 : -0.84, 1.3, -0.3, s > 0 ? 0.84 : -0.74, 1.39, 0.66, 'brass', 'flat', { skip: 'front-back' });
   // The chest on its back, strapped down.
   body.box(-0.64, 0.86, -1.42, 0.64, 1.32, -0.52, 'wood', { all: 'plank' }, { skip: 'bottom' });
   body.box(-0.67, 1.32, -1.45, 0.67, 1.56, -0.5, 'wood', { all: 'plank' }, { skip: '' });
-  for (const x of [-0.44, 0.32]) body.box(x, 0.86, -1.48, x + 0.12, 1.59, -0.49, 'brass', '', { skip: 'bottom front' });
+  for (const z of [-1.3, -0.74]) body.box(-0.69, 0.86, z, 0.69, 1.6, z + 0.12, 'brass', '', { skip: 'bottom' });
   body.box(-0.1, 1.14, -1.5, 0.1, 1.42, -1.42, 'brass', { back: 'lock', all: '' }, { skip: 'front' });
   // The lamps' housings.
   for (const s of [-1, 1]) {
     body.box(s * LAMP.x - 0.17, LAMP.y - 0.17, LAMP.z - 0.2, s * LAMP.x + 0.17, LAMP.y + 0.17, LAMP.z + 0.12, 'brass', '');
-    body.box(s * LAMP.x - 0.05, 1.42, LAMP.z - 0.12, s * LAMP.x + 0.05, LAMP.y - 0.17, LAMP.z + 0.02, 'dark', '', { skip: 'top bottom' });
+    body.box(s * LAMP.x - 0.05, 1.42, LAMP.z - 0.12, s * LAMP.x + 0.05, LAMP.y - 0.17, LAMP.z + 0.02, 'dark', '', { skip: 'top-bottom' });
   }
 
   // What glows: the lamps' glass, and the fire behind its door at the side.
   const lamp = new Parts(sheet), fire = new Parts(sheet);
   for (const s of [-1, 1]) lamp.box(s * LAMP.x - 0.125, LAMP.y - 0.125, LAMP.z + 0.1, s * LAMP.x + 0.125, LAMP.y + 0.125, LAMP.z + 0.15, 'steel', '', { skip: 'back' });
-  for (const s of [-1, 1]) for (const y of [1.02, 1.12]) fire.box(s > 0 ? 0.77 : -0.79, y, 0.08, s > 0 ? 0.79 : -0.77, y + 0.055, 0.38, 'steel', '', { skip: s > 0 ? 'left front back top bottom' : 'right front back top bottom' });
+  for (const s of [-1, 1]) for (const y of [1.02, 1.12]) fire.box(s > 0 ? 0.77 : -0.79, y, 0.08, s > 0 ? 0.79 : -0.77, y + 0.055, 0.38, 'steel', '', { skip: s > 0 ? 'left-front-back-top-bottom' : 'right-front-back-top-bottom' });
 
   // A link of the track, lying along z with its outside up.
-  const link = new Parts(sheet).box(-TRACK.wide / 2, -0.03, -0.135, TRACK.wide / 2, 0.05, 0.135, 'dark', '', { skip: 'bottom' }).box(-TRACK.wide / 2, 0.05, -0.05, TRACK.wide / 2, 0.1, 0.05, 'iron', '', { skip: 'bottom' });
+  const link = new Parts(sheet).box(-TRACK.wide / 2, -0.08, -0.19, TRACK.wide / 2, 0.03, 0.19, 'dark', '', { skip: 'bottom-front-back' }).box(-TRACK.wide / 2 - 0.02, 0.02, -0.08, TRACK.wide / 2 + 0.02, 0.09, 0.08, 'iron', 'flat', { skip: 'bottom' });
   // A cutter wheel two blocks and a bit across, facing z: three square plates turned a third of a corner each.
   const wheel = new Parts(sheet);
-  for (let i = 0; i < 3; i++) wheel.box(-0.84, -0.84, -0.13 - i * 0.025, 0.84, 0.84, 0.13 + i * 0.025, 'iron', { front: 'gear', back: 'gear', all: '' }, { twist: i * Math.PI / 6 });
+  for (let i = 0; i < 3; i++) wheel.box(-0.84, -0.84, -0.13 - i * 0.025, 0.84, 0.84, 0.13 + i * 0.025, 'iron', { front: 'gear', back: 'gear', all: 'flat' }, { twist: i * Math.PI / 6 });
   wheel.box(-0.2, -0.2, -0.3, 0.2, 0.2, 0.3, 'brass', '');
   // The cone: square steps, each turned on from the last, so its edges run round it like a thread.
   const cone = new Parts(sheet);
-  [[0.62, 0.2], [0.52, 0.2], [0.41, 0.2], [0.29, 0.2], [0.17, 0.22], [0.07, 0.2]].reduce((z, [r, long], i) => {
-    cone.box(-r, -r, z, r, r, z + long, i % 2 ? 'brass' : 'steel', '', { twist: i * 0.42, skip: 'back' });
+  [[0.62, 0.16], [0.56, 0.16], [0.48, 0.17], [0.39, 0.18], [0.29, 0.18], [0.19, 0.2], [0.1, 0.2]].reduce((z, [r, long], i) => {
+    cone.box(-r, -r, z, r, r, z + long, i % 3 === 1 ? 'brass' : 'steel', 'flat', { twist: i * 0.3, skip: 'back' });
     return z + long - 0.02;
   }, 0);
   // A bar one block long and one across, to be stretched from joint to joint.
-  const bar = new Parts(sheet).box(-0.5, -0.5, 0, 0.5, 0.5, 1, 'steel', '', { skip: 'front back' });
+  const bar = new Parts(sheet).box(-0.5, -0.5, 0, 0.5, 0.5, 1, 'steel', '', { skip: 'front-back' });
 
   const map = sheet.texture();
   const metal = new THREE.MeshLambertMaterial({ map });
@@ -345,9 +348,9 @@ class OneDrill {
     // The boom, and the four struts that hold the frame up.
     bar(0, NOSE.y, NOSE.z - 0.05, mid.x, mid.y, back, 0.34);
     if (wide > 0.02) for (const s of [0, n - 1]) {
-      const side = s ? 1 : -1, low = p(0, s), high = p(n - 1, s);
-      bar(side * 0.6, 0.7, 0.8, low[0] * 0.8, Math.max(0.5, low[1]), back, 0.14);
-      bar(side * 0.6, 1.36, 0.74, high[0] * 0.8, mid.y + (high[1] - mid.y) * 0.75, back, 0.14);
+      const side = s ? 1 : -1, low = p(0, s), high = p(Math.min(n - 1, 2), s);
+      bar(side * 0.6, 0.7, 0.8, low[0], low[1], back, 0.14);
+      bar(side * 0.6, 1.36, 0.74, high[0], high[1], back, 0.14);
     }
     this.bars.count = b;
     this.bars.instanceMatrix.needsUpdate = true;
@@ -381,15 +384,17 @@ class OneDrill {
     const key = `drill:${d.id}`;
     if (this.lit <= 0.01) { if (this.light) { world.lights?.delete(key); this.light = null; } return; }
     this.light ??= { x: 0, y: 0, z: 0, light: { color: 0xffdf9e, intensity: 7, distance: 20, decay: 1, y: 0.5 } };
-    this.light.x = at.x + fx * 1.5 - 0.5; this.light.y = d.y + 1.7; this.light.z = at.z + fz * 1.5 - 0.5;
-    this.light.light.intensity = 7 * this.lit;
+    this.light.x = at.x + fx * 1.5 - 0.5; this.light.y = d.y + 1.2 + d.size * 0.12; this.light.z = at.z + fz * 1.5 - 0.5;
+    // A bigger tunnel, a stronger lamp: the far corners of 10 by 10 are 7 blocks off.
+    this.light.light.intensity = (5.5 + d.size * 0.5) * this.lit;
+    this.light.light.distance = 15 + d.size * 1.4;
     if (world.lights?.get(key) !== this.light) world.lights?.set(key, this.light);
     this.world = world; this.key = key;
   }
 
   /** Chips and dust off the face, sparks off ore. */
   chips(d, dt, fx) {
-    this.owed = (this.owed ?? 0) + dt * (d.size === 5 ? 16 : d.size === 7 ? 22 : 30);
+    this.owed = (this.owed ?? 0) + dt * (d.size === 5 ? 34 : d.size === 7 ? 46 : 60);
     const [ax, az] = FACING_STEP[d.facing];
     while (this.owed >= 1) {
       this.owed--;
@@ -421,7 +426,7 @@ class OneDrill {
 }
 
 /** Small cubes in the air: chips that fall and dust that hangs, lit like the rock, and sparks that light themselves. */
-const BITS = 140, SPARKS = 48;
+const BITS = 200, SPARKS = 64;
 class Bits {
   constructor(scene) {
     const cube = new THREE.BoxGeometry(1, 1, 1);
@@ -439,15 +444,15 @@ class Bits {
   }
   add(pool, b) { const p = this.pools[pool]; if (p.list.length >= p.max) p.list.shift(); p.list.push(b); }
   chip(p, color, ax, az) {
-    const r = () => Math.random() - 0.5, s = 0.06 + Math.random() * 0.11;
+    const r = () => Math.random() - 0.5, s = 0.07 + Math.random() * 0.13;
     this.add(0, { ...p, vx: -ax * (1 + Math.random() * 2) + r() * 1.6, vy: 0.4 + Math.random() * 1.6, vz: -az * (1 + Math.random() * 2) + r() * 1.6, g: 9, s, grow: 0, life: 0.9, age: 0, color, tone: 0.75 + Math.random() * 0.3 });
   }
   dust(p, color, ax, az) {
     const r = () => Math.random() - 0.5;
-    this.add(0, { ...p, vx: -ax * (0.3 + Math.random() * 0.5) + r() * 0.5, vy: 0.12 + r() * 0.3, vz: -az * (0.3 + Math.random() * 0.5) + r() * 0.5, g: 0.25, s: 0.12, grow: 0.22, life: 1.3, age: 0, color, tone: 1.08 });
+    this.add(0, { ...p, vx: -ax * (0.3 + Math.random() * 0.5) + r() * 0.5, vy: 0.12 + r() * 0.3, vz: -az * (0.3 + Math.random() * 0.5) + r() * 0.5, g: 0.25, s: 0.14, grow: 0.3, life: 1.4, age: 0, color, tone: 1.08 });
   }
   smoke(p) {
-    this.add(0, { ...p, vx: (Math.random() - 0.5) * 0.15, vy: 0.75, vz: (Math.random() - 0.5) * 0.15, g: -0.1, s: 0.12, grow: 0.16, life: 1.6, age: 0, color: 0x8f8b9c, tone: 1 });
+    this.add(0, { ...p, vx: (Math.random() - 0.5) * 0.15, vy: 0.75, vz: (Math.random() - 0.5) * 0.15, g: -0.1, s: 0.1, grow: 0.11, life: 1.4, age: 0, color: 0xc4c0cc, tone: 1 });
   }
   spark(p, ax, az) {
     const r = () => Math.random() - 0.5;

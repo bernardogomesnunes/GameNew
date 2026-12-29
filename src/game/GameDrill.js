@@ -2,7 +2,7 @@
 // rules, render/DrillView.js draws it). Each function runs with `this` set to
 // the Game.
 import { AIR, FACING_STEP } from '../config/blocks.js';
-import { COAL_BLOCKS, DRILL_SIZES, FACE, FIRST, NATURAL, ORES, bodyBox, boxOf, drillAt, drillLine, spread } from '../duilt/Drills.js';
+import { COAL_BLOCKS, COAL_MAX, DRILL_SIZES, FACE, FIRST, NATURAL, ORES, bodyBox, boxOf, drillAt, drillLine, spread } from '../duilt/Drills.js';
 import { rayBox } from '../world/Mobs.js';
 // Game.js imports this file and this file imports Game.js: REACH is only read
 // inside functions, after both modules have loaded.
@@ -157,7 +157,7 @@ export function drillState(id) {
   return {
     size: d.size, sizes: DRILL_SIZES, running: d.running, line, left,
     share: d.plan ? Math.min(1, d.t / d.plan.seconds) : d.t / DRILL_SIZES[d.size].seconds,
-    coal: d.coal, coalMax: duilt.drills.coalMax, good: duilt.drills.blocksLeft(d), each: COAL_BLOCKS,
+    coal: d.coal, coalMax: COAL_MAX, good: duilt.drills.blocksLeft(d), each: COAL_BLOCKS,
     haveCoal: duilt.inventory.endless ? Infinity : duilt.inventory.countOf('coal'),
     slots: d.store.slots, facing: d.facing,
   };

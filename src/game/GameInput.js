@@ -261,7 +261,8 @@ export function tapAction(at = null) {
   // apart (asked for directly: "train should be broke with pressing and
   // adding coal with click"); with coal in hand a tap used to be Break,
   // and took the train to bits instead of firing it.
-  if (this.trainTarget(aimed) || this.machineTarget(aimed) || this.drillTarget(aimed)) return places();
+  if (this.trainTarget(aimed) || this.machineTarget(aimed)) return places();
+  if (this.drillTarget(aimed)) return places(); // UNDER-7
   if (aimed && (swings(aimed.block) || isChest(aimed.block) || aimed.block === JAR_BLOCK || isShelf(aimed.block) || isPainting(aimed.block) || bedPart(aimed.block) || isTent(aimed.block)
     || aimed.block === STORAGE_CONTROLLER || aimed.block === STORAGE_INTERFACE || stationOf(aimed.block)
     || aimed.block === SKY_LIFT || aimed.block === WAY_OUT || aimed.block === TIME_MACHINE || aimed.block === ARCHIVE || isTablet(aimed.block) || aimed.block === WAR_STANDARD || isCatapult(aimed.block)
