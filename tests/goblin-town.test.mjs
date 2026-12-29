@@ -7,7 +7,7 @@ import { mineOf } from '../src/world/deepMines.js';
 import { librarySite, LIBRARY_BOX } from '../src/world/library.js';
 import { World } from '../src/world/World.js';
 import { Wanderers } from '../src/world/Wanderers.js';
-import { isChest, isFluid, shapeOf, LIT_WINDOW, DIAMOND_BLOCK, IRON_BLOCK } from '../src/config/blocks.js';
+import { isChest, doorPart, isFluid, shapeOf, LIT_WINDOW, DIAMOND_BLOCK, IRON_BLOCK } from '../src/config/blocks.js';
 import { LOOT } from '../src/duilt/Loot.js';
 import { TRADERS_BY_ID } from '../src/config/traders.js';
 import { WANDERERS, GOBLIN_NAMES } from '../src/config/wanderers.js';
@@ -41,7 +41,8 @@ ok('a world from before has none', townOf(genOf(5, 3), 0, 0) === null && townNea
 }
 
 // --- what is there ---
-const soft = (id) => id === 0 || ['rug', 'rail', 'lantern', 'chain', 'chandelier', 'campfire', 'torch', 'lichen'].includes(shapeOf(id));
+const soft = (id) => id === 0 || doorPart(id) || // a door opens
+  ['rug', 'rail', 'lantern', 'chain', 'chandelier', 'campfire', 'torch', 'lichen'].includes(shapeOf(id));
 for (const seed of [71823, 5, 4242]) {
   const gen = genOf(seed), t = townOf(gen, 0, 0), world = new World({ height: WORLD_HEIGHT, gen });
   const t0 = performance.now(), plan = townPlan(gen, t), ms = performance.now() - t0;

@@ -1,7 +1,7 @@
 import { hash01 } from './ChunkGen.js';
 import { galleryAt, insideBy } from './theDeep.js';
 import { townSite, HALF, DEEP, HIGH, OVER, EVERY, LONGEST } from './townSite.js';
-import { turned, LIT_WINDOW, TABLET } from '../config/blocks.js';
+import { turned, LIT_WINDOW, TABLET, COUNTING_DESK, COIN_SCALES, CHAIN_LAMP, GEAR_CLOCK, IRON_BED, IRON_BED_HEAD, LEDGER_SHELF, STRONGBOX, BRASS_DOOR, doorBlock } from '../config/blocks.js';
 
 /**
  * Goblin towns (UNDER-6). Asked for directly: "cities from the little people
@@ -30,7 +30,7 @@ const STEP = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 export { HALF, DEEP, HIGH };
 
 const AIR = 0, STONE = 3, GREY_STONE = 238, LICHEN = 668, WATER = 11, LAVA = 45, GRAVEL = 23, COBBLE = 8, BRICK = 9, DARK_BRICK = 157, STONE_BRICK = 329, GOLD_TRIM = 159,
-  PLANKS = 7, DARK_PLANKS = 288, DARK_LOG = 43, DARK_FENCE = 289, PLANK_STAIRS = 30, GLASS = 508, CHAIN = 229, CHANDELIER = 85, LANTERN = 26, CAMPFIRE = 228, CHEST = 148,
+  PLANKS = 7, DARK_PLANKS = 288, DARK_LOG = 43, DARK_FENCE = 289, PLANK_STAIRS = 30, GLASS = 508, CHAIN = 229, CHANDELIER = 85, LANTERN = 26, CAMPFIRE = 228,
   TABLE = 416, CHAIR = 417, RED_RUG = 35, GOLD_BLOCK = 13, IRON_BLOCK = 532, DIAMOND_BLOCK = 700, RAIL = 378, BRICK_WALL = 163, BRICK_CHIMNEY = 331;
 
 /** The storeys: the floor of the k-th is at 5k. */
@@ -214,7 +214,11 @@ function design(gen, t) {
     fill(12, 14, 0, 0, m * 6, m * 6, BRICK); put(13, 1, m * 6, BRICK);
   }
   for (let s = -2; s <= 2; s++) put(11, 0, s, TABLE);
-  put(11, 1, -2, LANTERN); put(11, 1, 2, LANTERN);
+  put(11, 1, -2, LANTERN); put(11, 1, 2, LANTERN); put(11, 1, -1, COIN_SCALES);
+  // The books behind it, the clock they all go by, and the chief's own desk.
+  for (const s of [-5, -4, -3, 3, 4]) put(15, 0, s, turned(LEDGER_SHELF, facing(2)));
+  put(15, 0, 5, turned(GEAR_CLOCK, facing(2)));
+  put(8, 0, -5, turned(COUNTING_DESK, facing(1)));
   live('goblin_keeper', 12, 0, 0, { trader: 'lamplender', name: 'Tallow' });
   live('goblin_chief', 8, 0, -3); live('goblin_guard', 14, 0, -3); live('goblin_guard', 14, 0, 3);
   live('goblin_miner', 7, 0, 3); live('goblin_miner', 15, y(1), 0); live('goblin_miner', 8, y(2), 7);
@@ -238,17 +242,21 @@ function design(gen, t) {
     fill(-3, -1, h - 1, h - 1, s0, s1, DARK_PLANKS);
     for (let s = s0; s <= s1; s++) put(-3, h, s, DARK_FENCE);
     for (const s of [s0, s1]) { put(-2, h, s, DARK_FENCE); put(-1, h, s, DARK_FENCE); put(-1, h - 2, s, DARK_LOG); }
-    fill(0, 1, h, h + 1, door, door, AIR); fill(0, 1, h - 1, h - 1, door, door, DARK_PLANKS);
+    fill(0, 1, h, h + 1, door, door, AIR); for (const top of [false, true]) put(0, h + (top ? 1 : 0), door, doorBlock({ base: BRASS_DOOR, top, facing: facing(2) })); fill(0, 1, h - 1, h - 1, door, door, DARK_PLANKS);
     put(0, h + 2, door, DARK_BRICK); put(-1, h + 2, door, AIR);
     put(-3, h + 1, s0, LANTERN);
   };
   const kinds = ['bunks', 'table', 'store', 'forge', 'bunks', 'table'];
   const furnish = (a0, a1, h, s0, s1, n, doorA) => {
     const kind = kinds[Math.floor(roll(n, h, 0x71) * kinds.length)], deep = doorA === a1 ? a0 : a1, mid = Math.round((s0 + s1) / 2);
-    put(Math.round((a0 + a1) / 2), h + 3, mid, DARK_LOG); put(Math.round((a0 + a1) / 2), h + 2, mid, LANTERN);
-    if (kind === 'table') { put(a0 + 2, h, s0 + 1, TABLE); put(a0 + 2, h, s0 + 2, turned(CHAIR, facing(3))); put(a0 + 1, h, s1, RED_RUG); }
-    if (kind === 'bunks') { put(deep, h, s0 + 1, RED_RUG); put(a0 + 2, h, s1, TABLE); }
-    if (kind === 'store') { for (let i = 0; i < 3; i++) put(a0 + 1 + i, h, s1, i === 1 ? BRICK : BRICK_WALL); put(a0 + 2, h + 1, s1, BRICK); }
+    put(Math.round((a0 + a1) / 2), h + 3, mid, CHAIN_LAMP);
+    // Their own furniture (world/goblinShapes.js), backs to the walls: what you can make at home once you have been here.
+    if (kind === 'table') {
+      put(a0 + 2, h, s1, turned(COUNTING_DESK, facing(3))); if (s1 - s0 > 2) put(a0 + 2, h, s1 - 1, turned(CHAIR, facing(1)));
+      put(a0 + 3, h, s0, turned(roll(n, h, 0x72) < 0.5 ? LEDGER_SHELF : GEAR_CLOCK, facing(1)));
+    }
+    if (kind === 'bunks') for (const s of s1 - s0 > 2 ? [s0, s1] : [s1]) { put(a0 + 2, h, s, turned(IRON_BED, facing(0))); put(a0 + 3, h, s, turned(IRON_BED_HEAD, facing(0))); }
+    if (kind === 'store') { put(a0 + 2, h, s0, turned(LEDGER_SHELF, facing(1))); put(a0 + 3, h, s0, turned(LEDGER_SHELF, facing(1))); for (let i = 0; i < 3; i++) put(a0 + 1 + i, h, s1, i === 1 ? BRICK : BRICK_WALL); put(a0 + 2, h + 1, s1, BRICK); }
     if (kind === 'forge') { put(a0 + 1, h, s0, BRICK); put(a0 + 3, h, s0, BRICK); put(a0 + 2, h, s0, CAMPFIRE); put(a0 + 1, h + 1, s0, BRICK); put(a0 + 3, h + 1, s0, BRICK); put(a0 + 2, h + 2, s0, BRICK_CHIMNEY); }
     if (n % 2 === 0) live('goblin_miner', a0 + 2, h, mid);
   };
@@ -326,7 +334,7 @@ function design(gen, t) {
   pile(IRON_BLOCK, [[33, 0, -6], [33, 0, -5], [33, 0, -4], [33, 1, -5], [34, 0, -6], [34, 0, -5], [34, 1, -5], [34, 0, -4], [34, 1, -4], [34, 2, -5]]);
   pile(GOLD_BLOCK, [[34, 0, -1], [34, 0, 0], [34, 0, 1], [33, 0, 0], [34, 1, 0]]);
   pile(DIAMOND_BLOCK, [[34, 0, 5], [34, 1, 5]]);
-  put(33, 0, 3, CHEST + facing(2)); put(33, 0, 7, CHEST + facing(2));
+  put(33, 0, 3, turned(STRONGBOX, facing(2))); put(33, 0, 7, turned(STRONGBOX, facing(2)));
   live('goblin_guard', 23, 0, 0); live('goblin_guard', 31, 0, 2);
 
   // --- the quay ---

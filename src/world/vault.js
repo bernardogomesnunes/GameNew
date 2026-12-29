@@ -2,7 +2,7 @@ import { hash01 } from './ChunkGen.js';
 import { galleryAt, insideBy, tunnelPoints } from './theDeep.js';
 import { townSite, overTown, EVERY } from './townSite.js';
 import { mineOf } from './deepMines.js';
-import { turned, CHEST, TABLET, VAULT_PLATE, VAULT_DOOR, VAULT_DOOR_OPEN, VAULT_RIM } from '../config/blocks.js';
+import { turned, STRONGBOX, TABLET, VAULT_PLATE, VAULT_DOOR, VAULT_DOOR_OPEN, VAULT_RIM } from '../config/blocks.js';
 
 /**
  * The goblins' vaults (UNDER-7). Asked for directly: "This guys have keys for
@@ -181,7 +181,7 @@ function blockAt(gen, v, a, h, s) {
       if (h === top && r < 0.5) return CHAIN;
       if (h >= 0 && h <= top) {
         const c = CHESTS.find((q) => q[0] === a && q[1] === s);
-        if (h === 0 && c) return turned(CHEST, facing(c[3] === 1 ? 1 : c[3] === 2 ? 2 : 3));
+        if (h === 0 && c) return turned(STRONGBOX, facing(c[3] === 1 ? 1 : c[3] === 2 ? 2 : 3));
         if (Math.abs(s) === 5 && Math.abs(a - ROOM) === 5 && h < 3) return h === 2 ? LANTERN : DARK_FENCE;
         // Iron and gold in stacks between the chests, against the wall.
         const n = Math.floor((Math.atan2(s, a - ROOM) / Math.PI + 1) * 10), odd = n % 5 === 2;
