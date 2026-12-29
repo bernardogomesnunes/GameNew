@@ -154,6 +154,10 @@ export const ITEMS = [
   { id: 'wool', name: 'Wool', kind: 'raw', stackTo: STACK_GOODS, color: 0xefebe2, glyph: 'wool', madeBy: 'Hunted from sheep' },
   { id: 'egg', name: 'Egg', kind: 'food', stackTo: STACK_FOOD, color: 0xf2e6cf, glyph: 'egg', feeds: 4, madeBy: 'Laid by hens in a pen' },
   { id: 'milk', name: 'Milk', kind: 'food', stackTo: STACK_FOOD, color: 0xf4f1ea, glyph: 'milk', feeds: 8, madeBy: 'From cows in a pen' },
+  // From Sky Cows alone (config/mobs.js): each has one use.
+  { id: 'sky_milk', name: 'Sky Milk', kind: 'drink', stackTo: 10, color: 0xe4f6f6, glyph: 'milk', boost: 'sky_milk', madeBy: 'From Sky Cows, on the Sky Plains and in the Sky Kingdom. Drink it and no fall hurts you for two minutes' },
+  { id: 'cloud_hide', name: 'Cloud Hide', kind: 'raw', stackTo: STACK_GOODS, color: 0xeef2fb, glyph: 'hide', madeBy: 'From Sky Cows, on the Sky Plains and in the Sky Kingdom. For Cloud Boots' },
+  { id: 'sky_crystal', name: 'Sky Crystal', kind: 'raw', stackTo: STACK_GOODS, color: 0x5fd3c8, glyph: 'crystal', block: 636, madeBy: 'Left by about one Sky Cow in four. Set it down and it glows a soft teal' },
   { id: 'feather', name: 'Feather', kind: 'raw', stackTo: STACK_GOODS, color: 0xe9e4da, glyph: 'feather', madeBy: 'Hunted from chickens' },
 
   // --- tools. One per slot, and they wear ---------------------------------

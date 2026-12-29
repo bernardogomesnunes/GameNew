@@ -18,7 +18,7 @@ const ok = (n, c) => { console.log((c ? 'PASS ' : 'FAIL ') + n); if (!c) f++; };
 // --- every one is shipped ------------------------------------------------------------
 const index = JSON.parse(readFileSync(new URL('../public/models/index.json', import.meta.url), 'utf8'));
 const shipped = (id) => index.includes(id) && existsSync(new URL(`../public/models/${id}.glb`, import.meta.url));
-ok('every animal has a model', MOBS.every((m) => shipped(m.id)));
+ok('every animal has a model', MOBS.every((m) => shipped(mobModel({ type: m.id }))));
 // The wizard (WIZ-2) is drawn from boxes, with a pointed hat, robe and staff, until he has a model of his own.
 ok('every kind of person in the outfits has one', Object.keys(OUTFITS).filter((k) => k !== 'wizard').every((k) => shipped(personModel({ kind: k, name: 'Edda' }))));
 ok('settlers and citizens come in several looks',
@@ -34,9 +34,9 @@ ok('and an archer is a Stone archer', personModel({ kind: 'archer' }, 'wanderers
 ok('but your own soldier is yours', personModel({ kind: 'soldier' }, 'defenders') === 'soldier');
 ok('anyone else is drawn as their kind', personModel({ kind: 'sky_king' }, 'wanderers') === 'sky_king');
 
-ok('about one cow in nine is a Moon Cow, always the same ones',
-  mobModel({ type: 'cow', id: 4 }) === 'moon_cow' && mobModel({ type: 'cow', id: 5 }) === 'cow'
-  && Array.from({ length: 90 }, (_, id) => mobModel({ type: 'cow', id })).filter((x) => x === 'moon_cow').length === 10
+ok('no ordinary cow is ever drawn as the Sky Cow, and every Sky Cow is',
+  Array.from({ length: 90 }, (_, id) => mobModel({ type: 'cow', id })).every((x) => x === 'cow')
+  && Array.from({ length: 90 }, (_, id) => mobModel({ type: 'sky_cow', id })).every((x) => x === 'moon_cow')
   && mobModel({ type: 'pig', id: 4 }) === 'pig');
 
 // --- no browser, no models: the views draw what they drew before -----------------------

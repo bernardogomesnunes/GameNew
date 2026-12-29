@@ -50,6 +50,8 @@ Current item reference, generated from the item registry by `node scripts/update
 | Coffee Beans | Picked from a coffee plant. Brew them into coffee at a workshop | 100 | — |
 | Hide | Hunted from deer, boar, goats and cows. Tan it into leather at a Tanning Vat | 100 | — |
 | Wool | Hunted from sheep | 100 | — |
+| Cloud Hide | From Sky Cows, on the Sky Plains and in the Sky Kingdom. For Cloud Boots | 100 | — |
+| Sky Crystal | Left by about one Sky Cow in four. Set it down and it glows a soft teal | 100 | — |
 | Feather | Hunted from chickens | 100 | — |
 | Hemp Fibre | Picked from ripe hemp | 500 | — |
 | Dragon Scale | Shed by a dragon. Break it where it lies to pick it up | 100 | — |
@@ -338,6 +340,7 @@ Current item reference, generated from the item registry by `node scripts/update
 
 | Item | How to get it / use | Stack | Details |
 | --- | --- | --- | --- |
+| Sky Milk | From Sky Cows, on the Sky Plains and in the Sky Kingdom. Drink it and no fall hurts you for two minutes | 10 | — |
 | Beer | Brewed at a workshop from potatoes — quicker blows for three minutes | 10 | — |
 | Kombucha | Brewed at a workshop from fruit and leaves — +2 on every hit for three minutes | 10 | — |
 | Coffee | Brewed at a workshop from coffee beans — faster on your feet for three minutes | 10 | — |
@@ -438,6 +441,7 @@ Current item reference, generated from the item registry by `node scripts/update
 | Dark Cuirass | Blackened iron, as the Stone Kingdom wears it | 1 | Worn: body; 5 armour; 300 durability |
 | Dark Greaves | Blackened iron, as the Stone Kingdom wears it | 1 | Worn: legs; 3 armour; 300 durability |
 | Dark Boots | Blackened iron, as the Stone Kingdom wears it | 1 | Worn: feet; 2 armour; 300 durability |
+| Cloud Boots | Sewn from the hide of Sky Cows. You jump higher, and a fall counts for half | 1 | Worn: feet; 1 armour; 160 durability |
 | Wooden Shield | Planks under a leather face, bound with a leather rim. Turns aside 15% of blows | 1 | Worn: offhand; 1 armour; 120 durability |
 | Iron Shield | Oak boards faced and rimmed with iron from your foundry. Turns aside 25% of blows | 1 | Worn: offhand; 2 armour; 300 durability |
 | Diamond Shield | Diamond plates on an iron frame: the best shield there is. Turns aside 35% of blows | 1 | Worn: offhand; 3 armour; 700 durability |
@@ -448,6 +452,7 @@ Current item reference, generated from the item registry by `node scripts/update
 | Swift Diamond Boots | Diamond Boots upgraded at a temple — faster on your feet | 1 | Worn: feet; 3 armour; 600 durability |
 | Swift Sky Boots | Sky Boots upgraded at a temple — faster on your feet | 1 | Worn: feet; 2 armour; 300 durability |
 | Swift Dark Boots | Dark Boots upgraded at a temple — faster on your feet | 1 | Worn: feet; 2 armour; 300 durability |
+| Swift Cloud Boots | Cloud Boots upgraded at a temple — faster on your feet | 1 | Worn: feet; 1 armour; 160 durability |
 | Warded Leather Tunic | Leather Tunic upgraded at a temple — +2 armour | 1 | Worn: body; 4 armour; 80 durability |
 | Warded Leather Leggings | Leather Leggings upgraded at a temple — +2 armour | 1 | Worn: legs; 3 armour; 80 durability |
 | Warded Iron Cuirass | Iron Cuirass upgraded at a temple — +2 armour | 1 | Worn: body; 5 armour; 200 durability |

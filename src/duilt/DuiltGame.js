@@ -3330,7 +3330,7 @@ export class DuiltGame {
     if (spec.boost) {
       this.inventory.remove(itemId, 1);
       // POT-1: a potion lasts its own time, longer at higher Magic levels; a beer or coffee, three minutes.
-      const seconds = spec.boostSeconds ? this.magic.potionSeconds(spec.boostSeconds) : BOOST_SECONDS;
+      const seconds = spec.boostSeconds ? this.magic.potionSeconds(spec.boostSeconds) : BOOSTS[spec.boost]?.seconds ?? BOOST_SECONDS;
       this.boosts[spec.boost] = seconds;
       return { ok: true, boost: spec.boost, seconds };
     }
@@ -3411,6 +3411,11 @@ export class DuiltGame {
   /** Whether something you're wearing carries upgrade `key` (playtest, P6). */
   wearing(key) {
     return Object.values(this.worn).some((w) => w && ITEMS_BY_ID.get(w.id)?.upgrade === key);
+  }
+
+  /** Whether Cloud Boots are on your feet (config/armour.js), upgraded or not. */
+  cloudShod() {
+    return ITEMS_BY_ID.get(this.worn.feet?.id)?.set === 'cloud';
   }
 
   /**

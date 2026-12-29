@@ -692,9 +692,15 @@ function scar(chunk, lx, lz, x, z, col, seed) {
   chunk.set(lx, floor, lz, hash01(x, z, seed ^ 0x5c21) < 0.35 ? GRAVEL : DIRT);
 }
 
+/** Whether the kingdom could have anything at (x, z): asked first, so a lift on the Sky Plains never plans the whole kingdom. */
+function nearSky(gen, x, z) {
+  const at = skyAt(gen);
+  return Math.hypot(x - at.x, z - at.z) <= SKY_REACH * 2;
+}
+
 /** Which anchor tower's chain the link at (x, y, z) is part of, or -1. */
 export function chainAt(gen, x, y, z) {
-  const s = skyFor(gen);
+  const s = nearSky(gen, x, z) && skyFor(gen);
   if (!s) return -1;
   const key = `${x},${y},${z}`;
   return s.towers.findIndex((t) => (t.chainKeys ??= new Set(t.chain.map((c) => c.join(',')))).has(key));
@@ -702,7 +708,7 @@ export function chainAt(gen, x, y, z) {
 
 /** The anchor tower or island landing whose lift is at (x, y, z), and where it takes you. */
 export function liftAt(gen, x, y, z) {
-  const s = skyFor(gen);
+  const s = nearSky(gen, x, z) && skyFor(gen);
   if (!s) return null;
   for (const t of s.towers) {
     if (t.lift.x === x && t.lift.y === y && t.lift.z === z) return { up: true, to: t.landing.arrive, tower: t };

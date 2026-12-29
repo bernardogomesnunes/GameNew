@@ -60,7 +60,7 @@ const STRIDE = { walk: [1.5, 0.15], trot: [2, 0.3], gallop: [3.2, 1], hop: [0, 1
  */
 export const GAITS = {
   cow: { walk: 'walk', run: 'trot', graze: [-1.25, -0.55], tail: 'swish', ears: 'side', heavy: 1 },
-  moon_cow: { walk: 'walk', run: 'trot', graze: [-1.25, -0.55], tail: 'swish', ears: 'side', heavy: 1 },
+  sky_cow: { walk: 'walk', run: 'trot', graze: [-1.25, -0.55], tail: 'swish', ears: 'side', heavy: 1 },
   deer: { walk: 'walk', run: 'gallop', graze: [-1.9, 0.45], tail: 'flag', ears: 'up' },
   rabbit: { walk: 'hop', run: 'hop', graze: [0, -0.35], tail: 'flag', ears: 'up' },
   boar: { walk: 'walk', run: 'trot', graze: [0, -0.5], tail: 'curl', ears: 'up', heavy: 0.6 },

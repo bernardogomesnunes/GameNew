@@ -1,4 +1,5 @@
 import { AIR } from '../config/blocks.js';
+import { groundHeightAt } from '../world/skyPlains.js';
 
 /**
  * Working out what you are pointing at, so nothing needs a box drawn round it.
@@ -222,7 +223,7 @@ export function wallFootprintAt(world, hit, { cap = PICK_CAP } = {}) {
   if (!solidSpot(hit)) return null;
   if (world.getBlock(hit.x, hit.y, hit.z) === AIR) return null;
 
-  const above = (x, y, z) => y > world.surfaceHeight(x, z);
+  const above = (x, y, z) => y > groundHeightAt(world, x, z, y); // a floating rock is ground too
   const seen = new Set([`${hit.x},${hit.y},${hit.z}`]);
   const cellsXZ = new Set([key(hit.x, hit.z)]);
   const queue = [[hit.x, hit.y, hit.z]];
@@ -256,7 +257,7 @@ export function wallFootprintAt(world, hit, { cap = PICK_CAP } = {}) {
  */
 export function pickBuild(world, hit, { cap = PICK_CAP } = {}) {
   if (!solidSpot(hit)) return null;
-  const above = (x, y, z) => y > world.surfaceHeight(x, z);
+  const above = (x, y, z) => y > groundHeightAt(world, x, z, y); // a floating rock is ground too
   if (world.getBlock(hit.x, hit.y, hit.z) === AIR || !above(hit.x, hit.y, hit.z)) return null;
 
   const seen = new Set([`${hit.x},${hit.y},${hit.z}`]);

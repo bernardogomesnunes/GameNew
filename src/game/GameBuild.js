@@ -20,6 +20,7 @@ import { LOGS } from '../world/leafDecay.js';
 import { toolEffectiveness, itemName, ITEMS_BY_ID, isTool, BARE_HANDS, ITEM_FOR_BLOCK } from '../config/items.js';
 import { cropOf } from '../config/crops.js';
 import { inPast } from '../world/past.js';
+import { groundHeightAt } from '../world/skyPlains.js';
 import { inFuture } from '../world/future.js';
 import { isAxeItem } from '../duilt/HandWork.js';
 // Game.js imports this file and this file imports Game.js: REACH, EGG_TYPE and
@@ -485,7 +486,7 @@ export function stampAnchor(extent) {
   const hit = this.raycast(TOOL_REACH);
   const spot = hit
     ? { x: hit.x, y: hit.y + 1, z: hit.z }          // on the block, not inside it
-    : (() => { const a = this.pointInFront(6); return { ...a, y: this.world.surfaceHeight(a.x, a.z) }; })();
+    : (() => { const a = this.pointInFront(6); return { ...a, y: groundHeightAt(this.world, a.x, a.z, this.player.position.y) }; })();
 
   // Centred on where you are looking. Anchoring by corner made the building
   // grow away from the crosshair, so aiming anywhere near your border put
@@ -514,7 +515,7 @@ export function clearOfPlayer(anchor, extent) {
   const out = { ...anchor };
   if (Math.abs(fx) >= Math.abs(fz)) out.x = fx > 0 ? Math.ceil(p.x + gap) : Math.floor(p.x - gap) - extent.x - 1;
   else out.z = fz > 0 ? Math.ceil(p.z + gap) : Math.floor(p.z - gap) - extent.z - 1;
-  out.y = this.world.surfaceHeight(out.x, out.z);
+  out.y = groundHeightAt(this.world, out.x, out.z, p.y);
   return out;
 }
 

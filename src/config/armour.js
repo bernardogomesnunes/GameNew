@@ -151,6 +151,19 @@ export const ARMOUR_PIECES = ARMOUR_SETS.flatMap((set) =>
     main: set.main, trim: set.trim, madeBy: set.madeBy, disguise: set.disguise, ...set.pieces[slot],
   })));
 
+/**
+ * Cloud Boots (owner, 29 December: Sky Cows "should give special items"): one
+ * pair and no set, sewn from a Sky Cow's hide. Little use in a fight. With
+ * them on you jump CLOUD_JUMP as hard, about two blocks up, and a fall
+ * counts for CLOUD_FALL of its height.
+ */
+export const CLOUD_JUMP = 1.3, CLOUD_FALL = 0.5;
+ARMOUR_PIECES.push({
+  id: 'armour_cloud_feet', set: 'cloud', slot: 'feet', name: 'Cloud Boots', age: 2, points: 1, durability: 160,
+  inputs: { cloud_hide: 3, string: 2 }, main: 0xf4f6fb, trim: 0x5fd3c8,
+  madeBy: 'Sewn from the hide of Sky Cows. You jump higher, and a fall counts for half',
+});
+
 /** What a blow of `amount` half-hearts comes to through `points` of armour: never less than half a heart. */
 export function throughArmour(amount, points) {
   if (amount <= 0 || points <= 0) return amount;

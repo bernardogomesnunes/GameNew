@@ -294,6 +294,22 @@ export const BIOMES = [
     trees: { chance: 0 },
     scatter: [],
   },
+  // --- the Sky Plains (world/skyPlains.js) ----------------------------------
+  //
+  // Rocks hanging in the air with the plains on top. No ground is ever this
+  // biome (`era: 'sky'`), and a chunk under a rock keeps its own: this is what
+  // grows on the rocks, and what the Sky Cow lives in (config/mobs.js).
+  {
+    id: 'skyPlains',
+    name: 'Sky Plains',
+    era: 'sky',
+    niche: { temp: 0.55, wet: 0.41 },
+    base: 160, amplitude: 0, rough: 0,
+    flat: 1,
+    surface: { top: GRASS, under: DIRT, depth: 3, rock: STONE },
+    trees: { chance: 0.003, trunk: [4, 6], canopy: 2, wood: WOOD, leaves: LEAVES },
+    scatter: [{ block: WILD_HEMP, chance: 0.012, on: GRASS }],
+  },
 ];
 
 export const BIOMES_BY_ID = new Map(BIOMES.map((b) => [b.id, b]));
