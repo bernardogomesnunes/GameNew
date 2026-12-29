@@ -69,12 +69,12 @@ export class HitFx {
     this.mesh.setMatrixAt(i, this.m);
   }
 
-  /** Plays one hit event: { fx, at, color, sound, mesh?, silent? }. Unknown fx is ignored. */
+  /** Plays one hit event: { fx, at, color, sound, mesh?, silent?, scale? }. Unknown fx is ignored. */
   play(ev) {
     const fx = FX[ev?.fx];
     if (!fx) return false;
     const color = fx.color ?? ev.color ?? 0xcccccc;
-    for (let n = 0; n < fx.cubes; n++) this.spawn(ev.at, color, fx.up, fx.big && n % 3 === 0 ? 1.8 : 1);
+    for (let n = 0; n < fx.cubes; n++) this.spawn(ev.at, color, fx.up, (fx.big && n % 3 === 0 ? 1.8 : 1) * (ev.scale ?? 1));
     if (fx.flash && ev.mesh?.material?.emissive) this.flashes.push({ mesh: ev.mesh, level: fx.flash[0], left: fx.flash[1], total: fx.flash[1] });
     if (fx.shake && !this.reduceMotion()) { this.shakeAmp = fx.shake[0]; this.shakeLeft = this.shakeTotal = fx.shake[1]; }
     if (ev.silent) return true; // an extra burst on top of a hit that already sounded

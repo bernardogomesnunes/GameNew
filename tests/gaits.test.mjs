@@ -12,7 +12,7 @@ import { GAITS, gaitPose, beastPose, dinoPose, makePose, legWave, strideLength }
 // Every animal that isn't a dinosaur or a dragon has a gait; so do the guardians and the war beast.
 const chained = ['raptor', 'trike', 'longneck'];
 for (const m of MOBS) if (!m.flies && !chained.includes(m.id)) assert.ok(GAITS[m.id], `${m.id} has a gait`);
-for (const id of ['moon_cow', 'aurelion', 'umbra', 'warbeast']) assert.ok(GAITS[id], `${id} has a gait`);
+for (const id of ['sky_cow', 'aurelion', 'umbra', 'warbeast']) assert.ok(GAITS[id], `${id} has a gait`);
 console.log('PASS every animal, guardian and the war beast has a gait');
 
 // A leg goes back steadily on the ground and comes forward quicker in the air.

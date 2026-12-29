@@ -64,7 +64,8 @@ for (const b of BIOMES) {
   // Birch woods share the plains' grass (asked for directly: "Most of the
   // world should be turf with dirt below"); they're told apart by their
   // white trees, and on the map by their leaves' tint.
-  const tops = BIOMES.filter((b) => b.id !== 'forestBirch').map((b) => b.surface.top);
+  // The Sky Plains are the plains, up on rocks, and never ground on the map.
+  const tops = BIOMES.filter((b) => b.id !== 'forestBirch' && b.era !== 'sky').map((b) => b.surface.top);
   ok(`every other biome has its own ground (${tops.join(', ')})`, new Set(tops).size === tops.length);
   const birch = BIOMES.find((b) => b.id === 'forestBirch');
   ok('birch woods are grass, told apart by their trees and on the map', birch.surface.top === BIOMES.find((b) => b.id === 'plains').surface.top

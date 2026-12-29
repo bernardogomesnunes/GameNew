@@ -7,6 +7,7 @@ import { stampLandmarks, landmarksFor } from './landmarks.js';
 import { roadAt, roadBlock } from './roads.js';
 import { stampKingdom } from './kingdom.js';
 import { stampSky } from './skyKingdom.js';
+import { stampSkyPlains, skyKeepsClear } from './skyPlains.js';
 import { inFuture, stampFuture, FUTURE_GROUND } from './future.js';
 import { stampRivals, rivalSites } from './rivals.js';
 import { deepChunk } from './theDeep.js';
@@ -511,6 +512,8 @@ export class ChunkGen {
     if (landmarksFor(this).some((l) => Math.max(Math.abs(l.x - x), Math.abs(l.z - z)) <= l.half + LANDMARK_CLEARING)) return null;
     // Nor over a Battle world's rival cities — wide enough that a giant's crown doesn't reach in.
     if (this.battle && rivalSites(this).some((l) => Math.max(Math.abs(l.x - x), Math.abs(l.z - z)) <= l.half + LANDMARK_CLEARING + 8)) return null;
+    // Nor at the foot of the lift up to a sky rock (world/skyPlains.js).
+    if (skyKeepsClear(this, x, z)) return null;
     const [lo, hi] = t.trunk ?? [4, 6];
     const base = lo + Math.floor(hash01(x, z, this.seed ^ 0x1b9d) * (hi - lo + 1));
     const canopy = t.canopy ?? 2;
@@ -546,6 +549,8 @@ export class ChunkGen {
     if (Math.hypot(x - home.centreX, z - home.centreZ) < GIANT_CLEAR_OF_HOME) return false;
     // Room for the tallest form and its crown under the world's ceiling.
     if (this.height - ground < 36) return false;
+    // Nor under a sky rock: its crown would grow into the stone.
+    if (skyKeepsClear(this, x, z, true)) return false;
     for (const [dx, dz] of [[1, 0], [0, 1], [1, 1]]) {
       if (this.waterLevelAt(x + dx, z + dz)) return false;
       if (Math.abs(this.heightAt(x + dx, z + dz) - ground) > 2) return false;
@@ -834,6 +839,8 @@ export class ChunkGen {
     });
     // The Sky Kingdom and its anchor towers — only on the Stone path (see skyKingdom.js).
     stampSky(this, chunk, CHUNK_SIZE);
+    // The Sky Plains' rocks, over whatever is on the ground (see skyPlains.js).
+    stampSkyPlains(this, chunk, CHUNK_SIZE);
     // The Future's city, where this chunk is in it (see future.js).
     stampFuture(this, chunk, CHUNK_SIZE);
     // A Battle world's rival cities — only while `battle` is set (see rivals.js).

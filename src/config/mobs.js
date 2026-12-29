@@ -77,6 +77,21 @@ export const MOBS = [
   },
 ];
 
+// The Sky Cow (owner, 29 December: "sky cows belong to sky city only. And to a
+// new biome which is sky plains", and "this cows should give special items").
+// `sky`: it lives on floating land alone and Mobs brings it in there by
+// itself (tendSky), so no ground ever has one. Not a farm animal: food in
+// your hand does not lead it, and it can't be tamed into a pen.
+// `rare`: what only some of them leave, and how often.
+MOBS.push({
+  id: 'sky_cow', name: 'Sky Cow', biomes: ['skyPlains'], weight: 2, sky: true,
+  herd: [2, 3], hp: 12, walk: 0.9, run: 4.0, skittish: false,
+  body: { w: 0.75, h: 0.7, l: 1.35 }, head: 0.42, leg: 0.55,
+  colour: 0xf2f4fa, headColour: 0xf2f4fa, legColour: 0xc9d3e6,
+  drops: { raw_meat: [2, 3], sky_milk: [1, 1], cloud_hide: [1, 2] },
+  rare: { sky_crystal: 0.25 },
+});
+
 // The horse (asked for directly: "horses with wooden carts, at age 2 — you
 // need to have a horse and build the cart and apply the cart to the horse").
 // Wild on the plains and quick to bolt; hold fruit or carrots and press

@@ -274,7 +274,7 @@ export class Sound {
   animal(kind) { this.play(ACTION_SOUNDS.chime, { gain: 0.45, rate: ANIMAL_PITCH[kind] ?? 1, jitter: 0, gap: 0.1 }); }
 
   /** Swinging at something. */
-  swing() { this.play(ACTION_SOUNDS.swing, { gain: 0.5, jitter: 0.1 }); }
+  swing(at = null) { this.play(ACTION_SOUNDS.swing, { gain: 0.5, jitter: 0.1, at }); }
   /** Your blow landing: a blade's slash with a sword, a thump otherwise. */
   strike({ weapon = false, at = null } = {}) {
     this.play(ACTION_SOUNDS.swing, { gain: 0.35, jitter: 0.1 });
@@ -282,6 +282,17 @@ export class Sound {
   }
   /** A blow landing on you (the hurt itself comes from `hurt`). */
   blow(heavy = false, at = null) { this.play(heavy ? ACTION_SOUNDS.heavyBlow : ACTION_SOUNDS.blow, { gain: 0.8, at }); }
+  // --- A fight by hand (game/GameFight.js): your charged blow, your guard, your special, and their arms going up.
+  heavySwing() { this.play(ACTION_SOUNDS.heavySwing, { gain: 0.7 }); }
+  charged() { this.play(ACTION_SOUNDS.charged, { gain: 0.7 }); }
+  guard(at = null) { this.play(ACTION_SOUNDS.guard, { gain: 0.8, at }); }
+  parry() { this.play(ACTION_SOUNDS.parry, { gain: 0.9 }); }
+  guardBreak() { this.play(ACTION_SOUNDS.guardBreak, { gain: 0.95 }); }
+  whirl() { this.play(ACTION_SOUNDS.whirl, { gain: 0.8 }); }
+  slam() { this.play(ACTION_SOUNDS.slam, { gain: 0.95 }); }
+  dash() { this.play(ACTION_SOUNDS.dash, { gain: 0.8 }); }
+  windup(at = null) { this.play(ACTION_SOUNDS.windup, { gain: 0.55, at, gap: 0.06 }); }
+  windupHeavy(at = null) { this.play(ACTION_SOUNDS.windupHeavy, { gain: 0.8, at, gap: 0.1 }); }
   /** Being hurt: a grunt — and lava's hiss with it. */
   hurt(cause) {
     if (cause === 'lava') this.play(ACTION_SOUNDS.sizzle, { gain: 0.6, gap: 0.4 });

@@ -1,8 +1,10 @@
 import { MOBS_BY_ID, mobsForBiome } from '../config/mobs.js';
 import { BIOMES } from '../config/biomes.js';
 import { isFluid } from '../config/blocks.js';
+import { floatingAt, pasturesNear } from './skyPlains.js';
 import { knock, drift, ease, turnTo, freeFall } from './bodies.js';
 // How long a hit shows red, and a kill plays out (PLAY-4).
+import { BITE_WINDUP } from '../config/fighting.js';
 import { HURT_FLASH, DYING_TIME } from './mobDeath.js';
 
 /**
@@ -49,6 +51,16 @@ const TURN = 3, TURN_FAST = 9; // radians a second: at a walk, and running for i
 const GIVE_UP = 2.5;        // seconds of getting no nearer before it goes somewhere else
 const SWIM_SLOW = 0.6;      // how much of its speed an animal keeps in water
 
+// Sky Cows (config/mobs.js `sky`), on the rocks of the Sky Plains and the Sky
+// Kingdom's island (skyPlains.js pasturesNear): a cap of their own, so they
+// never take an animal's place on the ground.
+const SKY_EVERY = 2;        // seconds between looks at the pastures near you
+const SKY_CAP = 16;         // Sky Cows alive at once
+const SKY_REST = 180;       // seconds a pasture stays as it is after one is killed on it
+const SKY_NEAR = 12;        // one may come this near you behind your back; in front of you, SPAWN_MIN
+const SKY_FALLEN = 12;      // this far under its rock's grass it is gone
+const GRASS = 1;
+
 const LEAVES = new Set([5, 42, 44, 517]);
 /** The trunks of wild trees. */
 const TRUNKS = new Set([4, 41, 43, 632]);
@@ -65,7 +77,7 @@ export class Mobs {
    * @param avoid  (x, z) => true where nothing should spawn: close to your
    *               buildings, so a herd doesn't appear between the houses.
    */
-  constructor({ world, rand = Math.random, avoid = null, cap = CAP, onBite = null, onBreath = null, onPetBreath = null, onBurn = null }) {
+  constructor({ world, rand = Math.random, avoid = null, cap = CAP, onBite = null, onRear = null, onBreath = null, onPetBreath = null, onBurn = null }) {
     this.world = world;
     // POT-4: () => whether you are invisible: mobs ignore you until you hit them (`noticed`).
     this.unseen = null;
@@ -73,6 +85,8 @@ export class Mobs {
     this.onBurn = onBurn;
     // (dragon, damage): a dragon's fire reaching you (IMP-45).
     this.onBreath = onBreath;
+    // About to bite: seen and heard (config/fighting.js, BITE_WINDUP).
+    this.onRear = onRear;
     // (your dragon, its foe, damage): your pet's fire reaching what came for you.
     this.onPetBreath = onPetBreath;
     /** IMP-45: the dragon nests, { key, x, y, z, type }, each keeping one dragon. */
@@ -89,6 +103,9 @@ export class Mobs {
     this.nextId = 1;
     this.sinceSpawn = SPAWN_EVERY;
     this.sinceTurnover = 0;
+    this.sinceSky = SKY_EVERY;
+    /** Sky pastures where a cow was killed, and the seconds each still rests. */
+    this.skyRest = new Map();
   }
 
   /**
@@ -105,6 +122,8 @@ export class Mobs {
     let kept = 0;
     for (let i = 0; i < list.length; i++) {
       const m = list[i];
+      // A Sky Cow whose rock was dug from under it: never one walking the ground.
+      if (m.skyTop != null && m.y < m.skyTop - SKY_FALLEN && !(m.dying > 0)) continue;
       if (!m.dead && (m.penId || m.owned || m.still || m.led || Math.hypot(m.x - player.x, m.z - player.z) < DESPAWN)) list[kept++] = m;
     }
     list.length = kept;
@@ -115,6 +134,8 @@ export class Mobs {
       this.sinceSpawn = 0;
       this.trySpawn(player);
     }
+    this.sinceSky += dt;
+    if (this.sinceSky >= SKY_EVERY) { this.tendSky(this.sinceSky, player, look); this.sinceSky = 0; }
     this.sinceTurnover += dt;
     if (this.sinceTurnover >= TURNOVER) { this.sinceTurnover = 0; this.turnOver(player, look); }
     for (const m of this.list) {
@@ -150,10 +171,52 @@ export class Mobs {
     }
   }
 
-  /** How many wild animals are about — the cap doesn't count yours. */
+  /**
+   * Sky Cows for the floating land near you: each rock has a small herd, and
+   * the kingdom's island one round you. Only on grass, and only on land that
+   * is really in the sky, so there is never one on the ground.
+   */
+  tendSky(dt, player, look = null) {
+    for (const [key, left] of this.skyRest) {
+      if (left > dt) this.skyRest.set(key, left - dt); else this.skyRest.delete(key);
+    }
+    if (!(this.cap > 0)) return 0;
+    const herds = pasturesNear(this.world.gen, player.x, player.z, SPAWN_MAX);
+    if (!herds.length) return 0;
+    const spec = MOBS_BY_ID.get('sky_cow'), here = this.list.filter((m) => m.skyTop != null && !m.dead);
+    let room = SKY_CAP - here.length, made = 0;
+    for (const p of herds) {
+      const want = Math.min(room, p.most - here.filter((m) => m.pasture === p.key).length);
+      if (want < 2 || this.skyRest.has(p.key)) continue;
+      let lead = null, n = 0;
+      for (let i = 0; i < 16 && n < want; i++) {
+        const a = this.rand() * Math.PI * 2, d = Math.sqrt(this.rand()) * p.r;
+        const x = Math.floor(lead ? lead.x + (this.rand() - 0.5) * 8 : p.x + Math.cos(a) * d) + 0.5;
+        const z = Math.floor(lead ? lead.z + (this.rand() - 0.5) * 8 : p.z + Math.sin(a) * d) + 0.5;
+        if (this.avoid?.(Math.floor(x), Math.floor(z)) || !this.loaded(x, z)) continue;
+        const land = floatingAt(this.world.gen, Math.floor(x), Math.floor(z));
+        if (!land) continue;
+        const away = Math.hypot(x - player.x, land.top - (player.y ?? land.top), z - player.z);
+        if (away < SPAWN_MIN && !(look && away >= SKY_NEAR && !this.inView(x, z, player, look))) continue;
+        const y = this.groundAt(x, z, land.top, spec);
+        if (y == null || this.world.getBlock(Math.floor(x), Math.ceil(y) - 1, Math.floor(z)) !== GRASS) continue;
+        const m = this.make(spec, x, y, z);
+        m.skyTop = land.top;
+        m.pasture = p.key;
+        this.list.push(m);
+        lead ??= m;
+        n++;
+      }
+      room -= n;
+      made += n;
+    }
+    return made;
+  }
+
+  /** How many wild animals are about. The cap doesn't count yours, nor the sky's. */
   wild() {
     let n = 0;
-    for (const m of this.list) if (!m.penId && !m.owned) n++;
+    for (const m of this.list) if (!m.penId && !m.owned && m.skyTop == null) n++;
     return n;
   }
 
@@ -193,7 +256,7 @@ export class Mobs {
     const about = this.kindsAbout();
     const free = this.list.filter((m) => {
       const spec = MOBS_BY_ID.get(m.type);
-      return spec && !spec.flies && !m.nest && !m.penId && !m.owned && !m.still && !m.ridden && !m.follow && !m.led && !m.tugged && !m.chasing
+      return spec && !spec.flies && !spec.sky && !m.nest && !m.penId && !m.owned && !m.still && !m.ridden && !m.follow && !m.led && !m.tugged && !m.chasing
         && !m.dead && !(m.dying > 0) && !(m.angryFor > 0) && !(m.burning > 0) && !(m.frozen > 0) && m.hp >= spec.hp
         && Math.hypot(m.x - player.x, m.z - player.z) > LEAVE_MIN && !(look && this.inView(m.x, m.z, player, look));
     });
@@ -311,6 +374,7 @@ export class Mobs {
     m.hurt = HURT_FLASH;
     if (m.hp > 0) return false;
     if (m.nest) this.nestSlain.set(m.nest, Date.now());
+    if (m.pasture) this.skyRest.set(m.pasture, SKY_REST);
     m.dying = DYING_TIME;
     m.target = null;
     m.speed = 0;
@@ -413,14 +477,23 @@ export class Mobs {
         if (m.target) { m.target.x = player.x; m.target.z = player.z; } else m.target = { x: player.x, z: player.z };
         m.speed = spec.run;
       } else { m.target = null; m.speed = 0; m.facing = turnTo(m.facing, Math.atan2(-dx, -dz), TURN_FAST * dt); }
-      if (d <= attack.reach && m.biteIn <= 0 && this.reaches(m, player, spec)) {
-        m.biteIn = attack.every;
-        this.onBite?.(m, attack.damage);
+      // It rears back first (config/fighting.js), and bites if you are still there.
+      if (m.biteWind > 0) {
+        m.biteWind -= dt;
+        if (m.biteWind <= 0) {
+          m.biteWind = 0;
+          m.biteIn = Math.max(0, attack.every - BITE_WINDUP);
+          if (d <= attack.reach + 0.5 && this.reaches(m, player, spec)) this.onBite?.(m, attack.damage);
+        }
+      } else if (d <= attack.reach && m.biteIn <= 0 && this.reaches(m, player, spec)) {
+        m.biteWind = BITE_WINDUP;
+        this.onRear?.(m);
       }
       m.timer = 0;
       return;
     }
     m.chasing = false;
+    m.biteWind = 0;
 
     // Your own horse doesn't bolt from you.
     if (spec.skittish && !m.owned && !unseen && d < SCARE && m.fleeFor <= 0) m.fleeFor = FLEE_TIME * 0.6;
@@ -766,6 +839,7 @@ export class Mobs {
     if (!m.ridden && !m.still) knock(m, fromX, fromZ, power, spec.mass);
     if (m.hp <= 0) {
       if (m.nest) this.nestSlain.set(m.nest, Date.now());
+      if (m.pasture) this.skyRest.set(m.pasture, SKY_REST);
       m.dying = DYING_TIME;
       m.target = null;
       m.speed = 0;
@@ -789,6 +863,7 @@ export class Mobs {
       const n = lo + Math.floor(this.rand() * (hi - lo + 1));
       if (n > 0) out[id] = n;
     }
+    for (const [id, chance] of Object.entries(spec.rare ?? {})) if (this.rand() < chance) out[id] = 1;
     return out;
   }
 }
