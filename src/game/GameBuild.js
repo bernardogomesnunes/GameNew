@@ -1122,7 +1122,7 @@ export function blockOverlapsPlayerAABB(t) {
  * back — it goes in your bag when you do — and a tool that lays a lot at once
  * has a tool that takes a lot away again.
  */
-export function applyChanges(changes, { viaSymmetry = false, chargeResources = true, gather = true } = {}) {
+export function applyChanges(changes, { viaSymmetry = false, chargeResources = true, gather = true, quiet = false } = {}) {
   if(this.peerSession?.role==='guest'&&!this.applyingPeer){
     if(changes.length>32){this.ui.toast({kind:'xp',title:'Build in small steps while visiting',body:'The host can place large designs.'});return false;}
     try{void this.peerSession.sendEditRequest(changes).then(result=>{if(!result.ok)this.ui.toast({kind:'xp',title:'Host declined the edit',body:result.reason});}).catch(()=>this.ui.toast({kind:'xp',title:'Wait for the host connection'}));}
@@ -1227,7 +1227,8 @@ export function applyChanges(changes, { viaSymmetry = false, chargeResources = t
   }
   // One sound for the edit, however many blocks it was: what it was made of.
   const first = changes[0];
-  if (first.next !== AIR) this.sound?.place(soundOf(BLOCKS_BY_ID.get(first.next)));
+  if (quiet) { /* UNDER-7: a machine makes its own noise, where it stands */ }
+  else if (first.next !== AIR) this.sound?.place(soundOf(BLOCKS_BY_ID.get(first.next)));
   else this.sound?.break(soundOf(BLOCKS_BY_ID.get(first.prev)));
   // Anything that opens a way for water, or blocks one, sets it running.
   for (const c of changes) { this.water?.touch(c.x, c.y, c.z); this.lava?.touch(c.x, c.y, c.z); }

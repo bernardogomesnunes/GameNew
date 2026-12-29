@@ -400,6 +400,7 @@ Current item reference, generated from the item registry by `node scripts/update
 | Chalk line | Crafted at the bench | 1 | Mirroring what you place |
 | Cart | Built from planks and wood | 1 | Carrying forty slots on a horse |
 | Helix | Built at an engineering centre from iron, glass and planks | 1 | Set it down and fly it |
+| Mining Drill | The first lies in a goblin vault. After that, built at an engineering centre | 1 | Set it down, feed it coal, and it digs a tunnel by itself |
 | Storage Remote | Hold and tap or right click to browse this world’s stores from anywhere — reusable | 1 | — |
 | Rope | String and hide, twisted at a Workbench | 100 | Place on a wild dinosaur to rope it |
 | Dinosaur Whistle | Carved from hide and string | 1 | Place to call your dinosaurs to follow — or to stay |

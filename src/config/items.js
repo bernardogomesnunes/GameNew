@@ -321,6 +321,11 @@ export const ITEMS = [
     id: 'helix', name: 'Helix', kind: 'tool', stackTo: STACK_TOOL, color: 0xc8402e, glyph: 'helix',
     durability: null, madeBy: 'Built at an engineering centre from iron, glass and planks', unlocks: 'Set it down and fly it',
   },
+  // UNDER-7: digs a tunnel by itself (duilt/Drills.js). The first one lies in a goblin vault.
+  {
+    id: 'mining_drill', name: 'Mining Drill', kind: 'tool', stackTo: STACK_TOOL, color: 0xc9a04a, glyph: 'drill',
+    durability: null, madeBy: 'The first lies in a goblin vault. After that, built at an engineering centre', unlocks: 'Set it down, feed it coal, and it digs a tunnel by itself',
+  },
 
   // --- Phase 4: light, half-height shapes, furniture -----------------------
   { id: 'roof_brick', name: 'Brick Roof Tiles', kind: 'refined', stackTo: STACK_BULK, color: 0xc9765c, glyph: 'rooftile', block: 86, madeBy: 'Fired from brick into curved tiles' },

@@ -194,6 +194,7 @@ export function blowDamage(tool, target = null) {
 export function hitMob(hit) {
   // A flying machine or a train standing there takes it: back in your bag.
   if (this.pickUpMachine(hit) || this.pickUpTrain(hit)) return true;
+  if (this.pickUpDrill?.(hit)) return true; // UNDER-7
   const mob = this.mobTarget(hit);
   if (!mob) return false;
   // Your own horse, and whatever its cart carries, is never hunted.

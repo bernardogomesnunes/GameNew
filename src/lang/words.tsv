@@ -5845,7 +5845,7 @@ The round door is not a gate, a gong, or a table. It is not to be rolled for fun
 The keeper of the book gives a key for the lost ledger and five Zing. The vault is a little past the border of Age 8.	Quem guarda o livro dá uma chave pelo livro de contas perdido e cinco Zing. A casa-forte fica um pouco para lá da fronteira da Idade 8.	Quien guarda el libro da una llave por el libro de cuentas perdido y cinco Zing. La cámara está un poco más allá de la frontera de la Edad 8.	config/tablets.js
 About the machine	Sobre a máquina	Sobre la máquina	config/tablets.js
 It eats rock and it does not get bored. That is why it is in here. We let it run one night, and in the morning there was a tunnel to somebody's kitchen. It stops for walls now. Point it at nothing you like.	Come rocha e não se farta. É por isso que está aqui. Uma noite deixámo-la a trabalhar, e de manhã havia um túnel até à cozinha de alguém. Agora para nas paredes. Não a apontem a nada de que gostem.	Come roca y no se aburre. Por eso está aquí. Una noche la dejamos en marcha, y por la mañana había un túnel hasta la cocina de alguien. Ahora se para en las paredes. No la apuntéis a nada que os guste.	config/tablets.js
-A Mining Drill digs a tunnel by itself and keeps what it digs. It stops at anything somebody built.	Uma Perfuradora escava um túnel sozinha e guarda o que escava. Para em tudo o que alguém construiu.	Una Perforadora excava un túnel sola y guarda lo que excava. Se para ante todo lo que alguien construyó.	config/tablets.js
+A Mining Drill digs a tunnel by itself and keeps what it digs. It stops at anything somebody built.	Uma Escavadora de Túneis escava um túnel sozinha e guarda o que escava. Para em tudo o que alguém construiu.	Una Excavadora de Túneles cava un túnel sola y guarda lo que excava. Se para ante todo lo que alguien construyó.	config/tablets.js
 From Age 5, in a land with the great caves.	A partir da Idade 5, numa terra com as grandes grutas.	Desde la Edad 5, en una tierra con las grandes cuevas.	config/tales.js
 The goblins at your market send bricks home, you know. Home is under your land: follow the lamps over the black water.	Os duendes do teu mercado mandam tijolos para casa, sabias? A casa é por baixo da tua terra: segue os candeeiros sobre a água negra.	Los duendes de tu mercado mandan ladrillos a casa, ¿sabes? Su casa está bajo tu tierra: sigue los faroles sobre el agua negra.	config/tales.js
 Mind your head. No, higher. There.	Cuidado com a cabeça. Não, mais acima. Aí.	Cuidado con la cabeza. No, más arriba. Ahí.	config/talk.js
@@ -5896,3 +5896,70 @@ The ground shakes	O chão treme	El suelo tiembla	game/GameTremor.js
 The vault is in a cave wall {0} blocks {1} of the middle of your land. It is marked on your map.	A casa-forte fica na parede de uma gruta, {0} blocos a {1} do centro da tua terra. Está marcada no teu mapa.	La cámara está en la pared de una cueva, {0} bloques al {1} del centro de tu tierra. Está marcada en tu mapa.	game/GameVault.js
 The vault is in a cave wall {0} blocks {1} of the middle of your land.	A casa-forte fica na parede de uma gruta, {0} blocos a {1} do centro da tua terra.	La cámara está en la pared de una cueva, {0} bloques al {1} del centro de tu tierra.	game/GameVault.js
 A wall has split open {0} blocks to the {1}. There is a rich seam in it, for four minutes.	Abriu-se uma parede {0} blocos a {1}. Tem um veio rico lá dentro, durante quatro minutos.	Se ha abierto una pared {0} bloques al {1}. Tiene una veta rica dentro, durante cuatro minutos.	game/GameTremor.js
+Mining Drill	Escavadora de Túneis	Excavadora de Túneles	config/items.js
+The first lies in a goblin vault. After that, built at an engineering centre	A primeira está numa casa-forte dos duendes. Depois disso, constrói-se num centro de engenharia	La primera está en una cámara de los duendes. Después, se construye en un centro de ingeniería	config/items.js
+Set it down, feed it coal, and it digs a tunnel by itself	Pousa-a, dá-lhe carvão, e ela escava um túnel sozinha	Colócala, dale carbón, y cava un túnel ella sola	config/items.js
+Digs a tunnel straight ahead and keeps what it digs. It stops at anything built, at water or lava, and at your border.	Escava um túnel em frente e guarda o que escava. Para em tudo o que foi construído, em água ou lava, e na tua fronteira.	Cava un túnel recto y guarda lo que cava. Se para ante todo lo construido, ante agua o lava, y en tu frontera.	config/panels.js
+Set it down, put coal in and press Start: it digs a tunnel 5, 7 or 10 blocks wide and keeps what it digs. It stops at buildings, old places, water, lava and your border.	Pousa-a, põe carvão e carrega em Começar: escava um túnel de 5, 7 ou 10 blocos de largura e guarda o que escava. Para em edifícios, lugares antigos, água, lava e na tua fronteira.	Colócala, echa carbón y pulsa Empezar: cava un túnel de 5, 7 o 10 bloques de ancho y guarda lo que cava. Se para ante edificios, lugares antiguos, agua, lava y en tu frontera.	config/recipes.js
+{0} is ahead	À frente: {0}	Delante: {0}	duilt/Drills.js
+A building you planned is ahead	À frente há um edifício que planeaste	Delante hay un edificio que planeaste	duilt/Drills.js
+Something you built is ahead	À frente há algo que construíste	Delante hay algo que construiste	duilt/Drills.js
+Another Mining Drill is ahead	À frente há outra Escavadora de Túneis	Delante hay otra Excavadora de Túneles	duilt/Drills.js
+The edge of your land is ahead	À frente está o limite da tua terra	Delante está el límite de tu tierra	duilt/Drills.js
+Water is ahead	Há água à frente	Hay agua delante	duilt/Drills.js
+Lava is ahead	Há lava à frente	Hay lava delante	duilt/Drills.js
+It cannot cut the rock ahead	Não consegue cortar a rocha à frente	No puede cortar la roca de delante	duilt/Drills.js
+This is the bottom of the world	Isto é o fundo do mundo	Este es el fondo del mundo	duilt/Drills.js
+This is the top of the world	Isto é o topo do mundo	Este es el techo del mundo	duilt/Drills.js
+There is nothing under it ahead	À frente não há chão que a segure	Delante no hay suelo que la sostenga	duilt/Drills.js
+Its store is full	O depósito está cheio	Su depósito está lleno	duilt/Drills.js
+It is out of coal	Ficou sem carvão	Se quedó sin carbón	duilt/Drills.js
+A building	Um edifício	Un edificio	duilt/Drills.js
+Nobody up here knows how it is made. Find the first one, deep under the ground	Ninguém cá em cima sabe como se faz. Encontra a primeira, bem debaixo da terra	Nadie aquí arriba sabe cómo se hace. Encuentra la primera, muy bajo tierra	duilt/DuiltGame.js
+{0} drills is the most one world holds.	Um mundo leva no máximo {0} escavadoras.	Un mundo admite como máximo {0} excavadoras.	duilt/DuiltGame.js
+You have no Mining Drill.	Não tens nenhuma Escavadora de Túneis.	No tienes ninguna Excavadora de Túneles.	duilt/DuiltGame.js
+Your bag has no room for it and what is in its store.	A tua mochila não tem espaço para ela e para o que está no depósito.	Tu mochila no tiene sitio para ella y lo que hay en su depósito.	duilt/DuiltGame.js
+Only the host can work the drill	Só o anfitrião pode usar a escavadora	Solo el anfitrión puede usar la excavadora	game/GameDrill.js
+It needs 3 by 3 blocks of level ground, open 2 blocks up.	Precisa de 3 por 3 blocos de chão plano, com 2 blocos livres por cima.	Necesita 3 por 3 bloques de suelo llano, con 2 bloques libres encima.	game/GameDrill.js
+No drill set down	Nenhuma escavadora pousada	Ninguna excavadora colocada	game/GameDrill.js
+Mining Drill set down	Escavadora de Túneis pousada	Excavadora de Túneles colocada	game/GameDrill.js
+Place on it for its panel: coal, tunnel size and Start. Hold Break to pick it up.	Usa Colocar nela para abrir o painel: carvão, tamanho do túnel e Começar. Mantém Partir para a recolher.	Usa Colocar en ella para abrir su panel: carbón, tamaño del túnel y Empezar. Mantén Romper para recogerla.	game/GameDrill.js
+No room for it here	Aqui não cabe	Aquí no cabe	game/GameDrill.js
+It works on your own land only.	Só trabalha na tua terra.	Solo trabaja en tu tierra.	game/GameDrill.js
+A building stands here.	Há aqui um edifício.	Aquí hay un edificio.	game/GameDrill.js
+{0} coal in the drill	{0} de carvão na escavadora	{0} de carbón en la excavadora	game/GameDrill.js
+Good for {0} blocks.	Chega para {0} blocos.	Alcanza para {0} bloques.	game/GameDrill.js
+Its coal slot is full	O espaço do carvão está cheio	Su hueco del carbón está lleno	game/GameDrill.js
+Mining Drill picked up	Escavadora de Túneis recolhida	Excavadora de Túneles recogida	game/GameDrill.js
+It is back in your bag, with its coal and what it dug.	Está outra vez na tua mochila, com o carvão e o que escavou.	Vuelve a estar en tu mochila, con su carbón y lo que cavó.	game/GameDrill.js
+The drill does not start	A escavadora não arranca	La excavadora no arranca	game/GameDrill.js
+It waits until you are nearer.	Espera até estares mais perto.	Espera hasta que estés más cerca.	game/GameDrill.js
+You are in its way.	Estás no caminho dela.	Estás en su camino.	game/GameDrill.js
+Rolling on through open air.	Avança por espaço aberto.	Avanza por espacio abierto.	game/GameDrill.js
+Digging. {0} s to the next step.	A escavar. Faltam {0} s para o próximo passo.	Cavando. Faltan {0} s para el próximo paso.	game/GameDrill.js
+Stopped: {0}.	Parada: {0}.	Parada: {0}.	game/GameDrill.js
+Stopped. It goes on where it left off.	Parada. Continua de onde ficou.	Parada. Sigue donde lo dejó.	game/GameDrill.js
+Ready.	Pronta.	Lista.	game/GameDrill.js
+Place to put coal in · good for {0} blocks	Colocar para pôr carvão · chega para {0} blocos	Colocar para echar carbón · alcanza para {0} bloques	game/GameDrill.js
+{0} · Place to open · hold Break to pick up	{0} · Colocar para abrir · mantém Partir para recolher	{0} · Colocar para abrir · mantén Romper para recoger	game/GameDrill.js
+The Mining Drill stopped	A Escavadora de Túneis parou	La Excavadora de Túneles se paró	game/GameDrill.js
+Tunnel	Túnel	Túnel	ui/DuiltUI.js
+Tunnel size	Tamanho do túnel	Tamaño del túnel	ui/DuiltUI.js
+Turn left	Virar à esquerda	Girar a la izquierda	ui/DuiltUI.js
+Turn right	Virar à direita	Girar a la derecha	ui/DuiltUI.js
+1 coal clears {0} blocks	1 carvão limpa {0} blocos	1 carbón despeja {0} bloques	ui/DuiltUI.js
+Fill it up	Encher	Llenar	ui/DuiltUI.js
+What it dug	O que escavou	Lo que cavó	ui/DuiltUI.js
+{0} of {1} free	{0} de {1} livres	{0} de {1} libres	ui/DuiltUI.js
+Take all	Tirar tudo	Sacar todo	ui/DuiltUI.js
+Pick it up	Recolher	Recoger	ui/DuiltUI.js
+Stop	Parar	Parar	ui/DuiltUI.js
+{0} s a step	{0} s por passo	{0} s por paso	ui/DuiltUI.js
+Coal slot	Espaço do carvão	Hueco del carbón	ui/DuiltUI.js
+Good for {0} blocks	Chega para {0} blocos	Alcanza para {0} bloques	ui/DuiltUI.js
+No coal in it	Sem carvão	Sin carbón	ui/DuiltUI.js
+Put in {0}	Pôr {0}	Echar {0}	ui/DuiltUI.js
+Put in 10	Pôr 10	Echar 10	ui/DuiltUI.js
+The old library	A biblioteca antiga	La biblioteca antigua	world/oldPlaces.js
+A tablet	Uma tábua	Una tablilla	world/oldPlaces.js
+An old place	Um lugar antigo	Un lugar antiguo	world/oldPlaces.js

@@ -121,7 +121,7 @@ One-off lines of story, told the first time something happens in a world. Each i
 
 ## The Collection Book
 
-The Book tab records every eligible item you have held in this world. Rings, upgraded pieces and the crown are excluded. The current registry contains **391 items** across five groups. Tap an entry in the game for its source and trader.
+The Book tab records every eligible item you have held in this world. Rings, upgraded pieces and the crown are excluded. The current registry contains **392 items** across five groups. Tap an entry in the game for its source and trader.
 
 | Collected | Reward |
 | --- | --- |
@@ -143,9 +143,9 @@ Wash Tub, Planing Bench, Joinery Bench, Mason's Bench, Crucible, Kiln Oven, Carp
 
 Apple, Grapes, Raspberries, Passion Fruit, Acorn, Carrots, Potatoes, Cabbage, Lettuce, Peppers, Zucchini, Broccoli, Raw Meat, Cooked Meat, Egg, Milk, Sky Milk, Beer, Kombucha, Coffee, Holy Water, Night Vision Potion, Speed Potion, Jump Potion, Strength Potion, Fire Potion, Frost Potion, Invisibility Potion, Recall Potion, Slow Time Potion, Shrink Potion, Hunter's Stew, Forest Broth, Mushroom Soup, Mushroom Dumplings, Carrot Stew, Potato Stew, Cabbage Stew, Pepper Stew, Zucchini Stew, Broccoli Stew.
 
-### Tools and weapons (41)
+### Tools and weapons (42)
 
-Carpentry Saw, Chisel, Weapon Mold, Stone Axe, Stone Hoe, Stone Pickaxe, Stone Shovel, Stone Hammer, Iron Hammer, Bucket, Bucket of Water, Wooden Sword, Stone Sword, Iron Sword, Dragon Axe, Bow, Cart, Helix, Storage Remote, Rope, Dinosaur Whistle, The God's Wand, Iron Axe, Iron Pickaxe, Iron Shovel, Gold Axe, Gold Pickaxe, Gold Shovel, Gold Sword, Sky Axe, Sky Pickaxe, Sky Shovel, Sky Sword, Dark Axe, Dark Pickaxe, Dark Shovel, Dark Sword, Diamond Axe, Diamond Pickaxe, Diamond Shovel, Diamond Sword.
+Carpentry Saw, Chisel, Weapon Mold, Stone Axe, Stone Hoe, Stone Pickaxe, Stone Shovel, Stone Hammer, Iron Hammer, Bucket, Bucket of Water, Wooden Sword, Stone Sword, Iron Sword, Dragon Axe, Bow, Cart, Helix, Mining Drill, Storage Remote, Rope, Dinosaur Whistle, The God's Wand, Iron Axe, Iron Pickaxe, Iron Shovel, Gold Axe, Gold Pickaxe, Gold Shovel, Gold Sword, Sky Axe, Sky Pickaxe, Sky Shovel, Sky Sword, Dark Axe, Dark Pickaxe, Dark Shovel, Dark Sword, Diamond Axe, Diamond Pickaxe, Diamond Shovel, Diamond Sword.
 
 ### Armour and gear (31)
 

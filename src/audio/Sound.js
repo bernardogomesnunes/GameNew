@@ -256,6 +256,11 @@ export class Sound {
   stoneStuck() { this.play(ACTION_SOUNDS.stoneStuck, { gain: 0.7 }); }
   vaultDoor() { this.play(ACTION_SOUNDS.vaultDoor, { gain: 0.9, jitter: 0 }); }
   lever() { this.play(ACTION_SOUNDS.lever, { gain: 0.6 }); }
+  /** UNDER-7: the Mining Drill, heard from where it stands: its engine, a layer coming down, on and off. */
+  drillEngine(at) { this.play(ACTION_SOUNDS.drillEngine, { gain: 0.5, at, jitter: 0.02, gap: 0.3 }); }
+  drillCut(at, ore = false) { this.play(ACTION_SOUNDS.drillCut, { gain: 0.8, at }); if (ore) this.play(ACTION_SOUNDS.drillOre, { gain: 0.5, at }); }
+  drillStart(at) { this.play(ACTION_SOUNDS.drillStart, { gain: 0.7, at }); }
+  drillStop(at) { this.play(ACTION_SOUNDS.drillStop, { gain: 0.7, at }); }
   chest() { this.play(ACTION_SOUNDS.chest, { gain: 0.7 }); }
 
   eat() { this.play(ACTION_SOUNDS.eat, { gain: 0.7 }); }

@@ -367,6 +367,39 @@ const EFFECTS = {
     t.modes({ at: 0.09, modes: MATERIALS.wood.modes, gain: 0.4, scale: 1.1 });
     t.modes({ at: 0.09, modes: [[1450, 1, 0.03], [2200, 0.4, 0.02]], gain: 0.12 });
   }],
+  // UNDER-7: the Mining Drill. One beat of its engine: eight strokes of a
+  // slow piston over a rolling bed, with the cutters grinding under it. It
+  // swells and fades, so beats laid a little over each other run on.
+  drillEngine: [1.75, (t) => {
+    t.noise({ filter: 'lowpass', f: 170, colour: 'brown', attack: 0.22, decay: 0.55, gain: 0.8 });
+    for (let i = 0; i < 8; i++) {
+      const edge = i === 0 || i === 7 ? 0.5 : 1;
+      t.thump({ at: 0.06 + i * 0.18, f: i % 2 ? 62 : 74, to: 40, decay: 0.05, gain: 0.55 * edge });
+      t.noise({ at: 0.1 + i * 0.18, f: 420, q: 1.2, decay: 0.03, gain: 0.12 * edge });
+    }
+    t.grains({ len: 1.5, f: 430, q: 0.9, rate: 230, gain: 0.3, grain: 0.006, shape: 'swell' });
+  }],
+  // A layer coming down in front of it.
+  drillCut: [1.3, (t) => {
+    t.thump({ f: 82, to: 42, decay: 0.12, gain: 0.8 });
+    t.noise({ filter: 'lowpass', f: 480, colour: 'brown', attack: 0.02, decay: 0.3, gain: 0.7 });
+    t.grains({ len: 0.9, f: 900, q: 0.9, rate: 260, gain: 0.45, grain: 0.006 });
+    for (const at of [0.16, 0.3, 0.47]) t.modes({ at, modes: MATERIALS.stone.modes, gain: 0.3, scale: 0.8 });
+  }],
+  drillOre: [0.6, (t) => {
+    t.modes({ modes: [[1320, 1, 0.12], [1980, 0.5, 0.09], [2640, 0.25, 0.06]], gain: 0.22 });
+    t.modes({ at: 0.11, modes: [[1570, 1, 0.12], [2350, 0.4, 0.08]], gain: 0.18 });
+  }],
+  drillStart: [1, (t) => {
+    t.modes({ modes: MATERIALS.wood.modes, gain: 0.35, scale: 1.1 });
+    [0.12, 0.38, 0.58, 0.73, 0.85].forEach((at, i) => t.thump({ at, f: 58 + i * 5, to: 38, decay: 0.06, gain: 0.4 + i * 0.06 }));
+    t.creak({ at: 0.1, len: 0.6, r0: 26, r1: 60, body: [[260, 5, 1], [620, 6, 0.4]], gain: 0.18 });
+  }],
+  drillStop: [1.1, (t) => {
+    [0, 0.16, 0.37, 0.64].forEach((at, i) => t.thump({ at, f: 72 - i * 7, to: 36, decay: 0.07, gain: 0.55 - i * 0.09 }));
+    t.creak({ len: 0.6, r0: 55, r1: 20, body: [[240, 5, 1], [560, 6, 0.4]], gain: 0.18 });
+    t.noise({ at: 0.62, f: 1500, q: 0.6, attack: 0.02, decay: 0.12, gain: 0.12 });
+  }],
   chest: [0.6, (t) => {
     t.creak({ len: 0.3, r0: 45, r1: 80, body: [[420, 6, 1], [900, 7, 0.4]], gain: 0.22 });
     t.thump({ at: 0.28, f: 110, to: 70, decay: 0.04, gain: 0.3 });
