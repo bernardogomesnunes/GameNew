@@ -1,7 +1,5 @@
 import { hash01 } from './ChunkGen.js';
 import { galleryAt } from './theDeep.js';
-import { roofBlocks, roofTypeFor } from '../tools/RoofTool.js';
-import { ROOFS_BY_ID } from '../config/roofs.js';
 import { BOOKCASE, TABLET, turned } from '../config/blocks.js';
 import { secretDoor } from '../duilt/Movers.js';
 
@@ -34,7 +32,7 @@ export const LIBRARY_BOX = { minX: -16, maxX: 20, minZ: -26, maxZ: 33 };
 const AIR = 0, STONE_BRICK = 329, DARK_BRICK = 157, DARK_STONE = 156, MARBLE = 17, GOLD_TRIM = 159, MARBLE_PILLAR = 166, DARK_PILLAR = 167,
   GREY_STONE = 238, COBBLE = 8, MOSS = 22, DARK_PLANKS = 288, DARK_FENCE = 289, DARK_LOG = 43, STONE_STAIRS = 29, PLANK_STAIRS = 30,
   RED_RUG = 35, CALCADA = 210, GLASS = 508, CHAIN = 229, CHANDELIER = 85, FIREFLY = 190, URN = 181, VASE = 180, VINES = 509,
-  DARK_TABLE = 416, DARK_CHAIR = 417, CHEST = 148, WHITE_BANNER = 182, BLACK_BANNER = 186, STONE_ROOF = 101, GRAVEL = 23;
+  DARK_TABLE = 416, DARK_CHAIR = 417, CHEST = 148, WHITE_BANNER = 182, BLACK_BANNER = 186, GRAVEL = 23;
 
 /** Where the library stands: { x, y, z, roof }, y the first air over the island. Null in a world without it. */
 export function librarySite(gen) {
@@ -120,10 +118,18 @@ export function design(high, seed = 0) {
     fill(x0 + 1, x1 - 1, F + tall, F + tall, z0 + 1, z1 - 1, DARK_BRICK);
     fill(x0, x1, F - 1, F - 1, z0, z1, (x, y, z) => (x === x0 || x === x1 || z === z0 || z === z1 ? DARK_BRICK : floor(x, z)));
   };
-  const roof = (x0, z0, w, d, y, turn, shape = 'gable') => {
-    const spans = new Map();
-    for (let x = 0; x < w; x++) for (let z = 0; z < d; z++) spans.set(`${x0 + x},${z0 + z}`, { xm: x + 1, xp: w - x, zm: z + 1, zp: d - z });
-    for (const b of roofBlocks({ spans }, { shape: ROOFS_BY_ID.get(shape), turn })) put(b.x, y + b.dy, b.z, b.slope ? roofTypeFor(STONE_ROOF, b) : STONE_BRICK);
+  /**
+   * A stepped roof of dark stone, its ridge along x (`turn` 1) or z (0), closed at both ends. Whole blocks: laid in
+   * roof tiles these three roofs were nine tenths of all there is to draw down here.
+   */
+  const roof = (x0, z0, w, d, y, turn) => {
+    const half = (turn ? d : w) / 2;
+    for (let x = 0; x < w; x++) for (let z = 0; z < d; z++) {
+      const in_ = turn ? Math.min(z, d - 1 - z) : Math.min(x, w - 1 - x), end = turn ? x === 1 || x === w - 2 : z === 1 || z === d - 2;
+      if (in_ > half) continue;
+      put(x0 + x, y + in_, z0 + z, DARK_STONE);
+      if (end) for (let h = 0; h < in_; h++) put(x0 + x, y + h, z0 + z, STONE_BRICK);
+    }
   };
 
   // ---- the ground: whatever the cave left here, cleared over the island and made firm under it ----
@@ -263,7 +269,7 @@ export function design(high, seed = 0) {
   for (let y = 1; y < 4; y++) put(0, F + HIGH - y, -12, CHAIN);
   put(0, F + HIGH - 4, -12, CHANDELIER);
   for (const x of [-7, 0, 7]) windowAt(x, -25, 8, 10, 0x5d);
-  roof(-13, -26, 27, 19, F + HIGH + 1, 1, 'gable');
+  roof(-13, -26, 27, 19, F + HIGH + 1, 1);
 
   // ---- the room of chests, behind the shelves ----
   room(12, 19, -20, -11, 4, () => DARK_STONE, 3);
