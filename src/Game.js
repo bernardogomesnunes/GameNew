@@ -95,6 +95,7 @@ import { Mobs, rayBox, surfaceAt } from './world/Mobs.js';
 import { Crowd, gatherCrowd } from './world/bodies.js';
 import { landmarksFor, PLACE_NAMES } from './world/landmarks.js';
 import { libraryChest } from './world/library.js';
+import { mineChest } from './world/deepMines.js';
 import { DRAGON_SCALE, DRAGON_CLAW, EGG_DRAGON, FROST_LAYER, isFluid } from './config/blocks.js';
 import { LOOT } from './duilt/Loot.js';
 import { Projectiles } from './world/Projectiles.js';
@@ -3399,7 +3400,7 @@ export class Game {
    */
   unpackFound(x, y, z) {
     const near = this.world.gen ? landmarksFor(this.world.gen).find((l) => Math.abs(l.x - x) <= l.half + 1 && Math.abs(l.z - z) <= l.half + 1) : null;
-    const kind = libraryChest(this.world.gen, x, y, z) ?? (near ? (LOOT[near.kind] ? near.kind : 'camp') : 'cave');
+    const kind = libraryChest(this.world.gen, x, y, z) ?? mineChest(this.world.gen, x, y, z) ?? (near ? (LOOT[near.kind] ? near.kind : 'camp') : 'cave');
     const loot = this.duilt.unpackFound(x, y, z, kind, this.world.gen?.seed ?? 0);
     if (!loot) return null;
     const rare = loot.sunstone ? 'Sunstone' : loot.nightstone ? 'Nightstone' : null;

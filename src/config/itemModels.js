@@ -220,6 +220,13 @@ ITEM_MODELS.secret_lever = [
   ...[[0.17, 0.26, 0x4f6b45], [0.28, 0.3, 0x6a4a72], [0.62, 0.3, 0x3f5f78], [0.73, 0.27, 0x9a7a52]].map(([x, h, c]) => box(x, 0.5, 0.7, x + 0.09, 0.5 + h, 0.82, c)),
   box(0.42, 0.5, 0.76, 0.56, 0.83, 1, 0xc8402f),
 ];
+// UNDER-5: the goblins' ledger, a thick brown book with brass corners and a strap.
+ITEM_MODELS.goblin_ledger = [
+  box(0.16, 0.04, 0.34, 0.84, 0.96, 0.42, 0x7a4a34), box(0.2, 0.08, 0.42, 0.82, 0.92, 0.6, 0xe6d6b0), box(0.16, 0.04, 0.6, 0.84, 0.96, 0.68, 0x8a563c),
+  box(0.12, 0.04, 0.34, 0.2, 0.96, 0.68, 0x5f3726), box(0.6, 0.02, 0.32, 0.7, 0.98, 0.7, 0x4a2b1e),
+  ...[[0.74, 0.86], [0.74, 0.02]].map(([x, y]) => box(x, y, 0.67, x + 0.12, y + 0.12, 0.71, 0xd8a94a)),
+  box(0.28, 0.62, 0.68, 0.54, 0.78, 0.7, 0xd8a94a), box(0.6, 0.42, 0.69, 0.7, 0.56, 0.74, 0xd8a94a),
+];
 ITEM_MODELS.plant_pot = potBoxes();
 
 // WIZ-10: spore packets, a mushroom cap on the front in the kind's colour.

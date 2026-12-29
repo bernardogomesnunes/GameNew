@@ -21,8 +21,8 @@ import { LICHEN_STONE, SUNSTONE_ORE, NIGHTSTONE_ORE } from '../config/blocks.js'
  * from before keeps its rock until its player opens it.
  */
 
-/** What a new world is made with: 1 the caves, 2 the library and the tablets too. A world saved with a lower number gets the difference (see deepen.js). */
-export const DEPTHS = 2;
+/** What a new world is made with: 1 the caves, 2 the library and the tablets too, 3 the abandoned mines. A world saved with a lower number gets the difference (see deepen.js). */
+export const DEPTHS = 3;
 /** From one gallery's middle to the next, before each is nudged. */
 export const CELL = 128;
 const NUDGE = 12;
@@ -102,7 +102,7 @@ function findGallery(gen, gx, gz) {
 }
 
 /** How many blocks inside a gallery's wall a column is: below 0 it is in the rock. */
-function insideBy(gen, g, x, z) {
+export function insideBy(gen, g, x, z) {
   const dx = x - g.x, dz = z - g.z;
   const q = Math.hypot((dx * g.cos + dz * g.sin) / g.a, (dz * g.cos - dx * g.sin) / g.b);
   if (q > 1.4) return -99;

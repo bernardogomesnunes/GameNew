@@ -11,6 +11,7 @@ import { inFuture, stampFuture, FUTURE_GROUND } from './future.js';
 import { stampRivals, rivalSites } from './rivals.js';
 import { deepChunk } from './theDeep.js';
 import { stampLibrary } from './library.js';
+import { stampMines } from './deepMines.js';
 import { stampTablets } from './tablets.js';
 import { deepCaveColumn, stampDeepCaves, stampCaveRuins } from './deepCaves.js';
 
@@ -797,7 +798,8 @@ export class ChunkGen {
 
     stampDeepCaves(this, chunk, CHUNK_SIZE);
     stampCaveRuins(this, chunk, CHUNK_SIZE);
-    // The old library under the start, and the tablets (UNDER-2, UNDER-3).
+    // Abandoned mines in the walls (UNDER-5), the old library under the start, and the tablets (UNDER-2, UNDER-3).
+    stampMines(this, chunk);
     stampLibrary(this, chunk);
     stampTablets(this, chunk);
 
