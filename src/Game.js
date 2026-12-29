@@ -94,6 +94,7 @@ import { isLuring } from './duilt/lures.js';
 import { Mobs, rayBox, surfaceAt } from './world/Mobs.js';
 import { Crowd, gatherCrowd } from './world/bodies.js';
 import { landmarksFor, PLACE_NAMES } from './world/landmarks.js';
+import { skyGroupAt } from './world/skyPlains.js';
 import { DRAGON_SCALE, DRAGON_CLAW, EGG_DRAGON, FROST_LAYER, isFluid } from './config/blocks.js';
 import { LOOT } from './duilt/Loot.js';
 import { Projectiles } from './world/Projectiles.js';
@@ -131,7 +132,7 @@ import * as GameCamp from './game/GameCamp.js';
 import * as GameDeep from './game/GameDeep.js'; // UNDER-1
 import { DeepView } from './render/DeepView.js';
 import * as GameFuture from './game/GameFuture.js'; // PAST-2
-import { DODGE_CAUSES } from './config/armour.js';
+import { DODGE_CAUSES, CLOUD_JUMP, CLOUD_FALL } from './config/armour.js';
 import { difficulty as hardnessOf } from './config/difficulty.js';
 import { WaterFlow, LavaFlow } from './world/WaterFlow.js';
 import { WANDERERS, NEWS } from './config/wanderers.js';
@@ -3781,7 +3782,8 @@ export class Game {
    */
   feelHurt() {
     const fall = this.player.takeLanding();
-    if (fall > 0) this.duilt.hurt(fallDamage(fall), 'fall');
+    // Sky Milk takes all of a fall, Cloud Boots half its height.
+    if (fall > 0 && !this.duilt.boosted('sky_milk')) this.duilt.hurt(fallDamage(this.duilt.cloudShod() ? fall * CLOUD_FALL : fall), 'fall');
     const p = this.player.position;
     const x = Math.floor(p.x), z = Math.floor(p.z);
     for (const y of [Math.floor(p.y + 0.1), Math.floor(p.y + 1.2)]) {
@@ -4069,6 +4071,12 @@ export class Game {
       const m = momentForPlace(lm.kind);
       if (m) this.tellMoment(m);
       this.bus.emit('duilt:found', { kind: lm.kind });
+    }
+    // A group of floating rocks, seen from under it or up on it: how to get up is the thing to know.
+    const g = skyGroupAt(this.world.gen, x, z);
+    if (g && Math.hypot(g.x - x, g.z - z) <= FOUND_REACH + g.half && this.duilt.discover(g)) {
+      this.ui?.toast({ kind: 'achievement', title: 'You found the Sky Plains', body: 'A chain hangs from the lowest rock. Use the gold lift at its foot to ride up' });
+      this.bus.emit('duilt:found', { kind: g.kind });
     }
   }
 
@@ -4487,7 +4495,7 @@ export class Game {
         this.ui?.setFightNear?.(this.fightNear());
         this.ui?.duiltUI?.renderWar(this.warTracking(), this.duilt.war.live.round, this.warComing());
         this.ui?.duiltUI?.renderArmy();
-        this.player.jumpScale = white ? WHITE_RING_JUMP : 1;
+        this.player.jumpScale = Math.max(white ? WHITE_RING_JUMP : 1, this.duilt.cloudShod() ? CLOUD_JUMP : 1);
         if (this.duilt.boosted('p_jump')) this.player.jumpScale *= JUMP_POTION; // POT-5
       }
       this.updateHover();

@@ -50,6 +50,7 @@ export function drawWorldMap(canvas, gen, x, z, yaw, { radius = MAP_ZOOMS[1], st
   for (const p of places) {
     if (Math.abs(p.x - x) >= radius || Math.abs(p.z - z) >= radius) continue;
     const [px, py] = worldToCanvas(p.x, p.z, x, z, radius, width, height);
+    if (p.rocks) drawRocks(ctx, p, x, z, radius, width, height);
     ctx.fillStyle = PLACE_COLOURS[p.kind] ?? '#ffffff';
     ctx.strokeStyle = p.raided ? '#ffd66e' : 'rgba(0, 0, 0, 0.75)';
     ctx.lineWidth = p.raided ? 3 : 2;
@@ -84,6 +85,25 @@ export function drawWorldMap(canvas, gen, x, z, yaw, { radius = MAP_ZOOMS[1], st
   }
 
   drawHeadingArrow(ctx, width / 2, height / 2, yaw, 10);
+}
+
+/** A group of the Sky Plains: its rocks over the land under them, and its name (world/skyPlains.js). */
+function drawRocks(ctx, p, x, z, radius, width, height) {
+  const [px, py] = worldToCanvas(p.x, p.z, x, z, radius, width, height);
+  ctx.fillStyle = 'rgba(134, 190, 92, 0.9)';
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+  ctx.lineWidth = 2;
+  for (const r of p.rocks) {
+    const [rx, ry] = worldToCanvas(r.x, r.z, x, z, radius, width, height);
+    ctx.beginPath();
+    ctx.arc(rx, ry, Math.max(2, r.r * width / (radius * 2)), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+  ctx.font = 'bold 16px system-ui, sans-serif';
+  const w = ctx.measureText(p.name).width, lx = Math.max(4, Math.min(width - w - 4, px - w / 2)), ly = py > height - 44 ? py - 16 : py + 28;
+  ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0, 0, 0, 0.7)'; ctx.strokeText(p.name, lx, ly);
+  ctx.fillStyle = '#ffffff'; ctx.fillText(p.name, lx, ly);
 }
 
 /** The colour each kingdom is marked in. */
@@ -128,5 +148,5 @@ function drawSite(ctx, s, x, z, radius, width, height) {
 
 /** The colour each kind of place is marked in on the map. */
 export const PLACE_COLOURS = {
-  kingdom: '#1e1a24', hermit: '#9be38a', camp: '#e0574a', ruin: '#c9c2b0', ruined_temple: '#f2f0ea', mine: '#9a7350', monument: '#3a3440', tribe: '#4fae3c', city: '#d9a441', ruined_city: '#8d8576', outpost: '#2a2430', caravan: '#d58d4b', mossfolk: '#71b659', dragon_nest: '#b8364a', amber: '#f2a83c',
+  kingdom: '#1e1a24', hermit: '#9be38a', camp: '#e0574a', ruin: '#c9c2b0', ruined_temple: '#f2f0ea', mine: '#9a7350', monument: '#3a3440', tribe: '#4fae3c', city: '#d9a441', ruined_city: '#8d8576', outpost: '#2a2430', caravan: '#d58d4b', mossfolk: '#71b659', dragon_nest: '#b8364a', amber: '#f2a83c', sky_plains: '#7fd8d0',
 };

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { PALETTE } from '../config/palette.js';
+import { groundHeightAt } from '../world/skyPlains.js';
 
 /**
  * Grass tufts on turf (backlog batch 3, #8: "3D grass tufts on turf. They're
@@ -140,7 +141,7 @@ export class GrassView {
         if (d > RADIUS) continue;
         const x = px + dx, z = pz + dz;
         if (tuftHash(x, z) > DENSITY) continue;
-        const y = this.groundAt(world, x, z);
+        const y = this.groundAt(world, x, z, player.y);
         if (y == null || Math.abs(y - player.y) > RADIUS) continue;
         // Shrinking away over the last FADE blocks.
         const fade = Math.min(1, (RADIUS - d) / FADE);
@@ -167,12 +168,13 @@ export class GrassView {
   }
 
   /** The top of the turf in a column — grass with open air on it — or null. */
-  groundAt(world, x, z) {
+  groundAt(world, x, z, from = 0) {
     if (!world.endless && !world.inBounds(x, 0, z)) return null;
     // Decorative sampling must not generate terrain outside the streaming
     // budget. A later scan picks up chunks supplied by the normal loader.
     if (world.endless && !world.hasChunk(x >> 4, z >> 4)) return null;
-    const h = world.surfaceHeight(x, z);
+    // Up on a floating rock, the rock's own grass (world/skyPlains.js).
+    const h = groundHeightAt(world, x, z, from + 2);
     for (const y of [h, h + 1, h - 1]) {
       if (world.getBlock(x, y - 1, z) === GRASS && world.getBlock(x, y, z) === 0) return y;
     }

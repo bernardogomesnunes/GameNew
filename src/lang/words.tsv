@@ -5573,3 +5573,16 @@ Opening the deep…	A abrir as profundezas…	Abriendo las profundidades…	game
 The deep is open	As profundezas estão abertas	Las profundidades están abiertas	game/GameDeep.js
 Thirty blocks under the lowest ground, the caves begin. Bring torches.	As grutas começam trinta blocos abaixo do chão mais baixo. Leva tochas.	Las cuevas empiezan treinta bloques por debajo del suelo más bajo. Lleva antorchas.	game/GameDeep.js
 Open the deep under this land	Abrir as profundezas desta terra	Abrir las profundidades bajo esta tierra	ui/UIManager.js
+You found the Sky Plains	Encontraste as Planícies do Céu	Has encontrado las Llanuras del Cielo	Game.js
+A chain hangs from the lowest rock. Use the gold lift at its foot to ride up	Uma corrente pende da rocha mais baixa. Usa o elevador dourado na sua base para subir	Una cadena cuelga de la roca más baja. Usa el elevador dorado de su base para subir	Game.js
+Cloud Boots	Botas de Nuvem	Botas de Nube	config/armour.js
+Sewn from the hide of Sky Cows. You jump higher, and a fall counts for half	Cosidas com a pele das Vacas do Céu. Saltas mais alto, e uma queda conta metade	Cosidas con la piel de las Vacas del Cielo. Saltas más alto, y una caída cuenta la mitad	config/armour.js
+Sky Plains	Planícies do Céu	Llanuras del Cielo	config/biomes.js
+Sky Crystal	Cristal do Céu	Cristal del Cielo	config/blocks.js
+Sky Milk	Leite do Céu	Leche del Cielo	config/drinks.js
+No fall hurts you	Nenhuma queda te magoa	Ninguna caída te hace daño	config/drinks.js
+From Sky Cows, on the Sky Plains and in the Sky Kingdom. Drink it and no fall hurts you for two minutes	Das Vacas do Céu, nas Planícies do Céu e no Reino do Céu. Bebe-o e nenhuma queda te magoa durante dois minutos	De las Vacas del Cielo, en las Llanuras del Cielo y en el Reino del Cielo. Bébela y ninguna caída te hace daño durante dos minutos	config/items.js
+Cloud Hide	Pele de Nuvem	Piel de Nube	config/items.js
+From Sky Cows, on the Sky Plains and in the Sky Kingdom. For Cloud Boots	Das Vacas do Céu, nas Planícies do Céu e no Reino do Céu. Para as Botas de Nuvem	De las Vacas del Cielo, en las Llanuras del Cielo y en el Reino del Cielo. Para las Botas de Nube	config/items.js
+Left by about one Sky Cow in four. Set it down and it glows a soft teal	Deixado por cerca de uma Vaca do Céu em cada quatro. Pousa-o e ele brilha num azul-esverdeado suave	Lo deja una Vaca del Cielo de cada cuatro, más o menos. Ponlo en el suelo y brilla con un verde azulado suave	config/items.js
+Sky Cow	Vaca do Céu	Vaca del Cielo	config/mobs.js

@@ -95,11 +95,6 @@ const CORNER_LEGS = [[-1, -1, 1], [1, 1, 1], [1, -1, -1], [-1, 1, -1]];
 const BIRD_LEGS = [[-1, 0, 1], [1, 0, -1], null, null];
 const NO_LEG = new THREE.Matrix4().makeScale(0, 0, 0);
 /**
- * Which model draws an animal: its species, except that about one cow in
- * nine is a Moon Cow, cream with glowing teal runes, a blanket and a crystal
- * floating over its head. The same cow is always the same one.
- */
-/**
  * A dragon's wings, neck, jaw and tail (tools/mobs/dragons.py's bones). In
  * the air its wings beat (slower for the big one), the tips trailing the arm
  * so the stroke ripples out to them; climbing it beats harder, sinking it
@@ -153,9 +148,13 @@ export function dragonPose(pose, m, now, phase, look, nod) {
   pose.jaw = [m.breathing > 0 ? 0.6 : Math.min(1, roar) * 0.55, 0, 0];
 }
 
+/**
+ * Which model draws an animal: its species. The Sky Cow's is the moon_cow
+ * file, cream with glowing teal runes, a blanket and a crystal floating over
+ * its head. No cow on the ground is ever drawn as one (owner, 29 December).
+ */
 export function mobModel(m) {
-  if (m.type === 'cow' && Number.isInteger(m.id) && m.id % 9 === 4) return 'moon_cow';
-  return m.type;
+  return m.type === 'sky_cow' ? 'moon_cow' : m.type;
 }
 
 /** A model faces -z; an animal here faces +z. */
@@ -259,7 +258,7 @@ export class MobView {
         else if (GAITS[m.type]) {
           // Its gait, the bob of its body, its neck, ears and tail (render/mobGaits.js).
           beastPose(pose, m, spec, now, phase, look, nod);
-          if (m.type === 'cow') put(pose, 'crystal', 0, (now + phase) * 0.8, 0);   // the Moon Cow's, turning
+          if (m.type === 'sky_cow') put(pose, 'crystal', 0, (now + phase) * 0.8, 0);   // over its head, turning
         }
         // The bob of a trot, the leap of a gallop or a hop: the whole animal, off the ground.
         if (pose.lift && !(m.dying > 0)) this._base.elements[13] += pose.lift;

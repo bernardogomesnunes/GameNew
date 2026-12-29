@@ -4,6 +4,7 @@ import { biomeCssColours, waterCssColour } from './biomePalette.js';
 import { BIOMES, surfaceFor } from '../config/biomes.js';
 import { BLOCKS_BY_ID } from '../config/blocks.js';
 import { hash01, FAR_BEACH_PROBES } from '../world/ChunkGen.js';
+import { skyGroupsNear, skyRockAt } from '../world/skyPlains.js';
 import { skylineAt, kingdomFor } from '../world/kingdom.js';
 import { BLOCK_LOOK } from '../world/ChunkMesher.js';
 
@@ -59,9 +60,9 @@ import { BLOCK_LOOK } from '../world/ChunkMesher.js';
 const LAYERS = [
   // Right from under your feet: it's hidden under every real chunk that's
   // drawn, and it's what fills in for one that hasn't been yet.
-  { step: 4, tile: 64, from: 0, to: 256, canopy: 3, trees: 'real' },
-  { step: 8, tile: 192, from: 256, to: 640, canopy: 2, trees: 'clumps', smooth: true },
-  { step: 24, tile: 384, from: 640, to: 1536, canopy: 0, smooth: true },
+  { step: 4, tile: 64, from: 0, to: 256, canopy: 3, trees: 'real', rocks: 4 },
+  { step: 8, tile: 192, from: 256, to: 640, canopy: 2, trees: 'clumps', smooth: true, rocks: 4 },
+  { step: 24, tile: 384, from: 640, to: 1536, canopy: 0, smooth: true, rocks: 8 },
 ];
 /** Bands hand over in a scatter of pixels this many blocks wide, so no ring shows. */
 const BLEND = 16;
@@ -80,7 +81,7 @@ export const REACH = 1536;
 export const SINK = 1;
 /** How far above or below the land's own height a changed chunk is searched for what's on top. */
 const BUILT_REACH = 40;
-const DARK_STONE = 156, DARK_BRICK = 157, COBBLE = 8, WATER_ID = 11;
+const DARK_STONE = 156, DARK_BRICK = 157, COBBLE = 8, WATER_ID = 11, GRASS_ID = 1, DIRT_ID = 2, STONE_ID = 3;
 /** Milliseconds a frame may spend making tiles, once the first lot exist. */
 const BUDGET_MS = 3;
 
@@ -246,6 +247,7 @@ export class FarTerrain {
     const out = new Shape();
     if (layer.smooth) this.slopes(out, layer, tx, tz);
     else this.steps(out, layer, tx, tz);
+    this.skyRocks(out, layer, tx * layer.tile, tz * layer.tile);
     const mesh = new THREE.Mesh(out.geometry(), layer.material);
     mesh.userData.far = true;
     mesh.userData.tileX = tx;
@@ -382,6 +384,55 @@ export class FarTerrain {
         }
         const c = at(gx, gz);
         if (c.canopy && layer.trees === 'clumps') this.clump(out, xa, za, step, c.top, c.canopy);
+      }
+    }
+  }
+
+  /**
+   * The Sky Plains' rocks over a tile (world/skyPlains.js): their real shape
+   * in columns of `rocks` blocks, grass on top and stone under, with their
+   * trees. In the tile's own mesh, so a group in the sky costs no draw call,
+   * and the mask hides each part as its real chunk is drawn.
+   */
+  skyRocks(out, layer, x0, z0) {
+    const { tile, rocks: step } = layer, gen = this.gen, half = step >> 1;
+    if (!gen?.biomes || !gen.treeAt) return;
+    for (const g of skyGroupsNear(gen, x0 + tile / 2, z0 + tile / 2, tile * 0.71)) {
+      const grass = colourOf(GRASS_ID), earth = colourOf(DIRT_ID), stone = colourOf(STONE_ID);
+      const cols = new Map();
+      const at = (x, z) => {
+        const key = `${x},${z}`;
+        if (!cols.has(key)) cols.set(key, skyRockAt(gen, x + half, z + half));
+        return cols.get(key);
+      };
+      const from = (v, lo) => Math.max(lo, Math.floor(v / step) * step);
+      for (const r of g.rocks) {
+        for (let x = from(r.x - r.r, x0); x <= r.x + r.r && x < x0 + tile; x += step) for (let z = from(r.z - r.r, z0); z <= r.z + r.r && z < z0 + tile; z += step) {
+          const c = at(x, z);
+          if (c?.rock !== r) continue;
+          const xb = x + step, zb = z + step, y0 = c.bottom, y1 = c.top;
+          quad(out, [x, y1, z], [x, y1, zb], [xb, y1, zb], [xb, y1, z], [0, 1, 0], grass);
+          quad(out, [x, y0, z], [xb, y0, z], [xb, y0, zb], [x, y0, zb], [0, -1, 0], stone);
+          for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+            const o = at(x + dx * step, z + dz * step), px = dx > 0 ? xb : x, pz = dz > 0 ? zb : z;
+            const face = (lo, hi, colour) => {
+              if (hi <= lo) return;
+              if (dx) quad(out, [px, lo, z], [px, hi, z], [px, hi, zb], [px, lo, zb], [dx, 0, 0], colour);
+              else quad(out, [x, lo, pz], [xb, lo, pz], [xb, hi, pz], [x, hi, pz], [0, 0, dz], colour);
+            };
+            if (!o) {
+              face(Math.max(y0, y1 - 3), y1, earth);
+              face(y0, y1 - 3, stone);
+            } else face(y0, Math.min(o.bottom, y1), stone);
+          }
+        }
+      }
+      if (layer.canopy === 0) continue;
+      for (const t of g.trees) {
+        if (t.x < x0 || t.z < z0 || t.x >= x0 + tile || t.z >= z0 + tile) continue;
+        const { r, below, above } = crownSize(t.tree), top = t.tree.ground + t.tree.trunk;
+        post(out, t.x + 0.5, t.z + 0.5, 0.5, t.tree.ground, top - below * 0.5, colourOf(t.tree.style.wood));
+        crown(out, t.x + 0.5, top, t.z + 0.5, r, below, above, colourOf(t.tree.style.leaves), hash01(t.x, t.z, 0x33c1), 6, CROWN_RINGS);
       }
     }
   }

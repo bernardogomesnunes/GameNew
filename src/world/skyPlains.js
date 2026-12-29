@@ -269,6 +269,15 @@ export function floatingAt(gen, x, z) {
   return col && { bottom: col.bottom, top: FLOOR };
 }
 
+/**
+ * The ground at (x, z) for someone at height `y`: a rock's own top while they
+ * are up on it, else the land's (World.surfaceHeight, which never counts a rock).
+ */
+export function groundHeightAt(world, x, z, y) {
+  const land = world.endless ? floatingAt(world.gen, x, z) : null;
+  return land && y >= land.bottom ? land.top : world.surfaceHeight(x, z);
+}
+
 /** Whether any floating land can be over a square `size` wide from (ox, oz): the cheap question, before asking column by column. */
 export function floatingOver(gen, ox, oz, size) {
   if (!gen?.biomes) return false;
@@ -298,7 +307,7 @@ export function pasturesNear(gen, x, z, reach) {
   const out = [];
   for (const g of skyGroupsNear(gen, x, z, reach)) {
     g.rocks.forEach((r, k) => {
-      if (Math.hypot(r.x - x, r.z - z) <= reach + r.r) out.push({ key: `${g.x},${g.z}:${k}`, x: r.x, z: r.z, r: r.r * 0.8, most: r.r < 12 ? 2 : 3 });
+      if (Math.hypot(r.x - x, r.z - z) <= reach + r.r) out.push({ key: `${g.x},${g.z}:${k}`, x: r.x, z: r.z, r: r.r * 0.8, most: r.r < 20 ? 2 : 3 });
     });
   }
   if (gen.sky) {
