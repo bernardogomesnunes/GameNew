@@ -252,17 +252,26 @@ export function deepChunk(gen, cx, cz) {
 }
 
 const W = 18;
+/** The furthest from the middle of its square a gallery can touch a chunk: its longest half, its nudge both ways, and the chunk's own. */
+const GALLERY_REACH = 75 * 1.35 + 14 + NUDGE * Math.SQRT2;
+/** The same for a tunnel, off the line between two squares: nudge, bend, width and half a chunk. */
+const TUNNEL_REACH = NUDGE * Math.SQRT2 + 19 + TUBE + TUBE_MORE + 14;
 
 function carve(gen, cx, cz) {
   const { centreX, centreZ } = gen.biomes;
   const x0 = cx * 16 - 1, z0 = cz * 16 - 1, midX = x0 + 9, midZ = z0 + 9;
   const gx = Math.round((midX - centreX) / CELL), gz = Math.round((midZ - centreZ) / CELL);
   const galleries = [], points = [];
+  // Only what can reach this chunk is worked out: finding a gallery reads 81 heights of the land over it.
+  const midOf = (i, j) => [centreX + (gx + i) * CELL - midX, centreZ + (gz + j) * CELL - midZ];
   for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+    if (Math.hypot(...midOf(i, j)) > GALLERY_REACH) continue;
     const g = galleryAt(gen, gx + i, gz + j);
     if (g && Math.hypot(g.x - midX, g.z - midZ) < g.a * 1.35 + 14) galleries.push(g);
   }
   for (let i = -2; i <= 1; i++) for (let j = -2; j <= 1; j++) for (const south of [0, 1]) {
+    const [ox, oz] = midOf(i, j), along = south ? oz : ox, aside = south ? ox : oz;
+    if (Math.abs(aside) > TUNNEL_REACH || along > TUNNEL_REACH || along < -CELL - TUNNEL_REACH) continue;
     for (const p of tunnelAt(gen, gx + i, gz + j, south)?.points ?? []) {
       if (Math.abs(p.x - midX) < 9 + p.r + 3 && Math.abs(p.z - midZ) < 9 + p.r + 3) points.push(p);
     }

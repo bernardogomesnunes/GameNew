@@ -480,8 +480,7 @@ export const STORAGE_INTERFACE = 526;
 BLOCKS.push({ id: STORAGE_INTERFACE, name: 'Storage Interface', glyph: 'controller', color: 0x91b9a1, material: 'wood', unlock: null });
 
 // UNDER-1: rock with glowing lichen on it, in the walls of the deep (world/theDeep.js).
-// 255, the last number a chunk holds in one byte: it lies in every chunk of the deep.
-export const LICHEN_STONE = 255;
+export const LICHEN_STONE = 668;
 BLOCKS.push({
   id: LICHEN_STONE, name: 'Lichen Stone', glyph: 'moss', color: 0x6fd6bf, material: 'stone',
   light: { color: 0x7ff0d2, intensity: 3, distance: 14, decay: 1, y: 0.5 }, unlock: null,

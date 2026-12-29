@@ -1,6 +1,7 @@
 import { terrainGenerator } from './terrainPayload.js';
 import { Chunk, CHUNK_SIZE } from './World.js';
 import { DEPTHS } from './theDeep.js';
+import { LICHEN_STONE } from '../config/blocks.js';
 
 /**
  * Opens the deep under a world made before it, or before a later part of it
@@ -16,7 +17,7 @@ import { DEPTHS } from './theDeep.js';
 const KEEP = 2;
 const AIR = 0;
 /** What the ground is made of by itself: rock, soil and ore. Anything else down there was put there. */
-const GROUND = new Set([2, 3, 6, 17, 23, 38, 39, 40, 191, 192, 235, 236, 237, 238, 250, 251, 254, 255, 379]);
+const GROUND = new Set([2, 3, 6, 17, 23, 38, 39, 40, 191, 192, 235, 236, 237, 238, 250, 251, 254, 379, LICHEN_STONE]);
 
 /** The cells of a saved chunk somebody has dug or built in, up to `top`. */
 function handled(data, was, top) {
