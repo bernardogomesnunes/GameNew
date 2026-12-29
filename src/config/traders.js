@@ -148,7 +148,10 @@ export const CITY_TRADERS = [
     // The same prices as Bramble's rare shelf gives (sellPrice reads the cheapest offer).
     buys: [['potato', 12, 5], ['cabbage', 12, 5], ['lettuce', 12, 5], ['pepper', 12, 5], ['zucchini', 12, 5], ['broccoli', 12, 5], ['raw_meat', 8, 3]],
   },
-  // UNDER-6: a goblin town's own (world/goblinTown.js), at the long table in the brick hall.
+];
+
+/** Who trades in a goblin town (UNDER-6, world/goblinTown.js), at the long table in the brick hall. */
+export const TOWN_TRADERS = [
   {
     id: 'lamplender',
     name: 'Tallow',
@@ -178,7 +181,7 @@ export const FUTURE_TRADER = {
   goods: [['teleport_pad', 1, 6], ['potion_recall', 1, 2], ['potion_slow_time', 1, 3], ['potion_shrink', 1, 2], ['neon_cyan', 4, 1], ['future_lamp', 2, 1]],
 };
 
-export const TRADERS_BY_ID = new Map([...TRADERS, ...CITY_TRADERS, FUTURE_TRADER].map((t) => [t.id, t]));
+export const TRADERS_BY_ID = new Map([...TRADERS, ...CITY_TRADERS, ...TOWN_TRADERS, FUTURE_TRADER].map((t) => [t.id, t]));
 
 /**
  * What a trader has out today: their own goods, then the rare shelf's pick
@@ -245,7 +248,7 @@ let offerCache = null;
 function offers() {
   if (offerCache) return offerCache;
   offerCache = new Map();
-  for (const t of [...TRADERS, ...CITY_TRADERS]) {
+  for (const t of [...TRADERS, ...CITY_TRADERS, ...TOWN_TRADERS]) {
     for (const [id, lot, price] of [...(t.goods ?? []), ...(t.rare ?? [])]) {
       const have = offerCache.get(id);
       if (!have || price / lot < have.price / have.lot) offerCache.set(id, { lot, price });
@@ -258,7 +261,7 @@ let buysCache = null;
 function buysRows() {
   if (buysCache) return buysCache;
   buysCache = new Map();
-  for (const t of [...TRADERS, ...CITY_TRADERS]) {
+  for (const t of [...TRADERS, ...CITY_TRADERS, ...TOWN_TRADERS]) {
     for (const [id, lot, coins] of t.buys ?? []) if (!buysCache.has(id)) buysCache.set(id, { lot, coins });
   }
   return buysCache;

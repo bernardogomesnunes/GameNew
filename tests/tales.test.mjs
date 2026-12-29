@@ -70,7 +70,7 @@ ok('a messenger brings the story half the time, while there\'s more to tell', /b
 {
   const book = talesBook(at({ age: 3 }), new Set(['h_fell']));
   const of = (id) => book.find((t) => t.id === id).status;
-  ok('every tale has its place in the book, and a hint', book.length === 28 && book.every((t) => t.hint?.endsWith('.')));
+  ok('every tale has its place in the book, and a hint', book.length === 29 && book.every((t) => t.hint?.endsWith('.')));
   ok('heard, there to hear now, or still to come', of('h_fell') === 'heard' && of('h_gods') === 'now' && of('m_won') === 'later');
   const ui = readFileSync(new URL('../src/ui/UIManager.js', import.meta.url), 'utf8');
   ok('a tale not heard yet shows its hint, never its line', /t\.status === 'now' \? now\[who\] : t\.hint/.test(ui));

@@ -79,8 +79,8 @@ const get = at(city), getRuin = at(ruin);
 
 ok('two merchants, with goods a market at home doesn\'t keep', CITY_TRADERS.length === 2 && CITY_TRADERS.every((t) => TRADERS_BY_ID.get(t.id) === t && t.goods.every(([id, n, price]) => ITEMS_BY_ID.has(id) && n > 0 && price > 0)));
 ok('and not one of your market\'s goblins', tradersFor(9).every((t) => TRADERS.includes(t)) && !tradersFor(9).some((t) => CITY_TRADERS.includes(t)));
-ok('point at one and Place to trade — a tap too', /p\.kind === 'merchant' && p\.trader\) && !p\.dead && !p\.angry/.test(game) && /this\.talkTarget\(aimed\) \|\| this\.traderTarget\(aimed\)\) return places\(\)/.test(game));
-ok('they say what they sell', /stranger\.kind === 'merchant' && stranger\.trader && !stranger\.angry \?/.test(game));
+ok('point at one and Place to trade — a tap too', /\(p\.kind === 'merchant' \|\| p\.kind === 'goblin_keeper'\) && p\.trader\) && !p\.dead && !p\.angry/.test(game) && /this\.talkTarget\(aimed\) \|\| this\.traderTarget\(aimed\)\) return places\(\)/.test(game));
+ok('they say what they sell', /\(stranger\.kind === 'merchant' \|\| stranger\.kind === 'goblin_keeper'\) && stranger\.trader && !stranger\.angry \?/.test(game));
 
 // --- the people ----------------------------------------------------------------------------------------
 
