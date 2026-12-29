@@ -484,7 +484,7 @@ BLOCKS.push({ id: STORAGE_INTERFACE, name: 'Storage Interface', glyph: 'controll
 export const LICHEN_STONE = 255;
 BLOCKS.push({
   id: LICHEN_STONE, name: 'Lichen Stone', glyph: 'moss', color: 0x6fd6bf, material: 'stone',
-  light: { color: 0x7ff0d2, intensity: 1.8, distance: 9, decay: 1, y: 0.5 }, unlock: null,
+  light: { color: 0x7ff0d2, intensity: 3, distance: 14, decay: 1, y: 0.5 }, unlock: null,
 });
 
 export const SUNSTONE_ORE = 191;

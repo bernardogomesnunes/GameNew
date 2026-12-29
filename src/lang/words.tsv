@@ -5562,3 +5562,14 @@ Stopped. Blocks an attack knocked out: {0}	Parado. Blocos arrancados num ataque:
 Repair takes	A reparação leva	Reparar cuesta	ui/DuiltUI.js
 Repair	Reparar	Reparar	ui/DuiltUI.js
 Blocks come from your bag, then your storehouses.	Os blocos saem da mochila e depois dos armazéns.	Los bloques salen de la mochila y luego de los almacenes.	ui/DuiltUI.js
+Lichen Stone	Pedra com líquen	Piedra con liquen	config/items.js
+Mined from the walls of the deep caves, where the lichen glows	Extraída das paredes das grutas profundas, onde o líquen brilha	Se extrae de las paredes de las cuevas profundas, donde brilla el liquen	config/items.js
+The rock sounds hollow	A rocha soa a oco	La roca suena hueca	game/GameDeep.js
+There is a drop of about {0} blocks under your feet. Dig to the side, or build your way down.	Há uma queda de cerca de {0} blocos debaixo dos teus pés. Escava para o lado ou constrói o caminho para baixo.	Hay una caída de unos {0} bloques bajo tus pies. Cava hacia un lado o construye el camino hacia abajo.	game/GameDeep.js
+Open the deep under this land?	Abrir as profundezas desta terra?	¿Abrir las profundidades bajo esta tierra?	game/GameDeep.js
+Huge caves were found under the rock. Opening them changes only rock below you that nobody has dug or built in. Your buildings, tunnels and stores stay. Later it is in Menu, World.	Foram encontradas grutas enormes debaixo da rocha. Abri-las só muda rocha lá em baixo que ninguém escavou nem usou para construir. Os teus edifícios, túneis e armazéns ficam. Mais tarde está em Menu, Mundo.	Se han encontrado cuevas enormes bajo la roca. Abrirlas solo cambia roca de abajo que nadie ha excavado ni usado para construir. Tus edificios, túneles y almacenes se quedan. Más tarde está en Menú, Mundo.	game/GameDeep.js
+Open the deep	Abrir as profundezas	Abrir las profundidades	game/GameDeep.js
+Opening the deep…	A abrir as profundezas…	Abriendo las profundidades…	game/GameDeep.js
+The deep is open	As profundezas estão abertas	Las profundidades están abiertas	game/GameDeep.js
+Thirty blocks under the lowest ground, the caves begin. Bring torches.	As grutas começam trinta blocos abaixo do chão mais baixo. Leva tochas.	Las cuevas empiezan treinta bloques por debajo del suelo más bajo. Lleva antorchas.	game/GameDeep.js
+Open the deep under this land	Abrir as profundezas desta terra	Abrir las profundidades bajo esta tierra	ui/UIManager.js

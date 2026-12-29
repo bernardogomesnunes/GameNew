@@ -17,7 +17,7 @@ export class DeepView {
     geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(MAX * 3), 3));
     geo.setDrawRange(0, 0);
     this.points = new THREE.Points(geo, new THREE.PointsMaterial({
-      color: 0x7fe8cf, size: 1.1, sizeAttenuation: true, map: dot(), transparent: true, opacity: 0,
+      color: 0x7fe8cf, size: 1.9, sizeAttenuation: true, map: dot(), transparent: true, opacity: 0,
       depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
     }));
     this.points.frustumCulled = false;
@@ -31,7 +31,7 @@ export class DeepView {
   update(world, at, { deep = 0, reach = 96, now = performance.now() } = {}) {
     this.points.visible = deep > 0.02;
     if (!this.points.visible) return;
-    this.points.material.opacity = 0.55 * deep;
+    this.points.material.opacity = 0.8 * deep;
     if (now - this.looked < LOOK_MS) return;
     this.looked = now;
     const geo = this.points.geometry, pos = geo.attributes.position;

@@ -117,8 +117,12 @@ export function daylightAt(time) {
   };
 }
 
-/** The deep: near black with a little blue in it, and the least light that still shows you a floor. */
-const DEEP_DARK = new THREE.Color(0x05070d), DEEP_LIGHT = new THREE.Color(0x9fb4d8), DEEP_AMBIENT = 0.3, DEEP_WATER = new THREE.Color(0x0a1420);
+/**
+ * The deep: a haze a little lighter than the rock in it, so a far pillar or a
+ * wall stands out of it as a black shape, and the least light that still shows
+ * you a floor.
+ */
+const DEEP_DARK = new THREE.Color(0x15232d), DEEP_LIGHT = new THREE.Color(0x8fa6c8), DEEP_AMBIENT = 0.19, DEEP_ABOVE = new THREE.Color(0x7fa8b8), DEEP_BELOW = new THREE.Color(0x1a1622), DEEP_HEMI = 0.34, DEEP_WATER = new THREE.Color(0x04080f);
 const STORM = new THREE.Color(), STORM_DAY = new THREE.Color(0x7f8b96), STORM_NIGHT = new THREE.Color(0x0c1016);
 
 export class DayCycle {
@@ -175,7 +179,7 @@ export class DayCycle {
     this.storm = 0;
     /** How far down in the dark you are, 0..1, and how far you see there (game/GameDeep.js, UNDER-1). */
     this.deep = 0;
-    this.deepSight = 88;
+    this.deepSight = 100;
     /** Toward the sun, unit length (render/SunShadows.js). */
     this.sunDir = new THREE.Vector3(0, 1, 0);
     this.zenith = new THREE.Color();
@@ -206,7 +210,9 @@ export class DayCycle {
     this.ambient.color.lerp(DEEP_LIGHT, d);
     this.sunLight.intensity *= 1 - d;
     this.moonLight.intensity *= 1 - d;
-    this.hemi.intensity *= 1 - 0.85 * d;
+    this.hemi.intensity += ((this.nightSight ? 2 : 1) * DEEP_HEMI - this.hemi.intensity) * d;
+    this.hemi.color.lerp(DEEP_ABOVE, d);
+    this.hemi.groundColor.lerp(DEEP_BELOW, d);
     heightFog.mistDensity.value *= 1 - d;
     // A black lake: water has no sky to mirror down there.
     waterSky.value.lerp(DEEP_WATER, d);

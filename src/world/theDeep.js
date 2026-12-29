@@ -330,7 +330,7 @@ function blockAt(gen, seam, cols, x, y, z, i) {
   const seen = openAt(col, y + 1) || openAt(col, y - 1)
     || openAt(cols[i - 1], y) || openAt(cols[i + 1], y) || openAt(cols[i - W], y) || openAt(cols[i + W], y);
   if (seen) {
-    const lit = lichenAt(gen, x, y, z);
+    const lit = lichenAt(gen, x, y, z, y > LAVA_TOP + 1 && [col, cols[i - 1], cols[i + 1], cols[i - W], cols[i + W]].every((c) => !c || y > c.wet + 1));
     if (lit) return lit;
   }
   if (seen || openAt(col, y + 2)) {
@@ -356,14 +356,14 @@ function seamAt(gen, seam, x, y, z, seen) {
 }
 
 /** Glowing lichen, a few small patches far apart, and now and then a ring ore by the lowest floors. */
-function lichenAt(gen, x, y, z) {
-  if (y < 30) {
+function lichenAt(gen, x, y, z, dry) {
+  if (y < 30 && dry) {
     const r = hash01(x, z, gen.seed ^ (0xd1c3 + y * 0x35f));
     if (r < 0.0006) return SUNSTONE_ORE;
     if (r < 0.0012) return NIGHTSTONE_ORE;
   }
   const N = 13, i = Math.floor(x / N), j = Math.floor(y / N), k = Math.floor(z / N);
-  if (hash01(i * 31 + j, k, gen.seed ^ 0x61cb) > 0.3) return 0;
+  if (hash01(i * 31 + j, k, gen.seed ^ 0x61cb) > 0.42) return 0;
   const at = (salt) => 3 + hash01(i * 17 + j * 5, k, salt) * (N - 6);
   const off = Math.hypot(x - i * N - at(0x21), y - j * N - at(0x22), z - k * N - at(0x23));
   return off < 1.2 + 1.6 * hash01(x + y * 31, z, 0x24) ? LICHEN : 0;

@@ -12,7 +12,7 @@ import { isTransparent, shapeOf } from '../config/blocks.js';
 /** Blocks under the ground where the light starts to go, and where the last of it is gone. */
 const DUSK = 16, DARK = 32;
 /** How far you see down there, in blocks: the rock past it is not drawn. */
-export const DEEP_SIGHT = { coarse: 88, fine: 112 };
+export const DEEP_SIGHT = { coarse: 100, fine: 120 };
 const LOOK_S = 0.25;
 /** A drop this long under this little rock is worth a warning. */
 const HOLLOW_ROCK = 4, HOLLOW_DROP = 9, HOLLOW_AGAIN_MS = 45000;

@@ -203,6 +203,13 @@ const IMMEDIATE_CHUNKS = 25;  // meshed before the first frame; the rest stream 
 const DEEP_RANGE = 80;
 /** The same, standing on the ground of a world with the great caves under it (world/theDeep.js). */
 const DEEP_FROM_ABOVE = 48;
+/** Nothing of the great caves is over this height (world/theDeep.js: thirty blocks under the lowest ground). */
+const LAND_FROM = 76;
+/** The lowest a chunk's mesh can reach, from the ball round it: its corners themselves are let go of once drawn. */
+function bottomOf(mesh) {
+  const ball = mesh.geometry.boundingSphere;
+  return ball ? mesh.position.y + ball.center.y - ball.radius : 0;
+}
 /** Inside the god's cube: corner to corner. It's a sealed hall, so every wall of it counts as deep. */
 const CUBE_RANGE = Math.ceil(CUBE_SIZE * Math.SQRT2);
 /** How far past DEEP_RANGE a chunk's deep mesh is kept, so walking back and forth doesn't rebuild it. */
@@ -1786,6 +1793,9 @@ export class Game {
     const range = this.cube ? Math.max(this.renderDistance, CUBE_RANGE) : this.deep > 0.98 ? Math.min(this.renderDistance, this.deepSight + 8) : this.renderDistance;
     const maxSq = range * range;
     const deepSq = Math.min(this.deepRange ** 2, maxSq);
+    // Down in the dark, the land overhead is behind thirty blocks of rock. A chunk with a
+    // shaft in it has a mesh that reaches down the shaft, and is drawn.
+    const under = this.deep > 0.98 ? LAND_FROM : 0;
     const drawn = new Set();
     for (const mesh of this.mesher.activeMeshes) {
       const chunk = mesh.userData.chunk;
@@ -1793,7 +1803,8 @@ export class Game {
       const minX = chunk.cx * CHUNK_SIZE, minZ = chunk.cz * CHUNK_SIZE;
       const dx = Math.max(minX - px, 0, px - (minX + CHUNK_SIZE));
       const dz = Math.max(minZ - pz, 0, pz - (minZ + CHUNK_SIZE));
-      mesh.visible = dx * dx + dz * dz <= (mesh.userData.deep ? deepSq : maxSq);
+      mesh.visible = dx * dx + dz * dz <= (mesh.userData.deep ? deepSq : maxSq)
+        && !(under && !mesh.userData.deep && bottomOf(mesh) > under);
       if (mesh.visible && !mesh.userData.deep) drawn.add(chunkId(chunk.cx, chunk.cz));
     }
     // Wherever a real chunk is drawn, the far terrain isn't — see FarTerrain.
