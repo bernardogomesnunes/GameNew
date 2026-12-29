@@ -5,7 +5,7 @@ import { FRUIT_PLANTS, OLD_PLANTS, potBoxes } from './fruitPlants.js';
 import { ARMOUR_PIECES, BACKPACKS, SHIELDS } from './armour.js';
 import { UPGRADES, UPGRADABLE_SWORDS, upgradedId } from './upgrades.js';
 import { TOOL_TIERS } from './tiers.js';
-import { leverBoxes } from '../world/propShapes.js';
+import { leverBoxes, boxesFor, turn } from '../world/propShapes.js';
 
 /**
  * Little voxel models for the things you carry that aren't blocks — the
@@ -228,6 +228,35 @@ ITEM_MODELS.goblin_ledger = [
   box(0.28, 0.62, 0.68, 0.54, 0.78, 0.7, 0xd8a94a), box(0.6, 0.42, 0.69, 0.7, 0.56, 0.74, 0xd8a94a),
 ];
 ITEM_MODELS.plant_pot = potBoxes();
+
+/**
+ * Boxes put in the order they are painted in, far to near: a box wholly
+ * behind another on some side goes before it. cubes.js sorts by the middle of
+ * each box, which is right for a handful of them, not for fifty with long
+ * boards among them; it leaves a model marked `sorted` as it is.
+ */
+export function painted(boxes) {
+  const AXES = [['minX', 'maxX'], ['minY', 'maxY'], ['minZ', 'maxZ']];
+  const near = (a, b) => AXES.some(([lo, hi]) => a[lo] >= b[hi] - 1e-6);
+  const left = boxes.map((b) => ({ b, mid: AXES.reduce((s, [lo, hi]) => s + b[lo] + b[hi], 0) })).sort((p, q) => p.mid - q.mid);
+  const out = [];
+  while (left.length) {
+    const i = left.findIndex((p) => left.every((q) => p === q || !near(p.b, q.b) || near(q.b, p.b)));
+    out.push(left.splice(Math.max(0, i), 1)[0].b);
+  }
+  return Object.assign(out, { sorted: true });
+}
+// UNDER-6: the goblins' furniture. Its fronts are to -z, away from you in the bag's picture, so there it is
+// turned round; the bed and the door have both their halves in the one cell.
+{
+  const part = (id, k, lo, hi, by = 0.5) => boxesFor(id).map((b) => ({ ...b, [lo]: (k + b[lo]) * by, [hi]: (k + b[hi]) * by }));
+  // What stands proud of the door on both faces is drawn on the near one only.
+  const slim = (b) => ({ ...b, minX: 0.14 + b.minX * 0.72, maxX: 0.14 + b.maxX * 0.72, minZ: 0.2 + 0.6 * (b.minZ < 0.4 && b.maxZ > 0.6 ? 0.59375 : b.minZ), maxZ: 0.2 + 0.6 * b.maxZ });
+  for (const id of ['counting_desk', 'gear_clock', 'ledger_shelf', 'strongbox']) ITEM_MODELS[id] = painted(turn(boxesFor(id), 2));
+  for (const id of ['coin_scales', 'chain_lamp']) ITEM_MODELS[id] = painted(boxesFor(id));
+  ITEM_MODELS.iron_bed = painted([...part('iron_bed_head', 0, 'minZ', 'maxZ'), ...part('iron_bed', 1, 'minZ', 'maxZ')]);
+  ITEM_MODELS.brass_door = painted([...part('brass_door', 0, 'minY', 'maxY'), ...part('brass_door_top', 1, 'minY', 'maxY')].filter((b) => b.maxZ > 0.4).map(slim));
+}
 
 // WIZ-10: spore packets, a mushroom cap on the front in the kind's colour.
 for (const [k, cap] of [['red', 0xd2484f], ['lilac', 0xa178d0], ['pale', 0xe6d6b8]]) {

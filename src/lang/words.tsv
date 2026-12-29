@@ -5749,3 +5749,22 @@ Smudge	Smudge	Smudge	config/wanderers.js
 Rattle	Rattle	Rattle	config/wanderers.js
 Cobbin	Cobbin	Cobbin	config/wanderers.js
 Dregs	Dregs	Dregs	config/wanderers.js
+Counting Desk	Secretária de Contas	Mesa de Cuentas	config/items.js
+Coin Scales	Balança de Moedas	Balanza de Monedas	config/items.js
+Chain Lamp	Candeeiro de Corrente	Lámpara de Cadena	config/items.js
+Gear Clock	Relógio de Engrenagens	Reloj de Engranajes	config/items.js
+Iron Bed	Cama de Ferro	Cama de Hierro	config/items.js
+Ledger Shelf	Estante de Livros de Contas	Estante de Libros de Cuentas	config/items.js
+Strongbox	Cofre	Caja Fuerte	config/items.js
+Brass Door	Porta de Latão	Puerta de Latón	config/items.js
+Open Brass Door	Porta de Latão Aberta	Puerta de Latón Abierta	config/items.js
+Made at a workbench once you have found a goblin town	Feito numa bancada de trabalho depois de encontrares uma cidade dos duendes	Se hace en un banco de trabajo cuando ya has encontrado una ciudad de los duendes	config/items.js
+Find a goblin town in the great caves	Encontra uma cidade dos duendes nas grandes grutas	Encuentra una ciudad de los duendes en las grandes cuevas	duilt/DuiltGame.js
+Brick piers, a plank top and a rack for papers. The ledger is open and the coins are in piles.	Pés de tijolo, tampo de tábuas e um cacifo para papéis. O livro de contas está aberto e as moedas estão em pilhas.	Patas de ladrillo, tablero de tablones y un casillero para papeles. El libro de cuentas está abierto y las monedas están en pilas.	config/recipes.js
+A brass balance. The gold goes in one pan, the weights in the other.	Uma balança de latão. O ouro vai num prato e os pesos no outro.	Una balanza de latón. El oro va en un plato y las pesas en el otro.	config/recipes.js
+Hangs from a ceiling on its own chain and lights the room under it.	Pende do teto na sua própria corrente e ilumina a sala por baixo.	Cuelga del techo de su propia cadena e ilumina la sala de abajo.	config/recipes.js
+A dial over three brass wheels, in an open case. Put it with its back to a wall.	Um mostrador por cima de três rodas de latão, numa caixa aberta. Põe-no de costas para uma parede.	Una esfera sobre tres ruedas de latón, en una caja abierta. Ponlo de espaldas a una pared.	config/recipes.js
+A short bed on an iron frame, with a patchwork quilt. You sleep in it as in any bed.	Uma cama curta com armação de ferro e uma manta de retalhos. Dormes nela como em qualquer cama.	Una cama corta con armazón de hierro y una colcha de retales. Se duerme en ella como en cualquier cama.	config/recipes.js
+Five boards of account books, taller than you.	Cinco prateleiras de livros de contas, mais altas do que tu.	Cinco baldas de libros de cuentas, más altas que tú.	config/recipes.js
+An iron chest with a lock as big as a hand. It holds as much as a chest does.	Um baú de ferro com uma fechadura do tamanho de uma mão. Leva tanto como um baú.	Un cofre de hierro con una cerradura tan grande como una mano. Guarda lo mismo que un cofre.	config/recipes.js
+Two blocks tall, riveted, with a round window. Place opens and shuts it.	Dois blocos de altura, com rebites e uma janela redonda. Colocar abre-a e fecha-a.	Dos bloques de alto, con remaches y una ventana redonda. Colocar la abre y la cierra.	config/recipes.js

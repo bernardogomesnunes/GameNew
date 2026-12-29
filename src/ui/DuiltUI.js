@@ -2681,7 +2681,7 @@ export class DuiltUI {
     const sort = this.q('#btn-store-sort');
     if (sort) sort.hidden = !!summary.grave;
     const title = this.q('#store-title');
-    if (title) title.textContent = summary.mount ? 'Cart' : summary.car ? 'Rail car' : summary.chest ? (summary.grave ? 'What you were carrying' : summary.found ?? 'Chest') : summary.granary ? 'Granary' : summary.shelf ? 'Pantry Shelf' : 'Storehouse';
+    if (title) title.textContent = summary.mount ? 'Cart' : summary.car ? 'Rail car' : summary.chest ? (summary.grave ? 'What you were carrying' : summary.found ?? summary.box ?? 'Chest') : summary.granary ? 'Granary' : summary.shelf ? 'Pantry Shelf' : 'Storehouse';
 
     const kind = summary.tier?.name ?? 'On the shelves';
     this.q('#store-where').textContent = summary.granary

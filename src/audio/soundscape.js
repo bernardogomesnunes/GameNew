@@ -26,7 +26,7 @@ const BY_GLYPH = {
   rug: 'cloth', banner: 'cloth', tent: 'cloth', bed: 'cloth', dummy: 'cloth',
 };
 /** A few by name, where a glyph is shared with something that sounds different. */
-const BY_NAME = { Gravel: 'gravel', 'Gold Ore': 'stone', Lava: 'lava', 'Flowing Lava': 'lava' };
+const BY_NAME = { 'Coin Scales': 'metal', 'Iron Bed': 'metal', Strongbox: 'metal', 'Brass Door': 'metal', Gravel: 'gravel', 'Gold Ore': 'stone', Lava: 'lava', 'Flowing Lava': 'lava' };
 /** And the rest by what it is made of. */
 const BY_MATERIAL = { stone: 'stone', wood: 'wood', dirt: 'dirt', plant: 'plant' };
 
