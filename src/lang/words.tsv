@@ -5719,3 +5719,33 @@ Two hundred and twelve years	Duzentos e doze anos	Doscientos doce años	config/m
 It is all in the same small hand: bricks out, bread in, a lamp lent, a lamp returned. The last page asks who has the book. Somebody down here has been looking for this.	Está tudo na mesma letra miúda: tijolos que saem, pão que entra, um candeeiro emprestado, um candeeiro devolvido. A última página pergunta quem tem o livro. Alguém cá em baixo anda à procura disto.	Todo está en la misma letra pequeña: ladrillos que salen, pan que entra, una lámpara prestada, una lámpara devuelta. La última página pregunta quién tiene el libro. Alguien aquí abajo lo ha estado buscando.	config/moments.js
 The last shift's chest	O baú do último turno	El cofre del último turno	duilt/Loot.js
 A ledger, wrapped in oilcloth	Um livro de contas, embrulhado em oleado	Un libro de cuentas, envuelto en hule	duilt/Loot.js
+a goblin miner	um duende mineiro	un duende minero	config/wanderers.js
+a goblin miner, counting under their breath	um duende mineiro, a contar baixinho	un duende minero, contando en voz baja	config/wanderers.js
+a goblin keeper	um duende guarda-livros	un duende contable	config/wanderers.js
+a goblin keeper, minding the lamps and the ledger	um duende guarda-livros, a tratar dos candeeiros e do livro de contas	un duende contable, al cuidado de las lámparas y del libro de cuentas	config/wanderers.js
+a goblin guard	um duende guarda	un duende guardia	config/wanderers.js
+a goblin guard, under a cooking pot and behind its lid	um duende guarda, debaixo de uma panela e atrás da tampa	un duende guardia, bajo una olla y tras su tapa	config/wanderers.js
+a goblin guard, after you now. Hit to fight	um duende guarda, que agora vem atrás de ti. Bate para lutar	un duende guardia, que ahora va a por ti. Golpea para luchar	config/wanderers.js
+the goblin chief	o chefe dos duendes	el jefe de los duendes	config/wanderers.js
+the oldest goblin here, with a key for every door	o duende mais velho daqui, com uma chave para cada porta	el duende más viejo de aquí, con una llave para cada puerta	config/wanderers.js
+The goblins beat you	Os duendes venceram-te	Los duendes te han vencido	game/GameWar.js
+Snaggle	Snaggle	Snaggle	config/wanderers.js
+Brickle	Brickle	Brickle	config/wanderers.js
+Tallow	Tallow	Tallow	config/wanderers.js
+Grizzet	Grizzet	Grizzet	config/wanderers.js
+Nubbin	Nubbin	Nubbin	config/wanderers.js
+Sootkin	Sootkin	Sootkin	config/wanderers.js
+Clinker	Clinker	Clinker	config/wanderers.js
+Mudge	Mudge	Mudge	config/wanderers.js
+Tuppet	Tuppet	Tuppet	config/wanderers.js
+Wick	Wick	Wick	config/wanderers.js
+Fettle	Fettle	Fettle	config/wanderers.js
+Gribble	Gribble	Gribble	config/wanderers.js
+Hobnail	Hobnail	Hobnail	config/wanderers.js
+Scuttle	Scuttle	Scuttle	config/wanderers.js
+Trudge	Trudge	Trudge	config/wanderers.js
+Pebbin	Pebbin	Pebbin	config/wanderers.js
+Smudge	Smudge	Smudge	config/wanderers.js
+Rattle	Rattle	Rattle	config/wanderers.js
+Cobbin	Cobbin	Cobbin	config/wanderers.js
+Dregs	Dregs	Dregs	config/wanderers.js

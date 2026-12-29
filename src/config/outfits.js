@@ -57,6 +57,11 @@ export const OUTFITS = {
   // A market's traders (config/traders.js): goblins — green, with big ears
   // and a long nose, under a cap the colour of their trade.
   trader: { hat: 'cap', ears: true, nose: true },
+  // The goblins of the great caves (UNDER-6), until their models are in.
+  goblin_miner: { hat: 'cap', hatColour: 0x7d5c36, ears: true, nose: true, gear: 'staff' },
+  goblin_keeper: { hat: 'cap', hatColour: 0x7d5c36, ears: true, nose: true },
+  goblin_guard: { hat: 'helm', hatColour: 0x83888c, ears: true, nose: true, gear: 'spear', shield: true },
+  goblin_chief: { hat: 'cap', hatColour: 0x5a4030, ears: true, nose: true, cape: 0x4b2f4a, gear: 'staff' },
   // Yours.
   soldier: { hat: 'helm', gear: 'sword' },
   archer: { hat: 'hood', gear: 'bow' },

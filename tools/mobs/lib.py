@@ -13,7 +13,7 @@ Colours are the game's palette (src/ui/styles.css). Pixels in a GLOW colour
 glow: they go into an emission map as well as the colour map. Teal and gold
 are the world's own magic; red is the Stone Kingdom's, violet the stone god's.
 """
-import bpy, math, os
+import bpy, json, math, os, struct
 from mathutils import Euler, Vector
 
 C = dict(
@@ -234,13 +234,16 @@ def build(model, x_offset=0.0):
         e.rotation_euler = blender_rot(model.get('rest', {}).get(bname, (0, 0, 0)))
         origins[bname], empties[bname] = origin, e
 
+    # `join`: one mesh a bone instead of one a box, for a model of many small
+    # boxes (the file is a third smaller; the game merges them either way).
     tri = 0
+    lots = {}
     for ci, cube in enumerate(model['cubes']):
         name, bone, a, b, paint = cube[:5]
         rot = cube[5] if len(cube) > 5 else None
         centre = Vector([(a[i] + b[i]) / 2 for i in range(3)])
         pivot = Vector(origins[bone])
-        verts, faces, uvs = [], [], []
+        verts, faces, uvs = lots.setdefault(bone if model.get('join') else ci, (name, bone, [], [], []))[2:]
         for face in FACES:
             if face in paint.get('skip', ()):
                 continue
@@ -256,6 +259,8 @@ def build(model, x_offset=0.0):
             faces.append((base, base + 1, base + 2, base + 3))
             u1, v1, u2, v2 = t['u'], t['v'], t['u'] + t['w'], t['v'] + t['h']
             uvs += [(u1 / W, 1 - v1 / H), (u1 / W, 1 - v2 / H), (u2 / W, 1 - v2 / H), (u2 / W, 1 - v1 / H)]
+            tri += 2
+    for name, bone, verts, faces, uvs in lots.values():
         mesh = bpy.data.meshes.new(f"{model['id']}_{name}")
         mesh.from_pydata([tuple(v) for v in verts], [], faces)
         uv = mesh.uv_layers.new(name='UVMap')
@@ -265,7 +270,6 @@ def build(model, x_offset=0.0):
         ob = bpy.data.objects.new(mesh.name, mesh)
         bpy.context.collection.objects.link(ob)
         ob.parent = empties[bone]
-        tri += 2 * len(faces)
     return dict(root=root, empties=empties, atlas=(W, H), triangles=tri, cubes=len(model['cubes']))
 
 
@@ -289,6 +293,42 @@ def clear_scene():
             coll.remove(item)
 
 
+def pack_glb(path):
+    """Normals and texture coordinates in 4 bytes each instead of 12 and 8 (KHR_mesh_quantization)."""
+    raw = open(path, 'rb').read()
+    n = struct.unpack_from('<I', raw, 12)[0]
+    doc, blob = json.loads(raw[20:20 + n]), raw[28 + n:]
+    views, out = doc['bufferViews'], [None] * len(doc['bufferViews'])
+    for mesh in doc['meshes']:
+        for prim in mesh['primitives']:
+            for key, size, code, kind, top in (('NORMAL', 3, 'b', 5120, 127), ('TEXCOORD_0', 2, 'H', 5123, 65535)):
+                acc = doc['accessors'][prim['attributes'][key]]
+                view = views[acc['bufferView']]
+                v = struct.unpack_from(f"<{acc['count'] * size}f", blob, view.get('byteOffset', 0))
+                low = -top if code == 'b' else 0
+                v = [max(low, min(top, round(c * top))) for c in v]
+                if code == 'b':
+                    v = [c for i in range(0, len(v), 3) for c in (*v[i:i + 3], 0)]
+                out[acc['bufferView']] = struct.pack(f'<{len(v)}{code}', *v)
+                acc.update(componentType=kind, normalized=True)
+                acc.pop('min', None); acc.pop('max', None)
+                if code == 'b':
+                    view['byteStride'] = 4
+    data = b''
+    for i, view in enumerate(views):
+        part = out[i] if out[i] is not None else blob[view.get('byteOffset', 0):view.get('byteOffset', 0) + view['byteLength']]
+        view.update(byteOffset=len(data), byteLength=len(part))
+        data += part + b'\0' * (-len(part) % 4)
+    doc['buffers'][0]['byteLength'] = len(data)
+    for k in ('extensionsUsed', 'extensionsRequired'):
+        doc[k] = sorted({*doc.get(k, []), 'KHR_mesh_quantization'})
+    text = json.dumps(doc, separators=(',', ':')).encode()
+    text += b' ' * (-len(text) % 4)
+    with open(path, 'wb') as f:
+        f.write(struct.pack('<III', 0x46546c67, 2, 28 + len(text) + len(data)))
+        f.write(struct.pack('<II', len(text), 0x4e4f534a) + text + struct.pack('<II', len(data), 0x004e4942) + data)
+
+
 def export_each(models, out_dir):
     """One .glb per model, with its walk cycle."""
     stats = {}
@@ -301,6 +341,8 @@ def export_each(models, out_dir):
         path = os.path.join(out_dir, f"{model['id']}.glb")
         bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', export_animations=True,
                                   export_animation_mode='ACTIVE_ACTIONS', export_apply=False, export_yup=True)
+        if model.get('join'):
+            pack_glb(path)
         stats[model['id']] = dict(cubes=info['cubes'], triangles=info['triangles'], atlas=info['atlas'],
                                   kb=round(os.path.getsize(path) / 1024, 1))
     return stats
