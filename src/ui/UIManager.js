@@ -3362,6 +3362,12 @@ export class UIManager {
     this.duiltUI?.showMover(at);
   }
 
+  /** UNDER-7: a Mining Drill's panel. */
+  openDrill(id) {
+    this.openPanel('panel-drill');
+    this.duiltUI?.showDrill(id);
+  }
+
   /** A market's trader, and what they sell. */
   openTrader(person) {
     this.openPanel('panel-trade');

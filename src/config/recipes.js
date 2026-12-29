@@ -243,6 +243,17 @@ export const RECIPES = [
     output: { id: 'teleport_pad', count: 1 },
     blurb: 'Set down two and they join. Stand on one and you come out on the other, however far it is, the Past and the Future included.',
   },
+  // UNDER-7: `held` keeps it shut until you have held one (DuiltGame's crafting.locked).
+  {
+    id: 'mining_drill',
+    name: 'Mining Drill',
+    station: 'engineering',
+    age: 9,
+    held: 'mining_drill',
+    inputs: { iron_block: 6, copper_ingot: 12, chest: 1, diamond: 4 },
+    output: { id: 'mining_drill', count: 1 },
+    blurb: 'Set it down, put coal in and press Start: it digs a tunnel 5, 7 or 10 blocks wide and keeps what it digs. It stops at buildings, old places, water, lava and your border.',
+  },
   // UNDER-4: a wall that slides, what switches it, and the bookcase to hide it behind.
   {
     id: 'mover',

@@ -82,6 +82,20 @@ export function mineChest(gen, x, y, z) {
   return null;
 }
 
+/** The boxes of blocks the mines near `box` are built in: the jetty, main drift and last room as one, then each side drift. */
+export function mineBoxesNear(gen, box) {
+  const out = [];
+  for (const m of minesNear(gen, (box.minX + box.maxX) >> 5, (box.minZ + box.maxZ) >> 5)) {
+    const between = (a0, s0, a1, s1) => {
+      const [ax, az] = place(m, a0, s0), [bx, bz] = place(m, a1, s1);
+      return { minX: Math.min(ax, bx), maxX: Math.max(ax, bx), minZ: Math.min(az, bz), maxZ: Math.max(az, bz), minY: m.y - 2, maxY: m.y + TALL + 2 };
+    };
+    out.push(between(-JETTY, -4, LONG + 8, 4));
+    for (const [from, way, long] of SIDES) out.push(between(from - 2, 0, from + 2, way * (long + 2)));
+  }
+  return out;
+}
+
 /** Standing in a mine's main drift or its last room? (the story moment, config/moments.js) */
 export function inMine(gen, x, y, z) {
   for (const m of minesNear(gen, Math.floor(x) >> 4, Math.floor(z) >> 4)) {

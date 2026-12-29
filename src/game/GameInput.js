@@ -29,7 +29,7 @@ import { swings } from '../Game.js';
  */
 // Any food not listed eats on Break and throws on Place — see foodOverride.
 const BREAK_OVERRIDE = { bucket: 'fillBucket', apple: 'eatSelected', vegetables: 'eatSelected', grape: 'eatSelected', raspberry: 'eatSelected', passion_fruit: 'eatSelected', holy_water: 'drinkSelected', beer: 'drinkSelected', kombucha: 'drinkSelected', coffee: 'drinkSelected', war_horn: 'blowHorn', bow: 'shootBow', god_wand: 'useWand', wizard_wand: 'castWand', ...Object.fromEntries(ALL_POTIONS.map((p) => [`potion_${p.id}`, 'drinkSelected'])), carpentry_chisel: 'chiselBlock' };
-const PLACE_OVERRIDE = { bucket_water: 'emptyBucket', apple: 'throwSelected', vegetables: 'throwSelected', grape: 'throwSelected', raspberry: 'throwSelected', passion_fruit: 'throwSelected', coffee_beans: 'throwSelected', compost: 'compostSelected', locomotive: 'setDownTrain', rail_car: 'railCarHint', god_wand: 'wandPlace', helix: 'setDownMachine', flying_machine: 'wearSelected', dino_whistle: 'blowWhistle', rope: 'ropeHint', hoe: 'tillSoil' };
+const PLACE_OVERRIDE = { bucket_water: 'emptyBucket', apple: 'throwSelected', vegetables: 'throwSelected', grape: 'throwSelected', raspberry: 'throwSelected', passion_fruit: 'throwSelected', coffee_beans: 'throwSelected', compost: 'compostSelected', locomotive: 'setDownTrain', rail_car: 'railCarHint', god_wand: 'wandPlace', helix: 'setDownMachine', mining_drill: 'setDownDrill', flying_machine: 'wearSelected', dino_whistle: 'blowWhistle', rope: 'ropeHint', hoe: 'tillSoil' };
 
 export function wireInput() {
   const canvas = this.renderer.domElement;
@@ -261,7 +261,7 @@ export function tapAction(at = null) {
   // apart (asked for directly: "train should be broke with pressing and
   // adding coal with click"); with coal in hand a tap used to be Break,
   // and took the train to bits instead of firing it.
-  if (this.trainTarget(aimed) || this.machineTarget(aimed)) return places();
+  if (this.trainTarget(aimed) || this.machineTarget(aimed) || this.drillTarget(aimed)) return places();
   if (aimed && (swings(aimed.block) || isChest(aimed.block) || aimed.block === JAR_BLOCK || isShelf(aimed.block) || isPainting(aimed.block) || bedPart(aimed.block) || isTent(aimed.block)
     || aimed.block === STORAGE_CONTROLLER || aimed.block === STORAGE_INTERFACE || stationOf(aimed.block)
     || aimed.block === SKY_LIFT || aimed.block === WAY_OUT || aimed.block === TIME_MACHINE || aimed.block === ARCHIVE || isTablet(aimed.block) || aimed.block === WAR_STANDARD || isCatapult(aimed.block)
@@ -322,6 +322,9 @@ export function secondaryAction() {
   // At a Helix you set down, Place climbs in.
   const machine = this.machineTarget(aimed);
   if (machine) return void this.pilot(machine);
+  // UNDER-7: at a Mining Drill, coal goes in and anything else opens its panel.
+  const drill = this.drillTarget(aimed);
+  if (drill) return void this.useDrill(drill);
   // At a train: coal fires it, a car couples on, and anything else climbs in to drive.
   const train = this.trainTarget(aimed);
   if (train) return void this.useTrain(train.train, train.part);

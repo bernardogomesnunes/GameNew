@@ -615,6 +615,16 @@ ITEM_MODELS.helix = [
   box(0.28, 0.08, 0.25, 0.34, 0.12, 0.75, 0x2e3036), box(0.66, 0.08, 0.25, 0.72, 0.12, 0.75, 0x2e3036),
 ];
 
+// UNDER-7: the Mining Drill: tracks, an iron body banded with brass, a stepped cone in front, its chest and hopper on top.
+ITEM_MODELS.mining_drill = [
+  box(0.2, 0, 0.06, 0.34, 0.2, 0.66, 0x35333f), box(0.66, 0, 0.06, 0.8, 0.2, 0.66, 0x35333f),
+  box(0.26, 0.12, 0.08, 0.74, 0.5, 0.64, 0x8d8a99), box(0.25, 0.22, 0.6, 0.75, 0.54, 0.66, 0xd0a04a),
+  box(0.3, 0.5, 0.08, 0.7, 0.72, 0.34, 0xa8724e), box(0.29, 0.6, 0.07, 0.71, 0.64, 0.35, 0xd0a04a),
+  box(0.36, 0.5, 0.4, 0.64, 0.64, 0.58, 0x4a4754), box(0.39, 0.62, 0.43, 0.61, 0.66, 0.55, 0x23212a),
+  box(0.32, 0.2, 0.66, 0.68, 0.52, 0.76, 0xb9b6c4), box(0.37, 0.25, 0.76, 0.63, 0.47, 0.86, 0xd0a04a),
+  box(0.42, 0.3, 0.86, 0.58, 0.42, 0.94, 0xb9b6c4), box(0.46, 0.33, 0.94, 0.54, 0.39, 1, 0xe8e5f0),
+];
+
 // The time machine: a dark plinth, brass posts and ring, a glass drum with
 // a bright core. The eggs: ovals, each its own colour, speckled.
 ITEM_MODELS.time_machine = [

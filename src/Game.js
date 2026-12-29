@@ -136,6 +136,8 @@ import * as GameTown from './game/GameTown.js';
 import { DeepView } from './render/DeepView.js';
 import * as GameFuture from './game/GameFuture.js'; // PAST-2
 import * as GameMover from './game/GameMover.js'; // UNDER-4
+import * as GameDrill from './game/GameDrill.js'; // UNDER-7
+import { DrillView } from './render/DrillView.js';
 import { MoverView } from './render/MoverView.js';
 import { DODGE_CAUSES } from './config/armour.js';
 import { difficulty as hardnessOf } from './config/difficulty.js';
@@ -478,6 +480,7 @@ export class Game {
     this.smoke = new SmokeView(this.scene);
     this.jarView = new JarView(this.scene); // FOOD-5
     this.moverView = new MoverView(this.scene); // UNDER-4
+    this.drillView = new DrillView(this.scene); // UNDER-7
     this.mesher.leverDown = (x, y, z) => !!this.duilt?.movers.leverDown(x, y, z);
     this.grass = new GrassView(this.scene);
     this.arrowView = new ArrowView(this.scene);
@@ -934,6 +937,20 @@ export class Game {
   tickTug(...args) { return GameCamp.tickTug.apply(this, args); }
   tickLed(...args) { return GameCamp.tickLed.apply(this, args); }
   amberNear(...args) { return GameCamp.amberNear.apply(this, args); }
+  // UNDER-7 (game/GameDrill.js)
+  setDownDrill(...args) { return GameDrill.setDownDrill.apply(this, args); }
+  drillRefused(...args) { return GameDrill.drillRefused.apply(this, args); }
+  drillTarget(...args) { return GameDrill.drillTarget.apply(this, args); }
+  useDrill(...args) { return GameDrill.useDrill.apply(this, args); }
+  pickUpDrill(...args) { return GameDrill.pickUpDrill.apply(this, args); }
+  takeDrill(...args) { return GameDrill.takeDrill.apply(this, args); }
+  setDrill(...args) { return GameDrill.setDrill.apply(this, args); }
+  drillState(...args) { return GameDrill.drillState.apply(this, args); }
+  drillHint(...args) { return GameDrill.drillHint.apply(this, args); }
+  drillNear(...args) { return GameDrill.drillNear.apply(this, args); }
+  tickDrills(...args) { return GameDrill.tickDrills.apply(this, args); }
+  rollDrill(...args) { return GameDrill.rollDrill.apply(this, args); }
+  syncBulks(...args) { return GameDrill.syncBulks.apply(this, args); }
   // UNDER-4 (game/GameMover.js)
   switchMover(...args) { return GameMover.switchMover.apply(this, args); }
   moveRefused(...args) { return GameMover.moveRefused.apply(this, args); }
@@ -1545,6 +1562,7 @@ export class Game {
   /** Duilt owns scene objects (the border), so swapping worlds must clean up. */
   disposeDuilt() {
     this.moverView?.clear();
+    this.drillView?.clear();
     if (!this.acceptingPeerSnapshot) {
       this.peerPanel?.dispose();this.peerPanel=null;this.peerSession=null;
       this.clearPeerAvatar();
@@ -4598,6 +4616,8 @@ export class Game {
     if (!playing && this.title) this.tickTitle(dt);
 
     this.tickMovers(dt); // UNDER-4: a slide goes on behind an open panel
+    // UNDER-7: a drill digs on behind an open panel too, but not in the pause menu.
+    if (this.duilt && !this.title) this.tickDrills(dt, playing || !!this.ui?.isAnyPanelOpen?.());
     // These run regardless: the world should finish drawing itself behind the
     // worlds screen rather than streaming in after you arrive.
     this.streamChunks();
@@ -4901,6 +4921,7 @@ export class Game {
     if (this.selectedItemId === 'rope' && !this.led && !(hit && swings(hit.block)) && this.ropeTarget()) return { label: 'Rope', icon: 'place', run: place };
     const horse = this.horseTarget(hit);
     if (horse?.owned) return { label: horse.cart ? 'Open' : 'Ride', icon: 'up', run: place };
+    if (this.drillTarget(hit)) return { label: 'Open', icon: 'place', run: place }; // UNDER-7
     if (hit && isMover(hit.block)) return { label: 'Set', icon: 'place', run: () => this.openMover(hit) }; // UNDER-4: whatever you hold
     const swing = hit ? swingLabel(hit.block) : null;
     if (swing) return { label: swing, icon: 'place', run: place };
@@ -5048,6 +5069,12 @@ export class Game {
       this.hoverBox.visible = false;
       const m = this.machineTarget(hit);
       this.ui?.setPersonHint(m.kind === 'helix' ? 'Helix' : 'Plainer', m.kind === 'helix' ? 'Place to fly · hit to pick up' : 'hit to pick up, then wear it');
+      return;
+    }
+    const drill = this.armed ? null : this.drillTarget(hit); // UNDER-7
+    if (drill) {
+      this.hoverBox.visible = false;
+      this.ui?.setPersonHint('Mining Drill', this.drillHint(drill));
       return;
     }
     const aboard = this.armed ? null : this.trainTarget(hit);
