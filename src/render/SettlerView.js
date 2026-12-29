@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { SETTLERS } from '../config/settlers.js';
 import { BANDS } from '../config/mood.js'; // PLAY-13
 import { SKINS, HAIRS } from '../config/avatar.js';
+import { WANDERERS } from '../config/wanderers.js';
 import { outfitOf, JOB_OUTFITS, STALL_OUTFITS } from '../config/outfits.js';
 import { modelKit, Crowds } from './Models.js';
 import { makePose, makeState, posePerson, traitsOf, GEAR_BOW, ATTACK_TIME, DRAW_TIME } from './personPose.js';
@@ -40,7 +41,9 @@ const FROST = new THREE.Color(0x9fe6ff), EMBER = new THREE.Color(0xff7a3a), SPAR
 const TURN = Math.PI;
 /** VIL-1: how far, as a share of a person's height, a lying body sits above the bed's surface. */
 const LIE_LIFT = 0.1;
-const SETTLER_LOOKS = 6, CITIZEN_LOOKS = 4;
+const SETTLER_LOOKS = 6, CITIZEN_LOOKS = 4, GOBLIN_LOOKS = 3;
+/** How high somebody stands: a person's height, or their kind's own (a goblin's, config/wanderers.js). */
+const tallOf = (p) => WANDERERS[p.kind]?.tall ?? SETTLERS.build.height;
 
 /**
  * Which model draws a person (render/Models.js, tools/mobs/people.py). Their
@@ -62,12 +65,18 @@ function fitOf(kit) {
   return body && head && arm ? { body, head, arm } : null;
 }
 
+/** How long a model's legs are, as a share of a person's (0.75 of a block): shorter ones sink less in a stride. */
+function legsOf(kit) {
+  return kit.legs ??= (kit.bones.find((b) => b.name === 'leg_l')?.position.y ?? 0.75) / 0.75;
+}
+
 export function personModel(p, role, who = personHash(p)) {
   const k = p.kind;
   if (!k || k === 'settler') return who % SETTLER_LOOKS ? `settler_${who % SETTLER_LOOKS}` : 'settler';
   if (k === 'sky_visitor') return 'sky_king';
   if (k === 'sky_escort') return 'royal_guard';
   if (k === 'citizen' || k === 'captive') return who % CITIZEN_LOOKS ? `citizen_${who % CITIZEN_LOOKS}` : 'citizen';
+  if (k === 'goblin_miner') return who % GOBLIN_LOOKS ? `goblin_miner_${who % GOBLIN_LOOKS}` : k;
   if (role === 'wanderers' && k === 'soldier') return 'warrior';
   if (role === 'wanderers' && k === 'archer') return 'stone_archer';
   return k;
@@ -293,7 +302,7 @@ export class SettlerView {
         this._e.set(lieA * Math.PI / 2, lieA > 0 ? blend((p.facing ?? 0) + TURN, bedYaw) : (p.facing ?? 0) + TURN, 0, 'YXZ');
         this._q.setFromEuler(this._e);
         // The hips sink as the legs swing out, so the feet stay on the ground.
-        base.compose(this._pos.set(p.x, p.y - pose.drop * this._modelScale.y * (kit.bones[0]?.scale.y ?? 1), p.z), this._q, this._modelScale);
+        base.compose(this._pos.set(p.x, p.y - pose.drop * legsOf(kit) * this._modelScale.y * (kit.bones[0]?.scale.y ?? 1), p.z), this._q, this._modelScale);
         const crowd = this.crowds.get(kit);
         crowd.add(base, pose, this.modelTint(p));
         for (const mesh of [this.bodies, this.heads, this.hair]) mesh.setMatrixAt(i, NOTHING);
@@ -573,7 +582,7 @@ export class SettlerView {
     // slack: a figure you have to hit dead centre is one you never name.
     let best = null, bestT = Infinity;
     for (const p of people) {
-      const dx = p.x - origin.x, dy = (p.y + SETTLERS.build.height * 0.6) - origin.y, dz = p.z - origin.z;
+      const dx = p.x - origin.x, dy = (p.y + tallOf(p) * 0.6) - origin.y, dz = p.z - origin.z;
       const t = dx * direction.x + dy * direction.y + dz * direction.z;
       if (t < 0 || t > maxDistance) continue;
       // How far the settler sits off the line of sight at their closest point.

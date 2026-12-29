@@ -878,5 +878,71 @@
   "kb": 184.8,
   "name": "Storm Dragon",
   "group": "dragons"
+ },
+ "goblin_miner": {
+  "cubes": 68,
+  "triangles": 728,
+  "atlas": [
+   128,
+   128
+  ],
+  "kb": 50.0,
+  "name": "Goblin miner",
+  "group": "people"
+ },
+ "goblin_miner_1": {
+  "cubes": 68,
+  "triangles": 724,
+  "atlas": [
+   128,
+   128
+  ],
+  "kb": 49.7,
+  "name": "Goblin miner 2",
+  "group": "people"
+ },
+ "goblin_miner_2": {
+  "cubes": 83,
+  "triangles": 892,
+  "atlas": [
+   128,
+   128
+  ],
+  "kb": 59.1,
+  "name": "Goblin miner 3",
+  "group": "people"
+ },
+ "goblin_keeper": {
+  "cubes": 72,
+  "triangles": 768,
+  "atlas": [
+   128,
+   128
+  ],
+  "kb": 51.9,
+  "name": "Goblin keeper",
+  "group": "people"
+ },
+ "goblin_guard": {
+  "cubes": 72,
+  "triangles": 766,
+  "atlas": [
+   128,
+   128
+  ],
+  "kb": 52.9,
+  "name": "Goblin guard",
+  "group": "people"
+ },
+ "goblin_chief": {
+  "cubes": 95,
+  "triangles": 996,
+  "atlas": [
+   128,
+   128
+  ],
+  "kb": 63.1,
+  "name": "Goblin chief",
+  "group": "people"
  }
 }

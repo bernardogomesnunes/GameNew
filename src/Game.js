@@ -2438,7 +2438,7 @@ export class Game {
     }
     if (fire) sources.push({ x: p.x, y: p.y, z: p.z, w: 0.7, h: 1.8, seed: 0 });
     for (const m of this.mobs?.list ?? []) if (m.burning > 0 && !m.dead && sources.length < 12) sources.push({ x: m.x, y: m.y, z: m.z, w: MOBS_BY_ID.get(m.type)?.body?.w ?? 0.8, h: 1.2, seed: m.id });
-    for (const w of this.wanderers?.list ?? []) if (w.burning > 0 && !w.dead && sources.length < 12) sources.push({ x: w.x, y: w.y, z: w.z, w: 0.6, h: 1.8, seed: w.id });
+    for (const w of this.wanderers?.list ?? []) if (w.burning > 0 && !w.dead && sources.length < 12) sources.push({ x: w.x, y: w.y, z: w.z, w: 0.6, h: WANDERERS[w.kind]?.tall ?? 1.8, seed: w.id });
     this.bodyFlames.update(sources);
     // POT-8: snow under your feet, melting after a while.
     this.frostLayers ??= [];

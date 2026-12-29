@@ -1,4 +1,4 @@
-import { WANDERERS, WANDERER_NAMES, NEWS, rollExplorerGifts } from '../config/wanderers.js';
+import { WANDERERS, WANDERER_NAMES, GOBLIN_NAMES, NEWS, rollExplorerGifts } from '../config/wanderers.js';
 import { FRUITS, ANY_FRUIT } from '../config/items.js';
 import { STUN_SECONDS, BURN_SECONDS, BURN_DAMAGE, FREEZE_SECONDS, FREEZE_SLOW } from '../config/upgrades.js';
 import { landmarksFor } from './landmarks.js';
@@ -652,13 +652,15 @@ export class Wanderers {
 
   person(kind, x, y, z, extra = {}) {
     const spec = WANDERERS[kind];
+    const names = spec.goblin ? GOBLIN_NAMES : WANDERER_NAMES;
     return {
       id: this.nextId++, kind, x, y, z,
-      name: WANDERER_NAMES[Math.floor(this.rand() * WANDERER_NAMES.length)],
+      name: names[Math.floor(this.rand() * names.length)],
       colour: spec.colours[Math.floor(this.rand() * spec.colours.length)],
       target: null, speed: 0, timer: this.rand() * 3, detour: 0, vy: 0,
       hp: spec.hp ?? null, hurt: 0, cooldown: 0,
       ...(spec.helm != null ? { helm: spec.helm } : {}),
+      ...(spec.skin != null ? { skin: spec.skin } : {}),
       ...extra,
     };
   }
@@ -813,7 +815,7 @@ export class Wanderers {
     }
     if (spec.siege === 'ram') return this.ram(p, dt, spec);
     if (spec.siege === 'catapult') return this.catapult(p, dt, spec);
-    const fights = p.kind === 'bandit' || p.kind === 'guard' || p.kind === 'tribe' || p.kind === 'city_guard' || spec.garrison || spec.sky || p.war
+    const fights = p.kind === 'bandit' || p.kind === 'guard' || p.kind === 'tribe' || p.kind === 'city_guard' || p.kind === 'goblin_guard' || spec.garrison || spec.sky || p.war
       || spec.god || p.kind === 'shade' || p.kind === 'seraph';
     if (fights) p.cooldown = Math.max(0, p.cooldown - (spec.god && p.hp < spec.hp / 2 ? dt * 1.6 : dt));
     if (spec.god && !p.dead) this.summon(p, dt, spec);
@@ -832,8 +834,8 @@ export class Wanderers {
     if (fights && this.fight(p, dt, player, spec)) return;
     // The King doesn't leave his throne.
     if (p.kind === 'king' || p.kind === 'sky_king') { p.target = null; p.speed = 0; return; }
-    // Nor a merchant their stall — unless they're running from you.
-    if (p.kind === 'merchant' && !(p.fear > 0)) { p.target = null; p.speed = 0; return; }
+    // Nor a merchant their stall, nor a goblin keeper theirs — unless they're running from you.
+    if ((p.kind === 'merchant' || (spec.goblin && !spec.speed)) && !(p.fear > 0)) { p.target = null; p.speed = 0; return; }
     // Struck, someone who doesn't fight runs from you.
     if (spec.flees && p.fear > 0) {
       const dx = p.x - player.x, dz = p.z - player.z;
@@ -844,7 +846,7 @@ export class Wanderers {
     }
 
     if (p.kind === 'hermit' || p.kind === 'bandit' || p.kind === 'guard' || p.kind === 'sky_guard' || p.kind === 'royal_guard' || p.kind === 'tribe'
-      || p.kind === 'citizen' || p.kind === 'futurian' || p.kind === 'city_guard' || spec.garrison || spec.god || p.kind === 'shade' || p.kind === 'seraph') {
+      || p.kind === 'citizen' || p.kind === 'futurian' || p.kind === 'city_guard' || spec.goblin || spec.garrison || spec.god || p.kind === 'shade' || p.kind === 'seraph') {
       const dx = p.x - player.x, dz = p.z - player.z;
       const d = Math.hypot(dx, dz) || 1;
       // Bandits don't come to you — not yet. They back off and watch.
