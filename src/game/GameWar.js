@@ -27,6 +27,7 @@ import { MOBS_BY_ID } from '../config/mobs.js';
 import { rayBox } from '../world/Mobs.js';
 import { knock, SWORD_KNOCK, ARROW_KNOCK } from '../world/bodies.js';
 import { bestAim, predictArc, craterCells, MAX_RANGE } from '../world/Projectiles.js';
+import { noteLost, lostChanges } from '../duilt/repairs.js';
 import { MODE_WORDS } from '../world/Guardian.js';
 import { compass } from '../world/Wanderers.js';
 import { UNITS_BY_ID, soldierCap } from '../config/soldiers.js';
@@ -733,11 +734,23 @@ export function sendRound() {
   });
 }
 
+/** PLAY-30: once an attack is over, the buildings that lost blocks to it, by name. */
+export function sayDamage() {
+  const names = this.duilt.structures.list().filter((s) => lostChanges(s, this.world).length)
+    .map((s) => STRUCTURES_BY_ID.get(s.type)?.name ?? 'Building');
+  if (!names.length) return;
+  this.ui?.toast({
+    kind: 'xp', title: names.length === 1 ? '1 building needs repair' : `${names.length} buildings need repair`,
+    body: `${[...new Set(names)].join(', ')}. Tap one, then Repair.`, duration: 8000,
+  });
+}
+
 /** Whether the round at your walls is over yet, and how it went. */
 export function watchRound() {
   const party = this.wanderers.warParty;
   if (party.band.some((p) => !p.dead && !p.done)) return;
   this.wanderers.warParty = null;
+  this.sayDamage();
   const d = this.duilt, war = d.war.live, n = party.round, after = war.isAfter;
   const won = !party.died && !party.band.some((p) => p.escaped);
   const res = war.resolve(won, d.days);
@@ -890,6 +903,7 @@ export function sendLastBattle() {
 export function watchLastBattle(party) {
   if (party.band.some((q) => !q.dead && !q.done)) return;
   this.wanderers.rivalParty = null;
+  this.sayDamage();
   const d = this.duilt, b = d.battle;
   const res = b.resolveLast(!party.died && !party.band.some((q) => q.escaped), d.days);
   this.editedAt = Date.now();
@@ -903,6 +917,7 @@ export function watchLastBattle(party) {
 export function watchRivals(party) {
   if (party.band.some((q) => !q.dead && !q.done)) return;
   this.wanderers.rivalParty = null;
+  this.sayDamage();
   const d = this.duilt, b = d.battle, r = b.list[party.rival];
   const site = rivalSites(this.world.gen)[r.id];
   const won = !party.died && !party.band.some((q) => q.escaped);
@@ -961,6 +976,14 @@ export function siegeBreak(cells) {
     changes.push({ x, y, z, prev: id, next: AIR });
   }
   if (!changes.length) return 0;
+  // PLAY-30: each building keeps what it lost, for Repair to put back.
+  const hit = new Map();
+  for (const c of changes) {
+    const s = this.duilt.structures.at(c.x, c.y, c.z);
+    if (s) hit.set(s, [...(hit.get(s) ?? []), { ...c, id: c.prev }]);
+  }
+  for (const [s, cells] of hit) noteLost(s, cells);
+  const working = [...hit.keys()].filter((s) => s.valid);
   for (const c of changes) {
     this.world.setBlock(c.x, c.y, c.z, AIR);
     this.farTerrain?.invalidateAt(c.x, c.z);
@@ -974,6 +997,10 @@ export function siegeBreak(cells) {
   this.climbEditing(changes);
   this.duilt.settlers.revalidate();
   this.duilt.territory.onBlocksChanged(changes);
+  for (const s of working) {
+    if (s.valid) continue;
+    this.ui?.toast({ kind: 'xp', title: `${STRUCTURES_BY_ID.get(s.type)?.name ?? 'Building'} has stopped`, body: 'The attack knocked blocks out of it. Tap it, then Repair.' });
+  }
   this.editedAt = Date.now();
   return changes.length;
 }

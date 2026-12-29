@@ -11,6 +11,7 @@ import { SELF_BLOCK_SECONDS } from '../duilt/VillagerJobs.js';
 import { STRUCTURES_BY_ID, MINE_FLOOR } from '../config/structures.js';
 import { starterDesign } from '../prefabs/HouseDesigns.js';
 import { mineStairs } from '../duilt/mineStairs.js';
+import { lostChanges, repairPlan, payRepair, shortWords, moveLost } from '../duilt/repairs.js';
 import { isGround } from '../duilt/Cellar.js';
 import { CELLAR_DEPTH } from '../config/food.js';
 import { miniGames } from './miniGames.js';
@@ -43,6 +44,7 @@ export function buildingActions(structure) {
     onOpenStore: () => this.ui.openStore(structure),
     onOpenStores: () => this.ui.openStores(),
     onEvolve: () => this.evolveBuilding(structure),
+    onRepair: () => this.repairBuilding(structure),
     onCube: () => this.enterCube(),
     onSow: (kind) => this.sowFarm(structure, kind, true),
     onUnsow: (kind) => this.sowFarm(structure, kind, false),
@@ -202,6 +204,35 @@ export function evolveBuilding(structure) {
   const r = this.duilt.structures.evolve(structure.id);
   if (r.ok) this.duilt.note('evolve');
   if (!r.ok) this.ui.toast({ kind: 'xp', title: "Can't evolve it yet", body: r.reason });
+}
+
+/**
+ * PLAY-30: puts back the blocks a siege knocked out, paid for from the bag
+ * and the storehouses. A broken building used to stay locked, and nothing
+ * said which blocks were gone.
+ */
+export function repairBuilding(structure) {
+  const name = STRUCTURES_BY_ID.get(structure.type)?.name ?? 'Building';
+  const plan = repairPlan(this.duilt, structure);
+  if (!plan.changes.length) return false;
+  if (!plan.ok) return this.ui.toast({ kind: 'xp', title: `Can't repair the ${name} yet`, body: `Needs ${shortWords(plan.short)}` }), false;
+  if (plan.changes.some((c) => this.blockOverlapsPlayerAABB(c))) {
+    return this.ui.toast({ kind: 'xp', title: 'Step out first', body: 'You are standing where a block goes back' }), false;
+  }
+  const wasLocked = structure.locked !== false;
+  this.duilt.structures.setLocked(structure.id, false);
+  const placed = this.applyChanges(plan.changes, { chargeResources: false });
+  this.duilt.structures.setLocked(structure.id, wasLocked);
+  if (!placed) return false;
+  payRepair(this.duilt, plan.bill);
+  const left = lostChanges(structure, this.world).length;
+  this.editedAt = Date.now();
+  const n = plan.changes.length - left;
+  this.ui.toast(structure.valid
+    ? { kind: 'challenge', title: `${name} repaired`, body: n === 1 ? '1 block put back' : `${n} blocks put back` }
+    : { kind: 'xp', title: `${name} is still stopped`, body: structure.brokenReason ?? 'something it needs is missing' });
+  if (this.ui.isPanelOpen('panel-building')) this.ui.openBuilding(structure, this.buildingActions(structure));
+  return true;
 }
 
 /**
@@ -485,6 +516,7 @@ export function dropMove() {
     return this.endMove(), false;
   }
 
+  moveLost(structure, structure.region, region, this.moving.turns);
   structure.region = region;
   this.duilt.structures.structures.push(structure);
   this.duilt.structures.recheck(structure);
@@ -509,6 +541,7 @@ export function turnMove() {
   const { x: ex, z: ez } = m.extent;
   m.blocks = m.blocks.map((b) => ({ dx: ez - b.dz, dy: b.dy, dz: b.dx, type: quarterTurned(b.type) }));
   m.extent = { x: ez, y: m.extent.y, z: ex };
+  m.turns = (m.turns ?? 0) + 1;
   this.ghost.show(m.blocks, m.extent);
   this.updateMove();
   this.sound?.click?.();
