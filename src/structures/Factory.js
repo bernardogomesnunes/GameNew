@@ -29,11 +29,11 @@ export const MACHINE_NAMES = {
 
 /**
  * Whether a recipe is Factory work at all: it makes an item, needs no water,
- * no temple, no ring choice, no study, and makes no coins (coins would beat
+ * no temple, no ring choice, no study, no goblin town (UNDER-6), and makes no coins (coins would beat
  * the cap in one run; open question 4, left out).
  */
 function factoryWork(r) {
-  return !!r.output?.id && r.output.id !== 'coin' && !r.study && !r.ring && !r.needs && r.needsTemple == null
+  return !!r.output?.id && r.output.id !== 'coin' && !r.study && !r.ring && !r.goblin && !r.needs && r.needsTemple == null
     && r.tier == null && r.station !== 'temple';
 }
 

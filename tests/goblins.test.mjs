@@ -13,6 +13,7 @@ import { ITEMS_BY_ID, ITEM_FOR_BLOCK } from '../src/config/items.js';
 import { RECIPES } from '../src/config/recipes.js';
 import { itemIcon } from '../src/config/cubes.js';
 import { boxesFor } from '../src/world/propShapes.js';
+import { isLineRecipe } from '../src/structures/Factory.js';
 import { WANDERERS } from '../src/config/wanderers.js';
 import { outfitOf } from '../src/config/outfits.js';
 import { personModel } from '../src/render/SettlerView.js';
@@ -122,6 +123,7 @@ for (const [id, [block]] of Object.entries(PIECES)) {
   const mine = RECIPES.filter((r) => r.goblin);
   const why = (game) => mine.map((r) => game.crafting.locked(r));
   ok('eight recipes wait for a town', mine.length === 8 && why(d).every((w) => w === 'Find a goblin town in the great caves'));
+  ok('no factory line makes them, so none goes round the lock', mine.every((r) => !isLineRecipe('workbench', r.id)));
   ok('Creative has them all', why(rig({ sandbox: true }).duilt).every((w) => w === null));
   const old = d.toJSON();
   ok('the first town is new, and said', d.foundTown('0,1') === true && said.length === 1 && said[0].id === '0,1' && said[0].first === true && why(d).every((w) => w === null));

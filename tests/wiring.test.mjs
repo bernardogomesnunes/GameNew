@@ -82,7 +82,7 @@ ok('a toast reaches the screen', heard.has('toast'));
  * joins the list is a new join that was never connected.
  */
 const NOBODY_HEARS = [
-  'cloud:auth', 'duilt:bagfull', 'duilt:gathered', 'economy:change', 'economy:tier',
+  'cloud:auth', 'duilt:bagfull', 'duilt:gathered', 'duilt:town', 'economy:change', 'economy:tier',
   'hunger:low', 'session:end', 'session:start', 'skill:levelup', 'structure:excludes',
   'structure:locked', 'structure:removed', 'structure:repaired', 'sync:pulled',
   'sync:pushed', 'template:saved', 'templates:change', 'templates:error',
