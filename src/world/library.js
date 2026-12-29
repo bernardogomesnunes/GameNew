@@ -228,6 +228,9 @@ export function design(high, seed = 0) {
     if ((z + 24) % 4 === 0 || z === -8) post(x, z); else { shelf(x, z, 0, 3); shelf(x, z, 7, 10); }
   }
   for (const x of [-10, -9, -8, 8, 9, 10]) shelf(x, -8, 0, 3);
+  // A cornice over the shelves, all the way round. It hides what works the secret door.
+  for (let z = -23; z <= -9; z++) for (const x of [-10, 10]) put(x, F + 4, z, DARK_PLANKS);
+  for (let x = -10; x <= 10; x++) put(x, F + 4, -23, DARK_PLANKS);
   // The upper floor: round three sides, on posts, with a rail.
   const upper = (x, z) => Math.abs(x) >= 8 || z <= -21;
   for (let x = -10; x <= 10; x++) for (let z = -23; z <= -8; z++) {
@@ -267,12 +270,10 @@ export function design(high, seed = 0) {
   fill(12, 19, F + 5, F + 5, -20, -11, STONE_BRICK);
   // The room's west wall is the library's own: whole, but for the way through.
   fill(12, 12, F, F + HIGH, -20, -11, wall(6));
-  const door = secretDoor({ x: 11, y: F, z: -15, facing: 3, width: 2, height: 3, frame: DARK_LOG });
-  for (let z = -17; z <= -13; z++) for (let y = 0; y <= 3; y++) put(11, F + y, z, BOOKCASE);
-  put(11, F + 3, -13, DARK_LOG);
-  fill(12, 12, F, F + 2, -16, -14, AIR);
+  // Two wide and as tall as the shelves, so only its red book tells it from them.
+  const door = secretDoor({ x: 11, y: F, z: -14, facing: 3, width: 2, height: 4, frame: DARK_LOG });
+  fill(12, 12, F, F + 2, -15, -13, AIR);
   for (const c of door.cells) put(c.x, c.y, c.z, c.id);
-  fill(10, 10, F - 4, F - 1, -17, -13, (x, y) => (y === F - 1 ? DARK_PLANKS : GREY_STONE));
   for (const c of CHESTS) put(c.x, F, c.z, CHEST + c.facing);
   put(18, F, -12, URN); put(14, F, -12, URN);
   put(16, F + 3, -15, FIREFLY);

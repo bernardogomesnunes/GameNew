@@ -40,6 +40,28 @@ Ten kinds of country. Similar ones sit together.
 | Wild hemp | Plains and birch forests |
 | Berry thickets | By water near the start |
 
+## The great caves
+
+Galleries 40 to 55 blocks high and 80 to 150 long lie under the land, one right under the middle of your settlement and one about every 128 blocks. Each has at least 30 blocks of rock over its roof. Tunnels 5 to 9 wide join neighbours, and each comes out on a ridge you can walk down.
+
+- It is dark. You carry a small light, and a torch or lantern in the hand reaches further. Lichen on the walls glows, and shows how far away a wall is.
+- Some galleries hold a black lake, and others lava in their pits.
+- Coal and copper run in bands along the high walls, iron, gold and amethyst along the low ones. Diamonds, Sunstone and Nightstone are very rare, and lie by the lowest floors.
+- Digging over a drop gives a warning: "The rock sounds hollow".
+- A new world has them. A world from before is asked once, and Menu, World opens them later. Nothing within 2 blocks of anything you dug or built changes.
+
+### The old library
+
+It stands in the first gallery, under the middle of your land, on an island in a lake. Through the front doors come the ballroom, the hallway and the library, with the traveller's tablet in the middle.
+
+- A small room in the rock over the cave's roof holds the top of a broken stair, 29 blocks south and 11 west of the middle. Bring blocks to fill the gaps.
+- One book in the library's east wall is red. Pull it and the shelves beside it sink into the floor. The room behind has four chests: 6 Old Seeds with 2 fruit, a Stone Hoe with 4 Cabbage Seeds and 8 Torches, a set of leather armour, and a Stone Sword with food, 4 Iron Ingots and 25 coins.
+- No mine can be placed over it.
+
+### The tablets
+
+Nine in all: the traveller's, and one on an island in the middle of each of the eight galleries round the library. Place on one to read it. The Lore tab keeps what you have read.
+
 ## Places to find
 
 Distances are in blocks from the middle of the world. Each place is placed from the world's seed, so the same seed always has the same places.
