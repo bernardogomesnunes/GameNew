@@ -280,6 +280,17 @@ export const RECIPES = [
     output: { id: 'bookcase', count: 2 },
     blurb: 'Two shelves of books, bound in leather. For a study, or a wall with something behind it.',
   },
+  // UNDER-6: the goblins' furniture. `goblin`: locked until you have found one of their towns (DuiltGame.townsFound).
+  ...[
+    ['counting_desk', 'Counting Desk', { planks: 4, brick: 4, copper_ingot: 1 }, 'Brick piers, a plank top and a rack for papers. The ledger is open and the coins are in piles.'],
+    ['coin_scales', 'Coin Scales', { copper_ingot: 2, planks: 1 }, 'A brass balance. The gold goes in one pan, the weights in the other.'],
+    ['chain_lamp', 'Chain Lamp', { copper_ingot: 2, iron_ingot: 1, glass: 1 }, 'Hangs from a ceiling on its own chain and lights the room under it.'],
+    ['gear_clock', 'Gear Clock', { planks: 4, brick: 1, copper_ingot: 2 }, 'A dial over three brass wheels, in an open case. Put it with its back to a wall.'],
+    ['iron_bed', 'Iron Bed', { iron_ingot: 2, planks: 2, leaves: 4 }, 'A short bed on an iron frame, with a patchwork quilt. You sleep in it as in any bed.'],
+    ['ledger_shelf', 'Ledger Shelf', { planks: 6, brick: 1, copper_ingot: 1 }, 'Five boards of account books, taller than you.'],
+    ['strongbox', 'Strongbox', { iron_ingot: 3, brick: 1, gold: 1 }, 'An iron chest with a lock as big as a hand. It holds as much as a chest does.'],
+    ['brass_door', 'Brass Door', { copper_ingot: 3, iron_ingot: 1, glass: 1 }, 'Two blocks tall, riveted, with a round window. Place opens and shuts it.'],
+  ].map(([id, name, inputs, blurb]) => ({ id, name, station: 'workbench', age: 5, goblin: true, inputs, output: { id, count: 1 }, blurb })),
   {
     id: 'hoe', name: 'Stone Hoe', station: 'hand', age: 1, inputs: { wood: 2, stone: 2 }, output: { id: 'hoe', count: 1 },
     blurb: 'Tap turf or dirt with it to turn the soil, ready for seeds.',

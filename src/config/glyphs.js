@@ -14,6 +14,9 @@
  */
 
 export const GLYPHS = {
+  // UNDER-6: a balance with two pans, a clock with a toothed rim.
+  scales: 'M12 4v15M8 20h8M5 7h14M5 7l-2.5 6h5zM19 7l-2.5 6h5z',
+  clock: 'M12 5a7 7 0 1 0 .01 0M12 8v4l3 2M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5',
   // UNDER-5: a closed book with a clasp.
   key: 'M7 3a5 5 0 1 0 0 10 5 5 0 0 0 4.6-3H21v4h-3v-2h-2v3h-3v-5M7 6.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z',
   ledger: 'M6 3h12v18H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM4 18a2 2 0 0 1 2-1h12M8 7h6M8 10h6M18 11h2v3h-2',

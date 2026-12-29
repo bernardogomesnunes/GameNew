@@ -273,7 +273,7 @@ function doorParts(base) {
     BLOCKS.push({
       ...door, id: base + i, stateOf: base, facing, cost: undefined,
       name: open ? `Open ${door.name}` : door.name,
-      shape: `door${open ? '_open' : ''}${top ? '_top' : ''}`,
+      shape: `${door.shape}${open ? '_open' : ''}${top ? '_top' : ''}`,
       ...(top ? { part: 'top' } : {}),
     });
   }
@@ -349,7 +349,7 @@ for (let f = 1; f <= 3; f++) {
 }
 /** Whether a block is a chest, whichever way it faces. */
 export function isChest(id) {
-  return id >= CHEST && id <= CHEST + 3;
+  return (id >= CHEST && id <= CHEST + 3) || (id >= STRONGBOX && id <= STRONGBOX + 3);
 }
 
 // A catapult (Phase 6c): a small siege engine on wheels. Place mans it; you
@@ -530,10 +530,14 @@ export const BED = 193;
 export const BED_HEAD = 197;
 quad(BED, { name: 'Bed', glyph: 'bed', color: 0xb84a3e, shape: 'bed_foot', material: 'wood', unlock: null });
 quad(BED_HEAD, { name: 'Bed', glyph: 'bed', color: 0xb84a3e, shape: 'bed_head', material: 'wood', stateOf: BED, part: 'head', unlock: null });
-/** { head, facing } for either half of a bed, or null. */
+// UNDER-6: the goblins' furniture (world/goblinShapes.js), 673 to 698 and 701 to 716; 699 is free.
+export const COUNTING_DESK = 673, COIN_SCALES = 677, CHAIN_LAMP = 678, GEAR_CLOCK = 679, IRON_BED = 683, IRON_BED_HEAD = 687,
+  LEDGER_SHELF = 691, STRONGBOX = 695, BRASS_DOOR = 701;
+/** { head, facing } for either half of a bed or an Iron Bed, or null. */
 export function bedPart(id) {
-  if (id < BED || id > BED_HEAD + 3) return null;
-  return { head: id >= BED_HEAD, facing: (id - BED) & 3 };
+  const foot = id >= IRON_BED ? IRON_BED : BED;
+  if (id < foot || id > foot + 7) return null;
+  return { head: id >= foot + 4, facing: (id - foot) & 3 };
 }
 /** Quarter-turn facing to a step: 0 is -z, 1 +x, 2 +z, 3 -x. */
 export const FACING_STEP = [[0, -1], [1, 0], [0, 1], [-1, 0]];
@@ -595,6 +599,7 @@ export const PAIRS = [
   { base: BED, second: BED_HEAD, step: 1, name: 'bed' },
   { base: WAR_TENT, second: WAR_TENT_BACK, step: -1, name: 'tent' },
   { base: SHELF, second: SHELF_RIGHT, step: 1, side: true, name: 'shelf' },
+  { base: IRON_BED, second: IRON_BED_HEAD, step: 1, name: 'bed' },
 ];
 /** { pair, second, facing } for either half of a two-block thing, or null. */
 export function pairPart(id) {
@@ -1214,6 +1219,24 @@ BLOCKS.push(
   { id: BOOKCASE, name: 'Bookcase', glyph: 'bookcase', color: 0xa9794a, material: 'wood', unlock: null },
   { id: SECRET_LEVER, name: 'Secret Lever', glyph: 'bookcase', color: 0xa9794a, material: 'wood', unlock: null },
 );
+// UNDER-6: the goblins' furniture. For a building's needs too, the Iron Bed counts as a bed, the Strongbox as a chest, the Chain Lamp as a chandelier and the Brass Door as a door.
+quad(COUNTING_DESK, { name: 'Counting Desk', glyph: 'table', color: 0x6b4a32, shape: 'counting_desk', material: 'wood', facesYou: true, unlock: null });
+BLOCKS.push(
+  { id: COIN_SCALES, name: 'Coin Scales', glyph: 'scales', color: 0xd9a93e, shape: 'coin_scales', material: 'stone', unlock: null },
+  {
+    id: CHAIN_LAMP, name: 'Chain Lamp', glyph: 'chandelier', color: 0xd9a93e, shape: 'chain_lamp', material: 'stone', countsAs: 85,
+    light: { color: 0xffd08a, intensity: 6, distance: 20, decay: 1, y: 0.2 }, unlock: null,
+  },
+);
+quad(GEAR_CLOCK, { name: 'Gear Clock', glyph: 'clock', color: 0x6b4a32, shape: 'gear_clock', material: 'wood', facesYou: true, unlock: null });
+quad(IRON_BED, { name: 'Iron Bed', glyph: 'bed', color: 0x4c5156, shape: 'iron_bed', material: 'stone', countsAs: BED, unlock: null });
+quad(IRON_BED_HEAD, { name: 'Iron Bed', glyph: 'bed', color: 0x4c5156, shape: 'iron_bed_head', material: 'stone', stateOf: IRON_BED, part: 'head', countsAs: BED_HEAD, unlock: null });
+quad(LEDGER_SHELF, { name: 'Ledger Shelf', glyph: 'bookcase', color: 0x6b4a32, shape: 'ledger_shelf', material: 'wood', facesYou: true, unlock: null });
+quad(STRONGBOX, { name: 'Strongbox', glyph: 'chest', color: 0x767d82, shape: 'strongbox', material: 'stone', facesYou: true, chest: true, countsAs: CHEST, unlock: null });
+BLOCKS.push({ id: BRASS_DOOR, name: 'Brass Door', glyph: 'door', color: 0xd9a93e, shape: 'brass_door', material: 'stone', facing: 0, countsAs: DOOR_BASE, unlock: null });
+doorParts(BRASS_DOOR);
+for (const b of BLOCKS.slice(-15)) b.countsAs = DOOR_BASE + b.id - BRASS_DOOR;
+DOOR_BASES.push(BRASS_DOOR);
 export const isMover = (id) => id >= MOVER && id < MOVER + 6;
 /** Any lever: on a floor, on a wall, or the book in a bookcase. */
 export const isLever = (id) => (id >= LEVER && id < LEVER_WALL + 4) || id === SECRET_LEVER;
@@ -1449,7 +1472,7 @@ export function turned(id, facing) {
   if (roof) return roofBlock({ ...roof, facing });
   const door = doorPart(id);
   if (door) return doorBlock({ ...door, facing });
-  if (isChest(id)) return CHEST + facing;
+  if (isChest(id)) return (id >= STRONGBOX ? STRONGBOX : CHEST) + facing;
   if (isCatapult(id)) return CATAPULT + facing;
   if (b.turnIds) return b.turnIds[facing];
   if (b.quad != null) return b.quad + facing;

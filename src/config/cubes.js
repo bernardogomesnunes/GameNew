@@ -196,16 +196,16 @@ export function shapeSvg(blockId, { size = 22 } = {}) {
   }
   const boxes = shape === 'fence' || shape === 'gate' || shape === 'gate_open'
     ? fenceBoxes(shape, { px: 1, nx: 1 })
-    : shape === 'bed_foot'
+    : shape === 'bed_foot' || shape === 'iron_bed'
       // Both halves, foot nearer, squeezed into the one cell.
-      ? [...boxesFor('bed_head').map((b) => ({ ...b, minZ: b.minZ / 2, maxZ: b.maxZ / 2 })),
-        ...boxesFor('bed_foot').map((b) => ({ ...b, minZ: 0.5 + b.minZ / 2, maxZ: 0.5 + b.maxZ / 2 }))]
+      ? [...boxesFor(shape === 'bed_foot' ? 'bed_head' : 'iron_bed_head').map((b) => ({ ...b, minZ: b.minZ / 2, maxZ: b.maxZ / 2 })),
+        ...boxesFor(shape).map((b) => ({ ...b, minZ: 0.5 + b.minZ / 2, maxZ: 0.5 + b.maxZ / 2 }))]
     : shape === 'wall'
       // A post with the wall running off one side, so it reads as a wall.
       ? wallBoxes({ px: 1 })
-    : shape === 'door'
+    : shape === 'door' || shape === 'brass_door'
       // Both halves, squeezed into the one cell the icon has room for.
-      ? [...boxesFor('door').map((b) => squeeze(b, 0)), ...boxesFor('door_top').map((b) => squeeze(b, 1))]
+      ? [...boxesFor(shape).map((b) => squeeze(b, 0)), ...boxesFor(`${shape}_top`).map((b) => squeeze(b, 1))]
       : boxesFor(shape);
   // Anything taller than its cell (a banner on its pole) is zoomed to fit.
   return boxesSvg(boxes, spec.color ?? 0x888888, size, { fit: boxes.some((b) => b.maxY > 1.05) });
@@ -223,7 +223,7 @@ function boxesSvg(boxes, c, size, { fit = false } = {}) {
   const p = (x, y, z) => `${(12 + (x - z) * 9.4).toFixed(2)} ${(2.6 + (x + z) * 5.3 + (1 - y) * 8.2).toFixed(2)}`;
   const poly = (pts, fill) => `<path d="M${pts.join(' L')} Z" fill="${fill}" stroke="rgba(0,0,0,0.14)" stroke-width="0.3" stroke-linejoin="round"/>`;
   // Far boxes first, so nearer ones paint over them.
-  const order = [...boxes].sort((a, b) =>
+  const order = boxes.sorted ? boxes : [...boxes].sort((a, b) =>
     (a.minX + a.maxX + a.minZ + a.maxZ + a.minY + a.maxY) - (b.minX + b.maxX + b.minZ + b.maxZ + b.minY + b.maxY));
   let body = '';
   for (const b of order) {

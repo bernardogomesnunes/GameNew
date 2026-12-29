@@ -271,6 +271,14 @@ Current item reference, generated from the item registry by `node scripts/update
 | Bookcase | Made at a workbench from planks and leather | 500 | — |
 | Secret Lever | Made at a workbench from a bookcase and copper | 20 | A bookcase whose red book is a lever |
 | Teleport Pad | Iris sells it for amber in the Future, or make it at an engineering centre once you have read the Archive | 10 | Set down two and step from one to the other |
+| Counting Desk | Made at a workbench once you have found a goblin town | 100 | — |
+| Coin Scales | Made at a workbench once you have found a goblin town | 100 | — |
+| Chain Lamp | Made at a workbench once you have found a goblin town | 100 | — |
+| Gear Clock | Made at a workbench once you have found a goblin town | 100 | — |
+| Iron Bed | Made at a workbench once you have found a goblin town | 100 | — |
+| Ledger Shelf | Made at a workbench once you have found a goblin town | 100 | — |
+| Strongbox | Made at a workbench once you have found a goblin town | 100 | — |
+| Brass Door | Made at a workbench once you have found a goblin town | 100 | — |
 | Training Target | Made at a workbench from planks and string. Hit it with the wand for Magic points; the wizard puts three by his hut | 10 | — |
 | White Table | Built at the workshop — in white wood — keep a Carpentry Saw in your bag | 100 | — |
 | White Chair | Built at the workshop — in white wood — keep a Carpentry Saw in your bag | 100 | — |

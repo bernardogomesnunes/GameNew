@@ -665,6 +665,15 @@ export const ITEMS = [
     madeBy: 'Made at a workbench from a bookcase and copper', unlocks: 'A bookcase whose red book is a lever' },
   { id: 'teleport_pad', name: 'Teleport Pad', kind: 'refined', stackTo: 10, color: 0x9aa3ad, glyph: 'crystal', block: 634,
     madeBy: 'Iris sells it for amber in the Future, or make it at an engineering centre once you have read the Archive', unlocks: 'Set down two and step from one to the other' },
+  // UNDER-6: the goblins' furniture. Made at home, once you have found one of their towns.
+  { id: 'counting_desk', name: 'Counting Desk', kind: 'refined', stackTo: STACK_GOODS, color: 0x6b4a32, glyph: 'table', block: 673, madeBy: 'Made at a workbench once you have found a goblin town' },
+  { id: 'coin_scales', name: 'Coin Scales', kind: 'refined', stackTo: STACK_GOODS, color: 0xd9a93e, glyph: 'scales', block: 677, madeBy: 'Made at a workbench once you have found a goblin town' },
+  { id: 'chain_lamp', name: 'Chain Lamp', kind: 'refined', stackTo: STACK_GOODS, color: 0xd9a93e, glyph: 'chandelier', block: 678, madeBy: 'Made at a workbench once you have found a goblin town' },
+  { id: 'gear_clock', name: 'Gear Clock', kind: 'refined', stackTo: STACK_GOODS, color: 0x6b4a32, glyph: 'clock', block: 679, madeBy: 'Made at a workbench once you have found a goblin town' },
+  { id: 'iron_bed', name: 'Iron Bed', kind: 'refined', stackTo: STACK_GOODS, color: 0x4c5156, glyph: 'bed', block: 683, madeBy: 'Made at a workbench once you have found a goblin town' },
+  { id: 'ledger_shelf', name: 'Ledger Shelf', kind: 'refined', stackTo: STACK_GOODS, color: 0x6b4a32, glyph: 'bookcase', block: 691, madeBy: 'Made at a workbench once you have found a goblin town' },
+  { id: 'strongbox', name: 'Strongbox', kind: 'refined', stackTo: STACK_GOODS, color: 0x767d82, glyph: 'chest', block: 695, madeBy: 'Made at a workbench once you have found a goblin town' },
+  { id: 'brass_door', name: 'Brass Door', kind: 'refined', stackTo: STACK_GOODS, color: 0xd9a93e, glyph: 'door', block: 701, madeBy: 'Made at a workbench once you have found a goblin town' },
   // WAND-3: the last quest's reward. Not in the book, not upgradable: only the wizard gives it.
   { id: 'wizard_hat', name: 'Wizard Hat', kind: 'armour', stackTo: STACK_TOOL, color: 0x3e2a6b, glyph: 'helm', wears: 'head', armour: 3, durability: 800, noBook: true,
     madeBy: 'Given by the wizard for his last quest. Defence 3, +2 wand damage, and a mob that hits you takes 2 back' },

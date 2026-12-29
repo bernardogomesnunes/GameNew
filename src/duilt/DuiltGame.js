@@ -43,7 +43,7 @@ import { Movers } from './Movers.js';
 import { HandWork, isAxeItem, isPickaxeItem, QUARRY_ROUND, QUARRY_CRACKS, SWINGS, TREE_LOGS, prayerPays } from './HandWork.js'; // WORK-2
 import { TAVERN_MAX_GOLD, tavernUnlocked, lockedText } from '../config/tavern.js'; // MINI-16
 import { afterRound as dartsAfter } from '../games/dartsRules.js'; // MINI-16
-import { AIR, BLOCKS_BY_ID, isFluid, doorPart, stationOf, JAR_BLOCK, SHELF, AMBER_LOG } from '../config/blocks.js';
+import { AIR, BLOCKS_BY_ID, isFluid, doorPart, stationOf, JAR_BLOCK, SHELF, AMBER_LOG, STRONGBOX } from '../config/blocks.js';
 import { WEAR_SLOTS, HIT_CAUSES, DODGE_CAUSES, FOE_CAUSES, throughArmour } from '../config/armour.js';
 import { AgeEvents, billFor } from './AgeEvents.js';
 import { DEFAULT_DIFFICULTY, difficulty } from '../config/difficulty.js';
@@ -210,6 +210,7 @@ export class DuiltGame {
     this.vaultKeys = 0; // UNDER-7: keys the goblins have given you, and vaults you have opened
     this.vaultsOpened = 0;
     this.tablets = []; // UNDER-3: the tablets read, in order (config/tablets.js)
+    this.townsFound = []; // UNDER-6: the goblin towns found, by id. The first opens the goblins' recipes.
     this.deepAsked = false; // UNDER-1: whether this world was asked about its caves
     // The fighting moves told about already (GameFight.fightTip).
     this.fightTips = [];
@@ -336,6 +337,8 @@ export class DuiltGame {
         : r.study && this.studySlot(r.station) ? `The ${r.station === 'armoury' ? 'armoury' : 'university'} is busy with ${this.studySlot(r.station).name.toLowerCase()} — ${this.researchLeftText(r.station)} left`
         // The Future's materials: read its Archive first (world/future.js).
         : r.future && !this.time.futureKnown ? 'Knowledge from the Future — read the Archive in its university, and bring it home'
+        // UNDER-6: the goblins' furniture, once you have seen it in one of their towns.
+        : r.goblin && !this.sandbox && !this.townsFound.length ? 'Find a goblin town in the great caves'
         // WIZ-5: a potion is brewed only once the wizard has taught it.
         : r.potion && !this.magic.knows(r.potion) ? 'The wizard has not taught you this yet' : null),
       hidden: (r) => this.studyHidden(r) || (r.needsWizard && !this.magic.active && !this.structures.list().some((x) => x.type === HUT && x.valid)), // WIZ-7: the hut, not the next checkWizard tick
@@ -1117,9 +1120,10 @@ export class DuiltGame {
       const store = chest.inventory;
       const used = store.slots.filter(Boolean).length;
       const items = store.slots.reduce((n, s) => n + (s?.count ?? 0), 0);
+      const box = this.world.getBlock(x, y, z) >= STRONGBOX ? 'Strongbox' : 'Chest'; // UNDER-6
       return {
-        structure: null, chest: true, grave: chest.grave, found: chest.found ? LOOT[chest.found]?.name : null, store, used, free: store.size - used, size: store.size, items,
-        tier: { name: chest.grave ? 'In the chest' : 'Chest' },
+        structure: null, chest: true, grave: chest.grave, found: chest.found ? LOOT[chest.found]?.name : null, box, store, used, free: store.size - used, size: store.size, items,
+        tier: { name: chest.grave ? 'In the chest' : box },
       };
     }
     if (structure?.shelf) {
@@ -3260,6 +3264,19 @@ export class DuiltGame {
   }
 
   /**
+   * UNDER-6: you have found the goblin town `id`. Kept once, in the save. The
+   * first time for each it says `duilt:town` with { id, first }, where `first`
+   * is true for the first town of all: the one that opens the goblins' recipes.
+   * Returns whether the town was new to you.
+   */
+  foundTown(id) {
+    if (!id || this.townsFound.includes(id)) return false;
+    this.townsFound.push(String(id));
+    this.bus?.emit('duilt:town', { id, first: this.townsFound.length === 1 });
+    return true;
+  }
+
+  /**
    * The chest standing at (x, y, z) — its slots and whether it's the one
    * left where you fell — or null. A chest block with nothing recorded (put
    * down before chests had slots, or brought in some other way) gets its
@@ -3628,6 +3645,7 @@ export class DuiltGame {
       vaultKeys: this.vaultKeys,
       vaultsOpened: this.vaultsOpened,
       fightTips: this.fightTips,
+      townsFound: this.townsFound,
       ageEvents: this.ageEvents.toJSON(),
       purses: { day: this.purses.day, spent: { ...this.purses.spent } },
       marketDay: this.marketDay,
@@ -3759,6 +3777,7 @@ export class DuiltGame {
     this.dodgeTipTold = data.dodgeTipTold === true;
     this.deepAsked = data.deepAsked === true;
     for (const k of ['vaultKeys', 'vaultsOpened']) this[k] = Number.isSafeInteger(data[k]) && data[k] > 0 ? data[k] : 0;
+    this.townsFound = Array.isArray(data.townsFound) ? [...new Set(data.townsFound)].filter((id) => typeof id === 'string') : [];
     this.tablets = Array.isArray(data.tablets) ? [...new Set(data.tablets)].filter((id) => TABLETS_BY_ID.has(id)) : [];
     this.fightTips = Array.isArray(data.fightTips) ? data.fightTips.filter((t) => typeof t === 'string') : [];
     this.ageEvents.loadJSON(data.ageEvents);

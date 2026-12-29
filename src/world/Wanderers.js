@@ -1013,7 +1013,7 @@ export class Wanderers {
     if (fights && this.fight(p, dt, player, spec)) return;
     // The King doesn't leave his throne.
     if (p.kind === 'king' || p.kind === 'sky_king') { p.target = null; p.speed = 0; return; }
-    // Nor a merchant their stall, nor a goblin keeper theirs — unless they're running from you.
+    // Nor a merchant their stall, nor a goblin keeper theirs, unless they're running from you.
     if ((p.kind === 'merchant' || (spec.goblin && !spec.speed)) && !(p.fear > 0)) { p.target = null; p.speed = 0; return; }
     // Struck, someone who doesn't fight runs from you.
     if (spec.flees && p.fear > 0) {

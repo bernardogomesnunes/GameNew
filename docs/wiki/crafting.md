@@ -98,6 +98,14 @@ Generated from the current recipe registry by `node scripts/update-wiki.mjs`. Co
 | Lever → 2 Lever | 1 Oak Planks, 1 Stone, 1 Copper Ingot | — | 5 | — |
 | Secret Lever → 1 Secret Lever | 1 Bookcase, 1 Copper Ingot | — | 5 | — |
 | Bookcase → 2 Bookcase | 4 Oak Planks, 1 Leather | — | 4 | — |
+| Counting Desk → 1 Counting Desk | 4 Oak Planks, 4 Brick, 1 Copper Ingot | — | 5 | — |
+| Coin Scales → 1 Coin Scales | 2 Copper Ingot, 1 Oak Planks | — | 5 | — |
+| Chain Lamp → 1 Chain Lamp | 2 Copper Ingot, 1 Iron Ingot, 1 Glass | — | 5 | — |
+| Gear Clock → 1 Gear Clock | 4 Oak Planks, 1 Brick, 2 Copper Ingot | — | 5 | — |
+| Iron Bed → 1 Iron Bed | 2 Iron Ingot, 2 Oak Planks, 4 Leaves | — | 5 | — |
+| Ledger Shelf → 1 Ledger Shelf | 6 Oak Planks, 1 Brick, 1 Copper Ingot | — | 5 | — |
+| Strongbox → 1 Strongbox | 3 Iron Ingot, 1 Brick, 1 Gold Ingot | — | 5 | — |
+| Brass Door → 1 Brass Door | 3 Copper Ingot, 1 Iron Ingot, 1 Glass | — | 5 | — |
 | Rope → 2 Rope | 4 String, 1 Hide | — | 11 | — |
 | Amber Block → 1 Amber Block | 4 Amber | — | 11 | — |
 | Amber → 4 Amber | 1 Amber Block | — | 11 | — |

@@ -1,6 +1,7 @@
 import { CROPS, RIPE, cropBoxes } from '../config/crops.js';
 import { toneHex } from '../config/blocks.js';
 import { PLANT_BLOCKS, plantBoxes, potBoxes } from '../config/fruitPlants.js';
+import { GOBLIN_SHAPES } from './goblinShapes.js';
 
 /**
  * What a non-cube block actually looks like: a handful of boxes in unit-cell
@@ -102,6 +103,8 @@ export const PROP_SHAPES = {
     { minX: 0, maxX: 0.36, minY: 0.12, maxY: 0.18, minZ: DOOR_Z0 - 0.02, maxZ: DOOR_Z1 + 0.02, color: 0x3a3632 },
   ],
 };
+
+Object.assign(PROP_SHAPES, GOBLIN_SHAPES); // UNDER-6
 
 /** Dark iron, for the metal of a lantern or a chandelier. */
 const IRON = 0x4a4340;
@@ -249,6 +252,8 @@ for (const c of CROPS) for (let s = 0; s <= RIPE; s++) PROP_SHAPES[`crop_${c.kin
 // the doorway rather than across it.
 PROP_SHAPES.door_open = PROP_SHAPES.door.map(swing);
 PROP_SHAPES.door_open_top = PROP_SHAPES.door_top.map(swing);
+PROP_SHAPES.brass_door_open = PROP_SHAPES.brass_door.map(swing);
+PROP_SHAPES.brass_door_open_top = PROP_SHAPES.brass_door_top.map(swing);
 
 function swing(b) {
   return {
