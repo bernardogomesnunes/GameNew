@@ -210,7 +210,7 @@ export class Mobs {
     return made;
   }
 
-  /** How many wild animals are about — the cap doesn't count yours, nor the sky's. */
+  /** How many wild animals are about. The cap doesn't count yours, nor the sky's. */
   wild() {
     let n = 0;
     for (const m of this.list) if (!m.penId && !m.owned && m.skyTop == null) n++;
