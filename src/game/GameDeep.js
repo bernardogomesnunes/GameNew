@@ -1,5 +1,6 @@
 import { DEPTHS, deepChunk } from '../world/theDeep.js';
 import { deepen } from '../world/deepen.js';
+import { VAULT_DEPTHS } from '../world/vault.js';
 import { terrainConfig } from '../world/terrainPayload.js';
 import { loadingProgress } from '../ui/loading.js';
 import { isTransparent, isWater, shapeOf } from '../config/blocks.js';
@@ -127,8 +128,9 @@ export function hollowBelow(change) {
   return true;
 }
 
-/** Whether this world could have the deep and does not. */
+/** Whether this world could have the deep and does not. Where the goblins have cut a key, their vault stays where they said it is. */
 export function canOpenDeep() {
+  if (this.duilt?.vaultKeys > 0 && this.world?.gen?.depths >= VAULT_DEPTHS) return false;
   return !!(this.duilt && this.world?.endless && this.world.gen && (this.world.gen.depths ?? 0) < DEPTHS && !this.title && !this.peerSession);
 }
 
@@ -174,7 +176,7 @@ export async function openDeep() {
   });
   this.saveNow?.();
   this.ui?.toast(had
-    ? { kind: 'challenge', title: 'Something new in the deep', body: 'An old hall stands in the cave under the middle of your land.', duration: 9000 }
+    ? { kind: 'challenge', title: 'Something new in the deep', body: 'The caves hold more than they did. Everything you dug or built is as it was.', duration: 9000 }
     : { kind: 'challenge', title: 'The deep is open', body: 'Thirty blocks under the lowest ground, the caves begin. Bring torches.', duration: 9000 });
   return true;
 }

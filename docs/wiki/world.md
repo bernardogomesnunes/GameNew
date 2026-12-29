@@ -84,7 +84,7 @@ Cut into the wall of a cavern: rooms on several floors behind windows and balcon
 
 ### Goblin vaults
 
-A round brass door, 7 blocks across, in a cavern wall. The first lies about 130 to 150 blocks from the middle of your land, so you reach it at Age 9 (in a few worlds at Age 10). The key puts it on your map.
+A round brass door, 7 blocks across, in a cavern wall. The first lies 170 to 190 blocks from the middle of your land, past the last closed border, so you reach it from Age 10. The key puts it on your map. A world where a key was cut before 29 December 2026 keeps its vault at 130 to 150 blocks.
 
 - Place on the door with a Goblin Key. One key opens one vault. The steel round it cannot be dug.
 - Three strongboxes hold a full set of diamond armour with a shield, a diamond sword with a bow and 64 arrows, and three diamond tools. Each has 300 coins too.
