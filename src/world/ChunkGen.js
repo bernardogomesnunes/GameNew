@@ -16,6 +16,8 @@ import { stampMines } from './deepMines.js';
 import { stampTown } from './goblinTown.js';
 import { stampVault } from './vault.js';
 import { stampTablets } from './tablets.js';
+import { Landform } from './landform.js';
+import { inPast } from './past.js';
 import { deepCaveColumn, stampDeepCaves, stampCaveRuins } from './deepCaves.js';
 
 /** Which BIOMES entry is the short range — used for its streams. */
@@ -203,6 +205,7 @@ export class ChunkGen {
     this.biomes.centreX = homeX;
     this.biomes.centreZ = homeZ;
     this.biomes.homeRadius = HOME_RADIUS;
+    this.land = new Landform(seed, this.biomes);
   }
 
   /** The ground height at a column, before anything is planted on it. */
@@ -216,7 +219,9 @@ export class ChunkGen {
     return this.lastHeight;
   }
 
+  newLand(x) { return !inFuture(x, this.biomes.centreX) && !inPast(x, this.biomes.centreX); }
   heightOfColumn(x, z) {
+    if (this.newLand(x)) return this.land.at(x, z).h;
     // The Future's city stands on level ground (world/future.js).
     if (inFuture(x, this.biomes.centreX)) return FUTURE_GROUND;
     const { weights: biomeWeights, terrainWeights, massif } = this.biomes.weigh(x, z);
@@ -266,6 +271,13 @@ export class ChunkGen {
 
   /** Which biome a column belongs to. */
   biomeIndexAt(x, z) {
+    if (this.newLand(x)) {
+      const { h, up } = this.land.at(x, z), i = this.biomes.weigh(x * 0.6, z * 0.6).index, id = BIOMES[i].id;
+      if (h < 96) return BIOME_INDEX.get('ocean');
+      if (up > 34 || h > 146) return BIOME_INDEX.get('mountains2');
+      if (up > 15) return BIOME_INDEX.get('mountains1');
+      return id === 'ocean' || id === 'wetland' ? BIOME_INDEX.get('forestDark') : id.startsWith('mountains') ? PLAINS_INDEX : i;
+    }
     return this.biomes.weigh(x, z).index;
   }
 
@@ -425,6 +437,7 @@ export class ChunkGen {
 
   /** A river's own water level over this column, or 0 away from one. */
   riverLevelAt(x, z) {
+    if (this.newLand(x)) return this.land.at(x, z).water;
     if (inFuture(x, this.biomes.centreX)) return 0;
     const cut = this.riverCut(x, z);
     return cut > RIVER_DEPTH * 0.35 ? this.levelInChannel(x, z, 2, cut > RIVER_DEPTH * 0.5) : 0;
@@ -452,6 +465,7 @@ export class ChunkGen {
 
   /** A mountain stream's own water level over this column, or 0 away from one. */
   streamLevelAt(x, z) {
+    if (this.newLand(x)) return 0;
     if (inFuture(x, this.biomes.centreX)) return 0;
     const { weights } = this.biomes.weigh(x, z);
     const cut = this.streamCut(x, z, weights);
@@ -541,6 +555,7 @@ export class ChunkGen {
         if ((dx || dz) && hash01(x + dx, z + dz, this.seed ^ 0x5f3a) < roll) return null;
       }
     }
+    if (this.newLand(x)) { const k = this.land.at(x, z).spot?.[0]; if (k === 'candy' || k === 'spring' || k === 'basalt' || (k === 'wood' && roll > 0.03)) return null; }
     const ground = this.heightAt(x, z);
     if (deepCaveColumn(this,x,z).some(s=>s.floor <= ground && s.ceiling >= ground)) return null;
     // Both mountain tiers only take root near their own foot — see
@@ -758,7 +773,7 @@ export class ChunkGen {
         chunk.surface[lz * CHUNK_SIZE + lx] = h;
         chunk.biomes[lz * CHUNK_SIZE + lx] = index;
 
-        const s = biome.surface;
+        const s = biome.surface, spot = this.newLand(x) ? this.land.at(x, z).spot : null;
         const riverLevel = this.riverLevelAt(x, z);
         const streamLevel = this.streamLevelAt(x, z);
         const seaLevel = this.seaLevelAt(x, z);
@@ -779,7 +794,9 @@ export class ChunkGen {
         // just happens to stop. Only above water — a flooded column already
         // gets its own bed below.
         const beach = !water && this.beachAt(x, z, h, heightOf);
-        const top = beach ? SAND : surfaceFor(biome, h);
+        const steep = Math.max(Math.abs(heightOf(x + 1, z) - heightOf(x - 1, z)), Math.abs(heightOf(x, z + 1) - heightOf(x, z - 1)));
+        const snowy = h > 142 + 5 * hash01(x >> 1, z >> 1, 5);
+        const top = beach ? SAND : steep >= 4 && !water ? (hash01(x, z, h) < 0.25 ? 3 : 238) : biome.id.startsWith('mountains') ? (snowy ? 12 : steep >= 3 ? 238 : 1) : surfaceFor(biome, h);
         const under = beach ? SAND : s.under;
         const hasOres = biome.ores?.length > 0;
         // Deeper soil where it's dirt (SOIL_MIN..SOIL_MAX); other ground keeps its own.
@@ -819,6 +836,12 @@ export class ChunkGen {
             }
           } else if (y < h - 1) block = outcrop && y >= h - 3 ? outcropBlock : y < bedFrom ? s.bed : under;
           else block = water ? bed : outcrop ? outcropBlock : top;
+          if (spot && y > h - 48) {
+            const d = spot[1];
+            if (spot[0] === 'spring' && y >= h - 2) block = d < 9 ? 236 : d < 12 ? 158 : d < 15 ? 12 : d < 17.5 ? 6 : d < 21 ? 237 : d < 24 ? 235 : d < 27 && hash01(x, z, 4) < 0.5 ? 12 : block;
+            else if (spot[0] === 'candy') { const b = Math.floor((y + (d < 1 ? hash01(x >> 3, z >> 3, 1) * 0 : 0)) / 2) % 9; block = y === h - 1 && h < 108 ? 235 : [237, 237, 12, 570, 237, 6, 6, 12, 570][b]; }
+            else if (spot[0] === 'basalt') block = d < 0.35 ? 156 : d < 0.7 ? 238 : 14 === 0 ? 0 : 156;
+          }
           chunk.set(lx, y, lz, block);
           below = block;
         }
@@ -873,6 +896,16 @@ export class ChunkGen {
         const was = chunk.get(lx, by, lz);
         if (was === 0 || (isLog && (was === WILD_HEMP_ID || (was >= 565 && was <= 567)))) chunk.set(lx, by, lz, block);
       }
+    }
+    // SPIKE: great mushrooms and lights in the wood.
+    for (let x = ox - 9; x < ox + 25; x++) for (let z = oz - 9; z < oz + 25; z++) {
+      if (!this.newLand(x) || this.land.at(x, z).spot?.[0] !== 'wood' || this.waterLevelAt(x, z)) continue;
+      const v = hash01(x, z, 991), g = this.heightAt(x, z), put = (a, b, c, id, air) => { const lx = a - ox, lz = c - oz; if (lx < 0 || lz < 0 || lx > 15 || lz > 15 || b >= 199 || (air && chunk.get(lx, b, lz))) return; chunk.set(lx, b, lz, id); };
+      if (v < 0.0055) { const H = 9 + Math.floor(v * 1000 * 1.6), R = 4 + (H > 13 ? 2 : 0) + Math.floor(hash01(x, z, 3) * 2), id = [505, 506, 516][Math.floor(hash01(x, z, 7) * 3)];
+        for (let y = g; y < g + H; y++) for (const [a, b] of H > 12 ? [[0, 0], [1, 0], [0, 1], [1, 1]] : [[0, 0]]) put(x + a, y, z + b, 507);
+        for (let a = -R; a <= R; a++) for (let b = -R; b <= R; b++) { const q = Math.hypot(a, b); if (q > R + 0.3) continue; const top = g + H + Math.round((1 - (q / (R + 1)) ** 2) * R * 0.6); for (let y = top - (q > R - 1.2 ? 2 : 0); y <= top; y++) put(x + a, y, z + b, id); if (q < R - 1 && hash01(a, b, x) < 0.1) put(x + a, g + H - 1, z + b, 26, true); } }
+      else if (v < 0.03) put(x, g, z, [565, 566, 567][Math.floor(v * 900) % 3], true);
+      else if (v < 0.036) put(x, g - 1, z, 668);
     }
     // The hermit's hut and the bandits' camps, where they fall in this chunk.
     stampLandmarks(this, chunk, CHUNK_SIZE);

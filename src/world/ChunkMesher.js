@@ -191,7 +191,7 @@ const ID_MASK = (1 << ID_BITS) - 1;
  */
 const WATER_DEEP = 4, WATER_TOP = 1 << 7;
 /** Where a river steps down: how far a fall is looked for, how high the water stands on the edge, how far the fall leans out. */
-const FALL_SEEN = 12, LIP = 0.1, LEAN = 0.08;
+const FALL_SEEN = 40, LIP = 0.1, LEAN = 0.08;
 /** The eight cells round one, in the padded copy. */
 const ROUND = [1, -1, PAD, -PAD, PAD + 1, PAD - 1, 1 - PAD, -1 - PAD];
 // A mask bit marking a face that looks into a sealed cave.
