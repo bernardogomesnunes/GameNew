@@ -84,7 +84,7 @@ const BREAK_REST_MS = { right: 140, other: 450 };
  * down, and holding it should not stamp forty copies.
  */
 export function setBreaking(on, { once = false } = {}) {
-  if (!on) this.holdSpent = false;
+  if (!on) { this.holdSpent = false; this.endHold?.(); }
   const want = on && !this.armed && !this.moving;
   if (want) this.breakOnce = once;
   if (want === this.breaking) return;
@@ -98,6 +98,8 @@ export function setBreaking(on, { once = false } = {}) {
 /** One frame of a held break. Re-aims every time, so it eats what you point at. */
 export function tickBreaking(now) {
   if (!this.breaking || this.holdSpent) return;
+  // With a foe in front of you the hold is a charged blow (GameFight.holdsCharge); else it digs, as ever.
+  if (this.armsBusy?.(now) || this.holdsCharge?.(now)) return;
   if (now < (this.breakRestUntil ?? 0)) return;
   if (now - this.breakHeldSince < HOLD_BREAK_DELAY_MS) return;
   if (now - this.lastBreakAt < HOLD_BREAK_INTERVAL_MS) return;

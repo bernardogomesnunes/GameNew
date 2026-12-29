@@ -4,6 +4,7 @@ import { generateEndlessWorld } from '../src/world/StarterWorld.js';
 import { landmarksFor } from '../src/world/landmarks.js';
 import { Wanderers } from '../src/world/Wanderers.js';
 import { WANDERERS } from '../src/config/wanderers.js';
+import { FOES } from '../src/config/fighting.js';
 import { ITEMS_BY_ID, isTool } from '../src/config/items.js';
 import { RECIPES } from '../src/config/recipes.js';
 import { GLYPHS } from '../src/config/glyphs.js';
@@ -74,7 +75,8 @@ world.ensureAround(atCamp.x, atCamp.z, 48);
   ok(`from Age 2 they come at you (nearest ${nearest.toFixed(1)})`, nearest < WANDERERS.bandit.reach + 0.5);
   // Never quite the same twice (Wanderers.blow): a blow is its weight give
   // or take a quarter, now and then a heavy one twice that.
-  const most = (WANDERERS.bandit.hits + Math.max(1, Math.round(WANDERERS.bandit.hits * 0.25))) * 2;
+  // More of them round you than may swing at once, and each blow weighs more (FOES.pressed).
+  const most = Math.ceil((WANDERERS.bandit.hits + Math.max(1, Math.round(WANDERERS.bandit.hits * 0.25))) * 2 * FOES.pressedMost);
   ok(`and land blows (${blows.length} in 15 s, ${[...new Set(blows.map((b) => b.hits))].sort().join('/')} half-hearts)`, blows.length >= 3 && blows.every((b) => b.hits >= 1 && b.hits <= most));
   const perBandit = Math.max(...bandits.map((b) => blows.filter((x) => x.p === b).length));
   ok('each no faster than its cooldown', perBandit <= Math.ceil(15 / WANDERERS.bandit.every) + 1);
@@ -172,7 +174,7 @@ world.ensureAround(atCamp.x, atCamp.z, 48);
 // --- in the game ---------------------------------------------------------------------------
 
 ok('break hits a bandit before an animal or a block', /if \(this\.hitBandit\(hit\)\) return;\s*(if \(this\.\w+\(hit\)\) return;\s*)*if \(this\.hitMob\(hit\)\) return;/.test(game));
-ok('swords hit with their damage, and wear', /this\.wanderers\.hit\(p, this\.blowDamage\(tool(, \{[^}]*\})?\)( \* \(ambush \? AMBUSH : 1\))?, x, z, this\.blowKnock\(tool\)\)/.test(game) && /return \(tool\?\.damage \?\? FIST_DAMAGE\)/.test(game) && /hitBandit[\s\S]{0,1300}useTool\(tool\.id\)/.test(game));
+ok('swords hit with their damage, and wear', /this\.wanderers\.hit\(p, this\.blowDamage\(tool(, \{[^}]*\})?\)( \* \(ambush \? AMBUSH : 1\))? \* swing\.damage, x, z, this\.blowKnock\(tool\) \* swing\.knock/.test(game) && /return \(tool\?\.damage \?\? FIST_DAMAGE\)/.test(game) && /hitBandit[\s\S]{0,1300}useTool\(tool\.id\)/.test(game));
 ok('bandits are hostile from Age 3, never in Creative', /hostile: \(\) => !!\(this\.duilt && !this\.duilt\.sandbox && this\.duilt\.age >= 3\)/.test(game));
 ok('a bandit\'s blow costs you hearts', /this\.duilt\.hurt\(hits, p\.war \? 'army' : WANDERERS\[p\.kind\]\?\.sky \? 'sky' : 'bandit'\)/.test(game));
 { // Falling to the stone god said "The bandits beat you".

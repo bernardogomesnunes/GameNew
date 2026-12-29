@@ -16,6 +16,12 @@ const PATHS = {
   fly: 'M21.5 2.5 2.5 9.8l7.2 3 3 7.2zM9.7 12.8 21.5 2.5',
   up: 'M12 19V6M6 12l6-6 6 6',
   down: 'M12 5v13M6 12l6 6 6-6',
+  // A fight by hand (GameFight): the guard, and each kind of special move.
+  shield: 'M5 4.5h14v6.5c0 4.6-3 7.6-7 9.5-4-1.9-7-4.9-7-9.5V4.5ZM12 4.5v16',
+  whirl: 'M19.5 12a7.5 7.5 0 1 1-3-6M16.5 2.5V6H13M12 12l4.5-3M12 12l-3 4.5',
+  slam: 'M12 3v9M8 8.5l4 4 4-4M3.5 20h17M6 16.5 4.5 14M18 16.5l1.5-2.5M12 16.5V20',
+  dash: 'M10 6l6 6-6 6M15 6l6 6-6 6M3 9h5M3 15h5',
+  fan: 'M12 20V4M9.5 6.5 12 4l2.5 2.5M10 20 5 7M4.6 10 5 7l2.7 1.4M14 20l5-13M19.4 10 19 7l-2.7 1.4',
   // Duilt needs its own glyphs: Bag was borrowing the copy icon, which made it
   // identical to the Size button once mobile drops the labels.
   bag: 'M6 8h12l1 12H5L6 8Z M9 8V6a3 3 0 0 1 6 0v2',

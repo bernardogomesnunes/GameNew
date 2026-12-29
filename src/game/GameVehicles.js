@@ -328,8 +328,8 @@ export function wireFlight() {
   p.canFly = () => !this.duilt || this.duilt.sandbox || this.hasFlyingMachine();
   p.canGlide = () => this.wearingPlainer();
   // LAUNCH-35: a quick tap of Sneak in a fight, on your own feet.
-  p.canSidestep = () => !this.riding && !this.driving && !this.piloting && this.fightNear();
-  p.onSidestep = () => this.sound?.swing();
+  p.canSidestep = () => !this.riding && !this.driving && !this.piloting && this.fightNear() && this.canDodge();
+  p.onSidestep = () => { this.sound?.swing(); this.dodged(); };
   p.onFlyRefused = () => this.ui?.toast({
     kind: 'xp', title: 'Flying is the Helix\'s',
     body: 'Set a Helix down and climb in. A Plainer, worn, glides you down from somewhere high.',

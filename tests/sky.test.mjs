@@ -326,7 +326,8 @@ ok('a lift anywhere else goes nowhere', liftAt(gen, at.x, 0, at.z) === null);
   for (let i = 0; i < 2 / 0.05; i++) w.tick(0.05, far);
   const fresh = royal().find((g) => g !== royal()[0] || g.post === first.post);
   ok(`${ROYAL_EVERY} s later another marches in from the palace door, and you're told`, royal().length === 2 && royals.length === 1 && Math.hypot(royals[0].x - 48.5, royals[0].z - 36.5) < 12);
-  for (let i = 0; i < 400; i++) w.tick(0.05, far);
+  // They set off when their idling next says so (every 3 to 8 s, one time in two).
+  for (let i = 0; i < 900; i++) w.tick(0.05, far);
   ok('to stand where the fallen one stood', royal().every((g) => Math.hypot(g.x - g.home.x, g.z - g.home.z) < 2) && !!fresh);
   w.hit(king, 999, you.x, you.z);
   w.hit(royal()[0], 999, you.x, you.z);

@@ -204,6 +204,8 @@ export class DuiltGame {
     this.dodging = () => false; // LAUNCH-35: Game says when you are mid sidestep
     this.dodgeTipTold = false;
     this.deepAsked = false; // UNDER-1: whether this world was asked about its caves
+    // The fighting moves told about already (GameFight.fightTip).
+    this.fightTips = [];
     this.ageEvents = new AgeEvents(); // LAUNCH-39
     this.foodTipTold = false; // FOOD-2: the once-only tip, told the first time food passes half its life
     // WORK-1: buildings make goods only while a villager works there. Worlds
@@ -3108,12 +3110,7 @@ export class DuiltGame {
     const shield = this.worn.offhand;
     const shieldSpec = ITEMS_BY_ID.get(shield?.id);
     if (shieldSpec?.block && (this.rand ?? Math.random)() < shieldSpec.block) {
-      shield.wear += 1;
-      if (shield.wear >= shieldSpec.durability) {
-        this.worn.offhand = null;
-        this.bus?.emit('toast', { kind: 'xp', title: `${shieldSpec.name} fell apart`, body: 'Worn through — make another' });
-      }
-      this.inventory.changed();
+      this.wearShield();
       this.bus?.emit('shield:blocked', { id: shieldSpec.id });
       return 0;
     }
@@ -3131,6 +3128,18 @@ export class DuiltGame {
     }
     this.inventory.changed();
     return throughArmour(amount, points);
+  }
+
+  /** The shield on your arm took a blow: a little more worn, and gone when it is worn through. */
+  wearShield() {
+    const shield = this.worn.offhand, spec = ITEMS_BY_ID.get(shield?.id);
+    if (!spec?.block) return;
+    shield.wear += 1;
+    if (shield.wear >= spec.durability) {
+      this.worn.offhand = null;
+      this.bus?.emit('toast', { kind: 'xp', title: `${spec.name} fell apart`, body: 'Worn through — make another' });
+    }
+    this.inventory.changed();
   }
 
   /**
@@ -3600,6 +3609,7 @@ export class DuiltGame {
       difficulty: this.difficulty,
       dodgeTipTold: this.dodgeTipTold,
       deepAsked: this.deepAsked,
+      fightTips: this.fightTips,
       ageEvents: this.ageEvents.toJSON(),
       purses: { day: this.purses.day, spent: { ...this.purses.spent } },
       marketDay: this.marketDay,
@@ -3730,6 +3740,7 @@ export class DuiltGame {
     this.difficulty = difficulty(data.difficulty).id;
     this.dodgeTipTold = data.dodgeTipTold === true;
     this.deepAsked = data.deepAsked === true;
+    this.fightTips = Array.isArray(data.fightTips) ? data.fightTips.filter((t) => typeof t === 'string') : [];
     this.ageEvents.loadJSON(data.ageEvents);
     // WORK-1: a save from before the rule has no mark: its buildings run on
     // their own for WORK_GRACE_DAYS more, with a notice. Later saves keep theirs.
