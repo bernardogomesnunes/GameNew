@@ -174,6 +174,8 @@ export class BiomeMap {
 
     for (let i = 0; i < BIOMES.length; i++) {
       const b = BIOMES[i];
+      // Another time's biome, or the sky's: never here, so nothing to work out.
+      if ((b.era ?? null) !== era) { weights[i] = 0; continue; }
       const n = b.niche;
       const dt = temp - n.temp, dw = wet - n.wet;
       const d2 = dt * dt + dw * dw;
@@ -186,7 +188,6 @@ export class BiomeMap {
       // A rare biome doesn't compete on climate: it takes over land
       // afterwards, below.
       if (b.rare) w = 0;
-      if ((b.era ?? null) !== era) w = 0;
       weights[i] = w;
       total += w;
       if (w > bestW) { bestW = w; best = i; }
