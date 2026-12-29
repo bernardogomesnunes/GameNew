@@ -9,6 +9,7 @@ import { boxesFor, fenceBoxes, fenceStubs, rugBoxes, railBoxes, railCurve, wallB
 import { SLOPE_KIND, cornerOf, slopeGeometry, orient } from './slopes.js';
 import { textureFor, blockTexture, TILE_SCALE } from '../config/textures.js';
 import { CHUNK_SIZE } from './World.js';
+import { floatingAt, floatingOver } from './skyPlains.js';
 
 const SOLID_SENTINEL = -1; // below the world: never draw a face against it
 
@@ -845,7 +846,7 @@ export class ChunkMesher {
     const dims = [CHUNK_SIZE, top - lo + 1, CHUNK_SIZE];
     const vol = this.padded;
     const S = PAD_STRIDE;
-    const sky = this.skyFill(top);
+    const sky = this.skyFill(top, world.gen, baseX, baseZ);
     const yBase = lo * S[1];
     this.yBase = yBase;
     this.baseX = baseX;
@@ -1066,8 +1067,12 @@ export class ChunkMesher {
    * whose crowns meet, the ground counted as a sealed cave, and from more
    * than DEEP_RANGE away there was a hole to the sky between the trunks. The
    * faces inside a crown, leaf against leaf, are still deep.
+   *
+   * Under a floating rock as wide as the chunk the sky never comes in from
+   * above, and the ground there was a cave too: the open cell under each
+   * column of the rock is where the light starts as well (skyPlains.js).
    */
-  skyFill(top) {
+  skyFill(top, gen = null, baseX = 0, baseZ = 0) {
     const P2 = PAD * PAD;
     if (!this.sky || this.sky.length < this.padded.length) {
       this.sky = new Uint8Array(this.padded.length);
@@ -1080,6 +1085,15 @@ export class ChunkMesher {
     for (let idx = seedRow; idx < seedRow + P2; idx++) {
       const id = vol[idx];
       if (id >= 0 && (OPEN[id] || CUTOUT[id])) { sky[idx] = OPEN[id] ? 1 : 2; stack[sp++] = idx; }
+    }
+    if (gen && floatingOver(gen, baseX, baseZ, CHUNK_SIZE)) {
+      for (let pz = 0; pz < PAD; pz++) for (let px = 0; px < PAD; px++) {
+        if ((px === 0 || px === PAD - 1) && (pz === 0 || pz === PAD - 1)) continue;
+        const land = floatingAt(gen, baseX + px - 1, baseZ + pz - 1);
+        if (!land || land.bottom > top) continue;
+        const idx = land.bottom * P2 + pz * PAD + px, id = vol[idx]; // row y + 1, so the cell under it
+        if (id >= 0 && !sky[idx] && (OPEN[id] || CUTOUT[id])) { sky[idx] = OPEN[id] ? 1 : 2; stack[sp++] = idx; }
+      }
     }
     while (sp) {
       const idx = stack[--sp];

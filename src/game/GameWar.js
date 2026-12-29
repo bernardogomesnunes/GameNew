@@ -169,9 +169,9 @@ export async function openPeerBattle() {
   this.ui.closePanel('panel-menu');this.peerPanel.open();
 }
 
-/** Between blows, in ms: a beer makes it shorter. */
+/** Between blows, in ms: a beer makes it shorter, and each blow of a chain has its own rest (duilt/Fight.js). */
 export function strikeCooldown() {
-  return STRIKE_COOLDOWN_MS * (this.duilt?.boosted('haste') ? BEER_COOLDOWN : 1);
+  return STRIKE_COOLDOWN_MS * (this.duilt?.boosted('haste') ? BEER_COOLDOWN : 1) * (this.fight?.pace ?? 1);
 }
 
 /** How hard a blow lands: the tool's damage (a fist 1), plus kombucha's. */
@@ -204,8 +204,10 @@ export function hitMob(hit) {
   this.digTarget = null;
   const tool = ITEMS_BY_ID.get(this.selectedItemId);
   const { x, z } = this.player.position;
-  const { killed, drops } = this.mobs.hit(mob, this.blowDamage(tool, { god: false }), x, z, this.blowKnock(tool));
+  const swing = this.nextStrike(now);
+  const { killed, drops } = this.mobs.hit(mob, this.blowDamage(tool, { god: false }) * swing.damage, x, z, this.blowKnock(tool) * swing.knock);
   if (!killed) this.potionStrike(mob, false); // POT-7, POT-8
+  this.struck(mob, swing, { person: false });
   this.sound?.strike({ weapon: !!tool?.weapon });
   // A dragon struck now and then sheds a scale (IMP-45).
   if (MOBS_BY_ID.get(mob.type)?.sheds && !killed && Math.random() < 0.15) this.shedDragon(mob, { dragon_scale: 1 });
@@ -419,6 +421,7 @@ export function arrowHit(arrow, hit) {
     this.sound?.strike({ weapon: true });
     if (killed && arrow.bolt) this.duilt?.magic.note('kills'); // WIZ-5
     if (!killed) this.potionStrike(hit.mob, false);
+    this.shotLanded(hit.mob, false);
     if (killed) this.mobFell(hit.mob, drops);
     return;
   }
@@ -426,6 +429,7 @@ export function arrowHit(arrow, hit) {
   const res = this.wanderers.hit(p, damage, arrow.x - arrow.vx, arrow.z - arrow.vz, ARROW_KNOCK);
   if (!res) return;
   this.sound?.strike({ weapon: true });
+  this.shotLanded(p, true);
   this.focusGuardian(p, res);
   if (res.killed && arrow.bolt) this.duilt?.magic.note('kills'); // WIZ-5
   if (res.killed) this.banditFell(p, res);
@@ -439,7 +443,7 @@ export function arrowHit(arrow, hit) {
 export function banditTarget(hit = this.raycast()) {
   if (!this.wanderers) return null;
   const eye = this.player.eyePosition(), dir = this.player.lookDirection();
-  const found = this.wanderView.pickAt(this.wanderers.list.filter((p) => WANDERERS[p.kind].hp), eye, dir, REACH);
+  const found = this.wanderView.pickAt(this.wanderers.list.filter((p) => WANDERERS[p.kind].hp), eye, dir, this.blowReach?.() ?? REACH);
   if (!found) return null;
   if (hit) {
     const blockT = rayBox(eye, dir, hit.x, hit.y, hit.z, hit.x + 1, hit.y + 1, hit.z + 1);
@@ -464,9 +468,12 @@ export function hitBandit(hit) {
   const { x, z } = this.player.position;
   // Struck in disguise: the first blow lands unseen, and hard — and then they know.
   const ambush = WANDERERS[p.kind]?.sky && this.unseen();
-  const res = this.wanderers.hit(p, this.blowDamage(tool, { god: !!WANDERERS[p.kind]?.god }) * (ambush ? AMBUSH : 1), x, z, this.blowKnock(tool));
+  const swing = this.nextStrike(now);
+  const res = this.wanderers.hit(p, this.blowDamage(tool, { god: !!WANDERERS[p.kind]?.god }) * (ambush ? AMBUSH : 1) * swing.damage, x, z, this.blowKnock(tool) * swing.knock, { charged: ambush });
   if (ambush) this.revealDisguise();
   if (!res) return false;
+  // Caught on a raised shield: nothing got through (config/fighting.js).
+  if (res.blocked) { this.struck(p, swing, { blocked: true }); return true; }
   if (!res.killed) this.potionStrike(p, true); // POT-7, POT-8
   // An upgraded sword (playtest, P6): stuns, burns or freezes as it lands.
   if (tool?.element && !res.killed) this.wanderers.afflict(p, tool.element);
@@ -476,6 +483,7 @@ export function hitBandit(hit) {
   }
   this.focusGuardian(p, res);
   if (res.killed) this.banditFell(p, res);
+  this.struck(p, swing);
   return true;
 }
 
@@ -566,6 +574,8 @@ export function fightNear() {
   const d = this.duilt, w = this.wanderers, p = this.player?.position;
   if (!d || d.sandbox || !p) return false;
   if (performance.now() - (this.foeHurtAt ?? -Infinity) < 8000) return true;
+  // A beast coming for you is a fight as well.
+  if (this.mobs?.list.some((m) => m.chasing && !m.owned && !m.penId && !m.dead && Math.abs(m.x - p.x) < FIGHT_RANGE && Math.abs(m.z - p.z) < FIGHT_RANGE)) return true;
   return !!w?.list.some((q) => !q.dead && Math.abs(q.x - p.x) < FIGHT_RANGE && Math.abs(q.z - p.z) < FIGHT_RANGE
     && WANDERERS[q.kind]?.hp && !WANDERERS[q.kind].siege && w.hostileOf(q));
 }
@@ -593,9 +603,14 @@ export function beatenBy(foe) {
 export function banditHits(p, hits, blow = {}) {
   if (!this.duilt || this.duilt.sandbox) return;
   this.foe = { kind: p.kind, rival: p.rival != null };
+  // Your shield, if you have it up: a parry or a good shield leaves nothing.
+  const guard = this.guardBlow(p, hits, blow);
+  hits = guard.hits;
+  if (!(hits > 0)) return;
   const taken = this.duilt.hurt(hits, p.war ? 'army' : WANDERERS[p.kind]?.sky ? 'sky' : 'bandit');
   if (!taken) return;
   this.dodgeTip();
+  if (blow.heavy) this.fightTip('heavy');
   this.hatThorns(p, true); // WAND-3
   // The Stone Ring (Phase 7c): a dark spark back at whoever struck you.
   if (this.duilt.ringWorn() === 'black' && this.wanderers) {
@@ -609,6 +624,7 @@ export function banditHits(p, hits, blow = {}) {
   }
   // Knocked up off your feet a little, so a blow is felt and not just seen;
   // a heavy one throws you back, away from whoever struck it.
+  if (guard.how !== 'none') return; // behind a shield you keep your feet
   if (blow.heavy) this.player.knockBack(this.player.position.x - p.x, this.player.position.z - p.z);
   else {
     // Any blow moves you back a step (IMP-28), as yours move them.

@@ -206,7 +206,7 @@ function shrine() {
 
 // --- in the game ---------------------------------------------------------------------------
 
-ok('the Sky Ring makes you faster and jump higher', /white \? WHITE_RING_SPEED : 1/.test(game) && /this\.player\.jumpScale = white \? WHITE_RING_JUMP : 1/.test(game));
+ok('the Sky Ring makes you faster and jump higher', /white \? WHITE_RING_SPEED : 1/.test(game) && /this\.player\.jumpScale = Math\.max\(white \? WHITE_RING_JUMP : 1/.test(game));
 ok('the Stone Ring sparks back at a bandit that hits you', /ringWorn\(\) === 'black'[\s\S]{0,120}this\.wanderers\.hit\(p, BLACK_RING_SPARK/.test(game));
 ok('forging one is announced', /this\.bus\.on\('ring:forged'/.test(game));
 ok('holy water is drunk with Break', /holy_water: 'drinkSelected'/.test(game));

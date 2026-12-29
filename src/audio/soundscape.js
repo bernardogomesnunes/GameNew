@@ -53,6 +53,8 @@ export function materialSound(kind, material) {
  */
 export const ACTION_SOUNDS = {
   swing: 'swing', blow: 'blow', heavyBlow: 'heavyBlow', slash: 'slash', hurt: 'hurt',
+  heavySwing: 'heavySwing', charged: 'charged', guard: 'guard', parry: 'parry', guardBreak: 'guardBreak',
+  whirl: 'whirl', slam: 'slam', dash: 'dash', windup: 'windup', windupHeavy: 'windupHeavy',
   bow: 'bow', arrowHit: 'arrowHit', horn: 'horn',
   gong: 'gong', rumble: 'rumble', boom: 'boom', catapult: 'catapult', chain: 'chain', lift: 'lift',
   doorOpen: 'doorOpen', doorClose: 'doorClose', gateOpen: 'gateOpen', gateClose: 'gateClose',

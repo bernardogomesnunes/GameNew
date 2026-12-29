@@ -113,6 +113,8 @@ Generated from the current recipe registry by `node scripts/update-wiki.mjs`. Co
 | Mushroom Stem → 2 Mushroom Stem | 1 Mushroom Flour | — | 3 | — |
 | Gold Block → 1 Gold Block | 4 Gold Ingot | — | 5 | — |
 | Gold Ingots → 4 Gold Ingot | 1 Gold Block | — | 5 | — |
+| Diamond Block → 1 Diamond Block | 4 Diamond | — | 10 | — |
+| Diamonds → 4 Diamond | 1 Diamond Block | — | 5 | — |
 | Iron Block → 1 Iron Block | 4 Iron Ingot | — | 5 | — |
 | Iron Ingots → 4 Iron Ingot | 1 Iron Block | — | 5 | — |
 | Torch → 4 Torch | 1 Oak Planks, 1 Coal | — | 3 | — |
@@ -234,6 +236,7 @@ Generated from the current recipe registry by `node scripts/update-wiki.mjs`. Co
 | Leather Tunic → 1 Leather Tunic | 5 Leather | — | 1 | — |
 | Leather Leggings → 1 Leather Leggings | 4 Leather | — | 1 | — |
 | Leather Boots → 1 Leather Boots | 2 Leather | — | 1 | — |
+| Cloud Boots → 1 Cloud Boots | 3 Cloud Hide, 2 String | — | 2 | — |
 | Wooden Shield → 1 Wooden Shield | 6 Oak Planks, 1 Leather | — | 1 | — |
 | Leather Backpack → 1 Leather Backpack | 4 Leather, 2 String | — | 1 | — |
 | Planing Bench → 1 Planing Bench | 6 Oak Planks, 2 Stone | — | 1 | — |
@@ -412,6 +415,7 @@ Generated from the current recipe registry by `node scripts/update-wiki.mjs`. Co
 | Upgrade: Swift → 1 Swift Diamond Boots | 1 Diamond Boots, 3 Devotion, 3 Coffee Beans | — | 4 | Building level 3 |
 | Upgrade: Swift → 1 Swift Sky Boots | 1 Sky Boots, 3 Devotion, 3 Coffee Beans | — | 4 | Building level 3 |
 | Upgrade: Swift → 1 Swift Dark Boots | 1 Dark Boots, 3 Devotion, 3 Coffee Beans | — | 4 | Building level 3 |
+| Upgrade: Swift → 1 Swift Cloud Boots | 1 Cloud Boots, 3 Devotion, 3 Coffee Beans | — | 4 | Building level 3 |
 | Upgrade: Warded → 1 Warded Leather Tunic | 1 Leather Tunic, 4 Devotion, 2 Iron Ingot | — | 4 | Building level 3 |
 | Upgrade: Warded → 1 Warded Leather Leggings | 1 Leather Leggings, 4 Devotion, 2 Iron Ingot | — | 4 | Building level 3 |
 | Upgrade: Warded → 1 Warded Iron Cuirass | 1 Iron Cuirass, 4 Devotion, 2 Iron Ingot | — | 4 | Building level 3 |

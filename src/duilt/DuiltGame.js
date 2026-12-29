@@ -211,6 +211,8 @@ export class DuiltGame {
     this.vaultsOpened = 0;
     this.tablets = []; // UNDER-3: the tablets read, in order (config/tablets.js)
     this.deepAsked = false; // UNDER-1: whether this world was asked about its caves
+    // The fighting moves told about already (GameFight.fightTip).
+    this.fightTips = [];
     this.ageEvents = new AgeEvents(); // LAUNCH-39
     this.foodTipTold = false; // FOOD-2: the once-only tip, told the first time food passes half its life
     // WORK-1: buildings make goods only while a villager works there. Worlds
@@ -3118,12 +3120,7 @@ export class DuiltGame {
     const shield = this.worn.offhand;
     const shieldSpec = ITEMS_BY_ID.get(shield?.id);
     if (shieldSpec?.block && (this.rand ?? Math.random)() < shieldSpec.block) {
-      shield.wear += 1;
-      if (shield.wear >= shieldSpec.durability) {
-        this.worn.offhand = null;
-        this.bus?.emit('toast', { kind: 'xp', title: `${shieldSpec.name} fell apart`, body: 'Worn through — make another' });
-      }
-      this.inventory.changed();
+      this.wearShield();
       this.bus?.emit('shield:blocked', { id: shieldSpec.id });
       return 0;
     }
@@ -3141,6 +3138,18 @@ export class DuiltGame {
     }
     this.inventory.changed();
     return throughArmour(amount, points);
+  }
+
+  /** The shield on your arm took a blow: a little more worn, and gone when it is worn through. */
+  wearShield() {
+    const shield = this.worn.offhand, spec = ITEMS_BY_ID.get(shield?.id);
+    if (!spec?.block) return;
+    shield.wear += 1;
+    if (shield.wear >= spec.durability) {
+      this.worn.offhand = null;
+      this.bus?.emit('toast', { kind: 'xp', title: `${spec.name} fell apart`, body: 'Worn through — make another' });
+    }
+    this.inventory.changed();
   }
 
   /**
@@ -3333,7 +3342,7 @@ export class DuiltGame {
     if (spec.boost) {
       this.inventory.remove(itemId, 1);
       // POT-1: a potion lasts its own time, longer at higher Magic levels; a beer or coffee, three minutes.
-      const seconds = spec.boostSeconds ? this.magic.potionSeconds(spec.boostSeconds) : BOOST_SECONDS;
+      const seconds = spec.boostSeconds ? this.magic.potionSeconds(spec.boostSeconds) : BOOSTS[spec.boost]?.seconds ?? BOOST_SECONDS;
       this.boosts[spec.boost] = seconds;
       return { ok: true, boost: spec.boost, seconds };
     }
@@ -3414,6 +3423,11 @@ export class DuiltGame {
   /** Whether something you're wearing carries upgrade `key` (playtest, P6). */
   wearing(key) {
     return Object.values(this.worn).some((w) => w && ITEMS_BY_ID.get(w.id)?.upgrade === key);
+  }
+
+  /** Whether Cloud Boots are on your feet (config/armour.js), upgraded or not. */
+  cloudShod() {
+    return ITEMS_BY_ID.get(this.worn.feet?.id)?.set === 'cloud';
   }
 
   /**
@@ -3613,6 +3627,7 @@ export class DuiltGame {
       tablets: this.tablets,
       vaultKeys: this.vaultKeys,
       vaultsOpened: this.vaultsOpened,
+      fightTips: this.fightTips,
       ageEvents: this.ageEvents.toJSON(),
       purses: { day: this.purses.day, spent: { ...this.purses.spent } },
       marketDay: this.marketDay,
@@ -3745,6 +3760,7 @@ export class DuiltGame {
     this.deepAsked = data.deepAsked === true;
     for (const k of ['vaultKeys', 'vaultsOpened']) this[k] = Number.isSafeInteger(data[k]) && data[k] > 0 ? data[k] : 0;
     this.tablets = Array.isArray(data.tablets) ? [...new Set(data.tablets)].filter((id) => TABLETS_BY_ID.has(id)) : [];
+    this.fightTips = Array.isArray(data.fightTips) ? data.fightTips.filter((t) => typeof t === 'string') : [];
     this.ageEvents.loadJSON(data.ageEvents);
     // WORK-1: a save from before the rule has no mark: its buildings run on
     // their own for WORK_GRACE_DAYS more, with a notice. Later saves keep theirs.

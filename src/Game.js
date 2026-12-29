@@ -43,6 +43,7 @@ import * as GameVehicles from './game/GameVehicles.js';
 import * as GameBuild from './game/GameBuild.js';
 import * as GameInput from './game/GameInput.js';
 import * as GameWar from './game/GameWar.js';
+import * as GameFight from './game/GameFight.js';
 import * as GameStructures from './game/GameStructures.js';
 import * as GameHandGames from './game/GameHandGames.js';
 import { newWorldId, progressionAhead } from './game/GameLoad.js';
@@ -98,6 +99,7 @@ import { libraryChest } from './world/library.js';
 import { mineChest } from './world/deepMines.js';
 import { townChest } from './world/goblinTown.js';
 import { vaultChest } from './world/vault.js';
+import { skyGroupAt } from './world/skyPlains.js';
 import { DRAGON_SCALE, DRAGON_CLAW, EGG_DRAGON, FROST_LAYER, isFluid } from './config/blocks.js';
 import { LOOT } from './duilt/Loot.js';
 import { Projectiles } from './world/Projectiles.js';
@@ -139,7 +141,7 @@ import { DeepView } from './render/DeepView.js';
 import * as GameFuture from './game/GameFuture.js'; // PAST-2
 import * as GameMover from './game/GameMover.js'; // UNDER-4
 import { MoverView } from './render/MoverView.js';
-import { DODGE_CAUSES } from './config/armour.js';
+import { DODGE_CAUSES, CLOUD_JUMP, CLOUD_FALL } from './config/armour.js';
 import { difficulty as hardnessOf } from './config/difficulty.js';
 import { WaterFlow, LavaFlow } from './world/WaterFlow.js';
 import { WANDERERS, NEWS } from './config/wanderers.js';
@@ -989,6 +991,44 @@ export class Game {
   enterTown(...args) { return GameTown.enterTown.apply(this, args); }
   robTown(...args) { return GameTown.robTown.apply(this, args); }
   dodgeTip(...args) { return GameWar.dodgeTip.apply(this, args); }
+  nextStrike(...args) { return GameFight.nextStrike.apply(this, args); }
+  struck(...args) { return GameFight.struck.apply(this, args); }
+  fightsBack(...args) { return GameFight.fightsBack.apply(this, args); }
+  foesRound(...args) { return GameFight.foesRound.apply(this, args); }
+  sweepBlow(...args) { return GameFight.sweepBlow.apply(this, args); }
+  blowOn(...args) { return GameFight.blowOn.apply(this, args); }
+  wearWeapon(...args) { return GameFight.wearWeapon.apply(this, args); }
+  foeAhead(...args) { return GameFight.foeAhead.apply(this, args); }
+  holdsCharge(...args) { return GameFight.holdsCharge.apply(this, args); }
+  touchCharge(...args) { return GameFight.touchCharge.apply(this, args); }
+  endHold(...args) { return GameFight.endHold.apply(this, args); }
+  heavyBlow(...args) { return GameFight.heavyBlow.apply(this, args); }
+  shieldWorn(...args) { return GameFight.shieldWorn.apply(this, args); }
+  guardReady(...args) { return GameFight.guardReady.apply(this, args); }
+  canFight(...args) { return GameFight.canFight.apply(this, args); }
+  raiseGuard(...args) { return GameFight.raiseGuard.apply(this, args); }
+  armsBusy(...args) { return GameFight.armsBusy.apply(this, args); }
+  guardBlow(...args) { return GameFight.guardBlow.apply(this, args); }
+  useSpecial(...args) { return GameFight.useSpecial.apply(this, args); }
+  fanShot(...args) { return GameFight.fanShot.apply(this, args); }
+  tickSpecial(...args) { return GameFight.tickSpecial.apply(this, args); }
+  specialHit(...args) { return GameFight.specialHit.apply(this, args); }
+  foeWindsUp(...args) { return GameFight.foeWindsUp.apply(this, args); }
+  foeMisses(...args) { return GameFight.foeMisses.apply(this, args); }
+  spark(...args) { return GameFight.spark.apply(this, args); }
+  hitStop(...args) { return GameFight.hitStop.apply(this, args); }
+  fightPace(...args) { return GameFight.fightPace.apply(this, args); }
+  pushCamera(...args) { return GameFight.pushCamera.apply(this, args); }
+  fightTip(...args) { return GameFight.fightTip.apply(this, args); }
+  tickFight(...args) { return GameFight.tickFight.apply(this, args); }
+  loadFightLooks(...args) { return GameFight.loadFightLooks.apply(this, args); }
+  fightWalk(...args) { return GameFight.fightWalk.apply(this, args); }
+  canDodge(...args) { return GameFight.canDodge.apply(this, args); }
+  fightPose(...args) { return GameFight.fightPose.apply(this, args); }
+  dropCharge(...args) { return GameFight.dropCharge.apply(this, args); }
+  blowReach(...args) { return GameFight.blowReach.apply(this, args); }
+  shotLanded(...args) { return GameFight.shotLanded.apply(this, args); }
+  dodged(...args) { return GameFight.dodged.apply(this, args); }
   sendLastBattle(...args) { return GameWar.sendLastBattle.apply(this, args); }
   watchLastBattle(...args) { return GameWar.watchLastBattle.apply(this, args); }
   takeStandard(...args) { return GameWar.takeStandard.apply(this, args); }
@@ -1495,6 +1535,11 @@ export class Game {
       onBreakHold: (held, opts) => this.setBreaking(held, opts),
       onPlaceTap: () => this.secondaryAction(),
       onPlaceHold: (held) => this.setPlacing(held),
+      // A fight under a thumb (GameFight): a hold on a foe charges a blow, Guard is held, the special is tapped.
+      onCharge: (from) => this.touchCharge(from),
+      onChargeDrop: () => this.dropCharge(),
+      onGuard: (held) => this.raiseGuard(held),
+      onSpecial: () => this.useSpecial(),
       onAct: () => this.doAct(),
       onToolSize: (step) => this.adjustClaimColumnHeight(step),
       onTalk: () => { const t = this.talkTarget(); if (t) this.talkTo(t); }, // WIZ-7
@@ -1868,8 +1913,8 @@ export class Game {
     const held = this.selectedItemId === BARE_HANDS ? {}
       : this.selectedItemId ? { itemId: this.selectedItemId } : { blockId: this.selectedBlockId };
     const third = this.player.view !== 'first';
-    this.avatarView.update(dt, this.player, { look: this.controls.look, worn: this.duilt?.worn ?? {}, held: this.sleeping ? {} : held, visible: playing && third, ghost: !!this.duilt?.boosted('p_invis'), draw: this.drawing ? this.drawPower() : 0, lie: this.sleeping ? { x: this.sleeping.centre.x, y: this.sleeping.centre.y, z: this.sleeping.centre.z, dir: this.sleeping.dir, amount: this.sleeping.lie } : null });
-    this.handView.update(dt, this.player, { look: this.controls.look, held, visible: playing && !third && !this.manning, draw: this.drawing ? this.drawPower() : 0, offhand: this.duilt?.worn?.offhand?.id ?? null });
+    this.avatarView.update(dt, this.player, { look: this.controls.look, worn: this.duilt?.worn ?? {}, held: this.sleeping ? {} : held, visible: playing && third, ghost: !!this.duilt?.boosted('p_invis'), draw: this.drawing ? this.drawPower() : 0, ...this.fightPose(), lie: this.sleeping ? { x: this.sleeping.centre.x, y: this.sleeping.centre.y, z: this.sleeping.centre.z, dir: this.sleeping.dir, amount: this.sleeping.lie } : null });
+    this.handView.update(dt, this.player, { look: this.controls.look, held, visible: playing && !third && !this.manning, draw: this.drawing ? this.drawPower() : 0, ...this.fightPose(), offhand: this.duilt?.worn?.offhand?.id ?? null });
     // The flying machine went with it: you come down on its wings.
     if (this.player.flying && !this.player.canFly()) {
       this.player.flying = false;
@@ -3194,8 +3239,8 @@ export class Game {
     who.soldiers = d?.defenders?.soldiers ?? null;
     who.warriors = d?.army?.field ?? null;
     who.guardian = d?.guardian ?? null;
-    // In the air, in the saddle or at the controls, you aren't in anybody's way.
-    who.player = this.player.flying || this.riding || this.piloting || this.driving ? null : self;
+    // In the air, in the saddle, at the controls or dashing through them, you aren't in anybody's way.
+    who.player = this.player.flying || this.riding || this.piloting || this.driving || this.specialOn?.spec.kind === 'dash' ? null : self;
     gatherCrowd(crowd, who).resolve(this.world);
     // You are moved through your own collision, so nobody walks you into a wall.
     if (who.player && (self.pushX || self.pushZ)) this.player.moveAndCollide(self.pushX, 0, self.pushZ);
@@ -3672,6 +3717,9 @@ export class Game {
   /** A dinosaur's bite: through your armour, and a jolt, as a bandit's blow is. */
   dinoBites(m, damage) {
     if (!this.duilt || this.duilt.sandbox || this.riding === m) return;
+    const guard = this.guardBlow(m, damage);
+    damage = guard.hits;
+    if (!(damage > 0)) return;
     const taken = this.duilt.hurt(damage, 'dinosaur');
     if (!taken) return;
     this.hatThorns(m, false); // WAND-3
@@ -3829,7 +3877,8 @@ export class Game {
    */
   feelHurt() {
     const fall = this.player.takeLanding();
-    if (fall > 0) this.duilt.hurt(fallDamage(fall), 'fall');
+    // Sky Milk takes all of a fall, Cloud Boots half its height.
+    if (fall > 0 && !this.duilt.boosted('sky_milk')) this.duilt.hurt(fallDamage(this.duilt.cloudShod() ? fall * CLOUD_FALL : fall), 'fall');
     const p = this.player.position;
     const x = Math.floor(p.x), z = Math.floor(p.z);
     for (const y of [Math.floor(p.y + 0.1), Math.floor(p.y + 1.2)]) {
@@ -4117,6 +4166,12 @@ export class Game {
       const m = momentForPlace(lm.kind);
       if (m) this.tellMoment(m);
       this.bus.emit('duilt:found', { kind: lm.kind });
+    }
+    // A group of floating rocks, seen from under it or up on it: how to get up is the thing to know.
+    const g = skyGroupAt(this.world.gen, x, z);
+    if (g && Math.hypot(g.x - x, g.z - z) <= FOUND_REACH + g.half && this.duilt.discover(g)) {
+      this.ui?.toast({ kind: 'achievement', title: 'You found the Sky Plains', body: 'A chain hangs from the lowest rock. Use the gold lift at its foot to ride up' });
+      this.bus.emit('duilt:found', { kind: g.kind });
     }
   }
 
@@ -4479,6 +4534,8 @@ export class Game {
     if (phase !== 'playing') {
       document.exitPointerLock?.();
       this.player.releaseKeys();
+      this.dropCharge();
+      this.raiseGuard(false);
       this.setBreaking(false);
       this.setPlacing(false);
       this.digTarget = null;
@@ -4496,7 +4553,8 @@ export class Game {
     // for a stalled tab — a single frame should never teleport anyone.
     const frameDelta=this.clock.getDelta();
     if(!document.hidden)this.diagnostics.frame(frameDelta*1000);
-    const dt = Math.min(frameDelta, 0.1);
+    const realDt = Math.min(frameDelta, 0.1);
+    const dt = realDt * this.fightPace(); // a hard blow holds everything still for an instant
     if(this.peerSession?.ready&&this.player)this.peerSession.updatePosition({...this.player.position,yaw:this.player.yaw,pitch:this.player.pitch});
     if(this.peerAvatar&&this.peerPosition)this.peerAvatar.update(dt,{position:this.peerPosition,yaw:this.peerPosition.yaw,pitch:this.peerPosition.pitch??0},{look:this.controls.avatar,visible:!!this.peerSession?.connected});
     this.pad?.update(dt);
@@ -4524,7 +4582,7 @@ export class Game {
         if ((!this.duilt.deepAsked || this.world.gen?.depths > 0) && !this.ui?.isAnyPanelOpen?.() && this.canOpenDeep()) this.offerDeep();
         // The Sky Ring (Phase 7c): faster on your feet, and a higher jump.
         const white = this.duilt.ringWorn() === 'white';
-        this.player.speedScale = this.duilt.hunger.speedFactor * this.duilt.skills.moveSpeed() * (white ? WHITE_RING_SPEED : 1)
+        this.player.speedScale = this.fightWalk() * this.duilt.hunger.speedFactor * this.duilt.skills.moveSpeed() * (white ? WHITE_RING_SPEED : 1)
           * (this.duilt.boosted('speed') ? COFFEE_SPEED : 1) * (this.duilt.boosted('p_speed') ? SPEED_POTION : 1) * (this.duilt.wearing('swift') ? SWIFT_SPEED : 1)
           * (this.riding ? RIDE_SPEED : 1);
         this.dayCycle.nightSight = this.duilt.wearing('night') || this.duilt.boosted('p_night'); // POT-2, and a Zing (UNDER-4)
@@ -4532,10 +4590,10 @@ export class Game {
         this.ui?.duiltUI?.renderMagic();
         this.ui?.duiltUI?.renderTraining();
         this.ui?.duiltUI?.renderGoalLine();
-        this.ui?.setFightNear?.(this.fightNear());
+        this.ui?.setFightNear?.(this.nearFoe = this.fightNear());
         this.ui?.duiltUI?.renderWar(this.warTracking(), this.duilt.war.live.round, this.warComing());
         this.ui?.duiltUI?.renderArmy();
-        this.player.jumpScale = white ? WHITE_RING_JUMP : 1;
+        this.player.jumpScale = Math.max(white ? WHITE_RING_JUMP : 1, this.duilt.cloudShod() ? CLOUD_JUMP : 1);
         if (this.duilt.boosted('p_jump')) this.player.jumpScale *= JUMP_POTION; // POT-5
       }
       this.updateHover();
@@ -4595,6 +4653,7 @@ export class Game {
       this.tickBreaking(performance.now());
       this.tickPlacing(performance.now());
       this.tickBow();
+      this.tickFight(realDt);
       this.gamification.tick(performance.now());
       if (this.autosaveOn() && performance.now() - this.lastAutosave > AUTOSAVE_INTERVAL_MS) this.saveNow();
       else if (this.autosaveOn() && performance.now() - this.lastCheckpoint > CHECKPOINT_INTERVAL_MS) this.keepCheckpoint();
@@ -4757,6 +4816,7 @@ export class Game {
         world: this.world,
         avoid: (x, z) => !!(this.duilt && !this.duilt.sandbox && this.duilt.nearBuildings(x, z)),
         onBite: (m, damage) => this.dinoBites(m, damage),
+        onRear: (m) => this.foeWindsUp(m, {}),
         onBreath: (m, damage) => this.dragonFire(m, damage),
         onPetBreath: (m, foe, damage) => this.petDragonFire(m, foe, damage),
       });
@@ -4800,6 +4860,8 @@ export class Game {
           .filter(({ store }) => store.heldIds().length)
           .map(({ structure }) => ({ structure, region: structure.region })),
         onAttack: (p, hits, blow) => this.banditHits(p, hits, blow),
+        onWindup: (p, blow) => this.foeWindsUp(p, blow),
+        onMiss: (p) => this.foeMisses(p),
         onSteal: (p, structure) => this.banditSteals(p, structure),
         onRaid: (dir, raiders) => this.ui.toast({
           kind: 'challenge',

@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { claimRegion, blocksIn, claimHint } from '../tools/ClaimArea.js';
 import { wallFootprintAt } from '../tools/PointerPick.js';
+import { groundHeightAt } from '../world/skyPlains.js';
 import { SELF_BLOCK_SECONDS } from '../duilt/VillagerJobs.js';
 import { STRUCTURES_BY_ID, MINE_FLOOR } from '../config/structures.js';
 import { starterDesign } from '../prefabs/HouseDesigns.js';
@@ -762,7 +763,7 @@ export function stampStarter(typeId, designId = null, workers = false) {
   const b = this.fitInsideLand(aimed, design?.extent);
   // Follow the ground where it actually landed, or a slide sideways leaves
   // the building floating off a slope.
-  if (b.x !== aimed.x || b.z !== aimed.z) b.y = this.world.surfaceHeight(b.x, b.z);
+  if (b.x !== aimed.x || b.z !== aimed.z) b.y = groundHeightAt(this.world, b.x, b.z, this.player.position.y);
   // A mine goes down to its depth under where you aimed, and gets a stair
   // up to the top (asked for directly: "I'd like to keep the placement at
   // 91 blocks deep, but it should open a stairs to the top").

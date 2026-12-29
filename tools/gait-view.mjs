@@ -22,7 +22,7 @@ await page.evaluate(async ([id, mode, yaw, W, Hh, N]) => {
   const { GAITS, gaitPose, beastPose, dinoPose, makePose, strideLength } = await import('/src/render/mobGaits.js');
   document.body.innerHTML = ''; document.body.style.margin = 0; document.body.style.whiteSpace = 'nowrap';
   const kit = modelKit(id);
-  const type = id === 'moon_cow' ? 'cow' : id;
+  const type = id === 'moon_cow' ? 'sky_cow' : id;
   const spec = MOBS_BY_ID.get(type);
   const gait = GAITS[type];
   let box = null;

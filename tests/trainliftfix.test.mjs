@@ -24,7 +24,7 @@ ok('  Place with coal at a train puts it in the bunker', /const train = this\.tr
 ok('holding still takes it apart: Break at a train picks it up', /if \(this\.pickUpMachine\(hit\) \|\| this\.pickUpTrain\(hit\)\) return true;/.test(game));
 ok('  one piece a press — a long hold no longer takes every car and then the engine',
   /const r = this\.duilt\.pickUpTrain\(found\.train\);\s*\/\/[^\n]*\n[^\n]*\n\s*this\.holdSpent = true;/.test(game)
-  && /if \(!this\.breaking \|\| this\.holdSpent\) return;/.test(game) && /setBreaking\(on, \{ once = false \} = \{\}\) \{\s*if \(!on\) this\.holdSpent = false;/.test(game));
+  && /if \(!this\.breaking \|\| this\.holdSpent\) return;/.test(game) && /setBreaking\(on, \{ once = false \} = \{\}\) \{\s*if \(!on\) \{ this\.holdSpent = false;/.test(game));
 
 // --- a sky lift of your own --------------------------------------------------------------------------
 

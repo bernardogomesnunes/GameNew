@@ -44,6 +44,7 @@ import { Minimap } from '../render/Minimap.js';
 import { nextPaint } from './loading.js';
 import { SHOWCASE_SPOTS, SHOWCASE_TIMES } from '../world/showcase.js';
 import { inPast } from '../world/past.js';
+import { skyGroupAt } from '../world/skyPlains.js';
 import { isTurnstileEnabled, mountTurnstile } from '../net/turnstile.js';
 import { reportsOn, setReports } from '../net/reports.js';
 import { inFuture } from '../world/future.js';
@@ -94,6 +95,7 @@ const TOOL_ACTION_LABELS = {
   passion_fruit: ['Eat', 'Throw'],
   holy_water: ['Drink', 'Place'],
   beer: ['Drink', 'Place'],
+  sky_milk: ['Drink', 'Place'],
   kombucha: ['Drink', 'Place'],
   coffee: ['Drink', 'Place'],
   carpentry_chisel: ['Chisel', 'Place'],
@@ -265,6 +267,10 @@ export class UIManager {
       <div id="crosshair"></div>
       <!-- How far the bow is drawn: fills as you hold, the arrow goes when you let go. -->
       <div id="draw-meter" hidden><i></i></div>
+      <!-- A fight by hand (GameFight): a blow being charged, round the crosshair, and your stamina under it. -->
+      <svg id="charge-ring" viewBox="0 0 48 48" hidden><circle cx="24" cy="24" r="20"/><circle class="fill" cx="24" cy="24" r="20" pathLength="100"/></svg>
+      <div id="stamina" hidden><i></i></div>
+      <div id="special-key" hidden><b></b><span></span></div>
 
       <div id="blocker" class="overlay"></div>
 
@@ -809,6 +815,12 @@ export class UIManager {
           <button class="touch-btn small" id="act-btn" hidden>${icon('place')}<span id="act-label"></span></button>
           <button class="touch-btn small" id="t-jump">${icon('up')}<span id="t-jump-label">Jump</span></button>
           <button class="touch-btn small" id="t-down">${icon('down')}<span id="t-down-label">Sneak</span></button>
+        </div>
+
+        <!-- Beside Dodge, and only in a fight: hold your shield up, and the special move once blows have begun to fill it. -->
+        <div class="stick-side paired" id="side-fight">
+          <button class="touch-btn small" id="t-special" hidden>${icon('whirl')}<span></span></button>
+          <button class="touch-btn small" id="t-guard" hidden>${icon('shield')}<span>Guard</span></button>
         </div>
 
         <!-- Left edge, above the walking stick: the rest of what you press. -->
@@ -1371,8 +1383,11 @@ export class UIManager {
       // directly: "pull the bow and just release the arrow when I lift").
       drawing = !!this.cb.onDrawStart?.();
       if (drawing) return;
+      const downAt = performance.now();
       timer = setTimeout(() => {
         if (id === null || moved) return;
+        // With a foe in front of you, holding still charges a blow, and lifting lets it go.
+        if (this.cb.onCharge?.(downAt)) { holding = true; this.cb.onBreakHold?.(true); return; }
         holding = true;
         this.cb.onBreakTap();
         this.cb.onBreakHold?.(true);
@@ -1396,6 +1411,7 @@ export class UIManager {
         // every later touch on the view was ignored until a reload.
         id = null;
         const wasDrawing = drawing, wasHolding = holding;
+        if (e.type === 'touchcancel') this.cb.onChargeDrop?.();
         drawing = holding = false;
         if (wasDrawing) this.cb.onDrawEnd?.();
         else if (wasHolding) this.cb.onBreakHold?.(false);
@@ -1404,6 +1420,30 @@ export class UIManager {
     };
     zone.addEventListener('touchend', end);
     zone.addEventListener('touchcancel', end);
+  }
+
+  /** Guard is held, and the thumb on it still turns you: a drag from the button looks round. */
+  bindGuard() {
+    const el = this.q('#t-guard');
+    let id = null, last = null;
+    el.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      const t = e.changedTouches[0];
+      id = t.identifier;
+      last = { x: t.clientX, y: t.clientY };
+      this.cb.onGuard?.(true);
+    }, { passive: false });
+    el.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      for (const t of e.changedTouches) {
+        if (t.identifier !== id) continue;
+        this.cb.onLookDrag?.(t.clientX - last.x, t.clientY - last.y);
+        last = { x: t.clientX, y: t.clientY };
+      }
+    }, { passive: false });
+    const up = (e) => { for (const t of e.changedTouches) if (t.identifier === id) { id = null; this.cb.onGuard?.(false); } };
+    el.addEventListener('touchend', up);
+    el.addEventListener('touchcancel', up);
   }
 
   wireTouchControls() {
@@ -1441,6 +1481,8 @@ export class UIManager {
 
     bindHold('#t-jump', (held) => this.cb.onJumpOrFlyUp(held));
     bindHold('#t-down', (held) => this.cb.onFlyDown(held));
+    this.bindGuard();
+    this.q('#t-special').addEventListener('touchstart', (e) => { e.preventDefault(); this.cb.onSpecial?.(); }, { passive: false });
 
     this.q('#t-fly').addEventListener('touchstart', (e) => {
       e.preventDefault();
@@ -3408,6 +3450,38 @@ export class UIManager {
   }
 
   /**
+   * Your side of a fight, on screen (GameFight.tickFight): { on, stamina,
+   * broken, guard, guarding, special, name, glyph, charge }. Everything here
+   * is away when there is no fight. Only what changed is written.
+   */
+  setFight(f) {
+    const was = this.fightShown ??= {};
+    const set = (key, value, write) => { if (was[key] !== value) { was[key] = value; write(value); } };
+    set('on', !!f.on, (v) => { this.q('#stamina').hidden = !v; });
+    set('stamina', Math.round(f.stamina * 100), (v) => { this.q('#stamina i').style.width = `${v}%`; this.q('#stamina').classList.toggle('low', v < 25); });
+    set('broken', !!f.broken, (v) => this.q('#stamina').classList.toggle('broken', v));
+    set('guard', !!f.guard, (v) => { this.q('#t-guard').hidden = !v; });
+    set('guarding', !!f.guarding, (v) => this.q('#t-guard').classList.toggle('active', v));
+    set('name', f.name, (v) => { this.q('#t-special span').textContent = v; this.q('#special-key span').textContent = v; });
+    set('glyph', f.glyph, (v) => { if (v) this.q('#t-special .icon').outerHTML = icon(v); });
+    set('special', Math.round(f.special * 100), (v) => {
+      const b = this.q('#t-special');
+      b.hidden = !(v > 0);
+      b.style.setProperty('--full', `${v}%`);
+      b.classList.toggle('ready', v >= 100);
+      b.disabled = v < 100;
+      this.q('#special-key').hidden = this.isTouch || v < 100;
+      if (v >= 100) this.q('#special-key b').textContent = keyLabel(this.game?.controls?.keys?.special);
+    });
+    set('charge', Math.round(f.charge * 50) / 50, (v) => {
+      const ring = this.q('#charge-ring');
+      if (ring.hasAttribute('hidden') === v > 0) ring.toggleAttribute('hidden', !(v > 0));
+      ring.lastElementChild.style.strokeDashoffset = String(100 - v * 100);
+      ring.classList.toggle('ready', v >= 1);
+    });
+  }
+
+  /**
    * What the queued tool is about to do, next to the crosshair.
    *
    * A tool is not a mode you are in, it is a thing the game is holding for you,
@@ -3680,6 +3754,7 @@ export class UIManager {
     const home = gen.biomes && !era ? { x: gen.biomes.centreX, z: gen.biomes.centreZ } : null;
     const sites = era ? [] : this.game.kingdomSites?.() ?? [];
     const places = era ? (this.game.amberNear?.() ?? []) : (duilt?.foundPlaces() ?? []).filter((p) => !(p.kind === 'kingdom' && sites.some((s) => s.kind === 'kingdom')));
+    for (const p of places) if (p.kind === 'sky_plains') Object.assign(p, { name: 'Sky Plains', rocks: skyGroupAt(gen, p.x, p.z)?.rocks ?? [] });
     drawWorldMap(canvas, gen, x, z, yaw, { radius: era ? Math.min(radius, ERA_MAP_RADIUS) : radius, home, territory, places, sites, pins: duilt?.pins ?? [], world: era ? this.game.world : null });
     // Owner, 15 November: "Map should show coordinates where I'm standing".
     // Owner, 27 November: "the axes should be called x y z not east height south".

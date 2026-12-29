@@ -974,6 +974,13 @@ BLOCKS.push(
   { id: TELEPORT_PAD, name: 'Teleport Pad', glyph: 'crystal', color: 0x9aa3ad, shape: 'teleport_pad', material: 'stone', unlock: null },
 );
 
+// A Sky Cow's crystal (config/mobs.js), set down: it gives a soft teal light.
+export const SKY_CRYSTAL = 636;
+BLOCKS.push(
+  { id: SKY_CRYSTAL, name: 'Sky Crystal', glyph: 'crystal', color: 0x5fd3c8, shape: 'sky_crystal', material: 'stone', unlock: null,
+    light: { color: 0x7fe8dc, intensity: 2.4, distance: 10, decay: 1, y: 0.5 } },
+);
+
 // Battle (world/rivals.js): a rival city's standard, on its plinth in the
 // plaza. Nothing breaks it; Place on it, once its garrison is beaten, and
 // the city is yours until they win it back.

@@ -34,6 +34,9 @@ export const ACTIONS = [
   { id: 'turn', name: 'Turn a roof or design', key: 'KeyR' },
   // Playtest, P3: "in desktop there should be a key".
   { id: 'view', name: 'Change view (your eyes, behind, in front)', key: 'F5' },
+  // A fight by hand (game/GameFight.js).
+  { id: 'guard', name: 'Guard with your shield (hold)', key: 'KeyQ' },
+  { id: 'special', name: 'Special move', key: 'KeyX' },
 ];
 
 export const DEFAULT_CONTROLS = {
@@ -96,6 +99,9 @@ export function touchLayoutClasses(controls) {
 export const FOV_RANGE = [55, 110];
 export const SENSITIVITY_RANGE = [0.3, 3];
 
+/** Keys nothing uses, for an action that finds its own taken. */
+const SPARE_KEYS = ['KeyQ', 'KeyX', 'KeyV', 'KeyZ', 'KeyT'];
+
 export function loadControls() {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) ?? 'null');
@@ -106,6 +112,11 @@ export function loadControls() {
     if ((raw.keysVersion ?? 1) < 2 && keys.sprint === 'ShiftLeft' && keys.down === 'ControlLeft') {
       keys.sprint = 'ControlLeft';
       keys.down = 'ShiftLeft';
+    }
+    // A key added since you chose yours, on one you gave to something else: the next free one instead.
+    for (const { id } of ACTIONS) {
+      if (raw.keys?.[id] || !Object.entries(keys).some(([o, k]) => o !== id && k === keys[id])) continue;
+      keys[id] = SPARE_KEYS.find((k) => !Object.values(keys).includes(k)) ?? keys[id];
     }
     return { ...DEFAULT_CONTROLS, ...raw, keysVersion: 2, keys, look: { ...DEFAULT_LOOK, ...(raw.look ?? {}) } };
   } catch {

@@ -224,6 +224,8 @@ export class SettlerView {
         const dx = p.target.x - p.x, dz = p.target.z - p.z;
         if (dx || dz) p._heading = Math.atan2(dx, dz);
       }
+      // Somebody fighting you keeps their eyes on you, whichever way they step.
+      if (p.faces != null) p._heading = p.faces;
       if (p._heading != null) {
         if (p.facing == null) p.facing = p._heading;
         const turn = Math.atan2(Math.sin(p._heading - p.facing), Math.cos(p._heading - p.facing));
@@ -251,11 +253,14 @@ export class SettlerView {
       const idleHead = idle ? Math.sin(now * 1.1 + (personHash(p) % 1000) * 2.399) * width * 0.07 : 0;
 
       // VIL-1: asleep, on their back along the bed (p.lie 0..1, p.lieDir the way the head lies).
-      const lieT = p.lie > 0 && p.lieDir ? Math.min(1, p.lie) : 0, lieA = lieT * lieT * (3 - 2 * lieT);
+      // Knocked flat (Wanderers.stagger): the same, on their back away from who did it, and up again.
+      const inBed = p.lie > 0 && !!p.lieDir;
+      if (p.floored > 0 || p._down > 0) p._down = Math.max(0, Math.min(1, (p._down ?? 0) + (p.floored > 0.3 ? dt * 6 : -dt * 3.5)));
+      const lieT = inBed ? Math.min(1, p.lie) : p._down ?? 0, lieA = lieT * lieT * (3 - 2 * lieT);
       const realY = p.y;
       if (lieA > 0) p.y += lieA * LIE_LIFT * height;
       const blend = (from, to) => from + Math.atan2(Math.sin(to - from), Math.cos(to - from)) * lieA;
-      const bedYaw = lieA > 0 ? Math.atan2(p.lieDir.x, p.lieDir.z) : 0;
+      const bedYaw = lieA > 0 ? (inBed ? Math.atan2(p.lieDir.x, p.lieDir.z) : (p.facing ?? 0) + Math.PI) : 0;
       this._e.set(-lieA * Math.PI / 2, lieA > 0 ? blend(p.facing ?? 0, bedYaw + Math.PI) : p.facing ?? 0, 0, 'YXZ');
       this._q.setFromEuler(this._e);
       const base = this._m;
@@ -279,7 +284,7 @@ export class SettlerView {
         // `cooldown` jumps back up (Defenders keep no `strike`).
         const cd = p.cooldown ?? 0;
         if ((p.strike > 0 && !(p._ls > 0)) || cd > (p._cd ?? cd) + 0.05) { p._atk = 0; p._heavy = !!p._wound; }
-        p._ls = p.strike ?? 0; p._cd = cd; p._wound = winding;
+        p._ls = p.strike ?? 0; p._cd = cd; p._wound = winding && !!p.winding.heavy;
         if (p._atk >= 0) { p._atk += dt / ATTACK_TIME; if (p._atk >= 1) p._atk = -1; }
         const pace = dt > 0 ? moved / dt : 0;
         p._run = (p._run ?? 0) + (Math.min(1, Math.max(0, (pace - 2.4) / 2.2)) - (p._run ?? 0)) * 0.2;
@@ -294,6 +299,7 @@ export class SettlerView {
         st.attack = p._atk >= 0 ? p._atk : -1;
         st.heavy = !!p._heavy;
         st.windup = winding;
+        st.light = winding && !p.winding.heavy;
         st.draw = traits.gear === GEAR_BOW && cd > 0 && cd < DRAW_TIME && !walking && (p.foe === undefined || p.foe) ? 1 - cd / DRAW_TIME : 0;
         st.hurt = p.hurt > 0 ? Math.min(1, p.hurt / 0.3) : 0;
         st.stunned = p.stunned > 0;
@@ -426,10 +432,11 @@ export class SettlerView {
     if (!(p.hurt > 0 || (p.windup > 0 && p.winding) || p.frozen > 0 || p.burning > 0 || p.stunned > 0)) return null;
     const c = this._tint.set(1, 1, 1);
     if (p.hurt > 0) c.lerp(HURT_RED, 0.55);
-    if (p.windup > 0 && p.winding) c.lerp(WINDUP_GLOW, 0.5);
+    // A heavy blow on its way glows; a light one only as it starts.
+    if (p.windup > 0 && p.winding) c.lerp(WINDUP_GLOW, p.winding.heavy ? 0.55 : p.windup > (p.windFor ?? 0) - 0.15 ? 0.3 : 0);
     if (p.frozen > 0) c.lerp(FROST, 0.55);
     if (p.burning > 0) c.lerp(EMBER, 0.3 + 0.25 * Math.abs(Math.sin(performance.now() / 90)));
-    if (p.stunned > 0 && Math.sin(performance.now() / 45) > 0.2) c.lerp(SPARK, 0.65);
+    if (p.stunned > 0 && !(p.open > 0) && Math.sin(performance.now() / 45) > 0.2) c.lerp(SPARK, 0.65);
     return c;
   }
 
@@ -562,12 +569,13 @@ export class SettlerView {
     // Struck: a flash of red, the same as a hunted animal.
     if (p.hurt > 0) c.lerp(HURT_RED, 0.7);
     // Winding up a heavy blow: a white glow builds, so you see it coming.
-    if (p.windup > 0 && p.winding) c.lerp(WINDUP_GLOW, 0.5);
+    // A heavy blow on its way glows; a light one only as it starts.
+    if (p.windup > 0 && p.winding) c.lerp(WINDUP_GLOW, p.winding.heavy ? 0.55 : p.windup > (p.windFor ?? 0) - 0.15 ? 0.3 : 0);
     // Struck by an upgraded sword (playtest, P6): frost blue, a burning
     // flicker, or the crackle of a stun.
     if (p.frozen > 0) c.lerp(FROST, 0.65);
     if (p.burning > 0) c.lerp(EMBER, 0.35 + 0.3 * Math.abs(Math.sin(performance.now() / 90)));
-    if (p.stunned > 0 && Math.sin(performance.now() / 45) > 0.2) c.lerp(SPARK, 0.75);
+    if (p.stunned > 0 && !(p.open > 0) && Math.sin(performance.now() / 45) > 0.2) c.lerp(SPARK, 0.75);
     return c;
   }
 

@@ -126,9 +126,10 @@ export class AvatarView {
     this._last = null;  // where a figure with no velocity of its own (a friend) was
   }
 
-  /** Strike or place: the right arm swings. */
-  strike() {
+  /** Strike or place: the right arm swings; 4 is the sweep all the way round (GameFight's whirl). */
+  strike(kind = 0) {
     this.swing = 1;
+    this.stroke = kind;
   }
 
   /** A blow caught on the shield: it's thrown up in front of you. */
@@ -153,7 +154,7 @@ export class AvatarView {
    * limbs are moving, what it's wearing and holding. `draw` (0..1) is how
    * far a bow is drawn.
    */
-  update(dt, player, { look, worn = {}, held = {}, visible, draw = 0, lie = null, ghost = false }) {
+  update(dt, player, { look, worn = {}, held = {}, visible, draw = 0, lie = null, ghost = false, charge = 0, guard = false, open = false }) {
     this.group.visible = visible;
     this.setGhost(ghost);
     if (!visible) { this._last = null; return; }
@@ -237,6 +238,12 @@ export class AvatarView {
       lean += swingK < 0.25 ? 0.1 * back : swingK < 0.55 ? 0.1 - 0.3 * through : -0.2 * (1 - home);
       twist += swingK < 0.25 ? -0.3 * back : swingK < 0.55 ? -0.3 + 0.65 * through : 0.35 * (1 - home);
     }
+    // Round and round with the whirl; a charged blow drawn back; the shield up before you.
+    const whirl = this.stroke === 4 && swingK >= 0;
+    if (whirl) this.group.rotation.y = player.yaw + ease(swingK) * Math.PI * 4;
+    this.back = toward(this.back ?? 0, charge, k);
+    this.up = toward(this.up ?? 0, guard ? 1 : 0, k * 1.6);
+    twist -= 0.4 * this.back; lean += 0.12 * this.back - 0.08 * this.up + (open ? 0.22 : 0);
     twist += 0.5 * aim;                       // side on to draw a bow
     lean += 0.12 * jerk + dipLand * 1.5;
     this.torso.rotation.set(lean, twist, Math.cos(this.phase) * 0.02 * stride * ground + shift);
@@ -253,7 +260,7 @@ export class AvatarView {
     const shielded = ITEMS_BY_ID.get(worn.offhand?.id)?.wears === 'offhand';
     // With a shield on, the left arm is held forward, the shield before you;
     // a blow caught on it throws it up.
-    if (shielded) { armL = 0.3 - armSwing * 0.25 + 0.75 * jerk; outL = -0.02 + 0.25 * jerk; }
+    if (shielded) { armL = 0.3 - armSwing * 0.25 + 0.75 * Math.max(jerk, this.up); outL = -0.02 + 0.25 * jerk + 0.3 * this.up; }
     const shieldId = shielded ? worn.offhand.id : null;
     if (shieldId !== this.shieldKey) {
       this.shieldKey = shieldId;
@@ -262,7 +269,7 @@ export class AvatarView {
       if (geo) this.shield.geometry = geo;
     }
     // The right arm: a swing on a strike, else the walk, raised a little to hold.
-    this.swing = Math.max(0, this.swing - dt * 3.2);
+    this.swing = Math.max(0, this.swing - dt * (this.stroke === 4 ? 1.7 : 3.2));
     const holding = !!(held.itemId || held.blockId != null);
     if (holding && !swimming) armR = armR * 0.4 + 0.35;
     if (swingK >= 0) {
@@ -270,6 +277,8 @@ export class AvatarView {
       const rest = armR, up = 2.2, down = 0.25;
       armR = swingK < 0.25 ? rest + (up - rest) * back : swingK < 0.55 ? up + (down - up) * through : down + (rest - down) * home;
     }
+    if (whirl) { armR = 1.5; outR = 0.9; }
+    else if (this.back > 0) { armR += (2.75 + (charge >= 1 ? Math.sin(t * 60) * 0.04 : 0) - armR) * this.back; outR += 0.15 * this.back; }
     if (aim > 0) {
       // The bow out ahead along where you look; the other hand back to the cheek.
       const level = 1.5 + player.pitch * 0.8;

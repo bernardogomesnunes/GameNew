@@ -19,11 +19,11 @@ export const PAD = { A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, LT: 6, RT: 7, VIEW: 8
 export const PAD_HELP = [
   ['Left stick', 'Walk. Press it to run'],
   ['Right stick', 'Look. Press it to fly'],
-  ['RT', 'Break, hit, shoot, eat'],
-  ['LT', 'Place, open, talk'],
+  ['RT', 'Break, hit, shoot, eat. In a fight, hold it and let go to hit hard'],
+  ['LT', 'Place, open, talk. In a fight, hold it to guard with your shield'],
   ['A', 'Jump'],
   ['B', 'Sneak, or dodge in a fight. Puts away what you hold'],
-  ['X', 'The action offered above the hotbar'],
+  ['X', 'The action offered above the hotbar, or your special move when it is ready'],
   ['Y', 'Bag'],
   ['LB and RB', 'Hotbar'],
   ['View', 'Every screen: buildings, map, goals'],
@@ -132,8 +132,8 @@ export class GamepadInput {
       p.stickSprint = false;
       if (this.was[PAD.A]) g.ui.cb.onJumpOrFlyUp(false);
       if (this.was[PAD.B]) g.ui.cb.onFlyDown(false);
-      if (this.was[PAD.RT]) { g.setBreaking(false); g.releaseDraw({ cancel: true }); }
-      if (this.was[PAD.LT]) g.setPlacing(false);
+      if (this.was[PAD.RT]) { g.dropCharge(); g.setBreaking(false); g.releaseDraw({ cancel: true }); }
+      if (this.was[PAD.LT]) { g.setPlacing(false); g.raiseGuard(false); }
     }
     if (this.mode === 'machine') this.hidePointer();
     if (this.mode === 'menu') this.highlight(null);
@@ -155,15 +155,15 @@ export class GamepadInput {
 
     if (hit(PAD.RT)) { if (!g.startDraw()) { g.primaryAction(); g.setBreaking(true); } }
     if (up(PAD.RT)) { g.setBreaking(false); g.releaseDraw(); }
-    if (hit(PAD.LT)) { g.secondaryAction(); g.setPlacing(true); }
-    if (up(PAD.LT)) g.setPlacing(false);
+    if (hit(PAD.LT)) { if (g.guardReady()) g.raiseGuard(true); else { g.secondaryAction(); g.setPlacing(true); } }
+    if (up(PAD.LT)) { g.setPlacing(false); g.raiseGuard(false); }
     if (hit(PAD.A) || up(PAD.A)) cb.onJumpOrFlyUp(now[PAD.A]);
     if (hit(PAD.B)) {
       if (g.moving) return void g.cancelMove();
       if (g.armed) return void g.clearPending();
     }
     if (hit(PAD.B) || up(PAD.B)) cb.onFlyDown(now[PAD.B]);
-    if (hit(PAD.X)) cb.onAct();
+    if (hit(PAD.X) && !g.useSpecial()) cb.onAct();
     if (hit(PAD.R3)) p.toggleFly();
     if (hit(PAD.UP)) { if (g.pendingClaimColumn) g.adjustClaimColumnHeight(1); else g.cycleView(); }
     if (hit(PAD.DOWN) && g.pendingClaimColumn) g.adjustClaimColumnHeight(-1);

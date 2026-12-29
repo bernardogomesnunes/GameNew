@@ -51,6 +51,8 @@ Current item reference, generated from the item registry by `node scripts/update
 | Coffee Beans | Picked from a coffee plant. Brew them into coffee at a workshop | 100 | — |
 | Hide | Hunted from deer, boar, goats and cows. Tan it into leather at a Tanning Vat | 100 | — |
 | Wool | Hunted from sheep | 100 | — |
+| Cloud Hide | From Sky Cows, on the Sky Plains and in the Sky Kingdom. For Cloud Boots | 100 | — |
+| Sky Crystal | Left by about one Sky Cow in four. Set it down and it glows a soft teal | 100 | — |
 | Feather | Hunted from chickens | 100 | — |
 | Hemp Fibre | Picked from ripe hemp | 500 | — |
 | Dragon Scale | Shed by a dragon. Break it where it lies to pick it up | 100 | — |
@@ -116,6 +118,7 @@ Current item reference, generated from the item registry by `node scripts/update
 | Marble | Dress Stone into Marble at a Mason's Bench | 500 | — |
 | Gold Ingot | Smelted from gold ore at a foundry. A mine brings the ore up from its third level | 100 | — |
 | Gold Block | Four gold ingots at a Workbench | 500 | — |
+| Diamond Block | Four diamonds at a Workbench, or out of a goblin town's bunker, if you dare | 500 | — |
 | Iron Block | Four iron ingots at a Workbench | 500 | — |
 | Torch | A stick of oak with coal at its head. A quarry digs coal | 100 | — |
 | Plant Pot | Made at a Workbench from clay. Place it, then put a fruit seed in it | 20 | — |
@@ -222,6 +225,7 @@ Current item reference, generated from the item registry by `node scripts/update
 | Green Rug | Woven at the workshop, left undyed | 100 | — |
 | Red Glass | Fired from sand, tinted red | 500 | — |
 | Blue Glass | Fired from sand, tinted blue | 500 | — |
+| Goblin Key | Given by the keeper of the book in a goblin town, for their lost ledger and five Zing. It opens one vault | 1 | — |
 | Lost Ledger | In the last chest of the old mine nearest your land, down in the great caves. A goblin family's name is on the cover, with 212 years of sums inside | 1 | — |
 | Iron Ingot | Smelted at a foundry | 100 | — |
 | Copper Ingot | Smelted at a foundry | 100 | — |
@@ -346,6 +350,7 @@ Current item reference, generated from the item registry by `node scripts/update
 
 | Item | How to get it / use | Stack | Details |
 | --- | --- | --- | --- |
+| Sky Milk | From Sky Cows, on the Sky Plains and in the Sky Kingdom. Drink it and no fall hurts you for two minutes | 10 | — |
 | Beer | Brewed at a workshop from potatoes — quicker blows for three minutes | 10 | — |
 | Kombucha | Brewed at a workshop from fruit and leaves — +2 on every hit for three minutes | 10 | — |
 | Coffee | Brewed at a workshop from coffee beans — faster on your feet for three minutes | 10 | — |
@@ -447,6 +452,7 @@ Current item reference, generated from the item registry by `node scripts/update
 | Dark Cuirass | Blackened iron, as the Stone Kingdom wears it | 1 | Worn: body; 5 armour; 300 durability |
 | Dark Greaves | Blackened iron, as the Stone Kingdom wears it | 1 | Worn: legs; 3 armour; 300 durability |
 | Dark Boots | Blackened iron, as the Stone Kingdom wears it | 1 | Worn: feet; 2 armour; 300 durability |
+| Cloud Boots | Sewn from the hide of Sky Cows. You jump higher, and a fall counts for half | 1 | Worn: feet; 1 armour; 160 durability |
 | Wooden Shield | Planks under a leather face, bound with a leather rim. Turns aside 15% of blows | 1 | Worn: offhand; 1 armour; 120 durability |
 | Iron Shield | Oak boards faced and rimmed with iron from your foundry. Turns aside 25% of blows | 1 | Worn: offhand; 2 armour; 300 durability |
 | Diamond Shield | Diamond plates on an iron frame: the best shield there is. Turns aside 35% of blows | 1 | Worn: offhand; 3 armour; 700 durability |
@@ -457,6 +463,7 @@ Current item reference, generated from the item registry by `node scripts/update
 | Swift Diamond Boots | Diamond Boots upgraded at a temple — faster on your feet | 1 | Worn: feet; 3 armour; 600 durability |
 | Swift Sky Boots | Sky Boots upgraded at a temple — faster on your feet | 1 | Worn: feet; 2 armour; 300 durability |
 | Swift Dark Boots | Dark Boots upgraded at a temple — faster on your feet | 1 | Worn: feet; 2 armour; 300 durability |
+| Swift Cloud Boots | Cloud Boots upgraded at a temple — faster on your feet | 1 | Worn: feet; 1 armour; 160 durability |
 | Warded Leather Tunic | Leather Tunic upgraded at a temple — +2 armour | 1 | Worn: body; 4 armour; 80 durability |
 | Warded Leather Leggings | Leather Leggings upgraded at a temple — +2 armour | 1 | Worn: legs; 3 armour; 80 durability |
 | Warded Iron Cuirass | Iron Cuirass upgraded at a temple — +2 armour | 1 | Worn: body; 5 armour; 200 durability |

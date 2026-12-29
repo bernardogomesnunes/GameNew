@@ -61,7 +61,8 @@ export function makeState() {
     tool: null,      // a job's tool in hand, at work
     attack: -1,      // 0..1 through a blow; -1 none
     heavy: false,    // the blow follows a wind-up: it starts overhead
-    windup: false,   // winding up a heavy blow
+    windup: false,   // an arm going up to strike
+    light: false,    // and that a light blow: the one arm, not both
     draw: 0,         // 0..1 a bow drawn
     hurt: 0,         // 0..1 just struck
     stunned: false,
@@ -148,7 +149,12 @@ export function posePerson(pose, s, t) {
   }
 
   // --- winding up a heavy blow: both arms overhead, leaning back, shaking with it.
-  if (s.windup) {
+  if (s.windup && s.light) {
+    // A light one: the weapon arm back over the shoulder, the other out ahead.
+    ar[0] = 2.35 + Math.sin(now * 30) * 0.02; ar[2] = 0.18;
+    al[0] += 0.35;
+    body[0] += 0.08; body[1] -= 0.35; head[1] += 0.35;
+  } else if (s.windup) {
     ar[0] = al[0] = 2.7 + Math.sin(now * 38) * 0.03;
     ar[2] = 0.1; al[2] = -0.1;
     body[0] += 0.2; head[0] -= 0.1;
