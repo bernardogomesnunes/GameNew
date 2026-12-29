@@ -944,8 +944,6 @@ export class Game {
   moverHint(...args) { return GameMover.moverHint.apply(this, args); }
   moverAgainst(...args) { return GameMover.moverAgainst.apply(this, args); }
   moversChanged(...args) { return GameMover.moversChanged.apply(this, args); }
-  /** The Mover under the crosshair, or null. */
-  moverUnder() { const hit = this.raycast(); return hit && isMover(hit.block) ? hit : null; }
   // PAST-2 (game/GameFuture.js)
   worldPace(...args) { return GameFuture.worldPace.apply(this, args); }
   tickSize(...args) { return GameFuture.tickSize.apply(this, args); }
@@ -1498,7 +1496,7 @@ export class Game {
       getModeLabel: () => (this.mode !== DUILT ? 'Creative' : this.duilt?.battle ? 'Battle' : 'Duilt'),
       onOpenBag: () => this.ui.toggleBag(),
       onOpenClaim: () => this.openClaim(),
-      onHintTap: () => (this.moving ? this.turnMove() : this.hintUses ? (this.moverUnder() ? this.openMover(this.moverUnder()) : this.secondaryAction()) : this.openClaim()),
+      onHintTap: () => (this.moving ? this.turnMove() : this.hintUses ? this.secondaryAction() : this.openClaim()),
       onFinishEditing: () => this.finishEditing(),
       onStampStarter: (id, designId, workers) => this.stampStarter(id, designId, workers),
       // The showcase (docs/history/plan-look-and-sound.md, section 1) — see openShowcase.
@@ -5096,7 +5094,7 @@ export class Game {
     // on a phone opened "What is this?").
     const works = !!hit && !!this.duilt && (isLever(hit.block) || isMover(hit.block)); // UNDER-4
     this.hintUses = (!!swing || !!lift) && !onBuilding;
-    if (works) this.hintUses = true;
+    if (works) this.hintUses = isLever(hit.block); // a Mover's own panel is openClaim's
     this.ui?.setBuildingHint(gate
       ? (isOpenGate(hit.block) ? `Gate · open — ${how}` : `Gate · shut — ${how}`)
       : door

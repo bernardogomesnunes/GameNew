@@ -781,14 +781,14 @@ export function placeBlock() {
   // A log lies along the face it's put against, a trapdoor sits on it, a
   // slab goes in the half you pointed at (blocks.js logOnFace,
   // trapdoorOnFace, slabOnFace).
-  const into = hit.block === WATER || isFlowing(hit.block);
   // UNDER-4: a Mover pushes the block it is put against; a lever sits on the face it is put on.
-  const lever = type === LEVER ? (into ? LEVER : leverOnFace(hit.normal)) : null;
+  const wet = isFluid(hit.block);
+  const lever = type === LEVER ? (wet ? LEVER : leverOnFace(hit.normal)) : null;
   if (type === LEVER && !lever) {
     this.ui.toast({ kind: 'xp', title: 'A lever goes on a wall or a floor' });
     return;
   }
-  const held = isMover(type) ? this.moverAgainst(into ? null : hit.normal) : lever ?? panelOnFace(slabOnFace(trapdoorOnFace(logOnFace(this.placedBlock(type), hit.normal), hit.normal), hit.normal, upFace), hit.normal);
+  const held = isMover(type) ? this.moverAgainst(wet ? null : hit.normal) : lever ?? panelOnFace(slabOnFace(trapdoorOnFace(logOnFace(this.placedBlock(type), hit.normal), hit.normal), hit.normal, upFace), hit.normal);
   const door = doorPart(held);
   // A bed or a tent: one thing in two blocks (blocks.js PAIRS).
   const pair = pairPart(held);
@@ -798,6 +798,7 @@ export function placeBlock() {
   // Pointing at water, the block goes into it rather than on top of it:
   // that's how a pond is filled in, a block at a time (asked for directly:
   // "Should be able to place blocks on water, and remove it this way").
+  const into = hit.block === WATER || isFlowing(hit.block);
   const targets = into ? this.computeTargets(hit.x, hit.y, hit.z) : this.computeTargets(hit.placeX, hit.placeY, hit.placeZ);
   const changes = [];
   let potWhy = null;

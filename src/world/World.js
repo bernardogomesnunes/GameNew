@@ -18,9 +18,9 @@ const NO_COLLISION_SHAPES = new Set(['rug', 'rail', 'gate_open', 'door_open', 'd
   // An egg in the grass, as low as a rug.
   'egg',
   // The storybook look: what hangs from above, and a curl of trim on a roof.
-  'vines', 'wisteria', 'fairy_lights', 'curl',
-  // UNDER-4: a lever is as small as a banner's pole.
-  'lever_floor', 'lever_wall']);
+  'vines', 'wisteria', 'fairy_lights', 'curl']);
+// UNDER-4: a lever is as small as a banner's pole.
+for (const s of ['lever_floor', 'lever_wall']) NO_COLLISION_SHAPES.add(s);
 // PLAY-14..21: wild mushrooms, which you walk through.
 for (const s of ['mushroom_red', 'mushroom_lilac', 'mushroom_pale']) NO_COLLISION_SHAPES.add(s);
 // Taller than its cell: a fence, or a shut gate, stops you at a block and a

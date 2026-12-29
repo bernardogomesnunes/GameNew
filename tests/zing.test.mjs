@@ -6,6 +6,7 @@ import { ITEMS_BY_ID, FRUITS } from '../src/config/items.js';
 import { RECIPES } from '../src/config/recipes.js';
 import { KEEP_DAYS, granaryKeeps } from '../src/config/food.js';
 import { EXPLORER_PACK } from '../src/config/wanderers.js';
+import { FOODS } from '../src/config/soldiers.js';
 import { SHOP } from '../src/config/magic.js';
 import { itemIcon } from '../src/config/cubes.js';
 import { FRUIT_SEEDS, POT_BLOCK, STAGES, ZING_BASE, ageOfStage, plantBlock, plantBoxes, plantModel, plantOf } from '../src/config/fruitPlants.js';
@@ -79,7 +80,8 @@ const sow = (g, x = 5, z = 5) => {
   ok('the Eat button never picks it', d.eat().ok === false && d.inventory.countOf('zing') === 2);
   d.inventory.add('jar_zing', 1); d.boosts.p_night = 0; d.hunger.value = 5;
   ok('from a jar it does the same', d.eat('jar_zing').ok && d.boosted('p_night'));
-  ok('it keeps 6 days, and in a granary like other fruit', KEEP_DAYS.zing === 6 && granaryKeeps('zing') && ITEMS_BY_ID.get('zing').lastResort);
+  ok('it keeps 6 days, and in a granary like other fruit', KEEP_DAYS.zing === 6 && granaryKeeps('zing'));
+  ok('villagers and soldiers leave it to you', !FOODS.some((f) => /zing/.test(f.id)));
   ok('icons for the fruit, its seeds and the hoe', ['zing', 'old_seeds', 'hoe'].every((id) => /<svg class="cube"/.test(itemIcon(ITEMS_BY_ID.get(id)) ?? '')));
 }
 

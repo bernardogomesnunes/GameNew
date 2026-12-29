@@ -5642,7 +5642,7 @@ Lever · right click to switch the Movers	Alavanca · clica com o botão direito
 Mover · tap to set it	Empurrador · toca para o regular	Empujador · toca para ajustarlo	game/GameMover.js
 Mover · right click to set it	Empurrador · clica com o botão direito para o regular	Empujador · clic derecho para ajustarlo	game/GameMover.js
 Mover · tap here to set it	Empurrador · toca aqui para o regular	Empujador · toca aquí para ajustarlo	game/GameMover.js
-Mover · put your block away to set it	Empurrador · guarda o bloco para o regular	Empujador · guarda el bloque para ajustarlo	game/GameMover.js
+Mover · press C to set it	Empurrador · carrega em C para o regular	Empujador · pulsa C para ajustarlo	game/GameMover.js
 Mover · out. Tap to draw it back	Empurrador · para fora. Toca para o recolher	Empujador · fuera. Toca para recogerlo	game/GameMover.js
 Mover · out. Right click to draw it back	Empurrador · para fora. Clica com o botão direito para o recolher	Empujador · fuera. Clic derecho para recogerlo	game/GameMover.js
 How far it pushes	Até onde empurra	Hasta dónde empuja	ui/DuiltUI.js

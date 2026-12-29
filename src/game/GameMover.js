@@ -176,7 +176,7 @@ export function moverHint(hit) {
     return tap ? 'Lever · tap to switch the Movers' : 'Lever · right click to switch the Movers';
   }
   // With a block in hand Place builds against it, so the hint itself is the way in.
-  if (!this.selectedItemId) return tap ? 'Mover · tap here to set it' : 'Mover · put your block away to set it';
+  if (!this.selectedItemId) return tap ? 'Mover · tap here to set it' : 'Mover · press C to set it';
   if (this.duilt?.movers.isOut(this.world, hit.x, hit.y, hit.z)) return tap ? 'Mover · out. Tap to draw it back' : 'Mover · out. Right click to draw it back';
   return tap ? 'Mover · tap to set it' : 'Mover · right click to set it';
 }

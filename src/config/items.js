@@ -132,7 +132,7 @@ export const ITEMS = [
   { id: 'apple', name: 'Apple', kind: 'food', stackTo: STACK_FOOD, color: 0xd4584f, glyph: 'fruit', feeds: 8, madeBy: 'Picked from a forest, or grown on an apple tree in a pot' },
   { id: 'grape', name: 'Grapes', kind: 'food', stackTo: STACK_FOOD, color: 0x7b4a9c, glyph: 'grape', feeds: 8, madeBy: 'Picked from a grape vine in a pot' },
   { id: 'raspberry', name: 'Raspberries', kind: 'food', stackTo: STACK_FOOD, color: 0xc2305a, glyph: 'berry', feeds: 8, madeBy: 'Picked from a raspberry bush in a pot' },
-  { id: 'zing', name: 'Zing', kind: 'food', stackTo: STACK_FOOD, color: 0x5a35b0, glyph: 'fruit', feeds: 6, seesDark: 120, lastResort: true, noBook: true,
+  { id: 'zing', name: 'Zing', kind: 'food', stackTo: STACK_FOOD, color: 0x5a35b0, glyph: 'fruit', feeds: 6, seesDark: 120, noBook: true,
     madeBy: 'Picked from a Zing bush in a pot, grown from Old Seeds. Eat one and you see in the dark for 2 minutes' },
   { id: 'passion_fruit', name: 'Passion Fruit', kind: 'food', stackTo: STACK_FOOD, color: 0x8a4a86, glyph: 'passion', feeds: 8, madeBy: 'Picked from a passion fruit vine in a pot' },
   // FRUIT-2: oak leaves drop these. Barely a snack.

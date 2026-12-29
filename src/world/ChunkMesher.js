@@ -1657,7 +1657,7 @@ export class ChunkMesher {
     }
     // A log's rings go on its ends: up and down for one standing, along x
     // or z for one lying down.
-    const layer = (d === END_AXIS[id] && (!END_SIGN[id] || END_SIGN[id] === sign) ? topLayerTable() : layerTable())[id];
+    const layer = ((!END_SIGN[id] || END_SIGN[id] === sign) && d === END_AXIS[id] ? topLayerTable() : layerTable())[id];
     const L = buf.layer, l = q * 4;
     L[l] = layer; L[l + 1] = layer; L[l + 2] = layer; L[l + 3] = layer;
     // Corners of the quad in tile space: 0,0 to w,h along u and v, so one
