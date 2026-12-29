@@ -134,31 +134,19 @@ export function canOpenDeep() {
   return !!(this.duilt && this.world?.endless && this.world.gen && (this.world.gen.depths ?? 0) < DEPTHS && !this.title && !this.peerSession);
 }
 
-/** Asked once in a world from before the caves, when nothing else is on the screen. */
-export async function offerDeep() {
-  const d = this.duilt;
-  if (this.deepAsking || !this.canOpenDeep()) return;
-  // It has the caves already: what was added to them since goes in without asking again.
-  if (this.world.gen.depths > 0) return void await this.openDeep();
-  if (d.deepAsked) return;
-  this.deepAsking = true;
-  const yes = await this.ui.confirm({
-    title: 'Open the deep under this land?',
-    body: 'Huge caves were found under the rock. Opening them changes only rock below you that nobody has dug or built in. Your buildings, tunnels and stores stay. Later it is in Menu, World.',
-    ok: 'Open the deep', cancel: 'Not now',
-  });
-  this.deepAsking = false;
-  if (this.duilt !== d) return;
-  d.deepAsked = true;
-  this.editedAt = Date.now();
-  if (yes === true) await this.openDeep();
+/**
+ * A world that has the caves gets what was added to them since, without a
+ * question. One from before them is left alone (the owner: "they should not
+ * need them"), and can still open them from Menu, World.
+ */
+export function updateDeep() {
+  if (this.world?.gen?.depths > 0 && this.canOpenDeep()) this.openDeep();
 }
 
 /** Cuts the caves into this world (world/deepen.js), behind the loading screen. */
 export async function openDeep() {
   if (!this.canOpenDeep()) return false;
   const world = this.world, had = world.gen.depths > 0;
-  this.duilt.deepAsked = true;
   await this.withLoading('Opening the deep…', async () => {
     const work = deepen(world, { terrain: terrainConfig(world) });
     let at = performance.now();

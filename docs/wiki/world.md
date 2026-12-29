@@ -55,7 +55,7 @@ Galleries 40 to 55 blocks high and 80 to 150 long lie under the land, one right 
 - Some galleries hold a black lake, and others lava in their pits.
 - Coal and copper run in bands along the high walls, iron, gold and amethyst along the low ones. Diamonds, Sunstone and Nightstone are very rare, and lie by the lowest floors.
 - Digging over a drop gives a warning: "The rock sounds hollow".
-- A new world has them. A world from before is asked once, and Menu, World opens them later. Nothing within 2 blocks of anything you dug or built changes.
+- A new world has them. A world from before does not need them and is left as it is. Menu, World opens them if you want them. Nothing within 2 blocks of anything you dug or built changes.
 
 ### The old library
 
