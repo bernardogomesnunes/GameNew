@@ -391,6 +391,15 @@ function zingModel(p, stage, fruit) {
       }
     }
   }
+  // The body of the bush: two crossed lumps, so the leaves stand out of a mass and not off a pole.
+  const b0 = H * 0.2, b1 = H * 0.86, bw = W * 0.62;
+  out.push(box(0.5 - bw, b0, 0.5 - bw * 0.7, 0.5 + bw, b1 - 0.05, 0.5 + bw * 0.7, 0x1b4f52), box(0.5 - bw * 0.7, b0 + 0.04, 0.5 - bw, 0.5 + bw * 0.7, b1, 0.5 + bw, 0x245f60));
+  // Each low leaf's tip turns down.
+  for (let k = 0; k < 4; k++) {
+    const dx = [1, 0, -1, 0][k], dz = [0, 1, 0, -1][k], y = H * 0.3 + (k % 2) * 0.03, w = W * 0.26;
+    const cx = 0.5 + dx * W * 0.98, cz = 0.5 + dz * W * 0.98, t = 0.025;
+    out.push(box(c(cx - (dx ? t : w)), y - 0.07, c(cz - (dz ? t : w)), c(cx + (dx ? t : w)), y + 0.02, c(cz + (dz ? t : w)), p.leaf2));
+  }
   out.push(box(0.5 - W * 0.3, H - 0.06, 0.5 - W * 0.3, 0.5 + W * 0.3, H, 0.5 + W * 0.3, p.leaf2));
   if (fruit) {
     const k = [0, 0, 1, 2, 3, 4][n], s = 0.075 + 0.005 * n;

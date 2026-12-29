@@ -4,7 +4,7 @@
 import { FACING_STEP, MOVER, PUSH_STEP, SECRET_LEVER, blockName, isLever, isMover, moverFor } from '../config/blocks.js';
 import { LEVER_REACH, PUSH_MAX, groupOf, lengthAlong, leversNear, moversNear, whyNot } from '../duilt/Movers.js';
 
-const WAYS = ['north', 'east', 'south', 'west', 'up', 'down'];
+const WAYS = ['Pushes north.', 'Pushes east.', 'Pushes south.', 'Pushes west.', 'Pushes up.', 'Pushes down.'];
 /** The shoulders and height of whoever may stand in the way. */
 const BODY = { half: 0.35, tall: 1.8 };
 
@@ -165,15 +165,20 @@ export function setMover(at, { far = null, turn = false, push = false } = {}) {
 
 /** What a Mover or a lever says under the crosshair. */
 export function moverHint(hit) {
-  const how = this.ui?.isTouch ? 'tap' : 'right click';
-  const out = isLever(hit.block)
-    ? this.duilt?.movers.leverDown(hit.x, hit.y, hit.z)
-    : this.duilt?.movers.isOut(this.world, hit.x, hit.y, hit.z);
-  if (hit.block === SECRET_LEVER) return out ? `One red book · ${how} to push it in` : `One red book · ${how} to pull it`;
-  if (isLever(hit.block)) return out ? `Lever · ${how} to draw the Movers back` : `Lever · ${how} to push`;
+  const tap = this.ui?.isTouch;
+  if (isLever(hit.block)) {
+    const down = this.duilt?.movers.leverDown(hit.x, hit.y, hit.z);
+    if (hit.block === SECRET_LEVER) {
+      if (down) return tap ? 'One red book · tap to push it in' : 'One red book · right click to push it in';
+      return tap ? 'One red book · tap to pull it' : 'One red book · right click to pull it';
+    }
+    if (down) return tap ? 'Lever · tap to draw the Movers back' : 'Lever · right click to draw the Movers back';
+    return tap ? 'Lever · tap to switch the Movers' : 'Lever · right click to switch the Movers';
+  }
   // With a block in hand Place builds against it, so the hint itself is the way in.
-  if (!this.selectedItemId) return this.ui?.isTouch ? 'Mover · tap here to set it' : 'Mover · put your block away to set it';
-  return out ? `Mover · out. ${how} to draw it back` : `Mover · ${how} to set it`;
+  if (!this.selectedItemId) return tap ? 'Mover · tap here to set it' : 'Mover · put your block away to set it';
+  if (this.duilt?.movers.isOut(this.world, hit.x, hit.y, hit.z)) return tap ? 'Mover · out. Tap to draw it back' : 'Mover · out. Right click to draw it back';
+  return tap ? 'Mover · tap to set it' : 'Mover · right click to set it';
 }
 
 /** The way a Mover pushes when it is put against a face: into that block. In water or on nothing, the way you look. */

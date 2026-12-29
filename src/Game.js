@@ -4887,6 +4887,7 @@ export class Game {
     if (this.selectedItemId === 'rope' && !this.led && !(hit && swings(hit.block)) && this.ropeTarget()) return { label: 'Rope', icon: 'place', run: place };
     const horse = this.horseTarget(hit);
     if (horse?.owned) return { label: horse.cart ? 'Open' : 'Ride', icon: 'up', run: place };
+    if (hit && isMover(hit.block)) return { label: 'Set', icon: 'place', run: () => this.openMover(hit) }; // UNDER-4: whatever you hold
     const swing = hit ? swingLabel(hit.block) : null;
     if (swing) return { label: swing, icon: 'place', run: place };
     if (hit && this.duilt.structures.at(hit.x, hit.y, hit.z)) return { label: 'Open', icon: 'home', run: () => this.openClaim() };
@@ -5094,7 +5095,8 @@ export class Game {
     // or a gate — not the claim panel (reported: tapping "Chest — tap Open"
     // on a phone opened "What is this?").
     const works = !!hit && !!this.duilt && (isLever(hit.block) || isMover(hit.block)); // UNDER-4
-    this.hintUses = works || ((!!swing || !!lift) && !onBuilding);
+    this.hintUses = (!!swing || !!lift) && !onBuilding;
+    if (works) this.hintUses = true;
     this.ui?.setBuildingHint(gate
       ? (isOpenGate(hit.block) ? `Gate · open — ${how}` : `Gate · shut — ${how}`)
       : door
@@ -5123,7 +5125,7 @@ export class Game {
           + (onBuilding.locked === false ? ' · unlocked' : '')
       : waiting
         ? `${STRUCTURES_BY_ID.get(waiting.type)?.name ?? 'Building'} · not working yet — ${waiting.reason}`
-        : null, { manage: waiting ? 'see why' : ((!swing && !sapling && !lift && hit?.block !== TELEPORT_PAD) || !!onBuilding) });
+        : null, { manage: waiting ? 'see why' : !works && ((!swing && !sapling && !lift && hit?.block !== TELEPORT_PAD) || !!onBuilding) });
     // The single block under the crosshair, except while a roof is queued —
     // there the whole building is highlighted and one more box on top of it is
     // just noise.

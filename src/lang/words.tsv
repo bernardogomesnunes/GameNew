@@ -5573,3 +5573,83 @@ Opening the deep…	A abrir as profundezas…	Abriendo las profundidades…	game
 The deep is open	As profundezas estão abertas	Las profundidades están abiertas	game/GameDeep.js
 Thirty blocks under the lowest ground, the caves begin. Bring torches.	As grutas começam trinta blocos abaixo do chão mais baixo. Leva tochas.	Las cuevas empiezan treinta bloques por debajo del suelo más bajo. Lleva antorchas.	game/GameDeep.js
 Open the deep under this land	Abrir as profundezas desta terra	Abrir las profundidades bajo esta tierra	ui/UIManager.js
+Set	Regular	Ajustar	Game.js
+You see in the dark	Vês no escuro	Ves en la oscuridad	Game.js
+Mover	Empurrador	Empujador	config/blocks.js
+Lever	Alavanca	Palanca	config/blocks.js
+Bookcase	Estante de Livros	Librería	config/blocks.js
+Secret Lever	Alavanca Secreta	Palanca Secreta	config/blocks.js
+Zing Bush	Arbusto de Zing	Arbusto de Zing	config/fruitPlants.js
+Ripe Zing Bush	Arbusto de Zing com Fruta	Arbusto de Zing con Fruta	config (made of parts)
+Old Seeds	Sementes Antigas	Semillas Antiguas	config/fruitPlants.js
+Zing	Zing	Zing	config/items.js
+Jar of Zing	Frasco de Zing	Frasco de Zing	config (made of parts)
+Zing kept in a Glass Jar: 4 portions, and it keeps 3 times longer. Eating a portion leaves the jar for you to refill	Zing num Frasco de Vidro: 4 doses, e dura 3 vezes mais. Quando comeres uma dose, o frasco fica para o encheres de novo	Zing en un Frasco de Vidrio: 4 raciones, y dura 3 veces más. Al comer una ración, el frasco queda para que lo rellenes	config (made of parts)
+Found in old chests deep under the ground, and now and then in a Zing you pick. Plant it in a Plant Pot	Encontram-se em baús antigos muito debaixo da terra e, de vez em quando, num Zing que colhes. Planta-as num Vaso de Planta	Se encuentran en cofres antiguos muy bajo tierra y, de vez en cuando, en un Zing que recoges. Plántalas en una Maceta	config/items.js
+Picked from a Zing bush in a pot, grown from Old Seeds. Eat one and you see in the dark for 2 minutes	Colhe-se de um arbusto de Zing num vaso, nascido de Sementes Antigas. Come um e vês no escuro durante 2 minutos	Se recoge de un arbusto de Zing en maceta, nacido de Semillas Antiguas. Come uno y ves en la oscuridad durante 2 minutos	config/items.js
+Stone Hoe	Enxada de Pedra	Azada de Piedra	config/items.js
+Tap turf or dirt to turn the soil for seeds	Toca na relva ou na terra para lavrar o solo para sementes	Toca el césped o la tierra para labrar el suelo para semillas	config/items.js
+Made at a workbench from stone, iron and copper	Feito numa bancada de trabalho com pedra, ferro e cobre	Hecho en un banco de trabajo con piedra, hierro y cobre	config/items.js
+Slides the blocks in front of it: a wall that opens	Faz deslizar os blocos à sua frente: uma parede que se abre	Desliza los bloques que tiene delante: una pared que se abre	config/items.js
+Made at a workbench from a plank, a stone and copper	Feita numa bancada de trabalho com uma tábua, uma pedra e cobre	Hecha en un banco de trabajo con un tablón, una piedra y cobre	config/items.js
+Switches every Mover within 6 blocks	Aciona todos os Empurradores a 6 blocos	Acciona todos los Empujadores a 6 bloques	config/items.js
+Made at a workbench from planks and hide	Feita numa bancada de trabalho com tábuas e pele	Hecha en un banco de trabajo con tablones y piel	config/items.js
+Made at a workbench from a bookcase and copper	Feita numa bancada de trabalho com uma estante de livros e cobre	Hecha en un banco de trabajo con una librería y cobre	config/items.js
+A bookcase whose red book is a lever	Uma estante cujo livro vermelho é uma alavanca	Una librería cuyo libro rojo es una palanca	config/items.js
+Slides the block it faces and every block of the same kind joined to it, up to 12. A lever within 6 blocks switches it.	Faz deslizar o bloco à sua frente e todos os do mesmo tipo unidos a ele, até 12. Uma alavanca a 6 blocos aciona-o.	Desliza el bloque que tiene delante y todos los del mismo tipo unidos a él, hasta 12. Una palanca a 6 bloques lo acciona.	config/panels.js
+Pushes the block you put it against, and up to 12 of the same kind joined to it, 1 to 4 blocks along. A lever within 6 blocks switches it.	Empurra o bloco a que o encostas, e até 12 do mesmo tipo unidos a ele, de 1 a 4 blocos. Uma alavanca a 6 blocos aciona-o.	Empuja el bloque contra el que lo pones, y hasta 12 del mismo tipo unidos a él, de 1 a 4 bloques. Una palanca a 6 bloques lo acciona.	config/recipes.js
+Put it on a wall or a floor. A tap switches every Mover within 6 blocks.	Põe-na numa parede ou no chão. Um toque aciona todos os Empurradores a 6 blocos.	Ponla en una pared o en el suelo. Un toque acciona todos los Empujadores a 6 bloques.	config/recipes.js
+A bookcase whose red book is a lever. A tap on it switches every Mover within 6 blocks.	Uma estante cujo livro vermelho é uma alavanca. Um toque aciona todos os Empurradores a 6 blocos.	Una librería cuyo libro rojo es una palanca. Un toque acciona todos los Empujadores a 6 bloques.	config/recipes.js
+Two shelves of books, bound in hide. For a study, or a wall with something behind it.	Duas prateleiras de livros encadernados em pele. Para um escritório, ou para uma parede com algo por trás.	Dos estantes de libros encuadernados en piel. Para un estudio, o una pared con algo detrás.	config/recipes.js
+Tap turf or dirt with it to turn the soil, ready for seeds.	Toca com ela na relva ou na terra para lavrar o solo, pronto para sementes.	Toca con ella el césped o la tierra para labrar el suelo, listo para semillas.	config/recipes.js
+Nothing stands in front of it.	Não há nada à frente dele.	No hay nada delante.	duilt/Movers.js
+More than {0} {1} blocks are joined there.	Há mais de {0} blocos unidos ali: {1}.	Hay más de {0} bloques unidos ahí: {1}.	duilt/Movers.js
+{0} does not slide.	{0} não desliza.	{0} no se desliza.	duilt/Movers.js
+{0} is growing on it.	{0} cresce em cima dele.	{0} crece encima.	duilt/Movers.js
+The world ends there.	O mundo acaba ali.	El mundo acaba ahí.	duilt/Movers.js
+Somebody is in the way.	Está alguém no caminho.	Hay alguien en medio.	duilt/Movers.js
+You are in the way.	Estás no caminho.	Estás en medio.	duilt/Movers.js
+A building stands there. Unlock it first.	Há ali um edifício. Desbloqueia-o primeiro.	Ahí hay un edificio. Desbloquéalo primero.	duilt/Movers.js
+That would cross your border.	Isso atravessaria a tua fronteira.	Eso cruzaría tu frontera.	duilt/Movers.js
+{0} is in the way.	{0} está no caminho.	{0} está en medio.	duilt/Movers.js
+A secret door is 12 blocks at most, and 4 high.	Uma porta secreta tem 12 blocos no máximo, e 4 de altura.	Una puerta secreta tiene 12 bloques como mucho, y 4 de alto.	duilt/Movers.js
+The posts of a secret door are not bookcases.	Os postes de uma porta secreta não são estantes.	Los postes de una puerta secreta no son librerías.	duilt/Movers.js
+A lever goes on a wall or a floor	Uma alavanca põe-se numa parede ou no chão	Una palanca va en una pared o en el suelo	game/GameBuild.js
+Nothing to turn here	Não há nada para lavrar aqui	Aquí no hay nada que labrar	game/GameBuild.js
+Point at turf or dirt with nothing on top of it	Aponta para relva ou terra sem nada em cima	Apunta a césped o tierra sin nada encima	game/GameBuild.js
+Old Seeds in one of them	Sementes Antigas num deles	Semillas Antiguas en uno de ellos	game/GameBuild.js
+Plant them in another pot	Planta-as noutro vaso	Plántalas en otra maceta	game/GameBuild.js
+Only the host can switch it	Só o anfitrião o pode acionar	Solo el anfitrión puede accionarlo	game/GameMover.js
+No Mover near this lever	Não há nenhum Empurrador perto desta alavanca	No hay ningún Empujador cerca de esta palanca	game/GameMover.js
+It switches every Mover within {0} blocks.	Aciona todos os Empurradores a {0} blocos.	Acciona todos los Empujadores a {0} bloques.	game/GameMover.js
+The Mover is stuck	O Empurrador está preso	El Empujador está atascado	game/GameMover.js
+It holds {0} blocks out.	Tem {0} {0:bloco/blocos} para fora.	Tiene {0} {0:bloque/bloques} fuera.	game/GameMover.js
+It moves {0} x {1}.	Move {0} x {1}.	Mueve {0} x {1}.	game/GameMover.js
+Pushes north.	Empurra para norte.	Empuja hacia el norte.	game/GameMover.js
+Pushes south.	Empurra para sul.	Empuja hacia el sur.	game/GameMover.js
+Pushes east.	Empurra para este.	Empuja hacia el este.	game/GameMover.js
+Pushes west.	Empurra para oeste.	Empuja hacia el oeste.	game/GameMover.js
+Pushes up.	Empurra para cima.	Empuja hacia arriba.	game/GameMover.js
+Pushes down.	Empurra para baixo.	Empuja hacia abajo.	game/GameMover.js
+One red book · tap to push it in	Um livro vermelho · toca para o empurrar	Un libro rojo · toca para meterlo	game/GameMover.js
+One red book · right click to push it in	Um livro vermelho · clica com o botão direito para o empurrar	Un libro rojo · clic derecho para meterlo	game/GameMover.js
+One red book · tap to pull it	Um livro vermelho · toca para o puxar	Un libro rojo · toca para sacarlo	game/GameMover.js
+One red book · right click to pull it	Um livro vermelho · clica com o botão direito para o puxar	Un libro rojo · clic derecho para sacarlo	game/GameMover.js
+Lever · tap to draw the Movers back	Alavanca · toca para recolher os Empurradores	Palanca · toca para recoger los Empujadores	game/GameMover.js
+Lever · right click to draw the Movers back	Alavanca · clica com o botão direito para recolher os Empurradores	Palanca · clic derecho para recoger los Empujadores	game/GameMover.js
+Lever · tap to switch the Movers	Alavanca · toca para acionar os Empurradores	Palanca · toca para accionar los Empujadores	game/GameMover.js
+Lever · right click to switch the Movers	Alavanca · clica com o botão direito para acionar os Empurradores	Palanca · clic derecho para accionar los Empujadores	game/GameMover.js
+Mover · tap to set it	Empurrador · toca para o regular	Empujador · toca para ajustarlo	game/GameMover.js
+Mover · right click to set it	Empurrador · clica com o botão direito para o regular	Empujador · clic derecho para ajustarlo	game/GameMover.js
+Mover · tap here to set it	Empurrador · toca aqui para o regular	Empujador · toca aquí para ajustarlo	game/GameMover.js
+Mover · put your block away to set it	Empurrador · guarda o bloco para o regular	Empujador · guarda el bloque para ajustarlo	game/GameMover.js
+Mover · out. Tap to draw it back	Empurrador · para fora. Toca para o recolher	Empujador · fuera. Toca para recogerlo	game/GameMover.js
+Mover · out. Right click to draw it back	Empurrador · para fora. Clica com o botão direito para o recolher	Empujador · fuera. Clic derecho para recogerlo	game/GameMover.js
+How far it pushes	Até onde empurra	Hasta dónde empuja	ui/DuiltUI.js
+Blocks to push	Blocos a empurrar	Bloques que empuja	ui/DuiltUI.js
+Turn it	Virar	Girar	ui/DuiltUI.js
+Draw back	Recolher	Recoger	ui/DuiltUI.js
+Push	Empurrar	Empujar	ui/DuiltUI.js
+ Draw it back to change it.	 Recolhe-o para o mudar.	 Recógelo para cambiarlo.	ui/DuiltUI.js
+Place to turn the soil	Coloca para lavrar o solo	Coloca para labrar el suelo	ui/UIManager.js
+Till	Lavrar	Labrar	ui/UIManager.js

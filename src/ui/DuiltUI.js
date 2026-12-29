@@ -1649,9 +1649,9 @@ export class DuiltUI {
       </div>
       <div class="mover-acts">
         <button class="secondary" id="mover-turn"${fixed ? ' disabled' : ''}>Turn it</button>
-        <button id="mover-push">${s.out ? 'Draw back' : 'Push'}</button>
+        <button class="primary" id="mover-push">${s.out ? 'Draw back' : 'Push'}</button>
       </div>
-      <p class="export-note">Pushes ${escapeHtml(s.way)}.${s.out && s.mine ? ' Draw it back to change it.' : ''}</p>`;
+      <p class="export-note">${escapeHtml(s.way)}${s.out && s.mine ? ' Draw it back to change it.' : ''}</p>`;
     body.querySelectorAll('[data-far]').forEach((b) => b.addEventListener('click', () => { g.setMover(at, { far: Number(b.dataset.far) }); this.showMover(at); }));
     body.querySelector('#mover-turn').addEventListener('click', () => { g.setMover(at, { turn: true }); this.showMover(at); });
     body.querySelector('#mover-push').addEventListener('click', () => { g.setMover(at, { push: true }); this.showMover(at); });

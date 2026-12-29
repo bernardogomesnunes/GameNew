@@ -309,14 +309,14 @@ for (const facing of [0, 1, 2, 3]) {
 {
   const g = rig(), { mover } = wall(g.world), w = g.world;
   let s = g.moverState(mover);
-  ok('the panel says how far, which way and what moves', s.far === 2 && s.way === 'east' && s.max === 4 && !s.out && /4 x Bookcase/.test(s.line));
+  ok('the panel says how far, which way and what moves', s.far === 2 && s.way === 'Pushes east.' && s.max === 4 && !s.out && /4 x Bookcase/.test(s.line));
   ok('it is set to 4', g.setMover(mover, { far: 4 }) && g.moverState(mover).far === 4 && !g.setMover(mover, { far: 5 }));
   g.setMover(mover, { push: true }); g.rest();
   s = g.moverState(mover);
   ok('Push from the panel moves it 4, and out it is not changed', w.getBlock(14, 10, 10) === BOOKCASE && s.out && /4 blocks out/.test(s.line) && !g.setMover(mover, { far: 1 }) && !g.setMover(mover, { turn: true }) && w.getBlock(9, 10, 10) === moverFor(1));
   g.setMover(mover, { push: true }); g.rest();
   g.setMover(mover, { turn: true });
-  ok('Turn it keeps how far', w.getBlock(9, 10, 10) === moverFor(2) && g.moverState(mover).far === 4 && g.moverState(mover).way === 'south');
+  ok('Turn it keeps how far', w.getBlock(9, 10, 10) === moverFor(2) && g.moverState(mover).far === 4 && g.moverState(mover).way === 'Pushes south.');
   g.duilt.sandbox = false; g.duilt.territory.contains = () => false;
   ok('outside your land it is switched, not set', !g.moverState(mover).mine && !g.setMover(mover, { far: 1 }));
   ok('hints name the thing and what a tap does', /^Mover · /.test(g.moverHint(g.hit(9, 10, 10))) && /^Lever · /.test(g.moverHint(g.hit(9, 10, 12))));

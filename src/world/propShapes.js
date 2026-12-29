@@ -659,7 +659,7 @@ PROP_SHAPES.time_machine = [
 // on the wall behind it (-z). `down` is thrown: a Mover near it is out.
 export function leverBoxes({ wall, down }) {
   const b = (x0, y0, z0, x1, y1, z1, color) => ({ minX: x0, minY: y0, minZ: z0, maxX: x1, maxY: y1, maxZ: z1, color });
-  const STONE = 0x9a938a, DARK = 0x6f6962, WOOD = 0x8a6238, LIGHT = 0xa9794a, COPPER = 0xb87c50, SHINE = 0xd69264;
+  const STONE = 0xaaa39a, DARK = 0x6f6962, WOOD = 0x5a3c26, LIGHT = 0x6e4a2e, COPPER = 0xb87c50, SHINE = 0xd69264;
   // The stick leans one way or the other in four steps.
   const steps = [0, 1, 2, 3].map((i) => {
     const lean = (down ? 1 : -1) * (0.02 + 0.075 * i), up = 0.12 + 0.13 * i;
