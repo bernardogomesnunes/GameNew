@@ -101,6 +101,7 @@ export const ITEMS = [
   // is made from four of them, and gives them back.
   { id: 'gold', name: 'Gold Ingot', kind: 'refined', stackTo: STACK_GOODS, color: 0xf9d040, glyph: 'gold', madeBy: 'Smelted from gold ore at a foundry. A mine brings the ore up from its third level' },
   { id: 'gold_block', name: 'Gold Block', kind: 'refined', stackTo: STACK_BULK, color: 0xf9d040, glyph: 'gold', block: 13, madeBy: 'Four gold ingots at a Workbench' },
+  { id: 'diamond_block', name: 'Diamond Block', kind: 'refined', stackTo: STACK_BULK, color: 0x8fe3ee, glyph: 'crystal', block: 700, madeBy: 'Four diamonds at a Workbench, or out of a goblin town\'s bunker, if you dare' },
   { id: 'iron_block', name: 'Iron Block', kind: 'refined', stackTo: STACK_BULK, color: 0xc7c7cd, glyph: 'gold', block: 532, madeBy: 'Four iron ingots at a Workbench' },
   { id: 'torch', name: 'Torch', kind: 'refined', stackTo: STACK_GOODS, color: 0xffb347, glyph: 'lantern', block: 533, madeBy: 'A stick of oak with coal at its head. A quarry digs coal' },
 

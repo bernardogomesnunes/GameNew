@@ -496,6 +496,10 @@ for (let f = 0; f < 4; f++) {
 }
 export const isTablet = (id) => id >= TABLET && id < TABLET + 4;
 
+// UNDER-6: what a goblin bunker keeps at the back, and what four diamonds make.
+export const DIAMOND_BLOCK = 700;
+BLOCKS.push({ id: DIAMOND_BLOCK, name: 'Diamond Block', glyph: 'crystal', color: 0x8fe3ee, material: 'stone', unlock: null });
+
 export const SUNSTONE_ORE = 191;
 export const NIGHTSTONE_ORE = 192;
 BLOCKS.push(

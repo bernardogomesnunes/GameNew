@@ -1201,6 +1201,8 @@ export const RECIPES = [
   // Owner, 15 November: gold and iron blocks, four ingots each way; torches.
   { id: 'gold_block', name: 'Gold Block', station: 'workbench', age: 5, inputs: { gold: 4 }, output: { id: 'gold_block', count: 1 }, blurb: 'Four ingots, cast as one block to build with.' },
   { id: 'gold_from_block', name: 'Gold Ingots', station: 'workbench', age: 5, inputs: { gold_block: 1 }, output: { id: 'gold', count: 4 }, blurb: 'A gold block, back into its four ingots.' },
+  { id: 'diamond_block', name: 'Diamond Block', station: 'workbench', age: 10, inputs: { diamond: 4 }, output: { id: 'diamond_block', count: 1 }, blurb: 'Four diamonds, set as one block to build with.' },
+  { id: 'diamond_from_block', name: 'Diamonds', station: 'workbench', age: 5, inputs: { diamond_block: 1 }, output: { id: 'diamond', count: 4 }, blurb: 'A diamond block, back into its four diamonds.' },
   { id: 'iron_block', name: 'Iron Block', station: 'workbench', age: 5, inputs: { iron_ingot: 4 }, output: { id: 'iron_block', count: 1 }, blurb: 'Four ingots, cast as one block to build with.' },
   { id: 'iron_from_block', name: 'Iron Ingots', station: 'workbench', age: 5, inputs: { iron_block: 1 }, output: { id: 'iron_ingot', count: 4 }, blurb: 'An iron block, back into its four ingots.' },
   { id: 'torch', name: 'Torch', station: 'hand', age: 3, inputs: { planks: 1, coal: 1 }, output: { id: 'torch', count: 4 }, blurb: 'A small light. A quarry digs the coal.' },
