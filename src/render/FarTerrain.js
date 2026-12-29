@@ -399,6 +399,7 @@ export class FarTerrain {
     if (!gen?.biomes || !gen.treeAt) return;
     for (const g of skyGroupsNear(gen, x0 + tile / 2, z0 + tile / 2, tile * 0.71)) {
       const grass = colourOf(GRASS_ID), earth = colourOf(DIRT_ID), stone = colourOf(STONE_ID);
+      const turf = grass.clone().lerp(earth, 0.3); // green hanging over the rim
       const cols = new Map();
       const at = (x, z) => {
         const key = `${x},${z}`;
@@ -421,7 +422,8 @@ export class FarTerrain {
               else quad(out, [x, lo, pz], [xb, lo, pz], [xb, hi, pz], [x, hi, pz], [0, 0, dz], colour);
             };
             if (!o) {
-              face(Math.max(y0, y1 - 3), y1, earth);
+              face(Math.max(y0, y1 - 1), y1, turf);
+              face(Math.max(y0, y1 - 3), y1 - 1, earth);
               face(y0, y1 - 3, stone);
             } else face(y0, Math.min(o.bottom, y1), stone);
           }

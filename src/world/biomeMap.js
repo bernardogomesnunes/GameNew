@@ -30,6 +30,10 @@ const FREQ_DETAIL = 0.0091;
 // Mountain geography comes from the connected ridge landform. Climate chooses
 // the lowland foundation; ridge relief decides mountain surfaces afterwards.
 
+/** How many of the biomes are ever ground: the sky's (`era: 'sky'`, world/skyPlains.js) come last in the list and are never asked about here. */
+const GROUND = BIOMES.filter((b) => b.era !== 'sky').length;
+const ERAS = BIOMES.map((b) => b.era ?? null);
+
 /** Same generator the terrain uses, so one seed decides a whole world. */
 function mulberry32(seed) {
   return function () {
@@ -168,14 +172,14 @@ export class BiomeMap {
     const past = inPast(x, this.centreX ?? 0);
     const era = past ? 'past' : inFuture(x, this.centreX ?? 0) ? 'future' : null;
     const massif = era ? null : mountainRangeAt(this, x, z, wet);
-    const weights = new Array(BIOMES.length);
+    const weights = new Array(GROUND);
     let total = 0;
     let best = 0, bestW = -1;
 
-    for (let i = 0; i < BIOMES.length; i++) {
+    for (let i = 0; i < GROUND; i++) {
       const b = BIOMES[i];
-      // Another time's biome, or the sky's: never here, so nothing to work out.
-      if ((b.era ?? null) !== era) { weights[i] = 0; continue; }
+      // Another time's biome: never here, so nothing to work out.
+      if (ERAS[i] !== era) { weights[i] = 0; continue; }
       const n = b.niche;
       const dt = temp - n.temp, dw = wet - n.wet;
       const d2 = dt * dt + dw * dw;
@@ -237,7 +241,7 @@ export class BiomeMap {
   /** A blended value of one numeric field across the biomes at a column. */
   blend(weights, field) {
     let v = 0;
-    for (let i = 0; i < BIOMES.length; i++) v += weights[i] * BIOMES[i][field];
+    for (let i = 0; i < GROUND; i++) v += weights[i] * BIOMES[i][field];
     return v;
   }
 }

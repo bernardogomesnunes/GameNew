@@ -11,10 +11,11 @@ import { landmarksFor } from '../src/world/landmarks.js';
 import { rivalSites } from '../src/world/rivals.js';
 import { PAST_AWAY } from '../src/world/past.js';
 import { ChunkMesher } from '../src/world/ChunkMesher.js';
+import { pickBuild, wallFootprintAt } from '../src/tools/PointerPick.js';
 import { Mobs } from '../src/world/Mobs.js';
 import { MOBS, MOBS_BY_ID, mobsForBiome } from '../src/config/mobs.js';
 import { BIOMES } from '../src/config/biomes.js';
-import { CHAIN, SKY_LIFT, SKY_CRYSTAL, BLOCKS_BY_ID, isFluid } from '../src/config/blocks.js';
+import { CHAIN, SKY_LIFT, SKY_CRYSTAL, BLOCKS_BY_ID } from '../src/config/blocks.js';
 import { ITEMS_BY_ID, ITEM_FOR_BLOCK } from '../src/config/items.js';
 import { RECIPES } from '../src/config/recipes.js';
 import { ITEM_MODELS } from '../src/config/itemModels.js';
@@ -116,6 +117,12 @@ const at = (x, y, z) => world.getBlock(x, y, z);
 }
 ok('someone on a rock has the rock for ground, someone under it the land', groundHeightAt(world, g.rocks[0].x, g.rocks[0].z, g.rocks[0].top) >= g.rocks[0].top
   && groundHeightAt(world, g.rocks[0].x, g.rocks[0].z, 110) === world.surfaceHeight(g.rocks[0].x, g.rocks[0].z));
+{
+  // A hut on a rock is picked by itself, not with the rock under it.
+  const { x, z, top } = g.lift, bx = x - 2, bz = z - 2;
+  world.setBlock(bx, top, bz, 7); world.setBlock(bx, top + 1, bz, 7); world.setBlock(bx, top + 2, bz, 7);
+  ok('something built on a rock is picked without the rock', pickBuild(world, { x: bx, y: top + 1, z: bz })?.blocks.length === 2 && wallFootprintAt(world, { x: bx, y: top, z: bz })?.minX === bx);
+}
 {
   // The middle chunk under the biggest rock is covered whole: its ground is not a sealed cave.
   const r = g.rocks.find((o) => o.r >= 20) ?? g.rocks[0], m = Object.create(ChunkMesher.prototype);
