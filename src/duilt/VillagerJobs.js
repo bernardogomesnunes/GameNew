@@ -20,6 +20,17 @@ export const BUILD_SECONDS = 1.6, BLOCK_SECONDS_AWAY = 3;
 const SWING_SHOWS = .3;
 /** IMP-20: "0.5 faster only": your own building, a block every 1.5 times a builder's. */
 export const SELF_BLOCK_SECONDS = BLOCK_SECONDS_AWAY * 1.5;
+/**
+ * The longest a building takes: 15 minutes by itself, about 10 with one builder
+ * (owner, 29 December, on the Town Hall's 36 minutes and the Barracks' 46:
+ * "Ok let's go"). A big one goes up faster, a small one as before.
+ */
+export const LONGEST_SELF = 15 * 60, LONGEST_BUILDER = 10 * 60;
+/** Seconds a block of a building of `n` blocks takes: by itself, and with a builder while the game is closed. */
+export const selfBlockSeconds = n => Math.min(SELF_BLOCK_SECONDS,LONGEST_SELF/Math.max(1,n));
+export const builderBlockSeconds = n => Math.min(BLOCK_SECONDS_AWAY,LONGEST_BUILDER/Math.max(1,n));
+/** Blocks a builder puts in at one swing on a building of `n`, and how far apart they may be. */
+const atOneSwing = n => Math.max(1,Math.ceil(n*BLOCK_SECONDS_AWAY/LONGEST_BUILDER)), ARM = 6;
 const centre = r => ({x:(r.minX+r.maxX+1)/2,z:(r.minZ+r.maxZ+1)/2});
 const distance = (a,b) => Math.hypot(a.x-b.x,a.z-b.z);
 const clone = v => JSON.parse(JSON.stringify(v));
@@ -284,11 +295,12 @@ export class VillagerJobs {
     }
     // Time owed from while the game was closed: these blocks go in without
     // the walk, as long as their ground is loaded.
-    const owed=this.owedSeconds>=BLOCK_SECONDS_AWAY && isLoaded(this.world,c.x+.5,c.z+.5);
+    const each=builderBlockSeconds(job.changes.length);
+    const owed=this.owedSeconds>=each && isLoaded(this.world,c.x+.5,c.z+.5);
     if(!owed && !this.move(p,a,{x:c.x+.5,z:c.z+.5},dt))return;
     const {current,reason}=this.site(job,c);
     if(reason){this.hold(job,reason);a.action=0;return;}
-    if(owed) this.owedSeconds-=BLOCK_SECONDS_AWAY;
+    if(owed) this.owedSeconds-=each;
     else {
       // Facing the block, a blow at the start and half way: you see it go in.
       p.facing=Math.atan2(c.x+.5-p.x,c.z+.5-p.z);
@@ -302,6 +314,13 @@ export class VillagerJobs {
     if(this.putIn(job,c,current)) {
       this.settlers?.addXp?.(p,'block'); // VIL-4
       if(first&&!owed)this.onBuildStarted?.(job,p);
+      // The rest of an armful, on a big building: the next few that are near and not where the builder stands.
+      for(let n=owed?1:atOneSwing(job.changes.length);n>1&&job.state==='queued';n--) {
+        const m=job.changes[job.cursor];
+        if(Math.hypot(m.x-c.x,m.y-c.y,m.z-c.z)>ARM||(Math.abs(p.x-(m.x+.5))<.8&&Math.abs(p.z-(m.z+.5))<.8))break;
+        const at=this.site(job,m);
+        if(at.reason||!this.putIn(job,m,at.current))break;
+      }
     }
   }
 
@@ -326,18 +345,19 @@ export class VillagerJobs {
 
   /**
    * IMP-20: a building you placed yourself goes up on its own, one block every
-   * SELF_BLOCK_SECONDS (villagers are half as fast again), wherever you are in
+   * SELF_BLOCK_SECONDS or faster (selfBlockSeconds; villagers are half as fast again), wherever you are in
    * the world. Not while the game is closed: it is not owed that time.
    */
   selfBuild(job,dt) {
+    const each=selfBlockSeconds(job.changes.length);
     job.timer=Math.min((job.timer??0)+dt,SELF_BLOCK_SECONDS*2);
-    while(job.state==='queued'&&job.timer>=SELF_BLOCK_SECONDS) {
+    while(job.state==='queued'&&job.timer>=each) {
       const c=job.changes[job.cursor];
       if(!isLoaded(this.world,c.x+.5,c.z+.5)){job.reason='Waiting for you to come near';return;}
       const {current,reason}=this.site(job,c);
       if(reason){this.hold(job,reason);return;}
       if(!this.putIn(job,c,current))return;
-      job.timer-=SELF_BLOCK_SECONDS;
+      job.timer-=each;
     }
   }
 
@@ -432,15 +452,15 @@ export class VillagerJobs {
   /**
    * The game was closed (or put away) for `ms`: building goes on meanwhile
    * (owner, 31 October: "For this case we should break that rule"), one
-   * block every BLOCK_SECONDS_AWAY for each builder able to work, placed
+   * block every BLOCK_SECONDS_AWAY (less on a big one) for each builder able to work, placed
    * when the game is open again. Hauling and production still wait.
    */
   owe(ms) {
     if(!(ms>0)||!this.builds.some(j=>j.state==='queued'&&!j.self))return;
     const builders=[...this.assignments.values()].filter(a=>a.role==='builder'&&!this.person(a.personId)?.hungry&&!this.refuses(this.person(a.personId))&&this.hall(a.hallId)).reduce((n,a)=>n+this.buildSpeed(this.person(a.personId))/this.moodSlowdown(this.person(a.personId)),0); // PLAY-13; VIL-4/5
     if(!builders)return;
-    const left=this.builds.filter(j=>j.state==='queued'&&!j.self).reduce((n,j)=>n+j.changes.length-j.cursor,0);
-    this.owedSeconds=Math.min((this.owedSeconds??0)+ms/1000*builders,left*BLOCK_SECONDS_AWAY);
+    const left=this.builds.filter(j=>j.state==='queued'&&!j.self).reduce((n,j)=>n+(j.changes.length-j.cursor)*builderBlockSeconds(j.changes.length),0);
+    this.owedSeconds=Math.min((this.owedSeconds??0)+ms/1000*builders,left);
   }
   toJSON() {
     return {version:1,nextId:this.nextId,owedSeconds:this.owedSeconds||0,assignments:[...this.assignments.values()].map(a=>({personId:a.personId,role:a.role,hallId:a.hallId,carrying:a.carrying?{...a.carrying}:null,destination:a.destination})),builds:clone(this.builds),postings:[...this.postings].map(([personId,type])=>({personId,type})),supplies:[...this.hallSupplies].map(([hallId,inv])=>({hallId,inventory:inv.toJSON()}))};
