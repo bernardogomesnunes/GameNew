@@ -646,6 +646,39 @@ export function railCurve({ px = 0, nx = 0, pz = 0, nz = 0 } = {}) {
 // The time machine (world/past.js): a brass plinth, four posts and a ring
 // round a glass drum with a glowing core — the seat you sit in to go.
 const BRASS = 0xc9a55a, TM_GLASS = 0x9fe8ff, TM_DARK = 0x3a3a42;
+// UNDER-7: the vault's round door, seven blocks across, drawn whole by its middle cell; its front is -z.
+// A rim with studs, four spokes, a hub and a wheel, in quarter-block steps like everything small here.
+// `diagonal` is the same door after it has rolled an eighth of a turn too far to look the same.
+const VAULT = { rim: 0xb98638, plate: 0xd0a24e, dark: 0x8a5f28, spoke: 0xe6bd62, stud: 0xf3d587, steel: 0x7c8494 };
+export function vaultDoorBoxes(diagonal = false) {
+  const N = 28, R = N / 2, out = [];
+  const kind = (i, j) => {
+    let x = i + 0.5 - R, y = j + 0.5 - R;
+    const r = Math.hypot(x, y);
+    if (r > R - 0.1) return null;
+    if (diagonal) [x, y] = [(x + y) * Math.SQRT1_2, (y - x) * Math.SQRT1_2];
+    const turn = Math.atan2(y, x), step = ((turn / (Math.PI / 4)) % 1 + 1) % 1;
+    if (r > R - 2.3) return Math.abs(step - 0.5) < 0.15 ? 'stud' : 'rim';
+    if (r > R - 3.4) return 'dark';
+    if (r < 2.7) return 'hub';
+    if (Math.min(Math.abs(x), Math.abs(y)) < 1.15) return 'spoke';
+    if (r > 5.4 && r < 6.8) return 'ring';
+    return 'plate';
+  };
+  const DEPTH = { rim: 0.06, stud: -0.06, dark: 0.3, plate: 0.22, spoke: 0.08, ring: 0.02, hub: -0.1 };
+  const COLOR = { rim: VAULT.rim, stud: VAULT.stud, dark: VAULT.dark, plate: VAULT.plate, spoke: VAULT.spoke, ring: VAULT.steel, hub: VAULT.stud };
+  for (let j = 0; j < N; j++) for (let i = 0, from = 0; i <= N; i++) {
+    const was = i ? kind(i - 1, j) : null, now = i < N ? kind(i, j) : null;
+    if (was === now) continue;
+    if (was) out.push({ minX: from / 4 - 3, maxX: i / 4 - 3, minY: j / 4 - 3, maxY: (j + 1) / 4 - 3, minZ: DEPTH[was], maxZ: 0.92, color: COLOR[was] });
+    from = i;
+  }
+  return out;
+}
+PROP_SHAPES.vault_door = vaultDoorBoxes();
+PROP_SHAPES.vault_door_open = vaultDoorBoxes(true);
+PROP_SHAPES.vault_rim = [];
+
 // UNDER-3: a tablet, a slab leaning a little back with three lines of lit letters. Its front is +z.
 const SLAB = 0x6f7683, SLAB_DARK = 0x4c5260, RUNE = 0xffd98a;
 PROP_SHAPES.tablet = [

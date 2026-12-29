@@ -496,6 +496,16 @@ for (let f = 0; f < 4; f++) {
 }
 export const isTablet = (id) => id >= TABLET && id < TABLET + 4;
 
+// UNDER-7: a goblin vault (world/vault.js). Nothing breaks any of it. The door is drawn whole by its
+// middle cell, 7 blocks across; the other cells of the round, and the groove it rolls in, are VAULT_RIM.
+export const VAULT_PLATE = 725, VAULT_DOOR = 726, VAULT_DOOR_OPEN = 730, VAULT_RIM = 734;
+BLOCKS.push({ id: VAULT_PLATE, name: 'Vault Plate', glyph: 'stone', color: 0x6d7684, material: 'stone', system: true, unlock: null });
+for (let f = 0; f < 4; f++) BLOCKS.push({ id: VAULT_DOOR + f, name: 'Vault Door', glyph: 'gold', color: 0xc99a45, shape: 'vault_door', material: 'stone', facing: f, quad: VAULT_DOOR, system: true, unlock: null, ...(f ? { stateOf: VAULT_DOOR } : {}) });
+for (let f = 0; f < 4; f++) BLOCKS.push({ id: VAULT_DOOR_OPEN + f, name: 'Vault Door', glyph: 'gold', color: 0xc99a45, shape: 'vault_door_open', material: 'stone', facing: f, quad: VAULT_DOOR_OPEN, system: true, unlock: null, stateOf: VAULT_DOOR });
+BLOCKS.push({ id: VAULT_RIM, name: 'Vault Door', glyph: 'gold', color: 0xc99a45, shape: 'vault_rim', material: 'stone', system: true, unlock: null, stateOf: VAULT_DOOR });
+/** Any cell of a vault's door while it is shut or open. */
+export const isVaultDoor = (id) => id >= VAULT_DOOR && id <= VAULT_RIM;
+
 // UNDER-6: what a goblin bunker keeps at the back, and what four diamonds make.
 export const DIAMOND_BLOCK = 700;
 BLOCKS.push({ id: DIAMOND_BLOCK, name: 'Diamond Block', glyph: 'crystal', color: 0x8fe3ee, material: 'stone', unlock: null });

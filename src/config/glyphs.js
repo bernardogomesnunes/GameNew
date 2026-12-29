@@ -15,6 +15,7 @@
 
 export const GLYPHS = {
   // UNDER-5: a closed book with a clasp.
+  key: 'M7 3a5 5 0 1 0 0 10 5 5 0 0 0 4.6-3H21v4h-3v-2h-2v3h-3v-5M7 6.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z',
   ledger: 'M6 3h12v18H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM4 18a2 2 0 0 1 2-1h12M8 7h6M8 10h6M18 11h2v3h-2',
   // UNDER-4: a block with an arrow out of it, a lever on its plate, a bookcase, a hoe.
   mover: 'M4 6h9v12H4zM13 12h7M17 8.5l3.5 3.5-3.5 3.5',

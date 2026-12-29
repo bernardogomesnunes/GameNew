@@ -1,7 +1,7 @@
 import { hash01 } from './ChunkGen.js';
 import { galleryAt, insideBy } from './theDeep.js';
 import { townSite, HALF, DEEP, HIGH, OVER, EVERY, LONGEST } from './townSite.js';
-import { turned, LIT_WINDOW } from '../config/blocks.js';
+import { turned, LIT_WINDOW, TABLET } from '../config/blocks.js';
 
 /**
  * Goblin towns (UNDER-6). Asked for directly: "cities from the little people
@@ -88,6 +88,9 @@ export function townChest(gen, x, y, z) {
   const t = townNear(gen, x, z);
   return t && inBunker(t, x, y, z) && townPlan(gen, t).chests.some((c) => c.x === x && c.y === y && c.z === z) ? 'goblin_bunker' : null;
 }
+
+/** The notice on the quay of the first town (world/tablets.js). */
+export const townTablet = (t) => { const [x, z] = fromTown(t, -4, 6); return { x, y: t.y, z }; };
 
 const KEEP = 0xffff;
 
@@ -332,6 +335,8 @@ function design(gen, t) {
   if (wet) for (const s of [-8, -4, 4, 8]) for (const a of [-7, -3]) fill(a, a, -UNDER, -2, s, s, DARK_LOG); else fill(-7, -1, -3, -2, -8, 8, rock);
   for (const s of [-7, 7]) { put(-6, 0, s, DARK_FENCE); put(-6, 1, s, DARK_FENCE); put(-6, 2, s, LANTERN); }
   live('goblin_guard', -3, 0, -4); live('goblin_guard', -3, 0, 4); live('goblin_miner', -5, 0, 1);
+
+  if (t.home && gen.depths >= 5) put(-4, 0, 6, turned(TABLET, facing(2)));
 
   // Nobody stands in the furniture: the nearest free place on the same floor is theirs.
   const free = (a, h, s) => get(a, h, s) === AIR && get(a, h + 1, s) === AIR && ![AIR, WATER, LANTERN].includes(get(a, h - 1, s));

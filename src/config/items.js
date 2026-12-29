@@ -470,6 +470,8 @@ export const ITEMS = [
   { id: 'copper_ore', name: 'Copper Ore', kind: 'raw', stackTo: STACK_GOODS, color: 0xbb8a67, glyph: 'gravel', block: 39, madeBy: 'Mined from the Summit, or brought up by any mine' },
   { id: 'gold_ore', name: 'Gold Ore', kind: 'raw', stackTo: STACK_GOODS, color: 0xaaa088, glyph: 'gold', block: 40, madeBy: 'Mined from the Summit, or brought up by a mine from its third level' },
   // The ring ores (Phase 7c) — see blocks.js. Each ring needs its own.
+  { id: 'goblin_key', name: 'Goblin Key', kind: 'refined', stackTo: STACK_TOOL, color: 0xd8a94a, glyph: 'key', noBook: true,
+    madeBy: 'Given by the keeper of the book in a goblin town, for their lost ledger and five Zing. It opens one vault' },
   { id: 'goblin_ledger', name: 'Lost Ledger', kind: 'refined', stackTo: STACK_TOOL, color: 0x7a4a34, glyph: 'ledger', noBook: true,
     madeBy: 'In the last chest of the old mine nearest your land, down in the great caves. A goblin family\'s name is on the cover, with 212 years of sums inside' },
   { id: 'lichen_stone', name: 'Lichen Stone', kind: 'raw', stackTo: STACK_BULK, color: 0x6fd6bf, glyph: 'moss', block: 668, madeBy: 'Mined from the walls of the deep caves, where the lichen glows' },

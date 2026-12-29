@@ -1,7 +1,7 @@
 import { hash01 } from './ChunkGen.js';
 import { galleryAt, insideBy } from './theDeep.js';
 import { overTown, townSite } from './townSite.js';
-import { turned } from '../config/blocks.js';
+import { turned, TABLET } from '../config/blocks.js';
 
 /**
  * Abandoned mines in the walls of the great caves (UNDER-5). Asked for
@@ -71,6 +71,9 @@ const place = (m, along, side) => {
 
 /** The chest at the end of a mine, and the one half way down its long side drift. */
 const chestsOf = (m) => [{ at: place(m, LONG + 5, 2), kind: m.home ? 'deep_mine_ledger' : 'deep_mine' }, { at: place(m, SIDES[1][0] + 1, SIDES[1][1] * (SIDES[1][2] - 2)), kind: 'deep_mine' }];
+
+/** Where the miners pinned their last word, in the mine that holds the ledger (world/tablets.js). */
+export const mineTablet = (m) => { const [x, z] = place(m, LONG + 6, -1); return { x, y: m.y, z }; };
 
 /** The kind of loot in a mine's chest at (x, y, z), or null when it is not one. */
 export function mineChest(gen, x, y, z) {
@@ -142,6 +145,7 @@ function build(gen, m, put) {
   }
   at(LONG + 3, 0, -2, TABLE); at(LONG + 4, 0, -2, TABLE); at(LONG + 3, 1, -2, LANTERN);
   at(LONG + 3, 0, -1, turned(CHAIR, facing(3))); at(LONG + 5, 0, -2, turned(CHAIR, facing(2)));
+  if (m.home && gen.depths >= 5) { const t = mineTablet(m); put(t.x, t.y, t.z, turned(TABLET, facing(2))); }
   const [end, half] = chestsOf(m);
   put(end.at[0], m.y, end.at[1], CHEST + facing(2));
   put(half.at[0], m.y, half.at[1], CHEST + facing(SIDES[1][1] > 0 ? 3 : 1));

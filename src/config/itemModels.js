@@ -227,6 +227,11 @@ ITEM_MODELS.goblin_ledger = [
   ...[[0.74, 0.86], [0.74, 0.02]].map(([x, y]) => box(x, y, 0.67, x + 0.12, y + 0.12, 0.71, 0xd8a94a)),
   box(0.28, 0.62, 0.68, 0.54, 0.78, 0.7, 0xd8a94a), box(0.6, 0.42, 0.69, 0.7, 0.56, 0.74, 0xd8a94a),
 ];
+// UNDER-7: a goblin key, brass, with a hat for a bow.
+ITEM_MODELS.goblin_key = [
+  box(0.46, 0.04, 0.46, 0.56, 0.62, 0.56, 0xd8a94a), box(0.56, 0.06, 0.47, 0.74, 0.14, 0.55, 0xd8a94a), box(0.56, 0.2, 0.47, 0.68, 0.28, 0.55, 0xd8a94a),
+  box(0.24, 0.6, 0.44, 0.78, 0.68, 0.58, 0xf3d587), box(0.34, 0.68, 0.45, 0.68, 0.92, 0.57, 0xd8a94a), box(0.34, 0.7, 0.44, 0.68, 0.76, 0.58, 0x8a5f28), box(0.47, 0.78, 0.44, 0.55, 0.86, 0.58, 0x7ff0d2),
+];
 ITEM_MODELS.plant_pot = potBoxes();
 
 // WIZ-10: spore packets, a mushroom cap on the front in the kind's colour.

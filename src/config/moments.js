@@ -92,6 +92,14 @@ export const MOMENTS = {
     title: 'A city',
     text: 'Walls, a gate with guards on it, streets of houses and a market in the square. People who have never heard of you, going about their day. They take coins.',
   },
+  first_key: {
+    title: 'A key with a hat on it',
+    text: 'Old Wick counts the pages before he counts the Zing. Then he takes off his hat, and there is the key. It has been on his head for two hundred years.',
+  },
+  first_vault: {
+    title: 'Seven blocks of brass',
+    text: 'The key turns once. Somewhere behind the wall a weight lets go, and the door rolls away by itself, as if it had only been waiting to be asked.',
+  },
   found_ruined_city: {
     title: 'A city of nobody',
     text: 'The gate stands open on empty streets. Roofs caved in, moss in the square, a statue with its head gone. Whoever lived here left in a hurry — and left their chests.',

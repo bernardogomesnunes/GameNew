@@ -23,6 +23,7 @@ export class MoverView {
     this.scene = scene;
     this.slides = [];
     this.books = [];
+    this.arm = new THREE.Vector3();
   }
 
   /** Whether a cell belongs to a slide that is still running. */
@@ -33,7 +34,11 @@ export class MoverView {
   /** Every cell a running slide is filling. */
   veil() { return this.slides.flatMap((s) => s.cells); }
 
-  /** Draws `move.to` gliding in from where it was. */
+  /**
+   * Draws `move.to` gliding in from where it was, over `move.seconds`. With
+   * `move.roll` it turns on the way as a wheel does: { at: its middle, axis,
+   * by: how far round, in radians }, and `move.to` is what it looks like at the end.
+   */
   start(move) {
     const cells = move.to;
     const min = { x: Infinity, y: Infinity, z: Infinity };
@@ -47,14 +52,22 @@ export class MoverView {
     const mesher = new ChunkMesher(group);
     mesher.rebuild({ getChunk: (cx, cz) => (cx || cz ? null : chunk) }, chunk);
     this.scene.add(group);
-    const s = { cells, group, mesher, at: 0, base: [min.x - PAD, min.y - PAD, min.z - PAD], by: move.step.map((v) => v * move.far) };
+    const s = { cells, group, mesher, at: 0, base: [min.x - PAD, min.y - PAD, min.z - PAD], by: move.step.map((v) => v * move.far), seconds: move.seconds ?? SLIDE_SECONDS };
+    if (move.roll) {
+      const { at, axis, by } = move.roll;
+      s.roll = { by, axis: new THREE.Vector3(...axis), off: new THREE.Vector3(at[0] - s.base[0], at[1] - s.base[1], at[2] - s.base[2]) };
+    }
     this.slides.push(s);
     this.place(s);
   }
 
   place(s) {
-    const left = 1 - glide(s.at / SLIDE_SECONDS);
+    const left = 1 - glide(s.at / s.seconds);
     s.group.position.set(s.base[0] - s.by[0] * left, s.base[1] - s.by[1] * left, s.base[2] - s.by[2] * left);
+    if (!s.roll) return;
+    // About its middle: turned there, then put back.
+    s.group.quaternion.setFromAxisAngle(s.roll.axis, -s.roll.by * left);
+    s.group.position.add(s.roll.off).sub(this.arm.copy(s.roll.off).applyQuaternion(s.group.quaternion));
   }
 
   /** The red book of the Secret Lever at (x, y, z) comes out of the face with this `normal`, and goes back. */
@@ -83,12 +96,12 @@ export class MoverView {
     for (const s of this.slides) {
       s.at += dt;
       this.place(s);
-      if (s.at < SLIDE_SECONDS) continue;
+      if (s.at < s.seconds) continue;
       s.mesher.clearAll();
       this.scene.remove(s.group);
       (done ??= []).push(...s.cells);
     }
-    if (done) this.slides = this.slides.filter((s) => s.at < SLIDE_SECONDS);
+    if (done) this.slides = this.slides.filter((s) => s.at < s.seconds);
     return done;
   }
 

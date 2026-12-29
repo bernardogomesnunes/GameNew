@@ -301,6 +301,16 @@ const EFFECTS = {
     t.thump({ at: 0.8, f: 78, to: 44, decay: 0.09, gain: 0.8 });
     t.modes({ at: 0.8, modes: MATERIALS.stone.modes, gain: 0.35, scale: 0.7 });
   }],
+  // UNDER-7: seven blocks of brass, rolling along its groove and coming to rest.
+  vaultDoor: [4, (t) => {
+    t.thump({ f: 120, to: 60, decay: 0.08, gain: 0.7 });
+    t.modes({ modes: [[310, 1, 0.5], [742, 0.5, 0.35], [1190, 0.25, 0.2]], gain: 0.3 });
+    t.grains({ at: 0.15, len: 3.1, f: 240, q: 0.7, rate: 260, gain: 0.5, grain: 0.012, shape: 'swell' });
+    t.noise({ at: 0.15, filter: 'lowpass', f: 150, colour: 'brown', attack: 0.9, decay: 2.2, gain: 0.9 });
+    t.creak({ at: 0.5, len: 2.4, r0: 11, r1: 17, body: [[170, 4, 1], [360, 5, 0.4]], gain: 0.22 });
+    t.thump({ at: 3.3, f: 74, to: 36, decay: 0.2, gain: 1 });
+    t.modes({ at: 3.3, modes: [[196, 1, 0.9], [468, 0.5, 0.6], [905, 0.2, 0.4]], gain: 0.4 });
+  }],
   stoneStuck: [0.35, (t) => {
     t.modes({ modes: MATERIALS.stone.modes, gain: 0.45, scale: 0.75 });
     t.thump({ f: 85, to: 50, decay: 0.05, gain: 0.6 });

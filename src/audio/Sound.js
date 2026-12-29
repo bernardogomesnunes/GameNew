@@ -254,6 +254,7 @@ export class Sound {
   /** UNDER-4: a Mover sliding its blocks, one that cannot, and a lever thrown. */
   stoneSlide() { this.play(ACTION_SOUNDS.stoneSlide, { gain: 0.8, jitter: 0.04 }); }
   stoneStuck() { this.play(ACTION_SOUNDS.stoneStuck, { gain: 0.7 }); }
+  vaultDoor() { this.play(ACTION_SOUNDS.vaultDoor, { gain: 0.9, jitter: 0 }); }
   lever() { this.play(ACTION_SOUNDS.lever, { gain: 0.6 }); }
   chest() { this.play(ACTION_SOUNDS.chest, { gain: 0.7 }); }
 

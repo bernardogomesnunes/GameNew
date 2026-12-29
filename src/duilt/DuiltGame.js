@@ -207,6 +207,8 @@ export class DuiltGame {
     this.difficulty = DEFAULT_DIFFICULTY; // LAUNCH-36 (config/difficulty.js)
     this.dodging = () => false; // LAUNCH-35: Game says when you are mid sidestep
     this.dodgeTipTold = false;
+    this.vaultKeys = 0; // UNDER-7: keys the goblins have given you, and vaults you have opened
+    this.vaultsOpened = 0;
     this.tablets = []; // UNDER-3: the tablets read, in order (config/tablets.js)
     this.deepAsked = false; // UNDER-1: whether this world was asked about its caves
     this.ageEvents = new AgeEvents(); // LAUNCH-39
@@ -3609,6 +3611,8 @@ export class DuiltGame {
       dodgeTipTold: this.dodgeTipTold,
       deepAsked: this.deepAsked,
       tablets: this.tablets,
+      vaultKeys: this.vaultKeys,
+      vaultsOpened: this.vaultsOpened,
       ageEvents: this.ageEvents.toJSON(),
       purses: { day: this.purses.day, spent: { ...this.purses.spent } },
       marketDay: this.marketDay,
@@ -3739,6 +3743,7 @@ export class DuiltGame {
     this.difficulty = difficulty(data.difficulty).id;
     this.dodgeTipTold = data.dodgeTipTold === true;
     this.deepAsked = data.deepAsked === true;
+    for (const k of ['vaultKeys', 'vaultsOpened']) this[k] = Number.isSafeInteger(data[k]) && data[k] > 0 ? data[k] : 0;
     this.tablets = Array.isArray(data.tablets) ? [...new Set(data.tablets)].filter((id) => TABLETS_BY_ID.has(id)) : [];
     this.ageEvents.loadJSON(data.ageEvents);
     // WORK-1: a save from before the rule has no mark: its buildings run on
