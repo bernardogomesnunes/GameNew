@@ -88,7 +88,7 @@ function line(d, fac, station, recipe, at) {
 
 // 3. Which recipes a line runs.
 {
-  ok('the workbench line runs 158 recipes', factoryRecipes('workbench').length === 158);
+  ok('the workbench line runs 159 recipes', factoryRecipes('workbench').length === 159);
   const all = FACTORY_STATIONS.flatMap((st) => factoryRecipes(st));
   ok(`248 recipes across the 13 machines (${all.length})`, all.length === 248);
   ok('none needs a ring, water, a temple or a temple level', all.every((r) => !r.ring && !r.needs && r.needsTemple == null && r.tier == null));
