@@ -214,7 +214,6 @@ export class DuiltGame {
     this.tremor = { wait: null, cells: null, left: 0, warned: false }; // UNDER-8: the crack that is open, and the time to the next
     this.tablets = []; // UNDER-3: the tablets read, in order (config/tablets.js)
     this.townsFound = []; // UNDER-6: the goblin towns found, by id. The first opens the goblins' recipes.
-    this.deepAsked = false; // UNDER-1: whether this world was asked about its caves
     // The fighting moves told about already (GameFight.fightTip).
     this.fightTips = [];
     this.ageEvents = new AgeEvents(); // LAUNCH-39
@@ -3715,7 +3714,6 @@ export class DuiltGame {
       foodTipTold: this.foodTipTold,
       difficulty: this.difficulty,
       dodgeTipTold: this.dodgeTipTold,
-      deepAsked: this.deepAsked,
       tablets: this.tablets,
       vaultKeys: this.vaultKeys,
       vaultsOpened: this.vaultsOpened,
@@ -3852,7 +3850,6 @@ export class DuiltGame {
     this.foodTipTold = data.foodTipTold === true;
     this.difficulty = difficulty(data.difficulty).id;
     this.dodgeTipTold = data.dodgeTipTold === true;
-    this.deepAsked = data.deepAsked === true;
     for (const k of ['vaultKeys', 'vaultsOpened']) this[k] = Number.isSafeInteger(data[k]) && data[k] > 0 ? data[k] : 0;
     // A crack left open when the game was closed goes on closing.
     const cells = data.tremor?.cells;

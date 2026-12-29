@@ -995,7 +995,7 @@ export class Game {
   carriedLight(...args) { return GameDeep.carriedLight.apply(this, args); }
   hollowBelow(...args) { return GameDeep.hollowBelow.apply(this, args); }
   canOpenDeep(...args) { return GameDeep.canOpenDeep.apply(this, args); }
-  offerDeep(...args) { return GameDeep.offerDeep.apply(this, args); }
+  updateDeep(...args) { return GameDeep.updateDeep.apply(this, args); }
   openDeep(...args) { return GameDeep.openDeep.apply(this, args); }
   deepMoments(...args) { return GameDeep.deepMoments.apply(this, args); }
   readTablet(...args) { return GameDeep.readTablet.apply(this, args); }
@@ -4603,7 +4603,7 @@ export class Game {
       if (this.duilt) {
         if(this.peerSession?.role!=='guest')this.duilt.tick(dt, { resting: this.restingAtHome(wasAt), regen: this.selectedItemId === 'dragon_axe' });
         this.feelHurt(dt);
-        if ((!this.duilt.deepAsked || this.world.gen?.depths > 0) && !this.ui?.isAnyPanelOpen?.() && this.canOpenDeep()) this.offerDeep();
+        if (this.world.gen?.depths > 0 && !this.ui?.isAnyPanelOpen?.()) this.updateDeep();
         // The Sky Ring (Phase 7c): faster on your feet, and a higher jump.
         const white = this.duilt.ringWorn() === 'white';
         this.player.speedScale = this.fightWalk() * this.duilt.hunger.speedFactor * this.duilt.skills.moveSpeed() * (white ? WHITE_RING_SPEED : 1)

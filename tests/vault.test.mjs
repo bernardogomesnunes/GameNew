@@ -13,7 +13,7 @@ import { askForKey, openVault, vaultShut, vaultWay, FIRST_KEY, NEXT_KEY } from '
 import { Drills } from '../src/duilt/Drills.js';
 import { oldPlaceIn, oldPlaceName } from '../src/world/oldPlaces.js';
 import { RINGS } from '../src/config/ages.js';
-import { canOpenDeep } from '../src/game/GameDeep.js';
+import { canOpenDeep, updateDeep } from '../src/game/GameDeep.js';
 import { deepen } from '../src/world/deepen.js';
 import { vaultDoorBoxes } from '../src/world/propShapes.js';
 
@@ -40,6 +40,8 @@ ok('the last closed border is Age 9\'s', CLOSED === 160 && RINGS.find((r) => r.o
   ok('a world from before has its vault where it was', Math.max(Math.abs(before.x), Math.abs(before.z)) < 160 && (before.x !== now.x || before.z !== now.z));
   const world = new World({ height: WORLD_HEIGHT, gen: genOf(5, 6) }), can = (vaultKeys) => canOpenDeep.call({ duilt: { vaultKeys }, world });
   Object.defineProperty(world, 'endless', { value: true });
+  { const runs = (depths) => { let n = 0; updateDeep.call({ world: { gen: { depths } }, canOpenDeep: () => depths < DEPTHS, openDeep: () => n++ }); return n; };
+    ok('a world from before the caves is left alone, one with them is brought up to date', runs(0) === 0 && runs(5) === 1 && runs(DEPTHS) === 0); }
   ok('it moves with the land until a key is cut, and then it stays', can(0) === true && can(1) === false);
   vaultOf(world.gen, 0, 0);
   const t = { seed: 5, height: WORLD_HEIGHT, homeX: 0, homeZ: 0, depths: 6 };
