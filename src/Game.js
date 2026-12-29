@@ -137,6 +137,7 @@ import * as GameCamp from './game/GameCamp.js';
 import * as GameDeep from './game/GameDeep.js'; // UNDER-1
 import * as GameTown from './game/GameTown.js';
 import * as GameVault from './game/GameVault.js';
+import * as GameTremor from './game/GameTremor.js';
 import { DeepView } from './render/DeepView.js';
 import * as GameFuture from './game/GameFuture.js'; // PAST-2
 import * as GameMover from './game/GameMover.js'; // UNDER-4
@@ -981,6 +982,11 @@ export class Game {
   openDeep(...args) { return GameDeep.openDeep.apply(this, args); }
   deepMoments(...args) { return GameDeep.deepMoments.apply(this, args); }
   readTablet(...args) { return GameDeep.readTablet.apply(this, args); }
+  // UNDER-8 (game/GameTremor.js)
+  tickTremor(...args) { return GameTremor.tickTremor.apply(this, args); }
+  openCrack(...args) { return GameTremor.openCrack.apply(this, args); }
+  closeCrack(...args) { return GameTremor.closeCrack.apply(this, args); }
+  shakeNow(...args) { return GameTremor.shakeNow.apply(this, args); }
   // UNDER-7 (game/GameVault.js)
   askForKey(...args) { return GameVault.askForKey.apply(this, args); }
   vaultWay(...args) { return GameVault.vaultWay.apply(this, args); }
@@ -2606,7 +2612,7 @@ export class Game {
       if (who === 'tribe') title = `${person.name} of the tree people`;
       if (who === 'goblin_miner') title = `${person.name}, a goblin miner`;
       if (who === 'goblin_guard') title = `${person.name}, on the gate`;
-      if (who === 'goblin_chief') title = 'Old Wick, who keeps the book';
+      if (who === 'goblin_chief') title = `${person.name}, who keeps the book`;
       if (who === 'city_guard') title = `${person.name}, of the city guard`;
     }
     // A settler stops and turns to you while they talk, then goes back to
@@ -4707,6 +4713,7 @@ export class Game {
     this.tickAgeEvents(dt, playing);
     this.tickSkyPath(dt, playing);
     this.tickDeep(dt);
+    this.tickTremor(dt);
     this.dayCycle.apply(this.camera, this.horizon);
     if (this.world) this.deepView.update(this.world, this.camera.position, { deep: this.deep, reach: this.deepRange });
     if (!(this.deep > 0.98)) this.sunShadows.update(this.shadeCentre(), this.dayCycle.sunDir, this.mesher.shadeChanges);

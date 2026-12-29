@@ -209,6 +209,7 @@ export class DuiltGame {
     this.dodgeTipTold = false;
     this.vaultKeys = 0; // UNDER-7: keys the goblins have given you, and vaults you have opened
     this.vaultsOpened = 0;
+    this.tremor = { wait: null, cells: null, left: 0, warned: false }; // UNDER-8: the crack that is open, and the time to the next
     this.tablets = []; // UNDER-3: the tablets read, in order (config/tablets.js)
     this.townsFound = []; // UNDER-6: the goblin towns found, by id. The first opens the goblins' recipes.
     this.deepAsked = false; // UNDER-1: whether this world was asked about its caves
@@ -3644,6 +3645,7 @@ export class DuiltGame {
       tablets: this.tablets,
       vaultKeys: this.vaultKeys,
       vaultsOpened: this.vaultsOpened,
+      tremor: this.tremor.cells ? { cells: this.tremor.cells, left: Math.round(this.tremor.left) } : null,
       fightTips: this.fightTips,
       townsFound: this.townsFound,
       ageEvents: this.ageEvents.toJSON(),
@@ -3777,6 +3779,9 @@ export class DuiltGame {
     this.dodgeTipTold = data.dodgeTipTold === true;
     this.deepAsked = data.deepAsked === true;
     for (const k of ['vaultKeys', 'vaultsOpened']) this[k] = Number.isSafeInteger(data[k]) && data[k] > 0 ? data[k] : 0;
+    // A crack left open when the game was closed goes on closing.
+    const cells = data.tremor?.cells;
+    if (Array.isArray(cells) && cells.length < 200 && cells.every((c) => ['x', 'y', 'z', 'was', 'id'].every((k) => Number.isSafeInteger(c?.[k])))) Object.assign(this.tremor, { cells, left: Math.max(0, Number(data.tremor.left) || 0) });
     this.townsFound = Array.isArray(data.townsFound) ? [...new Set(data.townsFound)].filter((id) => typeof id === 'string') : [];
     this.tablets = Array.isArray(data.tablets) ? [...new Set(data.tablets)].filter((id) => TABLETS_BY_ID.has(id)) : [];
     this.fightTips = Array.isArray(data.fightTips) ? data.fightTips.filter((t) => typeof t === 'string') : [];

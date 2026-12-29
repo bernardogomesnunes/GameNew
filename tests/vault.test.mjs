@@ -115,7 +115,7 @@ ok('the rim is drawn by the middle, and stops you all the same', shapeOf(VAULT_R
   const gen = genOf(5), world = new World({ height: WORLD_HEIGHT, gen });
   let answer = true;
   const game = { duilt: make(), world, player: { position: { x: 0, y: 0, z: 0 } }, ui: { toast: (t) => said.push(t), confirm: async (q) => { asked.push(q); return answer; } }, tellMoment: (m) => said.push({ title: m }), vaultWay };
-  const chief = { x: 1, z: 1 }, d = game.duilt, inv = d.inventory;
+  const chief = { x: 1, z: 1, name: 'Old Wick' }, d = game.duilt, inv = d.inventory;
   ok('with nothing to bring he only chats', await askForKey.call(game, chief) === false && !said.length);
   inv.add('goblin_ledger', 1); inv.add('zing', 3);
   ok('with the ledger and three Zing he asks for five', await askForKey.call(game, chief) === true && /five Zing/.test(said.at(-1).body) && /You have 3/.test(said.at(-1).body) && d.vaultKeys === 0);

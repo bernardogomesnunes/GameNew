@@ -12,7 +12,7 @@ export const NEXT_KEY = { zing: 20, diamond_block: 2 };
 /** The door takes this long to roll, and turns this far: 8 blocks along the ground on a wheel 7 across. */
 const ROLL_SECONDS = 3.4, ROLL_TURN = Math.PI * 3 / 4;
 
-const SAY = (body) => ({ kind: 'talk', title: 'Old Wick, who keeps the book', body: `“${body}”`, duration: 8000 });
+const SAY = (person, body) => ({ kind: 'talk', title: `${person.name}, who keeps the book`, body: `“${body}”`, duration: 8000 });
 
 /** Talking to the keeper of the book. True when there was a key to talk about, so the small talk is left for another time. */
 export async function askForKey(person) {
@@ -25,14 +25,14 @@ export async function askForKey(person) {
   if (have('zing') < price.zing || Object.entries(price).some(([id, n]) => have(id) < n)) {
     // Once in three visits he names his price; the rest of the time he has other things to say.
     if (!first && (person.asked = (person.asked ?? 0) + 1) % 3 !== 1) return false;
-    this.ui?.toast(SAY(first
+    this.ui?.toast(SAY(person, first
       ? `That is our book. That is the book! Now bring me five Zing to drink its health, and you can ask me for something. You have ${have('zing')}.`
       : 'One key, one vault. There are more vaults, further out. Twenty Zing and two diamond blocks, and I will cut you another.'));
     return true;
   }
   const yes = await this.ui.confirm(first
-    ? { title: 'Give back the ledger?', body: 'Old Wick reads the first page twice, and then the last one. The town wants its book, and five Zing to drink its health. For that there is a key.', ok: 'Give the ledger and 5 Zing', cancel: 'Not now' }
-    : { title: 'Another key?', body: 'Old Wick can cut one more key, for 20 Zing and 2 diamond blocks. One key opens one vault.', ok: 'Pay for the key', cancel: 'Not now' });
+    ? { title: 'Give back the ledger?', body: 'The keeper reads the first page twice, and then the last one. The town wants its book, and five Zing to drink its health. For that there is a key.', ok: 'Give the ledger and 5 Zing', cancel: 'Not now' }
+    : { title: 'Another key?', body: 'The keeper can cut one more key, for 20 Zing and 2 diamond blocks. One key opens one vault.', ok: 'Pay for the key', cancel: 'Not now' });
   if (yes !== true || this.duilt !== d || Object.entries(price).some(([id, n]) => have(id) < n)) return true;
   for (const [id, n] of Object.entries(price)) d.inventory.remove(id, n);
   d.inventory.add('goblin_key', 1);

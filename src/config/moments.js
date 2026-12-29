@@ -92,9 +92,13 @@ export const MOMENTS = {
     title: 'A city',
     text: 'Walls, a gate with guards on it, streets of houses and a market in the square. People who have never heard of you, going about their day. They take coins.',
   },
+  first_tremor: {
+    title: 'The cave turns over',
+    text: 'It starts in your knees. Then a wall you had walked past a dozen times opens like a door, and there is gold in it, and it is already thinking about closing.',
+  },
   first_key: {
     title: 'A key with a hat on it',
-    text: 'Old Wick counts the pages before he counts the Zing. Then he takes off his hat, and there is the key. It has been on his head for two hundred years.',
+    text: 'The keeper counts the pages before he counts the Zing. Then he takes off his hat, and there is the key. It has been on his head for two hundred years.',
   },
   first_vault: {
     title: 'Seven blocks of brass',

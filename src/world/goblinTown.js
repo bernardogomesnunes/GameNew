@@ -220,7 +220,7 @@ function design(gen, t) {
   put(15, 0, 5, turned(GEAR_CLOCK, facing(2)));
   put(8, 0, -5, turned(COUNTING_DESK, facing(1)));
   live('goblin_keeper', 12, 0, 0, { trader: 'lamplender', name: 'Tallow' });
-  live('goblin_chief', 8, 0, -3); live('goblin_guard', 14, 0, -3); live('goblin_guard', 14, 0, 3);
+  live('goblin_chief', 8, 0, -3, t.home ? { name: 'Old Wick' } : {}); live('goblin_guard', 14, 0, -3); live('goblin_guard', 14, 0, 3);
   live('goblin_miner', 7, 0, 3); live('goblin_miner', 15, y(1), 0); live('goblin_miner', 8, y(2), 7);
 
   // --- the gate ---
