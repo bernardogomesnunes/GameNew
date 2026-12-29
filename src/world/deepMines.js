@@ -1,7 +1,7 @@
 import { hash01 } from './ChunkGen.js';
 import { galleryAt, insideBy } from './theDeep.js';
 import { overTown, townSite } from './townSite.js';
-import { turned } from '../config/blocks.js';
+import { turned, TABLET } from '../config/blocks.js';
 
 /**
  * Abandoned mines in the walls of the great caves (UNDER-5). Asked for
@@ -72,6 +72,9 @@ const place = (m, along, side) => {
 /** The chest at the end of a mine, and the one half way down its long side drift. */
 const chestsOf = (m) => [{ at: place(m, LONG + 5, 2), kind: m.home ? 'deep_mine_ledger' : 'deep_mine' }, { at: place(m, SIDES[1][0] + 1, SIDES[1][1] * (SIDES[1][2] - 2)), kind: 'deep_mine' }];
 
+/** Where the miners pinned their last word, in the mine that holds the ledger (world/tablets.js). */
+export const mineTablet = (m) => { const [x, z] = place(m, LONG + 6, -1); return { x, y: m.y, z }; };
+
 /** The kind of loot in a mine's chest at (x, y, z), or null when it is not one. */
 export function mineChest(gen, x, y, z) {
   if (!((gen?.depths ?? 0) >= MINES_DEPTHS)) return null;
@@ -80,6 +83,20 @@ export function mineChest(gen, x, y, z) {
     for (const c of chestsOf(m)) if (c.at[0] === x && c.at[1] === z) return c.kind;
   }
   return null;
+}
+
+/** The boxes of blocks the mines near `box` are built in: the jetty, main drift and last room as one, then each side drift. */
+export function mineBoxesNear(gen, box) {
+  const out = [];
+  for (const m of minesNear(gen, (box.minX + box.maxX) >> 5, (box.minZ + box.maxZ) >> 5)) {
+    const between = (a0, s0, a1, s1) => {
+      const [ax, az] = place(m, a0, s0), [bx, bz] = place(m, a1, s1);
+      return { minX: Math.min(ax, bx), maxX: Math.max(ax, bx), minZ: Math.min(az, bz), maxZ: Math.max(az, bz), minY: m.y - 2, maxY: m.y + TALL + 2 };
+    };
+    out.push(between(-JETTY, -4, LONG + 8, 4));
+    for (const [from, way, long] of SIDES) out.push(between(from - 2, 0, from + 2, way * (long + 2)));
+  }
+  return out;
 }
 
 /** Standing in a mine's main drift or its last room? (the story moment, config/moments.js) */
@@ -142,6 +159,7 @@ function build(gen, m, put) {
   }
   at(LONG + 3, 0, -2, TABLE); at(LONG + 4, 0, -2, TABLE); at(LONG + 3, 1, -2, LANTERN);
   at(LONG + 3, 0, -1, turned(CHAIR, facing(3))); at(LONG + 5, 0, -2, turned(CHAIR, facing(2)));
+  if (m.home && gen.depths >= 5) { const t = mineTablet(m); put(t.x, t.y, t.z, turned(TABLET, facing(2))); }
   const [end, half] = chestsOf(m);
   put(end.at[0], m.y, end.at[1], CHEST + facing(2));
   put(half.at[0], m.y, half.at[1], CHEST + facing(SIDES[1][1] > 0 ? 3 : 1));

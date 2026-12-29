@@ -19,6 +19,9 @@ const NO_COLLISION_SHAPES = new Set(['rug', 'rail', 'gate_open', 'door_open', 'd
   'egg',
   // The storybook look: what hangs from above, and a curl of trim on a roof.
   'vines', 'wisteria', 'fairy_lights', 'curl']);
+// UNDER-6: the goblins' lamp hangs overhead, and their door opens like any other.
+for (const s of ['chain_lamp', 'brass_door_open', 'brass_door_open_top']) NO_COLLISION_SHAPES.add(s);
+for (const s of ['iron_bed', 'iron_bed_head']) HALF_SHAPES.add(s);
 // UNDER-4: a lever is as small as a banner's pole.
 for (const s of ['lever_floor', 'lever_wall']) NO_COLLISION_SHAPES.add(s);
 // PLAY-14..21: wild mushrooms, which you walk through.
@@ -267,7 +270,8 @@ export class World {
     // floor half a block up.
     if (shape === 'slab_top') return { minY: y + 0.5, maxY: y + 1 };
     // A wardrobe stands taller than you; nothing climbs it.
-    if (shape === 'wardrobe') return { minY: y, maxY: y + 1.9 };
+    if (shape === 'gear_clock') return { minY: y, maxY: y + 1.4 };
+    if (shape === 'wardrobe' || shape === 'ledger_shelf') return { minY: y, maxY: y + 1.9 };
     // A path sits a sixteenth under the ground beside it.
     if (shape === 'path') return { minY: y, maxY: y + 0.9375 };
     if (shape === 'stair' || shape === 'roof' || shape === 'roof_hi') return { minY: y, maxY: y + 1, stair: true };

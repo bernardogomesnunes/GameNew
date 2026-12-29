@@ -131,7 +131,7 @@ const game = ((readFileSync(new URL('../src/Game.js', import.meta.url), 'utf8') 
 {
   let opened = 0, placed = 0;
   const session = { kingTarget: () => null, hermitTarget: () => null, traderTarget: () => null, talkTarget: () => null,
-    horseTarget: () => null, machineTarget: () => null, trainTarget: () => null, guardianTarget: () => null,
+    horseTarget: () => null, machineTarget: () => null, trainTarget: () => null, drillTarget: () => null, guardianTarget: () => null,
     raycast: () => ({ block: STORAGE_CONTROLLER }), selectedBlockId: 3,
     ui: { openStores() { opened++; } }, placeBlock() { placed++; },
   };

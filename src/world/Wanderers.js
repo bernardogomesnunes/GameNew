@@ -1,4 +1,4 @@
-import { WANDERERS, WANDERER_NAMES, NEWS, rollExplorerGifts } from '../config/wanderers.js';
+import { WANDERERS, WANDERER_NAMES, GOBLIN_NAMES, NEWS, rollExplorerGifts } from '../config/wanderers.js';
 import { FRUITS, ANY_FRUIT } from '../config/items.js';
 import { STUN_SECONDS, BURN_SECONDS, BURN_DAMAGE, FREEZE_SECONDS, FREEZE_SLOW } from '../config/upgrades.js';
 import { landmarksFor } from './landmarks.js';
@@ -156,6 +156,8 @@ export class Wanderers {
     this.unseen = null;
     // LAUNCH-30: (fort, i) => whether that captive has been freed.
     this.captiveFreed = null;
+    // UNDER-6: () => the goblin town near you, as a place with people.
+    this.towns = null;
     // LAUNCH-36: () => this world's difficulty (config/difficulty.js); null is Normal.
     this.hardness = null;
     this.untilExplorer = this.between(EXPLORER_EVERY) * 0.3;
@@ -173,6 +175,7 @@ export class Wanderers {
       if (lm.kind !== 'hermit' && lm.kind !== 'camp' && lm.kind !== 'kingdom' && lm.kind !== 'tribe' && lm.kind !== 'city' && lm.kind !== 'outpost' && lm.kind !== 'rival' && lm.kind !== 'caravan' && lm.kind !== 'mossfolk') continue;
       if (!this.present.has(lm) && Math.hypot(lm.x - player.x, lm.z - player.z) < VISIT) this.populate(lm);
     }
+    for (const lm of this.towns?.() ?? []) if (!this.present.has(lm)) this.populate(lm);
     const sky = this.sky();
     if (sky && !this.present.has(sky) && Math.hypot(sky.x - player.x, sky.z - player.z) < (sky.visit ?? VISIT)) this.populate(sky);
     this.royalWatch(dt);
@@ -762,6 +765,7 @@ export class Wanderers {
     const there = this.list.filter((q) => q.landmark === lm && !q.dead && q.captive == null);
     for (const q of there) {
       q.angry = true;
+      if (WANDERERS[q.kind]?.chases) q.perch = null;
       // Those who don't fight run from you.
       if (WANDERERS[q.kind]?.flees) q.fear = Math.max(q.fear ?? 0, FLEE_SECONDS);
     }
@@ -806,7 +810,9 @@ export class Wanderers {
   gone(p, player) {
     if (p.still) return false;
     if (p.landmark) {
-      if (Math.hypot(p.landmark.x - player.x, p.landmark.z - player.z) <= (p.landmark.leave ?? LEAVE)) return false;
+      // Back up on the grass, the town below is let go of.
+      if (p.landmark.kind === 'goblin_town' ? (this.towns?.() ?? []).includes(p.landmark) :
+        Math.hypot(p.landmark.x - player.x, p.landmark.z - player.z) <= (p.landmark.leave ?? LEAVE)) return false;
       this.present.delete(p.landmark);
       return true;
     }
@@ -817,13 +823,15 @@ export class Wanderers {
 
   person(kind, x, y, z, extra = {}) {
     const spec = WANDERERS[kind];
+    const names = spec.goblin ? GOBLIN_NAMES : WANDERER_NAMES;
     return {
       id: this.nextId++, kind, x, y, z,
-      name: WANDERER_NAMES[Math.floor(this.rand() * WANDERER_NAMES.length)],
+      name: names[Math.floor(this.rand() * names.length)],
       colour: spec.colours[Math.floor(this.rand() * spec.colours.length)],
       target: null, speed: 0, timer: this.rand() * 3, detour: 0, vy: 0,
       hp: spec.hp ?? null, hurt: 0, cooldown: 0,
       ...(spec.helm != null ? { helm: spec.helm } : {}),
+      ...(spec.skin != null ? { skin: spec.skin } : {}),
       ...extra,
     };
   }
@@ -865,6 +873,15 @@ export class Wanderers {
         if (at.captive != null && this.captiveFreed?.(lm, at.captive)) continue;
         const x = lm.x + at.dx, z = lm.z + at.dz, y = lm.y + at.dy;
         this.list.push(this.person(at.kind, x, y, z, { landmark: lm, home: { x, z }, ...(at.trader ? { trader: at.trader } : {}), ...(at.captive != null ? { captive: at.captive, facing: at.facing } : {}) }));
+      }
+      return;
+    }
+    if (lm.kind === 'goblin_town') {
+      // On every storey of the rock (world/goblinTown.js). `perch`: nobody steps off their own floor.
+      const from = Math.floor(this.rand() * GOBLIN_NAMES.length);
+      for (const [i, at] of lm.people.entries()) {
+        const x = lm.x + at.dx, z = lm.z + at.dz, y = lm.y + at.dy;
+        this.list.push(this.person(at.kind, x, y, z, { landmark: lm, home: { x, z }, perch: y, name: at.name ?? GOBLIN_NAMES[(from + i) % GOBLIN_NAMES.length], ...(at.trader ? { trader: at.trader } : {}) }));
       }
       return;
     }
@@ -981,7 +998,7 @@ export class Wanderers {
     }
     if (spec.siege === 'ram') return this.ram(p, dt, spec);
     if (spec.siege === 'catapult') return this.catapult(p, dt, spec);
-    const fights = p.kind === 'bandit' || p.kind === 'guard' || p.kind === 'tribe' || p.kind === 'city_guard' || spec.garrison || spec.sky || p.war
+    const fights = p.kind === 'bandit' || p.kind === 'guard' || p.kind === 'tribe' || p.kind === 'city_guard' || p.kind === 'goblin_guard' || spec.garrison || spec.sky || p.war
       || spec.god || p.kind === 'shade' || p.kind === 'seraph';
     if (fights) p.cooldown = Math.max(0, p.cooldown - (spec.god && p.hp < spec.hp / 2 ? dt * 1.6 : dt));
     if (spec.god && !p.dead) this.summon(p, dt, spec);
@@ -996,8 +1013,8 @@ export class Wanderers {
     if (fights && this.fight(p, dt, player, spec)) return;
     // The King doesn't leave his throne.
     if (p.kind === 'king' || p.kind === 'sky_king') { p.target = null; p.speed = 0; return; }
-    // Nor a merchant their stall — unless they're running from you.
-    if (p.kind === 'merchant' && !(p.fear > 0)) { p.target = null; p.speed = 0; return; }
+    // Nor a merchant their stall, nor a goblin keeper theirs, unless they're running from you.
+    if ((p.kind === 'merchant' || (spec.goblin && !spec.speed)) && !(p.fear > 0)) { p.target = null; p.speed = 0; return; }
     // Struck, someone who doesn't fight runs from you.
     if (spec.flees && p.fear > 0) {
       const dx = p.x - player.x, dz = p.z - player.z;
@@ -1008,7 +1025,7 @@ export class Wanderers {
     }
 
     if (p.kind === 'hermit' || p.kind === 'bandit' || p.kind === 'guard' || p.kind === 'sky_guard' || p.kind === 'royal_guard' || p.kind === 'tribe'
-      || p.kind === 'citizen' || p.kind === 'futurian' || p.kind === 'city_guard' || spec.garrison || spec.god || p.kind === 'shade' || p.kind === 'seraph') {
+      || p.kind === 'citizen' || p.kind === 'futurian' || p.kind === 'city_guard' || spec.goblin || spec.garrison || spec.god || p.kind === 'shade' || p.kind === 'seraph') {
       const dx = p.x - player.x, dz = p.z - player.z;
       const d = Math.hypot(dx, dz) || 1;
       // Bandits don't come to you — not yet. They back off and watch.

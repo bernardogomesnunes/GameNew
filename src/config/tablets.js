@@ -41,6 +41,15 @@ export const TABLETS = [
   { id: 'leaving', title: 'The last page',
     text: 'We are going up. The stair is broken in more places than we can mend, and nobody is left who remembers how. The books stay. If the sky is where we left it, we will send word.',
     note: 'The broken stair climbs from the library to a small room over the cave\'s roof.' },
+  { id: 'walk', title: 'Pinned over the miners\' table',
+    text: 'Last shift. The seam is good but the quiet is not. We have left the book in the chest, since nobody will come back in here to steal it. Follow the lamps over the black water. The town is at the end of them, in the wall. Mind your heads.',
+    note: 'A goblin town is cut into the wall of the cave under your land. A lamplit walk goes to it from the library\'s island.' },
+  { id: 'door', title: 'Notice, by order of the book',
+    text: 'The round door is not a gate, a gong, or a table. It is not to be rolled for fun. There is one key and I am wearing it. If you want it, bring me something I have lost.',
+    note: 'The keeper of the book gives a key for the lost ledger and five Zing. The vault is a little past the border of Age 8.' },
+  { id: 'digger', title: 'About the machine',
+    text: 'It eats rock and it does not get bored. That is why it is in here. We let it run one night, and in the morning there was a tunnel to somebody\'s kitchen. It stops for walls now. Point it at nothing you like.',
+    note: 'A Mining Drill digs a tunnel by itself and keeps what it digs. It stops at anything somebody built.' },
 ];
 
 export const TABLETS_BY_ID = new Map(TABLETS.map((t) => [t.id, t]));

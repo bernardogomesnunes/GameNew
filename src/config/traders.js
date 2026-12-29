@@ -150,6 +150,24 @@ export const CITY_TRADERS = [
   },
 ];
 
+/** Who trades in a goblin town (UNDER-6, world/goblinTown.js), at the long table in the brick hall. */
+export const TOWN_TRADERS = [
+  {
+    id: 'lamplender',
+    name: 'Tallow',
+    trade: 'Lamps, bricks and dug things',
+    coat: 0x7a3f2a,
+    cap: 0x4a2b1e,
+    goods: [
+      ['lantern', 2, 4], ['torch', 8, 3], ['brick', 32, 6], ['dark_brick', 8, 6], ['coal', 8, 5], ['iron_ore', 4, 4], ['copper_ore', 4, 7],
+      ['iron_ingot', 2, 6], ['rail', 8, 6], ['chain', 4, 6], ['chandelier', 1, 6], ['amethyst', 2, 8],
+    ],
+    rare: [['ruby', 1, 30, 6], ['diamond', 1, 45, 8], ['old_seeds', 2, 9, 4]],
+    // Nothing grows down there. They would do a great deal for a Zing.
+    buys: [['zing', 1, 2]],
+  },
+];
+
 /**
  * PAST-2: Iris, on the Future's plaza. She takes amber, which her time has
  * run out of: [item, how many, price in amber]. Kept out of the lists above,
@@ -163,7 +181,7 @@ export const FUTURE_TRADER = {
   goods: [['teleport_pad', 1, 6], ['potion_recall', 1, 2], ['potion_slow_time', 1, 3], ['potion_shrink', 1, 2], ['neon_cyan', 4, 1], ['future_lamp', 2, 1]],
 };
 
-export const TRADERS_BY_ID = new Map([...TRADERS, ...CITY_TRADERS, FUTURE_TRADER].map((t) => [t.id, t]));
+export const TRADERS_BY_ID = new Map([...TRADERS, ...CITY_TRADERS, ...TOWN_TRADERS, FUTURE_TRADER].map((t) => [t.id, t]));
 
 /**
  * What a trader has out today: their own goods, then the rare shelf's pick
@@ -230,7 +248,7 @@ let offerCache = null;
 function offers() {
   if (offerCache) return offerCache;
   offerCache = new Map();
-  for (const t of [...TRADERS, ...CITY_TRADERS]) {
+  for (const t of [...TRADERS, ...CITY_TRADERS, ...TOWN_TRADERS]) {
     for (const [id, lot, price] of [...(t.goods ?? []), ...(t.rare ?? [])]) {
       const have = offerCache.get(id);
       if (!have || price / lot < have.price / have.lot) offerCache.set(id, { lot, price });
@@ -243,7 +261,7 @@ let buysCache = null;
 function buysRows() {
   if (buysCache) return buysCache;
   buysCache = new Map();
-  for (const t of [...TRADERS, ...CITY_TRADERS]) {
+  for (const t of [...TRADERS, ...CITY_TRADERS, ...TOWN_TRADERS]) {
     for (const [id, lot, coins] of t.buys ?? []) if (!buysCache.has(id)) buysCache.set(id, { lot, coins });
   }
   return buysCache;

@@ -436,6 +436,8 @@ export class DuiltUI {
           <div id="wizard-body"></div>`,
         'panel-mover': `
           <div id="mover-body"></div>`,
+        'panel-drill': `
+          <div id="drill-body"></div>`,
         'panel-finish': `
           <div id="finish-body"></div>`,
         'panel-skills': `
@@ -1657,6 +1659,78 @@ export class DuiltUI {
     body.querySelector('#mover-push').addEventListener('click', () => { g.setMover(at, { push: true }); this.showMover(at); });
   }
 
+  /**
+   * UNDER-7: a Mining Drill: Start, the tunnel's size, the way it points,
+   * coal and its store. Drawn again only when something in it changed; the
+   * line and the bar move on their own (tickDrill).
+   */
+  showDrill(id = this.drillId) {
+    const g = this.game, body = this.q('#drill-body'), s = g?.drillState(id);
+    this.drillId = id;
+    if (!body) return;
+    if (!s) { this.closePanel?.('panel-drill'); return; }
+    const off = s.running ? ' disabled' : '', coal = ITEMS_BY_ID.get('coal');
+    const most = s.coalMax - s.coal, ten = Math.min(10, s.haveCoal, most), all = Math.min(s.haveCoal, most);
+    const held = s.slots.filter(Boolean).length;
+    body.innerHTML = `
+      <div class="drill-top">
+        <div class="drill-now" role="status"><p id="drill-line"></p><div class="drill-bar" aria-hidden="true"><i id="drill-share"></i></div></div>
+        <button class="${s.running ? 'danger' : 'primary'} drill-go" data-drill="${s.running ? 'stop' : 'start'}">${s.running ? 'Stop' : 'Start'}</button>
+      </div>
+      <h3 class="drill-h">Tunnel</h3>
+      <div class="drill-sizes" role="group" aria-label="Tunnel size">
+        ${Object.entries(s.sizes).map(([n, z]) => `<button class="secondary${s.size === Number(n) ? ' on' : ''}" data-drill="size" data-value="${n}" aria-pressed="${s.size === Number(n)}"${off}><b>${n} x ${n}</b><span>${z.blocks} blocks</span><span>${z.seconds} s a step</span></button>`).join('')}
+      </div>
+      <div class="drill-pair">
+        <button class="secondary" data-drill="turn" data-value="-1"${off}>Turn left</button>
+        <button class="secondary" data-drill="turn" data-value="1"${off}>Turn right</button>
+      </div>
+      <h3 class="drill-h">Coal</h3>
+      <div class="drill-coal">
+        ${this.slotHtml(s.coal ? { id: 'coal', count: s.coal } : null, 0, { attr: 'data-drill-coal', empty: 'Coal slot' }).replace('bag-slot empty', 'bag-slot empty drill-ghost').replace('></button>', `>${s.coal ? '' : itemIcon(coal, { size: 34 }) ?? ''}</button>`)}
+        <div class="drill-good"><b>${s.good ? `Good for ${s.good} blocks` : 'No coal in it'}</b><span>1 coal clears ${s.each} blocks</span></div>
+        <div class="drill-pair">
+          <button class="secondary" data-drill="coal" data-value="10"${ten > 0 ? '' : ' disabled'}>${ten > 0 && ten < 10 ? `Put in ${ten}` : 'Put in 10'}</button>
+          <button class="secondary" data-drill="coal"${all > 0 ? '' : ' disabled'}>Fill it up</button>
+        </div>
+      </div>
+      <div class="drill-h drill-row"><h3>What it dug</h3><span>${s.slots.length - held} of ${s.slots.length} free</span></div>
+      <div class="drill-store">${s.slots.map((x, i) => this.slotHtml(x, i, { attr: 'data-drill-slot', empty: 'Empty slot' })).join('')}</div>
+      <div class="drill-pair">
+        <button class="primary" data-drill="takeAll"${held ? '' : ' disabled'}>Take all</button>
+        <button class="secondary" data-drill="pick">Pick it up</button>
+      </div>`;
+    this.drillKey = this.drillKeyOf(s);
+    const run = (act, value) => {
+      const did = g.setDrill(id, act, value);
+      if (!did && act.startsWith('take')) this.bus.emit('toast', { kind: 'xp', title: 'Your bag is full', body: 'Put something away first' });
+      this.showDrill(id);
+    };
+    body.querySelectorAll('[data-drill]').forEach((b) => b.addEventListener('click', () => run(b.dataset.drill, b.dataset.value == null ? undefined : Number(b.dataset.value))));
+    body.querySelectorAll('[data-drill-slot]:not(.empty)').forEach((b) => b.addEventListener('click', () => run('take', Number(b.dataset.drillSlot))));
+    body.querySelector('[data-drill-coal]:not(.empty)')?.addEventListener('click', () => run('uncoal'));
+    this.drillLineUp(s);
+  }
+
+  /** What makes the panel worth drawing again. */
+  drillKeyOf(s) {
+    return [s.running, s.size, s.facing, s.coal, s.good, Math.min(s.haveCoal, 99), ...s.slots.map((x) => (x ? `${x.id}${x.count}` : ''))].join('|');
+  }
+
+  drillLineUp(s) {
+    const line = this.q('#drill-line'), bar = this.q('#drill-share');
+    if (line && line.textContent !== s.line) line.textContent = s.line;
+    if (bar) bar.style.width = `${Math.round(s.share * 100)}%`;
+  }
+
+  /** While its panel is open, from the game's own frame. */
+  tickDrill() {
+    if (this.drillId == null || !this.isPanelOpen?.('panel-drill')) return;
+    const s = this.game?.drillState(this.drillId);
+    if (!s || this.drillKeyOf(s) !== this.drillKey) this.showDrill();
+    else this.drillLineUp(s);
+  }
+
   /** WIZ-3: the wizard's panel, on the tab last used. */
   showWizard(tab = this.wizardTab ?? 'talk') {
     const d = this.duilt, m = d?.magic;
@@ -2681,7 +2755,7 @@ export class DuiltUI {
     const sort = this.q('#btn-store-sort');
     if (sort) sort.hidden = !!summary.grave;
     const title = this.q('#store-title');
-    if (title) title.textContent = summary.mount ? 'Cart' : summary.car ? 'Rail car' : summary.chest ? (summary.grave ? 'What you were carrying' : summary.found ?? 'Chest') : summary.granary ? 'Granary' : summary.shelf ? 'Pantry Shelf' : 'Storehouse';
+    if (title) title.textContent = summary.mount ? 'Cart' : summary.car ? 'Rail car' : summary.chest ? (summary.grave ? 'What you were carrying' : summary.found ?? summary.box ?? 'Chest') : summary.granary ? 'Granary' : summary.shelf ? 'Pantry Shelf' : 'Storehouse';
 
     const kind = summary.tier?.name ?? 'On the shelves';
     this.q('#store-where').textContent = summary.granary

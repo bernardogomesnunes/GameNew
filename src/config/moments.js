@@ -27,6 +27,10 @@ export const MOMENTS = {
     title: 'Two hundred and twelve years',
     text: 'It is all in the same small hand: bricks out, bread in, a lamp lent, a lamp returned. The last page asks who has the book. Somebody down here has been looking for this.',
   },
+  first_town: {
+    title: 'Somebody lives in the wall',
+    text: 'You took the lights for stars, down where there are none. Then one of them opened, and a very small person leaned out and emptied a teapot into the lake.',
+  },
   first_night: {
     title: 'The first night',
     text: 'It gets darker down here than it ever did in the Sky Kingdom — there were always fireflies there. Somewhere above the clouds the island you fell from is lit like a lantern, and nobody up there is looking down.',
@@ -87,6 +91,18 @@ export const MOMENTS = {
   found_city: {
     title: 'A city',
     text: 'Walls, a gate with guards on it, streets of houses and a market in the square. People who have never heard of you, going about their day. They take coins.',
+  },
+  first_tremor: {
+    title: 'The cave turns over',
+    text: 'It starts in your knees. Then a wall you had walked past a dozen times opens like a door, and there is gold in it, and it is already thinking about closing.',
+  },
+  first_key: {
+    title: 'A key with a hat on it',
+    text: 'The keeper counts the pages before he counts the Zing. Then he takes off his hat, and there is the key. It has been on his head for two hundred years.',
+  },
+  first_vault: {
+    title: 'Seven blocks of brass',
+    text: 'The key turns once. Somewhere behind the wall a weight lets go, and the door rolls away by itself, as if it had only been waiting to be asked.',
   },
   found_ruined_city: {
     title: 'A city of nobody',

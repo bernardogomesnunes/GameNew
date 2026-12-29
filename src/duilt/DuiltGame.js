@@ -40,10 +40,11 @@ import { campLand, campSpot, oldSpot, eraRefuses, amberLeft, noteAmber } from '.
 import { inPast } from '../world/past.js';
 import { Pads } from './Pads.js'; // PAST-2
 import { Movers } from './Movers.js';
+import { COAL_MAX, DRILLS_MAX, Drills } from './Drills.js';
 import { HandWork, isAxeItem, isPickaxeItem, QUARRY_ROUND, QUARRY_CRACKS, SWINGS, TREE_LOGS, prayerPays } from './HandWork.js'; // WORK-2
 import { TAVERN_MAX_GOLD, tavernUnlocked, lockedText } from '../config/tavern.js'; // MINI-16
 import { afterRound as dartsAfter } from '../games/dartsRules.js'; // MINI-16
-import { AIR, BLOCKS_BY_ID, isFluid, doorPart, stationOf, JAR_BLOCK, SHELF, AMBER_LOG } from '../config/blocks.js';
+import { AIR, BLOCKS_BY_ID, isFluid, doorPart, stationOf, JAR_BLOCK, SHELF, AMBER_LOG, STRONGBOX } from '../config/blocks.js';
 import { WEAR_SLOTS, HIT_CAUSES, DODGE_CAUSES, FOE_CAUSES, throughArmour } from '../config/armour.js';
 import { AgeEvents, billFor } from './AgeEvents.js';
 import { DEFAULT_DIFFICULTY, difficulty } from '../config/difficulty.js';
@@ -53,6 +54,8 @@ import { QUESTS, QUESTS_BY_ID } from '../config/quests.js';
 import { MOMENTS } from '../config/moments.js';
 import { TABLETS_BY_ID } from '../config/tablets.js';
 import { librarySite, overLibrary } from '../world/library.js';
+import { townNear } from '../world/goblinTown.js';
+import { overTown } from '../world/townSite.js';
 import { RECIPES, RECIPES_BY_ID } from '../config/recipes.js';
 import { BOOSTS, BOOST_SECONDS } from '../config/drinks.js';
 import { Guardian } from '../world/Guardian.js';
@@ -194,6 +197,7 @@ export class DuiltGame {
     this.mushyLogs = new MushyLogs(); // PLAY-15
     this.pads = new Pads(); // PAST-2: teleport pads, joined two by two
     this.movers = new Movers(); // UNDER-4: what each Mover pushes, and holds out
+    this.drills = new Drills({ bus: this.bus }); // UNDER-7: Mining Drills set down in the world
     this.jars = new Jars(); // FOOD-5: placed Glass Jars, "x,y,z" -> { food, portions, used }
     this.shelves = new Shelves({ bus: this.bus }); // FOOD-6: Pantry Shelves, left half's "x,y,z" -> Shelf of 12 jars
     this.fruitPlants = new FruitPlants(); // FRUIT-4
@@ -205,7 +209,11 @@ export class DuiltGame {
     this.difficulty = DEFAULT_DIFFICULTY; // LAUNCH-36 (config/difficulty.js)
     this.dodging = () => false; // LAUNCH-35: Game says when you are mid sidestep
     this.dodgeTipTold = false;
+    this.vaultKeys = 0; // UNDER-7: keys the goblins have given you, and vaults you have opened
+    this.vaultsOpened = 0;
+    this.tremor = { wait: null, cells: null, left: 0, warned: false }; // UNDER-8: the crack that is open, and the time to the next
     this.tablets = []; // UNDER-3: the tablets read, in order (config/tablets.js)
+    this.townsFound = []; // UNDER-6: the goblin towns found, by id. The first opens the goblins' recipes.
     this.deepAsked = false; // UNDER-1: whether this world was asked about its caves
     // The fighting moves told about already (GameFight.fightTip).
     this.fightTips = [];
@@ -332,6 +340,10 @@ export class DuiltGame {
         : r.study && this.studySlot(r.station) ? `The ${r.station === 'armoury' ? 'armoury' : 'university'} is busy with ${this.studySlot(r.station).name.toLowerCase()} — ${this.researchLeftText(r.station)} left`
         // The Future's materials: read its Archive first (world/future.js).
         : r.future && !this.time.futureKnown ? 'Knowledge from the Future — read the Archive in its university, and bring it home'
+        // UNDER-6: the goblins' furniture, once you have seen it in one of their towns.
+        : r.goblin && !this.sandbox && !this.townsFound.length ? 'Find a goblin town in the great caves'
+        // UNDER-7: a machine you copy: held once, then made (the first lies in a goblin vault).
+        : r.held && !this.sandbox && !this.collection.have.has(r.held) ? 'Nobody up here knows how it is made. Find the first one, deep under the ground'
         // WIZ-5: a potion is brewed only once the wizard has taught it.
         : r.potion && !this.magic.knows(r.potion) ? 'The wizard has not taught you this yet' : null),
       hidden: (r) => this.studyHidden(r) || (r.needsWizard && !this.magic.active && !this.structures.list().some((x) => x.type === HUT && x.valid)), // WIZ-7: the hut, not the next checkWizard tick
@@ -528,6 +540,37 @@ export class DuiltGame {
     return { itemId, amount: 1 };
   }
 
+  /** What leaves and grass let fall now and then, on top of themselves: a list of item ids, mostly empty. */
+  luckFrom(blockId) {
+    const extras = LEAF_BLOCKS.has(blockId) ? (blockId === OAK_LEAF_BLOCK ? [...LEAF_DROPS, ...OAK_DROPS] : LEAF_DROPS) : blockId === GRASS ? GRASS_DROPS : null;
+    const out = [];
+    for (const [drop, chance] of extras ?? []) {
+      if (this.rand() >= chance) continue;
+      out.push(Array.isArray(drop) ? drop[Math.floor(this.rand() * drop.length)] : drop);
+    }
+    return out;
+  }
+
+  /**
+   * What a machine that digs gets for these blocks (UNDER-7): a pickaxe's
+   * goods, as { itemId: amount }, and nothing else happens: no foraging, no
+   * bag. Nothing in a sandbox, the same as breaking them by hand there.
+   */
+  goodsFrom(changes) {
+    const goods = {};
+    if (this.sandbox) return goods;
+    const put = (id, n) => { goods[id] = (goods[id] ?? 0) + n; };
+    for (const c of changes) {
+      if (c.prev === AIR || c.next !== AIR) continue;
+      const harvest = harvestOf(c.prev);
+      if (harvest) { for (const [id, n] of Object.entries(harvest)) put(id, n); continue; }
+      for (const id of this.luckFrom(c.prev)) put(id, 1);
+      const drop = this.yieldFor(c.prev, c);
+      if (drop) put(drop.itemId, drop.amount);
+    }
+    return goods;
+  }
+
   /**
    * Called after blocks are broken. Fills the bag and records foraging.
    * Returns { itemId: amount } actually collected.
@@ -590,14 +633,7 @@ export class DuiltGame {
       // Leaves, now and then, drop a sapling or a fruit as well as
       // themselves — the only way to new saplings out in the wild, now none
       // grow there by themselves (playtest, P8).
-      const extras = LEAF_BLOCKS.has(c.prev) ? (c.prev === OAK_LEAF_BLOCK ? [...LEAF_DROPS, ...OAK_DROPS] : LEAF_DROPS) : c.prev === GRASS ? GRASS_DROPS : null;
-      if (extras) {
-        for (const [drop, chance] of extras) {
-          if (this.rand() >= chance) continue;
-          const id = Array.isArray(drop) ? drop[Math.floor(this.rand() * drop.length)] : drop;
-          if (this.inventory.add(id, 1) === 0) gained[id] = (gained[id] ?? 0) + 1;
-        }
-      }
+      for (const id of this.luckFrom(c.prev)) if (this.inventory.add(id, 1) === 0) gained[id] = (gained[id] ?? 0) + 1;
       const drop = this.yieldFor(c.prev, c);
       if (!drop) continue;
       const leftover = this.inventory.add(drop.itemId, drop.amount);
@@ -919,6 +955,7 @@ export class DuiltGame {
     if (this.sandbox) return null;
     const why = this.buildingRefuses(STRUCTURES_BY_ID.get(typeId), region.minX) ?? (this.onMachine(region) ? CLEAR_MACHINE : null);
     if (overLibrary(this.world?.gen, region, typeId === 'mine' ? 6 : 0)) return 'An old hall stands deep under this spot. Put it about 40 blocks from the middle of your land.';
+    if (typeId === 'mine' && overTown(townNear(this.world?.gen, region.minX, region.minZ, { more: 20 }), region.minX - 6, region.minZ - 6, region.maxX + 6, region.maxZ + 6)) return 'Somebody lives in the rock deep under this spot. Dig your mine a little way off.';
     // A mine's workings are dug as it goes down (Game.digMineStairs), so its plan alone never passes.
     if (why || typeId === 'mine') return why;
     const laid = new Map(plan.changes.map((c) => [`${c.x},${c.y},${c.z}`, c.next]));
@@ -1063,6 +1100,50 @@ export class DuiltGame {
     return { ok: true, piece };
   }
 
+  /** A Mining Drill from your bag, its middle on (x, y, z). Returns { ok, reason, drill }. */
+  placeDrill(x, y, z, facing) {
+    if (this.drills.list.length >= DRILLS_MAX) return { ok: false, reason: `${DRILLS_MAX} drills is the most one world holds.` };
+    if (!this.inventory.endless && !this.inventory.remove('mining_drill', 1)) return { ok: false, reason: 'You have no Mining Drill.' };
+    return { ok: true, drill: this.drills.place(x, y, z, facing) };
+  }
+
+  /** Back into your bag with its store and its coal, all of it or none. Returns { ok, reason }. */
+  pickUpDrill(drill) {
+    if (!this.drills.list.includes(drill)) return { ok: false, reason: 'It is not here.' };
+    if (!this.inventory.endless) {
+      const copy = new Inventory({ slots: this.inventory.size });
+      copy.loadJSON(this.inventory.toJSON());
+      const all = [...drill.store.slots.filter(Boolean), ...(drill.coal ? [{ id: 'coal', count: drill.coal }] : []), { id: 'mining_drill', count: 1 }];
+      if (all.some((s) => copy.add(s.id, s.count, { wear: s.wear ?? 0, used: s.used ?? 0 }) > 0)) return { ok: false, reason: 'Your bag has no room for it and what is in its store.' };
+      for (const s of all) this.inventory.add(s.id, s.count, { wear: s.wear ?? 0, used: s.used ?? 0 });
+    }
+    this.drills.remove(drill);
+    return { ok: true };
+  }
+
+  /** Coal from your bag into a drill, up to `max`. Returns how much went in. */
+  coalDrill(drill, max = Infinity) {
+    const n = Math.min(max, COAL_MAX - drill.coal, this.inventory.endless ? Infinity : this.inventory.countOf('coal'));
+    if (!(n > 0)) return 0;
+    if (!this.inventory.endless) this.inventory.remove('coal', n);
+    drill.coal += n;
+    return n;
+  }
+
+  /** The coal in its slot back into your bag, as much as fits. Returns how much. */
+  uncoalDrill(drill) {
+    const n = this.inventory.endless ? drill.coal : drill.coal - this.inventory.add('coal', drill.coal);
+    drill.coal -= n;
+    return n;
+  }
+
+  /** One slot of a drill's store into your bag, or all of them. Returns how many things. */
+  emptyDrill(drill, slot = null) {
+    let n = 0;
+    drill.store.slots.forEach((s, i) => { if (s && (slot === null || slot === i)) n += drill.store.moveTo(this.inventory, i); });
+    return n;
+  }
+
   /** A tamed horse takes a cart: forty slots on wheels. Returns { ok, reason }. */
   hitchCart(m) {
     if (!m?.owned) return { ok: false, reason: 'Tame the horse first — fruit or carrots in your hand, then Place on it.' };
@@ -1112,9 +1193,10 @@ export class DuiltGame {
       const store = chest.inventory;
       const used = store.slots.filter(Boolean).length;
       const items = store.slots.reduce((n, s) => n + (s?.count ?? 0), 0);
+      const box = this.world.getBlock(x, y, z) >= STRONGBOX ? 'Strongbox' : 'Chest'; // UNDER-6
       return {
-        structure: null, chest: true, grave: chest.grave, found: chest.found ? LOOT[chest.found]?.name : null, store, used, free: store.size - used, size: store.size, items,
-        tier: { name: chest.grave ? 'In the chest' : 'Chest' },
+        structure: null, chest: true, grave: chest.grave, found: chest.found ? LOOT[chest.found]?.name : null, box, store, used, free: store.size - used, size: store.size, items,
+        tier: { name: chest.grave ? 'In the chest' : box },
       };
     }
     if (structure?.shelf) {
@@ -1797,6 +1879,7 @@ export class DuiltGame {
     for (const [key, c] of this.chests) out.push({ label: 'chest', place: this.cellarOf(key) ? 'cellar' : 'loose', inventory: c.inventory });
     for (const [key, shelf] of this.shelves.map) out.push({ label: 'shelf', place: this.cellarOf(key) ? 'cellar' : 'loose', inventory: shelf }); // FOOD-6
     for (const t of this.trains.list) for (const load of t.loads) if (load) out.push({ label: 'train car', place: 'loose', inventory: load });
+    for (const d of this.drills.list) out.push({ label: 'drill', place: 'loose', inventory: d.store }); // UNDER-7
     for (const inventory of this.jobs.hallSupplies.values()) out.push({ label: 'supplies', place: 'loose', inventory });
     return out;
   }
@@ -3255,6 +3338,19 @@ export class DuiltGame {
   }
 
   /**
+   * UNDER-6: you have found the goblin town `id`. Kept once, in the save. The
+   * first time for each it says `duilt:town` with { id, first }, where `first`
+   * is true for the first town of all: the one that opens the goblins' recipes.
+   * Returns whether the town was new to you.
+   */
+  foundTown(id) {
+    if (!id || this.townsFound.includes(id)) return false;
+    this.townsFound.push(String(id));
+    this.bus?.emit('duilt:town', { id, first: this.townsFound.length === 1 });
+    return true;
+  }
+
+  /**
    * The chest standing at (x, y, z) — its slots and whether it's the one
    * left where you fell — or null. A chest block with nothing recorded (put
    * down before chests had slots, or brought in some other way) gets its
@@ -3587,6 +3683,7 @@ export class DuiltGame {
       cauldrons: this.cauldrons.toJSON(), // PLAY-19
       pads: this.pads.toJSON(), // PAST-2
       movers: this.movers.toJSON(), // UNDER-4
+      drills: this.drills.toJSON(), // UNDER-7
       jars: this.jars.toJSON(), // FOOD-5
       shelves: this.shelves.toJSON(), // FOOD-6
       herd: herdToJSON(this.herd),
@@ -3620,7 +3717,11 @@ export class DuiltGame {
       dodgeTipTold: this.dodgeTipTold,
       deepAsked: this.deepAsked,
       tablets: this.tablets,
+      vaultKeys: this.vaultKeys,
+      vaultsOpened: this.vaultsOpened,
+      tremor: this.tremor.cells ? { cells: this.tremor.cells, left: Math.round(this.tremor.left) } : null,
       fightTips: this.fightTips,
+      townsFound: this.townsFound,
       ageEvents: this.ageEvents.toJSON(),
       purses: { day: this.purses.day, spent: { ...this.purses.spent } },
       marketDay: this.marketDay,
@@ -3716,6 +3817,7 @@ export class DuiltGame {
     this.cauldrons.loadJSON(data.cauldrons); // PLAY-19
     this.pads.loadJSON(data.pads);
     this.movers.loadJSON(data.movers);
+    this.drills.loadJSON(data.drills);
     this.jars.loadJSON(data.jars); // FOOD-5
     this.shelves.loadJSON(data.shelves); // FOOD-6
     // Plain records until Game's Mobs takes them in (Mobs.adopt) and gives
@@ -3751,6 +3853,11 @@ export class DuiltGame {
     this.difficulty = difficulty(data.difficulty).id;
     this.dodgeTipTold = data.dodgeTipTold === true;
     this.deepAsked = data.deepAsked === true;
+    for (const k of ['vaultKeys', 'vaultsOpened']) this[k] = Number.isSafeInteger(data[k]) && data[k] > 0 ? data[k] : 0;
+    // A crack left open when the game was closed goes on closing.
+    const cells = data.tremor?.cells;
+    if (Array.isArray(cells) && cells.length < 200 && cells.every((c) => ['x', 'y', 'z', 'was', 'id'].every((k) => Number.isSafeInteger(c?.[k])))) Object.assign(this.tremor, { cells, left: Math.max(0, Number(data.tremor.left) || 0) });
+    this.townsFound = Array.isArray(data.townsFound) ? [...new Set(data.townsFound)].filter((id) => typeof id === 'string') : [];
     this.tablets = Array.isArray(data.tablets) ? [...new Set(data.tablets)].filter((id) => TABLETS_BY_ID.has(id)) : [];
     this.fightTips = Array.isArray(data.fightTips) ? data.fightTips.filter((t) => typeof t === 'string') : [];
     this.ageEvents.loadJSON(data.ageEvents);

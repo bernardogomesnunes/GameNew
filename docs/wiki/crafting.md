@@ -98,6 +98,14 @@ Generated from the current recipe registry by `node scripts/update-wiki.mjs`. Co
 | Lever → 2 Lever | 1 Oak Planks, 1 Stone, 1 Copper Ingot | — | 5 | — |
 | Secret Lever → 1 Secret Lever | 1 Bookcase, 1 Copper Ingot | — | 5 | — |
 | Bookcase → 2 Bookcase | 4 Oak Planks, 1 Leather | — | 4 | — |
+| Counting Desk → 1 Counting Desk | 4 Oak Planks, 4 Brick, 1 Copper Ingot | — | 5 | — |
+| Coin Scales → 1 Coin Scales | 2 Copper Ingot, 1 Oak Planks | — | 5 | — |
+| Chain Lamp → 1 Chain Lamp | 2 Copper Ingot, 1 Iron Ingot, 1 Glass | — | 5 | — |
+| Gear Clock → 1 Gear Clock | 4 Oak Planks, 1 Brick, 2 Copper Ingot | — | 5 | — |
+| Iron Bed → 1 Iron Bed | 2 Iron Ingot, 2 Oak Planks, 4 Leaves | — | 5 | — |
+| Ledger Shelf → 1 Ledger Shelf | 6 Oak Planks, 1 Brick, 1 Copper Ingot | — | 5 | — |
+| Strongbox → 1 Strongbox | 3 Iron Ingot, 1 Brick, 1 Gold Ingot | — | 5 | — |
+| Brass Door → 1 Brass Door | 3 Copper Ingot, 1 Iron Ingot, 1 Glass | — | 5 | — |
 | Rope → 2 Rope | 4 String, 1 Hide | — | 11 | — |
 | Amber Block → 1 Amber Block | 4 Amber | — | 11 | — |
 | Amber → 4 Amber | 1 Amber Block | — | 11 | — |
@@ -113,6 +121,8 @@ Generated from the current recipe registry by `node scripts/update-wiki.mjs`. Co
 | Mushroom Stem → 2 Mushroom Stem | 1 Mushroom Flour | — | 3 | — |
 | Gold Block → 1 Gold Block | 4 Gold Ingot | — | 5 | — |
 | Gold Ingots → 4 Gold Ingot | 1 Gold Block | — | 5 | — |
+| Diamond Block → 1 Diamond Block | 4 Diamond | — | 10 | — |
+| Diamonds → 4 Diamond | 1 Diamond Block | — | 5 | — |
 | Iron Block → 1 Iron Block | 4 Iron Ingot | — | 5 | — |
 | Iron Ingots → 4 Iron Ingot | 1 Iron Block | — | 5 | — |
 | Torch → 4 Torch | 1 Oak Planks, 1 Coal | — | 3 | — |
@@ -298,6 +308,7 @@ Generated from the current recipe registry by `node scripts/update-wiki.mjs`. Co
 | --- | --- | --- | --- | --- |
 | Time Machine → 1 Time Machine | 24 Iron Ingot, 8 Gold Ingot, 10 Glass, 2 Diamond, 2 Ruby | — | 11 | — |
 | Teleport Pad → 1 Teleport Pad | 2 Steel Panel, 1 Neon Cyan, 4 Amber | — | 11 | Read the Future Archive first |
+| Mining Drill → 1 Mining Drill | 6 Iron Block, 12 Copper Ingot, 1 Chest, 4 Diamond | — | 9 | Hold one first: the first lies in a goblin vault |
 | Pavement → 4 Pavement | 2 Stone | — | 11 | Read the Future Archive first |
 | Asphalt → 4 Asphalt | 3 Gravel, 1 Coal | — | 11 | Read the Future Archive first |
 | Tinted Glass → 2 Tinted Glass | 2 Glass, 1 Iron Ingot | — | 11 | Read the Future Archive first |

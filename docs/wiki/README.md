@@ -17,7 +17,7 @@ Duilt is a settlement game in a world of blocks. You fell from a kingdom that fl
 | [Creatures and people](creatures-and-people.md) | Animals, townsfolk, enemies, bosses |
 | [The world](world.md) | Biomes, ores, places to find, chests and loot |
 | [Trading](trading.md) | Every trader and everything they sell, with prices |
-| [Vehicles](vehicles.md) | Horse and cart, Plainer, Helix, trains, the Sky Lift |
+| [Vehicles](vehicles.md) | Horse and cart, Plainer, Helix, trains, the Mining Drill, the Sky Lift |
 | [Combat and war](combat-and-war.md) | Weapons, soldiers, defences, the Ten Rounds, the god's cube |
 | [Lore and story](lore.md) | The kingdoms, the gods, the characters, both paths and every ending |
 | [Game mechanics](mechanics.md) | Hunger, health, time, settlers, skills, storage, drinks, coins |

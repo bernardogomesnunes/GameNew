@@ -194,6 +194,7 @@ export function blowDamage(tool, target = null) {
 export function hitMob(hit) {
   // A flying machine or a train standing there takes it: back in your bag.
   if (this.pickUpMachine(hit) || this.pickUpTrain(hit)) return true;
+  if (this.pickUpDrill?.(hit)) return true; // UNDER-7
   const mob = this.mobTarget(hit);
   if (!mob) return false;
   // Your own horse, and whatever its cart carries, is never hunted.
@@ -595,7 +596,7 @@ export function beatenBy(foe) {
   if (spec?.god || kind === 'shade' || kind === 'seraph') return 'The god beat you';
   return {
     guard: 'The Stone Kingdom\'s guards beat you', king: 'The Stone King beat you', tribe: 'The tree people beat you', city_guard: 'The city guard beat you',
-    rival_soldier: 'The rival city beat you', rival_guard: 'The rival city beat you', caravan_guard: 'The caravan\'s guards beat you', moss_guard: 'The mossfolk\'s guards beat you',
+    rival_soldier: 'The rival city beat you', rival_guard: 'The rival city beat you', caravan_guard: 'The caravan\'s guards beat you', moss_guard: 'The mossfolk\'s guards beat you', goblin_guard: 'The goblins beat you',
   }[kind] ?? 'The bandits beat you';
 }
 

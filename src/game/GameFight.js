@@ -26,7 +26,7 @@ const TIP_EVERY_MS = 9000;
 const SPARK = 0xffe9a8, STEEL = 0xdfe8f2, DUST = 0xb9a98c;
 
 /** Less motion asked for, in the phone's or computer's own settings: the camera stays put. */
-const lessMotion = () => !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+export const lessMotion = () => !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const turn = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const bigness = (m) => MOBS_BY_ID.get(m.type)?.body.l ?? 1;
 
@@ -459,6 +459,8 @@ export function tickFight(dt) {
     c.x += dir.x * this.push; c.y += dir.y * this.push - this.push * 0.4; c.z += dir.z * this.push;
     this.push *= Math.exp(-14 * dt);
   } else this.push = 0;
+  const shake = this.shakeNow(); // UNDER-8
+  if (shake) { const dir = this.player.lookDirection(), c = this.camera.position; c.x -= dir.z * shake[0]; c.z += dir.x * shake[0]; c.y += shake[1]; }
   const fighting = near && !!d && !d.sandbox, s = f.special;
   this.ui?.setFight?.({
     on: fighting || (!!d && !d.sandbox && f.stamina < STAMINA.most - 0.5),

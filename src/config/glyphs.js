@@ -14,7 +14,11 @@
  */
 
 export const GLYPHS = {
+  // UNDER-6: a balance with two pans, a clock with a toothed rim.
+  scales: 'M12 4v15M8 20h8M5 7h14M5 7l-2.5 6h5zM19 7l-2.5 6h5z',
+  clock: 'M12 5a7 7 0 1 0 .01 0M12 8v4l3 2M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5',
   // UNDER-5: a closed book with a clasp.
+  key: 'M7 3a5 5 0 1 0 0 10 5 5 0 0 0 4.6-3H21v4h-3v-2h-2v3h-3v-5M7 6.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z',
   ledger: 'M6 3h12v18H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM4 18a2 2 0 0 1 2-1h12M8 7h6M8 10h6M18 11h2v3h-2',
   // UNDER-4: a block with an arrow out of it, a lever on its plate, a bookcase, a hoe.
   mover: 'M4 6h9v12H4zM13 12h7M17 8.5l3.5 3.5-3.5 3.5',
@@ -135,6 +139,7 @@ export const GLYPHS = {
   railcar: 'M3 7h18v9H3zM7 7v9M12 7v9M17 7v9M6 18.5a1.8 1.8 0 1 0 0-.01M18 18.5a1.8 1.8 0 1 0 0-.01',
   // The flying machine: a keel, and two ribbed wings off it.
   glider: 'M12 5v14M12 9C9 6 5 6 2 9l3 1 2 3 2-1 3 1M12 9c3-3 7-3 10 0l-3 1-2 3-2-1-3 1M9 19h6',
+  drill: 'M3 15V8h9v7M12 9l9 3-9 3M15 10.2v3.6M18 11.2v1.8M5 8V5h4v3M3 18h9M4.5 15v3M7.5 15v3M10.5 15v3',
   helix: 'M3 5h18M12 5v3M7 8h8l3 4v3H8l-3-3zM18 13h4M20 11v4M8 15v3M14 15v3M6 18h10',
   shovel: 'M12 4v10M8.5 14h7L15 18.5a3 3 0 0 1-6 0Z',
   // Tapered, with a handle over the rim. Straight sides made it a waste bin.

@@ -92,7 +92,7 @@ ok('lava takes two hearts a second', LAVA_PER_SECOND === 4);
   ok('there is a chest block', chest?.name === 'Chest' && isChest(CHEST));
   ok('that turns to face you, its other facings states of it',
     [1, 2, 3].every((d) => isChest(turned(CHEST, d)) && facingOf(turned(CHEST, d)) === d && BLOCKS_BY_ID.get(CHEST + d).stateOf === CHEST));
-  ok('one of them in the block list, not four', PLACEABLE_BLOCKS.filter((b) => b.chest).length === 1);
+  ok('one of them in the block list, not four, and one Strongbox (UNDER-6)', PLACEABLE_BLOCKS.filter((b) => b.chest).map((b) => b.name).join() === 'Chest,Strongbox');
   ok('modelled: a body, a lid, iron bands and a latch', boxesFor('chest').length >= 8 && boxesFor('chest').some((b) => b.color === 0xc9a44c));
   ok('made from planks at the bench', RECIPES.some((r) => r.output.id === 'chest' && r.inputs.planks));
   ok('and picked up as a chest, whichever way it faced', ITEM_FOR_BLOCK.get(CHEST + 2) === 'chest' && ITEMS_BY_ID.get('chest').block === CHEST);

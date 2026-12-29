@@ -79,10 +79,10 @@ for (const seed of [71823, 5, 99]) {
 
   // The tablets.
   const tablets = tabletsIn(gen);
-  ok(`${seed}: nine tablets, the traveller's first`, tablets.length === 9 && tablets[0].id === 'traveller' && new Set(tablets.map((t) => t.id)).size === 9);
+  ok(`${seed}: twelve tablets, the traveller's first`, tablets.length === 12 && tablets[0].id === 'traveller' && new Set(tablets.map((t) => t.id)).size === 12);
   for (const t of tablets) {
     ok(`${seed}: ${t.id} stands where it is said to`, isTablet(world.getBlock(t.x, t.y, t.z)) && tabletAt(gen, t.x, t.y, t.z)?.id === t.id, world.getBlock(t.x, t.y, t.z));
-    ok(`${seed}: ${t.id} has open air over it`, world.getBlock(t.x, t.y + 1, t.z) === 0 && world.getBlock(t.x, t.y + 4, t.z) === 0);
+    ok(`${seed}: ${t.id} has open air over it`, world.getBlock(t.x, t.y + 1, t.z) === 0 && (t.floor == null && t.id !== 'traveller' || world.getBlock(t.x, t.y + 4, t.z) === 0));
   }
   const lt = libraryTablet(gen);
   ok(`${seed}: the traveller's is the library's`, lt.x === tablets[0].x && lt.y === tablets[0].y && lt.z === tablets[0].z);

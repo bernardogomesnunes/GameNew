@@ -21,8 +21,8 @@ import { LICHEN_STONE, SUNSTONE_ORE, NIGHTSTONE_ORE } from '../config/blocks.js'
  * from before keeps its rock until its player opens it.
  */
 
-/** What a new world is made with: 1 the caves, 2 the library and the tablets too, 3 the abandoned mines. A world saved with a lower number gets the difference (see deepen.js). */
-export const DEPTHS = 3;
+/** What a new world is made with: 1 the caves, 2 the library and the tablets too, 3 the abandoned mines, 4 the goblin towns, 5 their vaults. A world saved with a lower number gets the difference (see deepen.js). */
+export const DEPTHS = 5;
 /** From one gallery's middle to the next, before each is nudged. */
 export const CELL = 128;
 const NUDGE = 12;

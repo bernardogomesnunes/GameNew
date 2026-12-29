@@ -118,6 +118,7 @@ Current item reference, generated from the item registry by `node scripts/update
 | Marble | Dress Stone into Marble at a Mason's Bench | 500 | — |
 | Gold Ingot | Smelted from gold ore at a foundry. A mine brings the ore up from its third level | 100 | — |
 | Gold Block | Four gold ingots at a Workbench | 500 | — |
+| Diamond Block | Four diamonds at a Workbench, or out of a goblin town's bunker, if you dare | 500 | — |
 | Iron Block | Four iron ingots at a Workbench | 500 | — |
 | Torch | A stick of oak with coal at its head. A quarry digs coal | 100 | — |
 | Plant Pot | Made at a Workbench from clay. Place it, then put a fruit seed in it | 20 | — |
@@ -224,6 +225,7 @@ Current item reference, generated from the item registry by `node scripts/update
 | Green Rug | Woven at the workshop, left undyed | 100 | — |
 | Red Glass | Fired from sand, tinted red | 500 | — |
 | Blue Glass | Fired from sand, tinted blue | 500 | — |
+| Goblin Key | Given by the keeper of the book in a goblin town, for their lost ledger and five Zing. It opens one vault | 1 | — |
 | Lost Ledger | In the last chest of the old mine nearest your land, down in the great caves. A goblin family's name is on the cover, with 212 years of sums inside | 1 | — |
 | Iron Ingot | Smelted at a foundry | 100 | — |
 | Copper Ingot | Smelted at a foundry | 100 | — |
@@ -269,6 +271,14 @@ Current item reference, generated from the item registry by `node scripts/update
 | Bookcase | Made at a workbench from planks and leather | 500 | — |
 | Secret Lever | Made at a workbench from a bookcase and copper | 20 | A bookcase whose red book is a lever |
 | Teleport Pad | Iris sells it for amber in the Future, or make it at an engineering centre once you have read the Archive | 10 | Set down two and step from one to the other |
+| Counting Desk | Made at a workbench once you have found a goblin town | 100 | — |
+| Coin Scales | Made at a workbench once you have found a goblin town | 100 | — |
+| Chain Lamp | Made at a workbench once you have found a goblin town | 100 | — |
+| Gear Clock | Made at a workbench once you have found a goblin town | 100 | — |
+| Iron Bed | Made at a workbench once you have found a goblin town | 100 | — |
+| Ledger Shelf | Made at a workbench once you have found a goblin town | 100 | — |
+| Strongbox | Made at a workbench once you have found a goblin town | 100 | — |
+| Brass Door | Made at a workbench once you have found a goblin town | 100 | — |
 | Training Target | Made at a workbench from planks and string. Hit it with the wand for Magic points; the wizard puts three by his hut | 10 | — |
 | White Table | Built at the workshop — in white wood — keep a Carpentry Saw in your bag | 100 | — |
 | White Chair | Built at the workshop — in white wood — keep a Carpentry Saw in your bag | 100 | — |
@@ -390,6 +400,7 @@ Current item reference, generated from the item registry by `node scripts/update
 | Chalk line | Crafted at the bench | 1 | Mirroring what you place |
 | Cart | Built from planks and wood | 1 | Carrying forty slots on a horse |
 | Helix | Built at an engineering centre from iron, glass and planks | 1 | Set it down and fly it |
+| Mining Drill | The first lies in a goblin vault. After that, built at an engineering centre | 1 | Set it down, feed it coal, and it digs a tunnel by itself |
 | Storage Remote | Hold and tap or right click to browse this world’s stores from anywhere — reusable | 1 | — |
 | Rope | String and hide, twisted at a Workbench | 100 | Place on a wild dinosaur to rope it |
 | Dinosaur Whistle | Carved from hide and string | 1 | Place to call your dinosaurs to follow — or to stay |

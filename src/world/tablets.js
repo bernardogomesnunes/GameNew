@@ -1,6 +1,9 @@
 import { hash01 } from './ChunkGen.js';
 import { galleryAt } from './theDeep.js';
 import { LIBRARY_DEPTHS, libraryTablet } from './library.js';
+import { mineOf, mineTablet } from './deepMines.js';
+import { townOf, townTablet } from './goblinTown.js';
+import { VAULT_DEPTHS, vaultOf, vaultTablet } from './vault.js';
 import { TABLETS } from '../config/tablets.js';
 import { TABLET, turned } from '../config/blocks.js';
 
@@ -8,7 +11,8 @@ import { TABLET, turned } from '../config/blocks.js';
  * Where the tablets stand (UNDER-3): the traveller's in the library, and one
  * in the middle of each gallery round it, on an island of its own with four
  * broken pillars. The islands reach over the lakes, so each can be seen from
- * the mouth you come in by.
+ * the mouth you come in by. The last three are the goblins': in the mine that
+ * holds their ledger, on their quay, and in their vault.
  */
 const AROUND = [[1, 0], [0, 1], [-1, 0], [0, -1], [1, 1], [-1, 1], [-1, -1], [1, -1]];
 const GREY_STONE = 238, DARK_BRICK = 157, CALCADA = 210, DARK_PILLAR = 167, MOSS = 22, STONE_STAIRS = 29, AIR = 0;
@@ -26,6 +30,13 @@ export function tabletsIn(gen) {
     const g = galleryAt(gen, gx, gz);
     if (g) list.push({ id: TABLETS[i + 1].id, x: g.x, y: g.floor + 2, z: g.z, floor: g.floor });
   });
+  // UNDER-8: three more, where the goblins put them. Those are written by the places they stand in.
+  if (gen.depths >= VAULT_DEPTHS) {
+    const mine = mineOf(gen, 0, 0), town = townOf(gen, 0, 0), vault = vaultOf(gen, 0, 0);
+    if (mine) list.push({ id: 'walk', ...mineTablet(mine) });
+    if (town) list.push({ id: 'door', ...townTablet(town) });
+    if (vault) list.push({ id: 'digger', ...vaultTablet(vault) });
+  }
   gen._tablets = { x: centreX, z: centreZ, depths: gen.depths, list };
   return list;
 }

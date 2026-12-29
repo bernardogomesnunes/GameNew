@@ -642,6 +642,10 @@ export class PlayerController {
         }
       }
     }
+    // UNDER-7: machines are solid too, wherever between the blocks they stand (game/GameDrill.js).
+    for (const b of this.world.bulks ?? []) {
+      if (x + HALF_WIDTH > b.minX && x - HALF_WIDTH < b.maxX && z + HALF_WIDTH > b.minZ && z - HALF_WIDTH < b.maxZ && y + tall > b.minY && y < b.maxY) hits.push(b);
+    }
     return hits;
   }
 

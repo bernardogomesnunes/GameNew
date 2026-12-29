@@ -34,6 +34,18 @@ export const SECRETS = [
     check: (c) => !!c.duilt?.tablets?.includes('traveller'),
   },
   {
+    id: 's_town', name: 'Hats first', icon: '🎩', xpReward: 300,
+    hint: 'There are lights in the wall of the great cave.',
+    description: 'Find a goblin town.',
+    check: (c) => (c.duilt?.townsFound?.length ?? 0) > 0,
+  },
+  {
+    id: 's_vault', name: 'What the key was for', icon: '🗝️', xpReward: 500,
+    hint: 'The goblins keep something behind a round brass door.',
+    description: 'Open a goblin vault.',
+    check: (c) => (c.duilt?.vaultsOpened ?? 0) > 0,
+  },
+  {
     id: 's_tablets', name: 'Every last word', icon: '🪨', xpReward: 400,
     hint: 'Somebody left messages in the great caves.',
     description: 'Read every tablet in the caves round the library.',

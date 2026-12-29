@@ -5716,6 +5716,36 @@ Two hundred and twelve years	Duzentos e doze anos	Doscientos doce años	config/m
 It is all in the same small hand: bricks out, bread in, a lamp lent, a lamp returned. The last page asks who has the book. Somebody down here has been looking for this.	Está tudo na mesma letra miúda: tijolos que saem, pão que entra, um candeeiro emprestado, um candeeiro devolvido. A última página pergunta quem tem o livro. Alguém cá em baixo anda à procura disto.	Todo está en la misma letra pequeña: ladrillos que salen, pan que entra, una lámpara prestada, una lámpara devuelta. La última página pregunta quién tiene el libro. Alguien aquí abajo lo ha estado buscando.	config/moments.js
 The last shift's chest	O baú do último turno	El cofre del último turno	duilt/Loot.js
 A ledger, wrapped in oilcloth	Um livro de contas, embrulhado em oleado	Un libro de cuentas, envuelto en hule	duilt/Loot.js
+a goblin miner	um duende mineiro	un duende minero	config/wanderers.js
+a goblin miner, counting under their breath	um duende mineiro, a contar baixinho	un duende minero, contando en voz baja	config/wanderers.js
+a goblin keeper	um duende guarda-livros	un duende contable	config/wanderers.js
+a goblin keeper, minding the lamps and the ledger	um duende guarda-livros, a tratar dos candeeiros e do livro de contas	un duende contable, al cuidado de las lámparas y del libro de cuentas	config/wanderers.js
+a goblin guard	um duende guarda	un duende guardia	config/wanderers.js
+a goblin guard, under a cooking pot and behind its lid	um duende guarda, debaixo de uma panela e atrás da tampa	un duende guardia, bajo una olla y tras su tapa	config/wanderers.js
+a goblin guard, after you now. Hit to fight	um duende guarda, que agora vem atrás de ti. Bate para lutar	un duende guardia, que ahora va a por ti. Golpea para luchar	config/wanderers.js
+the goblin chief	o chefe dos duendes	el jefe de los duendes	config/wanderers.js
+the oldest goblin here, with a key for every door	o duende mais velho daqui, com uma chave para cada porta	el duende más viejo de aquí, con una llave para cada puerta	config/wanderers.js
+The goblins beat you	Os duendes venceram-te	Los duendes te han vencido	game/GameWar.js
+Snaggle	Snaggle	Snaggle	config/wanderers.js
+Brickle	Brickle	Brickle	config/wanderers.js
+Tallow	Tallow	Tallow	config/wanderers.js
+Grizzet	Grizzet	Grizzet	config/wanderers.js
+Nubbin	Nubbin	Nubbin	config/wanderers.js
+Sootkin	Sootkin	Sootkin	config/wanderers.js
+Clinker	Clinker	Clinker	config/wanderers.js
+Mudge	Mudge	Mudge	config/wanderers.js
+Tuppet	Tuppet	Tuppet	config/wanderers.js
+Wick	Wick	Wick	config/wanderers.js
+Fettle	Fettle	Fettle	config/wanderers.js
+Gribble	Gribble	Gribble	config/wanderers.js
+Hobnail	Hobnail	Hobnail	config/wanderers.js
+Scuttle	Scuttle	Scuttle	config/wanderers.js
+Trudge	Trudge	Trudge	config/wanderers.js
+Pebbin	Pebbin	Pebbin	config/wanderers.js
+Smudge	Smudge	Smudge	config/wanderers.js
+Rattle	Rattle	Rattle	config/wanderers.js
+Cobbin	Cobbin	Cobbin	config/wanderers.js
+Dregs	Dregs	Dregs	config/wanderers.js
 You found the Sky Plains	Encontraste as Planícies do Céu	Has encontrado las Llanuras del Cielo	Game.js
 A chain hangs from the lowest rock. Use the gold lift at its foot to ride up	Uma corrente pende da rocha mais baixa. Usa o elevador dourado na sua base para subir	Una cadena cuelga de la roca más baja. Usa el elevador dorado de su base para subir	Game.js
 Cloud Boots	Botas de Nuvem	Botas de Nube	config/armour.js
@@ -5758,3 +5788,178 @@ It means a heavy blow. Step back or dodge it, and hit them while they catch thei
 Break, hit, shoot, eat. In a fight, hold it and let go to hit hard	Partir, bater, disparar, comer. Numa luta, mantém e larga para bater com força	Romper, golpear, disparar, comer. En una pelea, mantén y suelta para golpear fuerte	game/Gamepad.js
 Place, open, talk. In a fight, hold it to guard with your shield	Colocar, abrir, falar. Numa luta, mantém para te defenderes com o escudo	Colocar, abrir, hablar. En una pelea, mantén para cubrirte con el escudo	game/Gamepad.js
 The action offered above the hotbar, or your special move when it is ready	A ação mostrada acima da barra, ou o golpe especial quando está pronto	La acción que aparece sobre la barra, o tu golpe especial cuando está listo	game/Gamepad.js
+Counting Desk	Secretária de Contas	Mesa de Cuentas	config/items.js
+Coin Scales	Balança de Moedas	Balanza de Monedas	config/items.js
+Chain Lamp	Candeeiro de Corrente	Lámpara de Cadena	config/items.js
+Gear Clock	Relógio de Engrenagens	Reloj de Engranajes	config/items.js
+Iron Bed	Cama de Ferro	Cama de Hierro	config/items.js
+Ledger Shelf	Estante de Livros de Contas	Estante de Libros de Cuentas	config/items.js
+Strongbox	Cofre	Caja Fuerte	config/items.js
+Brass Door	Porta de Latão	Puerta de Latón	config/items.js
+Open Brass Door	Porta de Latão Aberta	Puerta de Latón Abierta	config/items.js
+Made at a workbench once you have found a goblin town	Feito numa bancada de trabalho depois de encontrares uma cidade dos duendes	Se hace en un banco de trabajo cuando ya has encontrado una ciudad de los duendes	config/items.js
+Find a goblin town in the great caves	Encontra uma cidade dos duendes nas grandes grutas	Encuentra una ciudad de los duendes en las grandes cuevas	duilt/DuiltGame.js
+Brick piers, a plank top and a rack for papers. The ledger is open and the coins are in piles.	Pés de tijolo, tampo de tábuas e um cacifo para papéis. O livro de contas está aberto e as moedas estão em pilhas.	Patas de ladrillo, tablero de tablones y un casillero para papeles. El libro de cuentas está abierto y las monedas están en pilas.	config/recipes.js
+A brass balance. The gold goes in one pan, the weights in the other.	Uma balança de latão. O ouro vai num prato e os pesos no outro.	Una balanza de latón. El oro va en un plato y las pesas en el otro.	config/recipes.js
+Hangs from a ceiling on its own chain and lights the room under it.	Pende do teto na sua própria corrente e ilumina a sala por baixo.	Cuelga del techo de su propia cadena e ilumina la sala de abajo.	config/recipes.js
+A dial over three brass wheels, in an open case. Put it with its back to a wall.	Um mostrador por cima de três rodas de latão, numa caixa aberta. Põe-no de costas para uma parede.	Una esfera sobre tres ruedas de latón, en una caja abierta. Ponlo de espaldas a una pared.	config/recipes.js
+A short bed on an iron frame, with a patchwork quilt. You sleep in it as in any bed.	Uma cama curta com armação de ferro e uma manta de retalhos. Dormes nela como em qualquer cama.	Una cama corta con armazón de hierro y una colcha de retales. Se duerme en ella como en cualquier cama.	config/recipes.js
+Five boards of account books, taller than you.	Cinco prateleiras de livros de contas, mais altas do que tu.	Cinco baldas de libros de cuentas, más altas que tú.	config/recipes.js
+An iron chest with a lock as big as a hand. It holds as much as a chest does.	Um baú de ferro com uma fechadura do tamanho de uma mão. Leva tanto como um baú.	Un cofre de hierro con una cerradura tan grande como una mano. Guarda lo mismo que un cofre.	config/recipes.js
+Two blocks tall, riveted, with a round window. Place opens and shuts it.	Dois blocos de altura, com rebites e uma janela redonda. Colocar abre-a e fecha-a.	Dos bloques de alto, con remaches y una ventana redonda. Colocar la abre y la cierra.	config/recipes.js
+{0}, a goblin miner	{0}, um duende mineiro	{0}, un duende minero	Game.js
+{0}, on the gate	{0}, de guarda ao portão	{0}, de guardia en la puerta	Game.js
+{0}, who keeps the book	{0}, que guarda o livro	{0}, que guarda el libro	Game.js
+Vault Plate	Placa da Casa-Forte	Placa de la Cámara	config/blocks.js
+Vault Door	Porta da Casa-Forte	Puerta de la Cámara	config/blocks.js
+Diamond Block	Bloco de Diamante	Bloque de Diamante	config/items.js
+Four diamonds at a Workbench, or out of a goblin town's bunker, if you dare	Quatro diamantes numa Bancada, ou do bunker de uma cidade de duendes, se tiveres coragem	Cuatro diamantes en un Banco de trabajo, o del búnker de una ciudad de duendes, si te atreves	config/items.js
+Goblin Key	Chave dos Duendes	Llave de los Duendes	config/items.js
+Given by the keeper of the book in a goblin town, for their lost ledger and five Zing. It opens one vault	Dada por quem guarda o livro numa cidade de duendes, em troca do livro de contas perdido e de cinco Zing. Abre uma casa-forte	La da quien guarda el libro en una ciudad de duendes, a cambio de su libro de cuentas perdido y cinco Zing. Abre una cámara	config/items.js
+The people in the wall	A gente da parede	La gente de la pared	config/lore.js
+Somebody has lit lamps over the black water, down in the great caves. A messenger may know who, from Age 5.	Alguém acendeu candeeiros sobre a água negra, lá em baixo nas grandes grutas. Um mensageiro pode saber quem, a partir da Idade 5.	Alguien ha encendido faroles sobre el agua negra, abajo en las grandes cuevas. Un mensajero puede saber quién, desde la Edad 5.	config/lore.js
+The goblins came in through the rock, hats first, and never saw a reason to build a house when there was a wall. They dig, they bake bricks, and they lend each other lamps. What is in the bunker is theirs, and they count it twice a day.	Os duendes entraram pela rocha, de chapéu à frente, e nunca viram razão para fazer uma casa quando já havia uma parede. Cavam, cozem tijolos e emprestam candeeiros uns aos outros. O que está no bunker é deles, e contam-no duas vezes por dia.	Los duendes entraron por la roca, con el sombrero por delante, y nunca vieron razón para hacer una casa habiendo una pared. Cavan, cuecen ladrillos y se prestan faroles unos a otros. Lo que hay en el búnker es suyo, y lo cuentan dos veces al día.	config/lore.js
+The goblins at the markets come from a town cut into the wall of a cave. From the library's island a lamplit walk runs out over the lake to it.	Os duendes dos mercados vêm de uma cidade cavada na parede de uma gruta. Da ilha da biblioteca sai um passadiço iluminado, por cima do lago, até lá.	Los duendes de los mercados vienen de una ciudad excavada en la pared de una cueva. Desde la isla de la biblioteca sale una pasarela iluminada, sobre el lago, hasta allí.	config/lore.js
+Somebody lives in the wall	Alguém mora na parede	Alguien vive en la pared	config/moments.js
+You took the lights for stars, down where there are none. Then one of them opened, and a very small person leaned out and emptied a teapot into the lake.	Pensaste que as luzes eram estrelas, ali em baixo onde não há nenhuma. Depois uma delas abriu-se, e uma pessoa muito pequena debruçou-se e despejou um bule no lago.	Tomaste las luces por estrellas, allí abajo donde no hay ninguna. Entonces una de ellas se abrió, y una persona muy pequeña se asomó y vació una tetera en el lago.	config/moments.js
+A key with a hat on it	Uma chave com chapéu	Una llave con sombrero	config/moments.js
+The keeper counts the pages before he counts the Zing. Then he takes off his hat, and there is the key. It has been on his head for two hundred years.	O guardião conta as páginas antes de contar os Zing. Depois tira o chapéu, e lá está a chave. Esteve na cabeça dele durante duzentos anos.	El guardián cuenta las páginas antes de contar los Zing. Luego se quita el sombrero, y ahí está la llave. Ha estado sobre su cabeza doscientos años.	config/moments.js
+Seven blocks of brass	Sete blocos de latão	Siete bloques de latón	config/moments.js
+The key turns once. Somewhere behind the wall a weight lets go, and the door rolls away by itself, as if it had only been waiting to be asked.	A chave dá uma volta. Algures atrás da parede solta-se um peso, e a porta rola sozinha, como se só estivesse à espera que lhe pedissem.	La llave da una vuelta. En algún lugar tras la pared se suelta un peso, y la puerta rueda sola, como si solo esperara a que se lo pidieran.	config/moments.js
+The cave turns over	A gruta vira-se na cama	La cueva se da la vuelta	config/moments.js
+It starts in your knees. Then a wall you had walked past a dozen times opens like a door, and there is gold in it, and it is already thinking about closing.	Começa nos joelhos. Depois uma parede por onde passaste uma dúzia de vezes abre-se como uma porta, tem ouro lá dentro, e já está a pensar em fechar.	Empieza en las rodillas. Luego una pared por la que pasaste una docena de veces se abre como una puerta, tiene oro dentro, y ya está pensando en cerrarse.	config/moments.js
+Four diamonds, set as one block to build with.	Quatro diamantes, juntos num bloco para construir.	Cuatro diamantes, juntos en un bloque para construir.	config/recipes.js
+Diamonds	Diamantes	Diamantes	config/recipes.js
+A diamond block, back into its four diamonds.	Um bloco de diamante, de volta aos seus quatro diamantes.	Un bloque de diamante, de vuelta a sus cuatro diamantes.	config/recipes.js
+Hats first	De chapéu à frente	Con el sombrero por delante	config/secrets.js
+There are lights in the wall of the great cave.	Há luzes na parede da grande gruta.	Hay luces en la pared de la gran cueva.	config/secrets.js
+Find a goblin town.	Encontra uma cidade de duendes.	Encuentra una ciudad de duendes.	config/secrets.js
+What the key was for	Para que servia a chave	Para qué era la llave	config/secrets.js
+The goblins keep something behind a round brass door.	Os duendes guardam qualquer coisa atrás de uma porta redonda de latão.	Los duendes guardan algo tras una puerta redonda de latón.	config/secrets.js
+Open a goblin vault.	Abre uma casa-forte dos duendes.	Abre una cámara de los duendes.	config/secrets.js
+Pinned over the miners' table	Afixado por cima da mesa dos mineiros	Clavado sobre la mesa de los mineros	config/tablets.js
+Last shift. The seam is good but the quiet is not. We have left the book in the chest, since nobody will come back in here to steal it. Follow the lamps over the black water. The town is at the end of them, in the wall. Mind your heads.	Último turno. O veio é bom, mas o silêncio não. Deixámos o livro no baú, já que ninguém vai voltar aqui para o roubar. Sigam os candeeiros sobre a água negra. A cidade fica no fim deles, na parede. Cuidado com a cabeça.	Último turno. La veta es buena, pero el silencio no. Hemos dejado el libro en el cofre, ya que nadie volverá aquí a robarlo. Seguid los faroles sobre el agua negra. La ciudad está al final, en la pared. Cuidado con la cabeza.	config/tablets.js
+A goblin town is cut into the wall of the cave under your land. A lamplit walk goes to it from the library's island.	Há uma cidade de duendes cavada na parede da gruta por baixo da tua terra. Um passadiço iluminado vai até lá desde a ilha da biblioteca.	Hay una ciudad de duendes excavada en la pared de la cueva bajo tu tierra. Una pasarela iluminada va hasta ella desde la isla de la biblioteca.	config/tablets.js
+Notice, by order of the book	Aviso, por ordem do livro	Aviso, por orden del libro	config/tablets.js
+The round door is not a gate, a gong, or a table. It is not to be rolled for fun. There is one key and I am wearing it. If you want it, bring me something I have lost.	A porta redonda não é um portão, nem um gongo, nem uma mesa. Não é para rolar por brincadeira. Há uma chave e trago-a comigo. Se a queres, traz-me uma coisa que perdi.	La puerta redonda no es un portón, ni un gong, ni una mesa. No está para hacerla rodar por diversión. Hay una llave y la llevo puesta. Si la quieres, tráeme algo que he perdido.	config/tablets.js
+The keeper of the book gives a key for the lost ledger and five Zing. The vault is a little past the border of Age 8.	Quem guarda o livro dá uma chave pelo livro de contas perdido e cinco Zing. A casa-forte fica um pouco para lá da fronteira da Idade 8.	Quien guarda el libro da una llave por el libro de cuentas perdido y cinco Zing. La cámara está un poco más allá de la frontera de la Edad 8.	config/tablets.js
+About the machine	Sobre a máquina	Sobre la máquina	config/tablets.js
+It eats rock and it does not get bored. That is why it is in here. We let it run one night, and in the morning there was a tunnel to somebody's kitchen. It stops for walls now. Point it at nothing you like.	Come rocha e não se farta. É por isso que está aqui. Uma noite deixámo-la a trabalhar, e de manhã havia um túnel até à cozinha de alguém. Agora para nas paredes. Não a apontem a nada de que gostem.	Come roca y no se aburre. Por eso está aquí. Una noche la dejamos en marcha, y por la mañana había un túnel hasta la cocina de alguien. Ahora se para en las paredes. No la apuntéis a nada que os guste.	config/tablets.js
+A Mining Drill digs a tunnel by itself and keeps what it digs. It stops at anything somebody built.	Uma Escavadora de Túneis escava um túnel sozinha e guarda o que escava. Para em tudo o que alguém construiu.	Una Excavadora de Túneles cava un túnel sola y guarda lo que excava. Se para ante todo lo que alguien construyó.	config/tablets.js
+From Age 5, in a land with the great caves.	A partir da Idade 5, numa terra com as grandes grutas.	Desde la Edad 5, en una tierra con las grandes cuevas.	config/tales.js
+The goblins at your market send bricks home, you know. Home is under your land: follow the lamps over the black water.	Os duendes do teu mercado mandam tijolos para casa, sabias? A casa é por baixo da tua terra: segue os candeeiros sobre a água negra.	Los duendes de tu mercado mandan ladrillos a casa, ¿sabes? Su casa está bajo tu tierra: sigue los faroles sobre el agua negra.	config/tales.js
+Mind your head. No, higher. There.	Cuidado com a cabeça. Não, mais acima. Aí.	Cuidado con la cabeza. No, más arriba. Ahí.	config/talk.js
+We don't live in the cave. We live in the wall. The cave is where the weather is.	Não vivemos na gruta. Vivemos na parede. A gruta é onde faz mau tempo.	No vivimos en la cueva. Vivimos en la pared. La cueva es donde hace mal tiempo.	config/talk.js
+Grub up at your market is my cousin. Don't believe what he says stone costs.	O Grub, lá em cima no teu mercado, é meu primo. Não acredites no que ele diz que a pedra custa.	Grub, el de arriba en tu mercado, es mi primo. No te creas lo que dice que cuesta la piedra.	config/talk.js
+Every lamp down here is lent. You only ever lend a lamp.	Todos os candeeiros aqui em baixo são emprestados. Um candeeiro só se empresta.	Todos los faroles de aquí abajo son prestados. Un farol solo se presta.	config/talk.js
+Two bricks a day each. It adds up, if you start early enough. We started early.	Dois tijolos por dia cada um. Vai-se juntando, se começares cedo. Nós começámos cedo.	Dos ladrillos al día cada uno. Se va juntando, si empiezas pronto. Nosotros empezamos pronto.	config/talk.js
+You fell out of the sky? I fell out of a bunk once.	Caíste do céu? Eu uma vez caí de um beliche.	¿Te caíste del cielo? Yo una vez me caí de una litera.	config/talk.js
+Look at the bricks all you like. Looking is free.	Olha para os tijolos à vontade. Olhar é de graça.	Mira los ladrillos todo lo que quieras. Mirar es gratis.	config/talk.js
+Nothing grows down here. I had a Zing when I was forty. I still think about it.	Aqui em baixo não cresce nada. Comi um Zing quando tinha quarenta anos. Ainda penso nele.	Aquí abajo no crece nada. Me comí un Zing cuando tenía cuarenta años. Todavía pienso en él.	config/talk.js
+Hall's open. Bunker's open too, for looking. Hands in your pockets.	O salão está aberto. O bunker também, para ver. Mãos nos bolsos.	El salón está abierto. El búnker también, para mirar. Las manos en los bolsillos.	config/talk.js
+I counted those bricks this morning. I'll count them again tonight.	Contei aqueles tijolos hoje de manhã. Volto a contá-los à noite.	He contado esos ladrillos esta mañana. Los volveré a contar esta noche.	config/talk.js
+This lid has stopped a falling rock. It can stop you.	Esta tampa já parou uma pedra a cair. Também te pode parar a ti.	Esta tapa ha parado una roca cayendo. Puede pararte a ti.	config/talk.js
+Sit, if you can find a chair that fits. You are the one who built on our roof.	Senta-te, se encontrares uma cadeira que te sirva. És tu quem construiu no nosso telhado.	Siéntate, si encuentras una silla que te sirva. Tú construiste en nuestro tejado.	config/talk.js
+I kept a book. Two hundred and twelve years of who owes who. We lost it when the old mine closed.	Eu guardava um livro. Duzentos e doze anos de quem deve a quem. Perdemo-lo quando a mina velha fechou.	Yo guardaba un libro. Doscientos doce años de quién debe a quién. Lo perdimos cuando cerró la mina vieja.	config/talk.js
+The old mine is in the wall of the cave under your land. Nobody here will go back in. Too quiet.	A mina velha fica na parede da gruta por baixo da tua terra. Ninguém aqui lá volta. Silêncio a mais.	La mina vieja está en la pared de la cueva bajo tu tierra. Nadie de aquí vuelve a entrar. Demasiado silencio.	config/talk.js
+A town without its book is just some people in a wall.	Uma cidade sem o seu livro é só gente numa parede.	Una ciudad sin su libro es solo gente en una pared.	config/talk.js
+Whoever finds that book can ask me for something. I mean that.	Quem encontrar esse livro pode pedir-me uma coisa. Estou a falar a sério.	Quien encuentre ese libro puede pedirme algo. Lo digo en serio.	config/talk.js
+Lamps, bricks and dug things	Candeeiros, tijolos e coisas da terra	Faroles, ladrillos y cosas de la tierra	config/traders.js
+Somebody lives in the rock deep under this spot. Dig your mine a little way off.	Alguém mora na rocha, bem fundo por baixo deste sítio. Escava a tua mina um pouco ao lado.	Alguien vive en la roca, muy por debajo de este sitio. Excava tu mina un poco más allá.	duilt/DuiltGame.js
+The vault: armour	A casa-forte: armaduras	La cámara: armaduras	duilt/Loot.js
+The vault: weapons	A casa-forte: armas	La cámara: armas	duilt/Loot.js
+The vault: tools	A casa-forte: ferramentas	La cámara: herramientas	duilt/Loot.js
+The goblins' savings	As poupanças dos duendes	Los ahorros de los duendes	duilt/Loot.js
+A goblin town	Uma cidade de duendes	Una ciudad de duendes	game/GameTown.js
+Another goblin town	Outra cidade de duendes	Otra ciudad de duendes	game/GameTown.js
+You have seen how they live. Eight pieces of goblin furniture can be made at home now.	Viste como eles vivem. Já podes fazer em casa oito peças de mobília dos duendes.	Has visto cómo viven. Ya puedes hacer en casa ocho muebles de los duendes.	game/GameTown.js
+More doors, more lamps, the same small people.	Mais portas, mais candeeiros, a mesma gente pequena.	Más puertas, más faroles, la misma gente pequeña.	game/GameTown.js
+That was theirs. The guards are after you, and nobody here will trade until you have been away	Aquilo era deles. Os guardas vêm atrás de ti, e ninguém aqui faz trocas até te teres ido embora	Eso era suyo. Los guardias van a por ti, y nadie aquí comerciará hasta que te hayas ido un tiempo	game/GameTown.js
+That is our book. That is the book! Now bring me five Zing to drink its health, and you can ask me for something. You have {0}.	É o nosso livro. É mesmo o livro! Agora traz-me cinco Zing para bebermos à saúde dele, e podes pedir-me uma coisa. Tens {0}.	Ese es nuestro libro. ¡Es el libro! Ahora tráeme cinco Zing para brindar por él, y podrás pedirme algo. Tienes {0}.	game/GameVault.js
+One key, one vault. There are more vaults, further out. Twenty Zing and two diamond blocks, and I will cut you another.	Uma chave, uma casa-forte. Há mais casas-fortes, mais longe. Vinte Zing e dois blocos de diamante, e faço-te outra.	Una llave, una cámara. Hay más cámaras, más lejos. Veinte Zing y dos bloques de diamante, y te hago otra.	game/GameVault.js
+Give back the ledger?	Devolver o livro de contas?	¿Devolver el libro de cuentas?	game/GameVault.js
+The keeper reads the first page twice, and then the last one. The town wants its book, and five Zing to drink its health. For that there is a key.	O guardião lê a primeira página duas vezes, e depois a última. A cidade quer o seu livro, e cinco Zing para beber à saúde dele. Em troca há uma chave.	El guardián lee la primera página dos veces, y luego la última. La ciudad quiere su libro, y cinco Zing para brindar por él. A cambio hay una llave.	game/GameVault.js
+Give the ledger and 5 Zing	Dar o livro e 5 Zing	Dar el libro y 5 Zing	game/GameVault.js
+Another key?	Outra chave?	¿Otra llave?	game/GameVault.js
+The keeper can cut one more key, for 20 Zing and 2 diamond blocks. One key opens one vault.	O guardião pode fazer mais uma chave, por 20 Zing e 2 blocos de diamante. Uma chave abre uma casa-forte.	El guardián puede hacer una llave más, por 20 Zing y 2 bloques de diamante. Una llave abre una cámara.	game/GameVault.js
+Pay for the key	Pagar a chave	Pagar la llave	game/GameVault.js
+A goblin key	Uma chave dos duendes	Una llave de los duendes	game/GameVault.js
+It opens one vault	Abre uma casa-forte	Abre una cámara	game/GameVault.js
+Goblin vault	Casa-forte dos duendes	Cámara de los duendes	game/GameVault.js
+Only the host can open it	Só o anfitrião a pode abrir	Solo el anfitrión puede abrirla	game/GameVault.js
+It does not move	Não se mexe	No se mueve	game/GameVault.js
+Every key opens one vault. The keeper of the book in a goblin town can cut another.	Cada chave abre uma casa-forte. Quem guarda o livro numa cidade de duendes pode fazer outra.	Cada llave abre una cámara. Quien guarda el libro en una ciudad de duendes puede hacer otra.	game/GameVault.js
+A round brass door, and a keyhole under the wheel. Goblins made this. One of them must have the key.	Uma porta redonda de latão, com uma fechadura por baixo da roda. Foram duendes que a fizeram. Um deles deve ter a chave.	Una puerta redonda de latón, con una cerradura bajo la rueda. La hicieron duendes. Uno de ellos tendrá la llave.	game/GameVault.js
+The crack is closing	A fenda está a fechar	La grieta se está cerrando	game/GameTremor.js
+{0} seconds, and then it is rock again.	{0} segundos, e volta a ser rocha.	{0} segundos, y vuelve a ser roca.	game/GameTremor.js
+The ground shakes	O chão treme	El suelo tiembla	game/GameTremor.js
+The vault is in a cave wall {0} blocks {1} of the middle of your land. It is marked on your map.	A casa-forte fica na parede de uma gruta, {0} blocos a {1} do centro da tua terra. Está marcada no teu mapa.	La cámara está en la pared de una cueva, {0} bloques al {1} del centro de tu tierra. Está marcada en tu mapa.	game/GameVault.js
+The vault is in a cave wall {0} blocks {1} of the middle of your land.	A casa-forte fica na parede de uma gruta, {0} blocos a {1} do centro da tua terra.	La cámara está en la pared de una cueva, {0} bloques al {1} del centro de tu tierra.	game/GameVault.js
+A wall has split open {0} blocks to the {1}. There is a rich seam in it, for four minutes.	Abriu-se uma parede {0} blocos a {1}. Tem um veio rico lá dentro, durante quatro minutos.	Se ha abierto una pared {0} bloques al {1}. Tiene una veta rica dentro, durante cuatro minutos.	game/GameTremor.js
+Mining Drill	Escavadora de Túneis	Excavadora de Túneles	config/items.js
+The first lies in a goblin vault. After that, built at an engineering centre	A primeira está numa casa-forte dos duendes. Depois disso, constrói-se num centro de engenharia	La primera está en una cámara de los duendes. Después, se construye en un centro de ingeniería	config/items.js
+Set it down, feed it coal, and it digs a tunnel by itself	Pousa-a, dá-lhe carvão, e ela escava um túnel sozinha	Colócala, dale carbón, y cava un túnel ella sola	config/items.js
+Digs a tunnel straight ahead and keeps what it digs.	Escava um túnel em frente e guarda o que escava.	Cava un túnel recto y guarda lo que cava.	config/panels.js
+Set it down, put coal in and press Start: it digs a tunnel 5, 7 or 10 blocks wide and keeps what it digs. It stops at buildings, old places, water, lava and your border.	Pousa-a, põe carvão e carrega em Começar: escava um túnel de 5, 7 ou 10 blocos de largura e guarda o que escava. Para em edifícios, lugares antigos, água, lava e na tua fronteira.	Colócala, echa carbón y pulsa Empezar: cava un túnel de 5, 7 o 10 bloques de ancho y guarda lo que cava. Se para ante edificios, lugares antiguos, agua, lava y en tu frontera.	config/recipes.js
+{0} is ahead	À frente: {0}	Delante: {0}	duilt/Drills.js
+A building you planned is ahead	À frente há um edifício que planeaste	Delante hay un edificio que planeaste	duilt/Drills.js
+Something you built is ahead	À frente há algo que construíste	Delante hay algo que construiste	duilt/Drills.js
+Another Mining Drill is ahead	À frente há outra Escavadora de Túneis	Delante hay otra Excavadora de Túneles	duilt/Drills.js
+The edge of your land is ahead	À frente está o limite da tua terra	Delante está el límite de tu tierra	duilt/Drills.js
+Water is ahead	Há água à frente	Hay agua delante	duilt/Drills.js
+Lava is ahead	Há lava à frente	Hay lava delante	duilt/Drills.js
+It cannot cut the rock ahead	Não consegue cortar a rocha à frente	No puede cortar la roca de delante	duilt/Drills.js
+This is the bottom of the world	Isto é o fundo do mundo	Este es el fondo del mundo	duilt/Drills.js
+This is the top of the world	Isto é o topo do mundo	Este es el techo del mundo	duilt/Drills.js
+There is nothing under it ahead	À frente não há chão que a segure	Delante no hay suelo que la sostenga	duilt/Drills.js
+Its store is full	O depósito está cheio	Su depósito está lleno	duilt/Drills.js
+It is out of coal	Ficou sem carvão	Se quedó sin carbón	duilt/Drills.js
+A building	Um edifício	Un edificio	duilt/Drills.js
+Nobody up here knows how it is made. Find the first one, deep under the ground	Ninguém cá em cima sabe como se faz. Encontra a primeira, bem debaixo da terra	Nadie aquí arriba sabe cómo se hace. Encuentra la primera, muy bajo tierra	duilt/DuiltGame.js
+{0} drills is the most one world holds.	Um mundo leva no máximo {0} escavadoras.	Un mundo admite como máximo {0} excavadoras.	duilt/DuiltGame.js
+You have no Mining Drill.	Não tens nenhuma Escavadora de Túneis.	No tienes ninguna Excavadora de Túneles.	duilt/DuiltGame.js
+Your bag has no room for it and what is in its store.	A tua mochila não tem espaço para ela e para o que está no depósito.	Tu mochila no tiene sitio para ella y lo que hay en su depósito.	duilt/DuiltGame.js
+Only the host can work the drill	Só o anfitrião pode usar a escavadora	Solo el anfitrión puede usar la excavadora	game/GameDrill.js
+It needs 3 by 3 blocks of level ground, open 2 blocks up.	Precisa de 3 por 3 blocos de chão plano, com 2 blocos livres por cima.	Necesita 3 por 3 bloques de suelo llano, con 2 bloques libres encima.	game/GameDrill.js
+No drill set down	Nenhuma escavadora pousada	Ninguna excavadora colocada	game/GameDrill.js
+Mining Drill set down	Escavadora de Túneis pousada	Excavadora de Túneles colocada	game/GameDrill.js
+Place on it for its panel: coal, tunnel size and Start. Hold Break to pick it up.	Usa Colocar nela para abrir o painel: carvão, tamanho do túnel e Começar. Mantém Partir para a recolher.	Usa Colocar en ella para abrir su panel: carbón, tamaño del túnel y Empezar. Mantén Romper para recogerla.	game/GameDrill.js
+No room for it here	Aqui não cabe	Aquí no cabe	game/GameDrill.js
+It works on your own land only.	Só trabalha na tua terra.	Solo trabaja en tu tierra.	game/GameDrill.js
+A building stands here.	Há aqui um edifício.	Aquí hay un edificio.	game/GameDrill.js
+{0} coal in the drill	{0} de carvão na escavadora	{0} de carbón en la excavadora	game/GameDrill.js
+Good for {0} blocks.	Chega para {0} blocos.	Alcanza para {0} bloques.	game/GameDrill.js
+Its coal slot is full	O espaço do carvão está cheio	Su hueco del carbón está lleno	game/GameDrill.js
+Mining Drill picked up	Escavadora de Túneis recolhida	Excavadora de Túneles recogida	game/GameDrill.js
+It is back in your bag, with its coal and what it dug.	Está outra vez na tua mochila, com o carvão e o que escavou.	Vuelve a estar en tu mochila, con su carbón y lo que cavó.	game/GameDrill.js
+The drill does not start	A escavadora não arranca	La excavadora no arranca	game/GameDrill.js
+It waits until you are nearer.	Espera até estares mais perto.	Espera hasta que estés más cerca.	game/GameDrill.js
+You are in its way.	Estás no caminho dela.	Estás en su camino.	game/GameDrill.js
+Rolling on through open air.	Avança por espaço aberto.	Avanza por espacio abierto.	game/GameDrill.js
+Digging. {0} s to the next step.	A escavar. Faltam {0} s para o próximo passo.	Cavando. Faltan {0} s para el próximo paso.	game/GameDrill.js
+Stopped: {0}.	Parada: {0}.	Parada: {0}.	game/GameDrill.js
+Stopped. It goes on where it left off.	Parada. Continua de onde ficou.	Parada. Sigue donde lo dejó.	game/GameDrill.js
+Ready.	Pronta.	Lista.	game/GameDrill.js
+Place to put coal in · good for {0} blocks	Colocar para pôr carvão · chega para {0} blocos	Colocar para echar carbón · alcanza para {0} bloques	game/GameDrill.js
+{0} · Place to open · hold Break to pick up	{0} · Colocar para abrir · mantém Partir para recolher	{0} · Colocar para abrir · mantén Romper para recoger	game/GameDrill.js
+The Mining Drill stopped	A Escavadora de Túneis parou	La Excavadora de Túneles se paró	game/GameDrill.js
+Tunnel	Túnel	Túnel	ui/DuiltUI.js
+Tunnel size	Tamanho do túnel	Tamaño del túnel	ui/DuiltUI.js
+Turn left	Virar à esquerda	Girar a la izquierda	ui/DuiltUI.js
+Turn right	Virar à direita	Girar a la derecha	ui/DuiltUI.js
+1 coal clears {0} blocks	1 carvão limpa {0} blocos	1 carbón despeja {0} bloques	ui/DuiltUI.js
+Fill it up	Encher	Llenar	ui/DuiltUI.js
+What it dug	O que escavou	Lo que cavó	ui/DuiltUI.js
+{0} of {1} free	{0} de {1} livres	{0} de {1} libres	ui/DuiltUI.js
+Take all	Tirar tudo	Sacar todo	ui/DuiltUI.js
+Pick it up	Recolher	Recoger	ui/DuiltUI.js
+Stop	Parar	Parar	ui/DuiltUI.js
+{0} s a step	{0} s por passo	{0} s por paso	ui/DuiltUI.js
+Coal slot	Espaço do carvão	Hueco del carbón	ui/DuiltUI.js
+Good for {0} blocks	Chega para {0} blocos	Alcanza para {0} bloques	ui/DuiltUI.js
+No coal in it	Sem carvão	Sin carbón	ui/DuiltUI.js
+Put in {0}	Pôr {0}	Echar {0}	ui/DuiltUI.js
+Put in 10	Pôr 10	Echar 10	ui/DuiltUI.js
+The old library	A biblioteca antiga	La biblioteca antigua	world/oldPlaces.js
+A tablet	Uma tábua	Una tablilla	world/oldPlaces.js
+An old place	Um lugar antigo	Un lugar antiguo	world/oldPlaces.js

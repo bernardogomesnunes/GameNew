@@ -10,12 +10,12 @@
 
 const of = (...ids) => new Set(ids);
 /** What each model carries in its right hand (tools/mobs/people.py). */
-const SWORD = of('soldier', 'footman', 'swordsman', 'bandit', 'rival_soldier', 'warrior', 'king', 'warlord', 'sky_king', 'dark_god', 'shade');
+const SWORD = of('soldier', 'footman', 'swordsman', 'bandit', 'rival_soldier', 'warrior', 'king', 'warlord', 'sky_king', 'dark_god', 'shade', 'goblin_miner', 'goblin_miner_1', 'goblin_guard');
 const SPEAR = of('shield_guard', 'city_guard', 'rival_guard', 'guard', 'sky_guard', 'royal_guard', 'seraph', 'sky_warrior');
-const STAFF = of('hermit', 'white_god', 'explorer');
+const STAFF = of('hermit', 'white_god', 'explorer', 'goblin_chief');
 const BOW = of('archer', 'bowman', 'tribe', 'stone_archer');
-const SHIELD = of('soldier', 'swordsman', 'shield_guard', 'city_guard', 'rival_guard', 'guard', 'sky_warrior');
-const ROBED = of('hermit', 'merchant', 'sky_king', 'white_god', 'dark_god', 'shade');
+const SHIELD = of('soldier', 'swordsman', 'shield_guard', 'city_guard', 'rival_guard', 'guard', 'sky_warrior', 'goblin_guard', 'goblin_keeper'); // the keeper holds up an abacus
+const ROBED = of('hermit', 'merchant', 'sky_king', 'white_god', 'dark_god', 'shade', 'goblin_chief');
 const WINGED = of('seraph', 'sky_warrior');
 /** Work that is a swing of the tool; the rest is carried. */
 const CHOPS = of('axe', 'hoe', 'pick', 'hammer', 'tongs');

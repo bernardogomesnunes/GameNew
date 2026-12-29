@@ -26,7 +26,7 @@ const BY_GLYPH = {
   rug: 'cloth', banner: 'cloth', tent: 'cloth', bed: 'cloth', dummy: 'cloth',
 };
 /** A few by name, where a glyph is shared with something that sounds different. */
-const BY_NAME = { Gravel: 'gravel', 'Gold Ore': 'stone', Lava: 'lava', 'Flowing Lava': 'lava' };
+const BY_NAME = { 'Coin Scales': 'metal', 'Iron Bed': 'metal', Strongbox: 'metal', 'Brass Door': 'metal', Gravel: 'gravel', 'Gold Ore': 'stone', Lava: 'lava', 'Flowing Lava': 'lava' };
 /** And the rest by what it is made of. */
 const BY_MATERIAL = { stone: 'stone', wood: 'wood', dirt: 'dirt', plant: 'plant' };
 
@@ -59,7 +59,8 @@ export const ACTION_SOUNDS = {
   gong: 'gong', rumble: 'rumble', boom: 'boom', catapult: 'catapult', chain: 'chain', lift: 'lift',
   doorOpen: 'doorOpen', doorClose: 'doorClose', gateOpen: 'gateOpen', gateClose: 'gateClose',
   trapdoor: 'trapdoor', chest: 'chest',
-  stoneSlide: 'stoneSlide', stoneStuck: 'stoneStuck', lever: 'lever',
+  stoneSlide: 'stoneSlide', stoneStuck: 'stoneStuck', vaultDoor: 'vaultDoor', lever: 'lever',
+  drillEngine: 'drillEngine', drillCut: 'drillCut', drillOre: 'drillOre', drillStart: 'drillStart', drillStop: 'drillStop',
   splash: 'splash', bucketFill: 'bucketFill', bucketPour: 'bucketPour', sizzle: 'sizzle',
   eat: 'eat', drink: 'drink', click: 'click', chime: 'chime',
 };

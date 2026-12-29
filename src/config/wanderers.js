@@ -362,6 +362,52 @@ export const WANDERERS = {
     neutral: true,
     drops: { coin: [3, 8] },
   },
+  // The goblins of the great caves (UNDER-6): miners and brickmakers, kin to
+  // the market's traders. Neutral, as a city's people are. `tall` is how high
+  // they stand (a person is 1.8), `goblin` lets them potter about a town.
+  goblin_miner: {
+    noun: 'a goblin miner',
+    about: 'a goblin miner, counting under their breath',
+    colours: [0x6b4a32, 0x4a5257, 0x8d6a45], skin: 0x7da343, tall: 1.3, goblin: true,
+    speed: 1.4,
+    roam: 5,
+    hp: 12, flees: true, run: 3.8,
+    neutral: true,
+    drops: { coin: [0, 3], brick: [0, 2], coal: [0, 2] },
+  },
+  goblin_keeper: {
+    noun: 'a goblin keeper',
+    about: 'a goblin keeper, minding the lamps and the ledger',
+    colours: [0x3f5a52], skin: 0x88a94c, tall: 1.3, goblin: true,
+    speed: 0,
+    roam: 0,
+    hp: 14, flees: true, run: 3.4,
+    neutral: true,
+    drops: { coin: [3, 8], brick: [0, 2] },
+  },
+  goblin_guard: {
+    noun: 'a goblin guard',
+    about: 'a goblin guard, under a cooking pot and behind its lid',
+    aboutHostile: 'a goblin guard, after you now. Hit to fight',
+    colours: [0xa8503a], skin: 0x73963a, helm: 0x83888c, tall: 1.3, goblin: true,
+    speed: 1.4,
+    roam: 2,
+    hp: 26, hits: 3, reach: 1.8, every: 1.2,
+    aggro: 16, run: 3.8, fleeBelow: -1,
+    neutral: true, chases: true,
+    leash: 40,
+    drops: { coin: [2, 5], brick: [1, 3], coal: [0, 2] },
+  },
+  goblin_chief: {
+    noun: 'the goblin chief',
+    about: 'the oldest goblin here, with a key for every door',
+    colours: [0x4b2f4a], skin: 0x90a070, tall: 1.4, goblin: true,
+    speed: 0,
+    roam: 0,
+    hp: 30, flees: true, run: 2.8,
+    neutral: true,
+    drops: { coin: [6, 12], brick: [2, 4] },
+  },
   explorer: {
     noun: 'an explorer',
     about: 'an explorer, passing through',
@@ -384,6 +430,13 @@ export const WANDERER_NAMES = [
   'Aldric', 'Bryn', 'Cato', 'Dela', 'Edda', 'Fenn', 'Garrow', 'Hesk', 'Ines', 'Joss',
   'Kell', 'Lark', 'Maren', 'Nell', 'Orrin', 'Pim', 'Quill', 'Rook', 'Saba', 'Teg',
   'Ulla', 'Vesk', 'Wyn', 'Yara', 'Zed',
+];
+
+/** A goblin town's people (world/goblinTown.js): enough that no two in one town share a name. */
+export const GOBLIN_NAMES = [
+  'Nib', 'Pock', 'Wattle', 'Crumb', 'Soot', 'Button', 'Rind', 'Mudge', 'Thimble', 'Gribble', 'Pewter', 'Latch', 'Burr', 'Fettle', 'Wicket', 'Tansy',
+  'Dob', 'Snick', 'Hobnail', 'Marl', 'Tuppence', 'Grist', 'Clinker', 'Spool', 'Tack', 'Wodge', 'Bodkin', 'Smidge', 'Peg', 'Ember', 'Cobb', 'Nettle',
+  'Trivet', 'Dibble', 'Jot', 'Slate', 'Murk', 'Flint', 'Bung', 'Quoin', 'Sprig', 'Lath', 'Tinder', 'Cog', 'Snuff', 'Bracket',
 ];
 
 /**

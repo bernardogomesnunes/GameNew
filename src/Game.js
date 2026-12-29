@@ -97,6 +97,8 @@ import { Crowd, gatherCrowd } from './world/bodies.js';
 import { landmarksFor, PLACE_NAMES } from './world/landmarks.js';
 import { libraryChest } from './world/library.js';
 import { mineChest } from './world/deepMines.js';
+import { townChest } from './world/goblinTown.js';
+import { vaultChest } from './world/vault.js';
 import { skyGroupAt } from './world/skyPlains.js';
 import { DRAGON_SCALE, DRAGON_CLAW, EGG_DRAGON, FROST_LAYER, isFluid } from './config/blocks.js';
 import { LOOT } from './duilt/Loot.js';
@@ -109,7 +111,7 @@ import { MODE_WORDS } from './world/Guardian.js';
 import { DINOSAURS, tameInto } from './duilt/Ranch.js';
 import { Wanderers, compass } from './world/Wanderers.js';
 import { ArmyView, EngineView } from './render/ArmyView.js';
-import { isLever, isMover, SKY_LIFT, STORAGE_CONTROLLER, STORAGE_INTERFACE, CHAIN, isTent, TIME_MACHINE, EGG_RAPTOR, EGG_TRIKE, EGG_LONGNECK, ARCHIVE, WAR_STANDARD, TELEPORT_PAD, isTablet } from './config/blocks.js';
+import { isLever, isMover, SKY_LIFT, STORAGE_CONTROLLER, STORAGE_INTERFACE, CHAIN, isTent, TIME_MACHINE, EGG_RAPTOR, EGG_TRIKE, EGG_LONGNECK, ARCHIVE, WAR_STANDARD, TELEPORT_PAD, isTablet, isVaultDoor } from './config/blocks.js';
 import { inPast } from './world/past.js';
 import { CAMP_HALF } from './duilt/Camp.js';
 import { inFuture, futureArrival, FUTURE_GROUND } from './world/future.js';
@@ -133,9 +135,14 @@ import * as GameEvents from './game/GameEvents.js';
 import * as GameSkyPath from './game/GameSkyPath.js';
 import * as GameCamp from './game/GameCamp.js';
 import * as GameDeep from './game/GameDeep.js'; // UNDER-1
+import * as GameTown from './game/GameTown.js';
+import * as GameVault from './game/GameVault.js';
+import * as GameTremor from './game/GameTremor.js';
 import { DeepView } from './render/DeepView.js';
 import * as GameFuture from './game/GameFuture.js'; // PAST-2
 import * as GameMover from './game/GameMover.js'; // UNDER-4
+import * as GameDrill from './game/GameDrill.js'; // UNDER-7
+import { DrillView } from './render/DrillView.js';
 import { MoverView } from './render/MoverView.js';
 import { DODGE_CAUSES, CLOUD_JUMP, CLOUD_FALL } from './config/armour.js';
 import { difficulty as hardnessOf } from './config/difficulty.js';
@@ -172,7 +179,7 @@ const HATCHLINGS = ['fire_drake', 'frost_wyvern', 'storm_dragon'];
 const PET_FIGHT = 28;
 const WHISTLE_REACH = 60, PACK_HEEL = 4, PACK_FIGHT = 14, PACK_CATCH_UP = 40, PACK_STUCK = 3, PACK_LOST = 120, PACK_TRAVEL = 24;
 /** Out in the world, who'll stop for a word (config/talk.js). */
-const TALKERS = new Set(['wizard', 'explorer', 'messenger', 'tribe', 'citizen', 'city_guard', 'futurian', 'caravaner', 'mossfolk', 'captive', 'sky_visitor']);
+const TALKERS = new Set(['wizard', 'explorer', 'messenger', 'tribe', 'citizen', 'city_guard', 'futurian', 'caravaner', 'mossfolk', 'captive', 'sky_visitor', 'goblin_miner', 'goblin_guard', 'goblin_chief']);
 /** How much land round the title scene's middle, and under its camera, is ready before the worlds screen shows. */
 const TITLE_READY_REACH = 24, TITLE_EYE_REACH = 16;
 /** How fast the touch stick walks at its rim, against a key's full walking pace. */
@@ -258,6 +265,7 @@ export function swingLabel(id) {
   if (isPainting(id)) return 'Home';
   if (id === TIME_MACHINE) return 'Travel';
   if (id === ARCHIVE || isTablet(id)) return 'Read';
+  if (isVaultDoor(id)) return 'Open';
   if (id === WAR_STANDARD) return 'Take';
   if (id === WAY_OUT) return 'Leave';
   if (isTrapdoor(id)) return isOpenTrapdoor(id) ? 'Close' : 'Open';
@@ -478,6 +486,7 @@ export class Game {
     this.smoke = new SmokeView(this.scene);
     this.jarView = new JarView(this.scene); // FOOD-5
     this.moverView = new MoverView(this.scene); // UNDER-4
+    this.drillView = new DrillView(this.scene); // UNDER-7
     this.mesher.leverDown = (x, y, z) => !!this.duilt?.movers.leverDown(x, y, z);
     this.grass = new GrassView(this.scene);
     this.arrowView = new ArrowView(this.scene);
@@ -934,6 +943,20 @@ export class Game {
   tickTug(...args) { return GameCamp.tickTug.apply(this, args); }
   tickLed(...args) { return GameCamp.tickLed.apply(this, args); }
   amberNear(...args) { return GameCamp.amberNear.apply(this, args); }
+  // UNDER-7 (game/GameDrill.js)
+  setDownDrill(...args) { return GameDrill.setDownDrill.apply(this, args); }
+  drillRefused(...args) { return GameDrill.drillRefused.apply(this, args); }
+  drillTarget(...args) { return GameDrill.drillTarget.apply(this, args); }
+  useDrill(...args) { return GameDrill.useDrill.apply(this, args); }
+  pickUpDrill(...args) { return GameDrill.pickUpDrill.apply(this, args); }
+  takeDrill(...args) { return GameDrill.takeDrill.apply(this, args); }
+  setDrill(...args) { return GameDrill.setDrill.apply(this, args); }
+  drillState(...args) { return GameDrill.drillState.apply(this, args); }
+  drillHint(...args) { return GameDrill.drillHint.apply(this, args); }
+  drillNear(...args) { return GameDrill.drillNear.apply(this, args); }
+  tickDrills(...args) { return GameDrill.tickDrills.apply(this, args); }
+  rollDrill(...args) { return GameDrill.rollDrill.apply(this, args); }
+  syncBulks(...args) { return GameDrill.syncBulks.apply(this, args); }
   // UNDER-4 (game/GameMover.js)
   switchMover(...args) { return GameMover.switchMover.apply(this, args); }
   moveRefused(...args) { return GameMover.moveRefused.apply(this, args); }
@@ -976,6 +999,20 @@ export class Game {
   openDeep(...args) { return GameDeep.openDeep.apply(this, args); }
   deepMoments(...args) { return GameDeep.deepMoments.apply(this, args); }
   readTablet(...args) { return GameDeep.readTablet.apply(this, args); }
+  // UNDER-8 (game/GameTremor.js)
+  tickTremor(...args) { return GameTremor.tickTremor.apply(this, args); }
+  openCrack(...args) { return GameTremor.openCrack.apply(this, args); }
+  closeCrack(...args) { return GameTremor.closeCrack.apply(this, args); }
+  shakeNow(...args) { return GameTremor.shakeNow.apply(this, args); }
+  // UNDER-7 (game/GameVault.js)
+  askForKey(...args) { return GameVault.askForKey.apply(this, args); }
+  vaultWay(...args) { return GameVault.vaultWay.apply(this, args); }
+  openVault(...args) { return GameVault.openVault.apply(this, args); }
+  // UNDER-6 (game/GameTown.js)
+  lookForTown(...args) { return GameTown.lookForTown.apply(this, args); }
+  townFolk(...args) { return GameTown.townFolk.apply(this, args); }
+  enterTown(...args) { return GameTown.enterTown.apply(this, args); }
+  robTown(...args) { return GameTown.robTown.apply(this, args); }
   dodgeTip(...args) { return GameWar.dodgeTip.apply(this, args); }
   nextStrike(...args) { return GameFight.nextStrike.apply(this, args); }
   struck(...args) { return GameFight.struck.apply(this, args); }
@@ -1583,6 +1620,7 @@ export class Game {
   /** Duilt owns scene objects (the border), so swapping worlds must clean up. */
   disposeDuilt() {
     this.moverView?.clear();
+    this.drillView?.clear();
     if (!this.acceptingPeerSnapshot) {
       this.peerPanel?.dispose();this.peerPanel=null;this.peerSession=null;
       this.clearPeerAvatar();
@@ -2483,7 +2521,7 @@ export class Game {
     }
     if (fire) sources.push({ x: p.x, y: p.y, z: p.z, w: 0.7, h: 1.8, seed: 0 });
     for (const m of this.mobs?.list ?? []) if (m.burning > 0 && !m.dead && sources.length < 12) sources.push({ x: m.x, y: m.y, z: m.z, w: MOBS_BY_ID.get(m.type)?.body?.w ?? 0.8, h: 1.2, seed: m.id });
-    for (const w of this.wanderers?.list ?? []) if (w.burning > 0 && !w.dead && sources.length < 12) sources.push({ x: w.x, y: w.y, z: w.z, w: 0.6, h: 1.8, seed: w.id });
+    for (const w of this.wanderers?.list ?? []) if (w.burning > 0 && !w.dead && sources.length < 12) sources.push({ x: w.x, y: w.y, z: w.z, w: 0.6, h: WANDERERS[w.kind]?.tall ?? 1.8, seed: w.id });
     this.bodyFlames.update(sources);
     // POT-8: snow under your feet, melting after a while.
     this.frostLayers ??= [];
@@ -2551,7 +2589,7 @@ export class Game {
   }
 
   /** The next line of a conversation (config/talk.js), in a speech bubble. */
-  talkTo({ who, person }) {
+  talkTo({ who, person, quiet = false }) {
     if (who === 'sky_visitor') return void this.skyKingOffer(); // LAUNCH-29
     if (who === 'captive') return void this.freeCaptive(person); // LAUNCH-30
     if ((who === 'citizen' || who === 'city_guard') && this.returnHeirloom(person)) return;
@@ -2573,6 +2611,8 @@ export class Game {
     // VIL-2: holding what a villager asked for, Place gives it to them.
     if (who === 'settler' && this.giveToVillager?.(person)) return;
     const me = this.player.position;
+    // UNDER-7: with the ledger in your bag, there is business before the small talk.
+    if (who === 'goblin_chief' && !quiet) return void this.askForKey(person).then((asked) => { if (!asked) this.talkTo({ who, person, quiet: true }); });
     let title = person.name, line, gift = null;
     if (who === 'messenger') {
       // A messenger always has news — the story, or somewhere real.
@@ -2588,6 +2628,9 @@ export class Game {
       if (who === 'settler' && person.ask) line += ` I would love ${/^[aeiou]/i.test(itemName(person.ask.item)) ? 'an' : 'a'} ${itemName(person.ask.item).toLowerCase()}. Hold one and use Place on me.`; // VIL-2
       if (who === 'explorer') { title = `${person.name}, an explorer`; gift = this.explorerGift(person); }
       if (who === 'tribe') title = `${person.name} of the tree people`;
+      if (who === 'goblin_miner') title = `${person.name}, a goblin miner`;
+      if (who === 'goblin_guard') title = `${person.name}, on the gate`;
+      if (who === 'goblin_chief') title = `${person.name}, who keeps the book`;
       if (who === 'city_guard') title = `${person.name}, of the city guard`;
     }
     // A settler stops and turns to you while they talk, then goes back to
@@ -2643,7 +2686,7 @@ export class Game {
     // Your markets' goblins, and a living city's merchants while they'll
     // still deal with you.
     const list = [...(this.duilt?.marketTraders() ?? []),
-      ...(this.wanderers?.list.filter((p) => (p.trader === 'iris' || p.kind === 'merchant' && p.trader) && !p.dead && !p.angry && !(p.fear > 0)) ?? [])];
+      ...(this.wanderers?.list.filter((p) => (p.trader === 'iris' || (p.kind === 'merchant' || p.kind === 'goblin_keeper') && p.trader) && !p.dead && !p.angry && !(p.fear > 0)) ?? [])];
     if (!list.length) return null;
     const eye = this.player.eyePosition(), dir = this.player.lookDirection();
     const found = this.wanderView.pickAt(list, eye, dir, REACH);
@@ -3445,7 +3488,7 @@ export class Game {
    */
   unpackFound(x, y, z) {
     const near = this.world.gen ? landmarksFor(this.world.gen).find((l) => Math.abs(l.x - x) <= l.half + 1 && Math.abs(l.z - z) <= l.half + 1) : null;
-    const kind = libraryChest(this.world.gen, x, y, z) ?? mineChest(this.world.gen, x, y, z) ?? (near ? (LOOT[near.kind] ? near.kind : 'camp') : 'cave');
+    const kind = libraryChest(this.world.gen, x, y, z) ?? mineChest(this.world.gen, x, y, z) ?? townChest(this.world.gen, x, y, z) ?? vaultChest(this.world.gen, x, y, z) ?? (near ? (LOOT[near.kind] ? near.kind : 'camp') : 'cave');
     const loot = this.duilt.unpackFound(x, y, z, kind, this.world.gen?.seed ?? 0);
     if (!loot) return null;
     const rare = loot.sunstone ? 'Sunstone' : loot.nightstone ? 'Nightstone' : null;
@@ -3805,8 +3848,9 @@ export class Game {
     if (hatched) this.gamification?.checkAchievements(null);
   }
 
-  tookFromChest({ x, z }) {
+  tookFromChest({ x, y, z }) {
     if (!this.world.gen || !this.wanderers) return false;
+    if (this.robTown(x, y, z)) return true;
     // The god's stash: taken, and the way out opens.
     const stash = this.cube?.stash;
     if (stash && x === stash.x && z === stash.z && this.duilt && !this.duilt.cube.stash) {
@@ -4646,6 +4690,8 @@ export class Game {
     if (!playing && this.title) this.tickTitle(dt);
 
     this.tickMovers(dt); // UNDER-4: a slide goes on behind an open panel
+    // UNDER-7: a drill digs on behind an open panel too, but not in the pause menu.
+    if (this.duilt && !this.title) this.tickDrills(dt, playing || !!this.ui?.isAnyPanelOpen?.());
     // These run regardless: the world should finish drawing itself behind the
     // worlds screen rather than streaming in after you arrive.
     this.streamChunks();
@@ -4687,6 +4733,7 @@ export class Game {
     this.tickAgeEvents(dt, playing);
     this.tickSkyPath(dt, playing);
     this.tickDeep(dt);
+    this.tickTremor(dt);
     this.dayCycle.apply(this.camera, this.horizon);
     if (this.world) this.deepView.update(this.world, this.camera.position, { deep: this.deep, reach: this.deepRange });
     if (!(this.deep > 0.98)) this.sunShadows.update(this.shadeCentre(), this.dayCycle.sunDir, this.mesher.shadeChanges);
@@ -4871,6 +4918,7 @@ export class Game {
     }
     if (this.duilt) this.duilt.dodging = () => (this.player?.dodgeTime ?? 0) > 0; // LAUNCH-35
     this.wanderers.hardness = () => this.duilt?.hardness ?? hardnessOf();
+    this.wanderers.towns = () => this.townFolk(); // UNDER-6
     this.wanderers.captiveFreed = (fort, i) => !!this.duilt?.skyPath.isFree(fort, i); // LAUNCH-30
     this.syncRivals();
     // Your penned animals come back with the save, and join the wild ones.
@@ -4951,6 +4999,7 @@ export class Game {
     if (this.selectedItemId === 'rope' && !this.led && !(hit && swings(hit.block)) && this.ropeTarget()) return { label: 'Rope', icon: 'place', run: place };
     const horse = this.horseTarget(hit);
     if (horse?.owned) return { label: horse.cart ? 'Open' : 'Ride', icon: 'up', run: place };
+    if (this.drillTarget(hit)) return { label: 'Open', icon: 'place', run: place }; // UNDER-7
     if (hit && isMover(hit.block)) return { label: 'Set', icon: 'place', run: () => this.openMover(hit) }; // UNDER-4: whatever you hold
     const swing = hit ? swingLabel(hit.block) : null;
     if (swing) return { label: swing, icon: 'place', run: place };
@@ -5060,7 +5109,7 @@ export class Game {
       const fights = spec.hp && !spec.flees && this.wanderers.hostileOf(stranger);
       this.ui?.setPersonHint(stranger.name, spec.flees && stranger.fear > 0 ? `${spec.noun} — running from you`
         : stranger.trader === 'iris' ? `${TRADERS_BY_ID.get('iris').trade.toLowerCase()} for amber — ${this.ui?.isTouch ? 'tap' : 'right click'} to trade`
-        : stranger.kind === 'merchant' && stranger.trader && !stranger.angry ? `${(TRADERS_BY_ID.get(stranger.trader)?.trade ?? 'goods').toLowerCase()} for coins — ${this.ui?.isTouch ? 'tap' : 'right click'} to trade`
+        : (stranger.kind === 'merchant' || stranger.kind === 'goblin_keeper') && stranger.trader && !stranger.angry ? `${(TRADERS_BY_ID.get(stranger.trader)?.trade ?? 'goods').toLowerCase()} for coins — ${this.ui?.isTouch ? 'tap' : 'right click'} to trade`
         : !fights ? `${spec.about}${TALKERS.has(stranger.kind) && !stranger.freed ? ` · ${this.ui?.isTouch ? 'tap' : 'right click'} to ${stranger.kind === 'captive' ? 'free' : 'talk'}` : ''}`
         : stranger.hp <= spec.fleeBelow ? `${spec.noun} — running for it`
           : stranger.hp < spec.hp ? `${spec.noun} — hurt, keep at it`
@@ -5098,6 +5147,12 @@ export class Game {
       this.hoverBox.visible = false;
       const m = this.machineTarget(hit);
       this.ui?.setPersonHint(m.kind === 'helix' ? 'Helix' : 'Plainer', m.kind === 'helix' ? 'Place to fly · hit to pick up' : 'hit to pick up, then wear it');
+      return;
+    }
+    const drill = this.armed ? null : this.drillTarget(hit); // UNDER-7
+    if (drill) {
+      this.hoverBox.visible = false;
+      this.ui?.setPersonHint('Mining Drill', this.drillHint(drill));
       return;
     }
     const aboard = this.armed ? null : this.trainTarget(hit);
@@ -5153,7 +5208,7 @@ export class Game {
     // Says the button you'd actually press: the Open/Close thumb button, or
     // right click at a desk.
     const swing = hit && (gate || door || chest || catapult || trapdoor || painting || mill || (lift && lift !== 'nowhere' && lift !== 'cut')
-      || hit.block === TIME_MACHINE || hit.block === ARCHIVE || isTablet(hit.block) || hit.block === WAR_STANDARD || hit.block === WAY_OUT) && swingLabel(hit.block);
+      || hit.block === TIME_MACHINE || hit.block === ARCHIVE || isTablet(hit.block) || isVaultDoor(hit.block) || hit.block === WAR_STANDARD || hit.block === WAY_OUT) && swingLabel(hit.block);
     const how = swing && (this.ui?.isTouch ? `tap ${swing}` : `right click to ${swing.toLowerCase()}`);
     // What tapping the hint itself does: the same thing, for a chest, a door
     // or a gate — not the claim panel (reported: tapping "Chest — tap Open"

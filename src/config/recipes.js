@@ -243,6 +243,17 @@ export const RECIPES = [
     output: { id: 'teleport_pad', count: 1 },
     blurb: 'Set down two and they join. Stand on one and you come out on the other, however far it is, the Past and the Future included.',
   },
+  // UNDER-7: `held` keeps it shut until you have held one (DuiltGame's crafting.locked).
+  {
+    id: 'mining_drill',
+    name: 'Mining Drill',
+    station: 'engineering',
+    age: 9,
+    held: 'mining_drill',
+    inputs: { iron_block: 6, copper_ingot: 12, chest: 1, diamond: 4 },
+    output: { id: 'mining_drill', count: 1 },
+    blurb: 'Set it down, put coal in and press Start: it digs a tunnel 5, 7 or 10 blocks wide and keeps what it digs. It stops at buildings, old places, water, lava and your border.',
+  },
   // UNDER-4: a wall that slides, what switches it, and the bookcase to hide it behind.
   {
     id: 'mover',
@@ -280,6 +291,17 @@ export const RECIPES = [
     output: { id: 'bookcase', count: 2 },
     blurb: 'Two shelves of books, bound in leather. For a study, or a wall with something behind it.',
   },
+  // UNDER-6: the goblins' furniture. `goblin`: locked until you have found one of their towns (DuiltGame.townsFound).
+  ...[
+    ['counting_desk', 'Counting Desk', { planks: 4, brick: 4, copper_ingot: 1 }, 'Brick piers, a plank top and a rack for papers. The ledger is open and the coins are in piles.'],
+    ['coin_scales', 'Coin Scales', { copper_ingot: 2, planks: 1 }, 'A brass balance. The gold goes in one pan, the weights in the other.'],
+    ['chain_lamp', 'Chain Lamp', { copper_ingot: 2, iron_ingot: 1, glass: 1 }, 'Hangs from a ceiling on its own chain and lights the room under it.'],
+    ['gear_clock', 'Gear Clock', { planks: 4, brick: 1, copper_ingot: 2 }, 'A dial over three brass wheels, in an open case. Put it with its back to a wall.'],
+    ['iron_bed', 'Iron Bed', { iron_ingot: 2, planks: 2, leaves: 4 }, 'A short bed on an iron frame, with a patchwork quilt. You sleep in it as in any bed.'],
+    ['ledger_shelf', 'Ledger Shelf', { planks: 6, brick: 1, copper_ingot: 1 }, 'Five boards of account books, taller than you.'],
+    ['strongbox', 'Strongbox', { iron_ingot: 3, brick: 1, gold: 1 }, 'An iron chest with a lock as big as a hand. It holds as much as a chest does.'],
+    ['brass_door', 'Brass Door', { copper_ingot: 3, iron_ingot: 1, glass: 1 }, 'Two blocks tall, riveted, with a round window. Place opens and shuts it.'],
+  ].map(([id, name, inputs, blurb]) => ({ id, name, station: 'workbench', age: 5, goblin: true, inputs, output: { id, count: 1 }, blurb })),
   {
     id: 'hoe', name: 'Stone Hoe', station: 'hand', age: 1, inputs: { wood: 2, stone: 2 }, output: { id: 'hoe', count: 1 },
     blurb: 'Tap turf or dirt with it to turn the soil, ready for seeds.',
@@ -1201,6 +1223,8 @@ export const RECIPES = [
   // Owner, 15 November: gold and iron blocks, four ingots each way; torches.
   { id: 'gold_block', name: 'Gold Block', station: 'workbench', age: 5, inputs: { gold: 4 }, output: { id: 'gold_block', count: 1 }, blurb: 'Four ingots, cast as one block to build with.' },
   { id: 'gold_from_block', name: 'Gold Ingots', station: 'workbench', age: 5, inputs: { gold_block: 1 }, output: { id: 'gold', count: 4 }, blurb: 'A gold block, back into its four ingots.' },
+  { id: 'diamond_block', name: 'Diamond Block', station: 'workbench', age: 10, inputs: { diamond: 4 }, output: { id: 'diamond_block', count: 1 }, blurb: 'Four diamonds, set as one block to build with.' },
+  { id: 'diamond_from_block', name: 'Diamonds', station: 'workbench', age: 5, inputs: { diamond_block: 1 }, output: { id: 'diamond', count: 4 }, blurb: 'A diamond block, back into its four diamonds.' },
   { id: 'iron_block', name: 'Iron Block', station: 'workbench', age: 5, inputs: { iron_ingot: 4 }, output: { id: 'iron_block', count: 1 }, blurb: 'Four ingots, cast as one block to build with.' },
   { id: 'iron_from_block', name: 'Iron Ingots', station: 'workbench', age: 5, inputs: { iron_block: 1 }, output: { id: 'iron_ingot', count: 4 }, blurb: 'An iron block, back into its four ingots.' },
   { id: 'torch', name: 'Torch', station: 'hand', age: 3, inputs: { planks: 1, coal: 1 }, output: { id: 'torch', count: 4 }, blurb: 'A small light. A quarry digs the coal.' },

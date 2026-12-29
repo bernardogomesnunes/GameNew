@@ -15,7 +15,7 @@ import { BENCH_MACHINES } from '../duilt/BenchWork.js';
 import { isLever, isMover, bedPart, isChest, isCatapult, isPainting, stationOf, JAR_BLOCK, isShelf } from '../config/blocks.js';
 import { isJarItem } from '../duilt/Jars.js';
 import { fruitPlantCell, tills } from './GameBuild.js';
-import { NIGHTSTONE_ORE, SKY_LIFT, STORAGE_CONTROLLER, STORAGE_INTERFACE, isTent, TIME_MACHINE, ARCHIVE, WAR_STANDARD, isTablet } from '../config/blocks.js';
+import { NIGHTSTONE_ORE, SKY_LIFT, STORAGE_CONTROLLER, STORAGE_INTERFACE, isTent, TIME_MACHINE, ARCHIVE, WAR_STANDARD, isTablet, isVaultDoor } from '../config/blocks.js';
 import { WAY_OUT } from '../world/godCube.js';
 // Game.js imports this file and this file imports Game.js: swings is only read
 // inside functions, after both modules have loaded.
@@ -29,7 +29,7 @@ import { swings } from '../Game.js';
  */
 // Any food not listed eats on Break and throws on Place — see foodOverride.
 const BREAK_OVERRIDE = { bucket: 'fillBucket', apple: 'eatSelected', vegetables: 'eatSelected', grape: 'eatSelected', raspberry: 'eatSelected', passion_fruit: 'eatSelected', holy_water: 'drinkSelected', beer: 'drinkSelected', kombucha: 'drinkSelected', coffee: 'drinkSelected', sky_milk: 'drinkSelected', war_horn: 'blowHorn', bow: 'shootBow', god_wand: 'useWand', wizard_wand: 'castWand', ...Object.fromEntries(ALL_POTIONS.map((p) => [`potion_${p.id}`, 'drinkSelected'])), carpentry_chisel: 'chiselBlock' };
-const PLACE_OVERRIDE = { bucket_water: 'emptyBucket', apple: 'throwSelected', vegetables: 'throwSelected', grape: 'throwSelected', raspberry: 'throwSelected', passion_fruit: 'throwSelected', coffee_beans: 'throwSelected', compost: 'compostSelected', locomotive: 'setDownTrain', rail_car: 'railCarHint', god_wand: 'wandPlace', helix: 'setDownMachine', flying_machine: 'wearSelected', dino_whistle: 'blowWhistle', rope: 'ropeHint', hoe: 'tillSoil' };
+const PLACE_OVERRIDE = { bucket_water: 'emptyBucket', apple: 'throwSelected', vegetables: 'throwSelected', grape: 'throwSelected', raspberry: 'throwSelected', passion_fruit: 'throwSelected', coffee_beans: 'throwSelected', compost: 'compostSelected', locomotive: 'setDownTrain', rail_car: 'railCarHint', god_wand: 'wandPlace', helix: 'setDownMachine', mining_drill: 'setDownDrill', flying_machine: 'wearSelected', dino_whistle: 'blowWhistle', rope: 'ropeHint', hoe: 'tillSoil' };
 
 export function wireInput() {
   const canvas = this.renderer.domElement;
@@ -267,9 +267,10 @@ export function tapAction(at = null) {
   // adding coal with click"); with coal in hand a tap used to be Break,
   // and took the train to bits instead of firing it.
   if (this.trainTarget(aimed) || this.machineTarget(aimed)) return places();
+  if (this.drillTarget(aimed)) return places(); // UNDER-7
   if (aimed && (swings(aimed.block) || isChest(aimed.block) || aimed.block === JAR_BLOCK || isShelf(aimed.block) || isPainting(aimed.block) || bedPart(aimed.block) || isTent(aimed.block)
     || aimed.block === STORAGE_CONTROLLER || aimed.block === STORAGE_INTERFACE || stationOf(aimed.block)
-    || aimed.block === SKY_LIFT || aimed.block === WAY_OUT || aimed.block === TIME_MACHINE || aimed.block === ARCHIVE || isTablet(aimed.block) || aimed.block === WAR_STANDARD || isCatapult(aimed.block)
+    || aimed.block === SKY_LIFT || aimed.block === WAY_OUT || aimed.block === TIME_MACHINE || aimed.block === ARCHIVE || isTablet(aimed.block) || isVaultDoor(aimed.block) || aimed.block === WAR_STANDARD || isCatapult(aimed.block)
     || (aimed.block === NIGHTSTONE_ORE && this.isAltar(aimed)))) return places();
   // UNDER-4: a lever is thrown whatever you hold; a Mover is set, or built against. A hoe turns the ground it is tapped on.
   if (aimed && (isLever(aimed.block) || isMover(aimed.block))) return places();
@@ -327,6 +328,9 @@ export function secondaryAction() {
   // At a Helix you set down, Place climbs in.
   const machine = this.machineTarget(aimed);
   if (machine) return void this.pilot(machine);
+  // UNDER-7: at a Mining Drill, coal goes in and anything else opens its panel.
+  const drill = this.drillTarget(aimed);
+  if (drill) return void this.useDrill(drill);
   // At a train: coal fires it, a car couples on, and anything else climbs in to drive.
   const train = this.trainTarget(aimed);
   if (train) return void this.useTrain(train.train, train.part);
@@ -375,6 +379,7 @@ export function secondaryAction() {
   // The Archive, in the Future's university: its knowledge, to take home.
   if (aimed && aimed.block === ARCHIVE) return void this.readArchive();
   if (aimed && isTablet(aimed.block)) return void this.readTablet(aimed);
+  if (aimed && isVaultDoor(aimed.block)) return void this.openVault(aimed);
   // A rival city's standard (Battle): take it, once its garrison's beaten.
   if (aimed && aimed.block === WAR_STANDARD) return void this.takeStandard(aimed);
   // And at a catapult, Place takes hold of it.
