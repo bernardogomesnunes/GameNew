@@ -1201,6 +1201,7 @@ export function applyChanges(changes, { viaSymmetry = false, chargeResources = t
     else if (LOGS.has(c.next)) this.woodPlacedAt = performance.now();
   }
   this.remeshDirty();
+  if (gather && !this.duilt?.sandbox) this.hollowBelow?.(first);
 
   if (this.duilt) {
     const gained = gather ? this.duilt.onBlocksBroken(changes) : {};

@@ -370,6 +370,7 @@ export class UIManager {
               <div class="ctl-seg">${DIFFICULTIES.map((k) => `<button data-hard="${k.id}">${k.name}</button>`).join('')}</div>
               <span class="world-hard-about"></span>
             </div>
+            <button class="secondary" id="btn-open-deep" hidden>Open the deep under this land</button>
             <button class="secondary" id="btn-invite-battle">Invite a friend to Battle</button>
             <div id="save-hint" class="export-note" hidden></div>
           </div>
@@ -1097,6 +1098,7 @@ export class UIManager {
       this.cb.onDifficulty?.(id);
       this.renderHardness();
     });
+    this.q('#btn-open-deep').addEventListener('click', () => this.cb.onOpenDeep?.());
     this.q('#btn-invite-battle').addEventListener('click',()=>this.cb.onInviteBattle?.());
     this.q('#btn-diagnostics').addEventListener('click',()=>this.cb.onExportDiagnostics?.());
     this.q('#btn-save').addEventListener('click', async (e) => {
@@ -3002,6 +3004,8 @@ export class UIManager {
   /** LAUNCH-36: Calm, Normal or Hard for the open world. */
   renderHardness() {
     const row = this.q('#world-hard'), d = this.game.duilt;
+    const deep = this.q('#btn-open-deep');
+    if (deep) deep.hidden = !this.cb.canOpenDeep?.(); // UNDER-1
     if (!row) return;
     row.hidden = !d || !!d.sandbox;
     if (row.hidden) return;

@@ -128,6 +128,8 @@ import { RainView } from './render/RainView.js';
 import * as GameEvents from './game/GameEvents.js';
 import * as GameSkyPath from './game/GameSkyPath.js';
 import * as GameCamp from './game/GameCamp.js';
+import * as GameDeep from './game/GameDeep.js'; // UNDER-1
+import { DeepView } from './render/DeepView.js';
 import * as GameFuture from './game/GameFuture.js'; // PAST-2
 import { DODGE_CAUSES } from './config/armour.js';
 import { difficulty as hardnessOf } from './config/difficulty.js';
@@ -199,6 +201,8 @@ const IMMEDIATE_CHUNKS = 25;  // meshed before the first frame; the rest stream 
 // one on the surface can see it, and it was most of every chunk's triangles;
 // this is enough to cover the biggest caverns once you're down in one.
 const DEEP_RANGE = 80;
+/** The same, standing on the ground of a world with the great caves under it (world/theDeep.js). */
+const DEEP_FROM_ABOVE = 48;
 /** Inside the god's cube: corner to corner. It's a sealed hall, so every wall of it counts as deep. */
 const CUBE_RANGE = Math.ceil(CUBE_SIZE * Math.SQRT2);
 /** How far past DEEP_RANGE a chunk's deep mesh is kept, so walking back and forth doesn't rebuild it. */
@@ -383,6 +387,7 @@ export class Game {
     this.farTerrain = new FarTerrain(this.scene);
     this.clouds = new SkyClouds(this.scene);
     // Those three lights, the sky and the clouds all follow the time of day.
+    this.deepView = new DeepView(this.scene);
     this.dayCycle = new DayCycle(this.scene, { ambient, sun, hemi, clouds: this.clouds });
     // Shadows from the sun over the blocks near you (graphics setting).
     this.sunShadows = new SunShadows(this.renderer, this.scene, sun, { coarse });
@@ -931,6 +936,12 @@ export class Game {
   moveSkyVisit(...args) { return GameSkyPath.moveSkyVisit.apply(this, args); }
   skyKingOffer(...args) { return GameSkyPath.skyKingOffer.apply(this, args); }
   fightNear(...args) { return GameWar.fightNear.apply(this, args); }
+  tickDeep(...args) { return GameDeep.tickDeep.apply(this, args); }
+  carriedLight(...args) { return GameDeep.carriedLight.apply(this, args); }
+  hollowBelow(...args) { return GameDeep.hollowBelow.apply(this, args); }
+  canOpenDeep(...args) { return GameDeep.canOpenDeep.apply(this, args); }
+  offerDeep(...args) { return GameDeep.offerDeep.apply(this, args); }
+  openDeep(...args) { return GameDeep.openDeep.apply(this, args); }
   dodgeTip(...args) { return GameWar.dodgeTip.apply(this, args); }
   sendLastBattle(...args) { return GameWar.sendLastBattle.apply(this, args); }
   watchLastBattle(...args) { return GameWar.watchLastBattle.apply(this, args); }
@@ -1220,6 +1231,8 @@ export class Game {
         this.duilt.difficulty = hardnessOf(id).id;
         this.editedAt = Date.now();
       },
+      canOpenDeep: () => this.canOpenDeep(),
+      onOpenDeep: () => { this.ui.closePanel('panel-menu'); return this.openDeep(); },
       onInviteBattle: () => this.openPeerBattle(),
       onExportDiagnostics:()=>this.diagnostics.download(this.diagnosticContext()),
       onRenameWorld: (name) => { this.worldName = name; this.saveNow(); },
@@ -1744,8 +1757,9 @@ export class Game {
     const p = this.player?.position;
     if (!p || !this.world) return;
     const at = `${Math.floor(p.x / CHUNK_SIZE)},${Math.floor(p.z / CHUNK_SIZE)}`;
-    if (at === this.deepAt && this.world === this.deepWorld) return;
+    if (at === this.deepAt && this.world === this.deepWorld && this.deepRange === this.deepDrawn) return;
     this.deepAt = at;
+    this.deepDrawn = this.deepRange;
     this.deepWorld = this.world;
     const near = this.deepRange ** 2, far = (this.deepRange + DEEP_SLACK) ** 2;
     for (const chunk of this.world.allChunks()) {
@@ -1756,11 +1770,20 @@ export class Game {
   }
 
   /** How far off the sealed parts are drawn: a cave's length, or the whole of the god's cube. */
-  get deepRange() { return this.cube ? CUBE_RANGE : DEEP_RANGE; }
+  get deepRange() {
+    if (this.cube) return CUBE_RANGE;
+    if (!this.world?.gen?.depths) return DEEP_RANGE;
+    // Over the deep (UNDER-1): on the ground only what a shaft could show you, below it as far as you see.
+    return this.deepWant > 0 ? this.deepSight + 8 : DEEP_FROM_ABOVE;
+  }
+
+  /** How far you see in the dark of the deep. */
+  get deepSight() { return this.coarse ? GameDeep.DEEP_SIGHT.coarse : GameDeep.DEEP_SIGHT.fine; }
 
   updateChunkVisibility() {
     const px = this.player.position.x, pz = this.player.position.z;
-    const range = this.cube ? Math.max(this.renderDistance, CUBE_RANGE) : this.renderDistance;
+    // In the dark of the deep nothing past what you see is drawn, the land overhead with it.
+    const range = this.cube ? Math.max(this.renderDistance, CUBE_RANGE) : this.deep > 0.98 ? Math.min(this.renderDistance, this.deepSight + 8) : this.renderDistance;
     const maxSq = range * range;
     const deepSq = Math.min(this.deepRange ** 2, maxSq);
     const drawn = new Set();
@@ -4235,7 +4258,7 @@ export class Game {
   updateFarTerrain(budgetMs) {
     if (!this.farTerrain) return;
     if (!this.world?.endless) { this.farTerrain.setVisible(false); return; }
-    this.farTerrain.setVisible(true);
+    this.farTerrain.setVisible(!(this.deep > 0.98));
     const { x, z } = this.player.position;
     this.farTerrain.update(this.world.gen, x, z, { world: this.world, budgetMs, initialBudgetMs: budgetMs });
   }
@@ -4311,6 +4334,7 @@ export class Game {
     this.horizon = this.coarse ? HORIZON_COARSE : HORIZON;
     this.scene.fog.near = this.horizon * 0.35;
     this.scene.fog.far = this.horizon;
+    if (this.dayCycle) this.dayCycle.sunk = false; // the deep reads the new fog
     this.renderDistance = blocksTo + CULL_MARGIN;
     // Far enough to contain the coarse ground, not just the blocks.
     this.camera.far = this.horizon + 200;
@@ -4438,6 +4462,7 @@ export class Game {
       if (this.duilt) {
         if(this.peerSession?.role!=='guest')this.duilt.tick(dt, { resting: this.restingAtHome(wasAt), regen: this.selectedItemId === 'dragon_axe' });
         this.feelHurt(dt);
+        if (!this.duilt.deepAsked && !this.ui?.isAnyPanelOpen?.() && this.canOpenDeep()) this.offerDeep();
         // The Sky Ring (Phase 7c): faster on your feet, and a higher jump.
         const white = this.duilt.ringWorn() === 'white';
         this.player.speedScale = this.duilt.hunger.speedFactor * this.duilt.skills.moveSpeed() * (white ? WHITE_RING_SPEED : 1)
@@ -4457,7 +4482,7 @@ export class Game {
       this.updateHover();
       this.refreshAct();
       this.updateCracks();
-      this.lights.update(this.world, this.player.position, { enabled: this.graphics.lights !== false, look: this.player.lookDirection(), night: 1 - (this.dayCycle?.light?.day ?? 1) });
+      this.lights.update(this.world, this.player.position, { enabled: this.graphics.lights !== false, look: this.player.lookDirection(), night: Math.max(this.deep ?? 0, 1 - (this.dayCycle?.light?.day ?? 1)), carried: this.carriedLight() });
       this.flames.update(this.world, this.player.position);
       this.fireBreath.update(this.mobs?.list);
       this.smoke.update(this.world, this.player.position);
@@ -4562,8 +4587,10 @@ export class Game {
     }
     this.tickAgeEvents(dt, playing);
     this.tickSkyPath(dt, playing);
+    this.tickDeep(dt);
     this.dayCycle.apply(this.camera, this.horizon);
-    this.sunShadows.update(this.shadeCentre(), this.dayCycle.sunDir, this.mesher.shadeChanges);
+    if (this.world) this.deepView.update(this.world, this.camera.position, { deep: this.deep, reach: this.deepRange });
+    if (!(this.deep > 0.98)) this.sunShadows.update(this.shadeCentre(), this.dayCycle.sunDir, this.mesher.shadeChanges);
     this.updateAir(dt);
     this.updateMinimap();
     if (this.closeUp?.active) {

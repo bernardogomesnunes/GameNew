@@ -117,6 +117,8 @@ export function daylightAt(time) {
   };
 }
 
+/** The deep: near black with a little blue in it, and the least light that still shows you a floor. */
+const DEEP_DARK = new THREE.Color(0x05070d), DEEP_LIGHT = new THREE.Color(0x9fb4d8), DEEP_AMBIENT = 0.3, DEEP_WATER = new THREE.Color(0x0a1420);
 const STORM = new THREE.Color(), STORM_DAY = new THREE.Color(0x7f8b96), STORM_NIGHT = new THREE.Color(0x0c1016);
 
 export class DayCycle {
@@ -171,11 +173,44 @@ export class DayCycle {
 
     this.sky = new THREE.Color();
     this.storm = 0;
+    /** How far down in the dark you are, 0..1, and how far you see there (game/GameDeep.js, UNDER-1). */
+    this.deep = 0;
+    this.deepSight = 88;
     /** Toward the sun, unit length (render/SunShadows.js). */
     this.sunDir = new THREE.Vector3(0, 1, 0);
     this.zenith = new THREE.Color();
     this.cloudColor = new THREE.Color();
     this.apply();
+  }
+
+  /** The deep takes the day away: the sun and sky go, and a fog of dark closes in (UNDER-1). */
+  goDown() {
+    const d = this.deep, fog = this.scene.fog;
+    const all = d > 0.98;
+    this.dome.mesh.visible = !all;
+    if (this.clouds?.mesh) this.clouds.mesh.visible = !all;
+    if (fog) {
+      if (this.fogFar == null || !this.sunk) { this.fogNear = fog.near; this.fogFar = fog.far; }
+      if (d > 0 || this.sunk) {
+        // By thirds, so the dark closes in evenly from 500 blocks to 90.
+        fog.near = this.fogNear * (1 - d) ** 3 + 5 * (1 - (1 - d) ** 3);
+        fog.far = this.fogFar * (1 - d) ** 3 + this.deepSight * (this.nightSight ? 1.1 : 1) * (1 - (1 - d) ** 3);
+        fog.color.lerp(DEEP_DARK, d);
+      }
+    }
+    this.sunk = d > 0;
+    if (!d) return;
+    if (this.scene.background?.isColor) this.scene.background.lerp(DEEP_DARK, d);
+    const lit = this.nightSight ? NIGHT_SIGHT_AMBIENT : DEEP_AMBIENT;
+    this.ambient.intensity += (lit - this.ambient.intensity) * d;
+    this.ambient.color.lerp(DEEP_LIGHT, d);
+    this.sunLight.intensity *= 1 - d;
+    this.moonLight.intensity *= 1 - d;
+    this.hemi.intensity *= 1 - 0.85 * d;
+    heightFog.mistDensity.value *= 1 - d;
+    // A black lake: water has no sky to mirror down there.
+    waterSky.value.lerp(DEEP_WATER, d);
+    if (all) this.stars.visible = this.sunDisc.visible = this.moonDisc.visible = false;
   }
 
   /** Runs the clock on by `dt` seconds. */
@@ -263,5 +298,6 @@ export class DayCycle {
     // "move with the moon, it does not make sense, they should move in some
     // kind of parallax, slower than the moon."
     this.stars.rotation.z = a * STAR_DRIFT;
+    this.goDown();
   }
 }

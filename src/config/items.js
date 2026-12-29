@@ -456,6 +456,7 @@ export const ITEMS = [
   { id: 'copper_ore', name: 'Copper Ore', kind: 'raw', stackTo: STACK_GOODS, color: 0xbb8a67, glyph: 'gravel', block: 39, madeBy: 'Mined from the Summit, or brought up by any mine' },
   { id: 'gold_ore', name: 'Gold Ore', kind: 'raw', stackTo: STACK_GOODS, color: 0xaaa088, glyph: 'gold', block: 40, madeBy: 'Mined from the Summit, or brought up by a mine from its third level' },
   // The ring ores (Phase 7c) — see blocks.js. Each ring needs its own.
+  { id: 'lichen_stone', name: 'Lichen Stone', kind: 'raw', stackTo: STACK_BULK, color: 0x6fd6bf, glyph: 'moss', block: 255, madeBy: 'Mined from the walls of the deep caves, where the lichen glows' },
   { id: 'sunstone', name: 'Sunstone', kind: 'raw', stackTo: STACK_GOODS, color: 0xffd76a, glyph: 'crystal', block: 191, madeBy: 'Very rare — deep in the caves, in a chest, or brought up by a mine at its fifth level. For the Sky Ring' },
   { id: 'nightstone', name: 'Nightstone', kind: 'raw', stackTo: STACK_GOODS, color: 0x5a4a7a, glyph: 'crystal', block: 192, madeBy: 'Very rare — deep in the caves, in a chest, or brought up by a mine at its fifth level. For the Stone Ring' },
   { id: 'iron_ingot', name: 'Iron Ingot', kind: 'refined', stackTo: STACK_GOODS, color: 0xc7c7cd, glyph: 'gold', madeBy: 'Smelted at a foundry' },

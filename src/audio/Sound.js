@@ -59,6 +59,9 @@ const MUSIC_FIRST = 25;
 /** MINI-14: pitch of the chime for each pen animal's finished task. */
 const ANIMAL_PITCH = { chicken: 1.5, sheep: 1.2, pig: 0.9, cow: 0.7 };
 
+/** What comes back as an echo in a great cave: steps, digging and building. */
+const ECHOES = /^(place|break|dig|step|land):/;
+
 export class Sound {
   constructor(levels = {}) {
     this.levels = { ...DEFAULT_LEVELS };
@@ -207,6 +210,16 @@ export class Sound {
       src.disconnect(); g.disconnect();
     };
     src.start(now + delay);
+    // In a gallery of the deep your own steps and blows come back off the far wall (UNDER-1).
+    if (this.echo > 0.1 && bus === 'sfx' && ECHOES.test(key)) for (const [after, part] of [[0.34, 0.3], [0.78, 0.12]]) {
+      const back = ctx.createBufferSource(), soft = ctx.createGain();
+      back.buffer = src.buffer;
+      back.playbackRate.value = src.playbackRate.value * 0.96;
+      soft.gain.value = gain * part * this.echo;
+      back.connect(soft).connect(this.buses[bus]);
+      back.onended = () => { back.disconnect(); soft.disconnect(); };
+      back.start(now + delay + after);
+    }
     this.stats.started++;
     this.stats.byKey[key] = (this.stats.byKey[key] ?? 0) + 1;
     return true;

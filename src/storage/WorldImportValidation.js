@@ -33,6 +33,7 @@ export function validateWorldImport(data) {
   if (w.endless) {
     requireWorld(integer(w.seed, -2147483648, 2147483647), 'has an invalid terrain seed');
     for (const key of ['homeX', 'homeZ']) requireWorld(w[key] == null || integer(w[key], -MAX_COORD * 16, MAX_COORD * 16), 'has an invalid home position');
+    requireWorld(w.depths == null || integer(w.depths, 0, 99), 'has invalid terrain settings');
     count = w.chunks.length;
   } else {
     requireWorld(integer(w.sizeX, 1, 16384) && integer(w.sizeZ, 1, 16384), 'has invalid dimensions');

@@ -38,6 +38,11 @@ function siteFor(gen, rx, rz) {
   return sites.get(key);
 }
 
+/** The complex of the region a column is in, or null (theDeep.js keeps its galleries clear of it). */
+export function deepCaveSite(gen, x, z) {
+  return siteFor(gen, Math.floor(x / CAVE_REGION), Math.floor(z / CAVE_REGION));
+}
+
 /** StarterWorld may relocate the settlement while finding its water source: forget what was worked out. */
 function fresh(gen) {
   if (gen._deepHomeX === gen.biomes.centreX && gen._deepHomeZ === gen.biomes.centreZ && gen._deepSites) return;

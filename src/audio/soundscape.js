@@ -148,6 +148,7 @@ const clamp01 = (x) => Math.max(0, Math.min(1, Number(x) || 0));
  *   island       standing on the floating island
  *   kingdom      0..1, how far into the Stone Kingdom
  *   underground  0..1, how deep under the ground's surface
+ *   vast         0..1, how high the roof of the cave round you is
  *   rain         0..1, how hard it rains (render/RainView.js)
  *   paused       a menu is open: everything drops back
  */
@@ -190,6 +191,9 @@ export function pickAmbience(place = {}) {
     for (const c of ['birds', 'crickets', 'owls', 'frogs']) calls[c] *= outside;
     beds.cave = 0.7 * under;
     calls.drips = under;
+    // A great gallery (UNDER-1): a low wind through it, and a hum too deep to place.
+    const vast = clamp01(place.vast);
+    if (vast) { beds.wind = Math.max(beds.wind, 0.4 * vast); beds.hum = Math.max(beds.hum, 0.55 * vast); beds.cave *= 1 - 0.3 * vast; }
   }
 
   const hush = place.paused ? 0.4 : 1;
