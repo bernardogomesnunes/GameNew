@@ -4,11 +4,11 @@
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { startHandFarm } from '../src/game/GameStructures.js';
-import { loadMiniGames } from '../src/game/miniGames.js';
+import { lateFile } from '../src/game/lateFiles.js';
 import { refusalText } from '../src/ui/GameBar.js';
 import { HandWork } from '../src/duilt/HandWork.js';
 
-await loadMiniGames();
+await lateFile('games');
 let failures = 0;
 const check = (name, fn) => { try { fn(); console.log('PASS ' + name); } catch (e) { failures++; console.log('FAIL ' + name + '\n  ' + e.message); } };
 

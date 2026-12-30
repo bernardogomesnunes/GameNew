@@ -5,6 +5,7 @@
 // set to the Game, which delegates to it. Nothing here runs at import time
 // (only constants and function declarations), so the file can be loaded
 // lazily (TECH-7).
+import { lateFile } from './lateFiles.js';
 import { castVoxelRay } from '../interaction/VoxelRaycast.js';
 import { warTrack } from '../duilt/warTracker.js';
 import { REINFORCED } from '../config/buildingWords.js';
@@ -141,7 +142,7 @@ export function trainSoldier(structure, unit) {
 export async function openPeerBattle() {
   if(!this.duilt?.battle){this.ui.toast({kind:'xp',title:'Open a Battle world first'});return;}
   const world=this.world;
-  const {PeerBattlePanel}=await import('../ui/PeerBattlePanel.js');
+  const {PeerBattlePanel}=await lateFile('battle');
   if(this.world!==world)return;
   this.peerPanel ??= new PeerBattlePanel({
     isBattle:()=>!!this.duilt?.battle,
