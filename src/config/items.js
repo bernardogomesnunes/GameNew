@@ -1,3 +1,4 @@
+import { GIANTS } from './fish.js';
 import { WILD_BLOCKS, WILD_PLANTS } from './wildLand.js';
 import { BLOCKS, BLOCKS_BY_ID, WOOD_FURNITURE } from './blocks.js';
 import { CROPS, cropBaseOf } from './crops.js';
@@ -543,6 +544,17 @@ export const ITEMS = [
   { id: 'raw_fish', name: 'Raw Fish', kind: 'food', stackTo: STACK_FOOD, color: 0x9fb8b4, glyph: 'fish', feeds: 4, madeBy: 'Caught with a Fishing Rod in any pond, river, lake or sea' },
   { id: 'cooked_fish', name: 'Grilled Fish', kind: 'food', stackTo: STACK_FOOD, color: 0xc98a4e, glyph: 'fish', feeds: 30, madeBy: 'Raw fish cooked in a Cauldron' },
   { id: 'fishermans_stew', name: "Fisherman's Stew", kind: 'food', stackTo: STACK_FOOD, color: 0xd07a3a, glyph: 'bowl', feeds: 92, madeBy: 'Raw fish, potato, pepper and carrot, simmered in a Cauldron' },
+  // FISH-2
+  { id: 'fish_bone', name: 'Fish Bone', kind: 'raw', stackTo: STACK_GOODS, color: 0xf0ead8, glyph: 'fish', madeBy: 'From every fish you land, more from a heavy one' },
+  { id: 'fish_scale', name: 'Fish Scale', kind: 'raw', stackTo: STACK_GOODS, color: 0x9fd0d8, glyph: 'crystal', madeBy: 'From every fish you land, more from a heavy one' },
+  { id: 'fish_glue', name: 'Fish Glue', kind: 'refined', stackTo: STACK_GOODS, color: 0xe0b050, glyph: 'flask', madeBy: 'Fish scales and bones boiled down in a Cauldron' },
+  { id: 'bone_meal', name: 'Bone Meal', kind: 'refined', stackTo: STACK_GOODS, color: 0xece6d4, glyph: 'sand', madeBy: 'Fish bones ground by hand', unlocks: 'Place on a crop, a sapling or a fruit plant and it grows on' },
+  { id: 'bone_hook', name: 'Bone Hook', kind: 'tool', stackTo: STACK_TOOL, color: 0xf0ead8, glyph: 'fishingRod', durability: null,
+    madeBy: 'Fish bones and string, carved at a Workbench', unlocks: 'Keep it in your bag: fish bite sooner, and a giant takes nothing else' },
+  { id: 'long_rod', name: 'Long Rod', kind: 'tool', stackTo: STACK_TOOL, color: 0x5c4870, glyph: 'fishingRod', durability: null,
+    madeBy: 'Planks and string laid up with fish glue at a Workbench', unlocks: 'Casts 19 blocks, and its line takes a third more' },
+  ...GIANTS.map((g, i) => ({ id: g.trophy, name: `${g.name}, mounted`, kind: 'refined', stackTo: STACK_GOODS, color: g.colours.B, glyph: 'fish', block: 789 + i * 4, noBook: true,
+    madeBy: 'A giant fish, landed on a Bone Hook. Hang it on a wall' })),
   // The whistle your tamed dinosaurs answer to (Game.blowWhistle): follow,
   // or stay.
   { id: 'dino_whistle', name: 'Dinosaur Whistle', kind: 'tool', stackTo: STACK_TOOL, color: 0xd8c39a, glyph: 'whistle', durability: null,

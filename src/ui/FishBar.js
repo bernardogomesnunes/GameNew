@@ -1,4 +1,6 @@
 import { escapeHtml } from './html.js';
+import { itemIcon } from '../config/cubes.js';
+import { ITEMS_BY_ID } from '../config/items.js';
 import { kgText } from '../config/fish.js';
 import { GOOD } from '../duilt/Fishing.js';
 
@@ -87,9 +89,9 @@ export class FishBar {
   }
 
   /** The fish in your hand. */
-  caught(fish, { kg, first, best, meat }) {
+  caught(fish, { kg, first, best, gives }) {
     this.on = false;
-    this.put('caught', `<div class="fish-card"><h3>${escapeHtml(fish.name)}</h3><b>${kgText(kg)}</b>${first ? '<em>New kind</em>' : best ? '<em>Your heaviest</em>' : ''}<span>+${meat} Raw Fish</span></div>
+    this.put('caught', `<div class="fish-card"><h3>${escapeHtml(fish.name)}</h3><b>${kgText(kg)}</b>${first ? '<em>New kind</em>' : best ? '<em>Your heaviest</em>' : ''}${gives.map(([id, n]) => `<span class="fish-give">${itemIcon(ITEMS_BY_ID.get(id), { size: 26 }) ?? ''}${n}</span>`).join('')}</div>
       <p class="fish-says">${escapeHtml(fish.says)}</p>
       <div class="counter-actions"><button class="secondary" data-stop>Done</button><button class="primary" data-again>Cast again</button></div>`);
   }

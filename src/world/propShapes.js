@@ -2,6 +2,7 @@ import { CROPS, RIPE, cropBoxes } from '../config/crops.js';
 import { toneHex } from '../config/blocks.js';
 import { PLANT_BLOCKS, plantBoxes, potBoxes } from '../config/fruitPlants.js';
 import { GOBLIN_SHAPES } from './goblinShapes.js';
+import { TROPHY_SHAPES } from './trophyShapes.js';
 
 /**
  * What a non-cube block actually looks like: a handful of boxes in unit-cell
@@ -105,6 +106,7 @@ export const PROP_SHAPES = {
 };
 
 Object.assign(PROP_SHAPES, GOBLIN_SHAPES); // UNDER-6
+Object.assign(PROP_SHAPES, TROPHY_SHAPES); // FISH-2
 
 /** Dark iron, for the metal of a lantern or a chandelier. */
 const IRON = 0x4a4340;

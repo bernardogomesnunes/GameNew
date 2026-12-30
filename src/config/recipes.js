@@ -309,6 +309,12 @@ export const RECIPES = [
   // FISH-1
   { id: 'fishing_rod', name: 'Fishing Rod', station: 'workbench', age: 5, inputs: { planks: 3, string: 4, iron_ingot: 1 }, output: { id: 'fishing_rod', count: 1 },
     blurb: 'Tap water to cast. Tap when the float goes under, hold to reel, and let go when the fish runs.' },
+  // FISH-2
+  { id: 'bone_meal', name: 'Bone Meal', station: 'hand', age: 5, inputs: { fish_bone: 1 }, output: { id: 'bone_meal', count: 2 }, batch: 4, blurb: 'Place it on a crop and it grows a stage. On a sapling or a fruit plant it is a day.' },
+  { id: 'bone_hook', name: 'Bone Hook', station: 'workbench', age: 5, inputs: { fish_bone: 6, string: 1 }, output: { id: 'bone_hook', count: 1 },
+    blurb: 'Keep it in your bag. Fish bite sooner, and the giant of each country takes nothing else.' },
+  { id: 'long_rod', name: 'Long Rod', station: 'workbench', age: 6, inputs: { planks: 4, string: 6, iron_ingot: 2, fish_glue: 2 }, output: { id: 'long_rod', count: 1 },
+    blurb: 'Casts 19 blocks, and its line takes a third more pull before it snaps.' },
   // PAST-1
   {
     id: 'rope',
@@ -1988,6 +1994,8 @@ RECIPES.push(
   // FISH-1
   { id: 'cooked_fish', name: 'Grilled Fish', station: 'cauldron', age: 5, inputs: { raw_fish: 2 }, output: { id: 'cooked_fish', count: 2 }, seconds: 60,
     blurb: 'Raw fish cooked in the pot.' },
+  { id: 'fish_glue', name: 'Fish Glue', station: 'cauldron', age: 5, inputs: { fish_scale: 3, fish_bone: 1 }, output: { id: 'fish_glue', count: 2 }, seconds: 60,
+    blurb: 'Scales and bones boiled down until they stick.' },
   { id: 'fishermans_stew', name: "Fisherman's Stew", station: 'cauldron', age: 5, inputs: { raw_fish: 2, potato: 1, pepper: 1, vegetables: 1 }, output: { id: 'fishermans_stew', count: 1 }, seconds: 180,
     blurb: 'Fish, potato, pepper and carrot in one pot, the way the coast makes it.' },
 );

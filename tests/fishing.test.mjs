@@ -2,13 +2,14 @@ import * as THREE from 'three';
 import { World } from '../src/world/World.js';
 import { ChunkGen, WORLD_HEIGHT } from '../src/world/ChunkGen.js';
 import { BIOMES } from '../src/config/biomes.js';
-import { WATER, AIR } from '../src/config/blocks.js';
+import { WATER, AIR, BLOCKS_BY_ID } from '../src/config/blocks.js';
 import { ITEMS_BY_ID } from '../src/config/items.js';
 import { RECIPES } from '../src/config/recipes.js';
-import { FISH, FISH_BY_ID, FISH_SHAPES, WATERS, waterOf, bitesNow, fishFor, sizeOf, meatOf, kgText } from '../src/config/fish.js';
+import { FISH, FISH_BY_ID, FISH_SHAPES, WATERS, waterOf, bitesNow, fishFor, sizeOf, meatOf, kgText, givesOf, GIANTS, ALL_FISH, FISH_REWARDS, giantOf, giantChance, RODS } from '../src/config/fish.js';
 import { Angling, Fight, FishBook, FIGHTS, MOVES, BITE, WARN, SLACK, FLIGHT } from '../src/duilt/Fishing.js';
 import { castSpot, isPond, POND } from '../src/game/GameFishing.js';
 import { fishPieces } from '../src/render/FishingView.js';
+import { boxesFor } from '../src/world/propShapes.js';
 import { DuiltGame } from '../src/duilt/DuiltGame.js';
 
 /**
@@ -146,7 +147,46 @@ const fight = (kind, seed, { late = 0.3, ease = 0.7, how = null } = {}) => {
   ok('an older world has an empty one', c.caught === 0 && c.toJSON() === undefined);
   const d = new DuiltGame({ scene: new THREE.Scene(), bus: { on() {}, emit() {} }, world: new World({ sizeX: 16, sizeZ: 16, height: 32 }) });
   d.fish.note('mist_trout', 1.2);
-  ok('it is saved with the world', JSON.stringify(d.toJSON().fish) === '[["mist_trout",1,1.2]]');
+  ok('it is saved with the world', JSON.stringify(d.toJSON().fish) === '{"kinds":[["mist_trout",1,1.2]]}');
+  c.loadJSON([['cork_carp', 3, 5]]);
+  ok('the first saves with fish in them still open', c.caught === 3);
+}
+
+// --- FISH-2 ---------------------------------------------------------------------------------------
+
+{
+  ok(`${GIANTS.length} giants, one to a country`, GIANTS.length === 7 && Object.keys(WATERS).every((w) => w === 'past' || GIANTS.filter((g) => g.where.includes(w)).length === 1));
+  ok('each is heavier than any other fish of its waters', GIANTS.every((g) => FISH.filter((k) => k.where.some((w) => g.where.includes(w))).every((k) => k.kg[1] < g.kg[1])));
+  ok('its drawing has a colour for every letter', GIANTS.every((g) => FISH_SHAPES[g.shape].every((row) => [...row].every((ch) => ch === '.' || g.colours[ch === 'f' ? 'F' : ch] != null))));
+  const b = new FishBook(), rand = rng(9), here = { water: 'golden' };
+  ok('no giant without a Bone Hook', Array.from({ length: 300 }, () => b.picker(false)(here, rand)).every((k) => !k.giant));
+  for (let i = 0; i < 25; i++) b.note('cork_carp', 2, 'golden');
+  ok('after 25 catches in its country it is certain', giantChance(25) === 1 && b.picker(true)(here, rand).id === 'old_barrel' && !b.picker(true)({ water: 'misty' }, () => 0.5).giant);
+  b.note('old_barrel', 60, 'golden');
+  ok('and then the wait begins again', b.since.get('old_barrel') === 0);
+  const c = new FishBook(); c.loadJSON(JSON.parse(JSON.stringify(b.toJSON())));
+  ok('the wait is kept with the world', c.since.get('old_barrel') === 0 && c.kinds.size === 2);
+  const e = new FishBook(); let coins = 0, times = 0;
+  for (const k of ALL_FISH) { e.note(k.id, 1); for (const r of e.due()) { coins += r.coins; times++; } }
+  ok(`a full book pays every reward once (${coins} coins)`, times === FISH_REWARDS.length && e.due().length === 0 && FISH_REWARDS.at(-1).at === ALL_FISH.length);
+  const again = new FishBook(); again.loadJSON(JSON.parse(JSON.stringify(e.toJSON())));
+  ok('and not again after a load', again.due().length === 0);
+  ok('every fish gives bones and scales, and a giant its trophy', ALL_FISH.every((k) => { const g = Object.fromEntries(givesOf(k, k.kg[1])); return g.raw_fish && g.fish_bone && g.fish_scale && !!k.giant === !!g[k.trophy]; }));
+  ok('every trophy is a thing you can hang', GIANTS.every((g) => { const it = ITEMS_BY_ID.get(g.trophy), b2 = BLOCKS_BY_ID.get(it?.block); return b2?.panel && b2.shape === g.trophy && boxesFor(g.trophy).length > 10; }));
+  const rows = GIANTS.map((k) => { const all = Array.from({ length: 60 }, (_, i) => fight(k, i + 1)); return { share: all.filter((r) => r.over === 'caught').length / 60, t: Math.max(...all.map((r) => r.t)) }; });
+  ok(`somebody quick lands a giant 7 times in 10 or more (${rows.map((r) => Math.round(r.share * 100)).join(' ')})`, rows.every((r) => r.share >= 0.7));
+  const hold = (line) => { const F = new Fight(GIANTS[0], { rand: rng(3), size: 0.5, line }); let t = 0; while (!F.over) { F.step(1 / 60, true); t += 1 / 60; } return t; };
+  ok('a Long Rod holds longer against a run, and casts further', hold(RODS.long_rod.line) >= hold(1) && RODS.long_rod.cast > RODS.fishing_rod.cast);
+}
+{
+  const d = new DuiltGame({ scene: new THREE.Scene(), bus: { on() {}, emit() {} }, world: new World({ sizeX: 16, sizeZ: 16, height: 32 }) }), w = d.world;
+  d.inventory.add('bone_meal', 3); d.days = 10;
+  d.crops.plant(2, 5, 2, 'carrot', Date.now());
+  const was = d.crops.planted.get('2,5,2').at;
+  ok('Bone Meal takes a crop on by a stage', d.feedBones(w, 2, 5, 2)?.ok && d.inventory.countOf('bone_meal') === 2 && (!d.crops.planted.get('2,5,2') || d.crops.planted.get('2,5,2').at < was));
+  d.saplings.plant(4, 5, 4, 10);
+  ok('and a sapling by a day', d.feedBones(w, 4, 5, 4)?.ok && d.saplings.get(4, 5, 4).at === 9 && d.inventory.countOf('bone_meal') === 1);
+  ok('on bare ground it is not spent', d.feedBones(w, 7, 5, 7) === null && d.inventory.countOf('bone_meal') === 1);
 }
 {
   const by = (id) => RECIPES.find((r) => r.id === id);
