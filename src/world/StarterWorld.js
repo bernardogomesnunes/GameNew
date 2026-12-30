@@ -159,7 +159,7 @@ function plotByRiver(gen) {
   }
   return best ?? { x: 0, z: 0 };
 }
-const PLOTS_TRIED = 40;
+const PLOTS_TRIED = 90;
 
 export function settleOrigin(world, seed = 1) {
   const rand = rng(seed);

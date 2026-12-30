@@ -77,7 +77,7 @@ export function wildTop(gen, x, z, index, h) {
   if (index === AG || index === AL) {
     // Dry grass, with green in the hollows and bare red earth on the rises.
     const n = c.small(x * 0.013 + 70, z * 0.013) + 0.35 * c.small(x * 0.05 + 70, z * 0.05);
-    if (index === AG) return n > 0.42 ? RED_EARTH : n < -0.28 ? GRASS : GOLDEN_TURF;
+    if (index === AG) return n > 0.62 ? RED_EARTH : n < -0.28 ? GRASS : GOLDEN_TURF;
     return n > 0.72 ? RED_EARTH : n < -0.72 ? GRASS : GOLDEN_TURF;
   }
   if (index === SI) {

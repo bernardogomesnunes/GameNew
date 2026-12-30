@@ -143,6 +143,7 @@ class Plan {
   constructor(gen, lm, reach) {
     this.gen = gen; this.lm = lm; this.reach = reach;
     this.ways = waysAt(gen, lm.x, lm.z);
+    this.suits = SUITS[gen.shaped.countries.at(lm.x, lm.z)] ?? null;
     /** Column to the tree on it, and to what lies on top of it and stands over that. */
     this.trees = new Map();
     this.tops = new Map();
@@ -190,13 +191,13 @@ class Plan {
   level(x, z, by = 1) { const h = this.high(x, z); return Math.abs(this.high(x + 1, z) - h) <= by && Math.abs(this.high(x, z + 1) - h) <= by && Math.abs(this.high(x - 1, z) - h) <= by && Math.abs(this.high(x, z - 1) - h) <= by; }
 
   top(x, z, id) { if (this.dry(x, z)) this.tops.set(at(x, z), id); }
-  stand(x, z, ...ids) { if (this.open(x, z)) this.over.set(at(x, z), ids); }
+  stand(x, z, ...ids) { if (this.open(x, z)) this.over.set(at(x, z), this.suits ? ids.map((id) => this.suits.plants[id] ?? id) : ids); }
   /** A tree, on ground clear of the building by the width of its crown. */
   tree(x, z, style, clear = 3) {
     x = Math.round(x); z = Math.round(z);
-    if (!this.open(x, z) || this.off(x, z) < clear || this.tops.get(at(x, z)) === PATHED) return;
+    if (!this.open(x, z) || this.off(x, z) < clear) return;
     for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) if (this.trees.has(at(x + a, z + b))) return;
-    this.trees.set(at(x, z), plantedTree(this.gen, x, z, style, this.high(x, z)));
+    this.trees.set(at(x, z), plantedTree(this.gen, x, z, this.suits?.tree ?? style, this.high(x, z)));
   }
 
   /** A path trodden from one place to another: round whatever is built, on the easiest ground, a little crooked. */
@@ -435,8 +436,12 @@ class Plan {
     this.round(12, 5, (a, b, k) => { if (this.off(a, b) > 2) this.stand(a, b, ...Array(2 + ((k * 7) % 4)).fill(DARK_WOOD)); }, 1);
   }
 }
+/** What would never grow in the sand or the marsh, and what stands there in its place. */
+const SUITS = {
+  [DESERT]: { tree: PALM, plants: { [FERN]: DRY_BUSH, [HYDRANGEA]: ALOE, [LAVENDER]: GOLDEN_GRASS, [BROOM]: PRICKLY_PEAR, [ROCKROSE]: DRY_BUSH, [AGAVE]: PRICKLY_PEAR } },
+  [MARSH]: { tree: WILLOW, plants: { [LAVENDER]: YELLOW_IRIS, [HYDRANGEA]: YELLOW_IRIS, [BROOM]: TALL_GRASS, [AGAVE]: TALL_GRASS, [ROCKROSE]: DAFFODILS } },
+};
 const NONE = [];
-const PATHED = -1;
 const STEPS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 /** Where each kind's way in is, from its middle. */
 const DOORS = { hermit: [0, 3], camp: [0, 2], ruin: [0, 5], ruined_temple: [0, 7], mine: [-7, 0], monument: [0, 6], outpost: [0, 10], tribe: [0, -2], city: [0, 25], ruined_city: [0, 25], caravan: [0, 6], mossfolk: [0, 7], dragon_nest: [0, 7] };

@@ -74,7 +74,7 @@ export const WILD_WOODS = {
   },
   desert: {
     // Only where there is grass: by the water (world/wildGen.js).
-    trees: { chance: 0.045, kinds: [{ share: 1, ...PALM }] },
+    trees: { chance: 0.022, kinds: [{ share: 1, ...PALM }] },
     bush: [OLIVE_LEAVES, 0.25],
     plants: [
       { block: DRY_BUSH, on: [SAND], base: 0.004, patch: 0.25, dense: 0.035 },

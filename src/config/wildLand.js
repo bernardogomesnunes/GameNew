@@ -28,7 +28,7 @@ export const WILD_BLOCKS = [
   { id: OLIVE_LEAVES, item: 'olive_leaves', name: 'Olive Leaves', glyph: 'leaf', color: 0xa9b99a, material: 'plant', drops: 'leaves', from: 'The crown of an olive tree. Cut down, they give Leaves' },
   { id: PINE_LOG, item: 'pine_log', name: 'Pine Log', glyph: 'log', color: 0xa87a5c, material: 'wood', drops: 'wood', from: 'The trunk of a pine. Cut down, it gives Oak Logs' },
   { id: PINE_NEEDLES, item: 'pine_needles', name: 'Pine Needles', glyph: 'leaf', color: 0x66886a, material: 'plant', drops: 'leaves', from: 'The crown of a pine or a cypress. Cut down, they give Leaves' },
-  { id: PALM_LOG, item: 'palm_log', name: 'Palm Log', glyph: 'log', color: 0xb39a78, material: 'wood', drops: 'wood', from: 'The trunk of a palm. Cut down, it gives Oak Logs' },
+  { id: PALM_LOG, item: 'palm_log', name: 'Palm Log', glyph: 'log', color: 0x9c8060, material: 'wood', drops: 'wood', from: 'The trunk of a palm. Cut down, it gives Oak Logs' },
   { id: PALM_FRONDS, item: 'palm_fronds', name: 'Palm Fronds', glyph: 'leaf', color: 0x8ba66c, material: 'plant', drops: 'leaves', from: 'The crown of a palm. Cut down, they give Leaves' },
   { id: WILLOW_LEAVES, item: 'willow_leaves', name: 'Willow Leaves', glyph: 'leaf', color: 0xa5bd78, material: 'plant', drops: 'leaves', from: 'The hanging branches of a willow. Cut down, they give Leaves' },
   { id: RUSSET_LEAVES, item: 'russet_leaves', name: 'Russet Leaves', glyph: 'leaf', color: 0xc08e5c, material: 'plant', drops: 'leaves', from: 'The crown of an old oak that turned early. Cut down, they give Leaves' },

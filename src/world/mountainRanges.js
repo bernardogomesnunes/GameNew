@@ -37,10 +37,14 @@ function segmentDistance(u,v,b){
   const t=clamp(((u-b.u)*dx+(v-b.v)*dz)/(dx*dx+dz*dz));
   return {distance:Math.hypot(u-b.u-dx*t,v-b.v-dz*t),t};
 }
+// The descriptor of a site massifSite keeps, without making its key again for every column.
+const ofSite=new WeakMap();
 function sampleSite(map,site,x,z){
-  const d=rangeDescriptor(map,site),dx=x-site.x,dz=z-site.z;
+  const dx=x-site.x,dz=z-site.z;
   // Broad-phase reject before trigonometry and spur distances.
   if(Math.abs(dx)>820||Math.abs(dz)>820)return null;
+  let d=ofSite.get(site);
+  if(!d)ofSite.set(site,d=rangeDescriptor(map,site));
   const u=dx*d.cos+dz*d.sin,v=-dx*d.sin+dz*d.cos;
   if(Math.abs(u)>=d.halfLength)return null;
   const lateral=Math.abs(v-backbone(d,u));

@@ -26,6 +26,7 @@ const PUSH = [0, 0, -15, -15, -45, 25, 45, 85];
 const HOME_PUSH = 185;
 /** How wide the band is where two countries' shapes run into each other. */
 const SOFT = 150;
+const STEP = 8;
 
 /**
  * How the land lies in each: `broken` 0 plains to 1 hills, `roll` blocks of long
@@ -46,6 +47,8 @@ const SHAPE = [
 ];
 const KEYS = Object.keys(SHAPE[0]);
 
+/** Math.hypot as plain sums: this is asked for every column, and Math.hypot is much slower. */
+const far = (a, b) => Math.sqrt(a * a + b * b);
 const ease = (v) => { const t = v < 0 ? 0 : v > 1 ? 1 : v; return t * t * (3 - 2 * t); };
 function stream(s) {
   return () => {
@@ -78,6 +81,7 @@ export class Countries {
     this.bays = this.ring.flatMap((s) => (s.kind === ALGARVE ? [{ x: s.ux * 770, z: s.uz * 770, r: 385 }] : s.kind === SINTRA ? [{ x: s.ux * 830, z: s.uz * 830, r: 330 }] : []));
     this.sites = new Map();
     this.near = [];
+    this.corners = new Map();
     this.weights = new Float64Array(SHAPE.length);
     this.kept = {};
   }
@@ -104,10 +108,10 @@ export class Countries {
   look(x, z) {
     const near = this.near;
     near.length = 0;
-    const home = Math.hypot(x, z) + HOME_PUSH;
+    const home = far(x, z) + HOME_PUSH;
     let least = home;
     near.push(HOME, home);
-    for (const s of this.ring) { const d = Math.hypot(x - s.x, z - s.z) + PUSH[s.kind]; near.push(s.kind, d); if (d < least) least = d; }
+    for (const s of this.ring) { const d = far(x - s.x, z - s.z) + PUSH[s.kind]; near.push(s.kind, d); if (d < least) least = d; }
     if (home > RING + HOME_PUSH - 40) {
       const cj = Math.round(z / (SPACING * 0.87));
       for (let j = cj - 1; j <= cj + 1; j++) {
@@ -115,7 +119,7 @@ export class Countries {
         for (let i = ci - 1; i <= ci + 1; i++) {
           const s = this.site(i, j);
           if (!s) continue;
-          const d = Math.hypot(x - s.x, z - s.z) + PUSH[s.kind];
+          const d = far(x - s.x, z - s.z) + PUSH[s.kind];
           near.push(s.kind, d);
           if (d < least) least = d;
         }
@@ -136,11 +140,31 @@ export class Countries {
     return this.atKind = kind;
   }
 
-  /** How the land lies at a column: SHAPE's numbers, mixed over the borders. Read it, never keep it. */
+  /**
+   * How the land lies at a column: SHAPE's numbers, mixed over the borders. Read it, never keep it.
+   * It changes slowly, so it is worked out every STEP blocks and drawn straight between.
+   */
   shape(x, z) {
     const out = this.kept;
     if (out.x === x && out.z === z) return out;
-    const least = this.look(x, z), w = this.weights;
+    const gx = Math.floor(x / STEP), gz = Math.floor(z / STEP), u = x / STEP - gx, v = z / STEP - gz;
+    if (this.gridX !== gx || this.gridZ !== gz) {
+      this.gridX = gx; this.gridZ = gz;
+      this.a = this.corner(gx, gz); this.b = this.corner(gx + 1, gz); this.c = this.corner(gx, gz + 1); this.d = this.corner(gx + 1, gz + 1);
+    }
+    const { a, b, c, d } = this, wa = (1 - u) * (1 - v), wb = u * (1 - v), wc = (1 - u) * v, wd = u * v, n = KEYS.length;
+    for (let i = 0; i < n; i++) out[KEYS[i]] = a[i] * wa + b[i] * wb + c[i] * wc + d[i] * wd;
+    out.algarve = a[n] * wa + b[n] * wb + c[n] * wc + d[n] * wd;
+    out.x = x; out.z = z;
+    return out;
+  }
+
+  /** The same numbers at one corner of the grid, in KEYS' order, then how much of it is Algarve. */
+  corner(gx, gz) {
+    const key = gx * 65536 + gz;
+    let out = this.corners.get(key);
+    if (out) return out;
+    const least = this.look(gx * STEP, gz * STEP), w = this.weights, n = KEYS.length;
     w.fill(0);
     let sum = 0;
     for (let k = 0; k < this.near.length; k += 2) {
@@ -148,11 +172,11 @@ export class Countries {
       if (c <= 0) continue;
       w[this.near[k]] += c * c; sum += c * c;
     }
-    for (const key of KEYS) out[key] = 0;
-    for (let i = 0; i < SHAPE.length; i++) if (w[i]) for (const key of KEYS) out[key] += (w[i] / sum) * SHAPE[i][key];
-    out.x = x; out.z = z;
-    out.algarve = w[ALGARVE] / sum;
-    out.minho = w[MINHO] / sum;
+    out = new Float64Array(n + 1);
+    for (let i = 0; i < SHAPE.length; i++) if (w[i]) for (let k = 0; k < n; k++) out[k] += (w[i] / sum) * SHAPE[i][KEYS[k]];
+    out[n] = w[ALGARVE] / sum;
+    if (this.corners.size > 20000) this.corners.clear();
+    this.corners.set(key, out);
     return out;
   }
 
@@ -161,9 +185,9 @@ export class Countries {
     const s = this.shape(x, z);
     let h = 107 + s.lift + (high - 107) * s.keep;
     // The sea stays where the first seven leave it, and comes back in full past them.
-    if (high < 101) h += (high - h) * ease((Math.hypot(x, z) - 520) / 160) * ease(s.cliff * 1.6);
+    if (high < 101) h += (high - h) * ease((far(x, z) - 520) / 160) * ease(s.cliff * 1.6);
     for (const b of this.bays) {
-      const dx = x - b.x, dz = z - b.z, d = Math.hypot(dx, dz);
+      const dx = x - b.x, dz = z - b.z, d = far(dx, dz);
       if (d > b.r + 190) continue;
       // Headlands and inlets, so the shore is not a circle.
       const edge = b.r + 105 * this.wide(x * 0.0034 + 31, z * 0.0034) + 42 * this.wide(x * 0.0105 + 61, z * 0.0105);

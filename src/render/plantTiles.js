@@ -269,6 +269,22 @@ export function plantPicture(id) {
   return out;
 }
 
+const boxed = new Map();
+/** The plant in the hand: its picture at half the detail, each run of pixels a thin box. */
+export function plantBoxes(id) {
+  if (boxed.has(id)) return boxed.get(id);
+  const px = plantPicture(id), out = [], M = N / 2, S = 1 / M;
+  const colourAt = (x, y) => { for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const i = ((y * 2 + b) * N + x * 2 + a) * 4; if (px[i + 3]) return (px[i] << 16) | (px[i + 1] << 8) | px[i + 2]; } return -1; };
+  for (let y = 0; y < M; y++) for (let x = 0; x < M;) {
+    const c = colourAt(x, y);
+    let to = x + 1;
+    if (c >= 0) { while (to < M && colourAt(to, y) === c) to++; out.push({ minX: x * S, maxX: to * S, minY: y * S, maxY: (y + 1) * S, minZ: 0.47, maxZ: 0.53, color: c }); }
+    x = to;
+  }
+  boxed.set(id, out);
+  return out;
+}
+
 let sheet = null;
 /** All of them as one texture. */
 export function plantTexture() {
