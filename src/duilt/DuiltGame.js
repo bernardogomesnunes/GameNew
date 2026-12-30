@@ -46,6 +46,8 @@ import { CARTS_MAX, CART_SLOTS as TUB_SLOTS, Carts } from '../world/Carts.js';
 import { FishBook } from './Fishing.js';
 import { SeaFinds } from './SeaFinds.js';
 import { HandWork, isAxeItem, isPickaxeItem, QUARRY_ROUND, QUARRY_CRACKS, SWINGS, TREE_LOGS, prayerPays } from './HandWork.js'; // WORK-2
+import { Fair } from './Fair.js'; // AGE-6
+import { FAIR_CUP, fairGame } from '../config/fair.js';
 import { TAVERN_MAX_GOLD, tavernUnlocked, lockedText } from '../config/tavern.js'; // MINI-16
 import { afterRound as dartsAfter } from '../games/dartsRules.js'; // MINI-16
 import { AIR, BLOCKS_BY_ID, isClear, isFluid, doorPart, stationOf, JAR_BLOCK, SHELF, AMBER_LOG, STRONGBOX } from '../config/blocks.js';
@@ -329,6 +331,7 @@ export class DuiltGame {
       hasPickaxe: () => this.inventory.slots.some((x) => x && isPickaxeItem(x.id)), // MINI-11b
       useTool: (id, n) => this.inventory.useTool(id, n),
     });
+    this.fair = new Fair(); // AGE-6
     // CRAFT3D-1: each carpentry counter's furniture in progress.
     this.counters = new Counters({ bag: () => this.inventory, deliver: (payload) => this.structures.deliver(payload) });
     // CRAFT3D-3: each crucible's melt and pour, heated only inside a foundry.
@@ -2092,6 +2095,7 @@ export class DuiltGame {
     // WIZ-5: each finished batch at a Magic Cauldron counts for the open brew quest.
     for (const done of this.stationWork.tick(dtSeconds)) if (done.recipe.station === 'magic_cauldron') this.magic.note('brew');
     this.handWork.tick(dtSeconds); // WORK-2
+    this.fair.tick(dtSeconds); // AGE-6
     this.crucibles.tick(dtSeconds);
     this.kilnOvens.tick(dtSeconds);
     this.dehydrators.tick(dtSeconds); // PLAY-16
@@ -2234,6 +2238,22 @@ export class DuiltGame {
       r.champion = after.champion;
       if (r.champion) this.bus?.emit('toast', { kind: 'challenge', title: 'Champion', body: '9 points at the fastest drift' });
     }
+    return r;
+  }
+
+  /**
+   * AGE-6: a fair round ended with `score`. Tickets go in your bag, the best is
+   * kept, and the card says both. Nothing rests: the next round can start at once.
+   */
+  fairRound(s, id, score) {
+    if (s?.type !== 'fairground') return { ok: false, reason: 'That game is not played here.' };
+    const r = this.fair.round(id, score, (item, n) => this.inventory.roomFor(item, n) >= n && this.inventory.add(item, n) === 0);
+    if (!r.ok) return r;
+    r.made = { ...(r.tickets ? { fair_ticket: r.tickets } : {}), ...(r.cup ? { [FAIR_CUP]: 1 } : {}) };
+    const g = fairGame(id), next = g.at.find((n) => r.score < n);
+    r.say = r.best ? `${r.score} points, your best yet.` : `${r.score} points. Your best is ${this.fair.best[id] ?? 0}.`;
+    r.note = r.cup ? 'Three tickets at all three games: the cup is yours.' : r.short ? 'The stall is out of tickets for now.' : next ? `${next} points win ${g.at.indexOf(next) + 1} ${g.at.indexOf(next) ? 'tickets' : 'ticket'}.` : '';
+    if (r.cup) this.bus?.emit('toast', { kind: 'challenge', title: 'Champion of the fair', body: 'You won the cup' });
     return r;
   }
 
@@ -3774,6 +3794,7 @@ export class DuiltGame {
       staffedWork: true, workGraceUntil: this.workGraceUntil, workGraceTold: this.workGraceTold,
       stationWork: this.stationWork.toJSON(),
       handWork: this.handWork.toJSON(), // WORK-2
+      fair: this.fair.toJSON(), // AGE-6
       counters: this.counters.toJSON(),
       crucibles: this.crucibles.toJSON(),
       kilnOvens: this.kilnOvens.toJSON(),
@@ -3912,6 +3933,7 @@ export class DuiltGame {
     this.jobs.loadJSON(data.jobs);
     this.stationWork.loadJSON(data.stationWork);
     this.handWork.loadJSON(data.handWork); // WORK-2
+    this.fair.loadJSON(data.fair); // AGE-6
     this.counters.loadJSON(data.counters);
     this.crucibles.loadJSON(data.crucibles);
     this.kilnOvens.loadJSON(data.kilnOvens);

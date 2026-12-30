@@ -19,10 +19,12 @@ export const refusalText = (reason, left = 0) => `Nothing was given. ${reason}${
  *
  * model = { hint, progress 0..1, made { item: n }, tool: { slots, selected } | null,
  *           verb, actOff, result: { ok, made, left, tool, reason } | null }
+ * A result with `say` (the fair) shows that line, its chips, a `note`, and a
+ * Play again button beside Leave (`onAgain`).
  */
 export class GameBar {
-  constructor({ root, onLeave = () => {}, onAct = () => {}, onPick = () => {}, onHold = () => {} }) {
-    Object.assign(this, { onLeave, onAct, onPick, onHold });
+  constructor({ root, onLeave = () => {}, onAct = () => {}, onPick = () => {}, onHold = () => {}, onAgain = () => {} }) {
+    Object.assign(this, { onLeave, onAct, onPick, onHold, onAgain });
     this.pressing = false;
     this.el = document.createElement('div');
     this.el.className = 'counter-bar machine-bar tree-bar game-bar';
@@ -79,6 +81,12 @@ export class GameBar {
     this.model = model;
     const r = model.result;
     if (r) {
+      if (r.ok && r.say) {
+        this.el.innerHTML = `<p class="counter-say" data-say>${escapeHtml(r.say)}</p>${Object.keys(r.made ?? {}).length ? `<div class="game-chips" data-chips>${this.chips(r.made)}</div>` : ''}
+          ${r.note ? `<p class="tree-left" data-note>${escapeHtml(r.note)}</p>` : ''}
+          <div class="counter-actions tree-actions"><button class="secondary" data-leave>Leave</button><button class="primary" data-again>Play again</button></div>`;
+        return;
+      }
       const say = r.ok
         ? `<p class="counter-say" data-say>You made</p><div class="game-chips" data-chips>${this.chips(r.made)}</div>
            <p class="tree-left" data-rest>Rests ${restText(r.left)}</p>${this.toolLine(r) ? `<p class="tree-left" data-tool>${escapeHtml(this.toolLine(r))}</p>` : ''}`
@@ -113,6 +121,7 @@ export class GameBar {
     if (!b || b.disabled) return;
     if (b.dataset.slot != null) this.onPick(Number(b.dataset.slot));
     else if ('act' in b.dataset) this.onAct();
+    else if ('again' in b.dataset) this.onAgain();
     else if ('leave' in b.dataset) this.onLeave();
   }
 }

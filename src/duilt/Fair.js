@@ -49,12 +49,14 @@ export class Fair {
     return { ok: true, prize: p };
   }
 
-  toJSON() { return { left: this.left, t: Math.round(this.t), best: { ...this.best }, ...(this.cup ? { cup: true } : {}) }; }
+  /** `at` is the clock's time, so the stall fills up while you are away too. */
+  toJSON() { return { left: this.left, t: Math.round(this.t), at: Date.now(), best: { ...this.best }, ...(this.cup ? { cup: true } : {}) }; }
   loadJSON(d) {
     const whole = (v, max) => Math.max(0, Math.min(max, Math.floor(Number(v) || 0)));
     this.left = d ? whole(d.left ?? FAIR_TICKETS, FAIR_TICKETS) : FAIR_TICKETS;
     this.t = whole(d?.t, TICKET_SECONDS);
     this.best = Object.fromEntries(FAIR_GAMES.filter((g) => d?.best?.[g.id] > 0).map((g) => [g.id, whole(d.best[g.id], 999)]));
     this.cup = !!d?.cup;
+    if (d?.at > 0) this.tick(Math.min(86400, Math.max(0, (Date.now() - d.at) / 1000)));
   }
 }

@@ -33,6 +33,7 @@ import { maxLines } from '../structures/Factory.js';
 import { BLOCKS, stationOf } from '../config/blocks.js';
 import { STANDS_FOR, workerLine, goesToLine, counted } from '../config/buildingWords.js';
 import { describeMade, HAND_NONE } from '../duilt/HandWork.js'; // WORK-2
+import { FAIR_GAMES, daysToFair, isFairDay } from '../config/fair.js'; // AGE-6
 import { TAVERN_GAMES, tavernUnlocked, lockedText } from '../config/tavern.js'; // MINI-16
 import { StationWork, usesSpots, batchSeconds } from '../duilt/StationWork.js';
 import { howToGet, RECIPES, RECIPES_BY_ID } from '../config/recipes.js';
@@ -973,6 +974,7 @@ export class DuiltUI {
 
   /** The small game at a forest, quarry, mine or farm: a bar, a lit window, a button. */
   handWorkHtml(structure) {
+    if (structure?.type === 'fairground') return this.fairHtml(structure);
     const hw = this.duilt?.handWork;
     const st = hw?.status(structure);
     if (!st?.game) return HAND_NONE[structure?.type] ? `<div class="building-sec hand-work" data-hand-none><p class="dim">${escapeHtml(HAND_NONE[structure.type])}</p></div>` : '';
@@ -998,6 +1000,40 @@ export class DuiltUI {
         ${g.closeUp && st.left ? `<button class="primary hand-go" data-hand-wait disabled>Start ${rest(st.left)}</button>`
           : structure.type === 'pen' && st.reason === 'No animals in the pen.' ? '<button class="primary hand-go" data-hand-wait disabled>Start</button>' : ''}`}
     </div>`;
+  }
+
+  /** AGE-6: the Fairground: its three games with your best, and the prize stall. */
+  fairHtml(structure) {
+    const d = this.duilt, fair = d?.fair;
+    if (!fair || !structure.valid) return '';
+    const have = d.inventory.countOf('fair_ticket'), to = daysToFair(d.days);
+    const games = FAIR_GAMES.map((g) => `<div class="fair-game"><div><b>${escapeHtml(g.name)}</b><p class="dim">${escapeHtml(g.blurb)}</p>
+        <p class="dim">${escapeHtml(`${g.at.join(', ')} points win 1, 2, 3 tickets.`)} ${escapeHtml(fair.best[g.id] ? `Your best: ${fair.best[g.id]}.` : 'Not played yet.')}</p></div>
+        <button class="primary" data-fair-game="${escapeAttr(g.id)}">Play</button></div>`).join('');
+    const prizes = fair.stall(d.days).map((p) => {
+      const spec = ITEMS_BY_ID.get(p.id), can = p.open && (d.inventory.endless || have >= p.price);
+      return `<button class="fair-prize" data-fair-prize="${escapeAttr(p.id)}" ${can ? '' : 'disabled'}>${itemIcon(spec, { size: 34 }) ?? glyphSvg(spec.glyph, { size: 28, color: spec.color })}
+        <span>${p.n > 1 ? `${p.n} ` : ''}${escapeHtml(itemName(p.id))}</span><b>${escapeHtml(p.open ? `${p.price} ${p.price === 1 ? 'ticket' : 'tickets'}` : 'Fair day only')}</b></button>`;
+    }).join('');
+    return `<div class="building-sec hand-work" data-fair><h4>Games</h4>${games}</div>
+      <div class="building-sec" data-fair-stall><h4>Prize stall</h4>
+        <p>${escapeHtml(have === 1 ? 'You have 1 ticket.' : `You have ${have} tickets.`)} <span class="dim" data-fair-left>${escapeHtml(this.fairLeft())}</span></p>
+        <p class="dim">${escapeHtml(isFairDay(d.days) ? 'Today is a fair day: two more prizes, and fireworks after dark.' : to === 1 ? 'The next fair day is tomorrow.' : `The next fair day is in ${to} days.`)}</p>
+        <div class="fair-prizes">${prizes}</div></div>`;
+  }
+
+  /** What the stall still gives out, and when the next ticket comes. */
+  fairLeft() {
+    const { left, next } = this.duilt.fair, m = Math.ceil(next / 60);
+    const more = next ? (m >= 60 ? `One more in ${Math.floor(m / 60)} h ${m % 60} min.` : `One more in ${m} min.`) : '';
+    return `${left === 1 ? 'The stall has 1 more to win.' : `The stall has ${left} more to win.`} ${more}`.trim();
+  }
+
+  wireFair(body, structure) {
+    for (const b of body.querySelectorAll('[data-fair-game]')) b.addEventListener('click', () => { if (this.game.startFairGame?.(structure, b.dataset.fairGame)) this.closePanel('panel-building'); });
+    for (const b of body.querySelectorAll('[data-fair-prize]')) b.addEventListener('click', () => { if (this.game.buyPrize?.(b.dataset.fairPrize)?.ok && this.building?.id === structure.id) this.showBuilding(structure, this.buildingActionsCache); });
+    const left = body.querySelector('[data-fair-left]');
+    if (left) this.handTimer = setInterval(() => { if (!left.isConnected) return clearInterval(this.handTimer); left.textContent = this.fairLeft(); }, 10000);
   }
 
   /**
@@ -1061,6 +1097,7 @@ export class DuiltUI {
 
   wireHandWork(body, structure) {
     clearInterval(this.handTimer);
+    if (structure?.type === 'fairground') return this.wireFair(body, structure);
     const root = body.querySelector('[data-hand]');
     const hw = this.duilt?.handWork;
     if (!root || !hw) return;

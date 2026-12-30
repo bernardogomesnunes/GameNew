@@ -32,7 +32,7 @@ export class BuildingGame {
     Object.assign(this, { scene, camera, game, world, remesh, held, slots, selected, select, onLeave, onDone, sound, near, haptics, reduceMotion, rand });
     this.viewport = viewport ?? (() => ({ w: globalThis.innerWidth, h: globalThis.innerHeight }));
     this.ray = new THREE.Raycaster();
-    const handlers = { onLeave: () => this.leave(), onAct: () => this.act(), onPick: (i) => this.pick(i), onHold: (on) => this.keyHold(on) };
+    const handlers = { onLeave: () => this.leave(), onAct: () => this.act(), onPick: (i) => this.pick(i), onHold: (on) => this.keyHold(on), onAgain: () => this.again() };
     this.bar = (makeBar ?? ((h) => new GameBar({ root: uiRoot, ...h })))(handlers);
     this.barEl = this.bar.el;
     this.module = null;
@@ -69,7 +69,8 @@ export class BuildingGame {
    * opens the close-up and nothing is hidden, given or rested.
    */
   open(module, structure) {
-    const st = this.handWork.status(structure);
+    // A `free` module (the fair, AGE-6) needs no villager, no rest and no work done by hand.
+    const st = module.free ? { ok: true } : this.handWork.status(structure);
     if (!st.ok) return { ok: false, reason: st.reason, ...(st.left ? { left: st.left } : {}) };
     this.structure = structure;
     this.module = module;
@@ -349,6 +350,19 @@ export class BuildingGame {
    */
   leave() {
     this.onLeave();
+  }
+
+  /** Another round of the same game, from the result card of a `free` module. */
+  again() {
+    const { module, structure } = this;
+    if (!this.result || !module?.free) return false;
+    this.release();
+    this.pointer = null;
+    this.barKey = '';
+    const r = this.open(module, structure);
+    if (!r.ok) { this.leave(); return false; }
+    this.start();
+    return true;
   }
 
   /** The refusal line as the bar shows it: "Nothing was given. {reason}" and "{m:ss} left." while resting. */

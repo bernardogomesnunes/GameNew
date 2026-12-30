@@ -320,6 +320,9 @@ export class Sound {
   gong() { this.play(ACTION_SOUNDS.gong, { gain: 0.8, jitter: 0 }); }
   rumble() { this.play(ACTION_SOUNDS.rumble, { gain: 1, jitter: 0 }); }
   boom(at = null) { this.play(ACTION_SOUNDS.boom, { gain: 0.9, at }); }
+  /** AGE-6: a firework going up, and opening. */
+  rocket(at = null) { this.play(ACTION_SOUNDS.dash, { gain: 0.5, rate: 1.5, at }); }
+  firework(at = null) { this.play(ACTION_SOUNDS.boom, { gain: 0.45, rate: 1.7, jitter: 0.12, at }); }
   catapult(at = null) { this.play(ACTION_SOUNDS.catapult, { gain: 0.8, at }); }
   chain() { this.play(ACTION_SOUNDS.chain, { gain: 0.7 }); }
   lift() { this.play(ACTION_SOUNDS.lift, { gain: 0.7 }); }

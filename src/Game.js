@@ -153,6 +153,7 @@ import * as GameMover from './game/GameMover.js'; // UNDER-4
 import * as GameDrill from './game/GameDrill.js'; // UNDER-7
 import { DrillView } from './render/DrillView.js';
 import * as GameCarts from './game/GameCarts.js'; // AGE-6
+import * as GameFair from './game/GameFair.js';
 import { MineCartView } from './render/MineCartView.js';
 import { MoverView } from './render/MoverView.js';
 import { DODGE_CAUSES, CLOUD_JUMP, CLOUD_FALL } from './config/armour.js';
@@ -980,6 +981,12 @@ export class Game {
   cartLight(...args) { return GameCarts.cartLight.apply(this, args); }
   leaveCart(...args) { return GameCarts.leaveCart.apply(this, args); }
   tickCarts(...args) { return GameCarts.tickCarts.apply(this, args); }
+  // AGE-6 (game/GameFair.js)
+  startFairGame(...args) { return GameFair.startFairGame.apply(this, args); }
+  buyPrize(...args) { return GameFair.buyPrize.apply(this, args); }
+  sendRocket(...args) { return GameFair.sendRocket.apply(this, args); }
+  launchRocket(...args) { return GameFair.launchRocket.apply(this, args); }
+  tickFair(...args) { return GameFair.tickFair.apply(this, args); }
   // UNDER-7 (game/GameDrill.js)
   setDownDrill(...args) { return GameDrill.setDownDrill.apply(this, args); }
   drillRefused(...args) { return GameDrill.drillRefused.apply(this, args); }
@@ -4758,6 +4765,7 @@ export class Game {
     // UNDER-7: a drill digs on behind an open panel too, but not in the pause menu.
     if (this.duilt && !this.title) this.tickDrills(dt, playing || !!this.ui?.isAnyPanelOpen?.());
     if (this.duilt && !this.title) this.tickCarts(dt, playing || !!this.ui?.isAnyPanelOpen?.()); // AGE-6
+    if (this.duilt && !this.title) this.tickFair(dt, playing || !!this.ui?.isAnyPanelOpen?.());
     // These run regardless: the world should finish drawing itself behind the
     // worlds screen rather than streaming in after you arrive.
     this.streamChunks();

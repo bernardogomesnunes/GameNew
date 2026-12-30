@@ -8,7 +8,7 @@
  * to 15 of anything in a day); after that a round is played for the best score.
  */
 export const FAIR_TICKETS = 12;
-/** Seconds of play until the stall has one more ticket: 12 of them fill a day. */
+/** Seconds until the stall has one more ticket: 12 of them fill a day. */
 export const TICKET_SECONDS = 86400 / FAIR_TICKETS;
 /** Most tickets one round wins. */
 export const ROUND_TICKETS = 3;
