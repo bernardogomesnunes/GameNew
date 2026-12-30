@@ -169,6 +169,10 @@ export const hoopsGame = {
     round.hoops.forEach((h, i) => round.shade.set(i, h.position.x, anchor.y + groundAt(h.position.z - anchor.z) + 0.012, h.position.z, i < round.thrown ? 0.42 : 0));
   },
 
+  /** For the picture tool and the tests: where the line is, and whether the ring is over a post. */
+  sideNow: (round) => sideAt(round.t, round.thrown),
+  ringGold: (round) => round.phase === 'far' && caught(round.x, farAt(round.t, round.thrown)) >= 0,
+
   made: (round) => (ticketsFor('hoops', round.points) ? { fair_ticket: ticketsFor('hoops', round.points) } : {}),
   progress: (round) => round.thrown / HOOPS,
   done: (round) => round.thrown >= HOOPS && round.settle >= SETTLE,

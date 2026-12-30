@@ -52,7 +52,7 @@ export const ducksGame = {
 
   plan(ctx) {
     if (ctx.structure?.type !== 'fairground') return { refuse: 'That game is not played here.' };
-    return { anchor: tentAnchor(ctx.structure), t: 0, points: 0, shots: 0, hits: 0, corks: [], down: new Map(), aim: { x: 0, y: BELTS[1].y, z: DEPTH[1] }, settle: 0, ducks: [], bands: [], events: [] };
+    return { anchor: tentAnchor(ctx.structure), t: 0, points: 0, shots: 0, hits: 0, corks: [], down: new Map(), aim: { x: 0, y: BELTS[1].y, z: DEPTH[1] }, settle: 0, kick: 0, ducks: [], bands: [], events: [] };
   },
 
   build(stage, round) {
@@ -163,7 +163,7 @@ export const ducksGame = {
   update(round, dt) {
     const over = this.over(round);
     round.t += dt;
-    round.kick = Math.max(0, (round.kick ?? 0) - dt);
+    round.kick = Math.max(0, round.kick - dt);
     for (const [k, n] of round.down) { if (n - dt <= 0) round.down.delete(k); else round.down.set(k, n - dt); }
     for (const c of [...round.corks]) {
       c.t = Math.min(FLIGHT, c.t + dt);
@@ -195,7 +195,7 @@ export const ducksGame = {
       d.pivot.visible = Math.abs(x) < SEEN + 0.4;
     }
     if (!round.gun) return;
-    this.point(round).translateZ(0);
+    this.point(round);
     round.gun.position.z = anchor.z + 0.75 + round.kick * 0.8;
     round.sight.position.set(anchor.x + round.aim.x, anchor.y + round.aim.y, anchor.z + round.aim.z + 0.12);
     round.sight.visible = !this.over(round);

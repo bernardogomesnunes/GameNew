@@ -907,7 +907,7 @@ export const STRUCTURES = [
       { id: 'tents', test: (ctx) => count(ctx, TENTS) >= 30, say: (ctx) => `Needs ${30 - count(ctx, TENTS)} more tent cloth. Weave it at the workshop from wool` },
       { id: 'colours', test: (ctx) => TENTS.every((id) => count(ctx, [id]) >= 6), say: (ctx) => `Needs 6 of each colour of tent cloth, red and blue` },
       { id: 'counters', test: (ctx) => count(ctx, [PLANKS, ...TABLES]) >= 6, say: (ctx) => `Needs ${plural(6 - count(ctx, [PLANKS, ...TABLES]), 'plank')} for the counters` },
-      { id: 'lights', test: (ctx) => count(ctx, LIGHTS) >= 2, say: (ctx) => `Needs ${plural(2 - count(ctx, LIGHTS), 'more light')} to play by after dark` },
+      { id: 'lights', test: (ctx) => count(ctx, LIGHTS) >= 2, say: (ctx) => `Needs ${plural(2 - count(ctx, LIGHTS), 'light')} to play by after dark` },
     ],
     produces: {},
     everySeconds: 0,

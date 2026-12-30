@@ -39,8 +39,10 @@ export function scallops(k, x0, x1, y, z, color, { w = 0.3, h = 0.3 } = {}) {
   }
 }
 
+/** A pane of glass as its 4 upright edges, so what is behind it shows: the kit has no see-through boxes. */
+const edges = (b) => (b.pane ? [0, 1].flatMap((i) => [0, 1].map((j) => { const t = 0.05, x = i ? b.maxX - t : b.minX, z = j ? b.maxZ - t : b.minZ; return { ...b, minX: x, maxX: x + t, minZ: z, maxZ: z + t }; })) : [b]);
 /** A prize from the stall, for show: one of FAIR_SHAPES standing on `at`. */
-export const showPrize = (k, id, at, scale = 0.6) => k.boxes(FAIR_SHAPES[id], at, { scale, ao: 0.08 });
+export const showPrize = (k, id, at, scale = 0.6) => k.boxes(FAIR_SHAPES[id].flatMap(edges), at, { scale, ao: 0.08 });
 
 /**
  * Builds the tent into `stage.group`, floor top at `anchor.y`, back wall `back`

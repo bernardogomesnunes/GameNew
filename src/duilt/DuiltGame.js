@@ -2252,7 +2252,7 @@ export class DuiltGame {
     r.made = { ...(r.tickets ? { fair_ticket: r.tickets } : {}), ...(r.cup ? { [FAIR_CUP]: 1 } : {}) };
     const g = fairGame(id), next = g.at.find((n) => r.score < n);
     r.say = r.best ? `${r.score} points, your best yet.` : `${r.score} points. Your best is ${this.fair.best[id] ?? 0}.`;
-    r.note = r.cup ? 'Three tickets at all three games: the cup is yours.' : r.short ? 'The stall is out of tickets for now.' : next ? `${next} points win ${g.at.indexOf(next) + 1} ${g.at.indexOf(next) ? 'tickets' : 'ticket'}.` : '';
+    r.note = r.cup ? 'Three tickets at all three games: the cup is yours.' : r.short ? 'The stall is out of tickets for now.' : next ? g.at.indexOf(next) ? `${next} points win ${g.at.indexOf(next) + 1} tickets.` : `${next} points win 1 ticket.` : '';
     if (r.cup) this.bus?.emit('toast', { kind: 'challenge', title: 'Champion of the fair', body: 'You won the cup' });
     return r;
   }
