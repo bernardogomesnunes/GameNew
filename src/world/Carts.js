@@ -108,7 +108,8 @@ export class Carts {
       if (!c.speed) continue;
       const was = c.speed;
       if (this.move(c, c.speed * dt)) continue;
-      ended.push({ cart: c, speed: Math.abs(was), sent: c.to });
+      // Leaning on the end of a slope it comes to it again every frame: said once.
+      if (c.to || Math.abs(was) > 0.3) ended.push({ cart: c, speed: Math.abs(was), sent: c.to });
       c.speed = 0;
       c.to = null;
     }
@@ -157,14 +158,14 @@ export class Carts {
     if (!this.list.length) return undefined;
     return this.list.map((c) => {
       const i = Math.max(0, Math.min(c.trail.length - 2, Math.floor(c.u)));
-      return { a: c.trail[i], b: c.trail[i + 1], u: Math.round((c.u - i) * 100) / 100, ...(c.to ? { up: !!c.to.up } : {}), ...(c.load ? { load: c.load.toJSON() } : {}) };
+      return { a: c.trail[i], b: c.trail[i + 1], u: Math.round((c.u - i) * 100) / 100, ...(c.to || c.resume != null ? { up: c.to ? !!c.to.up : c.resume } : {}), ...(c.load ? { load: c.load.toJSON() } : {}) };
     });
   }
   loadJSON(data) {
     this.list = [];
     for (const r of Array.isArray(data) ? data : []) {
       if (!whole(r?.a) || !whole(r?.b) || this.list.length >= CARTS_MAX) continue;
-      this.list.push({ id: this.nextId++, trail: [{ x: r.a.x, y: r.a.y, z: r.a.z }, { x: r.b.x, y: r.b.y, z: r.b.z }], u: Math.max(0, Math.min(1, Number(r.u) || 0)), speed: 0, to: null, load: this.makeLoad?.(r.load) ?? null });
+      this.list.push({ id: this.nextId++, trail: [{ x: r.a.x, y: r.a.y, z: r.a.z }, { x: r.b.x, y: r.b.y, z: r.b.z }], u: Math.max(0, Math.min(1, Number(r.u) || 0)), speed: 0, to: null, ...(typeof r.up === 'boolean' ? { resume: r.up } : {}), load: this.makeLoad?.(r.load) ?? null });
     }
   }
 }

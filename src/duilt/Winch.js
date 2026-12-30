@@ -93,13 +93,14 @@ function drop(world, s) {
   while (n < 90 && s.y - n > 0 && [AIR, PLANKS].includes(world.getBlock(s.x, s.y - n, s.z))) n++;
   return n;
 }
-/** Which way to turn at a cave's wall: the one with more open steps after it, 0 when neither has 6. */
+/** Which way to turn at a cave's wall: the one with more open steps after it, or that comes to the floor. 0 when neither has 6. */
 function bestTurn(world, s) {
   const [fx, fz] = FACING_STEP[s.f], corner = { x: s.x + 2 * fx, y: s.y, z: s.z + 2 * fz };
   let best = 0, most = 5;
   for (const turn of [1, -1]) {
     let t = { ...corner, f: (s.f + turn) & 3, flat: 1 }, n = 0;
     while (n < 30 && t.y > LOWEST && isOpen(world, t)) { t = { ...railAfter(t), f: t.f, flat: 0 }; n++; }
+    if (n > 1 && n < 6 && drop(world, t) <= 3) n = 6;
     if (n > most) { most = n; best = turn; }
   }
   return best;
@@ -115,9 +116,9 @@ export function planShaft(world, duilt, s) {
   if (s.cave && !s.flat) {
     const down = drop(world, s);
     if (!isOpen(world, s)) {
-      if (down <= 3) return { why: { code: 'cave' } };
+      if (down <= 4) return { why: { code: 'cave' } };
       s = { ...s, cave: false };
-    } else if (down > 8 && s.turns < TURNS && !isOpen(world, { ...s, ...ahead(s, 3) })) {
+    } else if (down > 6 && s.turns < TURNS && !isOpen(world, { ...s, ...ahead(s, 3) })) {
       const turn = bestTurn(world, s);
       if (turn) s = { ...s, flat: 2, turn, turns: s.turns + 1 };
     }
@@ -154,7 +155,7 @@ export function planShaft(world, duilt, s) {
       if (up === 0 && side === 0) next = RAIL;
       // The stair climbs back towards the winch.
       else if (up === 0 && side === -1 && !s.flat) next = turned(air ? WOOD_STAIRS : STONE_STAIRS, (s.f + 2) & 3);
-      else if (up === 0 && side === 1 && s.k % 8 === 4) next = LANTERN;
+      else if (up === 0 && side === 1 && s.k % 8 === 4 && !s.turn) next = LANTERN; // none in a corner's way
       put(at(side, up), next);
     }
     const floor = at(side, -1);

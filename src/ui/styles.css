@@ -2566,6 +2566,7 @@ body.is-sleeping #building-hint { visibility: hidden; }
 .cart-acts button { flex: 1 1 96px; min-height: 44px; }
 /* UNDER-7: the Mining Drill's panel. */
 .drill-top { display: grid; grid-template-columns: 1fr 116px; gap: 10px; align-items: stretch; margin: 4px 0 2px; }
+.drill-top.alone { grid-template-columns: 1fr; }
 .drill-now { display: flex; flex-direction: column; justify-content: center; gap: 7px; min-height: 56px; padding: 8px 12px; border: 1px solid var(--panel-border); border-radius: 10px; background: rgba(35,42,45,0.04); }
 .drill-now p { margin: 0; font-size: 14px; font-weight: 600; line-height: 1.3; }
 .drill-bar { height: 6px; border-radius: 3px; background: rgba(35,42,45,0.14); overflow: hidden; }

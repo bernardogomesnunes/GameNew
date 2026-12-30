@@ -342,13 +342,15 @@ export function tickCarts(dt, working = true) {
       onStop: (w) => {
         this.editedAt = Date.now();
         this.sound?.drillStop?.({ x: w.x, z: w.z });
-        if (!w.told) say(this, 'challenge', ARRIVED.has(w.why?.code) ? 'The way down is open' : 'The Winch stopped', `${winchLine(w.why)}.${ARRIVED.has(w.why?.code) ? ' Set a Mine Cart on the rails at the top and ride.' : ''}`);
+        if (!w.told) say(this, 'challenge', ARRIVED.has(w.why?.code) ? 'The way down is open' : 'The Winch stopped', [`${winchLine(w.why)}.`, ARRIVED.has(w.why?.code) && 'Set a Mine Cart on the rails at the top and ride.'].filter(Boolean).join(' '));
         w.told = true;
       },
     });
   }
   if (carts.list.length && working && host) {
     const me = this.carting;
+    // Saved on its way: it goes on.
+    for (const c of carts.list) if (c.resume != null) { const up = c.resume; delete c.resume; if (holderOf.call(this, c)) this.sendCart(c, up); }
     if (me && this.player.sneaking) this.leaveCart();
     const ended = carts.tick(Math.min(dt, 0.1), {
       push: (c) => (c === this.carting ? pushOf.call(this, c) : 0),

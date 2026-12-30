@@ -1137,7 +1137,6 @@ Boards for a wall, at the wood mill — goes flat on the face you point at	Tábu
 Raised squares for a wall, at the wood mill	Quadrados em relevo para uma parede, no moinho de madeira	Cuadros en relieve para una pared, en el molino de madera	config/items.js
 Dark below, light above, a rail between — at the wood mill	Escuro em baixo, claro em cima, com um friso no meio, no moinho de madeira	Oscuro abajo, claro arriba, con un listón en medio, en el molino de madera	config/items.js
 Built at the bench — stand by it and stone goes further, and it grinds gravel and mushroom flour; Place on it to use it	Faz-se na bancada. Perto dele a pedra rende mais, e mói gravilha e farinha de cogumelo; Colocar nele para o usares	Se hace en el banco. Cerca de él la piedra cunde más, y muele grava y harina de seta; usa Colocar en él para usarlo	config/items.js
-Iron on wooden sleepers, at an engineering centre — lay it in a line, and it joins up round corners and up a step	Ferro sobre travessas de madeira, num centro de engenharia. Põe-no em linha: liga-se nas curvas e a subir um degrau	Hierro sobre traviesas de madera, en un centro de ingeniería. Ponlo en línea: se une en las curvas y al subir un escalón	config/items.js
 Dug from the deepest rock, near the bottom of the world — rare. A mine at its fifth level brings some up	Tira-se da rocha mais funda, perto do fundo do mundo. É raro. Uma mina no quinto nível traz alguns	Se saca de la roca más honda, cerca del fondo del mundo. Es raro. Una mina en su quinto nivel trae algunos	config/items.js
 Ruby	Rubi	Rubí	config/items.js
 Found in the rock of the high peaks; a foundry strikes coins from it	Está na rocha dos altos picos; uma fundição cunha moedas com ele	Está en la roca de las altas cumbres; una fundición acuña monedas con él	config/items.js
@@ -6267,3 +6266,85 @@ Come up for air. A Deepwater Orb would let you stay.	Vem à tona respirar. Um Or
 A pearl!	Uma pérola!	¡Una perla!	game/GameDive.js
 An empty clam	Uma amêijoa vazia	Una almeja vacía	game/GameDive.js
 Swift Tide Boots	Botas da Maré Velozes	Botas de la Marea Veloces	config (made of parts)
+Digs a way down with rails in it, then winds your carts up.	Escava uma descida com carris e depois puxa os teus vagonetes para cima.	Excava una bajada con raíles y luego sube tus vagonetas.	config/panels.js
+Winch	Guincho	Cabrestante	config/recipes.js
+Set it down, choose a way and put in rails and planks. It digs a shaft down to the caves by itself, then winds your carts up.	Pousa-o, escolhe uma direção e mete carris e tábuas. Escava sozinho um túnel até às grutas e depois puxa os teus vagonetes para cima.	Colócalo, elige una dirección y mete raíles y tablones. Excava solo un túnel hasta las cuevas y luego sube tus vagonetas.	config/recipes.js
+Mine Cart	Vagonete	Vagoneta	config/recipes.js
+Carries 27 slots. It rolls down by itself, with you in it if you like. Sent up a Winch's line, it empties into a chest beside the last rail.	Leva 27 espaços. Desce sozinho, contigo lá dentro se quiseres. Puxado por um Guincho, esvazia-se num baú ao lado do último carril.	Lleva 27 huecos. Baja sola, contigo dentro si quieres. Subida por un Cabrestante, se vacía en un cofre junto al último raíl.	config/recipes.js
+Built at a workshop	Faz-se numa oficina	Se hace en un taller	config/items.js
+Digs a sloped shaft down to the caves, lays its rails and winds carts back up	Escava um túnel inclinado até às grutas, põe os carris e puxa os vagonetes para cima	Excava un túnel inclinado hasta las cuevas, pone los raíles y sube las vagonetas	config/items.js
+Built at a workshop. Set it on a rail to load it, ride it or send it up a Winch's line	Faz-se numa oficina. Põe-no num carril para o carregar, andar nele ou mandá-lo subir pela linha de um Guincho	Se hace en un taller. Ponla en un raíl para cargarla, montar en ella o mandarla arriba por la línea de un Cabrestante	config/items.js
+Iron on wooden sleepers, at a workshop — lay it in a line, and it joins up round corners and up a step	Ferro sobre travessas de madeira, numa oficina. Põe-no em linha: liga-se nas curvas e a subir um degrau	Hierro sobre traviesas de madera, en un taller. Ponlo en línea: se une en las curvas y al subir un escalón	config/items.js
+{0} winches is the most one world holds.	Um mundo leva no máximo {0} guinchos.	Un mundo admite como mucho {0} cabrestantes.	duilt/DuiltGame.js
+You have no Winch.	Não tens nenhum Guincho.	No tienes ningún Cabrestante.	duilt/DuiltGame.js
+Your bag has no room for it and what is in it.	O teu saco não tem espaço para ele e para o que tem dentro.	Tu bolsa no tiene sitio para él y lo que lleva dentro.	duilt/DuiltGame.js
+{0} carts is the most one world holds.	Um mundo leva no máximo {0} vagonetes.	Un mundo admite como mucho {0} vagonetas.	duilt/DuiltGame.js
+You have no Mine Cart.	Não tens nenhum Vagonete.	No tienes ninguna Vagoneta.	duilt/DuiltGame.js
+Empty the cart first.	Esvazia primeiro o vagonete.	Vacía antes la vagoneta.	duilt/DuiltGame.js
+mine cart	vagonete	vagoneta	duilt/DuiltGame.js
+It has reached the floor of a cave	Chegou ao chão de uma gruta	Ha llegado al suelo de una cueva	duilt/Winch.js
+It has reached water	Chegou à água	Ha llegado al agua	duilt/Winch.js
+This is as deep as it goes	Não desce mais do que isto	No baja más que esto	duilt/Winch.js
+It is out of rails	Ficou sem carris	Se ha quedado sin raíles	duilt/Winch.js
+It is out of planks	Ficou sem tábuas	Se ha quedado sin tablones	duilt/Winch.js
+North	Norte	Norte	game/GameCarts.js
+East	Este	Este	game/GameCarts.js
+South	Sul	Sur	game/GameCarts.js
+West	Oeste	Oeste	game/GameCarts.js
+Only the host can work the winch and the carts	Só o anfitrião pode usar o guincho e os vagonetes	Solo el anfitrión puede usar el cabrestante y las vagonetas	game/GameCarts.js
+It needs 3 by 2 blocks of level ground, open 2 blocks up.	Precisa de 3 por 2 blocos de chão plano, com 2 blocos livres por cima.	Necesita 3 por 2 bloques de suelo llano, con 2 bloques libres encima.	game/GameCarts.js
+No Winch set down	Guincho não pousado	Cabrestante sin colocar	game/GameCarts.js
+Winch set down	Guincho pousado	Cabrestante colocado	game/GameCarts.js
+Open it to choose a way down, put in rails and planks, and press Dig.	Abre-o para escolher uma descida, mete carris e tábuas e carrega em Escavar.	Ábrelo para elegir una bajada, mete raíles y tablones y pulsa Excavar.	game/GameCarts.js
+A building stands there.	Há aí um edifício.	Ahí hay un edificio.	game/GameCarts.js
+{0} {1} in the Winch	{0} {1} no Guincho	{0} {1} en el Cabrestante	game/GameCarts.js
+It holds no more of those	Não leva mais disso	No admite más de eso	game/GameCarts.js
+Winch picked up	Guincho recolhido	Cabrestante recogido	game/GameCarts.js
+It is back in your bag, with its rails and planks. The line stays.	Voltou para o teu saco, com os carris e as tábuas. A linha fica.	Ha vuelto a tu bolsa, con sus raíles y tablones. La línea se queda.	game/GameCarts.js
+It does not start	Não arranca	No arranca	game/GameCarts.js
+{0} after {1} rails	{0} ao fim de {1} carris	{0} tras {1} raíles	game/GameCarts.js
+Down to the floor of a cave	Desce até ao chão de uma gruta	Baja hasta el suelo de una cueva	game/GameCarts.js
+Down to water in a cave	Desce até à água numa gruta	Baja hasta el agua de una cueva	game/GameCarts.js
+Rock all the way down	Rocha até ao fundo	Roca hasta el fondo	game/GameCarts.js
+Digging. {0} s to the next step, about {1} min in all.	A escavar. {0} s até ao próximo passo, cerca de {1} min ao todo.	Excavando. {0} s hasta el próximo paso, unos {1} min en total.	game/GameCarts.js
+{0}. {1} rails long.	{0}. {1} carris de comprimento.	{0}. {1} raíles de largo.	game/GameCarts.js
+Choose a way down.	Escolhe uma descida.	Elige una bajada.	game/GameCarts.js
+Place to put them in · it holds {0} rails and {1} planks	Colocar para os meter · tem {0} carris e {1} tábuas	Colocar para meterlos · tiene {0} raíles y {1} tablones	game/GameCarts.js
+Lay rails, or let a Winch lay them on the way down.	Põe carris, ou deixa que um Guincho os ponha a descer.	Pon raíles, o deja que un Cabrestante los ponga al bajar.	game/GameCarts.js
+No cart set down	Vagonete não pousado	Vagoneta sin colocar	game/GameCarts.js
+Mine Cart on the rails	Vagonete nos carris	Vagoneta en los raíles	game/GameCarts.js
+Open it to load it, ride it or send it up the line.	Abre-o para o carregar, andar nele ou mandá-lo linha acima.	Ábrela para cargarla, montar en ella o mandarla línea arriba.	game/GameCarts.js
+Mine Cart picked up	Vagonete recolhido	Vagoneta recogida	game/GameCarts.js
+No Winch holds this line	Nenhum Guincho segura esta linha	Ningún Cabrestante sujeta esta línea	game/GameCarts.js
+A Winch winds a cart up its own rails.	Um Guincho puxa um vagonete pelos seus próprios carris.	Un Cabrestante sube una vagoneta por sus propios raíles.	game/GameCarts.js
+It is at the top already	Já está no topo	Ya está arriba	game/GameCarts.js
+It is at the end of the line already	Já está no fim da linha	Ya está al final de la línea	game/GameCarts.js
+Forward pushes it. Back brakes. Down a slope it rolls by itself. Sneak to get out.	Para a frente empurra-o. Para trás trava. Numa descida anda sozinho. Agacha-te para sair.	Hacia delante la empuja. Hacia atrás frena. Cuesta abajo rueda sola. Agáchate para salir.	game/GameCarts.js
+The way down is open	A descida está aberta	La bajada está abierta	game/GameCarts.js
+The Winch stopped	O Guincho parou	El Cabrestante se ha parado	game/GameCarts.js
+Set a Mine Cart on the rails at the top and ride.	Põe um Vagonete nos carris lá em cima e desce.	Pon una Vagoneta en los raíles de arriba y baja.	game/GameCarts.js
+{0} things tipped into the chest	{0} coisas despejadas no baú	{0} cosas volcadas en el cofre	game/GameCarts.js
+The chest is full, the rest stays in the cart.	O baú está cheio, o resto fica no vagonete.	El cofre está lleno, el resto se queda en la vagoneta.	game/GameCarts.js
+The cart is at the top	O vagonete está no topo	La vagoneta está arriba	game/GameCarts.js
+Stand a chest beside its last rail and it empties itself.	Põe um baú ao lado do último carril e ele esvazia-se sozinho.	Pon un cofre junto a su último raíl y se vacía sola.	game/GameCarts.js
+Enough for the whole way	Chega para o caminho todo	Basta para todo el camino	ui/DuiltUI.js
+{0} more for the whole way	Faltam {0} para o caminho todo	Faltan {0} para todo el camino	ui/DuiltUI.js
+None in your bag	Nada no teu saco	Nada en tu bolsa	ui/DuiltUI.js
+Pick up the Winch	Recolher o Guincho	Recoger el Cabrestante	ui/DuiltUI.js
+Dig	Escavar	Excavar	ui/DuiltUI.js
+Which way	Para que lado	Hacia dónde	ui/DuiltUI.js
+Looking...	A ver...	Mirando...	ui/DuiltUI.js
+{0} rails, {1} planks	{0} carris, {1} tábuas	{0} raíles, {1} tablones	ui/DuiltUI.js
+What it needs	Do que precisa	Lo que necesita	ui/DuiltUI.js
+The cart	O vagonete	La vagoneta	ui/DuiltUI.js
+Bring it up	Puxar para cima	Subirla	ui/DuiltUI.js
+Let it down	Deixar descer	Dejarla bajar	ui/DuiltUI.js
+Set a Mine Cart on the rails. The Winch winds it up and lets it down.	Põe um Vagonete nos carris. O Guincho puxa-o para cima e deixa-o descer.	Pon una Vagoneta en los raíles. El Cabrestante la sube y la deja bajar.	ui/DuiltUI.js
+Ride it	Andar nele	Montar en ella	ui/DuiltUI.js
+Send it up	Mandar subir	Mandarla arriba	ui/DuiltUI.js
+Send it down	Mandar descer	Mandarla abajo	ui/DuiltUI.js
+At the top it empties into a chest beside the last rail, then rolls back down.	No topo esvazia-se num baú ao lado do último carril e volta a descer.	Arriba se vacía en un cofre junto al último raíl y vuelve a bajar.	ui/DuiltUI.js
+With a Winch at the top of the line it goes up by itself.	Com um Guincho no topo da linha, sobe sozinho.	Con un Cabrestante arriba de la línea, sube sola.	ui/DuiltUI.js
+It needs a line of rail, 2 long at least.	Precisa de uma linha de carris com pelo menos 2.	Necesita una línea de raíles de al menos 2.	world/Carts.js
+A cart stands there already.	Já lá está um vagonete.	Ya hay una vagoneta ahí.	world/Carts.js
+Place to open · hold Break to pick up	Colocar para abrir · mantém Partir para recolher	Colocar para abrir · mantén Romper para recoger	Game.js

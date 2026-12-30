@@ -1693,8 +1693,8 @@ export class DuiltUI {
         <button class="secondary" data-winch="${key}"${room > 0 ? '' : ' disabled'}>${have > 0 ? 'Put in' : 'None in your bag'}</button></div>`;
     };
     body.innerHTML = `
-      <div class="drill-top">
-        <div class="drill-now" role="status"><p id="winch-line"></p><div class="drill-bar" aria-hidden="true"><i id="winch-share"></i></div></div>
+      <div class="drill-top${s.done ? ' alone' : ''}">
+        <div class="drill-now" role="status"><p id="winch-line"></p>${s.done ? '' : '<div class="drill-bar" aria-hidden="true"><i id="winch-share"></i></div>'}</div>
         ${s.done ? '' : `<button class="${s.running ? 'danger' : 'primary'} drill-go" data-winch="${s.running ? 'stop' : 'dig'}">${s.running ? 'Stop' : 'Dig'}</button>`}
       </div>
       ${s.fresh ? `<h3 class="drill-h">Which way</h3><div class="winch-ways" role="group" aria-label="Which way">
@@ -1702,7 +1702,7 @@ export class DuiltUI {
       </div>` : ''}
       ${s.done || s.endless ? '' : `<h3 class="drill-h">What it needs</h3>${row('rails', 'rail', s.haveRails)}${row('planks', 'planks', s.havePlanks)}`}
       ${s.k ? `<h3 class="drill-h">The cart</h3>${s.carts ? `<div class="drill-pair"><button class="secondary" data-winch="up"${s.cartUp || s.cartMoving ? ' disabled' : ''}>Bring it up</button><button class="secondary" data-winch="down"${s.cartMoving ? ' disabled' : ''}>Let it down</button></div>` : '<p class="export-note">Set a Mine Cart on the rails. The Winch winds it up and lets it down.</p>'}` : ''}
-      <div class="winch-pick"><button class="secondary" data-winch="pick">Pick it up</button></div>`;
+      <div class="winch-pick"><button class="secondary" data-winch="pick">Pick up the Winch</button></div>`;
     this.winchKey = this.winchKeyOf(s);
     body.querySelectorAll('[data-winch]').forEach((b) => b.addEventListener('click', () => { g.setWinch(id, b.dataset.winch, b.dataset.value == null ? undefined : Number(b.dataset.value)); this.showWinch(id); }));
     this.winchLineUp(s);

@@ -296,6 +296,9 @@ Generated from the current recipe registry by `node scripts/update-wiki.mjs`. Co
 | Recipe / result | Ingredients | Reusable tools | Age | Condition |
 | --- | --- | --- | --- | --- |
 | Plainer → 1 Plainer | 24 Oak Planks, 12 Wool | — | 4 | — |
+| Rail → 8 Rail | 1 Iron Ingot, 2 Oak Planks | — | 6 | — |
+| Winch → 1 Winch | 6 Iron Ingot, 12 Oak Planks, 6 String | — | 6 | — |
+| Mine Cart → 1 Mine Cart | 5 Iron Ingot, 6 Oak Planks | — | 6 | — |
 | Stained Glass → 2 Stained Glass | 2 Glass | — | 4 | — |
 | Fairy Lights → 4 Fairy Lights | 1 Glass, 1 String | — | 4 | — |
 | Chandelier → 1 Chandelier | 1 Iron Ingot, 1 Oak Planks | — | 4 | — |
@@ -325,7 +328,6 @@ Generated from the current recipe registry by `node scripts/update-wiki.mjs`. Co
 | Lit Window → 2 Lit Window | 2 Glass, 1 Gold Ingot | — | 11 | Read the Future Archive first |
 | Future Lamp → 2 Future Lamp | 1 Glass, 1 Iron Ingot, 1 Gold Ingot | — | 11 | Read the Future Archive first |
 | Helix → 1 Helix | 20 Iron Ingot, 8 Glass, 6 Oak Planks | — | 8 | — |
-| Rail → 8 Rail | 1 Iron Ingot, 2 Oak Planks | — | 8 | — |
 | Steam Engine → 1 Steam Engine | 24 Iron Ingot, 8 Brick, 8 Oak Planks | — | 8 | — |
 | Rail Car → 1 Rail Car | 12 Iron Ingot, 12 Oak Planks | — | 8 | — |
 

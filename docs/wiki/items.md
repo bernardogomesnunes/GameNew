@@ -256,7 +256,8 @@ Current item reference, generated from the item registry by `node scripts/update
 | Patterned Panel | Raised squares for a wall, at the wood mill — keep a Carpentry Saw in your bag | 500 | — |
 | Two-tone Panel | Dark below, light above, a rail between — at the wood mill | 500 | — |
 | Stone Mill | Built at the bench — stand by it and stone goes further, and it grinds gravel and mushroom flour; Place on it to use it | 100 | — |
-| Rail | Iron on wooden sleepers, at an engineering centre — lay it in a line, and it joins up round corners and up a step | 500 | — |
+| Rail | Iron on wooden sleepers, at a workshop — lay it in a line, and it joins up round corners and up a step | 500 | — |
+| Mine Cart | Built at a workshop. Set it on a rail to load it, ride it or send it up a Winch's line | 100 | — |
 | Steam Engine | Built at an engineering centre — Place it on a rail; Place on it to drive; coal in your hand and Place to fire it | 100 | — |
 | Rail Car | Built at an engineering centre — Place it on a train to couple it on the back, five at most | 100 | — |
 | Sandstone Brick | Sandstone cut into bricks | 500 | — |
@@ -470,6 +471,7 @@ Current item reference, generated from the item registry by `node scripts/update
 | Helix | Built at an engineering centre from iron, glass and planks | 1 | Set it down and fly it |
 | Mining Drill | The first lies in a goblin vault. After that, built at an engineering centre | 1 | Set it down, feed it coal, and it digs a tunnel by itself |
 | Storage Remote | Hold and tap or right click to browse this world’s stores from anywhere — reusable | 1 | — |
+| Winch | Built at a workshop | 1 | Digs a sloped shaft down to the caves, lays its rails and winds carts back up |
 | Rope | String and hide, twisted at a Workbench | 100 | Place on a wild dinosaur to rope it |
 | Fishing Rod | Planks, string and an iron hook, made at a Workbench | 1 | Tap water to cast. Tap when the float goes under, then hold to reel |
 | Deepwater Orb | Pearls, scales and glass set in fish glue, in a Cauldron. With it in your bag you breathe under water | 1 | — |
