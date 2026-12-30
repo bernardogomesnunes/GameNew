@@ -133,6 +133,8 @@ export const GLYPHS = {
   // The stone mill: a grindstone in its frame on a block.
   stonemill: 'M4 14h16v6H4zM7 14V6M17 14V6M12 5a5 5 0 1 0 .01 0M12 9.5v1M7 10h10',
   // Trains (Age 5): a length of track, a lump of coal, the engine, a car.
+  winch: 'M4 21V7l8-4 8 4v14M4 13h16M8 10.5h8v5H8zM10 10.5v5M12 10.5v5M14 10.5v5M12 15.5V21',
+  minecart: 'M4 7h16l-2 9H6zM3 7h18M8 7l.8 9M16 7l-.8 9M8.5 17.5a1.5 1.5 0 1 0 .01 0M15.5 17.5a1.5 1.5 0 1 0 .01 0',
   rail: 'M8 3v18M16 3v18M5 6h14M5 10.5h14M5 15h14M5 19.5h14',
   coal: 'M5 15l3-7 6-2 5 5-2 7-8 1Z',
   engine: 'M3 16V9h9V6h3v3h3l3 3v4ZM14 5h2M5 18.5a1.8 1.8 0 1 0 0-.01M11 18.5a1.8 1.8 0 1 0 0-.01M18 18.5a1.8 1.8 0 1 0 0-.01',

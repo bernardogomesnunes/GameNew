@@ -2551,6 +2551,19 @@ body.is-sleeping #building-hint { visibility: hidden; }
 .mover-far button, .mover-acts button { min-height: 44px; }
 .mover-far button.on { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); font-weight: 600; }
 .mover-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+/* AGE-6: the Winch's panel, and a mine cart's buttons. */
+.winch-ways { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.winch-ways button { min-height: 78px; padding: 8px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; font-size: 12px; text-align: left; line-height: 1.25; }
+.winch-ways b { font-size: 15px; }
+.winch-ways button.good b::after { content: ''; display: inline-block; width: 8px; height: 8px; margin-left: 6px; background: var(--accent); vertical-align: 1px; }
+.winch-ways button.on { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); text-shadow: none; }
+.winch-ways button.on * { text-shadow: none; }
+.winch-stock { display: grid; grid-template-columns: 36px 1fr minmax(104px, auto); gap: 10px; align-items: center; margin-bottom: 6px; }
+.winch-stock button { min-height: 44px; }
+.winch-pick { margin-top: 10px; }
+.winch-pick button { width: 100%; min-height: 44px; }
+.cart-acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.cart-acts button { flex: 1 1 96px; min-height: 44px; }
 /* UNDER-7: the Mining Drill's panel. */
 .drill-top { display: grid; grid-template-columns: 1fr 116px; gap: 10px; align-items: stretch; margin: 4px 0 2px; }
 .drill-now { display: flex; flex-direction: column; justify-content: center; gap: 7px; min-height: 56px; padding: 8px 12px; border: 1px solid var(--panel-border); border-radius: 10px; background: rgba(35,42,45,0.04); }

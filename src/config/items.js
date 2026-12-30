@@ -423,7 +423,10 @@ export const ITEMS = [
   { id: 'panel_twotone', name: 'Two-tone Panel', kind: 'refined', stackTo: STACK_BULK, color: 0xd8b98c, glyph: 'panel', block: 374, madeBy: 'Dark below, light above, a rail between — at the wood mill' },
   { id: 'stone_mill', name: 'Stone Mill', kind: 'refined', stackTo: STACK_GOODS, color: 0x9a968f, glyph: 'stonemill', block: 380, madeBy: 'Built at the bench — stand by it and stone goes further, and it grinds gravel and mushroom flour; Place on it to use it' },
   // Trains (backlog batch 2, Age 5) — see world/Trains.js.
-  { id: 'rail', name: 'Rail', kind: 'refined', stackTo: STACK_BULK, color: 0x8d8f96, glyph: 'rail', block: 378, madeBy: 'Iron on wooden sleepers, at an engineering centre — lay it in a line, and it joins up round corners and up a step' },
+  { id: 'rail', name: 'Rail', kind: 'refined', stackTo: STACK_BULK, color: 0x8d8f96, glyph: 'rail', block: 378, madeBy: 'Iron on wooden sleepers, at a workshop — lay it in a line, and it joins up round corners and up a step' },
+  // AGE-6: the way down and what runs on it (duilt/Winch.js, world/Carts.js).
+  { id: 'winch', name: 'Winch', kind: 'tool', stackTo: STACK_TOOL, color: 0xb99762, glyph: 'winch', durability: null, madeBy: 'Built at a workshop', unlocks: 'Digs a sloped shaft down to the caves, lays its rails and winds carts back up' },
+  { id: 'mine_cart', name: 'Mine Cart', kind: 'refined', stackTo: STACK_GOODS, color: 0x94694a, glyph: 'minecart', madeBy: 'Built at a workshop. Set it on a rail to load it, ride it or send it up a Winch\'s line' },
   { id: 'diamond', name: 'Diamond', kind: 'raw', stackTo: STACK_GOODS, color: 0x9fe8f2, glyph: 'crystal', madeBy: 'Dug from the deepest rock, near the bottom of the world — rare. A mine at its fifth level brings some up' },
   { id: 'ruby', name: 'Ruby', kind: 'raw', stackTo: STACK_GOODS, color: 0xd8304a, glyph: 'crystal', madeBy: 'Found in the rock of the high peaks; a foundry strikes coins from it' },
   { id: 'diamond_ore', name: 'Diamond Ore', kind: 'raw', stackTo: STACK_GOODS, color: 0x9aa6ab, glyph: 'crystal', block: 250, madeBy: 'Diamonds in the deepest rock — break it for the diamond' },

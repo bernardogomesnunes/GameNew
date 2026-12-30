@@ -598,7 +598,22 @@ function railRun(axis, from, to) {
   for (const r of [0.22, 0.72]) out.push(box(r, r + 0.06, from, to, SLEEPER_H, RAIL_H));
   return out;
 }
-export function railBoxes({ px = 0, nx = 0, pz = 0, nz = 0 } = {}) {
+/** Rail up a slope (AGE-6): eight little steps from one edge of the cell to the other, a block up. `up` is the high side. */
+function railRamp(up) {
+  const z = up === 'pz' || up === 'nz', rise = up === 'px' || up === 'pz', out = [];
+  const box = (a0, a1, b0, b1, y0, y1, color) => {
+    const [c0, c1] = rise ? [b0, b1] : [1 - b1, 1 - b0], more = color != null ? { color } : {};
+    out.push(z ? { minX: a0, maxX: a1, minY: y0, maxY: y1, minZ: c0, maxZ: c1, ...more } : { minX: c0, maxX: c1, minY: y0, maxY: y1, minZ: a0, maxZ: a1, ...more });
+  };
+  for (let i = 0; i < 8; i++) {
+    const y = i / 8;
+    if (i % 2) box(0.06, 0.94, y, y + 0.125, y - 0.05, y + SLEEPER_H, SLEEPER);
+    for (const r of [0.22, 0.72]) box(r, r + 0.06, y, y + 0.125, y + SLEEPER_H, y + RAIL_H + 0.06);
+  }
+  return out;
+}
+export function railBoxes({ px = 0, nx = 0, pz = 0, nz = 0, up = null } = {}) {
+  if (up) return railRamp(up);
   const onX = px || nx, onZ = pz || nz;
   if (!onZ) return railRun('x', 0, 1);
   if (!onX) return railRun('z', 0, 1);

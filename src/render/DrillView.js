@@ -28,13 +28,14 @@ const TONES = {
   steel: [0x6f6c80, 0x9f9cae, 0xc0bdcc, 0xefecf6],
   wood: [0x744b3a, 0x94654b, 0xa8724e, 0xc08e64],
   coal: [0x131218, 0x1f1d26, 0x2d2a36, 0x4d495a],
+  oak: [0x5a3b2c, 0x7a543c, 0x94694a, 0xb48558], rope: [0x8a6a44, 0xa98556, 0xc4a06c, 0xe0c290], stone: [0x6d6a76, 0x86838f, 0x9d9aa6, 0xb9b6c0], // AGE-6
 };
 const LAMP_ON = new THREE.Color(0xfff0b8), LAMP_OFF = new THREE.Color(0xb9b3a6), FIRE_ON = new THREE.Color(0xff8a2e), FIRE_OFF = new THREE.Color(0x3a2622);
 
 const hash = (a, b, c) => { let h = (a * 374761393 + b * 668265263 + c * 2147483647) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 
 /** One sheet of painted faces. `face(w, h, tone, mark)` paints one the first time and answers its corners in 0..1. */
-class Sheet {
+export class Sheet {
   constructor() {
     this.data = new Uint8Array(SHEET_W * SHEET_H * 4).fill(255);
     this.x = this.y = this.row = 0;
@@ -98,7 +99,7 @@ class Sheet {
 }
 
 /** Collects painted boxes into one geometry. */
-class Parts {
+export class Parts {
   constructor(sheet) { this.sheet = sheet; this.pos = []; this.nor = []; this.uv = []; this.idx = []; }
   /**
    * A box from (x0, y0, z0) to (x1, y1, z1) in `tone`. `marks` paints it: a

@@ -57,11 +57,11 @@ export const NATURAL = new Set([
   ...WILD_BLOCKS.map((b) => b.id), ...WILD_PLANTS.map((p) => p.id), // LAND-2
 ]);
 /** Rock the land never has over its own surface: up there, somebody put it down. */
-const WALLING = new Set([3, 8, 17, 235, 236, 237, 238, 333]);
+export const WALLING = new Set([3, 8, 17, 235, 236, 237, 238, 333]);
 /** What throws sparks. */
 export const ORES = new Set([38, 39, 40, 191, 192, 250, 251, 254, 379]);
 
-const lava = (id) => isLava(id) || isLavaFlow(id);
+export const lava = (id) => isLava(id) || isLavaFlow(id);
 
 /** The tunnel's sides, counted from its middle column: [-2, 2], [-3, 3] or [-5, 4]. */
 export const spread = (size) => [-Math.floor(size / 2), Math.ceil(size / 2) - 1];
@@ -116,6 +116,16 @@ export function fits(store, goods) {
   return Object.entries(goods).every(([id, n]) => copy.add(id, n) === 0);
 }
 
+/** The building, plan, drill or old place that `box` runs into, as a `why`, or null. `self` is the machine that asks. */
+export function placeAhead(world, duilt, box, self = null) {
+  const claimed = duilt?.structures.list().find((s) => meets(box, s.region));
+  if (claimed) return { code: 'claimed', of: claimed.type };
+  if (duilt?.waiting.some((w) => meets(box, w.region)) || duilt?.jobs.builds.some((b) => b.state === 'queued' && b.region && meets(box, b.region))) return { code: 'plan' };
+  if (duilt?.drills.list.some((o) => o !== self && meets(box, bodyBox(o)))) return { code: 'drill' };
+  const old = oldPlaceIn(world.gen, box);
+  return old ? { code: 'place', of: old } : null;
+}
+
 /**
  * What the next step would do, or why it may not be done.
  * { cells: [{ x, y, z, id }], cost, seconds } or { why: { code, of } }.
@@ -128,13 +138,8 @@ export function planStep(world, duilt, d) {
   if (d.y + d.size >= world.height) return stop('top');
 
   // Whole places first: a claimed building, a plan, another drill, a place the world came with.
-  const near = boxOf(d, a, a + 1, s0 - 1, s1 + 1, -1, top + 1);
-  const claimed = duilt?.structures.list().find((s) => meets(near, s.region));
-  if (claimed) return stop('claimed', claimed.type);
-  if (duilt?.waiting.some((w) => meets(near, w.region)) || duilt?.jobs.builds.some((b) => b.state === 'queued' && b.region && meets(near, b.region))) return stop('plan');
-  if (duilt?.drills.list.some((o) => o !== d && meets(near, bodyBox(o)))) return stop('drill');
-  const old = oldPlaceIn(world.gen, near);
-  if (old) return stop('place', old);
+  const taken = placeAhead(world, duilt, boxOf(d, a, a + 1, s0 - 1, s1 + 1, -1, top + 1), d);
+  if (taken) return { why: taken };
 
   // Then every block of the layer, and one block round it.
   const cells = [];

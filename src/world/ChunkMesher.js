@@ -113,8 +113,13 @@ for (const id of BLOCKS_BY_ID.keys()) IS_RAIL[id] = shapeOf(id) === 'rail' ? 1 :
 function railJoins(vol, idx) {
   const P2 = PAD * PAD;
   const at = (o) => IS_RAIL[vol[idx + o]] | IS_RAIL[vol[idx + o + P2]] | IS_RAIL[vol[idx + o - P2]];
-  return { px: at(1), nx: at(-1), pz: at(PAD), nz: at(-PAD) };
+  const joins = { px: at(1), nx: at(-1), pz: at(PAD), nz: at(-PAD) };
+  // A straight run with the next rail a step up is a ramp.
+  if ((joins.px || joins.nx) && (joins.pz || joins.nz)) return joins;
+  for (const [side, o] of RAIL_SIDES) if (!IS_RAIL[vol[idx + o]] && IS_RAIL[vol[idx + o + P2]]) return { ...joins, up: side };
+  return joins;
 }
+const RAIL_SIDES = [['px', 1], ['nx', -1], ['pz', PAD], ['nz', -PAD]];
 /**
  * Shaped blocks drawn in another block's texture rather than a flat colour:
  * a stone slab or stair in stone's, a plank one in planks' (blocks.js `tex`).

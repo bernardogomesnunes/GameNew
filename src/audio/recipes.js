@@ -367,6 +367,19 @@ const EFFECTS = {
     t.modes({ at: 0.09, modes: MATERIALS.wood.modes, gain: 0.4, scale: 1.1 });
     t.modes({ at: 0.09, modes: [[1450, 1, 0.03], [2200, 0.4, 0.02]], gain: 0.12 });
   }],
+  // AGE-6: two iron wheels over a joint in the rail, and the buffer at the end of the line.
+  cartClack: [0.3, (t) => {
+    for (const [at, g] of [[0, 1], [0.07, 0.7]]) {
+      t.modes({ at, modes: [[640, 1, 0.05], [1510, 0.5, 0.03], [2730, 0.2, 0.02]], gain: 0.3 * g });
+      t.thump({ at, f: 130, to: 80, decay: 0.035, gain: 0.4 * g });
+    }
+    t.noise({ filter: 'lowpass', f: 420, colour: 'brown', attack: 0.02, decay: 0.16, gain: 0.3 });
+  }],
+  cartStop: [0.6, (t) => {
+    t.thump({ f: 110, to: 55, decay: 0.09, gain: 0.8 });
+    t.modes({ modes: [[420, 1, 0.12], [980, 0.6, 0.08], [1730, 0.3, 0.05]], gain: 0.35 });
+    t.modes({ at: 0.09, modes: MATERIALS.wood.modes, gain: 0.35, scale: 0.8 });
+  }],
   // UNDER-7: the Mining Drill. One beat of its engine: eight strokes of a
   // slow piston over a rolling bed, with the cutters grinding under it. It
   // swells and fades, so beats laid a little over each other run on.

@@ -438,6 +438,8 @@ export class DuiltUI {
           <div id="wizard-body"></div>`,
         'panel-mover': `
           <div id="mover-body"></div>`,
+        'panel-winch': `
+          <div id="winch-body"></div>`,
         'panel-drill': `
           <div id="drill-body"></div>`,
         'panel-finish': `
@@ -1674,6 +1676,54 @@ export class DuiltUI {
   }
 
   /**
+   * AGE-6: a Winch. Before its first step: the four ways down and where each
+   * one ends, worked out one a frame. Then how far it is, what it holds, and
+   * the cart on its line.
+   */
+  showWinch(id = this.winchId) {
+    const g = this.game, body = this.q('#winch-body'), s = g?.winchState(id);
+    this.winchId = id;
+    if (!body) return;
+    if (!s) { this.closePanel?.('panel-winch'); return; }
+    const lack = { rails: s.endless ? 0 : Math.max(0, s.need.rails - s.rails), planks: s.endless ? 0 : Math.max(0, s.need.planks - s.planks) };
+    const row = (key, item, have) => {
+      const room = Math.min(have, s.max[key] - s[key]), it = ITEMS_BY_ID.get(item), enough = !lack[key];
+      return `<div class="winch-stock"><span class="winch-pic">${itemIcon(it, { size: 30 }) ?? ''}</span>
+        <div class="drill-good"><b>${escapeHtml(it.name)}: ${s[key]} of ${s.need[key]}</b><span>${enough ? 'Enough for the whole way' : `${lack[key]} more for the whole way`}</span></div>
+        <button class="secondary" data-winch="${key}"${room > 0 ? '' : ' disabled'}>${have > 0 ? 'Put in' : 'None in your bag'}</button></div>`;
+    };
+    body.innerHTML = `
+      <div class="drill-top">
+        <div class="drill-now" role="status"><p id="winch-line"></p><div class="drill-bar" aria-hidden="true"><i id="winch-share"></i></div></div>
+        ${s.done ? '' : `<button class="${s.running ? 'danger' : 'primary'} drill-go" data-winch="${s.running ? 'stop' : 'dig'}">${s.running ? 'Stop' : 'Dig'}</button>`}
+      </div>
+      ${s.fresh ? `<h3 class="drill-h">Which way</h3><div class="winch-ways" role="group" aria-label="Which way">
+        ${[0, 1, 2, 3].map((f) => { const w = s.ways[f]; return `<button class="secondary${s.facing === f ? ' on' : ''}${w?.good ? ' good' : ''}" data-winch="turn" data-value="${f}" aria-pressed="${s.facing === f}"><b>${['North', 'East', 'South', 'West'][f]}</b><span>${w ? escapeHtml(w.line) : 'Looking...'}</span>${w ? `<span>${w.rails} rails, ${w.planks} planks</span>` : ''}</button>`; }).join('')}
+      </div>` : ''}
+      ${s.done || s.endless ? '' : `<h3 class="drill-h">What it needs</h3>${row('rails', 'rail', s.haveRails)}${row('planks', 'planks', s.havePlanks)}`}
+      ${s.k ? `<h3 class="drill-h">The cart</h3>${s.carts ? `<div class="drill-pair"><button class="secondary" data-winch="up"${s.cartUp || s.cartMoving ? ' disabled' : ''}>Bring it up</button><button class="secondary" data-winch="down"${s.cartMoving ? ' disabled' : ''}>Let it down</button></div>` : '<p class="export-note">Set a Mine Cart on the rails. The Winch winds it up and lets it down.</p>'}` : ''}
+      <div class="winch-pick"><button class="secondary" data-winch="pick">Pick it up</button></div>`;
+    this.winchKey = this.winchKeyOf(s);
+    body.querySelectorAll('[data-winch]').forEach((b) => b.addEventListener('click', () => { g.setWinch(id, b.dataset.winch, b.dataset.value == null ? undefined : Number(b.dataset.value)); this.showWinch(id); }));
+    this.winchLineUp(s);
+  }
+  winchKeyOf(s) {
+    return [s.running, s.done, s.fresh, s.facing, s.ways?.filter(Boolean).length, s.rails, s.planks, s.need.rails, s.need.planks, s.haveRails > 0, s.havePlanks > 0, s.carts, s.cartUp, s.cartMoving, s.k > 0].join('|');
+  }
+  winchLineUp(s) {
+    const line = this.q('#winch-line'), bar = this.q('#winch-share');
+    if (line && line.textContent !== s.line) line.textContent = s.line;
+    if (bar) bar.style.width = `${Math.round(s.share * 100)}%`;
+  }
+  /** Each frame while it is open. */
+  tickWinch() {
+    if (this.winchId == null || !this.isPanelOpen?.('panel-winch')) return;
+    const s = this.game?.winchState(this.winchId);
+    if (!s || this.winchKeyOf(s) !== this.winchKey) this.showWinch();
+    else this.winchLineUp(s);
+  }
+
+  /**
    * UNDER-7: a Mining Drill: Start, the tunnel's size, the way it points,
    * coal and its store. Drawn again only when something in it changed; the
    * line and the bar move on their own (tickDrill).
@@ -2769,7 +2819,7 @@ export class DuiltUI {
     const sort = this.q('#btn-store-sort');
     if (sort) sort.hidden = !!summary.grave;
     const title = this.q('#store-title');
-    if (title) title.textContent = summary.mount ? 'Cart' : summary.car ? 'Rail car' : summary.chest ? (summary.grave ? 'What you were carrying' : summary.found ?? summary.box ?? 'Chest') : summary.granary ? 'Granary' : summary.shelf ? 'Pantry Shelf' : 'Storehouse';
+    if (title) title.textContent = summary.mineCart ? 'Mine Cart' : summary.mount ? 'Cart' : summary.car ? 'Rail car' : summary.chest ? (summary.grave ? 'What you were carrying' : summary.found ?? summary.box ?? 'Chest') : summary.granary ? 'Granary' : summary.shelf ? 'Pantry Shelf' : 'Storehouse';
 
     const kind = summary.tier?.name ?? 'On the shelves';
     this.q('#store-where').textContent = summary.granary
@@ -2780,7 +2830,18 @@ export class DuiltUI {
 
     const next = this.q('#store-next');
     // A cart comes with its horse: get on from here.
-    if (next && summary.mount) {
+    if (next && summary.mineCart) {
+      // AGE-6: ride it, or send it along a Winch's line.
+      const cart = summary.mineCart, way = this.game.cartState?.(cart);
+      next.hidden = false;
+      next.innerHTML = `<div class="cart-acts"><button type="button" class="primary" data-cart="ride">Ride it</button>${way
+        ? `<button type="button" class="secondary" data-cart="up"${way.up && !way.moving ? '' : ' disabled'}>Send it up</button><button type="button" class="secondary" data-cart="down"${way.down && !way.moving ? '' : ' disabled'}>Send it down</button>` : ''}</div>
+        <p class="export-note">${way ? 'At the top it empties into a chest beside the last rail, then rolls back down.' : 'With a Winch at the top of the line it goes up by itself.'}</p>`;
+      next.querySelectorAll('[data-cart]').forEach((b) => b.addEventListener('click', () => {
+        if (b.dataset.cart === 'ride') this.game.rideCart(cart);
+        else if (this.game.sendCart(cart, b.dataset.cart === 'up')) this.closePanel?.('panel-store');
+      }));
+    } else if (next && summary.mount) {
       next.hidden = false;
       next.innerHTML = '<button type="button" class="primary" data-store-ride>Ride the horse</button>';
       next.querySelector('[data-store-ride]').addEventListener('click', () => this.game.startRide?.(summary.mount));
@@ -2831,7 +2892,7 @@ export class DuiltUI {
     if (!box || !chips) return;
     // A chest takes nothing from deliveries — only what you put in it. A
     // granary takes all the farms grow, and only that: nothing to choose.
-    if (summary.chest || summary.mount || summary.car || summary.granary || summary.shelf) { box.hidden = true; return; }
+    if (summary.chest || summary.mount || summary.car || summary.mineCart || summary.granary || summary.shelf) { box.hidden = true; return; }
     if (!PRODUCIBLE_ITEMS.length) { box.hidden = true; return; }
     box.hidden = false;
 
