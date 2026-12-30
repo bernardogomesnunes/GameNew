@@ -110,10 +110,18 @@ function nearSite(form, kind) {
   return best;
 }
 
-/** The wonder that column x, z belongs to, or null. */
+/**
+ * The wonder that column x, z belongs to, or null. Asked several times for every
+ * column, so the answer for the last square of 32 by 32 is kept: nearly all have none.
+ */
 export function wonderAt(form, x, z) {
-  for (const w of wondersOf(form)) if (Math.abs(x - w.x) <= w.half && Math.abs(z - w.z) <= w.half && (x - w.x) ** 2 + (z - w.z) ** 2 <= w.half * w.half) return w;
-  return null;
+  const all = wondersOf(form), i = x >> 5, j = z >> 5;
+  if (form.nearOf !== all || form.nearI !== i || form.nearJ !== j) {
+    form.nearOf = all; form.nearI = i; form.nearJ = j;
+    form.nearWonder = all.find((w) => w.x + w.half >= i * 32 && w.x - w.half < i * 32 + 32 && w.z + w.half >= j * 32 && w.z - w.half < j * 32 + 32) ?? null;
+  }
+  const w = form.nearWonder;
+  return w && (x - w.x) ** 2 + (z - w.z) ** 2 <= w.half * w.half ? w : null;
 }
 
 // ---- the Rainbow Spring --------------------------------------------------------

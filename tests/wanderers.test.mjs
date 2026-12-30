@@ -26,6 +26,7 @@ for (const seed of seeds) {
   if (!hut) allHaveHut = false;
   if (lms.filter((l) => l.kind === 'camp').length < 2) campsOk = false;
   for (const l of lms) {
+    if (l.wonder) continue; // LAND-3: one stands near the start on purpose (tests/wonders.test.mjs)
     if (world.gen.waterLevelAt(l.x, l.z)) allDry = false;
     const d = Math.hypot(l.x, l.z);
     if (d < 250) allFar = false;

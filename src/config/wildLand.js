@@ -42,7 +42,7 @@ export const WILD_BLOCKS = [
   { id: RUST_MAT, item: 'rust_spring_stone', name: 'Rust Spring Stone', glyph: 'stone', color: 0xad6248, material: 'stone', from: 'Mined from the outer ring of a Rainbow Spring' },
   { id: GLOW_GILLS, item: 'glow_gills', name: 'Glowing Gills', glyph: 'mushroom', color: 0xc4ecd2, material: 'plant', glows: true, from: 'Cut from under the caps of a Mushroom Wood. They glow in the dark' },
   // The same, with the light in it: one in the middle of each cap.
-  { id: GILL_LAMP, item: null, name: 'Glowing Gills Heart', glyph: 'mushroom', color: 0xc4ecd2, material: 'plant', glows: true, drops: 'glow_gills', light: { color: 0xa8f0d0, intensity: 4, distance: 16, decay: 1, y: -1.4 } },
+  { id: GILL_LAMP, item: null, name: 'Glowing Gills Heart', glyph: 'mushroom', color: 0xc4ecd2, material: 'plant', glows: true, stateOf: GLOW_GILLS, light: { color: 0xa8f0d0, intensity: 4, distance: 16, decay: 1, y: -1.4 } },
 ];
 
 /** Plants. The colour is the one a map or a bag shows. A `flat` one lies on water. */

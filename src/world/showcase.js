@@ -35,7 +35,7 @@ import { skyFor, FLOOR, ISLAND_R } from './skyKingdom.js';
  */
 
 /** The world the showcase is always built in. Changing it changes every picture. */
-export const SHOWCASE_SEED = 424242;
+export const SHOWCASE_SEED = 424251;
 
 /**
  * Times of day for the pictures — see render/DayCycle.js: 0 midnight, 0.25

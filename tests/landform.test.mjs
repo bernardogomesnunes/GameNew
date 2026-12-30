@@ -174,7 +174,7 @@ const seedOf = (k) => k * 7919 + 13;
   for (let k = 0; k < 10; k++) {
     const g = make(seedOf(k * 3)), list = landmarksFor(g);
     for (const kind of kinds) if (!list.some((l) => l.kind === kind)) missing.push(`${kind} ${seedOf(k * 3)}`);
-    for (const l of list) if (l.kind !== 'kingdom' && g.waterLevelAt(l.x, l.z)) wet++;
+    for (const l of list) if (l.kind !== 'kingdom' && !l.wonder && g.waterLevelAt(l.x, l.z)) wet++;
     if (!townOf(g, 0, 0)) missing.push(`town ${g.seed}`);
     if (!vaultOf(g, 0, 0)) missing.push(`vault ${g.seed}`);
     if (!librarySite(g)) missing.push(`library ${g.seed}`);

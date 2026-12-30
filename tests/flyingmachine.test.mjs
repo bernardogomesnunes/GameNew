@@ -113,7 +113,7 @@ ok('lose the machine mid-flight and you come down on its wings',
 // --- the glide -----------------------------------------------------------------------
 const pc = readFileSync(new URL('../src/player/PlayerController.js', import.meta.url), 'utf8');
 ok('stop flying in the air and its wings slow the fall', /this\.gliding = !this\.grounded && this\.velocity\.y < -GLIDE_FALL_SPEED && this\.canGlide\(\);\s*if \(this\.gliding\) this\.velocity\.y = -GLIDE_FALL_SPEED;/.test(pc));
-ok('and a glide never hurts on landing', /if \(this\.flying \|\| this\.swimming \|\| this\.gliding\) \{ this\.fallPeak = null; return; \}/.test(pc));
+ok('and a glide never hurts on landing', /if \(this\.flying \|\| this\.swimming \|\| this\.gliding\) \{ this\.fallPeak = null; this\.softLanding = false; return; \}/.test(pc));
 
 // --- what you see ---------------------------------------------------------------------
 const scene = new THREE.Scene();

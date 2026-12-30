@@ -39,7 +39,7 @@ const chunkOf = (g, cx, cz) => { const c = new Chunk(cx, cz, WORLD_HEIGHT); g.fi
 // ---- the blocks and plants -------------------------------------------------------
 {
   const all = [...WILD_BLOCKS, ...WILD_PLANTS];
-  ok('each has a block and an item that places it', all.every((b) => BLOCKS_BY_ID.get(b.id)?.name === b.name && ITEMS.some((i) => i.id === b.item && i.block === b.id)));
+  ok('each has a block and an item that places it', all.every((b) => BLOCKS_BY_ID.get(b.id)?.name === b.name && (BLOCKS_BY_ID.get(b.id).stateOf != null || ITEMS.some((i) => i.id === b.item && i.block === b.id))));
   ok('no two share a number', new Set(all.map((b) => b.id)).size === all.length);
   const pictures = WILD_PLANTS.map((p) => plantPicture(p.id));
   ok('every plant has a picture of its own', pictures.every((px) => { let n = 0; for (let i = 3; i < px.length; i += 4) if (px[i]) n++; return n > 80; }) && new Set(pictures.map((p) => p.join())).size === pictures.length);
@@ -81,7 +81,7 @@ const chunkOf = (g, cx, cz) => { const c = new Chunk(cx, cz, WORLD_HEIGHT); g.fi
   }
   ok('every plant stands on ground, and every lily lies on water', plants > 5000 && floating === 0, `${plants} ${floating}`);
   ok('nearly none has something on top of it', buried < plants * 0.01, buried);
-  const never = [...WILD_BLOCKS, ...WILD_PLANTS].filter((b) => !stood.has(b.id)).map((b) => b.name);
+  const never = [...WILD_BLOCKS, ...WILD_PLANTS].filter((b) => b.id < 779 && !stood.has(b.id)).map((b) => b.name); // 779 on are the wonders' (tests/wonders.test.mjs)
   ok('all of them are somewhere in one world', never.length <= 2, never.join(', '));
   ok('every plant the woods ask for is a plant', Object.values(WILD_WOODS).every((w) => (w.plants ?? []).every((p) => isPlant(p.block))));
 }

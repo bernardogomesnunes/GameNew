@@ -72,7 +72,7 @@ ok('mined, they give the ore', ITEM_FOR_BLOCK.get(SUNSTONE_ORE) === 'sunstone' &
   const { world } = generateEndlessWorld({ seed: 42 });
   const lms = landmarksFor(world.gen);
   ok('the hermit keeps a chest, and every camp has its takings',
-    lms.every((l) => l.blocks.some(([, , , id]) => isChest(id))));
+    lms.every((l) => l.wonder || l.blocks.some(([, , , id]) => isChest(id))));
 
   const a = lootFor('cave', 10, 20, 30, 42), b = lootFor('cave', 10, 20, 30, 42);
   ok('what a chest holds is decided by where it is — the same every time', JSON.stringify(a) === JSON.stringify(b));
