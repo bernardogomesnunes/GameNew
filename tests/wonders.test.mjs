@@ -14,7 +14,7 @@ import { PlayerController } from '../src/player/PlayerController.js';
 import { BLOWS, EVERY, powerAt, THROW } from '../src/game/GameWonders.js';
 
 let n = 0, bad = 0;
-const ok = (what, yes, more = '') => { n++; if (!yes) { bad++; console.log(`  FAIL  ${what} ${more}`); } else console.log(`  ok    ${what}`); };
+const ok = (what, yes, more = '') => { n++; if (!yes) { bad++; console.log(`FAIL ${what} ${more}`); } else console.log(`PASS ${what}`); };
 const genOf = (seed, land = 3) => { const g = new ChunkGen({ seed, height: 200, depths: 7, land }); const at = plotByRiver(g); g.biomes.centreX = at.x; g.biomes.centreZ = at.z; return g; };
 
 // ---- one of them is always near the start ---------------------------------------

@@ -11,7 +11,7 @@ import { Wanderers } from '../src/world/Wanderers.js';
 import { SINTER } from '../src/config/wildLand.js';
 
 let n = 0, bad = 0;
-const ok = (what, yes, more = '') => { n++; if (!yes) { bad++; console.log(`  FAIL  ${what} ${more}`); } else console.log(`  ok    ${what}`); };
+const ok = (what, yes, more = '') => { n++; if (!yes) { bad++; console.log(`FAIL ${what} ${more}`); } else console.log(`PASS ${what}`); };
 const genOf = (seed, land = NATURAL) => { const g = new ChunkGen({ seed, height: 200, depths: 7, land }); const at = plotByRiver(g); g.biomes.centreX = at.x; g.biomes.centreZ = at.z; return g; };
 const homeOf = (g) => [g.biomes.centreX, g.biomes.centreZ];
 const chunkOf = (g, x, z) => { const c = new Chunk(x >> 4, z >> 4, 200); g.fill(null, c); return c; };
