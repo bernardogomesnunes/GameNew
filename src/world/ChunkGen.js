@@ -84,6 +84,8 @@ const DIAMOND_ORE = 250, DIAMOND_TOP = 32, DIAMOND_CHANCE = 0.0006;
  * opaque, drops the amethyst item), not the clear block 18. Only chunks generated after this change have it.
  */
 const AMETHYST_TOP = 60, AMETHYST_CHANCE = 0.0008;
+/** More than all of these chances together, so most rock is settled by one look. */
+const STRAY_MOST = 0.01;
 /** Which BIOMES entry is the tall, ore-rich range — used for its caverns. */
 const MOUNTAINS2_INDEX = BIOME_INDEX.get('mountains2');
 const PLAINS_INDEX = BIOME_INDEX.get('plains'), DESERT_INDEX = BIOME_INDEX.get('desert');
@@ -363,7 +365,17 @@ export class ChunkGen {
   rockAt(x, y, z, rockFloor) {
     if (y >= rockFloor - COBBLE_POCKET_DEPTH && this.pocket(x / 7, y / 5, z / 7) > COBBLE_POCKET) return COBBLE_ID;
     if (this.pocket(x / 5 + GRAVEL_SHIFT, y / 4, z / 5 - GRAVEL_SHIFT) > GRAVEL_POCKET) return GRAVEL_ID;
-    const band = Math.floor((y + this.strata(x / 48, z / 48) * 6) / LAYER_THICK);
+    // Asked for every block of a column in turn, and a column has one tilt and few bands, so the last of each is kept.
+    if (this._tiltX !== x || this._tiltZ !== z) {
+      this._tiltX = x; this._tiltZ = z; this._tilt = this.strata(x / 48, z / 48) * 6; this._band = null;
+    }
+    const band = Math.floor((y + this._tilt) / LAYER_THICK);
+    if (this._band !== band) { this._band = band; this._bandRock = this.bandRock(band, x, z); }
+    return this._bandRock;
+  }
+
+  /** The kind of rock one band is, in the stretch of the map x, z lies in. */
+  bandRock(band, x, z) {
     const region = Math.floor(x / LAYER_REGION) * 7919 + Math.floor(z / LAYER_REGION);
     let pick = hash01(band, region, this.seed ^ 0x51a7) * ROCK_WEIGHT;
     for (const [id, w] of ROCK_LAYERS) {
@@ -381,6 +393,7 @@ export class ChunkGen {
   /** A rare ore in rock anywhere, or 0 — and, down near the bottom, a diamond. */
   strayOreAt(x, y, z) {
     const r = hash01(x, z, this.seed ^ (0x0e5d + y * 0x4c1b));
+    if (r >= STRAY_MOST) return 0;
     let acc = 0;
     for (const [id, chance] of STRAY_ORES) if (r < (acc += chance)) return id;
     if (y < DIAMOND_TOP) return r < acc + DIAMOND_CHANCE ? DIAMOND_ORE : 0;
