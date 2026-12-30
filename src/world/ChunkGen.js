@@ -405,9 +405,13 @@ export class ChunkGen {
    * rather than lost inside solid rock nobody will ever dig. The cheap hash
    * goes first; the cave check only runs for the few that pass it.
    */
-  ringOreAt(x, y, z, biomeIndex, rockFloor) {
+  ringOreAt(x, y, z, biomeIndex, rockFloor, deepAt = null) {
     if (y < CAVE_FLOOR || hash01(x, z, this.seed ^ (0x5a17 + y * 0x3c1)) >= RING_ORE_CHANCE) return 0;
-    const open = (nx, ny, nz) => ny < rockFloor - CAVE_SURFACE_BUFFER && this.caveAt(nx, ny, nz, biomeIndex) === AIR;
+    // `deepAt`: what the great caves have put there (-1 for nothing), which comes before any small cave.
+    const open = (nx, ny, nz) => {
+      const delved = deepAt ? deepAt(nx, ny, nz) : -1;
+      return delved >= 0 ? delved === AIR : ny < rockFloor - CAVE_SURFACE_BUFFER && this.caveAt(nx, ny, nz, biomeIndex) === AIR;
+    };
     if (!(open(x + 1, y, z) || open(x - 1, y, z) || open(x, y + 1, z) || open(x, y - 1, z) || open(x, y, z + 1) || open(x, y, z - 1))) return 0;
     return hash01(x, z, this.seed ^ (0x6b33 + y)) < 0.5 ? SUNSTONE_ORE : NIGHTSTONE_ORE;
   }
@@ -823,6 +827,7 @@ export class ChunkGen {
     const oreSeeds = [];
     const deep = deepChunk(this, chunk.cx, chunk.cz);
     const wild = this.wildAt(ox + 8);
+    const deepAt = wild && deep ? (x, y, z) => (y <= deep.top ? deep.block(x - ox, y, z - oz) : -1) : null;
     for (let lx = 0; lx < CHUNK_SIZE; lx++) {
       for (let lz = 0; lz < CHUNK_SIZE; lz++) {
         const x = ox + lx, z = oz + lz;
@@ -894,7 +899,7 @@ export class ChunkGen {
                 block = CHEST + Math.floor(hash01(z, x, this.seed ^ 0x4d2) * 4);
               }
             } else {
-              block = (y < RING_ORE_TOP && this.ringOreAt(x, y, z, index, rockFloor))
+              block = (y < RING_ORE_TOP && this.ringOreAt(x, y, z, index, rockFloor, deepAt))
                 || (hasOres && this.oreAt(x, y, z, index))
                 || this.strayOreAt(x, y, z)
                 || (wild && wildShell(index, h, y) ? wildRock(this, x, y, z, index) : layered ? (bare ? this.cliffAt(x, y, z, rockFloor) : this.rockAt(x, y, z, rockFloor)) : s.rock);

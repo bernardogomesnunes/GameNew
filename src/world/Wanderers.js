@@ -960,9 +960,12 @@ export class Wanderers {
 
   /** Someone walking in to your settlement with news. */
   sendMessenger(home) {
-    const a = this.rand() * Math.PI * 2;
-    const x = home.x + Math.cos(a) * 60, z = home.z + Math.sin(a) * 60;
-    const y = surfaceAt(this.world, Math.floor(x), Math.floor(z));
+    // From dry ground: by a lake or the sea, the first way tried is often water.
+    let x, z, y = null;
+    for (let tries = 0, a = this.rand() * Math.PI * 2; y == null && tries < 12; tries++, a += Math.PI / 6) {
+      x = home.x + Math.cos(a) * 60; z = home.z + Math.sin(a) * 60;
+      y = surfaceAt(this.world, Math.floor(x), Math.floor(z));
+    }
     if (y == null) return null;
     const p = this.person('messenger', x, y, z, { goal: { x: home.x, z: home.z }, stage: 'coming', settlement: home });
     this.list.push(p);

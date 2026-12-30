@@ -65,7 +65,8 @@ for (const b of BIOMES) {
   // world should be turf with dirt below"); they're told apart by their
   // white trees, and on the map by their leaves' tint.
   // The Sky Plains are the plains, up on rocks, and never ground on the map.
-  const tops = BIOMES.filter((b) => b.id !== 'forestBirch' && b.era !== 'sky').map((b) => b.surface.top);
+  // The big countries (LAND-2) are told apart by their trees, plants and rock: tests/wildland.test.mjs, tests/mapdraw.test.mjs.
+  const tops = BIOMES.filter((b) => b.id !== 'forestBirch' && b.era !== 'sky' && !b.country).map((b) => b.surface.top);
   ok(`every other biome has its own ground (${tops.join(', ')})`, new Set(tops).size === tops.length);
   const birch = BIOMES.find((b) => b.id === 'forestBirch');
   ok('birch woods are grass, told apart by their trees and on the map', birch.surface.top === BIOMES.find((b) => b.id === 'plains').surface.top
@@ -103,7 +104,8 @@ ok('an out-of-range biome index falls back rather than throwing', biomeAt(999) =
   }
   const total = [...seen.values()].reduce((a, b) => a + b, 0);
   // The Past's biomes (world/past.js) grow only there, a long way off this map.
-  for (const b of BIOMES.filter((x) => !x.era && !x.range)) {
+  // The big countries are laid out by world/countries.js, and tests/wildland.test.mjs walks to each.
+  for (const b of BIOMES.filter((x) => !x.era && !x.range && !x.country)) {
     const share = (seen.get(b.id) ?? 0) / total;
     // A biome nobody ever stands in is content that does not exist.
     ok(`${b.id} covers ${(share * 100).toFixed(1)}% of the map`, share > 0.01);

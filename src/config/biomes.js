@@ -350,6 +350,7 @@ export const BIOMES = [
     id: 'sintra', name: 'Misty Hills', country: true,
     niche: { temp: 0.45, wet: 0.9 }, base: 116, amplitude: 14, rough: 4, flat: 0.8,
     surface: { ...wild, top: DARK_MOSS, under: DIRT, depth: 3, outcrop: MOSSY_GRANITE },
+    mapTint: PINE_NEEDLES,
     trees: { chance: 0.08, trunk: [6, 9], canopy: 2, wood: DARK_WOOD, leaves: DARK_LEAVES, giants: 0.05, kinds: [
       { share: 0.5, trunk: [6, 9], canopy: 2, wood: DARK_WOOD, leaves: DARK_LEAVES },
       { share: 0.34, trunk: [6, 9], canopy: 3, wood: WOOD, leaves: LEAVES },
@@ -369,6 +370,7 @@ export const BIOMES = [
     id: 'minho', name: 'Green Terraces', country: true,
     niche: { temp: 0.42, wet: 0.72 }, base: 115, amplitude: 10, rough: 2, flat: 1.1,
     surface: { ...wild, top: GRASS, under: DIRT, depth: 3, outcrop: GRANITE },
+    mapTint: LEAVES,
     trees: { chance: 0.017, trunk: [5, 8], canopy: 2, wood: WOOD, leaves: LEAVES, kinds: [
       { share: 0.74, trunk: [5, 8], canopy: 3, wood: WOOD, leaves: LEAVES },
       { share: 0.1, trunk: [4, 7], canopy: 2, wood: WHITE_WOOD, leaves: WHITE_LEAVES },
