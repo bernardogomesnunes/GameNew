@@ -1,6 +1,6 @@
 import { createNoise2D, createNoise3D } from 'simplex-noise';
 import { BIOMES, BIOME_INDEX, surfaceFor } from '../config/biomes.js';
-import { LOG_SIDE_BASE, AMETHYST_ORE, AMBER_LOG } from '../config/blocks.js';
+import { LOG_SIDE_BASE, AMETHYST_ORE, AMBER_LOG, isPlant } from '../config/blocks.js';
 import { BiomeMap } from './biomeMap.js';
 import { CHUNK_SIZE } from './World.js';
 import { stampLandmarks, landmarksFor } from './landmarks.js';
@@ -930,6 +930,11 @@ export class ChunkGen {
 
     if (wild) { stampBoulders(this, chunk, CHUNK_SIZE); stampBushes(this, chunk, CHUNK_SIZE); }
     stampDeepCaves(this, chunk, CHUNK_SIZE);
+    // A cave that opens to the sky takes the plants over its mouth with the ground.
+    if (wild) for (let lx = 0; lx < CHUNK_SIZE; lx++) for (let lz = 0; lz < CHUNK_SIZE; lz++) {
+      const h = heightOf(ox + lx, oz + lz);
+      if (h < this.height && !chunk.get(lx, h - 1, lz) && isPlant(chunk.get(lx, h, lz))) chunk.set(lx, h, lz, AIR);
+    }
     stampCaveRuins(this, chunk, CHUNK_SIZE);
     // Abandoned mines in the walls (UNDER-5), the old library under the start, and the tablets (UNDER-2, UNDER-3).
     stampMines(this, chunk);

@@ -89,7 +89,7 @@ export const TITLE_HERDS = [
 ];
 
 const OPEN = new Set(['plains']);
-const WOODS = new Set(['forestOak', 'forestBirch', 'forestDark', 'giantGrove']);
+const WOODS = new Set(['forestOak', 'forestBirch', 'forestDark', 'giantGrove', 'sintra']);
 const SEARCH = 640, STEP = 16;
 
 /**
