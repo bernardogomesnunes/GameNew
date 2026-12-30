@@ -237,6 +237,7 @@ Current item reference, generated from the item registry by `node scripts/update
 | War Tent | Canvas on a pole — pitch it on the march, and Place on it to make camp | 100 | — |
 | Campfire | Stones and crossed logs, burning — light for a camp | 100 | — |
 | Chain | Iron links — hang a lamp from it, or a kingdom | 100 | — |
+| Spyglass | Made at the workbench. Set it down up high and Place on it to look through | 1 | — |
 | Time Machine | Built at an engineering centre — set it down and Place on it to travel | 1 | — |
 | Amber Block | Four amber at a Workbench. It glows softly | 500 | — |
 | Pavement | Paving slabs from the Future — cut at an engineering centre | 500 | — |

@@ -3759,7 +3759,7 @@ export class UIManager {
     const territory = duilt && !duilt.sandbox ? (!era ? duilt.territory.bounds() : inPast(x, cx) ? duilt.territory.camp : null) : null;
     const home = gen.biomes && !era ? { x: gen.biomes.centreX, z: gen.biomes.centreZ } : null;
     const sites = era ? [] : this.game.kingdomSites?.() ?? [];
-    const places = era ? (this.game.amberNear?.() ?? []) : (duilt?.foundPlaces() ?? []).filter((p) => !(p.kind === 'kingdom' && sites.some((s) => s.kind === 'kingdom')));
+    const places = era ? (this.game.amberNear?.() ?? []) : [...(duilt?.sightedPlaces?.() ?? []), ...(duilt?.foundPlaces() ?? [])].filter((p) => !(p.kind === 'kingdom' && sites.some((s) => s.kind === 'kingdom')));
     for (const p of places) if (p.kind === 'sky_plains') Object.assign(p, { name: 'Sky Plains', rocks: skyGroupAt(gen, p.x, p.z)?.rocks ?? [] });
     drawWorldMap(canvas, gen, x, z, yaw, { radius: era ? Math.min(radius, ERA_MAP_RADIUS) : radius, home, territory, places, sites, pins: duilt?.pins ?? [], world: era ? this.game.world : null });
     // Owner, 15 November: "Map should show coordinates where I'm standing".

@@ -166,6 +166,7 @@ export class PlayerController {
     // mouse and drag paths which apply one-off deltas. `lookSmoothed` trails it
     // so starting and stopping a turn eases instead of snapping.
     this.lookInput = { x: 0, y: 0 };
+    this.lookScale = 1;
     this.lookSmoothed = { x: 0, y: 0 };
     this.lookRamp = 0; // 0..1 charge of the turn acceleration
     // Duilt scales this with hunger and Athletics; 1 everywhere else.
@@ -249,8 +250,9 @@ export class PlayerController {
   canGlide() { return false; }
 
   look(deltaX, deltaY) {
-    this.yaw -= deltaX;
-    this.pitch -= deltaY;
+    // Through a spyglass a small turn is a long way off, so you turn slower (LAUNCH-40).
+    this.yaw -= deltaX * this.lookScale;
+    this.pitch -= deltaY * this.lookScale;
     const limit = Math.PI / 2 - 0.01;
     this.pitch = Math.max(-limit, Math.min(limit, this.pitch));
   }

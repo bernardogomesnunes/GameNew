@@ -58,6 +58,8 @@ const WALLING = [STONE, COBBLE, BRICK, 156, 157, 161, 162, 163, 164, 165, 167];
 const DOORS = Array.from({ length: 16 }, (_, i) => 69 + i);
 const DESKS = [31, 32]; // oak and marble tables
 const STAIRS = [29, 30, 57, 58, 59, 60, 61, 62]; // stone and plank stairs, every facing
+const RAILS = [FENCE, 257, 289, 161, 162, 163, 164]; // fences and low walls, in every colour
+const SPYGLASSES = [735, 736, 737, 738];
 const RACKS = [212, 213, 214, 215];
 const TRAINING = [216, 217, 218, 219, 220, 221, 222, 223];
 const CALCADAS = [209, 210, 211];
@@ -662,6 +664,27 @@ export const STRUCTURES = [
     produces: { brick: 1, glass: 1 },
     everySeconds: 14400,
     skill: 'building',
+  },
+
+  {
+    id: 'lookout',
+    name: 'Lookout',
+    icon: '🔭',
+    age: 4,
+    optional: true,
+    blurb: 'A tall tower with a spyglass on top. The first look at what is out past your border.',
+    minSize: 4,
+    maxSize: 10,
+    cost: {},
+    requires: [
+      { id: 'height', test: (ctx) => tall(ctx) >= 14, say: (ctx) => `Needs to stand at least 14 blocks tall to see over the trees. Yours is ${tall(ctx)}` },
+      { id: 'stairs', test: (ctx) => count(ctx, STAIRS) >= 6, say: (ctx) => `Needs a stair up it: ${plural(6 - count(ctx, STAIRS), 'stair')}` },
+      { id: 'rail', test: (ctx) => count(ctx, RAILS) >= 8, say: (ctx) => `Needs ${8 - count(ctx, RAILS)} more fence round the top, so nobody falls` },
+      { id: 'glass', test: (ctx) => count(ctx, SPYGLASSES) >= 1, say: () => 'Needs a Spyglass on top. Make one at the workbench from planks and glass' },
+    ],
+    produces: {},
+    everySeconds: 0,
+    skill: 'politics',
   },
 
   // ---- Age 4: people ------------------------------------------------------

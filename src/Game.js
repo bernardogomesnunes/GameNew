@@ -111,7 +111,7 @@ import { MODE_WORDS } from './world/Guardian.js';
 import { DINOSAURS, tameInto } from './duilt/Ranch.js';
 import { Wanderers, compass } from './world/Wanderers.js';
 import { ArmyView, EngineView } from './render/ArmyView.js';
-import { isLever, isMover, SKY_LIFT, STORAGE_CONTROLLER, STORAGE_INTERFACE, CHAIN, isTent, TIME_MACHINE, EGG_RAPTOR, EGG_TRIKE, EGG_LONGNECK, ARCHIVE, WAR_STANDARD, TELEPORT_PAD, isTablet, isVaultDoor } from './config/blocks.js';
+import { isLever, isMover, SKY_LIFT, STORAGE_CONTROLLER, STORAGE_INTERFACE, CHAIN, isTent, TIME_MACHINE, EGG_RAPTOR, EGG_TRIKE, EGG_LONGNECK, ARCHIVE, WAR_STANDARD, TELEPORT_PAD, isTablet, isSpyglass, isVaultDoor } from './config/blocks.js';
 import { inPast } from './world/past.js';
 import { CAMP_HALF } from './duilt/Camp.js';
 import { inFuture, futureArrival, FUTURE_GROUND } from './world/future.js';
@@ -137,6 +137,7 @@ import * as GameCamp from './game/GameCamp.js';
 import * as GameDeep from './game/GameDeep.js'; // UNDER-1
 import * as GameTown from './game/GameTown.js';
 import * as GameVault from './game/GameVault.js';
+import * as GameGlass from './game/GameGlass.js';
 import * as GameTremor from './game/GameTremor.js';
 import { DeepView } from './render/DeepView.js';
 import * as GameFuture from './game/GameFuture.js'; // PAST-2
@@ -266,6 +267,7 @@ export function swingLabel(id) {
   if (id === TIME_MACHINE) return 'Travel';
   if (id === ARCHIVE || isTablet(id)) return 'Read';
   if (isVaultDoor(id)) return 'Open';
+  if (isSpyglass(id)) return 'Look';
   if (id === WAR_STANDARD) return 'Take';
   if (id === WAY_OUT) return 'Leave';
   if (isTrapdoor(id)) return isOpenTrapdoor(id) ? 'Close' : 'Open';
@@ -1004,6 +1006,11 @@ export class Game {
   openCrack(...args) { return GameTremor.openCrack.apply(this, args); }
   closeCrack(...args) { return GameTremor.closeCrack.apply(this, args); }
   shakeNow(...args) { return GameTremor.shakeNow.apply(this, args); }
+  // LAUNCH-40 (game/GameGlass.js)
+  lookThrough(...args) { return GameGlass.lookThrough.apply(this, args); }
+  putGlassAway(...args) { return GameGlass.putGlassAway.apply(this, args); }
+  zoomGlass(...args) { return GameGlass.zoomGlass.apply(this, args); }
+  tickGlass(...args) { return GameGlass.tickGlass.apply(this, args); }
   // UNDER-7 (game/GameVault.js)
   askForKey(...args) { return GameVault.askForKey.apply(this, args); }
   vaultWay(...args) { return GameVault.vaultWay.apply(this, args); }
@@ -1938,7 +1945,7 @@ export class Game {
       : this.selectedItemId ? { itemId: this.selectedItemId } : { blockId: this.selectedBlockId };
     const third = this.player.view !== 'first';
     this.avatarView.update(dt, this.player, { look: this.controls.look, worn: this.duilt?.worn ?? {}, held: this.sleeping ? {} : held, visible: playing && third, ghost: !!this.duilt?.boosted('p_invis'), draw: this.drawing ? this.drawPower() : 0, ...this.fightPose(), lie: this.sleeping ? { x: this.sleeping.centre.x, y: this.sleeping.centre.y, z: this.sleeping.centre.z, dir: this.sleeping.dir, amount: this.sleeping.lie } : null });
-    this.handView.update(dt, this.player, { look: this.controls.look, held, visible: playing && !third && !this.manning, draw: this.drawing ? this.drawPower() : 0, ...this.fightPose(), offhand: this.duilt?.worn?.offhand?.id ?? null });
+    this.handView.update(dt, this.player, { look: this.controls.look, held, visible: playing && !third && !this.manning && !this.glass, draw: this.drawing ? this.drawPower() : 0, ...this.fightPose(), offhand: this.duilt?.worn?.offhand?.id ?? null });
     // The flying machine went with it: you come down on its wings.
     if (this.player.flying && !this.player.canFly()) {
       this.player.flying = false;
@@ -4734,6 +4741,7 @@ export class Game {
     this.tickSkyPath(dt, playing);
     this.tickDeep(dt);
     this.tickTremor(dt);
+    this.tickGlass(dt);
     this.dayCycle.apply(this.camera, this.horizon);
     if (this.world) this.deepView.update(this.world, this.camera.position, { deep: this.deep, reach: this.deepRange });
     if (!(this.deep > 0.98)) this.sunShadows.update(this.shadeCentre(), this.dayCycle.sunDir, this.mesher.shadeChanges);
@@ -4867,6 +4875,7 @@ export class Game {
     if (this.projectiles?.world !== this.world) {
       this.projectiles = new Projectiles({ world: this.world, onImpact: (s, landed) => this.stoneLands(landed, s) });
       this.manning = null;
+      this.putGlassAway();
       this.projectileView.setAim(null);
     }
     if (this.wanderers?.world !== this.world) {
@@ -4989,7 +4998,7 @@ export class Game {
    * is, and is under the thumb that is already there.
    */
   actHere() {
-    if (this.armed || this.moving || this.sleeping || this.manning || !this.duilt) return null;
+    if (this.armed || this.moving || this.sleeping || this.manning || this.glass || !this.duilt) return null;
     const hit = this.hoverHit;
     const place = () => this.secondaryAction();
     const talker = this.talkTarget(hit);
@@ -5034,6 +5043,11 @@ export class Game {
     // will do.
     // Manning a catapult the crosshair is for aiming, and the line under it
     // says how the throw is set — see tickCatapult.
+    if (this.glass) {
+      this.hoverBox.visible = false;
+      this.ui?.setBuildingHint(null);
+      return;
+    }
     if (this.manning) {
       this.hoverBox.visible = false;
       this.ui?.setBuildingHint(this.manning.hint ?? 'Catapult', { manage: false });
@@ -5208,7 +5222,7 @@ export class Game {
     // Says the button you'd actually press: the Open/Close thumb button, or
     // right click at a desk.
     const swing = hit && (gate || door || chest || catapult || trapdoor || painting || mill || (lift && lift !== 'nowhere' && lift !== 'cut')
-      || hit.block === TIME_MACHINE || hit.block === ARCHIVE || isTablet(hit.block) || isVaultDoor(hit.block) || hit.block === WAR_STANDARD || hit.block === WAY_OUT) && swingLabel(hit.block);
+      || hit.block === TIME_MACHINE || hit.block === ARCHIVE || isTablet(hit.block) || isVaultDoor(hit.block) || isSpyglass(hit.block) || hit.block === WAR_STANDARD || hit.block === WAY_OUT) && swingLabel(hit.block);
     const how = swing && (this.ui?.isTouch ? `tap ${swing}` : `right click to ${swing.toLowerCase()}`);
     // What tapping the hint itself does: the same thing, for a chest, a door
     // or a gate — not the claim panel (reported: tapping "Chest — tap Open"
@@ -5233,6 +5247,8 @@ export class Game {
         ? `Anchor chain — break it to cut it (${sw.chainsCut} of ${CHAINS} cut)`
       : mill
         ? `${BLOCKS_BY_ID.get(hit.block).name} — ${how}`
+      : hit && isSpyglass(hit.block)
+        ? `Spyglass — ${how}`
       : hit && hit.block === TELEPORT_PAD
         ? this.padHint(hit)
       : painting

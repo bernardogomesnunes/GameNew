@@ -112,6 +112,7 @@ Generated from the current recipe registry by `node scripts/update-wiki.mjs`. Co
 | Storage Controller → 1 Storage Controller | 8 Oak Planks, 2 Glass, 4 Brick | — | 5 | — |
 | Stone Sword → 1 Stone Sword | 2 Oak Log, 5 Stone | Chisel | 3 | — |
 | Pantry Shelf → 1 Pantry Shelf | 8 Oak Planks | — | 4 | — |
+| Spyglass → 1 Spyglass | 4 Oak Planks, 2 Glass | — | 4 | — |
 | Catapult → 1 Catapult | 10 Oak Planks, 4 Oak Log, 6 Stone | — | 4 | — |
 | Wood Mill → 1 Wood Mill | 8 Oak Planks, 4 Cobblestone | — | 3 | — |
 | Stone Mill → 1 Stone Mill | 10 Stone, 4 Oak Planks | — | 3 | — |

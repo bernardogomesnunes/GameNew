@@ -155,6 +155,15 @@ Earth and sand go in. Brick and glass come out.
 | 3 | Thriving Kiln | 3.6 Brick, 3.6 Glass | — | 20 Oak Planks, 15 Coins |
 | 4 | Renowned Kiln | 4.8 Brick, 4.8 Glass | — | 4 Iron Ingot, 40 Coins |
 
+### Lookout
+
+A tall tower with a spyglass on top. The first look at what is out past your border.
+
+- Available from Age 4; claim region 4–10 blocks on a side.
+- Claim fee: None.
+
+See the building panel for its purpose and claim requirements.
+
 ### Market
 
 Somewhere the things your buildings make change hands.

@@ -272,7 +272,7 @@ export function shootBow(shot = drawShot(FULL_DRAW_MS)) {
 
 /** Whether the bow is what's in your hand, with nothing else taking the button. */
 export function bowReady() {
-  return this.selectedItemId === 'bow' && this.isPlaying && !this.armed && !this.moving && !this.manning;
+  return this.selectedItemId === 'bow' && this.isPlaying && !this.armed && !this.moving && !this.manning && !this.glass;
 }
 
 /**
