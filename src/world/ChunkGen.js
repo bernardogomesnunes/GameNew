@@ -604,7 +604,7 @@ export class ChunkGen {
     const t = foliage?.leaves === 42 && hash01(x, z, this.seed ^ 0x4b10) < 0.4
       ? { ...foliage, leaves: 517 } : foliage;
     if (!t?.chance) return null;
-    if (roll >= (wild ? t.chance * grove(this, x, z, biome) : t.chance)) return null;
+    if (roll >= (wood ? t.chance : wild ? t.chance * grove(this, x, z, biome) : t.chance)) return null;
     // Spaced out: a tree only where no stronger one (a lower roll) is
     // within TREE_SPACING. Two trees that close can't both be the
     // strongest, so they never both stand; the rolls alone decide, so any

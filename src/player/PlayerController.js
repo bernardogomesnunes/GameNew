@@ -1,9 +1,12 @@
 import * as THREE from 'three';
 import { VIEW_DISTANCE } from '../config/avatar.js';
 import { isTyping } from '../ui/Panels.js';
-import { AIR, isClear, isFluid } from '../config/blocks.js';
+import { AIR, CAP_RED, isClear, isFluid } from '../config/blocks.js';
+import { GLOW_GILLS } from '../config/wildLand.js';
 import { DEFAULT_CONTROLS } from '../config/controls.js';
 
+/** A red mushroom cap throws you up this fast at least, and at most (LAND-3): five blocks to nine. */
+const BOUNCE_LEAST = 16, BOUNCE_MOST = 21.5;
 const HALF_WIDTH = 0.3;
 const HEIGHT = 1.8;
 const EYE_HEIGHT = 1.62;
@@ -308,7 +311,8 @@ export class PlayerController {
     this.resolveStuck();
     // Checked at chest height, not the feet: wading through ankle-deep water
     // should still walk and jump normally, not float.
-    this.swimming = !this.flying && this.isWaterAt(this.position.x, this.position.y + HEIGHT * this.size * 0.5, this.position.z);
+    this.thrown = Math.max(0, (this.thrown ?? 0) - dt);
+    this.swimming = !this.flying && !this.thrown && this.isWaterAt(this.position.x, this.position.y + HEIGHT * this.size * 0.5, this.position.z);
 
     const k = 1 - Math.exp(-LOOK_SMOOTHING * dt); // frame-rate independent ease
     this.lookSmoothed.x += (this.lookInput.x - this.lookSmoothed.x) * k;
@@ -415,11 +419,12 @@ export class PlayerController {
    * a lake is how you survive a cliff.
    */
   trackFall() {
-    if (this.flying || this.swimming || this.gliding) { this.fallPeak = null; return; }
+    if (this.flying || this.swimming || this.gliding) { this.fallPeak = null; this.softLanding = false; return; }
     if (!this.grounded) {
       this.fallPeak = Math.max(this.fallPeak ?? this.position.y, this.position.y);
       return;
     }
+    if (this.softLanding) { this.softLanding = false; this.fallPeak = null; }
     if (this.fallPeak != null) {
       const drop = this.fallPeak - this.position.y;
       // Coming into a world (or back after a fall), you drop in before the
@@ -528,6 +533,8 @@ export class PlayerController {
         if (dy < 0) {
           p.y = Math.max(...hits.map((h) => h.maxY));
           this.grounded = true;
+          const up = this.bounceFrom(-this.velocity.y);
+          if (up) { this.velocity.y = up; this.grounded = false; this.airTime = Infinity; this.jumpWait = 0; return; }
         } else {
           p.y = Math.min(...hits.map((h) => h.minY)) - HEIGHT * this.size - 0.001;
         }
@@ -539,6 +546,40 @@ export class PlayerController {
     } else {
       this.grounded = this.collidesAt(p.x, p.y - 0.05, p.z);
     }
+  }
+
+  /** Whether what you stand on is a red mushroom cap, or a spot in one. */
+  onCap() {
+    const p = this.position, x = Math.floor(p.x), y = Math.floor(p.y - 0.01), z = Math.floor(p.z), id = this.world.getBlock(x, y, z);
+    if (id === CAP_RED) return true;
+    return id === GLOW_GILLS && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => this.world.getBlock(x + a, y, z + b) === CAP_RED);
+  }
+
+  /**
+   * LAND-3: a red mushroom cap throws you back up. Landing on one takes no health.
+   * The first landing goes four blocks up at least. Holding Jump goes higher each
+   * time, and without it each bounce on the same cap is lower, until you stand.
+   * Sneaking does not bounce. Returns the speed up, or 0.
+   */
+  bounceFrom(speed) {
+    if (this.flying || !this.onCap()) return 0;
+    this.fallPeak = null;
+    if (speed < 6 || this.sneaking) return 0;
+    const p = this.position, last = this.lastBounce, again = !!last && Math.hypot(last.x - p.x, last.z - p.z) < 2.5;
+    const jump = this.jumpWait > 0 || this.jumpHeld || this.keys.has(this.binds.jump);
+    const up = jump ? Math.min(BOUNCE_MOST, Math.max(BOUNCE_LEAST, speed * 1.15)) : again ? speed * 0.7 : Math.min(BOUNCE_MOST, Math.max(BOUNCE_LEAST, speed));
+    this.lastBounce = { x: p.x, z: p.z };
+    this.onBounce?.(up);
+    return up;
+  }
+
+  /** LAND-3: thrown straight up by a geyser. What follows is not a fall: you land softly. */
+  throwUp(speed) {
+    this.velocity.y = speed;
+    this.grounded = false;
+    this.airTime = Infinity;
+    this.softLanding = true;
+    this.thrown = 0.5;
   }
 
   /**

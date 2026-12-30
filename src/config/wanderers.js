@@ -457,6 +457,14 @@ export const NEWS = {
     'Far to the {dir} there\'s a city of black stone behind high walls. The Stone King rules it.',
     'Soldiers in dark iron on the road from the {dir}. They say the Stone King is gathering an army.',
   ],
+  spring: [
+    'There\'s a pool to the {dir} with every colour round it. My knees never felt better.',
+    'The ground to the {dir} shakes, and then a river goes straight up into the sky. I saw it.',
+  ],
+  mushroom_wood: [
+    'Mushrooms as tall as houses, to the {dir}. The red ones throw you off.',
+    'Lights in the woods to the {dir} at night, green ones. Nobody lives there.',
+  ],
   ruin: [
     'There are old walls standing in the grass to the {dir}. Nobody remembers whose.',
     'A shepherd found a ruin to the {dir} — says there\'s a chest under the rubble.',

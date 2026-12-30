@@ -121,7 +121,7 @@ export function wonderAt(form, x, z) {
 /** From the middle: deep water, warm shallows, and the ground over that is the spring's own; past EASE_FROM it goes over into the land. */
 const DEEP = 5, SHALLOW = 9.2, MOUND = 12, EASE_FROM = 20.5;
 /** The geyser's cone stands this far from the middle, and is this wide. */
-const CONE_AT = 17, CONE = 3.7;
+const CONE_AT = 16.5, CONE = 4.4;
 /** How high the ground stands at the vent and at its lip, over the ground round the spring. */
 const VENT_DEEP = 1, LIP = 3;
 
@@ -147,7 +147,9 @@ function springColumn(w, x, z) {
   if (d > SPRING_HALF + 0.01) return null;
   const g = geyserOf(w), c = Math.hypot(x - g.x, z - g.z);
   if (x === g.x && z === g.z) return { h: w.y + VENT_DEEP, water: w.y + LIP, top: SINTER };
-  if (c < CONE) return { h: w.y + (c < 1.6 ? LIP : c < 2.7 ? 2 : 1), water: 0, top: c > 2.7 && roll(x, z, w.seed) < 0.4 ? ORANGE_MAT : SINTER };
+  const lean = c + (roll(x, z, w.seed ^ 0x52) - 0.5) * 0.9;
+  if (c < 1.5) return { h: w.y + LIP, water: 0, top: SINTER };
+  if (lean < CONE) return { h: w.y + (lean < 2.9 ? 2 : 1), water: 0, top: SINTER };
   const v = along(w, x, z), level = w.y + 1;
   if (d < DEEP) return { h: level - 2 - Math.round((DEEP - d) * 0.9), water: level, top: SINTER };
   if (d < SHALLOW) return { h: level - 1, water: level, top: v < 6.4 ? SINTER : v < 8 ? GREEN_MAT : YELLOW_MAT };
@@ -216,7 +218,7 @@ export function mushroomsOf(form, w) {
   const all = w.mushrooms = new Map(), caps = [], ground = (x, z) => form.heightAt(x, z), dry = (x, z) => !form.waterAt(x, z) && ground(x, z) >= SEA;
   const add = (x, z, style, top, r) => {
     x = Math.round(x); z = Math.round(z);
-    const g = ground(x, z), trunk = Math.max(1, top - g - 2);
+    const g = ground(x, z), trunk = Math.max(1, top - g - (r > 4.5 ? 3 : 2));
     all.set(x * 65536 + z, { x, z, tree: { style, trunk, ground: g, size: 'normal', form: 'mushroom', canopy: r } });
     caps.push({ x, z, r, top });
   };
@@ -230,13 +232,13 @@ export function mushroomsOf(form, w) {
       break;
     }
   });
-  const reach = w.half - 4, tries = Math.round(reach * reach * 0.42);
+  const reach = w.half - 6.5, tries = Math.round(reach * reach * 0.42);
   for (let k = 0; k < tries; k++) {
     const a = roll(k, 1, w.seed) * Math.PI * 2, d = Math.sqrt(roll(k, 2, w.seed)) * reach, x = Math.round(w.x + Math.cos(a) * d), z = Math.round(w.z + Math.sin(a) * d);
     // Big ones first, then smaller ones into the gaps.
     const size = 1 - k / tries, big = roll(k, 3, w.seed), r = 1.3 + size * 2.9 * (0.6 + 0.4 * big);
     if (caps.some((c) => Math.hypot(c.x - x, c.z - z) < c.r + r + 1.2) || !dry(x, z)) continue;
-    const g = ground(x, z), kind = roll(k, 4, w.seed);
+    const g = ground(x, z), kind = caps.length === CLIMB.length ? 0 : caps.length === CLIMB.length + 1 ? 0.6 : roll(k, 4, w.seed);
     add(x, z, kind < 0.5 ? LILAC : kind < 0.88 ? PALE : RED, g + Math.round(2 + r * 1.9 + 3 * big * size), r);
   }
   w.caps = caps;
@@ -271,24 +273,24 @@ export function woodPlant(w, x, z) {
 }
 
 const SIDES = [[1, 0], [0, 1], [-1, 0], [0, -1]];
-/** Lays out a great mushroom, as wildGen.js formShape does a tree: a flat top to land on, a lip that hangs, and gills that glow under it. */
+/** Lays out a great mushroom, as wildGen.js formShape does a tree: a lip that hangs, gills that glow under it, and a round back. The red ones are flatter, to land on, with more of the spots, which glow too. */
 export function mushroomShape(put, x, z, tree) {
-  const { style, trunk, ground, canopy: r } = tree, top = ground + trunk, thick = r > 3, R = Math.ceil(r);
+  const { style, trunk, ground, canopy: r } = tree, top = ground + trunk, red = style.leaves === CAP_RED, R = Math.ceil(r), salt = x * 7 + z * 13;
   for (let y = ground - 1; y < top; y++) {
     put(x, y, z, style.wood, false);
-    // A stout foot, and a stem that spreads again under the cap.
-    if (thick) for (const [dx, dz] of SIDES) if (y < ground + Math.ceil(trunk * 0.55) || y === top - 1) put(x + dx, y, z + dz, style.wood, y < ground);
+    // A stout foot, a collar under the cap, and a wide one stout all the way.
+    if (r > 2.9) for (const [dx, dz] of SIDES) if (r > 4.5 || y < ground + Math.ceil(trunk * 0.3) || (y === top - 1 && r > 3.4)) put(x + dx, y, z + dz, style.wood, y < ground);
   }
+  // Spots: about one cap block in six, never two side by side.
+  const spot = (dx, dy, dz) => r > 2.2 && ((dx + 40) % 2 === 0) && ((dz + dy + 40) % 2 === 0) && roll(dx + salt, dz * 3 + dy, 0x5b0) < (red ? 0.46 : 0.3);
+  const cap = (dx, y, dz, air) => put(x + dx, y, z + dz, spot(dx, y - top, dz) ? style.gills : style.leaves, air);
+  const layers = red ? (r > 4.5 ? [r, r - 0.6, r - 2.2] : [r, r - 0.8]) : r > 3 ? [r, r - 0.35, r - 1.3, r - 2.5] : r > 1.9 ? [r, r - 0.6, r - 1.5] : [r, r - 0.8];
   for (let dx = -R; dx <= R; dx++) for (let dz = -R; dz <= R; dz++) {
     const d = Math.hypot(dx, dz);
     if (d > r) continue;
     const rim = d > r - 1;
-    // The lip, one lower all round on a wide one.
-    if (rim && r > 2.4) put(x + dx, top - 1, z + dz, style.leaves, true);
-    put(x + dx, top, z + dz, rim ? style.leaves : d < 0.5 ? style.lamp : style.gills, d >= 0.5);
-    if (d <= r - 0.7) put(x + dx, top + 1, z + dz, style.leaves, false);
-    if (r > 4.5 && d <= r - 2.2) put(x + dx, top + 2, z + dz, style.leaves, false);
+    if (rim && r > 2.2) cap(dx, top - 1, dz, true);
+    if (rim) cap(dx, top, dz, true); else put(x + dx, top, z + dz, d < 0.5 ? style.lamp : style.gills, d >= 0.5);
+    for (let k = 1; k < layers.length; k++) if (d <= layers[k]) cap(dx, top + k, dz, false);
   }
 }
-/** How high the first open cell over a cap's middle stands over its ground. */
-export const capHigh = (tree) => tree.trunk + (tree.canopy > 4.5 ? 3 : 2);
