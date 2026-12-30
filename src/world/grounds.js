@@ -1,5 +1,6 @@
 import { hash01, sizedTree } from './ChunkGen.js';
 import { landmarksFor } from './landmarks.js';
+import { landmarksNear } from './wildPlaces.js';
 import { roadArrivals, roadAt } from './roads.js';
 import { formTree } from './wildGen.js';
 import { ALENTEJO, ALGARVE, DESERT, HOME, MARSH, MINHO, SINTRA, WOODS } from './countries.js';
@@ -93,6 +94,7 @@ export function plantedTree(gen, x, z, style, ground, small = true) {
 const BUCKET = 6;
 /** The places whose reach touches the bucket x, z is in, with how far each reaches, or none. */
 function placesNear(gen, x, z) {
+  if (gen.shaped?.natural) return wildPlacesNear(gen, x, z);
   let all = gen.groundsNear;
   if (!all) {
     all = gen.groundsNear = new Map();
@@ -108,6 +110,24 @@ function placesNear(gen, x, z) {
     }
   }
   return all.get(at(x >> BUCKET, z >> BUCKET));
+}
+
+/** The same where the places have no list (LAND-7): worked out bucket by bucket. */
+function wildPlacesNear(gen, x, z) {
+  const all = gen.groundsNear ??= new Map(), i = x >> BUCKET, j = z >> BUCKET, key = at(i, j);
+  gen.grounds ??= new Map();
+  let out = all.get(key);
+  if (out === undefined) {
+    const mid = (1 << BUCKET) / 2, x0 = i << BUCKET, z0 = j << BUCKET;
+    out = [];
+    for (const lm of landmarksNear(gen, x0 + mid, z0 + mid, mid + REACH.city)) {
+      if (lm.kind === 'kingdom' || lm.emerging || lm.wonder) continue;
+      const r = lm.half + (REACH[lm.kind] ?? REACH_ELSE);
+      if (Math.abs(lm.x - x0 - mid) <= r + mid && Math.abs(lm.z - z0 - mid) <= r + mid) out.push([lm, r]);
+    }
+    all.set(key, out = out.length ? out : null);
+  }
+  return out;
 }
 
 /** The plan x, z belongs to, or null: of two places in reach, the one whose wall is nearer. */

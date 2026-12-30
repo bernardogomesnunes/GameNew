@@ -2,6 +2,7 @@ import { hash01, treeShape, sizedTree } from './ChunkGen.js';
 import { BIOMES_BY_ID } from '../config/biomes.js';
 import { CHAIN, SKY_LIFT, flowingWater, isWater } from '../config/blocks.js';
 import { landmarksFor } from './landmarks.js';
+import { landmarksNear } from './wildPlaces.js';
 import { rivalSites, RIVAL_AWAY } from './rivals.js';
 import { roadAt } from './roads.js';
 import { skyAt, skyColumn, FLOOR, ISLAND_R, SKY_REACH } from './skyKingdom.js';
@@ -126,7 +127,7 @@ function placeGroup(gen, x, z, h) {
   }
   // Clear of every place on the ground, the Stone Kingdom well clear. Places
   // that turn up while you play are left out: a rock may not move for one.
-  for (const l of landmarksFor(gen)) {
+  for (const l of new Set([...landmarksFor(gen), ...landmarksNear(gen, x, z, 150)])) {
     if (l.emerging) continue;
     const away = l.kind === 'kingdom' ? FROM_STONE : FROM_PLACE;
     if (rocks.some((r) => Math.max(Math.abs(l.x - r.x), Math.abs(l.z - r.z)) < l.half + r.r + away)) return null;

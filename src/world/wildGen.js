@@ -30,7 +30,8 @@ const ease = (v) => { const t = v < 0 ? 0 : v > 1 ? 1 : v; return t * t * (3 - 2
 /** Which biome a dry column is, before the sea has its say. `map` is the BiomeMap. */
 export function wildBiome(map, x, z, massif) {
   const form = map.shaped, countries = form.countries;
-  if (mushroomWoodAt(form, x, z)) return DARK;
+  // From land 4 a wood asks how high the land is, which asks this: ChunkGen.biomeIndexAt lays it on after.
+  if (!form.natural && mushroomWoodAt(form, x, z)) return DARK;
   const nearHome = Math.hypot(x - map.centreX, z - map.centreZ);
   const kind = nearHome < MEADOW ? HOME : countries.at(x, z);
   if (massif) {

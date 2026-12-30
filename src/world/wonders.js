@@ -354,8 +354,9 @@ export function turnOf(form) {
   return form.turn = 0;
 }
 
-/** Every square of this many blocks has its chance of springs. They stay IN blocks inside it, so a column asks one square. */
-const SQUARE = 288, IN = 70;
+/** Every square of this many blocks has its chance of springs. They stay IN blocks inside it, so a column asks one square. The start is in the middle of one. */
+const SQUARE = 288, IN = 70, ASIDE = 160;
+const squareOf = (x) => Math.floor((x + ASIDE) / SQUARE);
 /** The chance by country, in the order of world/countries.js: most in the desert and on the meadow, least by the warm sea. */
 const SPRING_ODDS = [0.42, 0.24, 0.2, 0.32, 0.1, 0.18, 0.42, 0.26];
 /** The orders the colours come in, from the water out. */
@@ -364,10 +365,10 @@ const HUES = [MATS, MATS, [GREEN_MAT, GREEN_MAT, YELLOW_MAT, ORANGE_MAT], [YELLO
 /** Where a square's spring would be and how big, or null where the dice or the country say no. */
 function springDice(form, i, j, t) {
   const q = form.seed ^ Math.imul(t + 1, 0x2545f491), span = SQUARE - 2 * IN;
-  const x = Math.round(i * SQUARE + IN + roll(i, j, q ^ 0xa1) * span), z = Math.round(j * SQUARE + IN + roll(i, j, q ^ 0xa2) * span);
+  const x = Math.round(i * SQUARE - ASIDE + IN + roll(i, j, q ^ 0xa1) * span), z = Math.round(j * SQUARE - ASIDE + IN + roll(i, j, q ^ 0xa2) * span);
   if (roll(i, j, q ^ 0xa3) >= 0.42 || roll(i, j, q ^ 0xa3) >= SPRING_ODDS[form.countries.at(x, z)]) return null;
   const b = roll(i, j, q ^ 0xa4), wide = b < 0.3 ? 0.42 + b : b < 0.75 ? 0.78 + (b - 0.3) * 0.7 : 1.1 + (b - 0.75) * 1.2;
-  return { x, z, wide, half: Math.round(SPRING_HALF * wide), salt: Math.floor(roll(i, j, q ^ 0xa5) * 1e6), i, j };
+  return { x, z, wide, half: Math.round(SPRING_HALF * wide), salt: Math.floor(roll(i, j, q ^ 0xa5) * 1e6), mx: (i + 0.5) * SQUARE - ASIDE, mz: (j + 0.5) * SQUARE - ASIDE };
 }
 
 function clearOfHome(form, x, z, half) {
@@ -379,7 +380,7 @@ function springsFrom(form, d) {
   let best = null;
   for (let k = 0; k < 12; k++) {
     const a = k * 2.4 + d.salt, r = k * 4, x = Math.round(d.x + Math.cos(a) * r), z = Math.round(d.z + Math.sin(a) * r);
-    if (x < d.i * SQUARE + IN || x > (d.i + 1) * SQUARE - IN || z < d.j * SQUARE + IN || z > (d.j + 1) * SQUARE - IN || !clearOfHome(form, x, z, d.half)) continue;
+    if (Math.max(Math.abs(x - d.mx), Math.abs(z - d.mz)) > SQUARE / 2 - IN || !clearOfHome(form, x, z, d.half)) continue;
     const g = groundOf(form, x, z, d.half, Math.max(3, d.half / 3.4)), score = g.wet * 4 + g.rough;
     if (score < (best?.score ?? 8) && g.y > SEA + 1) best = { x, z, y: g.y, score };
     if (best && best.score <= 4) break;
@@ -416,7 +417,7 @@ function springAt(form, x, z) {
   const i = x >> 5, j = z >> 5;
   if (form.homeX !== form.map.centreX || form.homeZ !== form.map.centreZ) form.forget();
   if (form.nearI !== i || form.nearJ !== j || !form.nearSprings) {
-    const all = springsIn(form, Math.floor(x / SQUARE), Math.floor(z / SQUARE));
+    const all = springsIn(form, squareOf(x), squareOf(z));
     form.nearI = i; form.nearJ = j;
     form.nearSprings = all.length ? all.filter((w) => w.x + w.half >= i * 32 && w.x - w.half < i * 32 + 32 && w.z + w.half >= j * 32 && w.z - w.half < j * 32 + 32) : all;
   }
@@ -429,7 +430,7 @@ export function springsNear(form, x, z, reach) {
   if (!form?.wondrous || form.placing) return NONE;
   if (!form.natural) return wondersOf(form).filter((w) => w.kind === 'spring' && Math.max(Math.abs(w.x - x), Math.abs(w.z - z)) <= reach + w.half);
   const out = [];
-  for (let i = Math.floor((x - reach) / SQUARE); i <= Math.floor((x + reach) / SQUARE); i++) for (let j = Math.floor((z - reach) / SQUARE); j <= Math.floor((z + reach) / SQUARE); j++) {
+  for (let i = squareOf(x - reach); i <= squareOf(x + reach); i++) for (let j = squareOf(z - reach); j <= squareOf(z + reach); j++) {
     for (const w of springsIn(form, i, j)) if (Math.max(Math.abs(w.x - x), Math.abs(w.z - z)) <= reach + w.half) out.push(w);
   }
   return out;
@@ -437,17 +438,17 @@ export function springsNear(form, x, z, reach) {
 
 function springNear(form, t) {
   const { centreX: cx, centreZ: cz } = form.map;
-  for (let i = Math.floor((cx - NEAR) / SQUARE); i <= Math.floor((cx + NEAR) / SQUARE); i++) for (let j = Math.floor((cz - NEAR) / SQUARE); j <= Math.floor((cz + NEAR) / SQUARE); j++) {
+  for (let i = squareOf(cx - NEAR); i <= squareOf(cx + NEAR); i++) for (let j = squareOf(cz - NEAR); j <= squareOf(cz + NEAR); j++) {
     const d = springDice(form, i, j, t);
     if (!d || Math.max(Math.abs(d.x - cx), Math.abs(d.z - cz)) > NEAR) continue;
     const w = springsFrom(form, d)[0];
-    if (w && Math.max(Math.abs(w.x - cx), Math.abs(w.z - cz)) + w.half <= NEAR) return true;
+    if (w && Math.max(Math.abs(w.x - cx), Math.abs(w.z - cz)) + w.half * 0.4 <= NEAR) return true;
   }
   return false;
 }
 
 /** How high the field must stand for a wood, by country; 9 where none grows. */
-const WOOD_FROM = [0.44, 9, 0.42, 0.52, 9, 0.38, 9, 0.46];
+const WOOD_FROM = [0.46, 9, 0.46, 0.55, 9, 0.42, 9, 0.5];
 /** Above this the caps give way to the mountain. */
 const WOOD_TOP = 134;
 
@@ -515,4 +516,37 @@ function patchOf(form, i, j) {
     add(x, z, kind < 0.5 ? LILAC : kind < 0.86 ? PALE : RED, ground(x, z) + Math.round(2 + r * 1.9 + 3 * big * size), r);
   }
   return p;
+}
+
+/**
+ * The Mushroom Wood round x, z as one thing to put on a map: { kind, x, z, half }, the same
+ * wherever in it you stand, or null outside one or in a scrap of one.
+ */
+export function woodRound(form, x, z) {
+  if (!form.natural || !mushroomWoodAt(form, x, z)) return null;
+  const t = turnOf(form), G = 8, seen = new Set(), open = [[Math.round(x / G), Math.round(z / G)]], cells = [];
+  while (open.length && cells.length < 3000) {
+    const [i, j] = open.pop(), key = i * 65536 + j;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    if (woodDepth(form, i * G, j * G, t) <= 0) continue;
+    cells.push([i, j]);
+    open.push([i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]);
+  }
+  if (cells.length < 12) return null;
+  const mi = cells.reduce((n, c) => n + c[0], 0) / cells.length, mj = cells.reduce((n, c) => n + c[1], 0) / cells.length, off = (c) => Math.hypot(c[0] - mi, c[1] - mj);
+  const mid = cells.reduce((a, b) => (off(b) < off(a) || (off(b) === off(a) && (b[0] - a[0] || b[1] - a[1]) < 0) ? b : a));
+  return { kind: 'mushroom_wood', x: mid[0] * G, z: mid[1] * G, half: Math.round(Math.sqrt(cells.length) * G / 2) };
+}
+
+/** The Mushroom Wood nearest x, z, as woodRound gives it, looked for in rings out to `reach`, or null. */
+export function woodBy(form, x, z, reach) {
+  if (!form?.natural || form.placing) return null;
+  const t = turnOf(form);
+  for (let r = 0; r <= reach; r += 32) for (let k = 0, n = Math.max(1, Math.ceil(r / 5)); k < n; k++) {
+    const px = Math.round(x + Math.cos((k / n) * Math.PI * 2) * r), pz = Math.round(z + Math.sin((k / n) * Math.PI * 2) * r);
+    const w = woodDepth(form, px, pz, t) > 0.02 ? woodRound(form, px, pz) : null;
+    if (w) return w;
+  }
+  return null;
 }

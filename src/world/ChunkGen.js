@@ -4,6 +4,7 @@ import { LOG_SIDE_BASE, AMETHYST_ORE, AMBER_LOG, isPlant } from '../config/block
 import { BiomeMap } from './biomeMap.js';
 import { CHUNK_SIZE } from './World.js';
 import { stampLandmarks, landmarksFor } from './landmarks.js';
+import { landmarksNear } from './wildPlaces.js';
 import { roadAt, roadBlock, roadTreeAt } from './roads.js';
 import { stampKingdom } from './kingdom.js';
 import { stampSky } from './skyKingdom.js';
@@ -249,7 +250,7 @@ export class ChunkGen {
   /** Whether somebody's place or a road is within `by` blocks: nothing big grows or lies there. */
   keptClear(x, z, by) {
     return !!roadAt(this, x, z) || !!roadAt(this, x + by, z) || !!roadAt(this, x - by, z) || !!roadAt(this, x, z + by) || !!roadAt(this, x, z - by)
-      || landmarksFor(this).some((l) => Math.max(Math.abs(l.x - x), Math.abs(l.z - z)) <= l.half + by + 2) || skyKeepsClear(this, x, z) || (this.wild && !!groundsAt(this, x, z)?.clears(x, z));
+      || landmarksNear(this, x, z, by + 2).length > 0 || skyKeepsClear(this, x, z) || (this.wild && !!groundsAt(this, x, z)?.clears(x, z));
   }
 
   /** Whether the landform makes the ground here: not in the Past or the Future. */
@@ -310,6 +311,7 @@ export class ChunkGen {
   biomeIndexAt(x, z) {
     if (this.shapes(x)) {
       if (this.shaped.isSea(x, z)) return OCEAN_INDEX;
+      if (this.shaped.natural && mushroomWoodAt(this.shaped, x, z)) return DARK_FOREST_INDEX;
       const { index } = this.biomes.weigh(x, z);
       if (this.shaped.countries) return dryBiome(index, this.heightAt(x, z));
       // A marsh lies low, by the water. Up on a hill the same wet country is dark forest.
@@ -594,7 +596,8 @@ export class ChunkGen {
     const wonders = this.shaped?.wondrous && this.shapes(x), wood = wonders ? mushroomWoodAt(this.shaped, x, z) : null;
     if (wood) {
       const great = mushroomAt(this.shaped, wood, x, z);
-      if (great) return great;
+      // One that comes of itself keeps off a road, the Stone Kingdom and the foot of a sky rock's lift (LAND-7).
+      if (great && !(wood.natural && this.keptClear(x, z, 3))) return great;
       if (capNear(this.shaped, wood, x, z)) return null;
     } else if (wonders && springBare(this.shaped, x, z)) return null;
     const roll = hash01(x, z, this.seed ^ 0x5f3a);

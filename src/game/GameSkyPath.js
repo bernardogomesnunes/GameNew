@@ -3,6 +3,7 @@ import { itemName } from '../config/items.js';
 import { ENDINGS } from '../ui/StoryText.js';
 import { daylightAt } from '../render/DayCycle.js';
 import { groundAt, bodyFits } from '../world/Mobs.js';
+import { nearestPlace } from '../world/wildPlaces.js';
 import { compass } from '../world/Wanderers.js';
 import { CAPTIVES_WANTED, STAY_GIFT } from '../duilt/SkyPath.js';
 import { LightBeam } from '../render/LightBeam.js';
@@ -18,8 +19,6 @@ import { CloudStep } from '../render/CloudStep.js';
 const FROM_UP = 26, DOWN_SPEED = 5, GIVES_UP = 90;
 /** How far in front of you he lands, and the room he looks for there. */
 const LANDS_AT = 7, TRIES = 12;
-
-const nearest = (list, at) => list.reduce((best, l) => (!best || Math.hypot(l.x - at.x, l.z - at.z) < Math.hypot(best.x - at.x, best.z - at.z) ? l : best), null);
 
 /** Marks a place on your map once, by name. */
 function pin(d, place, name) {
@@ -37,7 +36,7 @@ export function tickSkyPath(dt, playing) {
   this.sinceSkyLook = 0;
   if (this.fightNear()) return;
   if (d.fortDue()) {
-    const fort = nearest(this.wanderers.landmarks.filter((l) => l.kind === 'outpost'), this.settlementCentre());
+    const fort = nearestPlace(this.world.gen, this.settlementCentre().x, this.settlementCentre().z, ['outpost'], 6000);
     d.skyPath.told = true;
     this.editedAt = Date.now();
     if (fort) {
@@ -69,7 +68,7 @@ export function freeCaptive(person) {
   if (d.skyPath.freed.size % CAPTIVES_WANTED) {
     return void this.ui?.toast({ kind: 'challenge', title: `Captive freed: ${n} of ${CAPTIVES_WANTED}`, body: angry ? '“The gate! Run!” The guards saw it. They are coming for you.' : '“The gate! Run!”', duration: 5000 });
   }
-  const city = nearest(this.wanderers.landmarks.filter((l) => l.kind === 'city'), fort);
+  const city = nearestPlace(this.world.gen, fort.x, fort.z, ['city'], 6000);
   if (city) pin(d, city, `Heirloom: ${city.name ?? 'a city'}`.slice(0, 24));
   this.ui?.toast({ kind: 'achievement', title: 'All three captives are free', duration: 9000,
     body: `They hand you a silver cup, stolen from their city. ${city ? `${city.name ?? 'It'} is on your map: take it home.` : ''}` });

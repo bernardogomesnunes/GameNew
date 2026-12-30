@@ -1,4 +1,4 @@
-import { landmarksFor } from './landmarks.js';
+import { landmarksNear } from './wildPlaces.js';
 import { skyGroupsNear } from './skyPlains.js';
 
 /**
@@ -36,7 +36,7 @@ export function clearTo(gen, eye, place) {
  */
 export function sightsFrom(gen, eye, reach) {
   const out = [];
-  for (const place of landmarksFor(gen)) {
+  for (const place of landmarksNear(gen, eye.x, eye.z, reach)) {
     const far = Math.hypot(place.x - eye.x, place.z - eye.z);
     if (far > reach || far < place.half + 8 || !clearTo(gen, eye, place)) continue;
     out.push({ kind: place.kind, x: place.x, y: place.y, z: place.z, top: place.y + heightOf(place), far, place });

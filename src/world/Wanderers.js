@@ -2,6 +2,7 @@ import { WANDERERS, WANDERER_NAMES, GOBLIN_NAMES, NEWS, rollExplorerGifts } from
 import { FRUITS, ANY_FRUIT } from '../config/items.js';
 import { STUN_SECONDS, BURN_SECONDS, BURN_DAMAGE, FREEZE_SECONDS, FREEZE_SLOW } from '../config/upgrades.js';
 import { landmarksFor } from './landmarks.js';
+import { landmarksNear, nearestPlace, talkedOf } from './wildPlaces.js';
 import { groundAt, surfaceAt, isLoaded, bodyFits } from './Mobs.js';
 import { knock, drift, freeFall } from './bodies.js';
 import { FOES, SHIELD_FOES, FOE_SHIELD, ARCHER_BACK, BOSS_HP, BOSS_STAGGER_EVERY } from '../config/fighting.js';
@@ -170,7 +171,7 @@ export class Wanderers {
 
   tick(dt, player) {
     this.list = this.list.filter((p) => !p.dead && !this.gone(p, player));
-    for (const lm of this.landmarks) {
+    for (const lm of this.placesBy(player)) {
       // Only the hut, the camps and the Stone Kingdom have anyone living in them.
       if (lm.kind !== 'hermit' && lm.kind !== 'camp' && lm.kind !== 'kingdom' && lm.kind !== 'tribe' && lm.kind !== 'city' && lm.kind !== 'outpost' && lm.kind !== 'rival' && lm.kind !== 'caravan' && lm.kind !== 'mossfolk') continue;
       if (!this.present.has(lm) && Math.hypot(lm.x - player.x, lm.z - player.z) < VISIT) this.populate(lm);
@@ -221,6 +222,15 @@ export class Wanderers {
       if (p.raider || p.war) this.regroup(p, dt, player);
     }
     this.flyArrows(dt, player);
+  }
+
+  /** The places whose people may be about: the world's own list, and those that come of themselves near the player (wildPlaces.js). */
+  placesBy(player) {
+    const gen = this.world.gen;
+    if (!gen?.shaped?.natural) return this.landmarks;
+    const i = Math.floor(player.x / 16), j = Math.floor(player.z / 16);
+    if (this.byI !== i || this.byJ !== j) { this.byI = i; this.byJ = j; this.byYou = landmarksNear(gen, i * 16 + 8, j * 16 + 8, VISIT + 16); }
+    return new Set([...this.landmarks, ...this.byYou]);
   }
 
   /**
@@ -338,6 +348,7 @@ export class Wanderers {
 
   /** The nearest bandit camp to `home` that's close enough to raid from. */
   campNear(home) {
+    if (this.world.gen?.shaped?.natural) return nearestPlace(this.world.gen, home.x, home.z, ['camp'], RAID_RANGE);
     let best = null, bestD = RAID_RANGE;
     for (const lm of this.landmarks) {
       if (lm.kind !== 'camp') continue;
@@ -972,10 +983,16 @@ export class Wanderers {
     return p;
   }
 
+  /** The places people here know of. */
+  talkedOf(at) {
+    const gen = this.world.gen;
+    return gen?.shaped?.natural ? [...new Set([...this.landmarks, ...talkedOf(gen, Math.round(at.x), Math.round(at.z))])] : this.landmarks;
+  }
+
   /** One line of news, pointing the way to somewhere real when there is one. */
   newsFrom(home) {
-    const lm = this.landmarks.length && this.rand() < 0.75
-      ? this.landmarks[Math.floor(this.rand() * this.landmarks.length)]
+    const known = this.talkedOf(home), lm = known.length && this.rand() < 0.75
+      ? known[Math.floor(this.rand() * known.length)]
       : null;
     const lines = lm ? (NEWS[lm.kind] ?? NEWS.quiet) : NEWS.quiet;
     const line = lines[Math.floor(this.rand() * lines.length)];

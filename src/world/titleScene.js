@@ -1,7 +1,8 @@
 import { BIOMES } from '../config/biomes.js';
 import { DESIGN_FOR_STRUCTURE } from '../config/starterDesigns.js';
 import { CALCADA } from '../config/blocks.js';
-import { landmarkDesigns, landmarksFor } from './landmarks.js';
+import { landmarkDesigns } from './landmarks.js';
+import { landmarksNear } from './wildPlaces.js';
 
 /**
  * The title scene: what's behind the worlds screen when the game opens.
@@ -101,7 +102,7 @@ const SEARCH = 640, STEP = 16;
 export function findTitleSite(gen, { groundAt = null } = {}) {
   const home = { x: gen.biomes?.centreX ?? 0, z: gen.biomes?.centreZ ?? 0 };
   const biome = (x, z) => BIOMES[gen.biomeIndexAt(x, z)]?.id;
-  const others = landmarksFor(gen);
+  const others = landmarksNear(gen, home.x, home.z, SEARCH + 130);
   let best = null;
   for (let i = -SEARCH; i <= SEARCH; i += STEP) {
     for (let j = -SEARCH; j <= SEARCH; j += STEP) {

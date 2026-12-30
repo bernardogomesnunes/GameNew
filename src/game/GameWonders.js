@@ -1,4 +1,4 @@
-import { geyserOf, warmAt, wondersOf } from '../world/wonders.js';
+import { geysersOf, springsNear, warmAt } from '../world/wonders.js';
 import { daylightAt } from '../render/DayCycle.js';
 import { GeyserView, COLUMN } from '../render/GeyserView.js';
 
@@ -26,25 +26,26 @@ export function tickWonders(dt) {
   const form = this.world?.gen?.shaped, p = this.player?.position;
   this.inWarm = false;
   let near = null, best = SEEN;
-  if (form?.wondrous && p) for (const w of wondersOf(form)) {
+  if (form?.wondrous && p) for (const w of springsNear(form, p.x, p.z, SEEN)) {
     const d = Math.hypot(w.x - p.x, w.z - p.z);
-    if (w.kind === 'spring' && d < best) { best = d; near = w; }
+    if (d < best) { best = d; near = w; }
   }
   if (!near) { this.geyserView?.update(null); return; }
   this.geyserView ??= new GeyserView(this.scene);
-  const vent = geyserOf(near), clock = this.wonderClock = (this.wonderClock ?? 0) + dt;
-  // The first minute at a spring has an eruption in it.
-  const into = (clock + EVERY - 25) % EVERY, power = powerAt(into), was = this.geyserInto ?? into;
+  const vents = geysersOf(near), clock = this.wonderClock = (this.wonderClock ?? 0) + dt;
+  // The first minute at a spring has an eruption in it. Several geysers take turns, so one of them blows more often.
+  const every = EVERY / Math.max(1, vents.length), round = clock + every - 25 % every;
+  const vent = vents[Math.floor(round / every) % vents.length] ?? null, into = vent ? round % every : BLOWS, power = powerAt(into), was = this.geyserInto ?? into;
   this.geyserInto = into;
-  if (into > EVERY - WARNS && was <= EVERY - WARNS && best < HEARD) {
+  if (vent && into > every - WARNS && was <= every - WARNS && best < HEARD) {
     this.sound?.rumble?.();
     if (Math.hypot(vent.x - p.x, vent.z - p.z) < 30 && !this.geyserTold) {
       this.geyserTold = true;
       this.ui?.toast({ kind: 'challenge', title: 'The geyser is about to blow', body: 'Stand on it and it throws you up. You land softly' });
     }
   }
-  if (was > into && best < HEARD) { this.sound?.boom?.({ x: vent.x, y: vent.y, z: vent.z }); this.sound?.splash?.(); }
-  this.geyserView.update({ x: near.x + 0.5, z: near.z + 0.5, y: near.y + 1, vent, power }, clock, daylightAt(this.dayCycle.time).day ?? 1);
+  if (vent && was > into && into < 1 && best < HEARD) { this.sound?.boom?.({ x: vent.x, y: vent.y, z: vent.z }); this.sound?.splash?.(); }
+  this.geyserView.update({ x: near.x + 0.5, z: near.z + 0.5, y: near.y + 1, vent, power, wide: near.wide ?? 1 }, clock, daylightAt(this.dayCycle.time).day ?? 1);
   if (power > 0.6 && !this.player.flying && Math.hypot(vent.x + 0.5 - p.x, vent.z + 0.5 - p.z) < 1.5 && p.y > vent.y - 3 && p.y < vent.y + 1.5) {
     this.player.throwUp(THROW);
     this.sound?.dash?.();

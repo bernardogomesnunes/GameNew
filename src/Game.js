@@ -96,6 +96,8 @@ import { isLuring } from './duilt/lures.js';
 import { Mobs, rayBox, surfaceAt } from './world/Mobs.js';
 import { Crowd, gatherCrowd } from './world/bodies.js';
 import { landmarksFor, PLACE_NAMES } from './world/landmarks.js';
+import { landmarksNear, placesOf } from './world/wildPlaces.js';
+import { woodRound } from './world/wonders.js';
 import { libraryChest } from './world/library.js';
 import { mineChest } from './world/deepMines.js';
 import { townChest } from './world/goblinTown.js';
@@ -2633,7 +2635,7 @@ export class Game {
     } else {
       const work = who === 'settler' ? this.duilt?.structures.list().find((s) => s.id === person.workId) : null;
       line = talkLine({
-        who, person, at: me, landmarks: this.wanderers?.landmarks,
+        who, person, at: me, landmarks: this.wanderers?.talkedOf(me),
         archiveRead: !!this.duilt?.time?.futureKnown,
         job: work ? structureName(work.type).toLowerCase() : null, jobId: work?.type ?? null,
       });
@@ -3499,7 +3501,7 @@ export class Game {
    * Says so once, and names a ring ore if there's one in it.
    */
   unpackFound(x, y, z) {
-    const near = this.world.gen ? landmarksFor(this.world.gen).find((l) => Math.abs(l.x - x) <= l.half + 1 && Math.abs(l.z - z) <= l.half + 1) : null;
+    const near = this.world.gen ? landmarksNear(this.world.gen, x, z, 2).find((l) => Math.abs(l.x - x) <= l.half + 1 && Math.abs(l.z - z) <= l.half + 1) : null;
     const kind = libraryChest(this.world.gen, x, y, z) ?? mineChest(this.world.gen, x, y, z) ?? townChest(this.world.gen, x, y, z) ?? vaultChest(this.world.gen, x, y, z) ?? (near ? (LOOT[near.kind] ? near.kind : 'camp') : 'cave');
     const loot = this.duilt.unpackFound(x, y, z, kind, this.world.gen?.seed ?? 0);
     if (!loot) return null;
@@ -3870,7 +3872,7 @@ export class Game {
       this.ui?.toast({ kind: 'achievement', title: 'The god\'s stash is yours', body: 'The way out will let you go now — get to it alive', duration: 7000 });
       return true;
     }
-    const lm = landmarksFor(this.world.gen).find((l) => (l.kind === 'tribe' || l.kind === 'city' || l.kind === 'outpost' || l.kind === 'ruined_city' || l.kind === 'caravan' || l.kind === 'mossfolk')
+    const lm = landmarksNear(this.world.gen, x, z, 2).find((l) => (l.kind === 'tribe' || l.kind === 'city' || l.kind === 'outpost' || l.kind === 'ruined_city' || l.kind === 'caravan' || l.kind === 'mossfolk')
       && Math.abs(l.x - x) <= l.half + 1 && Math.abs(l.z - z) <= l.half + 1);
     if (!lm) return false;
     // Taken from: Age 11 counts it (a city's treasure, a second people).
@@ -4195,8 +4197,9 @@ export class Game {
     if (this.placeClock < 1 || !this.duilt || !this.world.gen) return;
     this.placeClock = 0;
     const { x, z } = this.player.position;
-    for (const lm of landmarksFor(this.world.gen)) {
-      if (Math.hypot(lm.x - x, lm.z - z) > FOUND_REACH + lm.half) continue;
+    const wood = this.world.gen.shaped?.natural ? woodRound(this.world.gen.shaped, Math.floor(x), Math.floor(z)) : null;
+    for (const lm of [...landmarksNear(this.world.gen, x, z, FOUND_REACH), ...(wood ? [wood] : [])]) {
+      if (lm !== wood && Math.hypot(lm.x - x, lm.z - z) > FOUND_REACH + lm.half) continue;
       if (!this.duilt.discover(lm)) continue;
       this.ui?.toast({ kind: 'achievement', title: `You found ${PLACE_NAMES[lm.kind].replace(/^(A|An|The) /, (a) => a.toLowerCase())}`, body: 'It\'s on your map now' });
       const m = momentForPlace(lm.kind);
@@ -4864,10 +4867,14 @@ export class Game {
       });
       // IMP-45: each dragon nest keeps one dragon: the first an Elder Dragon, the rest one of the three smaller ones.
       const smaller = ['fire_drake', 'frost_wyvern', 'storm_dragon'];
-      this.mobs.nests = landmarksFor(this.world.gen).filter((l) => l.kind === 'dragon_nest').map((l, i) => ({
+      const nest = (l, elder) => ({
         key: `dragon_nest@${l.x},${l.z}`, x: l.x, y: l.y, z: l.z,
-        type: i === 0 ? 'elder_dragon' : smaller[Math.abs(l.x * 31 + l.z * 17) % smaller.length],
-      }));
+        type: elder ? 'elder_dragon' : smaller[Math.abs(l.x * 31 + l.z * 17) % smaller.length],
+      });
+      const gen = this.world.gen;
+      this.mobs.nests = landmarksFor(gen).filter((l) => l.kind === 'dragon_nest').map((l, i) => nest(l, i === 0));
+      // Without a list, one nest in three is an Elder Dragon's.
+      if (gen.shaped?.natural) this.mobs.nestsNear = (p) => placesOf(gen, p.x, p.z, ['dragon_nest'], 420).map((l) => nest(l, Math.abs(l.x * 13 + l.z * 7) % 3 === 0));
       this.mobsHerdOf = null;
     }
     if (this.fireflies?.world !== this.world) this.fireflies = new Fireflies({ world: this.world });
