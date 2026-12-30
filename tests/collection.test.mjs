@@ -12,6 +12,7 @@ import { WANDERERS } from '../src/config/wanderers.js';
 import { MOBS } from '../src/config/mobs.js';
 import { CROPS } from '../src/config/crops.js';
 import { FISH, givesOf } from '../src/config/fish.js';
+import { FAIR_PRIZES } from '../src/config/fair.js';
 import { SHOP } from '../src/config/magic.js';
 import { DuiltGame } from '../src/duilt/DuiltGame.js';
 import { World } from '../src/world/World.js';
@@ -40,6 +41,7 @@ for (const c of CROPS) { source.add(c.produce); source.add(`seeds_${c.kind}`); i
 for (const [id] of [...LEAF_DROPS, ...OAK_DROPS]) source.add(id);
 if (source.has(ANY_FRUIT)) for (const id of FRUITS) source.add(id);
 for (const k of FISH) for (const [id] of givesOf(k, 1)) source.add(id); // what comes up on a line
+for (const id of ['fair_ticket', ...FAIR_PRIZES.map((p) => p.id)]) source.add(id); // the fair's games and its stall
 const orphans = BOOK.filter((i) => !source.has(i.id)).map((i) => i.id);
 ok(`every one of the ${BOOK.length} items in the book can be had (${orphans.join(', ') || 'none missing'})`, !orphans.length);
 ok('no ring (one closes the other), no upgraded piece, no crown in it', !BOOK.some((i) => i.kind === 'ring' || i.upgrade || i.id === 'collector_crown'));

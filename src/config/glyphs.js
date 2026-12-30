@@ -14,6 +14,10 @@
  */
 
 export const GLYPHS = {
+  // AGE-6: a ticket with its torn ends and a star, a rocket on a stick, a horse on a pole.
+  ticket: 'M3 7h18v3.2a1.8 1.8 0 0 0 0 3.6V17H3v-3.2a1.8 1.8 0 0 0 0-3.6zM12 9l1 2 2.2.2-1.7 1.4.6 2.1L12 13.5l-2.1 1.2.6-2.1-1.7-1.4L11 11z',
+  rocket: 'M9 14V7l3-4 3 4v7zM9 10h6M12 14v7M9 14l-1.5 2M15 14l1.5 2',
+  horse: 'M12 3v18M6 12h9l2-4 3 1-1 2-2 1v2l-2 1H8l-2-1zM8 15l-2 3M15 15l2 3',
   // UNDER-6: a balance with two pans, a clock with a toothed rim.
   scales: 'M12 4v15M8 20h8M5 7h14M5 7l-2.5 6h5zM19 7l-2.5 6h5z',
   clock: 'M12 5a7 7 0 1 0 .01 0M12 8v4l3 2M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5',

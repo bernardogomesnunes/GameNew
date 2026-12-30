@@ -1166,7 +1166,7 @@ quad(FAIR_LAMPS, { name: 'Paper Lamps', glyph: 'lantern', color: 0xffd76a, shape
 quad(BUNTING, { name: 'Bunting', glyph: 'banner', color: 0xc8443a, shape: 'bunting', material: 'plant', unlock: null });
 quad(831, { name: 'Paper Windmill', glyph: 'crystal', color: 0xeab83c, shape: 'windmill_toy', material: 'plant', unlock: null });
 quad(835, { name: 'Toy Bear', glyph: 'wool', color: 0xa8713f, shape: 'plush_bear', material: 'plant', unlock: null });
-quad(839, { name: 'Carousel Horse', glyph: 'crown', color: 0xf6efe2, shape: 'carousel_horse', material: 'wood', unlock: null });
+quad(839, { name: 'Carousel Horse', glyph: 'horse', color: 0xf6efe2, shape: 'carousel_horse', material: 'wood', unlock: null });
 quad(843, { name: "Fair Champion's Cup", glyph: 'vase', color: 0xeabf55, shape: 'fair_cup', material: 'stone', unlock: null });
 quad(CURL, { name: 'Curled Trim', glyph: 'planks', color: 0xa0784e, shape: 'curl', material: 'wood', facesYou: true, unlock: null });
 

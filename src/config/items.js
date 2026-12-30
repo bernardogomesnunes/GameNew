@@ -565,9 +565,9 @@ export const ITEMS = [
   // AGE-6: the fair (config/fair.js). The cloth is yours to make; the rest is won there.
   { id: 'tent_red', name: 'Red Tent Cloth', kind: 'refined', stackTo: STACK_BULK, color: 0xdc9080, glyph: 'rug', block: 817, madeBy: 'Wool woven at a workshop, dyed with brick' },
   { id: 'tent_blue', name: 'Blue Tent Cloth', kind: 'refined', stackTo: STACK_BULK, color: 0x98b0c4, glyph: 'rug', block: 818, madeBy: 'Wool woven at a workshop, dyed with glass' },
-  { id: 'fair_ticket', name: 'Fair Ticket', kind: 'raw', stackTo: STACK_BULK, color: 0xe8b84a, glyph: 'book', madeBy: 'Won at the games of a Fairground', unlocks: 'Swap them at its prize stall' },
+  { id: 'fair_ticket', name: 'Fair Ticket', kind: 'raw', stackTo: STACK_BULK, color: 0xe8b84a, glyph: 'ticket', madeBy: 'Won at the games of a Fairground', unlocks: 'Swap them at its prize stall' },
   { id: 'candy_apple', name: 'Candy Apple', kind: 'food', stackTo: STACK_FOOD, color: 0xc8202c, glyph: 'fruit', feeds: 22, madeBy: 'From the prize stall of a Fairground' },
-  { id: 'sky_rocket', name: 'Sky Rocket', kind: 'refined', stackTo: STACK_GOODS, color: 0xc8443a, glyph: 'torch', madeBy: 'From the prize stall of a Fairground', unlocks: 'Place to send it up. Best after dark' },
+  { id: 'sky_rocket', name: 'Sky Rocket', kind: 'refined', stackTo: STACK_GOODS, color: 0xc8443a, glyph: 'rocket', madeBy: 'From the prize stall of a Fairground', unlocks: 'Place to send it up. Best after dark' },
   { id: 'bunting', name: 'Bunting', kind: 'refined', stackTo: STACK_GOODS, color: 0xc8443a, glyph: 'banner', block: 827, madeBy: 'From the prize stall of a Fairground' },
   { id: 'balloon_red', name: 'Red Balloon', kind: 'refined', stackTo: STACK_GOODS, color: 0xd8483e, glyph: 'fruit', block: 819, madeBy: 'From the prize stall of a Fairground' },
   { id: 'balloon_blue', name: 'Blue Balloon', kind: 'refined', stackTo: STACK_GOODS, color: 0x3f86cc, glyph: 'fruit', block: 820, madeBy: 'From the prize stall of a Fairground' },
@@ -576,7 +576,7 @@ export const ITEMS = [
   { id: 'goldfish_bowl', name: 'Goldfish Bowl', kind: 'refined', stackTo: STACK_GOODS, color: 0x86c4da, glyph: 'fish', block: 822, madeBy: 'From the prize stall of a Fairground' },
   { id: 'plush_bear', name: 'Toy Bear', kind: 'refined', stackTo: STACK_GOODS, color: 0xa8713f, glyph: 'wool', block: 835, madeBy: 'From the prize stall of a Fairground' },
   { id: 'fair_lamps', name: 'Paper Lamps', kind: 'refined', stackTo: STACK_GOODS, color: 0xffd76a, glyph: 'lantern', block: 823, madeBy: 'From the prize stall, on a fair day only' },
-  { id: 'carousel_horse', name: 'Carousel Horse', kind: 'refined', stackTo: STACK_GOODS, color: 0xf6efe2, glyph: 'crown', block: 839, madeBy: 'From the prize stall, on a fair day only' },
+  { id: 'carousel_horse', name: 'Carousel Horse', kind: 'refined', stackTo: STACK_GOODS, color: 0xf6efe2, glyph: 'horse', block: 839, madeBy: 'From the prize stall, on a fair day only' },
   { id: 'fair_cup', name: "Fair Champion's Cup", kind: 'refined', stackTo: STACK_GOODS, color: 0xeabf55, glyph: 'vase', block: 843, noBook: true, madeBy: 'Given once, for a round of 3 tickets at each of the three fair games' },
   // The whistle your tamed dinosaurs answer to (Game.blowWhistle): follow,
   // or stay.

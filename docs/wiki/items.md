@@ -90,6 +90,7 @@ Current item reference, generated from the item registry by `node scripts/update
 | Amber Log | A trunk in the Past's jungle with amber grown into it. An axe frees the amber | 100 | — |
 | Fish Bone | From every fish you land, more from a heavy one | 100 | — |
 | Fish Scale | From every fish you land, more from a heavy one | 100 | — |
+| Fair Ticket | Won at the games of a Fairground | 500 | Swap them at its prize stall |
 | Cotton | Picked from ripe cotton. Spin it into string at a Spinning Wheel | 500 | — |
 | Red Mushroom | Picked in oak and dark forests, or grown on a Red Mushy Log. Not to be eaten: dry it for building | 100 | — |
 | Lilac Mushroom | Picked in dark forests, or grown on a Lilac Mushy Log. Dry it at a Dehydrator | 100 | — |
@@ -302,6 +303,19 @@ Current item reference, generated from the item registry by `node scripts/update
 | The Red Tunny, mounted | A giant fish, landed on a Bone Hook. Hang it on a wall | 100 | — |
 | Stormback, mounted | A giant fish, landed on a Bone Hook. Hang it on a wall | 100 | — |
 | The Blind King, mounted | A giant fish, landed on a Bone Hook. Hang it on a wall | 100 | — |
+| Red Tent Cloth | Wool woven at a workshop, dyed with brick | 500 | — |
+| Blue Tent Cloth | Wool woven at a workshop, dyed with glass | 500 | — |
+| Sky Rocket | From the prize stall of a Fairground | 100 | Place to send it up. Best after dark |
+| Bunting | From the prize stall of a Fairground | 100 | — |
+| Red Balloon | From the prize stall of a Fairground | 100 | — |
+| Blue Balloon | From the prize stall of a Fairground | 100 | — |
+| Yellow Balloon | From the prize stall of a Fairground | 100 | — |
+| Paper Windmill | From the prize stall of a Fairground | 100 | — |
+| Goldfish Bowl | From the prize stall of a Fairground | 100 | — |
+| Toy Bear | From the prize stall of a Fairground | 100 | — |
+| Paper Lamps | From the prize stall, on a fair day only | 100 | — |
+| Carousel Horse | From the prize stall, on a fair day only | 100 | — |
+| Fair Champion's Cup | Given once, for a round of 3 tickets at each of the three fair games | 100 | — |
 | Pavement | Paving slabs from the Future — cut at an engineering centre | 500 | — |
 | Asphalt | The Future's roads: gravel bound in coal tar | 500 | — |
 | Tinted Glass | The towers' blue glass, from the Future | 500 | — |
@@ -382,6 +396,7 @@ Current item reference, generated from the item registry by `node scripts/update
 | Raw Fish | Caught with a Fishing Rod in any pond, river, lake or sea | 50 | Restores 4 hunger |
 | Grilled Fish | Raw fish cooked in a Cauldron | 50 | Restores 30 hunger |
 | Fisherman's Stew | Raw fish, potato, pepper and carrot, simmered in a Cauldron | 50 | Restores 92 hunger |
+| Candy Apple | From the prize stall of a Fairground | 50 | Restores 22 hunger |
 | Hunter's Stew | Meat, carrot, potato and dried pale mushroom, simmered in a Cauldron | 50 | Restores 95 hunger |
 | Forest Broth | Meat, broccoli, zucchini and dried lilac mushroom, simmered in a Cauldron | 50 | Restores 90 hunger |
 | Mushroom Soup | Dried lilac mushroom, milk and cabbage, simmered in a Cauldron | 50 | Restores 85 hunger |
@@ -412,6 +427,7 @@ Current item reference, generated from the item registry by `node scripts/update
 | Jar of Raw Fish | Raw Fish kept in a Glass Jar: 4 portions, and it keeps 3 times longer. Eating a portion leaves the jar for you to refill | 4 | Restores 4 hunger |
 | Jar of Grilled Fish | Grilled Fish kept in a Glass Jar: 4 portions, and it keeps 3 times longer. Eating a portion leaves the jar for you to refill | 4 | Restores 30 hunger |
 | Jar of Fisherman's Stew | Fisherman's Stew kept in a Glass Jar: 4 portions, and it keeps 3 times longer. Eating a portion leaves the jar for you to refill | 4 | Restores 92 hunger |
+| Jar of Candy Apple | Candy Apple kept in a Glass Jar: 4 portions, and it keeps 3 times longer. Eating a portion leaves the jar for you to refill | 4 | Restores 22 hunger |
 | Jar of Hunter's Stew | Hunter's Stew kept in a Glass Jar: 4 portions, and it keeps 3 times longer. Eating a portion leaves the jar for you to refill | 4 | Restores 95 hunger |
 | Jar of Forest Broth | Forest Broth kept in a Glass Jar: 4 portions, and it keeps 3 times longer. Eating a portion leaves the jar for you to refill | 4 | Restores 90 hunger |
 | Jar of Mushroom Soup | Mushroom Soup kept in a Glass Jar: 4 portions, and it keeps 3 times longer. Eating a portion leaves the jar for you to refill | 4 | Restores 85 hunger |

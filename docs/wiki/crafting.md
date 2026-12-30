@@ -297,6 +297,8 @@ Generated from the current recipe registry by `node scripts/update-wiki.mjs`. Co
 | --- | --- | --- | --- | --- |
 | Plainer → 1 Plainer | 24 Oak Planks, 12 Wool | — | 4 | — |
 | Rail → 8 Rail | 1 Iron Ingot, 2 Oak Planks | — | 6 | — |
+| Red Tent Cloth → 8 Red Tent Cloth | 1 Wool, 1 Brick | — | 6 | — |
+| Blue Tent Cloth → 8 Blue Tent Cloth | 1 Wool, 1 Glass | — | 6 | — |
 | Winch → 1 Winch | 6 Iron Ingot, 12 Oak Planks, 6 String | — | 6 | — |
 | Mine Cart → 1 Mine Cart | 5 Iron Ingot, 6 Oak Planks | — | 6 | — |
 | Stained Glass → 2 Stained Glass | 2 Glass | — | 4 | — |

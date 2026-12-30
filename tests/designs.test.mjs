@@ -157,7 +157,7 @@ for (const design of STARTER_DESIGNS) {
 // and the two Sanctuaries, which stand under the sky — and a wall and a
 // gatehouse, whose tops are battlements to fight from.
 {
-  const OPEN = new Set(['forest', 'farm', 'pen', 'quarry', 'mine', 'monument', 'sanctuary_white', 'sanctuary_black', 'wall', 'gatehouse', 'cellar', 'dino_pen', 'camp_hut', 'camp_lookout']); // the camp's roofs are leaves (PAST-1)
+  const OPEN = new Set(['forest', 'farm', 'pen', 'quarry', 'mine', 'monument', 'sanctuary_white', 'sanctuary_black', 'wall', 'gatehouse', 'cellar', 'dino_pen', 'camp_hut', 'camp_lookout', 'fairground']); // the camp's roofs are leaves (PAST-1), the fair's are cloth (AGE-6)
   const bare = STARTER_DESIGNS.filter((d) => !OPEN.has(d.structure) && !d.blocks.some((b) => roofPart(b.type))).map((d) => d.structure);
   ok(`every building design has a tiled roof (${bare.join(', ') || 'none missing'})`, bare.length === 0);
   const chimney = (id, block) => {
