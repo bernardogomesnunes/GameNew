@@ -695,6 +695,28 @@ PROP_SHAPES.tablet = [
   ...[[0.82, 0.27, 0.33], [0.82, 0.39, 0.55], [0.82, 0.61, 0.72], [0.66, 0.27, 0.45], [0.66, 0.52, 0.72], [0.5, 0.27, 0.37], [0.5, 0.43, 0.49], [0.5, 0.55, 0.72], [0.34, 0.27, 0.5], [0.34, 0.57, 0.65]]
     .map(([y, x0, x1]) => ({ minX: x0, maxX: x1, minY: y - 0.07, maxY: y, minZ: 0.62, maxZ: 0.632, color: RUNE })),
 ];
+// LAUNCH-40: a spyglass on three legs, its wide end to -z and its eyepiece to you.
+{
+  const BRASS_ = 0xc79a45, SHINE = 0xe6c274, WOOD_ = 0x6b4630, DARK = 0x4a2f20;
+  const b = (x0, y0, z0, x1, y1, z1, color) => ({ minX: x0, minY: y0, minZ: z0, maxX: x1, maxY: y1, maxZ: z1, color });
+  // The three legs, in steps from the head out to the floor.
+  const leg = (dx, dz) => [0, 1, 2, 3, 4].map((i) => {
+    const o = 0.06 + 0.075 * i, x = 0.5 + dx * o, z = 0.5 + dz * o, y = 0.64 - 0.16 * i;
+    return b(x - 0.055, y, z - 0.055, x + 0.055, Math.min(0.8, y + 0.2), z + 0.055, i % 2 ? DARK : WOOD_);
+  });
+  PROP_SHAPES.spyglass = [
+    ...leg(-0.95, 0.75), ...leg(0.95, 0.75), ...leg(0, -1.05),
+    b(0.4, 0.78, 0.4, 0.6, 0.86, 0.6, DARK),
+    b(0.44, 0.86, 0.44, 0.56, 0.92, 0.56, BRASS_),
+    b(0.34, 0.92, -0.1, 0.66, 1.24, 0.3, BRASS_),
+    b(0.31, 0.89, -0.16, 0.69, 1.27, -0.08, SHINE),
+    b(0.37, 0.95, -0.17, 0.63, 1.21, -0.16, 0x9fd6e8),
+    b(0.37, 0.95, 0.3, 0.63, 1.21, 0.68, WOOD_),
+    b(0.36, 0.94, 0.62, 0.64, 1.22, 0.69, SHINE),
+    b(0.41, 0.99, 0.69, 0.59, 1.17, 0.98, BRASS_),
+    b(0.39, 0.97, 0.98, 0.61, 1.19, 1.04, DARK),
+  ];
+}
 PROP_SHAPES.time_machine = [
   { minX: 0.02, maxX: 0.98, minY: 0, maxY: 0.16, minZ: 0.02, maxZ: 0.98, color: TM_DARK },
   { minX: 0.08, maxX: 0.92, minY: 0.16, maxY: 0.22, minZ: 0.08, maxZ: 0.92, color: BRASS },

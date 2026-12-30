@@ -15,7 +15,7 @@ import { ITEM_FOR_BLOCK, ITEMS_BY_ID } from './items.js';
 import {
   doorBlock, roofBlock, roofPart, turned, CHEST, BED, BED_HEAD, FACING_STEP, PAINTING, WEAPON_RACK, TRAINING_DUMMY, ARCHERY_TARGET,
   TRAPDOOR_OPEN, TOOL_RACK, STONE_BRICK, CHIMNEYS, LOG_SIDE_BASE,
-  STAINED_GLASS, HANGING_VINES, WISTERIA, FAIRY_LIGHTS, CURL,
+  SPYGLASS, STAINED_GLASS, HANGING_VINES, WISTERIA, FAIRY_LIGHTS, CURL,
 } from './blocks.js';
 import { ROOFS_BY_ID } from './roofs.js';
 import { roofBlocks, roofTypeFor } from '../tools/RoofTool.js';
@@ -1518,7 +1518,7 @@ function campLookoutBlocks() {
     const i = k % 8, at = RING[i];
     g.put(at[0], k, at[1], turned(30, towards(RING[(i + 7) % 8], at)));
   }
-  for (const [x, z] of [[2, 3], [2, 4]]) g.put(x, F, z, null);
+  for (const [x, z] of [[2, 3], [2, 4], [3, 4]]) g.put(x, F, z, null); // room for your head on the last three steps
   for (const [x, z] of [[1, 1], [5, 1], [1, 5], [5, 5]]) g.put(x, F, z, DARK_WOOD);
   for (let i = 2; i <= 4; i++) for (const [x, z] of [[i, 1], [i, 5], [1, i], [5, i]]) g.put(x, F + 1, z, DARK_FENCE);
   thatch(g, 7, F + 4);
@@ -1532,6 +1532,41 @@ STARTER_DESIGNS.push(
 );
 // --- end PAST-1 ---
 
+/**
+ * LAUNCH-40: the Lookout. Four oak legs on cobble feet with cross-beams between
+ * them, a stair winding up round a log to a railed floor fourteen blocks up, over nine trees in ten, a
+ * pointed roof on four posts, and a spyglass looking out over the rail. In
+ * from -z, and the stair comes out beside the way you came in.
+ */
+function lookoutBlocks() {
+  const g = grid(), F = 14, POSTS = [[1, 1], [5, 1], [1, 5], [5, 5]];
+  for (const [x, z] of POSTS) { g.box(x, 0, z, x, F + 3, z, WOOD); g.put(x, 0, z, COBBLE); }
+  g.box(3, 0, 3, 3, F - 1, 3, WOOD);
+  for (const y of [4, 8, 11]) for (let i = 2; i <= 4; i++) { g.put(i, y, 5, LOG_ALONG_X); g.put(1, y, i, LOG_ALONG_Z); g.put(5, y, i, LOG_ALONG_Z); }
+  for (const y of [8, 11]) for (let i = 2; i <= 4; i++) g.put(i, y, 1, LOG_ALONG_X);
+  // The floor, a block wider than its legs all round, on beams.
+  g.box(0, F, 0, 6, F, 6, PLANKS);
+  const RING = [[2, 2], [3, 2], [4, 2], [4, 3], [4, 4], [3, 4], [2, 4], [2, 3]];
+  const towards = (a, b) => (b[0] > a[0] ? 1 : b[0] < a[0] ? 3 : b[1] > a[1] ? 2 : 0);
+  // It starts where the way in is, so the last step comes up at the side.
+  for (let k = 0; k <= F; k++) {
+    const at = RING[k % 8];
+    g.put(at[0], k, at[1], turned(30, towards(RING[(k + 7) % 8], at)));
+  }
+  for (const k of [F - 1, F - 2, F - 3]) g.put(RING[k % 8][0], F, RING[k % 8][1], null); // room for your head on the last three
+  for (const [x, z] of POSTS) g.put(x, F, z, WOOD);
+  g.add(ring(0, 0, 7, 7, F + 1, FENCE));
+  g.put(0, F + 2, 0, LANTERN); g.put(6, F + 2, 0, LANTERN);
+  g.put(3, F + 1, 1, SPYGLASS); // over the way in, clear of the hole the stair comes up through
+  g.add(pitched(0, 0, 7, 7, F + 4, SLATE, PLANKS, 'hip'));
+  for (const [x, z] of [[0, 2], [6, 4], [2, 6]]) g.put(x, F - 1, z, HANGING_VINES);
+  return g.blocks();
+}
+STARTER_DESIGNS.push({
+  id: 'starter_lookout', structure: 'lookout', name: 'Lookout', size: 9, footprint: '9 x 9',
+  note: 'Climb the stair and look through the Spyglass.', blocks: lookoutBlocks(),
+});
+
 // The first themed designs established the house, storehouse and market
 // motifs. Carry that visual language through the rest of the catalogue while
 // giving each roof its own pastel pairing. The transformation only replaces
@@ -1539,7 +1574,7 @@ STARTER_DESIGNS.push(
 const ROOF_PAIRS = {
   townhouse: [4, 2], townhall: [2, 4], tavern: [3, 4], workshop: [2, 3],
   university: [4, 3], engineering: [3, 2], kiln: [2, 4], foundry: [4, 2],
-  granary: [3, 2], military: [2, 4], gatehouse: [4, 2], watchtower: [2, 3],
+  granary: [3, 2], military: [2, 4], gatehouse: [4, 2], watchtower: [2, 3], lookout: [2, 4],
   barracks: [3, 4], village: [3, 2], temple: [4, 2],
   armoury: [2, 4], war_hall: [4, 2], // PLAY-12
   wizard_hut: [3, 2], // WIZ-1

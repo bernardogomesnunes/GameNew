@@ -515,6 +515,8 @@ export const ITEMS = [
   { id: 'chain', name: 'Chain', kind: 'refined', stackTo: STACK_GOODS, color: 0x5a5f66, glyph: 'chain', block: 229, madeBy: 'Iron links — hang a lamp from it, or a kingdom' },
   // Time travel (world/past.js): the machine, and the dinosaurs' eggs from
   // the Past — set one down and in a couple of days it hatches, tame.
+  { id: 'spyglass', name: 'Spyglass', kind: 'refined', stackTo: STACK_TOOL, color: 0xc79a45, glyph: 'spyglass', block: 735,
+    madeBy: 'Made at the workbench. Set it down up high and Place on it to look through' },
   { id: 'time_machine', name: 'Time Machine', kind: 'refined', stackTo: STACK_TOOL, color: 0xc9a55a, glyph: 'hourglass', block: 441,
     madeBy: 'Built at an engineering centre — set it down and Place on it to travel' },
   { id: 'jungle_floor', name: 'Jungle Floor', kind: 'raw', stackTo: STACK_BULK, color: 0x3f5a2a, glyph: 'moss', block: 445, madeBy: 'Dug in the jungles of the Past' },

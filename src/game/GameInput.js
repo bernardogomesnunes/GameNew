@@ -15,7 +15,7 @@ import { BENCH_MACHINES } from '../duilt/BenchWork.js';
 import { isLever, isMover, bedPart, isChest, isCatapult, isPainting, stationOf, JAR_BLOCK, isShelf } from '../config/blocks.js';
 import { isJarItem } from '../duilt/Jars.js';
 import { fruitPlantCell, tills } from './GameBuild.js';
-import { NIGHTSTONE_ORE, SKY_LIFT, STORAGE_CONTROLLER, STORAGE_INTERFACE, isTent, TIME_MACHINE, ARCHIVE, WAR_STANDARD, isTablet, isVaultDoor } from '../config/blocks.js';
+import { NIGHTSTONE_ORE, SKY_LIFT, STORAGE_CONTROLLER, STORAGE_INTERFACE, isTent, TIME_MACHINE, ARCHIVE, WAR_STANDARD, isTablet, isSpyglass, isVaultDoor } from '../config/blocks.js';
 import { WAY_OUT } from '../world/godCube.js';
 // Game.js imports this file and this file imports Game.js: swings is only read
 // inside functions, after both modules have loaded.
@@ -204,6 +204,7 @@ export function primaryAction() {
   if (this.moving) return void this.cancelMove();
   // Manning a catapult, Break throws.
   if (this.manning) return void this.throwStone();
+  if (this.glass) return void this.zoomGlass(); // LAUNCH-40
   // A queued tool takes the button it needs and nothing else does. There is
   // no mode to be in any more: if nothing is queued, Break breaks.
   if (this.pendingClaim) return void this.markClaimCorner();
@@ -233,7 +234,7 @@ export function tapAction(at = null) {
   if (this.moving) { this.secondaryAction(); return 'place'; }
   const breaks = () => { this.primaryAction(); return 'break'; };
   const places = () => { this.secondaryAction(); return 'place'; };
-  if (this.manning || this.pendingClaim || this.pendingClaimColumn || this.pendingClear
+  if (this.manning || this.glass || this.pendingClaim || this.pendingClaimColumn || this.pendingClear
     || this.pendingRoof || this.pendingTemplate) return breaks();
   if (this.selectedItemId === 'storage_remote') return places();
   // A finger on someone who'll talk or trade means them, wherever the
@@ -270,7 +271,7 @@ export function tapAction(at = null) {
   if (this.drillTarget(aimed)) return places(); // UNDER-7
   if (aimed && (swings(aimed.block) || isChest(aimed.block) || aimed.block === JAR_BLOCK || isShelf(aimed.block) || isPainting(aimed.block) || bedPart(aimed.block) || isTent(aimed.block)
     || aimed.block === STORAGE_CONTROLLER || aimed.block === STORAGE_INTERFACE || stationOf(aimed.block)
-    || aimed.block === SKY_LIFT || aimed.block === WAY_OUT || aimed.block === TIME_MACHINE || aimed.block === ARCHIVE || isTablet(aimed.block) || isVaultDoor(aimed.block) || aimed.block === WAR_STANDARD || isCatapult(aimed.block)
+    || aimed.block === SKY_LIFT || aimed.block === WAY_OUT || aimed.block === TIME_MACHINE || aimed.block === ARCHIVE || isTablet(aimed.block) || isVaultDoor(aimed.block) || isSpyglass(aimed.block) || aimed.block === WAR_STANDARD || isCatapult(aimed.block)
     || (aimed.block === NIGHTSTONE_ORE && this.isAltar(aimed)))) return places();
   // UNDER-4: a lever is thrown whatever you hold; a Mover is set, or built against. A hoe turns the ground it is tapped on.
   if (aimed && (isLever(aimed.block) || isMover(aimed.block))) return places();
@@ -290,6 +291,7 @@ export function secondaryAction() {
   this.avatarView?.strike();
   this.handView?.strike();
   // The held remote uses this world's existing shelves, wherever you aim.
+  if (this.glass) return void this.putGlassAway(); // LAUNCH-40
   if (this.selectedItemId === 'storage_remote' && !this.armed && !this.moving && !this.manning) {
     return void this.ui.openStores(true);
   }
@@ -380,6 +382,7 @@ export function secondaryAction() {
   if (aimed && aimed.block === ARCHIVE) return void this.readArchive();
   if (aimed && isTablet(aimed.block)) return void this.readTablet(aimed);
   if (aimed && isVaultDoor(aimed.block)) return void this.openVault(aimed);
+  if (aimed && isSpyglass(aimed.block)) return void this.lookThrough(aimed);
   // A rival city's standard (Battle): take it, once its garrison's beaten.
   if (aimed && aimed.block === WAR_STANDARD) return void this.takeStandard(aimed);
   // And at a catapult, Place takes hold of it.

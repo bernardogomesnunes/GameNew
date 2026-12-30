@@ -271,6 +271,7 @@ export class DuiltGame {
     this.magic = new Magic();
     // Places you've found out in the world (playtest, P4), as "kind@x,z".
     this.found = new Set();
+    this.sighted = new Set(); // seen through a spyglass (LAUNCH-40)
     /** Points you marked on the map yourself: { x, z, name }. */
     this.pins = [];
     // The places you've taken treasure from — a city's, a tribe's, an
@@ -3500,6 +3501,27 @@ export class DuiltGame {
     });
   }
 
+  /** LAUNCH-40: a place seen through a spyglass goes on the map. It is not found: age goals and secrets want you there. False when it is on the map already. */
+  sight({ kind, x, z }) {
+    const key = `${kind}@${x},${z}`;
+    if (this.found.has(key) || this.sighted.has(key)) return false;
+    this.sighted.add(key);
+    return true;
+  }
+
+  /** Every place on your map, found or only seen from afar. */
+  sightedKeys() {
+    return new Set([...this.found, ...this.sighted]);
+  }
+
+  /** The places seen from afar and not walked to yet, for the map. */
+  sightedPlaces() {
+    return [...this.sighted].filter((k) => !this.found.has(k)).map((k) => {
+      const [kind, at] = k.split('@'), [x, z] = at.split(',').map(Number);
+      return { kind, x, z, sighted: true };
+    });
+  }
+
   /** WAND-3: whether the Wizard Hat is on your head. */
   wearsHat() {
     return this.worn.head?.id === HAT.item;
@@ -3644,6 +3666,7 @@ export class DuiltGame {
       boosts: { ...this.boosts },
       magic: this.magic.toJSON() ?? undefined, // WIZ-4
       found: [...this.found],
+      sighted: [...this.sighted],
       pins: this.pins.map((p) => ({ ...p })),
       emergingPlaces: emergingState(this.emergingPlaces),
       raided: [...this.raided],
@@ -3754,6 +3777,7 @@ export class DuiltGame {
     const sp = data.spawn;
     this.spawn = sp && [sp.x, sp.y, sp.z].every(Number.isFinite) ? { x: sp.x, y: sp.y, z: sp.z } : null;
     this.found = new Set(Array.isArray(data.found) ? data.found.filter((k) => typeof k === 'string') : []);
+    this.sighted = new Set(Array.isArray(data.sighted) ? data.sighted.filter((k) => /^[a-z_]+@-?\d+,-?\d+$/.test(k)) : []);
     this.pins = (Array.isArray(data.pins) ? data.pins : []).filter((p) => p && Number.isFinite(p.x) && Number.isFinite(p.z) && typeof p.name === 'string')
       .slice(0, MAX_PINS).map((p) => ({ x: Math.round(p.x), z: Math.round(p.z), name: p.name.slice(0, PIN_NAME_MAX) }));
     this.raided = new Set(Array.isArray(data.raided) ? data.raided.filter((k) => typeof k === 'string') : []);

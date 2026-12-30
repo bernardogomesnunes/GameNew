@@ -29,6 +29,7 @@ export const STANDS_FOR = {
   market: 'Traders live here. Talk to one to buy and sell.',
   wall: `Keeps raiders out. ${TOUGH}`,
   gatehouse: `Shuts its doors by itself when a round of the war comes. ${TOUGH}`,
+  lookout: 'Look through the Spyglass on top to see the places past your border. Look at one for a moment and it goes on your map.',
   watchtower: `Two archers on top shoot at raiders within ${TOWER_ARCHER.range} blocks. ${TOUGH}`,
   sanctuary_white: 'Home of the sky guardian, a great stag of light. It fights for you.',
   sanctuary_black: 'Home of the stone guardian, a beast of shadow. It fights for you.',

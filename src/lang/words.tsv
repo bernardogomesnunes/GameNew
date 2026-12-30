@@ -5962,3 +5962,23 @@ Put in 10	Pôr 10	Echar 10	ui/DuiltUI.js
 The old library	A biblioteca antiga	La biblioteca antigua	world/oldPlaces.js
 A tablet	Uma tábua	Una tablilla	world/oldPlaces.js
 An old place	Um lugar antigo	Un lugar antiguo	world/oldPlaces.js
+Spyglass	Luneta	Catalejo	config/blocks.js
+Lookout	Mirante	Mirador	config/structures.js
+Look	Olhar	Mirar	Game.js
+Zoom	Aproximar	Acercar	game/GameGlass.js
+The Sky Plains	As Planícies do Céu	Las Llanuras del Cielo	game/GameGlass.js
+You sighted {0}, {1} blocks to the {2}. It's on your map now.	Avistaste {0}, {1} blocos a {2}. Já está no teu mapa.	Has avistado {0}, {1} bloques al {2}. Ya está en tu mapa.	game/GameGlass.js
+Tap to zoom. Move to stop looking.	Toca para aproximar. Anda para largar a luneta.	Toca para acercar. Muévete para dejar de mirar.	game/GameGlass.js
+Click to zoom. Right click to stop looking.	Clica para aproximar. Clique direito para largar a luneta.	Haz clic para acercar. Clic derecho para dejar de mirar.	game/GameGlass.js
+Hills all round. Stand higher to see further.	Só há colinas à volta. Sobe mais para ver mais longe.	Hay colinas por todos lados. Sube más para ver más lejos.	game/GameGlass.js
+Look at a place to put it on your map · {0} left	Olha para um lugar para o pores no mapa · {0:falta/faltam} {0}	Mira un lugar para ponerlo en tu mapa · {0:queda/quedan} {0}	game/GameGlass.js
+Every place in sight is on your map	Todos os lugares à vista já estão no teu mapa	Todos los lugares a la vista ya están en tu mapa	game/GameGlass.js
+See the places past your border. The higher you stand, the more you see.	Vê os lugares para lá da tua fronteira. Quanto mais alto estiveres, mais vês.	Mira los lugares más allá de tu frontera. Cuanto más alto estés, más verás.	config/recipes.js
+Made at the workbench. Set it down up high and Place on it to look through	Faz-se na bancada. Põe-na num sítio alto e usa Colocar nela para olhar	Se hace en el banco de trabajo. Ponlo en un sitio alto y usa Colocar en él para mirar	config/items.js
+A tall tower with a spyglass on top. The first look at what is out past your border.	Uma torre alta com uma luneta no topo. O primeiro olhar para o que há além da tua fronteira.	Una torre alta con un catalejo en lo alto. La primera mirada a lo que hay más allá de tu frontera.	config/structures.js
+Needs to stand at least 14 blocks tall to see over the trees. Yours is {0}	Tem de ter pelo menos 14 blocos de altura para ver por cima das árvores. A tua tem {0}	Debe medir al menos 14 bloques de alto para ver por encima de los árboles. La tuya mide {0}	config/structures.js
+Needs {0} more fence round the top, so nobody falls	Precisa de mais {0} de vedação à volta do topo, para ninguém cair	Necesita {0} más de valla alrededor de lo alto, para que nadie se caiga	config/structures.js
+Needs a Spyglass on top. Make one at the workbench from planks and glass	Precisa de uma Luneta no topo. Faz uma na bancada com tábuas e vidro	Necesita un Catalejo en lo alto. Haz uno en el banco de trabajo con tablones y vidrio	config/structures.js
+Climb the stair and look through the Spyglass.	Sobe a escada e olha pela Luneta.	Sube la escalera y mira por el Catalejo.	config/starterDesigns.js
+Look through the Spyglass on top to see the places past your border. Look at one for a moment and it goes on your map.	Olha pela Luneta no topo para veres os lugares para lá da tua fronteira. Olha para um por um momento e ele fica no teu mapa.	Mira por el Catalejo de lo alto para ver los lugares más allá de tu frontera. Mira uno un momento y queda en tu mapa.	config/buildingWords.js
+Spyglass — {0}	Luneta: {0}	Catalejo: {0}	Game.js

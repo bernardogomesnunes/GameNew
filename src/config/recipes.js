@@ -623,6 +623,10 @@ export const RECIPES = [
     blurb: 'Two blocks wide, two levels of six jars. Place a jar on it, or open it with anything else.',
   },
   {
+    id: 'spyglass', name: 'Spyglass', station: 'workbench', age: 4, inputs: { planks: 4, glass: 2 }, output: { id: 'spyglass', count: 1 },
+    blurb: 'See the places past your border. The higher you stand, the more you see.',
+  },
+  {
     id: 'painting', name: 'Painting', station: 'hand', age: 1, inputs: { planks: 2, dirt: 1, leaves: 1 }, output: { id: 'painting', count: 1 },
     blurb: 'Earth and leaves for paint. Hang it in your house — Place on it, and that is where you wake after a fall.',
   },

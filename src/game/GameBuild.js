@@ -86,7 +86,7 @@ const BREAK_REST_MS = { right: 140, other: 450 };
  */
 export function setBreaking(on, { once = false } = {}) {
   if (!on) { this.holdSpent = false; this.endHold?.(); }
-  const want = on && !this.armed && !this.moving;
+  const want = on && !this.armed && !this.moving && !this.glass;
   if (want) this.breakOnce = once;
   if (want === this.breaking) return;
   this.breaking = want;
@@ -110,7 +110,7 @@ export function tickBreaking(now) {
 
 /** Starts or stops placing on repeat — the same idea as setBreaking, for Place. */
 export function setPlacing(on) {
-  const want = on && !this.armed && !this.moving;
+  const want = on && !this.armed && !this.moving && !this.glass;
   if (this.selectedItemId === 'storage_remote') {
     this.placing = false;
     return;
@@ -659,7 +659,7 @@ export function breakDelayFor(blockId) {
 // not be breakable") — the ray still stops at a lake's surface, for the
 // bucket and for building against it, but Break does nothing there.
 export function breakBlock() {
-  if (this.manning) return;
+  if (this.manning || this.glass) return;
   const hit = this.raycast();
   if (this.hitBandit(hit)) return;
   if (this.catchFireflies(hit)) return;

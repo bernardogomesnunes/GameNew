@@ -157,7 +157,7 @@ export function holdsCharge(now, from = this.breakHeldSince ?? now) {
     f.dropCharge();
     return false;
   }
-  if (!f.canCharge(now) || this.moving || this.armed || this.manning || this.riding) return false;
+  if (!f.canCharge(now) || this.moving || this.armed || this.manning || this.glass || this.riding) return false;
   if (!this.foeAhead() && !(this.nearFoe && !this.raycast())) return false;
   this.digTarget = null;
   this.aheadAt = now;
@@ -221,7 +221,7 @@ export function guardReady() { return !!this.nearFoe && !!this.shieldWorn() && t
 
 /** On your own two feet, with your hands free. */
 export function canFight() {
-  return !!this.duilt && !this.duilt.sandbox && this.isPlaying && !this.sleeping && !this.moving && !this.manning && !this.riding && !this.piloting && !this.driving;
+  return !!this.duilt && !this.duilt.sandbox && this.isPlaying && !this.sleeping && !this.moving && !this.manning && !this.glass && !this.riding && !this.piloting && !this.driving;
 }
 
 /** Guard down on the button or the key, and up again. */

@@ -57,7 +57,9 @@ export function drawWorldMap(canvas, gen, x, z, yaw, { radius = MAP_ZOOMS[1], st
     ctx.beginPath();
     ctx.moveTo(px, py - 8); ctx.lineTo(px + 8, py); ctx.lineTo(px, py + 8); ctx.lineTo(px - 8, py);
     ctx.closePath();
-    ctx.fill();
+    // Seen through a spyglass and not walked to yet (LAUNCH-40): an outline, in white.
+    if (p.sighted) { ctx.globalAlpha = 0.6; ctx.fill(); ctx.globalAlpha = 1; ctx.strokeStyle = '#ffffff'; }
+    else ctx.fill();
     ctx.stroke();
     if (p.raided) {
       ctx.beginPath();

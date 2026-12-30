@@ -1143,6 +1143,10 @@ BLOCKS.push(
   { id: FAIRY_LIGHTS, name: 'Fairy Lights', glyph: 'lantern', color: 0xffe2a8, shape: 'fairy_lights', material: 'wood', unlock: null,
     light: { color: 0xffd7b0, intensity: 2, distance: 8, decay: 1, y: 0.8 } },
 );
+// LAUNCH-40: a brass spyglass on three legs. Place looks through it (game/GameGlass.js). It points the way you face when you put it down.
+export const SPYGLASS = 735;
+quad(SPYGLASS, { name: 'Spyglass', glyph: 'spyglass', color: 0xc79a45, shape: 'spyglass', material: 'wood', unlock: null });
+export const isSpyglass = (id) => id >= SPYGLASS && id < SPYGLASS + 4;
 quad(CURL, { name: 'Curled Trim', glyph: 'planks', color: 0xa0784e, shape: 'curl', material: 'wood', facesYou: true, unlock: null });
 
 // The compost bin is a small crafting station for turning spare leaves and

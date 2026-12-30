@@ -1498,7 +1498,7 @@ The long middle gets surprises.
 | ID | Task | Who | Size | Status |
 |---|---|---|---|---|
 | LAUNCH-39 | **One event in each Age.** A visitor, a storm or a feast. | Claude | Medium | done (#492): Ages 2 to 9, two storms with rain, four visitors and two feasts |
-| LAUNCH-40 | **A first look outside.** A view from a watchtower at Age 4, or one trip with a trader at Age 6. | Owner decide | Medium | waiting on the owner |
+| LAUNCH-40 | **A first look outside.** Owner, 29 December: "Ok let's go" to a view from a watchtower at Age 4. The Lookout is a tower 14 blocks to its floor, with a Spyglass (4 planks, 2 glass) on top. Through it the cities, camps and ruins past the border shine through the trees, each with its name and distance. A second on one puts it on the map, not counted as found. The Camp Lookout's stair stopped at 6 blocks of 9 and now goes all the way up. | Medium | done in the PR that adds this line |
 
 **After stage H: open beta.**
 
