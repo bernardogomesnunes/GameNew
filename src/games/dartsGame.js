@@ -28,27 +28,33 @@ const NUMBERS = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9,
 /** 3 by 5 digits, a row of bits each from the top. */
 const DIGITS = { 0: [7, 5, 5, 5, 7], 1: [2, 6, 2, 2, 7], 2: [7, 1, 7, 4, 7], 3: [7, 1, 7, 1, 7], 4: [5, 5, 7, 1, 1], 5: [7, 4, 7, 1, 7], 6: [7, 4, 7, 5, 7], 7: [7, 1, 1, 2, 2], 8: [7, 5, 7, 5, 7], 9: [7, 5, 7, 1, 7] };
 
-/** A flat ring facing +z from radius `r0` to `r1`, its 20 slices painted turn about in colours `a` and `b`. */
-function slices(kit, r0, r1, a, b, z) {
-  const geo = new THREE.RingGeometry(r0, r1, 80, 1).toNonIndexed(), P = geo.attributes.position;
-  const color = (i) => {
-    const t = Math.floor(i / 3) * 3; // one colour a triangle, by where its middle is
-    const x = (P.getX(t) + P.getX(t + 1) + P.getX(t + 2)) / 3, y = (P.getY(t) + P.getY(t + 1) + P.getY(t + 2)) / 3;
-    return Math.floor((Math.atan2(y, x) + Math.PI / 20 + Math.PI * 4) / (Math.PI / 10)) % 2 ? a : b;
-  };
-  kit.shape(geo, null, [0, 0, z], { paint: (x, y, zz, i) => color(i) });
+/** The board is a mosaic, this many squares to a block. */
+const SQUARE = 1 / 32;
+
+/** Squares facing +z at height `z`, out to radius `far`: `color(r, angle)` for each, or null for none. Every square is a shade of its own. */
+function mosaic(kit, far, z, color) {
+  const n = Math.ceil(far / SQUARE);
+  for (let j = -n; j < n; j++) for (let i = -n; i < n; i++) {
+    const x = (i + 0.5) * SQUARE, y = (j + 0.5) * SQUARE, c = color(Math.hypot(x, y), Math.atan2(y, x));
+    if (c == null) continue;
+    const shade = [0.93, 1, 1.05][Math.abs((i * 73 + j * 151 + i * j * 7) % 3)];
+    const hex = [16, 8, 0].reduce((s, b) => s | (Math.min(255, Math.round(((c >> b) & 255) * shade)) << b), 0);
+    kit.box(hex, [SQUARE, SQUARE, 0.012], [x, y, z], { ao: 0, skip: [0, 1, 2, 3, 5] });
+  }
 }
 
-/** The board's face without its two scoring middles: rim, number ring, outer slices, wires. Facing +z, middle at the origin. */
+/** A flat ring from radius `r0` to `r1`, its 20 slices painted turn about in colours `a` and `b`, with a wire round its rim. */
+function slices(kit, r0, r1, a, b, z, wire = 0xd6d9df) {
+  mosaic(kit, r1, z, (r, t) => (r > r1 || r <= r0 ? null : r > r1 - SQUARE ? wire : Math.floor((t + Math.PI / 20 + Math.PI * 4) / (Math.PI / 10)) % 2 ? a : b));
+}
+
+/** The board's face without its two scoring middles: rim, number ring, outer slices. Facing +z, middle at the origin. */
 function boardKit() {
   const k = new Kit(), wire = 0xd6d9df;
   k.shape(new THREE.CylinderGeometry(BOARD.edge + 0.16, BOARD.edge + 0.2, FACE + 0.02, 40), look(7, 0x6a3f26), [0, 0, -FACE / 2 - 0.01], { rot: [Math.PI / 2, 0, 0], rep: [8, 0.4] });
   k.shape(new THREE.CylinderGeometry(BOARD.edge + 0.1, BOARD.edge + 0.1, FACE, 40), RING_COLORS.edge, [0, 0, -FACE / 2 + 0.01], { rot: [Math.PI / 2, 0, 0] });
   slices(k, BOARD.inner, BOARD.outer, 0x3a3640, RING_COLORS.outer, 0.014);
-  for (const r of [BOARD.outer, BOARD.inner, BOARD.bull]) k.shape(new THREE.TorusGeometry(r, 0.009, 4, 48), wire, [0, 0, 0.02 + (r < BOARD.outer ? 0.02 : 0) + (r < BOARD.inner ? 0.015 : 0)]);
   for (let i = 0; i < 20; i++) {
-    const a = Math.PI / 2 + (i + 0.5) * (Math.PI / 10), mid = (BOARD.outer + BOARD.inner) / 2;
-    k.box(wire, [BOARD.outer - BOARD.inner, 0.012, 0.012], [Math.cos(a) * mid, Math.sin(a) * mid, 0.02], { rot: [0, 0, a], ao: 0 });
     // The numbers stand upright round the rim, as blocks.
     const b = Math.PI / 2 - i * (Math.PI / 10), text = String(NUMBERS[i]), px = 0.023, cx = Math.cos(b) * (BOARD.edge - 0.03), cy = Math.sin(b) * (BOARD.edge - 0.03);
     [...text].forEach((ch, n) => DIGITS[ch].forEach((row, y) => { for (let x = 0; x < 3; x++) if (row & (4 >> x)) k.box(0xf2ead8, [px, px, 0.012], [cx + (n * 4 + x - (text.length * 4 - 2) / 2) * px, cy + (2 - y) * px, 0.02], { ao: 0, skip: [0, 1, 2, 3, 5] }); }));
