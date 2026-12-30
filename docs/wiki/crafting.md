@@ -329,6 +329,26 @@ Generated from the current recipe registry by `node scripts/update-wiki.mjs`. Co
 | Steam Engine → 1 Steam Engine | 24 Iron Ingot, 8 Brick, 8 Oak Planks | — | 8 | — |
 | Rail Car → 1 Rail Car | 12 Iron Ingot, 12 Oak Planks | — | 8 | — |
 
+### Cauldron
+
+| Recipe / result | Ingredients | Reusable tools | Age | Condition |
+| --- | --- | --- | --- | --- |
+| Deepwater Orb → 1 Deepwater Orb | 3 Pearl, 8 Fish Scale, 3 Fish Glue, 4 Glass, 1 Amethyst | — | 6 | — |
+| Hunter's Stew → 2 Hunter's Stew | 2 Raw Meat, 1 Carrots, 1 Potatoes, 1 Dried Pale Mushroom | — | 2 | — |
+| Forest Broth → 2 Forest Broth | 1 Raw Meat, 1 Broccoli, 1 Zucchini, 1 Dried Lilac Mushroom | — | 2 | — |
+| Mushroom Soup → 2 Mushroom Soup | 2 Dried Lilac Mushroom, 1 Milk, 1 Cabbage | — | 3 | — |
+| Mushroom Dumplings → 2 Mushroom Dumplings | 1 Mushroom Flour, 1 Egg, 1 Dried Pale Mushroom, 1 Peppers | — | 3 | — |
+| Carrot Stew → 1 Carrot Stew | 1 Raw Meat, 1 Carrots | — | 2 | — |
+| Potato Stew → 1 Potato Stew | 1 Raw Meat, 1 Potatoes | — | 2 | — |
+| Cabbage Stew → 1 Cabbage Stew | 1 Raw Meat, 1 Cabbage | — | 2 | — |
+| Pepper Stew → 1 Pepper Stew | 1 Raw Meat, 1 Peppers | — | 2 | — |
+| Zucchini Stew → 1 Zucchini Stew | 1 Raw Meat, 1 Zucchini | — | 2 | — |
+| Broccoli Stew → 1 Broccoli Stew | 1 Raw Meat, 1 Broccoli | — | 2 | — |
+| Cooked Meat → 2 Cooked Meat | 2 Raw Meat | — | 2 | — |
+| Grilled Fish → 2 Grilled Fish | 2 Raw Fish | — | 5 | — |
+| Fish Glue → 2 Fish Glue | 3 Fish Scale, 1 Fish Bone | — | 5 | — |
+| Fisherman's Stew → 1 Fisherman's Stew | 2 Raw Fish, 1 Potatoes, 1 Peppers, 1 Carrots | — | 5 | — |
+
 ### Crucible
 
 | Recipe / result | Ingredients | Reusable tools | Age | Condition |
@@ -430,6 +450,7 @@ Generated from the current recipe registry by `node scripts/update-wiki.mjs`. Co
 | Upgrade: Swift → 1 Swift Sky Boots | 1 Sky Boots, 3 Devotion, 3 Coffee Beans | — | 4 | Building level 3 |
 | Upgrade: Swift → 1 Swift Dark Boots | 1 Dark Boots, 3 Devotion, 3 Coffee Beans | — | 4 | Building level 3 |
 | Upgrade: Swift → 1 Swift Cloud Boots | 1 Cloud Boots, 3 Devotion, 3 Coffee Beans | — | 4 | Building level 3 |
+| Upgrade: Swift → 1 Swift Tide Boots | 1 Tide Boots, 3 Devotion, 3 Coffee Beans | — | 4 | Building level 3 |
 | Upgrade: Warded → 1 Warded Leather Tunic | 1 Leather Tunic, 4 Devotion, 2 Iron Ingot | — | 4 | Building level 3 |
 | Upgrade: Warded → 1 Warded Leather Leggings | 1 Leather Leggings, 4 Devotion, 2 Iron Ingot | — | 4 | Building level 3 |
 | Upgrade: Warded → 1 Warded Iron Cuirass | 1 Iron Cuirass, 4 Devotion, 2 Iron Ingot | — | 4 | Building level 3 |
@@ -567,25 +588,6 @@ Generated from the current recipe registry by `node scripts/update-wiki.mjs`. Co
 | Dried Red Mushroom → 2 Dried Red Mushroom | 4 Red Mushroom | — | 2 | — |
 | Dried Lilac Mushroom → 2 Dried Lilac Mushroom | 4 Lilac Mushroom | — | 2 | — |
 | Dried Pale Mushroom → 2 Dried Pale Mushroom | 4 Pale Mushroom | — | 2 | — |
-
-### Cauldron
-
-| Recipe / result | Ingredients | Reusable tools | Age | Condition |
-| --- | --- | --- | --- | --- |
-| Hunter's Stew → 2 Hunter's Stew | 2 Raw Meat, 1 Carrots, 1 Potatoes, 1 Dried Pale Mushroom | — | 2 | — |
-| Forest Broth → 2 Forest Broth | 1 Raw Meat, 1 Broccoli, 1 Zucchini, 1 Dried Lilac Mushroom | — | 2 | — |
-| Mushroom Soup → 2 Mushroom Soup | 2 Dried Lilac Mushroom, 1 Milk, 1 Cabbage | — | 3 | — |
-| Mushroom Dumplings → 2 Mushroom Dumplings | 1 Mushroom Flour, 1 Egg, 1 Dried Pale Mushroom, 1 Peppers | — | 3 | — |
-| Carrot Stew → 1 Carrot Stew | 1 Raw Meat, 1 Carrots | — | 2 | — |
-| Potato Stew → 1 Potato Stew | 1 Raw Meat, 1 Potatoes | — | 2 | — |
-| Cabbage Stew → 1 Cabbage Stew | 1 Raw Meat, 1 Cabbage | — | 2 | — |
-| Pepper Stew → 1 Pepper Stew | 1 Raw Meat, 1 Peppers | — | 2 | — |
-| Zucchini Stew → 1 Zucchini Stew | 1 Raw Meat, 1 Zucchini | — | 2 | — |
-| Broccoli Stew → 1 Broccoli Stew | 1 Raw Meat, 1 Broccoli | — | 2 | — |
-| Cooked Meat → 2 Cooked Meat | 2 Raw Meat | — | 2 | — |
-| Grilled Fish → 2 Grilled Fish | 2 Raw Fish | — | 5 | — |
-| Fish Glue → 2 Fish Glue | 3 Fish Scale, 1 Fish Bone | — | 5 | — |
-| Fisherman's Stew → 1 Fisherman's Stew | 2 Raw Fish, 1 Potatoes, 1 Peppers, 1 Carrots | — | 5 | — |
 
 ### Magic Cauldron
 

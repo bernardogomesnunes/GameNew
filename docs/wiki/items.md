@@ -293,6 +293,7 @@ Current item reference, generated from the item registry by `node scripts/update
 | Amber Block | Four amber at a Workbench. It glows softly | 500 | — |
 | Fish Glue | Fish scales and bones boiled down in a Cauldron | 100 | — |
 | Bone Meal | Fish bones ground by hand | 100 | Place on a crop, a sapling or a fruit plant and it grows on |
+| Pearl | In clams on the bed of deep water. One that has a pearl lets bubbles up | 100 | — |
 | The Duke, mounted | A giant fish, landed on a Bone Hook. Hang it on a wall | 100 | — |
 | Old Barrel, mounted | A giant fish, landed on a Bone Hook. Hang it on a wall | 100 | — |
 | The Grey Duchess, mounted | A giant fish, landed on a Bone Hook. Hang it on a wall | 100 | — |
@@ -471,6 +472,7 @@ Current item reference, generated from the item registry by `node scripts/update
 | Storage Remote | Hold and tap or right click to browse this world’s stores from anywhere — reusable | 1 | — |
 | Rope | String and hide, twisted at a Workbench | 100 | Place on a wild dinosaur to rope it |
 | Fishing Rod | Planks, string and an iron hook, made at a Workbench | 1 | Tap water to cast. Tap when the float goes under, then hold to reel |
+| Deepwater Orb | Pearls, scales and glass set in fish glue, in a Cauldron. With it in your bag you breathe under water | 1 | — |
 | Bone Hook | Fish bones and string, carved at a Workbench | 1 | Keep it in your bag: fish bite sooner, and a giant takes nothing else |
 | Long Rod | Planks and string laid up with fish glue at a Workbench | 1 | Casts 19 blocks, and its line takes a third more |
 | Dinosaur Whistle | Carved from hide and string | 1 | Place to call your dinosaurs to follow — or to stay |
@@ -532,6 +534,7 @@ Current item reference, generated from the item registry by `node scripts/update
 | Dark Greaves | Blackened iron, as the Stone Kingdom wears it | 1 | Worn: legs; 3 armour; 300 durability |
 | Dark Boots | Blackened iron, as the Stone Kingdom wears it | 1 | Worn: feet; 2 armour; 300 durability |
 | Cloud Boots | Sewn from the hide of Sky Cows. You jump higher, and a fall counts for half | 1 | Worn: feet; 1 armour; 160 durability |
+| Tide Boots | Found in the drowned cellar under the old library. You swim much faster in them | 1 | Worn: feet; 3 armour; 420 durability |
 | Wooden Shield | Planks under a leather face, bound with a leather rim. Turns aside 15% of blows | 1 | Worn: offhand; 1 armour; 120 durability |
 | Iron Shield | Oak boards faced and rimmed with iron from your foundry. Turns aside 25% of blows | 1 | Worn: offhand; 2 armour; 300 durability |
 | Diamond Shield | Diamond plates on an iron frame: the best shield there is. Turns aside 35% of blows | 1 | Worn: offhand; 3 armour; 700 durability |
@@ -543,6 +546,7 @@ Current item reference, generated from the item registry by `node scripts/update
 | Swift Sky Boots | Sky Boots upgraded at a temple — faster on your feet | 1 | Worn: feet; 2 armour; 300 durability |
 | Swift Dark Boots | Dark Boots upgraded at a temple — faster on your feet | 1 | Worn: feet; 2 armour; 300 durability |
 | Swift Cloud Boots | Cloud Boots upgraded at a temple — faster on your feet | 1 | Worn: feet; 1 armour; 160 durability |
+| Swift Tide Boots | Tide Boots upgraded at a temple — faster on your feet | 1 | Worn: feet; 3 armour; 420 durability |
 | Warded Leather Tunic | Leather Tunic upgraded at a temple — +2 armour | 1 | Worn: body; 4 armour; 80 durability |
 | Warded Leather Leggings | Leather Leggings upgraded at a temple — +2 armour | 1 | Worn: legs; 3 armour; 80 durability |
 | Warded Iron Cuirass | Iron Cuirass upgraded at a temple — +2 armour | 1 | Worn: body; 5 armour; 200 durability |

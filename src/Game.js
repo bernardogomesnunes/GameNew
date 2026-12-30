@@ -102,6 +102,7 @@ import { libraryChest } from './world/library.js';
 import { mineChest } from './world/deepMines.js';
 import { townChest } from './world/goblinTown.js';
 import { vaultChest } from './world/vault.js';
+import { drownedChest } from './world/drowned.js';
 import { skyGroupAt } from './world/skyPlains.js';
 import { DRAGON_SCALE, DRAGON_CLAW, EGG_DRAGON, FROST_LAYER, isFluid } from './config/blocks.js';
 import { LOOT } from './duilt/Loot.js';
@@ -140,6 +141,7 @@ import * as GameCamp from './game/GameCamp.js';
 import { miniGames } from './game/miniGames.js';
 import { RODS } from './config/fish.js';
 import * as GameDeep from './game/GameDeep.js'; // UNDER-1
+import * as GameDive from './game/GameDive.js'; // FISH-3
 import * as GameTown from './game/GameTown.js';
 import * as GameVault from './game/GameVault.js';
 import * as GameGlass from './game/GameGlass.js';
@@ -1007,6 +1009,12 @@ export class Game {
   fightNear(...args) { return GameWar.fightNear.apply(this, args); }
   tickDeep(...args) { return GameDeep.tickDeep.apply(this, args); }
   carriedLight(...args) { return GameDeep.carriedLight.apply(this, args); }
+  // FISH-3
+  tickDive(...args) { return GameDive.tickDive.apply(this, args); }
+  lookForCellar(...args) { return GameDive.lookForCellar.apply(this, args); }
+  findTarget(...args) { return GameDive.findTarget.apply(this, args); }
+  openFind(...args) { return GameDive.openFind.apply(this, args); }
+  orbLight(...args) { return GameDive.orbLight.apply(this, args); }
   hollowBelow(...args) { return GameDeep.hollowBelow.apply(this, args); }
   canOpenDeep(...args) { return GameDeep.canOpenDeep.apply(this, args); }
   updateDeep(...args) { return GameDeep.updateDeep.apply(this, args); }
@@ -1652,7 +1660,7 @@ export class Game {
     this.terrainWorker = null;
     if (!this.duilt) return;
     this.duilt.territory.dispose();
-    this.tug = null; this.led = null; this.tugBar?.hide(); this.ropeView?.hide(); this.fisher?.drop();
+    this.tug = null; this.led = null; this.tugBar?.hide(); this.ropeView?.hide(); this.fisher?.drop(); this.seaNear = null; this.seaSign = null; this.seaView?.clear(); this.breath = null;
     this.duilt = null;
   }
 
@@ -3520,7 +3528,7 @@ export class Game {
    */
   unpackFound(x, y, z) {
     const near = this.world.gen ? landmarksNear(this.world.gen, x, z, 2).find((l) => Math.abs(l.x - x) <= l.half + 1 && Math.abs(l.z - z) <= l.half + 1) : null;
-    const kind = libraryChest(this.world.gen, x, y, z) ?? mineChest(this.world.gen, x, y, z) ?? townChest(this.world.gen, x, y, z) ?? vaultChest(this.world.gen, x, y, z) ?? (near ? (LOOT[near.kind] ? near.kind : 'camp') : 'cave');
+    const kind = libraryChest(this.world.gen, x, y, z) ?? drownedChest(this.world.gen, x, y, z) ?? mineChest(this.world.gen, x, y, z) ?? townChest(this.world.gen, x, y, z) ?? vaultChest(this.world.gen, x, y, z) ?? (near ? (LOOT[near.kind] ? near.kind : 'camp') : 'cave');
     const loot = this.duilt.unpackFound(x, y, z, kind, this.world.gen?.seed ?? 0);
     if (!loot) return null;
     const rare = loot.sunstone ? 'Sunstone' : loot.nightstone ? 'Nightstone' : null;
@@ -3986,7 +3994,7 @@ export class Game {
     this.duilt.health.restore();
     this.sound?.die?.();
     this.ui?.duiltUI?.flashHurt(true);
-    const how = { fall: 'You fell too far', lava: 'The lava took you', catapult: 'Your own stone came down on you', army: this.foe?.rival ? 'The rival city beat you' : 'The Stone Kingdom\'s army beat you', sky: 'The Sky Kingdom\'s guards beat you', dinosaur: 'A dinosaur beat you', dragon: 'A dragon beat you' }[cause]
+    const how = { fall: 'You fell too far', lava: 'The lava took you', catapult: 'Your own stone came down on you', army: this.foe?.rival ? 'The rival city beat you' : 'The Stone Kingdom\'s army beat you', sky: 'The Sky Kingdom\'s guards beat you', dinosaur: 'A dinosaur beat you', dragon: 'A dragon beat you', breath: 'You ran out of breath' }[cause]
       ?? (cause === 'bandit' ? GameWar.beatenBy(this.foe) : 'You died');
     this.ui?.toast({
       kind: 'xp',
@@ -4768,6 +4776,7 @@ export class Game {
     this.tickAgeEvents(dt, playing);
     this.tickSkyPath(dt, playing);
     this.tickDeep(dt);
+    this.tickDive(dt, playing);
     this.tickTremor(dt);
     this.tickWonders(dt);
     this.tickGlass(dt);
@@ -5040,6 +5049,7 @@ export class Game {
     if (this.traderTarget(hit)) return { label: 'Trade', icon: 'bag', run: place };
     if (this.selectedItemId === 'rope' && !this.led && !(hit && swings(hit.block)) && this.ropeTarget()) return { label: 'Rope', icon: 'place', run: place };
     if (RODS[this.selectedItemId] && !this.fishing) return { label: 'Cast', icon: 'place', run: () => this.useRod() };
+    if (this.findTarget()) return { label: 'Open', icon: 'place', run: () => this.openFind() }; // FISH-3
     const horse = this.horseTarget(hit);
     if (horse?.owned) return { label: horse.cart ? 'Open' : 'Ride', icon: 'up', run: place };
     if (this.drillTarget(hit)) return { label: 'Open', icon: 'place', run: place }; // UNDER-7

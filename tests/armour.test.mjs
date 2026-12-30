@@ -24,8 +24,8 @@ const ui = readFileSync(new URL('../src/ui/DuiltUI.js', import.meta.url), 'utf8'
 
 ok('seven places to wear things: head, body, legs, feet (playtest, P6), a backpack (batch 3, #1), a ring and a shield in the left hand (IMP-23)', WEAR_SLOTS.join() === 'head,body,legs,feet,back,ring,offhand');
 ok('six sets in tiers — leather, iron, gold, diamond (backlog batch 4), sky, dark (key stone) — of four pieces each, boots and all',
-  ARMOUR_SETS.map((s) => s.key).join() === 'leather,iron,gold,diamond,sky,stone' && ARMOUR_PIECES.length === 25);
-ok('and one pair of no set: the Cloud Boots, from Sky Cows', ARMOUR_PIECES.filter((p) => !ARMOUR_SETS.some((s) => s.key === p.set)).map((p) => p.id).join() === 'armour_cloud_feet');
+  ARMOUR_SETS.map((s) => s.key).join() === 'leather,iron,gold,diamond,sky,stone' && ARMOUR_PIECES.length === 26);
+ok('and two pairs of no set: the Cloud Boots, from Sky Cows, and the Tide Boots, from the drowned cellar', ARMOUR_PIECES.filter((p) => !ARMOUR_SETS.some((s) => s.key === p.set)).map((p) => p.id).join() === 'armour_cloud_feet,armour_tide_feet');
 ok('diamond is the strongest, and lasts longest', ARMOUR_SETS.every((s) => s.key === 'diamond' || ARMOUR_PIECES.filter((p) => p.set === s.key).reduce((n, p) => n + p.points, 0) < ARMOUR_PIECES.filter((p) => p.set === 'diamond').reduce((n, p) => n + p.points, 0))
   && ARMOUR_SETS.every((s) => s.durability <= ARMOUR_SETS.find((d) => d.key === 'diamond').durability));
 const total = (key) => ARMOUR_PIECES.filter((p) => p.set === key).reduce((n, p) => n + p.points, 0);
@@ -39,8 +39,8 @@ ok('sky armour is white steel and gold; stone, blackened iron',
   ok('every piece is a thing you carry, worn in its place', items.every((i, k) => i?.kind === 'armour' && wornOn(i.id) === ARMOUR_PIECES[k].slot && i.armour > 0));
   ok('which wears out, one at a time', items.every((i) => i.durability > 0 && i.stackTo === 1));
   ok('and isn\'t a tool, so it goes in the chest with the rest when you die', items.every((i) => !isTool(i.id)));
-  ok('each made at the bench, from things that exist',
-    ARMOUR_PIECES.every((p) => RECIPES.some((r) => r.output.id === p.id && ['hand', 'workbench'].includes(r.station) && Object.keys(r.inputs).every((k) => ITEMS_BY_ID.has(k)))));
+  ok('each made at the bench, from things that exist, but the Tide Boots, which are only found',
+    !RECIPES.some((r) => r.output.id === 'armour_tide_feet') && ARMOUR_PIECES.filter((p) => p.id !== 'armour_tide_feet').every((p) => RECIPES.some((r) => r.output.id === p.id && ['hand', 'workbench'].includes(r.station) && Object.keys(r.inputs).every((k) => ITEMS_BY_ID.has(k)))));
   ok('leather from leather at Age 1; the metal sets from the foundry\'s iron', RECIPES.find((r) => r.id === 'armour_leather_body').inputs.leather
     && ['sky', 'stone'].every((s) => RECIPES.find((r) => r.id === `armour_${s}_body`).inputs.iron_ingot && RECIPES.find((r) => r.id === `armour_${s}_body`).age === 5));
   ok('modelled in the bag — a helm, a cuirass, greaves — in each set\'s colours',
