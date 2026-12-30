@@ -1,3 +1,5 @@
+import { landmarksNear } from '../src/world/wildPlaces.js';
+import { roadAt } from '../src/world/roads.js';
 import { generateEndlessWorld } from '../src/world/StarterWorld.js';
 import { townSite, EVERY } from '../src/world/townSite.js';
 import { vaultOf } from '../src/world/vault.js';
@@ -53,6 +55,17 @@ ok('nearest first', game.genQueue.every((c, i, a) => i === 0 || a[i - 1].d2 <= c
   ok(`looking for a town and its vault takes under 40ms, once (${lookMs.toFixed(1)}ms)`, lookMs < 40);
   t0 = performance.now();
   townSite(world.gen, ...at); vaultOf(world.gen, ...at);
+  ok('  and is kept', performance.now() - t0 < 1);
+}
+// LAND-7: so are the places, the springs and the roads of a new part of the map.
+{
+  const x = pcx * 16 + 8, z = pcz * 16 + 8, look = () => { landmarksNear(world.gen, x, z, 60); roadAt(world.gen, x, z); world.gen.heightAt(x, z); };
+  t0 = performance.now();
+  look();
+  const lookMs = performance.now() - t0;
+  ok(`looking for the places and roads there takes under 40ms, once (${lookMs.toFixed(1)}ms)`, lookMs < 40);
+  t0 = performance.now();
+  look();
   ok('  and is kept', performance.now() - t0 < 1);
 }
 

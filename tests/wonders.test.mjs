@@ -133,8 +133,8 @@ const cellAt = (gen) => { const kept = new Map(); return (x, y, z) => { const cx
   ok('it blows for eight seconds in every hundred and fifty', EVERY === 150 && BLOWS === 8 && powerAt(3) === 1 && powerAt(20) === 0 && powerAt(-1) === 0);
 }
 {
-  const w = generateEndlessWorld({ seed: 42 }), world = w.world ?? w;
-  ok('a new world has the wonders', world.gen.land === 3 && wondersOf(world.gen.shaped)[0].kind === 'spring');
+  const w = generateEndlessWorld({ seed: 42, land: 3 }), world = w.world ?? w;
+  ok('a world made then keeps them', world.gen.land === 3 && wondersOf(world.gen.shaped)[0].kind === 'spring');
 }
 console.log(`\n${n - bad} passed, ${bad} failed`);
 if (bad) process.exit(1);

@@ -99,41 +99,60 @@ const gateOf = (city) => ({ kind: 'gate', x: city.x, z: city.z + CITY_HALF + APP
 function roadsRound(gen, x, z) {
   const cells = roadsFor(gen);
   if (!gen.shaped?.natural) return cells;
-  const i = Math.floor(x / SQUARE), j = Math.floor(z / SQUARE), done = gen.roadSquares;
-  if (done.i === i && done.j === j) return cells;
-  const key = i * 65536 + j;
-  if (!done.has(key)) {
-    done.add(key);
+  const ci = Math.floor(x / PART), cj = Math.floor(z / PART), done = gen.roadParts;
+  if (done.i === ci && done.j === cj) return cells;
+  const part = ci * 65536 + cj;
+  if (!done.has(part)) {
+    done.add(part);
+    const i = Math.floor(x / SQUARE), j = Math.floor(z / SQUARE), x0 = ci * PART - BESIDE, z0 = cj * PART - BESIDE, wide = PART + BESIDE * 2;
     // A road runs between two squares that touch, corners too, so what crosses this one starts beside it.
     for (let a = i - 1; a <= i + 1; a++) for (let b = j - 1; b <= j + 1; b++) for (const [p, q] of AFTER) {
-      if (Math.min(a, a + p) <= i && Math.max(a, a + p) >= i && Math.min(b, b + q) <= j && Math.max(b, b + q) >= j) join(gen, cells, a, b, a + p, b + q);
+      if (Math.min(a, a + p) > i || Math.max(a, a + p) < i || Math.min(b, b + q) > j || Math.max(b, b + q) < j) continue;
+      const road = roadBetween(gen, a, b, a + p, b + q);
+      if (!road || road.laid || !crosses(road.from, road.to, x0, z0, wide)) continue;
+      road.laid = true;
+      lay(gen, cells, road.from, road.to, gen.kingdomCache ?? null, road.key);
     }
   }
-  done.i = i; done.j = j;
+  done.i = ci; done.j = cj;
   return cells;
 }
+/** Roads are laid when something asks about one of these parts, a quarter of a SQUARE, and how far beside its straight line a road and its trees may stray. */
+const PART = 64, BESIDE = 16;
 /** Half of the eight squares beside one: the other half count it as theirs. */
 const AFTER = [[1, 0], [0, 1], [1, 1], [1, -1]];
 
-/** Lays the road between the places of two squares, if there is one. */
-function join(gen, cells, ai, aj, bi, bj) {
+/** The road between the places of two squares: { from, to, key, laid }, or null where there is none. */
+function roadBetween(gen, ai, aj, bi, bj) {
   const key = `${ai},${aj},${bi},${bj}`;
-  if (gen.roadsLaid.has(key)) return;
-  gen.roadsLaid.add(key);
+  let road = gen.roadsKnown.get(key);
+  if (road !== undefined) return road;
+  gen.roadsKnown.set(key, road = null);
   const a = cardAt(gen, ai, aj), b = cardAt(gen, bi, bj);
-  if (!a || !b) return;
+  if (!a || !b) return null;
   const d = Math.hypot(a.x - b.x, a.z - b.z);
   // Two places have a road unless a third is nearer to both: it goes by way of that one.
   for (const [i, j] of [[ai, aj], [bi, bj]]) for (let p = -1; p <= 1; p++) for (let q = -1; q <= 1; q++) {
     const c = cardAt(gen, i + p, j + q);
-    if (c && c !== a && c !== b && Math.hypot(c.x - a.x, c.z - a.z) < d && Math.hypot(c.x - b.x, c.z - b.z) < d) return;
+    if (c && c !== a && c !== b && Math.hypot(c.x - a.x, c.z - a.z) < d && Math.hypot(c.x - b.x, c.z - b.z) < d) return null;
   }
   const from = placeIn(gen, ai, aj), to = placeIn(gen, bi, bj);
-  if (!from || !to || nearHome(gen, from, to)) return;
-  lay(gen, cells, from, to, gen.kingdomCache ?? null, key);
+  if (from && to && !nearHome(gen, from, to)) gen.roadsKnown.set(key, road = { from, to, key, laid: false });
+  return road;
 }
 
-/** What `join` calls the road between two places. */
+/** Whether the straight line from a to b comes into the square `wide` blocks across at x0, z0. */
+function crosses(a, b, x0, z0, wide) {
+  let from = 0, to = 1;
+  for (const [p, d, lo] of [[a.x, b.x - a.x, x0], [a.z, b.z - a.z, z0]]) {
+    if (!d) { if (p < lo || p > lo + wide) return false; continue; }
+    const s = (lo - p) / d, t = (lo + wide - p) / d;
+    from = Math.max(from, Math.min(s, t)); to = Math.min(to, Math.max(s, t));
+  }
+  return from <= to;
+}
+
+/** What `roadBetween` calls the road between two places. */
 function pairKey(a, b) {
   const [ai, aj, bi, bj] = [a.x, a.z, b.x, b.z].map((v) => Math.floor(v / SQUARE));
   return AFTER.some(([p, q]) => ai + p === bi && aj + q === bj) ? `${ai},${aj},${bi},${bj}` : `${bi},${bj},${ai},${aj}`;
@@ -148,8 +167,8 @@ function nearHome(gen, a, b) {
 
 /** The roads every world has: from the start to the hermit, and to the Stone King's gate by way of the places on the way. */
 function firstRoads(gen, cells) {
-  gen.roadSquares = new Set();
-  gen.roadsLaid = new Set();
+  gen.roadParts = new Set();
+  gen.roadsKnown = new Map();
   const { centreX: x, centreZ: z } = gen.biomes, home = { kind: 'home', x, z, half: HOME_CLEAR - 2 };
   const places = landmarksFor(gen), city = places.find((l) => l.kind === 'kingdom'), hermit = places.find((l) => l.kind === 'hermit');
   if (hermit) lay(gen, cells, home, hermit, city, '');
@@ -170,7 +189,7 @@ function firstRoads(gen, cells) {
     }
     if (!best) break;
     lay(gen, cells, at, best, city, '');
-    if (at !== home) gen.roadsLaid.add(pairKey(at, best));
+    if (at !== home) gen.roadsKnown.set(pairKey(at, best), null); // laid already
     at = best;
   }
   lay(gen, cells, at, gate, city, '');
@@ -219,10 +238,11 @@ function lay(gen, cells, a, b, city = null, key = null) {
     const o = offset(t);
     const cx = a.x + ux * t + px * o, cz = a.z + uz * t + pz * o;
     path.push([cx, cz]);
+    if (key && path.length % 3) continue; // every third block will do where a place has a road or has none
     // Nobody bridged a whole lake to reach a ruin.
-    wet = key && gen.waterLevelAt(Math.round(cx), Math.round(cz)) ? wet + 1 : 0;
+    wet = key && gen.waterLevelAt(Math.round(cx), Math.round(cz)) ? wet + 3 : 0;
     if (wet > LONGEST_BRIDGE) return;
-    if (NO_ROADS.has(BIOMES[gen.biomeIndexAt(Math.round(cx), Math.round(cz))]?.id) && !gen.waterLevelAt(Math.round(cx), Math.round(cz))) rough++;
+    if (NO_ROADS.has(BIOMES[gen.biomeIndexAt(Math.round(cx), Math.round(cz))]?.id) && !gen.waterLevelAt(Math.round(cx), Math.round(cz))) rough += key ? 3 : 1;
   }
   // The road to the Stone Kingdom's gate is always laid, rough or not:
   // there's always a way to the King.
