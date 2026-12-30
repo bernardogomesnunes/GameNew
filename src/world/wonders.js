@@ -73,17 +73,25 @@ export function wondersOf(form) {
 }
 const NONE = [];
 
-/** How the ground lies under a circle: its middling height, how much it varies, and how many of the points looked at are wet. */
-function groundOf(form, x, z, half, step) {
-  const hs = [];
+/**
+ * How the ground lies under a circle: its middling height, how much it varies, and how many of the points looked at are wet.
+ * Null once it is certain to score `limit` or more (wet * 4 + rough): one point in four, spread over it, mostly settles that.
+ */
+function groundOf(form, x, z, half, step, limit = Infinity) {
+  const hs = [], across = Math.floor((half * 2) / step) + 1, few = Math.floor(across * across * 0.05);
   let wet = 0;
-  for (let dx = -half; dx <= half; dx += step) for (let dz = -half; dz <= half; dz += step) {
-    if (dx * dx + dz * dz > half * half) continue;
-    const h = form.raw(x + dx, z + dz);
-    if (form.rawWater || h < SEA + 1) wet++;
-    hs.push(h);
+  for (let pass = 0; pass < 4; pass++) {
+    for (let i = pass & 1; i < across; i += 2) for (let j = pass >> 1; j < across; j += 2) {
+      const dx = i * step - half, dz = j * step - half;
+      if (dx * dx + dz * dz > half * half) continue;
+      const h = form.raw(x + dx, z + dz);
+      if ((form.rawWater || h < SEA + 1) && ++wet * 4 >= limit) return null;
+      hs.push(h);
+    }
+    hs.sort((a, b) => a - b);
+    // The points still to come cannot bring the twentieths at either end closer together than this.
+    if (hs.length > few * 2 && wet * 4 + hs[hs.length - 1 - few] - hs[few] >= limit) return null;
   }
-  hs.sort((a, b) => a - b);
   const n = hs.length - 1;
   return { y: hs[n >> 1], rough: hs[Math.ceil(n * 0.95)] - hs[Math.floor(n * 0.05)], wet };
 }
@@ -375,16 +383,23 @@ function clearOfHome(form, x, z, half) {
   return Math.hypot(x - form.map.centreX, z - form.map.centreZ) >= Math.max(FREE, half + 24);
 }
 
-/** The springs those dice come to on this land: the great one first, then the small hot pools round it. */
-function springsFrom(form, d) {
+/** The great spring those dice come to on this land, or null: { x, z, y }. */
+function greatSpring(form, d) {
   let best = null;
   for (let k = 0; k < 12; k++) {
     const a = k * 2.4 + d.salt, r = k * 4, x = Math.round(d.x + Math.cos(a) * r), z = Math.round(d.z + Math.sin(a) * r);
     if (Math.max(Math.abs(x - d.mx), Math.abs(z - d.mz)) > SQUARE / 2 - IN || !clearOfHome(form, x, z, d.half)) continue;
-    const g = groundOf(form, x, z, d.half, Math.max(3, d.half / 3.4)), score = g.wet * 4 + g.rough;
+    const g = groundOf(form, x, z, d.half, Math.max(3, d.half / 3.4), best?.score ?? 8);
+    if (!g) continue;
+    const score = g.wet * 4 + g.rough;
     if (score < (best?.score ?? 8) && g.y > SEA + 1) best = { x, z, y: g.y, score };
     if (best && best.score <= 4) break;
   }
+  return best;
+}
+
+/** That spring and the small hot pools round it, the great one first. */
+function springsFrom(form, d, best) {
   if (!best) return NONE;
   const r = (n, k = 0) => roll(n, k, d.salt), out = [];
   const make = (x, z, y, wide, half, more) => out.push({ kind: 'spring', x, z, y, half, wide, near: false, wonder: true, blocks: NONE, mats: HUES[Math.floor(r(1) * HUES.length)], seed: Math.floor(roll(x, z, form.seed ^ 0x91a4) * 1e6), ...more });
@@ -394,22 +409,31 @@ function springsFrom(form, d) {
     const wide = 0.27 + 0.16 * r(4, k), half = Math.round(SPRING_HALF * wide), a = r(5, k * 4 + q) * Math.PI * 2, off = d.half + half + 1 + 7 * r(6, k * 4 + q);
     const x = Math.round(best.x + Math.cos(a) * off), z = Math.round(best.z + Math.sin(a) * off);
     if (!clearOfHome(form, x, z, half) || out.some((w) => Math.hypot(w.x - x, w.z - z) < w.half + half + 1)) continue;
-    const g = groundOf(form, x, z, half, 3);
-    if (g.wet || g.rough > 3 || g.y <= SEA + 1) continue;
+    const g = groundOf(form, x, z, half, 3, 4);
+    if (!g || g.wet || g.rough > 3 || g.y <= SEA + 1) continue;
     make(x, z, g.y, wide, half, { vents: 0, minor: true });
     break;
   }
   return out;
 }
 
-function springsIn(form, i, j) {
+/** How far past its own half a spring's pools can lie, and how far from where its dice fell the great one is looked for (12 tries, 4 further out each). */
+const POOLS = 34, STRAY = 44;
+
+/** The springs of square i, j, or none if they cannot come within `reach` of x, z. No more ground is looked at than settles that. */
+function springsIn(form, i, j, x, z, reach) {
   const t = turnOf(form), key = i * 65536 + j;
-  let all = form.springs.get(key);
-  if (!all) {
-    const d = springDice(form, i, j, t);
-    form.springs.set(key, all = d ? springsFrom(form, d) : NONE);
+  let s = form.springs.get(key);
+  if (!s) form.springs.set(key, s = { dice: springDice(form, i, j, t), great: undefined, all: null });
+  if (s.all) return s.all;
+  if (!s.dice) return s.all = NONE;
+  const off = (p) => Math.max(Math.abs(p.x - x), Math.abs(p.z - z)) - reach - s.dice.half - POOLS;
+  if (s.great === undefined) {
+    if (off(s.dice) > STRAY) return NONE;
+    s.great = greatSpring(form, s.dice);
   }
-  return all;
+  if (s.great && off(s.great) > 0) return NONE;
+  return s.all = springsFrom(form, s.dice, s.great);
 }
 
 function springAt(form, x, z) {
@@ -417,7 +441,7 @@ function springAt(form, x, z) {
   const i = x >> 5, j = z >> 5;
   if (form.homeX !== form.map.centreX || form.homeZ !== form.map.centreZ) form.forget();
   if (form.nearI !== i || form.nearJ !== j || !form.nearSprings) {
-    const all = springsIn(form, squareOf(x), squareOf(z));
+    const all = springsIn(form, squareOf(x), squareOf(z), i * 32 + 16, j * 32 + 16, 16);
     form.nearI = i; form.nearJ = j;
     form.nearSprings = all.length ? all.filter((w) => w.x + w.half >= i * 32 && w.x - w.half < i * 32 + 32 && w.z + w.half >= j * 32 && w.z - w.half < j * 32 + 32) : all;
   }
@@ -431,7 +455,7 @@ export function springsNear(form, x, z, reach) {
   if (!form.natural) return wondersOf(form).filter((w) => w.kind === 'spring' && Math.max(Math.abs(w.x - x), Math.abs(w.z - z)) <= reach + w.half);
   const out = [];
   for (let i = squareOf(x - reach); i <= squareOf(x + reach); i++) for (let j = squareOf(z - reach); j <= squareOf(z + reach); j++) {
-    for (const w of springsIn(form, i, j)) if (Math.max(Math.abs(w.x - x), Math.abs(w.z - z)) <= reach + w.half) out.push(w);
+    for (const w of springsIn(form, i, j, x, z, reach)) if (Math.max(Math.abs(w.x - x), Math.abs(w.z - z)) <= reach + w.half) out.push(w);
   }
   return out;
 }
@@ -441,8 +465,8 @@ function springNear(form, t) {
   for (let i = squareOf(cx - NEAR); i <= squareOf(cx + NEAR); i++) for (let j = squareOf(cz - NEAR); j <= squareOf(cz + NEAR); j++) {
     const d = springDice(form, i, j, t);
     if (!d || Math.max(Math.abs(d.x - cx), Math.abs(d.z - cz)) > NEAR) continue;
-    const w = springsFrom(form, d)[0];
-    if (w && Math.max(Math.abs(w.x - cx), Math.abs(w.z - cz)) + w.half * 0.4 <= NEAR) return true;
+    const w = greatSpring(form, d);
+    if (w && Math.max(Math.abs(w.x - cx), Math.abs(w.z - cz)) + d.half * 0.4 <= NEAR) return true;
   }
   return false;
 }

@@ -96,6 +96,17 @@ export function cardAt(gen, i, j) {
   return hand(gen, a, b)[(j - b * WIDE) * WIDE + i - a * WIDE];
 }
 
+/** How far from the middle of its square a card's place can come to stand. */
+export const strays = (card) => SQUARE / 2 - card.edge;
+
+/** Whether the place of square i, j can come within `reach` of x, z at all, footprint and all: asked before its ground is looked at. */
+function mayReach(gen, i, j, x, z, reach) {
+  const card = cardAt(gen, i, j);
+  if (!card) return false;
+  const far = reach + kept(gen).designs[card.kind].half + strays(card);
+  return Math.abs((i + 0.5) * SQUARE - x) <= far && Math.abs((j + 0.5) * SQUARE - z) <= far;
+}
+
 /** The place square i, j holds, on its ground, or null. The same object every time. */
 export function placeIn(gen, i, j) {
   const g = kept(gen), key = i * 65536 + j;
@@ -110,7 +121,7 @@ export function placeIn(gen, i, j) {
 function settle(gen, g, card) {
   const { kind, edge } = card, design = g.designs[kind], { half } = design, form = gen.shaped, reach = SQUARE / 2 - edge;
   const mx = (card.i + 0.5) * SQUARE, mz = (card.j + 0.5) * SQUARE;
-  const taken = [...landmarksFor(gen).filter((l) => !l.emerging), ...springsNear(form, mx, mz, SQUARE / 2)];
+  const taken = landmarksFor(gen).filter((l) => !l.emerging);
   if (gen.battle) taken.push(...rivalSites(gen));
   const sky = skyAt(gen);
   const free = (x, z) => {
@@ -126,7 +137,7 @@ function settle(gen, g, card) {
       const a = k * 2.399963, r = 9.5 * Math.sqrt(k), x = Math.round(card.x + Math.cos(a) * r), z = Math.round(card.z + Math.sin(a) * r);
       if (!free(x, z) || (woods && !woods.includes(BIOMES[gen.biomeIndexAt(x, z)]?.id))) continue;
       const y = levelAt(gen, x, z, half);
-      if (y != null) return new Place(card, x, z, y, design);
+      if (y != null && !springsNear(form, x, z, half + 7).length) return new Place(card, x, z, y, design);
     }
   }
   return null;
@@ -163,7 +174,7 @@ export function wildNear(gen, x, z, reach) {
   if (gen.shapes(x)) for (const w of springsNear(gen.shaped, x, z, reach)) if (!w.minor) out.push(w);
   // The widest is a city: no place's footprint leaves its square.
   for (let i = Math.floor((x - reach) / SQUARE); i <= Math.floor((x + reach) / SQUARE); i++) for (let j = Math.floor((z - reach) / SQUARE); j <= Math.floor((z + reach) / SQUARE); j++) {
-    const p = placeIn(gen, i, j);
+    const p = mayReach(gen, i, j, x, z, reach) ? placeIn(gen, i, j) : null;
     if (p && near(p)) out.push(p);
   }
   return out;

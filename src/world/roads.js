@@ -4,7 +4,7 @@ import { BIOMES } from '../config/biomes.js';
 import { landmarksFor } from './landmarks.js';
 import { CITY_HALF } from './kingdom.js';
 import { avenueTree, plantedTree } from './grounds.js';
-import { SQUARE, cardAt, cardsNear, placeIn } from './wildPlaces.js';
+import { SQUARE, cardAt, cardsNear, placeIn, strays } from './wildPlaces.js';
 
 /**
  * Old roads across the country (playtest, P9). Asked for directly: "have
@@ -108,6 +108,7 @@ function roadsRound(gen, x, z) {
     // A road runs between two squares that touch, corners too, so what crosses this one starts beside it.
     for (let a = i - 1; a <= i + 1; a++) for (let b = j - 1; b <= j + 1; b++) for (const [p, q] of AFTER) {
       if (Math.min(a, a + p) > i || Math.max(a, a + p) < i || Math.min(b, b + q) > j || Math.max(b, b + q) < j) continue;
+      if (!mayCross(gen, a, b, a + p, b + q, x0, z0, wide)) continue;
       const road = roadBetween(gen, a, b, a + p, b + q);
       if (!road || road.laid || !crosses(road.from, road.to, x0, z0, wide)) continue;
       road.laid = true;
@@ -121,6 +122,26 @@ function roadsRound(gen, x, z) {
 const PART = 64, BESIDE = 16;
 /** Half of the eight squares beside one: the other half count it as theirs. */
 const AFTER = [[1, 0], [0, 1], [1, 1], [1, -1]];
+
+/**
+ * Whether a road between the places of two squares can come into the square `wide`
+ * blocks across at x0, z0, wherever in their squares they stand: most cannot, and
+ * then neither place's ground is looked at.
+ */
+function mayCross(gen, ai, aj, bi, bj, x0, z0, wide) {
+  const a = cardAt(gen, ai, aj), b = cardAt(gen, bi, bj);
+  if (!a || !b) return false;
+  const ra = strays(a), rb = strays(b), w = wide / 2;
+  let from = 0, to = 1;
+  // Along the way from a (0) to b (1) the road is within ra to rb of the line between the middles.
+  for (const [p, q, mid] of [[ai, bi, x0 + w], [aj, bj, z0 + w]]) for (const side of [1, -1]) {
+    const at0 = ((p + 0.5) * SQUARE - mid) * side - ra - w, at1 = ((q + 0.5) * SQUARE - mid) * side - rb - w;
+    if (at0 > 0 && at1 > 0) return false;
+    if (at0 > 0) from = Math.max(from, at0 / (at0 - at1));
+    else if (at1 > 0) to = Math.min(to, at0 / (at0 - at1));
+  }
+  return from <= to;
+}
 
 /** The road between the places of two squares: { from, to, key, laid }, or null where there is none. */
 function roadBetween(gen, ai, aj, bi, bj) {

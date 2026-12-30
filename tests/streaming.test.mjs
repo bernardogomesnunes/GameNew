@@ -57,13 +57,14 @@ ok('nearest first', game.genQueue.every((c, i, a) => i === 0 || a[i - 1].d2 <= c
   townSite(world.gen, ...at); vaultOf(world.gen, ...at);
   ok('  and is kept', performance.now() - t0 < 1);
 }
-// LAND-7: so are the places, the springs and the roads of a new part of the map.
+// LAND-7: so are the places, the springs and the roads of a new part of the map. Roads are laid by parts of 64 blocks,
+// and a chunk asks for those its trees at the edge reach into as well.
 {
-  const x = pcx * 16 + 8, z = pcz * 16 + 8, look = () => { landmarksNear(world.gen, x, z, 60); roadAt(world.gen, x, z); world.gen.heightAt(x, z); };
+  const x = pcx * 16 + 8, z = pcz * 16 + 8, look = () => { landmarksNear(world.gen, x, z, 60); for (const a of [-11, 0, 11]) for (const b of [-11, 0, 11]) roadAt(world.gen, x + a, z + b); world.gen.heightAt(x, z); };
   t0 = performance.now();
   look();
   const lookMs = performance.now() - t0;
-  ok(`looking for the places and roads there takes under 40ms, once (${lookMs.toFixed(1)}ms)`, lookMs < 40);
+  ok(`looking for the places and roads there takes under 25ms, once (${lookMs.toFixed(1)}ms)`, lookMs < 25);
   t0 = performance.now();
   look();
   ok('  and is kept', performance.now() - t0 < 1);
