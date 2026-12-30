@@ -107,6 +107,9 @@ Generated from the current recipe registry by `node scripts/update-wiki.mjs`. Co
 | Strongbox → 1 Strongbox | 3 Iron Ingot, 1 Brick, 1 Gold Ingot | — | 5 | — |
 | Brass Door → 1 Brass Door | 3 Copper Ingot, 1 Iron Ingot, 1 Glass | — | 5 | — |
 | Fishing Rod → 1 Fishing Rod | 3 Oak Planks, 4 String, 1 Iron Ingot | — | 5 | — |
+| Bone Meal → 2 Bone Meal | 1 Fish Bone | — | 5 | — |
+| Bone Hook → 1 Bone Hook | 6 Fish Bone, 1 String | — | 5 | — |
+| Long Rod → 1 Long Rod | 4 Oak Planks, 6 String, 2 Iron Ingot, 2 Fish Glue | — | 6 | — |
 | Rope → 2 Rope | 4 String, 1 Hide | — | 11 | — |
 | Amber Block → 1 Amber Block | 4 Amber | — | 11 | — |
 | Amber → 4 Amber | 1 Amber Block | — | 11 | — |
@@ -581,6 +584,7 @@ Generated from the current recipe registry by `node scripts/update-wiki.mjs`. Co
 | Broccoli Stew → 1 Broccoli Stew | 1 Raw Meat, 1 Broccoli | — | 2 | — |
 | Cooked Meat → 2 Cooked Meat | 2 Raw Meat | — | 2 | — |
 | Grilled Fish → 2 Grilled Fish | 2 Raw Fish | — | 5 | — |
+| Fish Glue → 2 Fish Glue | 3 Fish Scale, 1 Fish Bone | — | 5 | — |
 | Fisherman's Stew → 1 Fisherman's Stew | 2 Raw Fish, 1 Potatoes, 1 Peppers, 1 Carrots | — | 5 | — |
 
 ### Magic Cauldron

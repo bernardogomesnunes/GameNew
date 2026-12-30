@@ -88,6 +88,8 @@ Current item reference, generated from the item registry by `node scripts/update
 | Basilisk Scale | From the Basilisk, a crowned beast out of legend deep in the Past's jungle — if you can bring it down | 100 | — |
 | Amber | Cut with an axe from the glowing lumps in the Past's jungle trunks. The dinosaurs in your camp's pen dig it up too | 100 | — |
 | Amber Log | A trunk in the Past's jungle with amber grown into it. An axe frees the amber | 100 | — |
+| Fish Bone | From every fish you land, more from a heavy one | 100 | — |
+| Fish Scale | From every fish you land, more from a heavy one | 100 | — |
 | Cotton | Picked from ripe cotton. Spin it into string at a Spinning Wheel | 500 | — |
 | Red Mushroom | Picked in oak and dark forests, or grown on a Red Mushy Log. Not to be eaten: dry it for building | 100 | — |
 | Lilac Mushroom | Picked in dark forests, or grown on a Lilac Mushy Log. Dry it at a Dehydrator | 100 | — |
@@ -289,6 +291,15 @@ Current item reference, generated from the item registry by `node scripts/update
 | Spyglass | Made at the workbench. Set it down up high and Place on it to look through | 1 | — |
 | Time Machine | Built at an engineering centre — set it down and Place on it to travel | 1 | — |
 | Amber Block | Four amber at a Workbench. It glows softly | 500 | — |
+| Fish Glue | Fish scales and bones boiled down in a Cauldron | 100 | — |
+| Bone Meal | Fish bones ground by hand | 100 | Place on a crop, a sapling or a fruit plant and it grows on |
+| The Duke, mounted | A giant fish, landed on a Bone Hook. Hang it on a wall | 100 | — |
+| Old Barrel, mounted | A giant fish, landed on a Bone Hook. Hang it on a wall | 100 | — |
+| The Grey Duchess, mounted | A giant fish, landed on a Bone Hook. Hang it on a wall | 100 | — |
+| King of the Weir, mounted | A giant fish, landed on a Bone Hook. Hang it on a wall | 100 | — |
+| The Red Tunny, mounted | A giant fish, landed on a Bone Hook. Hang it on a wall | 100 | — |
+| Stormback, mounted | A giant fish, landed on a Bone Hook. Hang it on a wall | 100 | — |
+| The Blind King, mounted | A giant fish, landed on a Bone Hook. Hang it on a wall | 100 | — |
 | Pavement | Paving slabs from the Future — cut at an engineering centre | 500 | — |
 | Asphalt | The Future's roads: gravel bound in coal tar | 500 | — |
 | Tinted Glass | The towers' blue glass, from the Future | 500 | — |
@@ -460,6 +471,8 @@ Current item reference, generated from the item registry by `node scripts/update
 | Storage Remote | Hold and tap or right click to browse this world’s stores from anywhere — reusable | 1 | — |
 | Rope | String and hide, twisted at a Workbench | 100 | Place on a wild dinosaur to rope it |
 | Fishing Rod | Planks, string and an iron hook, made at a Workbench | 1 | Tap water to cast. Tap when the float goes under, then hold to reel |
+| Bone Hook | Fish bones and string, carved at a Workbench | 1 | Keep it in your bag: fish bite sooner, and a giant takes nothing else |
+| Long Rod | Planks and string laid up with fish glue at a Workbench | 1 | Casts 19 blocks, and its line takes a third more |
 | Dinosaur Whistle | Carved from hide and string | 1 | Place to call your dinosaurs to follow — or to stay |
 | The God's Wand | Taken from a god's stash, in his cube | 1 | — |
 | Wizard's Wand | Given by the wizard on your first talk, or made at a workbench once his hut stands. Hold it and break to cast a bolt; it hits harder at higher Magic levels | 1 | — |

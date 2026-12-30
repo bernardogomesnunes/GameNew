@@ -2997,7 +2997,7 @@ body.touch #ctl-pad { display: flex; }
 .fish-page button.have { background: rgba(232, 194, 74, 0.18); border-color: rgba(232, 194, 74, 0.5); }
 .fish-page img { image-rendering: pixelated; max-width: 84px; height: auto; }
 .fish-page button:not(.have) img { filter: brightness(0); opacity: 0.45; }
-.fish-page .giant { grid-column: span 2; }
+.fish-page:has(.giant) { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
 .fish-page .giant img { max-width: 150px; }
 
 /* PAST-2: Slow Time, a cold edge round the picture while it lasts. */
