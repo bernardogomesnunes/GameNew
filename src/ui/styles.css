@@ -2954,6 +2954,33 @@ body.touch #ctl-pad { display: flex; }
   .tug-bar .counter-actions button { padding-top: 7px; padding-bottom: 7px; }
 }
 
+/* FISH-1: the bar while you fish. Its meters fill a square at a time. */
+.fish-bar .counter-say { margin: 0; font-size: 17px; font-weight: 700; text-align: center; }
+.fish-bar[data-kind="wait"] { display: flex; align-items: center; gap: 12px; width: min(420px, calc(100vw - 32px - var(--sal) - var(--sar))); }
+.fish-bar[data-kind="wait"][hidden] { display: none; }
+.fish-bar[data-kind="wait"] .counter-say { flex: 1; text-align: left; font-size: 15px; }
+.fish-bar.bucking { border-color: #c23a22; }
+.fish-bar.bucking .counter-say { color: #a52c16; }
+.fish-meter { position: relative; flex: 1; height: 16px; background: #3a2a1c; border: 2px solid var(--px-ink, #2b1d12); overflow: hidden; }
+.fish-meter i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: #3f9a8a; }
+.fish-meter b { position: absolute; top: 0; bottom: 0; background: #4d6b3a; }
+.fish-meter[data-tension] i { background: #e8c65a; }
+.fish-bar.tight .fish-meter[data-tension] i { background: #d2402c; }
+.fish-meter::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(5% - 2px), rgba(43, 29, 18, 0.75) calc(5% - 2px) 5%); }
+.fish-bar [data-reel] { touch-action: none; user-select: none; -webkit-user-select: none; }
+.fish-card { display: flex; align-items: center; gap: 14px; }
+.fish-card img { flex: 0 0 auto; image-rendering: pixelated; }
+.fish-card h3 { margin: 0 0 2px; font-size: 19px; }
+.fish-card p { margin: 0; font-size: 14px; line-height: 1.3; }
+.fish-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 8px 0; font-size: 15px; }
+.fish-facts b { font-size: 18px; }
+.fish-facts em { font-style: normal; font-weight: 700; padding: 1px 8px; background: var(--px-gold, #e8c65a); color: #2b1d12; }
+@media (max-height: 480px) {
+  .fish-bar { padding: 6px 10px; bottom: max(8px, var(--sab)); }
+  .fish-bar .tug-row { margin: 2px 0; }
+  .fish-bar .counter-actions { margin-top: 4px; }
+}
+
 /* PAST-2: Slow Time, a cold edge round the picture while it lasts. */
 body.slow-time #game-canvas-root::after { content: ''; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 90px 18px rgba(70, 110, 255, 0.5); }
 

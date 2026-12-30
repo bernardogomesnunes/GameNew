@@ -60,6 +60,7 @@ const ERA_MAP_RADIUS = 150;
  */
 const TOOL_HOTBAR_NOTES = {
   bucket: 'Break to scoop water',
+  fishing_rod: 'Tap water to cast',
   bucket_water: 'Place to pour it out',
   apple: 'Break to eat',
   vegetables: 'Break to eat',
@@ -87,6 +88,7 @@ const PLACE_ONLY = new Set(['Turn', 'Let go', 'Throw']);
 
 const TOOL_ACTION_LABELS = {
   bucket: ['Fill', 'Place'],
+  fishing_rod: ['Cast', 'Cast'],
   bucket_water: ['Break', 'Empty'],
   apple: ['Eat', 'Throw'],
   vegetables: ['Eat', 'Throw'],

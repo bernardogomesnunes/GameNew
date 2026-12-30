@@ -41,6 +41,7 @@ import { inPast } from '../world/past.js';
 import { Pads } from './Pads.js'; // PAST-2
 import { Movers } from './Movers.js';
 import { COAL_MAX, DRILLS_MAX, Drills } from './Drills.js';
+import { FishBook } from './Fishing.js';
 import { HandWork, isAxeItem, isPickaxeItem, QUARRY_ROUND, QUARRY_CRACKS, SWINGS, TREE_LOGS, prayerPays } from './HandWork.js'; // WORK-2
 import { TAVERN_MAX_GOLD, tavernUnlocked, lockedText } from '../config/tavern.js'; // MINI-16
 import { afterRound as dartsAfter } from '../games/dartsRules.js'; // MINI-16
@@ -198,6 +199,7 @@ export class DuiltGame {
     this.pads = new Pads(); // PAST-2: teleport pads, joined two by two
     this.movers = new Movers(); // UNDER-4: what each Mover pushes, and holds out
     this.drills = new Drills({ bus: this.bus }); // UNDER-7: Mining Drills set down in the world
+    this.fish = new FishBook(); // FISH-1: the kinds you have caught
     this.jars = new Jars(); // FOOD-5: placed Glass Jars, "x,y,z" -> { food, portions, used }
     this.shelves = new Shelves({ bus: this.bus }); // FOOD-6: Pantry Shelves, left half's "x,y,z" -> Shelf of 12 jars
     this.fruitPlants = new FruitPlants(); // FRUIT-4
@@ -3706,6 +3708,7 @@ export class DuiltGame {
       pads: this.pads.toJSON(), // PAST-2
       movers: this.movers.toJSON(), // UNDER-4
       drills: this.drills.toJSON(), // UNDER-7
+      fish: this.fish.toJSON(), // FISH-1
       jars: this.jars.toJSON(), // FOOD-5
       shelves: this.shelves.toJSON(), // FOOD-6
       herd: herdToJSON(this.herd),
@@ -3840,6 +3843,7 @@ export class DuiltGame {
     this.pads.loadJSON(data.pads);
     this.movers.loadJSON(data.movers);
     this.drills.loadJSON(data.drills);
+    this.fish.loadJSON(data.fish);
     this.jars.loadJSON(data.jars); // FOOD-5
     this.shelves.loadJSON(data.shelves); // FOOD-6
     // Plain records until Game's Mobs takes them in (Mobs.adopt) and gives

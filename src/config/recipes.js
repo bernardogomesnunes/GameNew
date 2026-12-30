@@ -306,6 +306,9 @@ export const RECIPES = [
     id: 'hoe', name: 'Stone Hoe', station: 'hand', age: 1, inputs: { wood: 2, stone: 2 }, output: { id: 'hoe', count: 1 },
     blurb: 'Tap turf or dirt with it to turn the soil, ready for seeds.',
   },
+  // FISH-1
+  { id: 'fishing_rod', name: 'Fishing Rod', station: 'workbench', age: 5, inputs: { planks: 3, string: 4, iron_ingot: 1 }, output: { id: 'fishing_rod', count: 1 },
+    blurb: 'Tap water to cast. Tap when the float goes under, hold to reel, and let go when the fish runs.' },
   // PAST-1
   {
     id: 'rope',
@@ -1982,6 +1985,11 @@ RECIPES.push(
   // (Age 1) to the Cauldron, so it first exists in Age 2. 60 s, half a stew.
   { id: 'cauldron_cooked_meat', name: 'Cooked Meat', station: 'cauldron', age: 2, inputs: { raw_meat: 2 }, output: { id: 'cooked_meat', count: 2 }, seconds: 60,
     blurb: 'Raw meat cooked in the pot.' },
+  // FISH-1
+  { id: 'cooked_fish', name: 'Grilled Fish', station: 'cauldron', age: 5, inputs: { raw_fish: 2 }, output: { id: 'cooked_fish', count: 2 }, seconds: 60,
+    blurb: 'Raw fish cooked in the pot.' },
+  { id: 'fishermans_stew', name: "Fisherman's Stew", station: 'cauldron', age: 5, inputs: { raw_fish: 2, potato: 1, pepper: 1, vegetables: 1 }, output: { id: 'fishermans_stew', count: 1 }, seconds: 180,
+    blurb: 'Fish, potato, pepper and carrot in one pot, the way the coast makes it.' },
 );
 // --- end PLAY-14..21 ---
 

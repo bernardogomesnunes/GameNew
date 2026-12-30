@@ -28,8 +28,8 @@ import { swings } from '../Game.js';
  * breakBlock, they change how it behaves — see TOOL_EFFECTIVENESS.
  */
 // Any food not listed eats on Break and throws on Place — see foodOverride.
-const BREAK_OVERRIDE = { bucket: 'fillBucket', apple: 'eatSelected', vegetables: 'eatSelected', grape: 'eatSelected', raspberry: 'eatSelected', passion_fruit: 'eatSelected', holy_water: 'drinkSelected', beer: 'drinkSelected', kombucha: 'drinkSelected', coffee: 'drinkSelected', sky_milk: 'drinkSelected', war_horn: 'blowHorn', bow: 'shootBow', god_wand: 'useWand', wizard_wand: 'castWand', ...Object.fromEntries(ALL_POTIONS.map((p) => [`potion_${p.id}`, 'drinkSelected'])), carpentry_chisel: 'chiselBlock' };
-const PLACE_OVERRIDE = { bucket_water: 'emptyBucket', apple: 'throwSelected', vegetables: 'throwSelected', grape: 'throwSelected', raspberry: 'throwSelected', passion_fruit: 'throwSelected', coffee_beans: 'throwSelected', compost: 'compostSelected', locomotive: 'setDownTrain', rail_car: 'railCarHint', god_wand: 'wandPlace', helix: 'setDownMachine', mining_drill: 'setDownDrill', flying_machine: 'wearSelected', dino_whistle: 'blowWhistle', rope: 'ropeHint', hoe: 'tillSoil' };
+const BREAK_OVERRIDE = { bucket: 'fillBucket', fishing_rod: 'useRod', apple: 'eatSelected', vegetables: 'eatSelected', grape: 'eatSelected', raspberry: 'eatSelected', passion_fruit: 'eatSelected', holy_water: 'drinkSelected', beer: 'drinkSelected', kombucha: 'drinkSelected', coffee: 'drinkSelected', sky_milk: 'drinkSelected', war_horn: 'blowHorn', bow: 'shootBow', god_wand: 'useWand', wizard_wand: 'castWand', ...Object.fromEntries(ALL_POTIONS.map((p) => [`potion_${p.id}`, 'drinkSelected'])), carpentry_chisel: 'chiselBlock' };
+const PLACE_OVERRIDE = { bucket_water: 'emptyBucket', fishing_rod: 'useRod', apple: 'throwSelected', vegetables: 'throwSelected', grape: 'throwSelected', raspberry: 'throwSelected', passion_fruit: 'throwSelected', coffee_beans: 'throwSelected', compost: 'compostSelected', locomotive: 'setDownTrain', rail_car: 'railCarHint', god_wand: 'wandPlace', helix: 'setDownMachine', mining_drill: 'setDownDrill', flying_machine: 'wearSelected', dino_whistle: 'blowWhistle', rope: 'ropeHint', hoe: 'tillSoil' };
 
 export function wireInput() {
   const canvas = this.renderer.domElement;
@@ -198,7 +198,7 @@ export function toggleFullscreen() {
 }
 
 export function primaryAction() {
-  if (this.sleeping || this.tug || this.armsBusy?.()) return;
+  if (this.sleeping || this.tug || this.fishing || this.armsBusy?.()) return;
   this.avatarView?.strike();
   this.handView?.strike();
   if (this.moving) return void this.cancelMove();
@@ -230,7 +230,7 @@ export function primaryAction() {
  * to eat, a bucket to fill. Returns 'place' or 'break'.
  */
 export function tapAction(at = null) {
-  if (this.sleeping || this.tug) return;
+  if (this.sleeping || this.tug || this.fishing) return;
   if (this.moving) { this.secondaryAction(); return 'place'; }
   const breaks = () => { this.primaryAction(); return 'break'; };
   const places = () => { this.secondaryAction(); return 'place'; };
@@ -287,7 +287,7 @@ export function tapAction(at = null) {
 }
 
 export function secondaryAction() {
-  if (this.sleeping || this.tug) return;
+  if (this.sleeping || this.tug || this.fishing) return;
   this.avatarView?.strike();
   this.handView?.strike();
   // The held remote uses this world's existing shelves, wherever you aim.

@@ -137,6 +137,7 @@ import { RainView } from './render/RainView.js';
 import * as GameEvents from './game/GameEvents.js';
 import * as GameSkyPath from './game/GameSkyPath.js';
 import * as GameCamp from './game/GameCamp.js';
+import { miniGames } from './game/miniGames.js';
 import * as GameDeep from './game/GameDeep.js'; // UNDER-1
 import * as GameTown from './game/GameTown.js';
 import * as GameVault from './game/GameVault.js';
@@ -949,6 +950,12 @@ export class Game {
   tickTug(...args) { return GameCamp.tickTug.apply(this, args); }
   tickLed(...args) { return GameCamp.tickLed.apply(this, args); }
   amberNear(...args) { return GameCamp.amberNear.apply(this, args); }
+  // FISH-1 (game/GameFishing.js): it comes with the mini games, after the title screen.
+  get fishing() { return !!this.fisher?.active; }
+  useRod() {
+    const games = miniGames(this, () => { this.useRod(); return false; });
+    if (games && this.duilt) (this.fisher ??= new games.Fisher(this)).cast();
+  }
   // UNDER-7 (game/GameDrill.js)
   setDownDrill(...args) { return GameDrill.setDownDrill.apply(this, args); }
   drillRefused(...args) { return GameDrill.drillRefused.apply(this, args); }
@@ -1644,7 +1651,7 @@ export class Game {
     this.terrainWorker = null;
     if (!this.duilt) return;
     this.duilt.territory.dispose();
-    this.tug = null; this.led = null; this.tugBar?.hide(); this.ropeView?.hide();
+    this.tug = null; this.led = null; this.tugBar?.hide(); this.ropeView?.hide(); this.fisher?.drop();
     this.duilt = null;
   }
 
@@ -4649,6 +4656,7 @@ export class Game {
       PLANT_WIND.value = WIND.value = performance.now() / 1000;
       this.tickPads(dt); // PAST-2
       this.tickSize(dt);
+      this.fisher?.tick(dt); // FISH-1
       this.tickCamp(dt); // PAST-1: before the animals move, so the roped one goes where the rope says
       this.mobs.tick(dt * this.worldPace(), this.player.position, { lure: isLuring(this.selectedItemId, this.selectedBlockId), look: { x: -Math.sin(this.player.yaw), z: -Math.cos(this.player.yaw) } });
       this.tamePens();
@@ -5086,7 +5094,7 @@ export class Game {
     }
 
     // PAST-1: the tug has its own bar to say what to do.
-    if (this.tug) { this.hoverBox.visible = false; return void this.ui?.setBuildingHint(null); }
+    if (this.tug || this.fishing) { this.hoverBox.visible = false; return void this.ui?.setBuildingHint(null); }
 
     if (this.selectedItemId === 'storage_remote' && !this.armed) {
       this.hoverBox.visible = false;
