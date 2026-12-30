@@ -8,9 +8,10 @@
  * Only ever looked for round a trunk block that has just gone, so a hedge
  * you built from leaves, with no tree to lose, stays a hedge.
  */
+import { LEAF_IDS, TRUNK_IDS } from '../config/wildLand.js';
 
-export const LOGS = new Set([4, 41, 43, 632]);
-export const LEAVES = new Set([5, 42, 44, 517]);
+export const LOGS = new Set(TRUNK_IDS);
+export const LEAVES = new Set(LEAF_IDS);
 /**
  * How far a leaf can be from wood, counted through leaves, and still hold on.
  * Generous on purpose: a giant's crown (ChunkGen.plantGiant) runs a dozen

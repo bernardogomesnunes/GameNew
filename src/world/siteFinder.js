@@ -1,4 +1,4 @@
-import { AIR, BLOCKS } from '../config/blocks.js';
+import { AIR, BLOCKS, isClear } from '../config/blocks.js';
 
 /**
  * Finding places in the world that satisfy a description.
@@ -44,7 +44,7 @@ export function footing(world, x, z) {
 export function headroom(world, x, z, want) {
   const { y } = footing(world, x, z);
   for (let i = 0; i < want; i++) {
-    if (!world.inBounds(x, y + i, z) || world.getBlock(x, y + i, z) !== AIR) return i;
+    if (!world.inBounds(x, y + i, z) || !isClear(world.getBlock(x, y + i, z))) return i;
   }
   return want;
 }
@@ -89,7 +89,7 @@ export function outlook(world, x, z, { at = 1, range = 14 } = {}) {
     for (let k = 1; k <= range; k++) {
       const px = Math.floor(x + 0.5 + dir[0] * k);
       const pz = Math.floor(z + 0.5 + dir[1] * k);
-      if (!world.inBounds(px, eye, pz) || world.getBlock(px, eye, pz) !== AIR) break;
+      if (!world.inBounds(px, eye, pz) || !isClear(world.getBlock(px, eye, pz))) break;
       run = k;
     }
     open += run;

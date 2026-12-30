@@ -148,7 +148,7 @@ const CITY_AT = [480, 1050];
 const TRIBES = 3;
 const TRIBE_AT = [380, 950];
 /** The country a tribe would choose, best first. */
-const GROVES = ['giantGrove', 'forestOak', 'forestDark', 'forestBirch'];
+const GROVES = ['giantGrove', 'sintra', 'forestOak', 'forestDark', 'forestBirch'];
 
 /**
  * A level spot for a tribe near (x, z), in the best woods within reach: a
@@ -259,7 +259,8 @@ export function stampLandmarks(gen, chunk, chunkSize) {
       if (lx < 0 || lz < 0 || lx >= chunkSize || lz >= chunkSize || y < 0 || y >= chunk.height) return;
       chunk.set(lx, y, lz, id);
     };
-    for (let x = lm.x - lm.half; x <= lm.x + lm.half; x++) {
+    // In the land of the big countries its ground is laid already (world/grounds.js).
+    if (!gen.wild || lm.emerging) for (let x = lm.x - lm.half; x <= lm.x + lm.half; x++) {
       for (let z = lm.z - lm.half; z <= lm.z + lm.half; z++) {
         const lx = x - ox, lz = z - oz;
         if (lx < 0 || lz < 0 || lx >= chunkSize || lz >= chunkSize) continue;

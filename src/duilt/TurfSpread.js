@@ -12,6 +12,8 @@
  * Game days are the world's own clock (DuiltGame.days), as for saplings.
  */
 
+import { isClear } from '../config/blocks.js';
+
 export const GRASS = 1, DIRT = 2;
 export const MIN_DAYS = 5, MAX_DAYS = 50;
 const AIR = 0;
@@ -25,7 +27,7 @@ export class TurfSpread {
   /** Dirt here could take turf now: open above, with turf beside it. */
   canTake(world, x, y, z) {
     if (world.getBlock(x, y, z) !== DIRT) return false;
-    if (world.getBlock(x, y + 1, z) !== AIR) return false;
+    if (!isClear(world.getBlock(x, y + 1, z))) return false;
     for (let dy = -1; dy <= 1; dy++) {
       for (let dx = -1; dx <= 1; dx++) {
         for (let dz = -1; dz <= 1; dz++) {

@@ -44,7 +44,7 @@ import { COAL_MAX, DRILLS_MAX, Drills } from './Drills.js';
 import { HandWork, isAxeItem, isPickaxeItem, QUARRY_ROUND, QUARRY_CRACKS, SWINGS, TREE_LOGS, prayerPays } from './HandWork.js'; // WORK-2
 import { TAVERN_MAX_GOLD, tavernUnlocked, lockedText } from '../config/tavern.js'; // MINI-16
 import { afterRound as dartsAfter } from '../games/dartsRules.js'; // MINI-16
-import { AIR, BLOCKS_BY_ID, isFluid, doorPart, stationOf, JAR_BLOCK, SHELF, AMBER_LOG, STRONGBOX } from '../config/blocks.js';
+import { AIR, BLOCKS_BY_ID, isClear, isFluid, doorPart, stationOf, JAR_BLOCK, SHELF, AMBER_LOG, STRONGBOX } from '../config/blocks.js';
 import { WEAR_SLOTS, HIT_CAUSES, DODGE_CAUSES, FOE_CAUSES, throughArmour } from '../config/armour.js';
 import { AgeEvents, billFor } from './AgeEvents.js';
 import { DEFAULT_DIFFICULTY, difficulty } from '../config/difficulty.js';
@@ -2412,7 +2412,7 @@ export class DuiltGame {
     const r = s.region, w = this.world;
     const cx = (r.minX + r.maxX) / 2, cz = (r.minZ + r.maxZ) / 2;
     const shape = (id) => BLOCKS_BY_ID.get(id)?.shape;
-    const free = (id) => id === AIR || shape(id) === 'rug';
+    const free = (id) => isClear(id) || shape(id) === 'rug';
     const ground = (id) => id !== AIR && id !== 11 && id !== 45 && !shape(id);
     const roofed = (x, y, z) => {
       for (let dy = 2; dy <= 6; dy++) if (w.getBlock(x, y + dy, z) !== AIR) return true;
@@ -3562,7 +3562,7 @@ export class DuiltGame {
 
   /** WAND-2: puts back any training target that has been broken, while a quest wants them. */
   placeTargets() {
-    for (const t of this.magic.targets) if (this.world.getBlock(t.x, t.y, t.z) === 0) this.world.setBlock(t.x, t.y, t.z, MAGIC_TARGET);
+    for (const t of this.magic.targets) if (isClear(this.world.getBlock(t.x, t.y, t.z))) this.world.setBlock(t.x, t.y, t.z, MAGIC_TARGET);
   }
 
   /** Whether a drink's boost is going: 'haste', 'strength' or 'speed'. */
@@ -3945,7 +3945,7 @@ export { ITEMS_BY_ID };
 export function wizardSpots(world, r) {
   const cx = (r.minX + r.maxX) / 2 + 0.5, cz = (r.minZ + r.maxZ) / 2 + 0.5;
   const inside = { x: cx, y: r.minY + 1, z: cz };
-  const open = (x, y, z) => world.getBlock(x, y, z) === 0 && world.getBlock(x, y + 1, z) === 0;
+  const open = (x, y, z) => isClear(world.getBlock(x, y, z)) && isClear(world.getBlock(x, y + 1, z));
   for (let x = r.minX; x <= r.maxX; x++) for (let y = r.minY; y <= r.maxY; y++) for (let z = r.minZ; z <= r.maxZ; z++) {
     const b = world.getBlock(x, y, z);
     if (b < 69 || b > 84) continue;
@@ -3969,7 +3969,7 @@ export function targetSpots(world, door, region) {
   for (const side of [-3, 0, 3]) {
     const x = Math.floor(door.x + ox * 5 - oz * side), z = Math.floor(door.z + oz * 5 + ox * side);
     for (let y = Math.floor(door.y) + 3; y >= Math.floor(door.y) - 4; y--) {
-      if (world.getBlock(x, y, z) === 0 && world.getBlock(x, y - 1, z) !== 0) { out.push({ x, y, z }); break; }
+      if (isClear(world.getBlock(x, y, z)) && !isClear(world.getBlock(x, y - 1, z))) { out.push({ x, y, z }); break; }
     }
   }
   return out;

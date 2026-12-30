@@ -137,7 +137,7 @@ export function foeAhead(reach = AHEAD) {
   const eye = this.player.eyePosition();
   for (const f of near) {
     const dx = f.foe.x - eye.x, dy = f.foe.y + 1.1 - eye.y, dz = f.foe.z - eye.z, d = Math.hypot(dx, dy, dz) || 1;
-    if (!castVoxelRay(this.world, eye, { x: dx / d, y: dy / d, z: dz / d }, d - 0.3)) return f;
+    if (!castVoxelRay(this.world, eye, { x: dx / d, y: dy / d, z: dz / d }, d - 0.3, { plants: false })) return f;
   }
   return null;
 }

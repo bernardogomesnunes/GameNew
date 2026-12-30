@@ -1563,7 +1563,7 @@ export function catapultTarget(from) {
   // looking out over it shouldn't count as aiming at it.
   const skip = Math.hypot(from.x - eye.x, from.z - eye.z) + 1;
   const start = { x: eye.x + dir.x * skip, y: eye.y + dir.y * skip, z: eye.z + dir.z * skip };
-  const hit = castVoxelRay(this.world, start, dir, MAX_RANGE * 1.5);
+  const hit = castVoxelRay(this.world, start, dir, MAX_RANGE * 1.5, { plants: false });
   const flat = Math.hypot(dir.x, dir.z) || 1;
   const fx = dir.x / flat, fz = dir.z / flat;
   let t = hit

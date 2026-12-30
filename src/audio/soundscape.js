@@ -137,6 +137,10 @@ export const BIOME_LIFE = {
   wetland: { wind: 0.35, birds: 0.6, crickets: 0.7, owls: 0.4, frogs: 1 },
   mountains1: { wind: 0.75, birds: 0.3, crickets: 0.2, owls: 0.2 },
   mountains2: { wind: 0.8, birds: 0.25, crickets: 0.15, owls: 0.2 },
+  alentejo: { wind: 0.5, birds: 0.5, crickets: 1, owls: 0.4 },
+  sintra: { wind: 0.25, birds: 0.8, crickets: 0.5, owls: 1 },
+  minho: { wind: 0.35, birds: 1, crickets: 0.7, owls: 0.6 },
+  algarve: { wind: 0.55, birds: 0.5, crickets: 0.9, owls: 0.2 },
   ocean: { wind: 0.6, birds: 0.1, crickets: 0, owls: 0, sea: 0.8 },
 };
 

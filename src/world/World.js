@@ -28,6 +28,8 @@ for (const s of ['lever_floor', 'lever_wall']) NO_COLLISION_SHAPES.add(s);
 for (const s of ['mushroom_red', 'mushroom_lilac', 'mushroom_pale']) NO_COLLISION_SHAPES.add(s);
 // Taller than its cell: a fence, or a shut gate, stops you at a block and a
 // half — past jumping, and past anything an animal can step.
+// LAND-2: wild plants.
+NO_COLLISION_SHAPES.add('plant');
 const FENCE_HEIGHT = 1.5;
 /**
  * Blocks something keeps track of wherever they are: 1 casts light, 2 smokes

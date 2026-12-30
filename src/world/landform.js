@@ -1,5 +1,6 @@
 import { createNoise2D } from 'simplex-noise';
 import { mountainRangeAt } from './mountainRanges.js';
+import { Countries } from './countries.js';
 
 /**
  * Land shaped by its water (LAND-1).
@@ -15,9 +16,12 @@ import { mountainRangeAt } from './mountainRanges.js';
  * Everything is worked out from the seed and the column asked about, so any
  * chunk, worker or far view gets the same answer.
  *
- * A world keeps the land it was made with: `land` in its save, 0 for the old one.
+ * A world keeps the land it was made with: `land` in its save, 0 for the old one,
+ * 1 for the first with real rivers, 2 for the big countries (world/countries.js).
  */
-export const LAND = 1;
+export const LAND = 2;
+/** The first land with the big countries. */
+export const COUNTRIES = 2;
 
 /** How far apart the points that rivers run between are, in blocks. */
 const CELL = 118;
@@ -64,7 +68,7 @@ const ROW = CELL * 0.87;
 
 export class Landform {
   /** @param biomes the BiomeMap, for where the start and the mountains are */
-  constructor(seed, biomes) {
+  constructor(seed, biomes, land = LAND) {
     this.seed = seed | 0;
     this.map = biomes;
     const field = (n) => createNoise2D(stream(this.seed + 31000 + n * 97));
@@ -77,6 +81,8 @@ export class Landform {
     const lean = roll(this.seed, 7, 0x3c11) * Math.PI * 2;
     this.leanX = Math.cos(lean) * 0.02;
     this.leanZ = Math.sin(lean) * 0.02;
+    /** The big countries, or null in a world from before them. */
+    this.countries = land >= COUNTRIES ? new Countries(seed, (x, z) => this.height0(x, z)) : null;
     this.keptX = new Int32Array(KEEP * KEEP);
     this.keptZ = new Int32Array(KEEP * KEEP);
     this.keptH = new Int16Array(KEEP * KEEP);
@@ -99,10 +105,16 @@ export class Landform {
 
   /** How high the country lies here, smooth: what the water runs down. */
   lie(x, z) {
-    const c = this.country(x * 0.00095, z * 0.00095) * 0.72 + this.country(x * 0.0023 + 50, z * 0.0023) * 0.28;
-    const high = c < -0.42 ? 97 - 22 * ease((-0.42 - c) / 0.25) : 97 + 42 * Math.pow((c + 0.42) / 1.42, 0.95);
+    let high = this.height0(x, z);
+    if (this.countries) high = this.countries.lie(x, z, high);
     const far = ease((Math.hypot(x, z) - HOME_LEVEL) / (HOME_FADE - HOME_LEVEL));
     return far >= 1 ? high : mix(HOME_HIGH + x * this.leanX + z * this.leanZ, high, far);
+  }
+
+  /** The same before the start and the countries have their say. */
+  height0(x, z) {
+    const c = this.country(x * 0.00095, z * 0.00095) * 0.72 + this.country(x * 0.0023 + 50, z * 0.0023) * 0.28;
+    return c < -0.42 ? 97 - 22 * ease((-0.42 - c) / 0.25) : 97 + 42 * Math.pow((c + 0.42) / 1.42, 0.95);
   }
 
   /** What the mountains add on top of country `low` high. None out at sea. */
@@ -114,7 +126,8 @@ export class Landform {
   /** 0 on open plains to 1 in broken hills. None round the start. */
   broken(x, z) {
     const far = ease((Math.hypot(x, z) - 90) / 130);
-    return far && ease((this.rough(x * 0.0016, z * 0.0016) + 0.35) / 0.9) * far;
+    const rough = far && ease((this.rough(x * 0.0016, z * 0.0016) + 0.35) / 0.9) * far;
+    return this.countries && far ? this.countries.shape(x, z).broken * (0.45 * far + 0.55 * rough) : rough;
   }
 
   // ---- where the water runs --------------------------------------------------
@@ -320,34 +333,53 @@ export class Landform {
   isShore(x, z) { return this.keptKind[this.at(x, z)] === SHORE_KIND; }
 
   work(x, z, k) {
-    const broken = this.broken(x, z), wob = this.fine(x * 0.03, z * 0.03);
+    const c = this.countries?.shape(x, z) ?? null, broken = this.broken(x, z), wob = this.fine(x * 0.03, z * 0.03);
     let land = this.lie(x, z);
     const swell = this.hill(x * 0.0065, z * 0.0065) * 0.7 + this.hill(x * 0.017, z * 0.017) * 0.3;
     land += (2 + 24 * broken) * (swell * 0.5 + 0.35);
+    const out = c && ease((Math.hypot(x, z) - 90) / 130);
+    // The long swells of open country.
+    if (c) land += c.roll * out * this.hill(x * 0.0043 + 200, z * 0.0043);
     // Tablelands: in places the hills are cut into level steps, the lowest just over the sea. The cliff between
     // two is a slope wherever a second field says so, which is the way up.
     if (broken > 0.05) {
       const shelf = ease((this.shelf(x * 0.0021, z * 0.0021) - 0.15) / 0.25) * ease(broken * 3);
-      if (shelf > 0) {
+      if (shelf > 0 && !(c && c.terrace > 0.5)) {
         const S = 9, q = (land - 4) / S, whole = Math.floor(q), way = ease((this.fine(x * 0.012 + 70, z * 0.012) - 0.1) / 0.25);
         const wall = mix(0.28, 1, way);
         land = mix(land, (whole + ease((q - whole - (1 - wall)) / wall)) * S + 4, shelf);
       }
     }
+    // Minho's fields: steps of 3 with a wall to hold each, and ramps between them (ChunkGen lays the walls).
+    const step = c ? ease(c.terrace * 1.6 - 0.4) * out * ease((this.shelf(x * 0.004 + 90, z * 0.004) + 0.55) / 0.3) : 0;
+    if (step > 0) {
+      const S = 3, q = land / S + this.fine(x * 0.02 + 40, z * 0.02) * 0.35, whole = Math.floor(q);
+      const wall = mix(0.1, 1, ease((this.fine(x * 0.015 + 170, z * 0.015) - 0.25) / 0.2));
+      land = mix(land, (whole + ease((q - whole - (1 - wall)) / wall)) * S, step);
+    }
     const up = this.raise(this.map.weigh(x, z).massif, land);
     // The coast: the ground drops away on both sides of the sea's edge, so there
     // is a beach and then deep water. In broken country the drop is a cliff.
+    // Algarve's coves and headlands.
+    if (c && c.algarve > 0.2 && land > SEA - 22 && land < SEA + 22) land += 10 * c.algarve * out * (this.fine(x * 0.017 + 300, z * 0.017) + 0.4 * this.fine(x * 0.05 + 300, z * 0.05)) * (1 - Math.abs(land - SEA) / 22);
     const off = land - SEA;
-    let sandy = false;
+    let sandy = false, stack = 0;
     if (off > -30 && off < 30) {
-      const cliff = ease((broken - 0.35) / 0.25) * ease((this.shelf(x * 0.006 + 40, z * 0.006) + 0.3) / 0.35);
-      const lift = mix(3.5, 11, cliff), wide = mix(0.8, 0.4, cliff), fades = mix(6, 11, cliff);
+      const cliff = c ? ease((c.cliff * 1.5 - 0.55 + 0.75 * this.shelf(x * 0.007 + 40, z * 0.007)) / 0.35) * out
+        : ease((broken - 0.35) / 0.25) * ease((this.shelf(x * 0.006 + 40, z * 0.006) + 0.3) / 0.35);
+      // Stacks: pieces of Algarve's cliff the sea has cut off.
+      if (c && c.algarve > 0.5 && off < -2.5 && off > -11 && cliff > 0.4) {
+        const n = this.fine(x * 0.052 + 500, z * 0.052);
+        if (n > 0.7) stack = SEA + 4 + Math.min(9, (n - 0.7) * 70) + 4 * this.fine(x * 0.02 + 600, z * 0.02);
+      }
+      const lift = mix(3.5, c ? 11 + 4 * c.algarve : 11, cliff), wide = mix(0.8, 0.4, cliff), fades = mix(6, 11, cliff);
       land += lift * Math.tanh(off / wide) * Math.exp(-(off * off) / (fades * fades));
       sandy = cliff < 0.5;
     }
     // Grain, so a gentle slope goes up in wandering edges rather than even terraces.
     const grain = this.fine(x * 0.043, z * 0.043) * (0.75 + 1.3 * broken) + this.fine(x * 0.11 + 9, z * 0.11) * 0.25;
-    land += up + grain * Math.min(1, Math.abs(off) / 3);
+    land += up + grain * Math.min(1, Math.abs(off) / 3) * (1 - 0.9 * step) * (c ? c.grain : 1);
+    if (stack) land = Math.max(land, stack);
 
     // The rivers and lakes in reach cut their valleys: `cut` is how much of the
     // land is theirs, `floor` how high the valley's floor lies.

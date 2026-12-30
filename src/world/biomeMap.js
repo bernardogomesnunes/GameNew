@@ -3,6 +3,7 @@ import { inFuture } from './future.js';
 import { createNoise2D } from 'simplex-noise';
 import { BIOMES, BIOME_INDEX, HOME_BIOME } from '../config/biomes.js';
 import { mountainRangeAt } from './mountainRanges.js';
+import { wildBiome } from './wildGen.js';
 
 /**
  * Which biome is where, and how much of it.
@@ -30,9 +31,9 @@ const FREQ_DETAIL = 0.0091;
 // Mountain geography comes from the connected ridge landform. Climate chooses
 // the lowland foundation; ridge relief decides mountain surfaces afterwards.
 
-/** How many of the biomes are ever ground: the sky's (`era: 'sky'`, world/skyPlains.js) come last in the list and are never asked about here. */
-const GROUND = BIOMES.filter((b) => b.era !== 'sky').length;
-const ERAS = BIOMES.map((b) => b.era ?? null);
+const GROUND = BIOMES.length;
+/** Whose time a biome is of. The sky's (world/skyPlains.js) and the big countries' (world/countries.js) are never found by climate. */
+const ERAS = BIOMES.map((b) => b.era ?? (b.country ? 'country' : null));
 const OCEAN = BIOME_INDEX.get('ocean');
 
 /** Same generator the terrain uses, so one seed decides a whole world. */
@@ -175,6 +176,12 @@ export class BiomeMap {
     const past = inPast(x, this.centreX ?? 0);
     const era = past ? 'past' : inFuture(x, this.centreX ?? 0) ? 'future' : null;
     const massif = era ? null : mountainRangeAt(this, x, z, this.shaped ? 0.5 : wet);
+    // The big countries say whose ground this is; the height is the landform's (LAND-2).
+    if (!era && this.shaped?.countries) {
+      const index = wildBiome(this, x, z, massif), weights = new Array(GROUND).fill(0);
+      weights[index] = 1;
+      return { weights, terrainWeights: weights, index, temp, wet, massif };
+    }
     const weights = new Array(GROUND);
     let total = 0;
     let best = 0, bestW = -1;

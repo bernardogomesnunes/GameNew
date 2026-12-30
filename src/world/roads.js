@@ -2,6 +2,7 @@ import { hash01 } from './ChunkGen.js';
 import { BIOMES } from '../config/biomes.js';
 import { landmarksFor } from './landmarks.js';
 import { CITY_HALF } from './kingdom.js';
+import { avenueTree, plantedTree } from './grounds.js';
 
 /**
  * Old roads across the country (playtest, P9). Asked for directly: "have
@@ -38,6 +39,9 @@ export function roadsFor(gen) {
   if (gen.roadCache) return gen.roadCache;
   const cells = new Map();
   gen.roadCache = cells;
+  /** LAND-2: the trees along the roads, by column, and where each road ends at each place. */
+  gen.roadTrees = new Map();
+  gen.roadEnds = new Map();
 
   const home = { kind: 'home', x: gen.biomes?.centreX ?? 0, z: gen.biomes?.centreZ ?? 0, half: HOME_CLEAR - 2 };
   // The Stone Kingdom's road comes to its gate, in the south wall: a
@@ -53,7 +57,21 @@ export function roadsFor(gen) {
   }
   const city = nodes.find((n) => n.city)?.city;
   for (const [a, b] of spanningTree(nodes)) lay(gen, cells, a, b, city);
+  if (gen.wild) for (const [key, t] of gen.roadTrees) if (NEXT_TO.some(([a, b]) => cells.has(`${t.x + a},${t.z + b}`))) gen.roadTrees.delete(key);
   return cells;
+}
+const NEXT_TO = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]];
+
+/** The tree somebody planted by a road on this column, or null (LAND-2). */
+export function roadTreeAt(gen, x, z) {
+  roadsFor(gen);
+  return gen.roadTrees.get(x * 65536 + z)?.tree ?? null;
+}
+
+/** Where the roads to a place stop, just short of it: [{ x, z }] (LAND-2, world/grounds.js). */
+export function roadArrivals(gen, place) {
+  roadsFor(gen);
+  return gen.roadEnds.get(place) ?? [];
 }
 
 /** The road at (x, z): 'crown', 'verge' or null. */
@@ -109,6 +127,7 @@ function lay(gen, cells, a, b, city = null) {
   // The road to the Stone Kingdom's gate is always laid, rough or not:
   // there's always a way to the King.
   if (rough / path.length > TOO_ROUGH && a.kind !== 'gate' && b.kind !== 'gate') return;
+  if (gen.wild) line(gen, cells, a, b, path, px, pz, ux, uz);
   for (const [cx, cz] of path) {
     for (let w = -1; w <= 1; w++) {
       const x = Math.round(cx + px * w), z = Math.round(cz + pz * w);
@@ -120,6 +139,30 @@ function lay(gen, cells, a, b, city = null) {
   }
 }
 
+/** Rows of trees along the first and last AVENUE blocks of a road, and where it ends (LAND-2). */
+const AVENUE = 62;
+function line(gen, cells, a, b, path, px, pz, ux, uz) {
+  for (const [place, end, step] of [[a, 0, 1], [b, path.length - 1, -1]]) {
+    if (place.kind === 'home') {
+      // A trail trodden on from the road to the edge of your land.
+      for (let k = 1; k < 24; k++) {
+        const x = Math.round(path[0][0] - ux * k + 1.5 * Math.sin(k * 0.35) * px), z = Math.round(path[0][1] - uz * k + 1.5 * Math.sin(k * 0.35) * pz);
+        if (!gen.waterLevelAt(x, z) && !cells.has(`${x},${z}`)) cells.set(`${x},${z}`, 'trail');
+      }
+      continue;
+    }
+    if (!gen.roadEnds.has(place)) gen.roadEnds.set(place, []);
+    gen.roadEnds.get(place).push({ x: Math.round(path[end][0]), z: Math.round(path[end][1]) });
+    for (let k = 3; k < Math.min(AVENUE, path.length / 2); k += 8) for (const side of [-1, 1]) {
+      const [cx, cz] = path[end + step * k];
+      if (hash01(Math.round(cx) * side, Math.round(cz), gen.seed ^ 0x70c1) < 0.18) continue;
+      const x = Math.round(cx + px * side * 4), z = Math.round(cz + pz * side * 4);
+      if (gen.waterLevelAt(x, z) || gen.bareAt(x, z)) continue;
+      gen.roadTrees.set(x * 65536 + z, { x, z, tree: plantedTree(gen, x, z, avenueTree(gen, x, z, place.kind), gen.heightAt(x, z)) });
+    }
+  }
+}
+
 /**
  * What a road cell is laid with, worn as an old road is: mostly stone,
  * some of it gone to gravel, and here and there nothing left but grass
@@ -127,6 +170,7 @@ function lay(gen, cells, a, b, city = null) {
  */
 export function roadBlock(kind, x, z, seed, { calcada, cobble, gravel }) {
   const r = hash01(x * 3 + 1, z * 5 + 2, seed ^ 0x70b1);
+  if (kind === 'trail') return r < 0.3 ? null : r < 0.5 ? gravel : 2;
   if (kind === 'crown') return r < 0.1 ? null : r < 0.2 ? gravel : r < 0.4 ? cobble : calcada;
   return r < 0.18 ? null : r < 0.4 ? gravel : cobble;
 }

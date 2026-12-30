@@ -11,7 +11,8 @@ import { clearPlan, clearCells, cellBounds } from '../tools/ClearTool.js';
 import { HATCH_DAYS } from '../duilt/DuiltGame.js';
 import { soundOf } from '../audio/Sound.js';
 import { STRUCTURES_BY_ID } from '../config/structures.js';
-import { isLever, isMover, leverOnFace, LEVER, AMBER_LOG, TELEPORT_PAD, AIR, WATER, BLOCKS_BY_ID, logOnFace, materialOf, isFlowing, turns, turned, doorPart, doorBlock, mirrored, isChest, isCatapult, isFluid, trapdoorOnFace, slabOnFace, slabMerge, panelOnFace, stationOf, pairPart, pairOther, isPainting, isShelf, SHELF, CHISELLED, STORAGE_CONTROLLER, STORAGE_INTERFACE, EGG_DRAGON } from '../config/blocks.js';
+import { GOLDEN_TURF, RED_EARTH } from '../config/wildLand.js';
+import { isClear, isPlant, isSoil, isLever, isMover, leverOnFace, LEVER, AMBER_LOG, TELEPORT_PAD, AIR, WATER, BLOCKS_BY_ID, logOnFace, materialOf, isFlowing, turns, turned, doorPart, doorBlock, mirrored, isChest, isCatapult, isFluid, trapdoorOnFace, slabOnFace, slabMerge, panelOnFace, stationOf, pairPart, pairOther, isPainting, isShelf, SHELF, CHISELLED, STORAGE_CONTROLLER, STORAGE_INTERFACE, EGG_DRAGON } from '../config/blocks.js';
 import { FINAL_AGE } from '../config/ages.js';
 import { SAPLING, SAPLING_GROUND } from '../duilt/Saplings.js';
 import { mushyOf } from '../duilt/MushyLogs.js';
@@ -146,7 +147,7 @@ export function wandPlace() {
   const t = { x: hit.placeX, y: hit.placeY, z: hit.placeZ };
   if (!this.world.inBounds(t.x, t.y, t.z) || this.blockOverlapsPlayerAABB(t)) return;
   const prev = this.world.getBlock(t.x, t.y, t.z);
-  if (prev !== AIR && !isFluid(prev)) return;
+  if (!isClear(prev) && !isFluid(prev)) return;
   const paying = d && !d.sandbox;
   if (paying && !d.inventory.has('coin', 1)) return void this.ui?.toast({ kind: 'xp', title: 'No coins', body: 'Each copy costs a coin' });
   if (this.applyChanges([{ ...t, prev, next: this.placedBlock(this.wandBlock) }], { chargeResources: false }) && paying) d.inventory.remove('coin', 1);
@@ -786,7 +787,7 @@ export function placeBlock() {
   // slab goes in the half you pointed at (blocks.js logOnFace,
   // trapdoorOnFace, slabOnFace).
   // UNDER-4: a Mover pushes the block it is put against; a lever sits on the face it is put on.
-  const wet = isFluid(hit.block);
+  const wet = isFluid(hit.block) || isPlant(hit.block);
   const lever = type === LEVER ? (wet ? LEVER : leverOnFace(hit.normal)) : null;
   if (type === LEVER && !lever) {
     this.ui.toast({ kind: 'xp', title: 'A lever goes on a wall or a floor' });
@@ -826,7 +827,7 @@ export function placeBlock() {
       const up = { x: t.x, y: t.y + 1, z: t.z };
       if (!this.world.inBounds(up.x, up.y, up.z) || this.blockOverlapsPlayerAABB(up)) continue;
       const above = this.world.getBlock(up.x, up.y, up.z);
-      if (above !== AIR && !isFlowing(above)) continue;
+      if (!isClear(above) && !isFlowing(above)) continue;
       changes.push({ ...up, prev: above, next: doorBlock({ ...doorPart(next), top: true }) });
     }
     if (pair) {
@@ -837,7 +838,7 @@ export function placeBlock() {
       const second = { x: at.x, y: t.y, z: at.z };
       if (!this.world.inBounds(second.x, second.y, second.z) || this.blockOverlapsPlayerAABB(second)) continue;
       const there = this.world.getBlock(second.x, second.y, second.z);
-      if (there !== AIR && !isFlowing(there)) continue;
+      if (!isClear(there) && !isFlowing(there)) continue;
       changes.push({ ...second, prev: there, next: part.pair.second + part.facing });
     }
     changes.push({ x: t.x, y: t.y, z: t.z, prev, next });
@@ -876,11 +877,11 @@ export function placeBlock() {
 }
 
 // UNDER-4: what a hoe turns into soil: turf, dirt and a forest's floor.
-const TILLED = new Set([1, 2, 147]);
+const TILLED = new Set([1, 2, 147, GOLDEN_TURF, RED_EARTH]);
 /** Whether a hoe can turn the block pointed at: ground with nothing standing on it. */
 export function tills(world, hit) {
   if (!hit || !TILLED.has(hit.block)) return false;
-  return world.getBlock(hit.x, hit.y + 1, hit.z) === AIR;
+  return isClear(world.getBlock(hit.x, hit.y + 1, hit.z));
 }
 
 /** Place with a hoe in hand: the turf or dirt you point at is turned, ready for a seed. One use of the hoe. */
@@ -996,7 +997,7 @@ export function pickFruitPlant(x, y, z) {
 export function potRefusal(world, t, held) {
   if (held === POT_BLOCK) {
     const above = world.getBlock(t.x, t.y + 1, t.z);
-    if (!world.inBounds(t.x, t.y + 1, t.z) || (above !== AIR && !isFlowing(above))) {
+    if (!world.inBounds(t.x, t.y + 1, t.z) || (!isClear(above) && !isFlowing(above))) {
       return { title: 'No room for a pot', body: 'A Plant Pot needs 2 blocks of clear height' };
     }
   }
@@ -1057,7 +1058,7 @@ export function withUprooted(changes) {
     // directly: "saplings should drop if we break the bottom dirt") — it
     // comes away into your bag with the block under it. Grass turning to
     // dirt under one leaves it be; anything else takes it.
-    if (!(c.prev === FARMLAND && cropOf(above)) && !(above === SAPLING && !SAPLING_GROUND.has(c.next))) continue;
+    if (!(c.prev === FARMLAND && cropOf(above)) && !(above === SAPLING && !SAPLING_GROUND.has(c.next)) && !(isPlant(above) && !isSoil(c.next))) continue;
     if (out.some((o) => o.x === c.x && o.y === c.y + 1 && o.z === c.z)) continue;
     if (out === changes) out = [...changes];
     out.push({ x: c.x, y: c.y + 1, z: c.z, prev: above, next: AIR });

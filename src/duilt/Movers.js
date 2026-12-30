@@ -1,6 +1,7 @@
 import {
   AIR, BLOCKS_BY_ID, BOOKCASE, FACING_STEP, LEVER_WALL, PUSH_STEP, SECRET_LEVER, STORAGE_INTERFACE,
   blockName, isFluid, isLever, isMover, moverFor,
+  isClear,
 } from '../config/blocks.js';
 import { cropOf } from '../config/crops.js';
 import { plantOf } from '../config/fruitPlants.js';
@@ -101,7 +102,7 @@ export function slide(world, cells, step, far) {
       if (from.has(key) || swept.has(key)) continue;
       if (!world.inBounds(t.x, t.y, t.z)) return { why: 'edge' };
       const id = world.getBlock(t.x, t.y, t.z);
-      if (id !== AIR) return { why: isFluid(id) ? 'water' : 'blocked', id, at: t };
+      if (!isClear(id)) return { why: isFluid(id) ? 'water' : 'blocked', id, at: t };
       swept.set(key, t);
     }
   }

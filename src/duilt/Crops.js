@@ -1,3 +1,4 @@
+import { isClear } from '../config/blocks.js';
 import { cropOf, cropBlock, CROPS_BY_KIND, STAGE_SECONDS, RIPE } from '../config/crops.js';
 
 /**
@@ -144,7 +145,7 @@ export function tendFarm(world, crops, structure, now = Date.now()) {
       for (let y = r.minY; y <= r.maxY; y++) {
         if (world.getBlock(x, y, z) !== FARMLAND) continue;
         const kind = kinds[i++ % kinds.length];
-        if (world.getBlock(x, y + 1, z) !== AIR) continue;
+        if (!isClear(world.getBlock(x, y + 1, z))) continue;
         set(x, y + 1, z, cropBlock(kind, 0));
         crops.plant(x, y + 1, z, kind, now, structure.id);
       }

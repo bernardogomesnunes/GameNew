@@ -1,3 +1,5 @@
+import { isClear } from '../config/blocks.js';
+import { TRUNK_IDS } from '../config/wildLand.js';
 import { World } from './World.js';
 import { ChunkGen, WORLD_HEIGHT } from './ChunkGen.js';
 import { DEPTHS } from './theDeep.js';
@@ -307,7 +309,7 @@ export function digPool(world, region) {
   return best;
 }
 
-const TRUNKS = new Set([WOOD, 41, 43]);
+const TRUNKS = new Set(TRUNK_IDS);
 const clearTo = (world, x, y, z) => { if (!world.isIndestructible(x, y, z)) world.setBlock(x, y, z, 0); };
 
 /** A plant or a whole trunk standing on the ground at x, y, z, taken with it. */
@@ -428,7 +430,7 @@ function standable(world, x, z) {
   const under = world.getBlock(x, y - 1, z);
   if (under === 0 || under === WATER) return false;
   for (let i = 0; i < SPAWN_HEADROOM; i++) {
-    if (!world.inBounds(x, y + i, z) || world.getBlock(x, y + i, z) !== 0) return false;
+    if (!world.inBounds(x, y + i, z) || !isClear(world.getBlock(x, y + i, z))) return false;
   }
   return true;
 }

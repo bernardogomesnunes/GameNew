@@ -4,7 +4,7 @@ import { LOG_SIDE_BASE, AMETHYST_ORE, AMBER_LOG } from '../config/blocks.js';
 import { BiomeMap } from './biomeMap.js';
 import { CHUNK_SIZE } from './World.js';
 import { stampLandmarks, landmarksFor } from './landmarks.js';
-import { roadAt, roadBlock } from './roads.js';
+import { roadAt, roadBlock, roadTreeAt } from './roads.js';
 import { stampKingdom } from './kingdom.js';
 import { stampSky } from './skyKingdom.js';
 import { stampSkyPlains, skyKeepsClear } from './skyPlains.js';
@@ -17,6 +17,9 @@ import { stampTown } from './goblinTown.js';
 import { stampVault } from './vault.js';
 import { stampTablets } from './tablets.js';
 import { Landform } from './landform.js';
+import { LEAF_IDS, TRUNK_IDS, WILD_PLANTS } from '../config/wildLand.js';
+import { groundsAt, layGrounds, roadStones } from './grounds.js';
+import { WILD_INDEX, grove, boulderTop, dryBiome, formShape, formTree, seaHollow, stampBoulders, treeKind, wildPlant, wildRock, wildShell, wildSurface, wildTop } from './wildGen.js';
 import { inPast } from './past.js';
 import { deepCaveColumn, stampDeepCaves, stampCaveRuins } from './deepCaves.js';
 
@@ -210,7 +213,7 @@ export class ChunkGen {
     this.biomes.homeRadius = HOME_RADIUS;
     /** The land this world was made with (world/landform.js LAND), or 0: the land from before its rivers. */
     this.land = land;
-    this.biomes.shaped = this.shaped = land ? new Landform(seed, this.biomes) : null;
+    this.biomes.shaped = this.shaped = land ? new Landform(seed, this.biomes, land) : null;
   }
 
   /** The ground height at a column, before anything is planted on it. */
@@ -222,6 +225,30 @@ export class ChunkGen {
       this.lastZ = z;
     }
     return this.lastHeight;
+  }
+
+  /** Whether this world has the big countries (LAND-2, world/countries.js). */
+  get wild() { return this.shaped?.countries != null; }
+
+  /** Whether this is one of the big countries' columns (LAND-2). */
+  wildAt(x) {
+    return this.shaped?.countries != null && this.shapes(x);
+  }
+
+  /** What a column of this biome is made of. */
+  surfaceOf(x, index) {
+    return this.wildAt(x) ? wildSurface(index) : BIOMES[index].surface;
+  }
+
+  /** The block on top of dry ground at x, z, of this biome and height, before beaches, cliffs and outcrops. */
+  topAt(x, z, index, h) {
+    return this.wildAt(x) ? wildTop(this, x, z, index, h) : surfaceFor(BIOMES[index], h);
+  }
+
+  /** Whether somebody's place or a road is within `by` blocks: nothing big grows or lies there. */
+  keptClear(x, z, by) {
+    return !!roadAt(this, x, z) || !!roadAt(this, x + by, z) || !!roadAt(this, x - by, z) || !!roadAt(this, x, z + by) || !!roadAt(this, x, z - by)
+      || landmarksFor(this).some((l) => Math.max(Math.abs(l.x - x), Math.abs(l.z - z)) <= l.half + by + 2) || skyKeepsClear(this, x, z) || (this.wild && !!groundsAt(this, x, z)?.clears(x, z));
   }
 
   /** Whether the landform makes the ground here: not in the Past or the Future. */
@@ -283,6 +310,7 @@ export class ChunkGen {
     if (this.shapes(x)) {
       if (this.shaped.isSea(x, z)) return OCEAN_INDEX;
       const { index } = this.biomes.weigh(x, z);
+      if (this.shaped.countries) return dryBiome(index, this.heightAt(x, z));
       // A marsh lies low, by the water. Up on a hill the same wet country is dark forest.
       return index === WETLAND_INDEX && this.heightAt(x, z) > MARSH_TOP ? DARK_FOREST_INDEX : index;
     }
@@ -551,14 +579,21 @@ export class ChunkGen {
    * exactly the same tree without asking this one.
    */
   treeAt(x, z) {
+    if (this.wild && this.shapes(x)) {
+      // What was planted at a place or along a road, and the clearing round it (world/grounds.js).
+      const grounds = groundsAt(this, x, z), planted = grounds?.trees.get(x * 65536 + z) ?? roadTreeAt(this, x, z);
+      if (planted) return planted;
+      if (grounds?.clears(x, z)) return null;
+    }
     const roll = hash01(x, z, this.seed ^ 0x5f3a);
     if (roll >= MAX_TREE_CHANCE) return null;
     const biome = BIOMES[this.biomeIndexAt(x, z)];
-    const foliage = biome.trees;
+    const foliage = treeKind(biome.trees, x, z, this.seed);
     const t = foliage?.leaves === 42 && hash01(x, z, this.seed ^ 0x4b10) < 0.4
       ? { ...foliage, leaves: 517 } : foliage;
     if (!t?.chance) return null;
-    if (roll >= t.chance) return null;
+    const wild = this.wildAt(x);
+    if (roll >= (wild ? t.chance * grove(this, x, z, biome) : t.chance)) return null;
     // Spaced out: a tree only where no stronger one (a lower roll) is
     // within TREE_SPACING. Two trees that close can't both be the
     // strongest, so they never both stand; the rolls alone decide, so any
@@ -579,9 +614,11 @@ export class ChunkGen {
     if (this.bareAt(x, z)) return null;
     // Nor in the middle of an old road.
     if (roadAt(this, x, z)) return null;
+    // Nor out of a boulder or a sea cave's roof, nor on snow (LAND-2).
+    if (wild && (boulderTop(this, x, z) || seaHollow(this, x, z, ground) || (biome.treeMaxHeight != null && this.topAt(x, z, this.biomeIndexAt(x, z), ground) === SNOW_ID))) return null;
     // Nor over somebody's ruin or camp: a clearing round every landmark,
     // wide enough that no canopy reaches in over it.
-    if (landmarksFor(this).some((l) => Math.max(Math.abs(l.x - x), Math.abs(l.z - z)) <= l.half + LANDMARK_CLEARING)) return null;
+    if (landmarksFor(this).some((l) => (!wild || l.kind === 'kingdom') && Math.max(Math.abs(l.x - x), Math.abs(l.z - z)) <= l.half + LANDMARK_CLEARING)) return null;
     // Nor over a Battle world's rival cities — wide enough that a giant's crown doesn't reach in.
     if (this.battle && rivalSites(this).some((l) => Math.max(Math.abs(l.x - x), Math.abs(l.z - z)) <= l.half + LANDMARK_CLEARING + 8)) return null;
     // Nor at the foot of the lift up to a sky rock (world/skyPlains.js).
@@ -589,6 +626,7 @@ export class ChunkGen {
     const [lo, hi] = t.trunk ?? [4, 6];
     const base = lo + Math.floor(hash01(x, z, this.seed ^ 0x1b9d) * (hi - lo + 1));
     const canopy = t.canopy ?? 2;
+    if (t.form) return formTree(t, ground, base, hash01(x, z, this.seed ^ 0x4e2b));
 
     // A giant: one in GIANT_ONE_IN, or most of them in a giant grove.
     const giantOdds = t.giants ?? 1 / GIANT_ONE_IN;
@@ -674,7 +712,7 @@ export class ChunkGen {
   plainFloorAt(x, z, index, h) {
     if (this.biomeIndexAt(x, z) !== index || this.heightAt(x, z) !== h) return false;
     const biome = BIOMES[index];
-    if (surfaceFor(biome, h) !== biome.surface.top) return false;
+    if (this.topAt(x, z, index, h) !== biome.surface.top) return false;
     if (this.waterLevelAt(x, z) || roadAt(this, x, z) || this.beachAt(x, z, h)) return false;
     return !this.outcropAt(x, z);
   }
@@ -784,6 +822,7 @@ export class ChunkGen {
     const patches = this.patchCentres(ox, oz);
     const oreSeeds = [];
     const deep = deepChunk(this, chunk.cx, chunk.cz);
+    const wild = this.wildAt(ox + 8);
     for (let lx = 0; lx < CHUNK_SIZE; lx++) {
       for (let lz = 0; lz < CHUNK_SIZE; lz++) {
         const x = ox + lx, z = oz + lz;
@@ -793,7 +832,7 @@ export class ChunkGen {
         chunk.surface[lz * CHUNK_SIZE + lx] = h;
         chunk.biomes[lz * CHUNK_SIZE + lx] = index;
 
-        const s = biome.surface;
+        const s = wild ? wildSurface(index) : biome.surface;
         const riverLevel = this.riverLevelAt(x, z);
         const streamLevel = this.streamLevelAt(x, z);
         const seaLevel = this.seaLevelAt(x, z);
@@ -814,12 +853,12 @@ export class ChunkGen {
         // just happens to stop. Only above water — a flooded column already
         // gets its own bed below.
         const beach = !water && this.beachAt(x, z, h, heightOf);
-        const top = beach ? SAND : surfaceFor(biome, h);
+        const top = beach ? SAND : this.topAt(x, z, index, h);
         const under = beach ? SAND : s.under;
         const hasOres = biome.ores?.length > 0;
         // Deeper soil where it's dirt (SOIL_MIN..SOIL_MAX); other ground keeps its own.
         const bare = !water && !beach && this.bareAt(x, z, heightOf);
-        const soil = bare ? 0 : s.under === DIRT_ID && !beach ? this.soilDepthAt(x, z) : s.depth;
+        const soil = bare ? 0 : (s.under === DIRT_ID || s.deepSoil) && !beach ? this.soilDepthAt(x, z) : s.depth;
         const rockFloor = h - 1 - soil;
         const layered = s.rock === STONE_ID;
         // What breaks the surface in an outcrop: cobble through soil, or a
@@ -828,9 +867,17 @@ export class ChunkGen {
         const outcrop = !water && !beach && outcropBlock && this.outcropAt(x, z);
         // A bed of rock under the cover of loose ground (the desert's sandstone).
         const bedFrom = s.bed && !beach ? h - 1 - s.cover : -1;
+        // The Ochre Coast's caves under a cliff, and the walls that hold Minho's fields.
+        const hollow = wild && !water ? seaHollow(this, x, z, h) : 0;
+        const wallFrom = wild && index === WILD_INDEX.MI && !water && !beach && !bare
+          ? Math.min(heightOf(x + 1, z), heightOf(x - 1, z), heightOf(x, z + 1), heightOf(x, z - 1)) : h;
         let below = 0;
         for (let y = 0; y < h; y++) {
           let block;
+          if (hollow && y < hollow && y >= SEA_LEVEL - 4) {
+            chunk.set(lx, y, lz, below = y < SEA_LEVEL ? WATER : AIR);
+            continue;
+          }
           const delved = deep && y <= deep.top && y < rockFloor ? deep.block(lx, y, lz) : -1;
           if (delved >= 0) block = delved;
           else if (y < rockFloor) {
@@ -850,11 +897,11 @@ export class ChunkGen {
               block = (y < RING_ORE_TOP && this.ringOreAt(x, y, z, index, rockFloor))
                 || (hasOres && this.oreAt(x, y, z, index))
                 || this.strayOreAt(x, y, z)
-                || (layered ? (bare ? this.cliffAt(x, y, z, rockFloor) : this.rockAt(x, y, z, rockFloor)) : s.rock);
+                || (wild && wildShell(index, h, y) ? wildRock(this, x, y, z, index) : layered ? (bare ? this.cliffAt(x, y, z, rockFloor) : this.rockAt(x, y, z, rockFloor)) : s.rock);
               if (block === IRON_ORE_ID || block === COPPER_ORE_ID || block === AMETHYST_ORE) oreSeeds.push(lx, y, lz, block);
             }
-          } else if (y < h - 1) block = outcrop && y >= h - 3 ? outcropBlock : y < bedFrom ? s.bed : under;
-          else block = water ? bed : bare ? (layered ? this.cliffAt(x, y, z, h) : s.rock) : outcrop ? outcropBlock : top;
+          } else if (y < h - 1) block = h - wallFrom >= 2 && y >= wallFrom ? wildRock(this, x, y, z, index) : outcrop && y >= h - 3 ? outcropBlock : y < bedFrom ? s.bed : under;
+          else block = water ? bed : bare ? (wild ? wildRock(this, x, y, z, index) : layered ? this.cliffAt(x, y, z, h) : s.rock) : outcrop ? outcropBlock : top;
           chunk.set(lx, y, lz, block);
           below = block;
         }
@@ -862,7 +909,7 @@ export class ChunkGen {
         // in places, and planked over where it crosses water.
         const road = roadAt(this, x, z);
         if (road && !water && h > 0) {
-          const laid = roadBlock(road, x, z, this.seed, ROAD_STONES);
+          const laid = roadBlock(road, x, z, this.seed, wild ? roadStones(this, x, z) : ROAD_STONES);
           if (laid) chunk.set(lx, h - 1, lz, laid);
         }
         // A river or stream fills the trough it cut. The level is the bed
@@ -872,7 +919,7 @@ export class ChunkGen {
           for (let y = h; y < Math.min(water, this.height); y++) chunk.set(lx, y, lz, WATER);
           if (road && water <= this.height) chunk.set(lx, water - 1, lz, BRIDGE);
         } else if (!road && !bare) {
-          const sc = this.patchAt(x, z, below, patches) || this.scatterAt(x, z, below);
+          const sc = this.patchAt(x, z, below, patches) || this.scatterAt(x, z, below) || (wild ? wildPlant(this, x, z, index, h, below) : 0);
           if (sc && h < this.height) chunk.set(lx, h, lz, sc);
         }
       }
@@ -880,6 +927,7 @@ export class ChunkGen {
 
     for (let i = 0; i < oreSeeds.length; i += 4) this.growCluster(chunk, oreSeeds[i], oreSeeds[i + 1], oreSeeds[i + 2], oreSeeds[i + 3]);
 
+    if (wild) stampBoulders(this, chunk, CHUNK_SIZE);
     stampDeepCaves(this, chunk, CHUNK_SIZE);
     stampCaveRuins(this, chunk, CHUNK_SIZE);
     // Abandoned mines in the walls (UNDER-5), the old library under the start, and the tablets (UNDER-2, UNDER-3).
@@ -907,16 +955,17 @@ export class ChunkGen {
         const lx = bx - ox, lz = bz - oz;
         if (lx < 0 || lz < 0 || lx >= CHUNK_SIZE || lz >= CHUNK_SIZE) continue;
         const was = chunk.get(lx, by, lz);
-        if (was === 0 || (isLog && (was === WILD_HEMP_ID || (was >= 565 && was <= 567)))) chunk.set(lx, by, lz, block);
+        if (was === 0 || (isLog && GROUND_PLANTS.has(was))) chunk.set(lx, by, lz, block);
       }
     }
     // The hermit's hut and the bandits' camps, where they fall in this chunk.
+    if (wild) layGrounds(this, chunk, CHUNK_SIZE, (x, z, h) => { const i = this.biomeIndexAt(x, z); return [this.topAt(x, z, i, h), wildSurface(i).under]; });
     stampLandmarks(this, chunk, CHUNK_SIZE);
     // The Stone Kingdom (Phase 7e), where it reaches into this chunk — an
     // old road keeps its stones up to the city's gate.
     stampKingdom(this, chunk, CHUNK_SIZE, (x, z) => {
       const road = roadAt(this, x, z);
-      return road ? roadBlock(road, x, z, this.seed, ROAD_STONES) : null;
+      return road ? roadBlock(road, x, z, this.seed, wild ? roadStones(this, x, z) : ROAD_STONES) : null;
     });
     // The Sky Kingdom and its anchor towers — only on the Stone path (see skyKingdom.js).
     stampSky(this, chunk, CHUNK_SIZE);
@@ -1103,6 +1152,7 @@ const STREAM_DEPTH = 4;
 // than a fraction of the map, because an endless map has no fraction to take.
 const HOME_RADIUS = 51;
 const AIR = 0;
+const SNOW_ID = 12;
 const SAND = 6;
 const WATER = 11;
 const LAVA = 45;
@@ -1213,6 +1263,7 @@ export function sizedTree(style, ground, base, size) {
  * a sapling growing up draw exactly the same tree.
  */
 export function treeShape(put, x, z, tree, seed) {
+  if (tree.form) return formShape(put, x, z, tree, seed, crownShape);
   const { style, trunk, ground } = tree;
   for (let i = 0; i < trunk; i++) put(x, ground + i, z, style.wood, false);
 
@@ -1275,6 +1326,8 @@ export function crownShape(put, cx, cy, cz, { r, below, above, leaves, salt }, s
 }
 
 /** Wood, leaves and saplings: standing on the ground rather than part of it. */
-const GROWS_ON_TOP = new Set([4, 5, 20, 41, 42, 43, 44, 517]);
+const GROWS_ON_TOP = new Set([20, ...TRUNK_IDS, ...LEAF_IDS, ...WILD_PLANTS.map((p) => p.id)]);
+/** What a fallen log lies down over. */
+const GROUND_PLANTS = new Set([WILD_HEMP_ID, 565, 566, 567, ...WILD_PLANTS.map((p) => p.id)]);
 
 export { CHUNK_SIZE, surfaceFor, WORLD_HEIGHT };

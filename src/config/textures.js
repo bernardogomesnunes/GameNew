@@ -236,6 +236,25 @@ export const BLOCK_TEXTURES = {
   'Mushroom Plaster':   { ore: 5, nugget: [1.1, 1.14, 1.2], mottle: 0.07, depth: 0.14, speck: 0.02, bump: 0.2 },
   'Mushroom Stem':      { strata: 3, marks: 10, flecks: [[0.94, 0.9, 0.86]], depth: 0.1, mottle: 0.05, speck: 0.02, bump: 0.2 },
   'Stained Glass':      { frame: 2, marks: 40, flecks: [[1.3, 0.62, 0.7], [0.6, 0.9, 1.45], [1.2, 1.2, 0.5], [0.7, 1.3, 0.8]], mottle: 0.25, depth: 0.3, speck: 0.01 },
+  // LAND-2, the big countries (config/wildLand.js): the turf's hand on dry grass, the dirt's on red earth,
+  // and granite speckled dark, pale and pink.
+  'Golden Turf':   { marks: 20, flecks: [[1.08, 1.04, 0.9], [0.92, 0.98, 0.94]], depth: 0.3, mottle: 0.12, speck: 0.05, fringe: { under: 740, turf: 11 },
+    top: { tufts: 58, flowers: 2, bloom: [[1.14, 1.16, 1.3], [1.1, 1.04, 0.8]], depth: 0.24 } },
+  'Red Earth':     { clods: 8, stones: 4, depth: 0.24, mottle: 0.06, hue: 0.16, bump: 0.3, lean: 1 },
+  'Granite':       { clods: 4, clodRows: 5, crack: 0.7, sealed: 0.7, lip: 2, tints: 0.2, marks: 46, flecks: [[0.7, 0.7, 0.74], [1.12, 1.12, 1.1], [1.08, 0.97, 0.94], [0.84, 0.84, 0.88]], depth: 0.18, bump: 0.3, rampStep: 0.035 },
+  'Mossy Granite': { marks: 24, flecks: [[1.15, 1.12, 0.7], [0.82, 0.95, 0.9]], depth: 0.34, mottle: 0.14, speck: 0.06, clumps: 18, fringe: { under: 741, turf: 11 },
+    top: { clumps: 18, marks: 24, flecks: [[1.15, 1.12, 0.7], [0.82, 0.95, 0.9]], depth: 0.34, mottle: 0.14, speck: 0.06 } },
+  'Ochre Limestone': { clods: 4, clodRows: 8, crack: 0.65, sealed: 0.55, lip: 2, tints: 0.3, depth: 0.17, hue: 0.08, bump: 0.3, rampStep: 0.03 },
+  // The bark is cut away as high as a person reaches, and what is under it is smooth and red.
+  'Harvested Cork Oak': { bark: 3, marks: 8, flecks: [[1.1, 0.94, 0.88], [0.86, 0.9, 0.94]], depth: 0.16, mottle: 0.07, speck: 0.02, bump: 0.25,
+    top: { rings: 3, heart: [1.45, 1.75, 1.9], depth: 0.22, speck: 0.03, lift: 0 } },
+  'Cork Bark':     { strips: 1, dashes: 34, marks: 14, flecks: [[0.86, 0.9, 0.92], [1.12, 1.06, 0.96]], depth: 0.46, bump: 0.7,
+    top: { rings: 3, heart: [1.3, 1.2, 1.05], depth: 0.25, speck: 0.04, lift: 0 } },
+  'Pine Log':      { strips: 1, dashes: 26, marks: 14, flecks: [[1.16, 0.98, 0.84], [0.84, 0.86, 0.9]], depth: 0.4, bump: 0.6,
+    top: { rings: 3, heart: [1.5, 1.6, 1.6], depth: 0.25, speck: 0.04, lift: 0 } },
+  'Cork Oak Leaves': { leaves: 84, long: 6, wide: 2.1, flecks: [[1.08, 1.05, 0.86], [1, 1, 1], [0.94, 0.98, 1]], deep: [0.8, 0.92, 0.95], depth: 0.3, rampStep: 0.045, open: 0.5, bite: 2 },
+  'Olive Leaves':  { leaves: 80, long: 8, wide: 1.4, flecks: [[1.06, 1.06, 1.02], [1, 1, 1], [0.9, 0.96, 0.9]], deep: [0.76, 0.86, 0.82], depth: 0.26, rampStep: 0.04, open: 0.62, bite: 2 },
+  'Pine Needles':  { leaves: 120, long: 9, wide: 1.1, flecks: [[1.05, 1.04, 0.92], [1, 1, 1], [0.9, 0.97, 1.02]], deep: [0.78, 0.92, 0.95], depth: 0.32, rampStep: 0.05, open: 0.5, bite: 2 },
   'Dark Moss':     { clumps: 18, marks: 24, flecks: [[1.12, 1.1, 0.8], [0.8, 0.92, 0.9]], depth: 0.36, mottle: 0.14, speck: 0.06 },
 };
 

@@ -408,7 +408,7 @@ export function stampKingdom(gen, chunk, size, roadTop = () => null) {
       const g = Math.round(k.y + (natural - k.y) * t * t * (3 - 2 * t));
       const from = Math.max(0, Math.min(natural, g) - 4);
       const road = inside ? null : roadTop(x, z);
-      for (let y = from; y < g; y++) chunk.set(lx, y, lz, y === g - 1 ? (inside ? COBBLE : road ?? GRASS) : DIRT);
+      for (let y = from; y < g; y++) chunk.set(lx, y, lz, y === g - 1 ? (inside ? COBBLE : road ?? (gen.wild ? gen.topAt(x, z, gen.biomeIndexAt(x, z), natural) : GRASS)) : DIRT);
       const top = Math.min(chunk.height, Math.max(natural, water, g) + 14);
       for (let y = g; y < top; y++) chunk.set(lx, y, lz, AIR);
       chunk.surface[lz * size + lx] = g;

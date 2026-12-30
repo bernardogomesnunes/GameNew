@@ -75,7 +75,7 @@ export const BLEND = 14;
 const CLEAR_UP = 48;
 
 const AIR = 0, GRASS = 1, DIRT = 2;
-const FORESTS = new Set(['forestOak', 'forestBirch', 'forestDark', 'giantGrove']);
+const FORESTS = new Set(['forestOak', 'forestBirch', 'forestDark', 'giantGrove', 'sintra']);
 const NOT_HERE = new Set(['ocean', 'mountains1', 'mountains2']);
 /** Places with people living at them. */
 const PEOPLED = new Set(['hermit', 'camp']);

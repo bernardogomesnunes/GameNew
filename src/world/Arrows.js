@@ -1,3 +1,4 @@
+import { isClear } from '../config/blocks.js';
 /**
  * Arrows in flight (asked for directly: "we don't have bow and arrows").
  *
@@ -95,7 +96,7 @@ export class Arrows {
           break;
         }
         const nx = a.x + dx, ny = a.y + dy, nz = a.z + dz;
-        if (a.bolt && (ny < 0 || this.world.getBlock(Math.floor(nx), Math.floor(ny), Math.floor(nz)) !== 0)) {
+        if (a.bolt && (ny < 0 || !isClear(this.world.getBlock(Math.floor(nx), Math.floor(ny), Math.floor(nz))))) {
           // A bolt does not stick: it bursts on the block, and says which.
           a.done = true;
           this.onBlock?.(a, Math.floor(nx), Math.floor(ny), Math.floor(nz));

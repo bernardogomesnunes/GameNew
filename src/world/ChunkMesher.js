@@ -1,3 +1,5 @@
+import { plantMeshOf } from './plantMesh.js';
+import { LEAF_IDS, TRUNK_IDS, PLANT_AT } from '../config/wildLand.js';
 import * as THREE from 'three';
 import { blockTextureArray, layerFor, topLayerFor, TILE_SIZE } from '../render/BlockTextures.js';
 import { withHeightFog } from '../render/atmosphere.js';
@@ -91,7 +93,7 @@ for (const [id, b] of BLOCKS_BY_ID) {
  * every face as its `under` block — dirt — and goes back to grass the
  * moment that block is taken off.
  */
-const COVERED_AS = new Uint8Array(IDS);
+const COVERED_AS = new Uint16Array(IDS);
 for (const [id, b] of BLOCKS_BY_ID) {
   const t = blockTexture(b);
   if (IS_CUBE[id] && t?.fringe?.under) COVERED_AS[id] = t.fringe.under;
@@ -342,11 +344,11 @@ const RUFFLE = 0.5;
 function withBlockTextures(mat) {
   const { texture, bumps } = blockTextureArray();
   if (!texture) return mat;
-  const leafLayers = [...new Set([5, 42, 44, 517].flatMap((id) => [layerFor(id), topLayerFor(id)]))].filter((l) => l != null && l >= 0);
+  const leafLayers = [...new Set(LEAF_IDS.flatMap((id) => [layerFor(id), topLayerFor(id)]))].filter((l) => l != null && l >= 0);
   const isLeaf = leafLayers.length ? leafLayers.map((l) => `abs( layer - ${l.toFixed(1)} ) < 0.5`).join(' || ') : 'false';
   // Ground with no direction to it: each block's tile is turned over by where
   // it lies, so a meadow is not one tile stamped in rows (the grid the owner saw).
-  const STREWN = new Set(['Turf', 'Ground', 'Fern Turf', 'Moss', 'Dark Moss', 'Forest Floor', 'Jungle Floor', 'Snow', 'Silt']);
+  const STREWN = new Set(['Turf', 'Ground', 'Fern Turf', 'Moss', 'Dark Moss', 'Golden Turf', 'Red Earth', 'Mossy Granite', 'Forest Floor', 'Jungle Floor', 'Snow', 'Silt']);
   const strewn = [...new Set([...BLOCKS_BY_ID.values()].filter((b) => STREWN.has(b.en ?? b.name)).map((b) => topLayerFor(b.id) ?? layerFor(b.id)))].filter((l) => l != null && l >= 0);
   const isStrewn = strewn.length ? strewn.map((l) => `abs( vLayer - ${l.toFixed(1)} ) < 0.5`).join(' || ') : 'false';
   mat.onBeforeCompile = (shader) => {
@@ -558,7 +560,7 @@ function getMaterial(key) {
  * in the canopy.
  */
 const LEAFY = new Uint8Array(IDS);
-for (const id of [5, 42, 44, 517]) LEAFY[id] = 1;
+for (const id of LEAF_IDS) LEAFY[id] = 1;
 /**
  * Face shade for leaves. It used to be harder than stone's, to give a tree a
  * shape; the sun's own shadow does that now, and white and pink blossom came
@@ -584,10 +586,11 @@ const VARIATION = new Float32Array(IDS);
 for (const [id, amount] of Object.entries({
   1: 0.26, 22: 0.26,           // grass, moss — the big open surfaces
   2: 0.18, 21: 0.15,           // dirt, farmland
+  739: 0.24, 740: 0.18, 741: 0.17, 742: 0.24, 743: 0.16, // golden turf, red earth, granite, ochre
   6: 0.16, 23: 0.20, 24: 0.15, // sand, gravel, clay
   3: 0.17, 8: 0.19,            // stone, cobblestone
-  5: 0.28, 42: 0.28, 44: 0.28, // leaves vary most of all — every kind of them
-  4: 0.13, 41: 0.13, 43: 0.13, 632: 0.13, // wood a little
+  5: 0.28, 42: 0.28, 44: 0.28, 746: 0.28, 747: 0.24, 749: 0.28, // leaves vary most of all — every kind of them
+  ...Object.fromEntries(TRUNK_IDS.map((id) => [id, 0.13])), // wood a little
   12: 0.07,                    // snow, barely — it is meant to read as clean
 })) VARIATION[id] = amount;
 
@@ -703,6 +706,8 @@ export function freeAfterUpload(geo) {
 /** Which axis each block's end faces (its `top` texture) point along — see blocks.js endAxisOf. */
 const END_AXIS = new Uint8Array(IDS).map((_, id) => endAxisOf(id));
 
+/** LAND-2: a wild plant, drawn as two crossed pictures (world/plantMesh.js). */
+const IS_PLANT = new Uint8Array(IDS).map((_, id) => (PLANT_AT.has(id) ? 1 : 0));
 const IS_LEVER = new Uint8Array(IDS).map((_, id) => (shapeOf(id).startsWith('lever') ? 1 : 0));
 /** UNDER-4: which end of a Mover has its plate, +1 or -1; 0 for a block whose two ends are alike. */
 const END_SIGN = new Int8Array(IDS).map((_, id) => pushOf(id)?.reduce((a, b) => a + b, 0) ?? 0);
@@ -788,6 +793,11 @@ export class ChunkMesher {
       this.activeMeshes.delete(chunk.propMesh);
       chunk.propMesh = null;
     }
+    if (chunk?.plantMesh) {
+      this.disposeMesh(chunk.plantMesh);
+      this.activeMeshes.delete(chunk.plantMesh);
+      chunk.plantMesh = null;
+    }
   }
 
   dropDeepProps(chunk) {
@@ -811,7 +821,7 @@ export class ChunkMesher {
   }
 
   rebuild(world, chunk) {
-    if (chunk.mesh || chunk.propMesh || chunk.deepProps) this.remove(chunk);
+    if (chunk.mesh || chunk.propMesh || chunk.deepProps || chunk.plantMesh) this.remove(chunk);
 
     const baseX = chunk.cx * CHUNK_SIZE;
     const baseZ = chunk.cz * CHUNK_SIZE;
@@ -1377,11 +1387,13 @@ export class ChunkMesher {
     // Reads the padded copy rebuild just made, so a fence at a chunk's edge
     // sees the fence in the next chunk and joins up with it.
     const vol = this.padded, P2 = PAD * PAD;
+    const plants = [];
     for (let ly = this.bottom; ly <= this.top; ly++) {
       for (let lz = 0; lz < CHUNK_SIZE; lz++) {
         for (let lx = 0; lx < CHUNK_SIZE; lx++) {
           const idx = (ly + 1) * P2 + (lz + 1) * PAD + lx + 1;
           const id = vol[idx];
+          if (IS_PLANT[id]) { plants.push(id, lx, ly, lz); continue; }
           // Running water and lava are drawn with their sources (emitFlowing).
           if (id <= 0 || IS_CUBE[id] || IS_FLOWING[id] || IS_LAVA_FLOW[id]) continue;
           if (!sky[idx] && !wantDeep) continue;
@@ -1503,6 +1515,12 @@ export class ChunkMesher {
     }
     chunk.propMesh = this.propMeshOf(chunk, open, false);
     chunk.deepProps = this.propMeshOf(chunk, sealed, true);
+    if (plants.length) {
+      const mesh = plantMeshOf(chunk, plants);
+      this.scene.add(mesh);
+      this.activeMeshes.add(mesh);
+      chunk.plantMesh = mesh;
+    }
   }
 
   /** The props' parts as one mesh in the scene, or null when there are none. */

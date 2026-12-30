@@ -1,3 +1,4 @@
+import { WILD_BLOCKS, WILD_PLANTS } from './wildLand.js';
 import { BLOCKS, BLOCKS_BY_ID, WOOD_FURNITURE } from './blocks.js';
 import { CROPS, cropBaseOf } from './crops.js';
 import { FRUIT_PLANTS, OLD_PLANTS, POT_BLOCK, plantBlock } from './fruitPlants.js';
@@ -761,6 +762,11 @@ export function wornOn(id) {
 export const TOOL_FOR = new Map(
   ITEMS.filter((i) => i.grants).map((i) => [i.grants, i.id]),
 );
+
+// LAND-2: the big countries' ground, rock, trees and plants (config/wildLand.js).
+for (const b of [...WILD_BLOCKS, ...WILD_PLANTS]) {
+  ITEMS.push({ id: b.item, name: b.name, kind: 'raw', stackTo: b.kind ? STACK_GOODS : STACK_BULK, color: b.color, glyph: b.glyph ?? 'sprout', block: b.id, madeBy: b.from });
+}
 
 // An item made of a block takes the block's storybook colour (config/palette.js),
 // kept as much lighter or darker than the block as it was before.
