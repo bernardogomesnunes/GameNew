@@ -357,6 +357,13 @@ export class Landform {
       const wall = mix(0.1, 1, ease((this.fine(x * 0.015 + 170, z * 0.015) - 0.25) / 0.2));
       land = mix(land, (whole + ease((q - whole - (1 - wall)) / wall)) * S, step);
     }
+    // The desert: long ridges of sand, steeper on one side, and here and there a table of banded rock.
+    if (c && c.dune > 0.05) {
+      const across = this.hill(x * 0.021 + z * 0.009, z * 0.012 - x * 0.005 + 400), crest = 1 - Math.abs(across);
+      land += c.dune * out * 6.5 * crest * crest * crest * crest * (0.55 + 0.45 * this.fine(x * 0.008 + 210, z * 0.008));
+      const table = this.shelf(x * 0.0062 + 330, z * 0.0062) + 0.1 * this.fine(x * 0.05 + 330, z * 0.05);
+      if (table > 0.44) land += 13 * ease(c.dune * 1.5 - 0.5) * out * ease((table - 0.44) / mix(0.05, 0.3, ease((this.fine(x * 0.014 + 90, z * 0.014) - 0.05) / 0.25)));
+    }
     const up = this.raise(this.map.weigh(x, z).massif, land);
     // The coast: the ground drops away on both sides of the sea's edge, so there
     // is a beach and then deep water. In broken country the drop is a cliff.
@@ -364,6 +371,7 @@ export class Landform {
     if (c && c.algarve > 0.2 && land > SEA - 22 && land < SEA + 22) land += 10 * c.algarve * out * (this.fine(x * 0.017 + 300, z * 0.017) + 0.4 * this.fine(x * 0.05 + 300, z * 0.05)) * (1 - Math.abs(land - SEA) / 22);
     const off = land - SEA;
     let sandy = false, stack = 0;
+    const marsh = c ? ease(c.marsh * 2 - 0.6) * out : 0;
     if (off > -30 && off < 30) {
       const cliff = c ? ease((c.cliff * 1.5 - 0.55 + 0.75 * this.shelf(x * 0.007 + 40, z * 0.007)) / 0.35) * out
         : ease((broken - 0.35) / 0.25) * ease((this.shelf(x * 0.006 + 40, z * 0.006) + 0.3) / 0.35);
@@ -373,13 +381,18 @@ export class Landform {
         if (n > 0.7) stack = SEA + 4 + Math.min(9, (n - 0.7) * 70) + 4 * this.fine(x * 0.02 + 600, z * 0.02);
       }
       const lift = mix(3.5, c ? 11 + 4 * c.algarve : 11, cliff), wide = mix(0.8, 0.4, cliff), fades = mix(6, 11, cliff);
-      land += lift * Math.tanh(off / wide) * Math.exp(-(off * off) / (fades * fades));
-      sandy = cliff < 0.5;
+      land += lift * (1 - marsh) * Math.tanh(off / wide) * Math.exp(-(off * off) / (fades * fades));
+      sandy = cliff < 0.5 && marsh < 0.5;
     }
     // Grain, so a gentle slope goes up in wandering edges rather than even terraces.
     const grain = this.fine(x * 0.043, z * 0.043) * (0.75 + 1.3 * broken) + this.fine(x * 0.11 + 9, z * 0.11) * 0.25;
     land += up + grain * Math.min(1, Math.abs(off) / 3) * (1 - 0.9 * step) * (c ? c.grain : 1);
     if (stack) land = Math.max(land, stack);
+    // The marsh: firm ground a block or two over the sea's level, winding between pools of still water.
+    if (marsh > 0) {
+      const pool = this.fine(x * 0.031 + 700, z * 0.031) * 0.75 + this.fine(x * 0.085 + 700, z * 0.085) * 0.3;
+      land = mix(land, 101.7 + 0.8 * this.hill(x * 0.02, z * 0.02) - 5.2 * ease((pool - 0.2) / 0.4), marsh);
+    }
 
     // The rivers and lakes in reach cut their valleys: `cut` is how much of the
     // land is theirs, `floor` how high the valley's floor lies.

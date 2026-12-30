@@ -1,5 +1,5 @@
 import { GOLDEN_TURF, RED_EARTH } from '../config/wildLand.js';
-import { formTree, treeKind } from '../world/wildGen.js';
+import { formTree, treeKind, woodsOf } from '../world/wildGen.js';
 import { AIR, isClear } from '../config/blocks.js';
 import { BIOMES } from '../config/biomes.js';
 import { TREE_SIZES, hash01, sizedTree, treeShape } from '../world/ChunkGen.js';
@@ -92,8 +92,9 @@ export class Saplings {
 
 /** The wild trees of the land at (x, z), or an oak where there are none. */
 export function treeStyleAt(world, x, z) {
+  if (world.gen?.wildAt?.(x)) return treeKind(woodsOf(world.gen.biomeIndexAt(x, z)), x, z, world.gen.seed);
   const t = world.gen ? BIOMES[world.gen.biomeIndexAt(x, z)]?.trees : null;
-  return t?.wood ? treeKind(t, x, z, world.gen.seed) : OAK;
+  return t?.wood ? t : OAK;
 }
 
 /**

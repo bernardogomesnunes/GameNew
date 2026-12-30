@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { PLANT_AT } from '../config/wildLand.js';
 import { PLANT_SHEET, plantCell, plantTexture } from '../render/plantTiles.js';
 import { withHeightFog } from '../render/atmosphere.js';
+import { WATER_DIP } from '../render/WaterLook.js';
 
 /**
  * The wild plants of a chunk as one mesh (LAND-2): each is its picture stood up
@@ -68,7 +69,23 @@ export function plantMeshOf(chunk, list) {
     const size = row ? 1 : 0.8 + 0.42 * hash(x, z, 3), h = p.h * size, half = (p.w * size) / 2, turn = row ? Math.PI / 4 : hash(x, z, 4) * Math.PI;
     // A tone of its own: lighter or darker, warmer or cooler. Dark at the root.
     const tone = 0.9 + 0.2 * hash(x, z, 5), warm = (hash(x, z, 6) - 0.5) * 0.12;
-    low = Math.min(low, ly); high = Math.max(high, ly + h);
+    low = Math.min(low, ly - 0.2); high = Math.max(high, ly + h);
+    if (p.flat) {
+      // On the water: the picture laid flat, and a smaller one of it beside that.
+      for (let q = 0; q < 2; q++) {
+        const r = q ? half * 0.55 : half, a = turn + q * 2, mx = cx + (q ? Math.cos(a) * 0.6 : 0), mz = cz + (q ? Math.sin(a) * 0.6 : 0), dx = Math.cos(a) * r, dz = Math.sin(a) * r;
+        for (let c = 0; c < 4; c++) {
+          const i = k * 8 + q * 4 + c, s = c === 1 || c === 2 ? 1 : -1, t = c > 1 ? 1 : -1;
+          pos[i * 3] = mx + dx * s - dz * t; pos[i * 3 + 1] = ly - WATER_DIP + 0.02 + q * 0.012; pos[i * 3 + 2] = mz + dz * s + dx * t;
+          root[i * 4] = cx; root[i * 4 + 1] = ly - WATER_DIP + 0.02; root[i * 4 + 2] = cz; root[i * 4 + 3] = 0;
+          uv[i * 2] = u + (s > 0 ? 31.5 : 0.5) * px; uv[i * 2 + 1] = v + (t > 0 ? 31.5 : 0.5) * py;
+          col[i * 3] = Math.min(255, tone * 232 * (1 + warm)); col[i * 3 + 1] = Math.min(255, tone * 232); col[i * 3 + 2] = Math.min(255, tone * 232 * (1 - warm));
+        }
+        const o = k * 12 + q * 6, b = k * 8 + q * 4;
+        index[o] = b; index[o + 1] = b + 1; index[o + 2] = b + 2; index[o + 3] = b; index[o + 4] = b + 2; index[o + 5] = b + 3;
+      }
+      continue;
+    }
     for (let q = 0; q < 2; q++) {
       const a = turn + (q * Math.PI) / 2, dx = Math.cos(a) * half, dz = Math.sin(a) * half, flip = hash(x, z, 7 + q) < 0.5;
       for (let c = 0; c < 4; c++) {

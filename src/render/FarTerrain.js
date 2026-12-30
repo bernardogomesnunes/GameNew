@@ -1,4 +1,4 @@
-import { formCrown, grove, treeKind, wildRock } from '../world/wildGen.js';
+import { formCrown, grove, treeKind, treeLine, wildRock, woodsOf } from '../world/wildGen.js';
 import * as THREE from 'three';
 import { withHeightFog } from './atmosphere.js';
 import { biomeCssColours, waterCssColour } from './biomePalette.js';
@@ -510,8 +510,8 @@ export class FarTerrain {
     // forest is a solid roof of leaves and a meadow has a lone clump here
     // and there — seen from far off, which is all this is for.
     // LAND-2: which of a country's trees stand here, and how thick its groves are.
-    const kind = wild ? treeKind(biome.trees, cx, cz, gen.seed) : biome?.trees, trees = wild && kind?.chance ? { ...kind, chance: kind.chance * grove(gen, cx, cz, biome) } : kind;
-    if (gen.treeAt && trees?.chance && !beach && !bare && (biome.treeMaxHeight == null || h <= biome.treeMaxHeight)) {
+    const kind = wild ? treeKind(woodsOf(index), cx, cz, gen.seed) : biome?.trees, trees = wild && kind?.chance ? { ...kind, chance: kind.chance * grove(gen, cx, cz, biome) } : kind;
+    if (gen.treeAt && trees?.chance && !beach && !bare && ((wild ? treeLine(index) : biome.treeMaxHeight) ?? 999) >= h && !(wild && topId === SAND)) {
       const density = Math.min(1, trees.chance * 28);
       const leaves = colourOf(trees.leaves);
       if (canopyHeight > 0) {

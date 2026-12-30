@@ -3,10 +3,10 @@ import { WILD_PLANTS } from '../config/wildLand.js';
 
 /**
  * The pictures of the wild plants (LAND-2): one of 32 by 32 pixels each, painted
- * here in the plant's own colours. Four cells to a row of one small texture, which
+ * here in the plant's own colours. Eight cells to a row of one small texture, which
  * every plant in the world shares (world/plantMesh.js). Rows run up: 0 is the ground.
  */
-const N = 32, ACROSS = 4, DOWN = Math.ceil(WILD_PLANTS.length / ACROSS);
+const N = 32, ACROSS = 8, DOWN = 4;
 export const PLANT_SHEET = { across: ACROSS, down: DOWN };
 
 function hash01(a, b, salt) {
@@ -160,6 +160,90 @@ const PAINT = {
     s.line(9, 0, 12, 13, [0x5e4632]); s.line(12, 13, 6, 24, [0x5e4632]); s.line(23, 0, 20, 13, [0x5e4632]); s.line(20, 13, 26, 24, [0x5e4632]);
     for (let k = 0; k < 30; k++) { const x = 3 + 26 * s.r(k), y = 13 + 14 * s.r(k + 60); s.blob(x, y, 1.9, [0x47713a, 0x5f9446, 0x80b257]); }
     for (const [x, y] of [[6, 14], [12, 12], [20, 13], [26, 15], [9, 21], [23, 20]]) for (const [a, b] of [[0, 0], [1, 0], [2, 0], [0, -1], [1, -1], [2, -1], [1, -2], [1, -3]]) s.dot(x + a, y + b, (a + b) & 1 ? 0x6a3f86 : 0x8f5cab);
+  },
+  bluebells(s) {
+    grass(s, 12, 14, [0x3d6b45, 0x53894f, 0x6ca45c]);
+    stems(s, 8, 15, 27, [0x4c7a48, 0x649454], (x, y, k) => {
+      // Bells hanging down one side of a nodding stem.
+      const d = s.r(k + 7) < 0.5 ? -1 : 1;
+      for (let q = 0; q < 5; q++) { const bx = x + d * (q < 2 ? 1 : 0) + (q & 1 ? d : 0), by = y - q * 2; s.dot(bx, by, 0x8f9ff0); s.dot(bx, by - 1, 0x6474d6); s.dot(bx + d, by - 1, 0x4d5bbd); }
+    }, 4);
+  },
+  foxglove(s) {
+    for (let k = 0; k < 16; k++) { const a = s.r(k) * Math.PI, d = 3 + 8 * s.r(k + 50); s.blob(16 + Math.cos(a) * d, 2 + Math.sin(a) * d * 0.6, 1.8, [0x3f6b3c, 0x558a46, 0x76a45c]); }
+    stems(s, 3, 26, 29, [0x558a46, 0x6fa552], (x, y, k) => {
+      for (let q = 0; q < 17; q++) {
+        const w = Math.min(3, 0.6 + q * 0.2), row = q % 3;
+        for (let v = -w; v <= w; v++) if (row !== 2 || Math.abs(v) < 1) s.dot(x + v, y - q, row === 0 ? 0xd98cc0 : Math.abs(v) > 1.4 ? 0x9a4a86 : (v + k) & 1 ? 0xf0c4de : 0xbd66a4);
+      }
+    }, 2);
+  },
+  daffodils(s) {
+    grass(s, 14, 18, [0x4c7d4a, 0x639a57, 0x82b56a], 4);
+    stems(s, 5, 15, 25, [0x639a57, 0x82b56a], (x, y) => {
+      for (const [a, b] of [[-3, 0], [-2, 0], [-2, 1], [-1, 2], [0, 3], [0, 2], [1, 2], [2, 1], [2, 0], [3, 0], [-2, -1], [-1, -2], [1, -2], [2, -1], [0, -2]]) s.dot(x + a, y + b, b < 0 ? 0xe6c33a : 0xfbe778);
+      s.blob(x, y, 1.2, [0xd9861e, 0xf0a42c, 0xf8bc48]);
+    }, 3);
+  },
+  iris(s) {
+    for (let k = 0; k < 10; k++) s.blade(8 + 16 * (k + 0.5) / 10, 19 + 9 * s.r(k), (s.r(k + 20) - 0.5) * 9, [0x44704a, 0x5c8c56, 0x7ba866], 2);
+    stems(s, 4, 22, 27, [0x5c8c56, 0x7ba866], (x, y) => {
+      s.blob(x, y, 1.4, [0xd9a51e, 0xf4cf38, 0xffe778]);
+      for (const d of [-1, 1]) { s.line(x + d, y, x + d * 3, y - 1, [0xf4cf38]); s.line(x + d * 3, y - 1, x + d * 4, y - 3, [0xe0b028]); }
+      s.line(x, y + 1, x, y + 3, [0xffe778]); s.dot(x, y - 1, 0x8a5a24);
+    }, 3);
+  },
+  lily(s) {
+    // Seen from above: round pads with a notch cut in each, and a flower on one.
+    [[11, 11, 7.4, 0.6], [22, 19, 6, 3.4], [9, 23, 4.4, 5]].forEach(([cx, cy, r, notch], k) => {
+      for (let y = -8; y <= 8; y++) for (let x = -8; x <= 8; x++) {
+        const d = Math.hypot(x, y), a = Math.abs(((Math.atan2(y, x) - notch + Math.PI * 3) % (Math.PI * 2)) - Math.PI);
+        if (d > r || (a < 0.3 && d > 1)) continue;
+        s.dot(cx + x, cy + y, d > r - 1.1 ? 0x8cb868 : (Math.floor(Math.atan2(y, x) * 2.6) & 1) && d > 1.5 ? 0x4f8a4e : 0x64a05a);
+      }
+      if (k === 0) { for (let q = 0; q < 10; q++) { const a = (q / 10) * Math.PI * 2; for (let v = 1; v < (q & 1 ? 3.4 : 4.6); v++) s.dot(cx + Math.cos(a) * v, cy + Math.sin(a) * v, v > 2.5 ? 0xf6c4dc : 0xfdeaf3); } s.blob(cx, cy, 1, [0xf0b93a, 0xf8d25c]); }
+    });
+  },
+  drybush(s) {
+    const twig = (x, y, a, len, deep) => {
+      const nx = x + Math.cos(a) * len, ny = y + Math.sin(a) * len;
+      s.line(x, y, nx, ny, deep > 2 ? [0x7a5a3a, 0x8e6c46] : [0xa3835a, 0xc2a272]);
+      if (deep > 0) for (const d of [-1, 1]) twig(nx, ny, a + d * (0.3 + 0.35 * s.r(deep * 13 + d + Math.round(nx * 7))), len * 0.72, deep - 1);
+    };
+    for (let k = 0; k < 4; k++) twig(16, 0, Math.PI * (0.2 + 0.2 * k), 8.5, 3);
+  },
+  pear(s) {
+    // Flat round joints, one growing out of another, with dots of spines and red fruit.
+    const G = [0x4f7a4c, 0x6b9a5c, 0x8cb872];
+    [[16, 5, 5.2], [10, 13, 4.6], [22, 13, 4.8], [15, 17, 4], [7, 22, 3.6], [24, 22, 3.8], [15, 25, 3]].forEach(([x, y, r], k) => {
+      s.blob(x, y, r, G);
+      for (let q = 0; q < 6; q++) s.dot(x + (s.r(k * 9 + q) - 0.5) * r * 1.5, y + (s.r(k * 11 + q) - 0.5) * r * 1.5, 0xe4e6bc);
+    });
+    for (const [x, y] of [[5, 26], [9, 26], [23, 27], [27, 25], [14, 28], [17, 28], [26, 17]]) { s.dot(x, y, 0xd8485a); s.dot(x + 1, y, 0xb02f48); s.dot(x, y + 1, 0xf08a7a); }
+  },
+  aloe(s) {
+    for (let k = 0; k < 11; k++) {
+      const a = Math.PI * (0.08 + 0.084 * k), len = 12 + 4 * Math.sin(a) + 2 * s.r(k), dx = Math.cos(a), dy = Math.sin(a);
+      for (let q = 0; q < len; q++) { const w = 1.4 * (1 - q / len) + 0.2; for (let v = -w; v <= w; v++) s.dot(16 + dx * q - dy * v, dy * q + dx * v, v > 0.4 ? 0x5f8a62 : v < -0.4 ? 0xa4c492 : 0x7fa878); }
+    }
+    for (const [x, h] of [[15, 29], [19, 24]]) { s.blade(x, h - 8, 0, [0x7a6a4c]); for (let q = 0; q < 10; q++) for (let v = -1; v <= 1; v++) if (q > 7 ? v === 0 : (q + v) % 3 !== 2) s.dot(x + v, h - q, q < 4 ? 0xe85a34 : q < 7 ? 0xf2843c : 0xf8b25a); }
+  },
+  bramble(s) {
+    for (let k = 0; k < 7; k++) { const side = (k - 3) / 3; let px = 16, py = 0; for (let q = 1; q <= 10; q++) { const t = q / 10, x = 16 + side * 13 * t, y = (18 - 5 * Math.abs(side)) * Math.sin(t * 2.4); s.line(px, py, x, y, [0x6b3f44]); if (q > 1) for (const d of [-1, 1]) s.blob(x + d * 1.4, y + d * 1.2, 1.3, [0x38603a, 0x4d7a45, 0x6d9a58]); px = x; py = y; } }
+    for (let k = 0; k < 9; k++) { const x = 5 + 22 * s.r(k + 90), y = 6 + 12 * s.r(k + 110); s.blob(x, y, 1.1, k % 3 ? [0x2c1c3c, 0x46305e, 0x7a68a0] : [0x9a2f44, 0xc04a5a, 0xe08a8a]); }
+  },
+  gentian(s) {
+    for (let k = 0; k < 16; k++) { const a = s.r(k) * Math.PI, d = 3 + 9 * s.r(k + 50); s.blob(16 + Math.cos(a) * d, 2 + Math.sin(a) * d * 0.8, 1.6, [0x47703e, 0x5f8f4c, 0x83ae62]); }
+    for (let k = 0; k < 7; k++) {
+      const x = 5 + 3.6 * k, y = 12 + 9 * s.r(k + 30);
+      s.line(x, 4, x, y - 2, [0x5f8f4c]);
+      for (const [a, b] of [[-2, 1], [2, 1], [0, 2], [-1, -1], [1, -1], [-1, 0], [1, 0], [0, 1], [-1, 1], [1, 1], [0, -1]]) s.dot(x + a, y + b, b > 0 ? 0x5c86ec : 0x2f4fb4);
+      s.dot(x, y, 0xe8f0ff);
+    }
+  },
+  cotton(s) {
+    grass(s, 12, 18, [0x5d7a4c, 0x7d9a5c, 0xa3b878], 5);
+    stems(s, 7, 18, 27, [0x7d9a5c, 0xa3b878], (x, y, k) => { s.blob(x, y, 2 + 0.7 * s.r(k), [0xd0c8b8, 0xf0ebde, 0xfffcf4]); s.dot(x - 1, y - 3, 0xe4dccb); s.dot(x + 1, y - 3, 0xd0c8b8); });
   },
 };
 

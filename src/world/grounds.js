@@ -2,10 +2,11 @@ import { hash01, sizedTree } from './ChunkGen.js';
 import { landmarksFor } from './landmarks.js';
 import { roadArrivals, roadAt } from './roads.js';
 import { formTree } from './wildGen.js';
-import { ALENTEJO, ALGARVE, HOME, MINHO, SINTRA } from './countries.js';
+import { ALENTEJO, ALGARVE, DESERT, HOME, MARSH, MINHO, SINTRA, WOODS } from './countries.js';
 import {
   GOLDEN_TURF, RED_EARTH, GRANITE, MOSSY_GRANITE, CORK_LEAVES, CORK_TRUNK, OLIVE_LEAVES, PINE_LOG, PINE_NEEDLES,
   FERN, TALL_GRASS, GOLDEN_GRASS, POPPIES, LAVENDER, DAISIES, BROOM, HYDRANGEA, AGAVE, ROCKROSE, SUNFLOWER, VINE_ROW,
+  BLUEBELLS, FOXGLOVE, DAFFODILS, YELLOW_IRIS, PRICKLY_PEAR, ALOE, DRY_BUSH, PALM_LOG, PALM_FRONDS, WILLOW_LEAVES,
 } from '../config/wildLand.js';
 
 /**
@@ -24,7 +25,7 @@ import {
  * big countries: older worlds keep their places as they were.
  */
 const GRASS = 1, DIRT = 2, WOOD = 4, LEAVES = 5, SAND = 6, COBBLE = 8, MOSS = 22, GRAVEL = 23, WHITE_WOOD = 41, WHITE_LEAVES = 42,
-  DARK_WOOD = 43, FARMLAND = 21, DARK_MOSS = 46, WHITE_STONE = 235, COBBLE_WALL = 161, SAND_PATH = 335, MARBLE = 17;
+  DARK_WOOD = 43, FARMLAND = 21, DARK_MOSS = 46, WHITE_STONE = 235, COBBLE_WALL = 161, SAND_PATH = 335, SANDSTONE = 333, WOOD_PLANKS = 7, MARBLE = 17;
 
 /** How far a plan reaches past a place's own footprint. */
 const REACH = { city: 34, ruined_city: 26, ruined_temple: 28, hermit: 20, outpost: 18, tribe: 14 };
@@ -37,6 +38,8 @@ const OLIVE = { form: 'olive', trunk: [4, 5], canopy: 2, wood: WOOD, leaves: OLI
 const PINE = { form: 'pine', trunk: [8, 11], canopy: 4, wood: PINE_LOG, leaves: PINE_NEEDLES }, CORK = { form: 'cork', trunk: [4, 6], canopy: 4, wood: CORK_TRUNK, leaves: CORK_LEAVES };
 const CYPRESS = { form: 'cypress', trunk: [8, 11], canopy: 1, wood: PINE_LOG, leaves: PINE_NEEDLES };
 
+const PALM = { form: 'palm', trunk: [6, 9], canopy: 3, wood: PALM_LOG, leaves: PALM_FRONDS }, WILLOW = { form: 'willow', trunk: [5, 6], canopy: 3, wood: WOOD, leaves: WILLOW_LEAVES };
+
 /** What people build and plant with in each country: a path's blocks, a garden's tree and flowers, a big shade tree, a low wall. */
 const WAYS = {
   [HOME]: { path: [DIRT, DIRT, GRAVEL, COBBLE], tree: ALMOND, shade: OAK, flowers: [DAISIES, POPPIES, LAVENDER], field: [SUNFLOWER, GOLDEN_GRASS, VINE_ROW], wall: COBBLE_WALL, wild: TALL_GRASS, rock: COBBLE },
@@ -44,6 +47,9 @@ const WAYS = {
   [SINTRA]: { path: [GRAVEL, COBBLE, GRAVEL, MOSSY_GRANITE], tree: OAK, shade: DARK, flowers: [HYDRANGEA, FERN, HYDRANGEA], field: [VINE_ROW, HYDRANGEA, FERN], wall: COBBLE_WALL, wild: FERN, rock: MOSSY_GRANITE },
   [MINHO]: { path: [GRANITE, GRAVEL, DIRT, GRANITE], tree: OAK, shade: OAK, flowers: [HYDRANGEA, DAISIES, HYDRANGEA], field: [VINE_ROW, VINE_ROW, SUNFLOWER], wall: COBBLE_WALL, wild: TALL_GRASS, rock: GRANITE },
   [ALGARVE]: { path: [SAND_PATH, SAND_PATH, SAND], tree: ALMOND, shade: PINE, flowers: [AGAVE, ROCKROSE, LAVENDER], field: [VINE_ROW, GOLDEN_GRASS, LAVENDER], wall: COBBLE_WALL, wild: GOLDEN_GRASS, rock: WHITE_STONE },
+  [WOODS]: { path: [DIRT, DIRT, GRAVEL], tree: ALMOND, shade: OAK, flowers: [BLUEBELLS, FOXGLOVE, DAFFODILS], field: [TALL_GRASS, SUNFLOWER, DAISIES], wall: COBBLE_WALL, wild: FERN, rock: COBBLE },
+  [DESERT]: { path: [SANDSTONE, SAND_PATH, SAND_PATH], tree: PALM, shade: PALM, flowers: [ALOE, PRICKLY_PEAR, ALOE], field: [GOLDEN_GRASS, PRICKLY_PEAR, GOLDEN_GRASS], wall: COBBLE_WALL, wild: DRY_BUSH, rock: SANDSTONE },
+  [MARSH]: { path: [WOOD_PLANKS, DIRT, GRAVEL], tree: WILLOW, shade: WILLOW, flowers: [YELLOW_IRIS, DAFFODILS, YELLOW_IRIS], field: [TALL_GRASS, YELLOW_IRIS, TALL_GRASS], wall: COBBLE_WALL, wild: TALL_GRASS, rock: MOSSY_GRANITE },
 };
 const at = (x, z) => x * 65536 + z;
 
@@ -62,12 +68,17 @@ const STONES = {
   [SINTRA]: { calcada: GRANITE, cobble: MOSSY_GRANITE, gravel: GRAVEL },
   [MINHO]: { calcada: GRANITE, cobble: COBBLE, gravel: GRAVEL },
   [ALGARVE]: { calcada: 209, cobble: SAND_PATH, gravel: SAND },
+  [WOODS]: { calcada: COBBLE, cobble: DIRT, gravel: GRAVEL },
+  [DESERT]: { calcada: SANDSTONE, cobble: SAND_PATH, gravel: SAND },
+  [MARSH]: { calcada: MOSSY_GRANITE, cobble: WOOD_PLANKS, gravel: GRAVEL },
 };
 
 /** The tree that lines a road here, by what the road leads to. */
 export function avenueTree(gen, x, z, kind) {
-  if (kind === 'ruined_temple' || kind === 'monument' || kind === 'gate' || kind === 'city') return CYPRESS;
   const c = gen.shaped.countries.at(x, z);
+  if (c === DESERT) return PALM;
+  if (c === MARSH) return WILLOW;
+  if (kind === 'ruined_temple' || kind === 'monument' || kind === 'gate' || kind === 'city') return CYPRESS;
   return c === ALENTEJO ? (hash01(x, z, 0x81a1) < 0.6 ? OLIVE : CORK) : c === ALGARVE ? (hash01(x, z, 0x81a1) < 0.6 ? ALMOND : PINE) : OAK;
 }
 

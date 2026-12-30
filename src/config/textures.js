@@ -255,6 +255,11 @@ export const BLOCK_TEXTURES = {
   'Cork Oak Leaves': { leaves: 84, long: 6, wide: 2.1, flecks: [[1.08, 1.05, 0.86], [1, 1, 1], [0.94, 0.98, 1]], deep: [0.8, 0.92, 0.95], depth: 0.3, rampStep: 0.045, open: 0.5, bite: 2 },
   'Olive Leaves':  { leaves: 80, long: 8, wide: 1.4, flecks: [[1.06, 1.06, 1.02], [1, 1, 1], [0.9, 0.96, 0.9]], deep: [0.76, 0.86, 0.82], depth: 0.26, rampStep: 0.04, open: 0.62, bite: 2 },
   'Pine Needles':  { leaves: 120, long: 9, wide: 1.1, flecks: [[1.05, 1.04, 0.92], [1, 1, 1], [0.9, 0.97, 1.02]], deep: [0.78, 0.92, 0.95], depth: 0.32, rampStep: 0.05, open: 0.5, bite: 2 },
+  'Palm Log':      { strata: 7, marks: 20, flecks: [[0.84, 0.86, 0.9], [1.12, 1.06, 0.96]], depth: 0.17, mottle: 0.08, speck: 0.04, bump: 0.5,
+    top: { rings: 2, heart: [1.25, 1.2, 1.1], depth: 0.22, speck: 0.05, lift: 0 } },
+  'Palm Fronds':   { leaves: 70, long: 12, wide: 1.5, flecks: [[1.1, 1.06, 0.82], [1, 1, 1], [0.92, 0.98, 0.94]], deep: [0.76, 0.9, 0.86], depth: 0.32, rampStep: 0.05, open: 0.6, bite: 2 },
+  'Willow Leaves': { leaves: 96, long: 10, wide: 1.2, flecks: [[1.08, 1.05, 0.86], [1, 1, 1], [0.93, 0.98, 0.92]], deep: [0.78, 0.9, 0.84], depth: 0.28, rampStep: 0.045, open: 0.62, bite: 2 },
+  'Russet Leaves': { leaves: 84, long: 6, wide: 2.1, flecks: [[1.12, 1.1, 0.8], [1, 1, 1], [1.02, 0.84, 0.82]], deep: [0.82, 0.78, 0.8], depth: 0.3, rampStep: 0.045, open: 0.5, bite: 2 },
   'Dark Moss':     { clumps: 18, marks: 24, flecks: [[1.12, 1.1, 0.8], [0.8, 0.92, 0.9]], depth: 0.36, mottle: 0.14, speck: 0.06 },
 };
 

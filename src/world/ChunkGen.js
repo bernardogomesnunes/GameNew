@@ -19,7 +19,7 @@ import { stampTablets } from './tablets.js';
 import { Landform } from './landform.js';
 import { LEAF_IDS, TRUNK_IDS, WILD_PLANTS } from '../config/wildLand.js';
 import { groundsAt, layGrounds, roadStones } from './grounds.js';
-import { WILD_INDEX, grove, boulderTop, dryBiome, formShape, formTree, seaHollow, stampBoulders, treeKind, wildPlant, wildRock, wildShell, wildSurface, wildTop } from './wildGen.js';
+import { WILD_INDEX, grove, boulderTop, dryBiome, formShape, formTree, seaHollow, stampBoulders, stampBushes, treeKind, treeLine, wildLily, wildPlant, wildRock, wildShell, wildSurface, wildTop, woodsOf } from './wildGen.js';
 import { inPast } from './past.js';
 import { deepCaveColumn, stampDeepCaves, stampCaveRuins } from './deepCaves.js';
 
@@ -587,12 +587,11 @@ export class ChunkGen {
     }
     const roll = hash01(x, z, this.seed ^ 0x5f3a);
     if (roll >= MAX_TREE_CHANCE) return null;
-    const biome = BIOMES[this.biomeIndexAt(x, z)];
-    const foliage = treeKind(biome.trees, x, z, this.seed);
+    const index = this.biomeIndexAt(x, z), biome = BIOMES[index], wild = this.wildAt(x);
+    const foliage = treeKind(wild ? woodsOf(index) : biome.trees, x, z, this.seed);
     const t = foliage?.leaves === 42 && hash01(x, z, this.seed ^ 0x4b10) < 0.4
       ? { ...foliage, leaves: 517 } : foliage;
     if (!t?.chance) return null;
-    const wild = this.wildAt(x);
     if (roll >= (wild ? t.chance * grove(this, x, z, biome) : t.chance)) return null;
     // Spaced out: a tree only where no stronger one (a lower roll) is
     // within TREE_SPACING. Two trees that close can't both be the
@@ -607,7 +606,8 @@ export class ChunkGen {
     if (deepCaveColumn(this,x,z).some(s=>s.floor <= ground && s.ceiling >= ground)) return null;
     // Both mountain tiers only take root near their own foot — see
     // biomes.js's own note on why, requested directly for both.
-    if (biome.treeMaxHeight != null && ground > biome.treeMaxHeight) return null;
+    const line = wild ? treeLine(index) : biome.treeMaxHeight;
+    if (line != null && ground > line) return null;
     // Not in the water, and not on ground that is about to be water.
     if (this.waterLevelAt(x, z)) return null;
     // Nor on a cliff.
@@ -615,7 +615,7 @@ export class ChunkGen {
     // Nor in the middle of an old road.
     if (roadAt(this, x, z)) return null;
     // Nor out of a boulder or a sea cave's roof, nor on snow (LAND-2).
-    if (wild && (boulderTop(this, x, z) || seaHollow(this, x, z, ground) || (biome.treeMaxHeight != null && this.topAt(x, z, this.biomeIndexAt(x, z), ground) === SNOW_ID))) return null;
+    if (wild && (boulderTop(this, x, z) || seaHollow(this, x, z, ground) || !ROOTS_IN(index, this.topAt(x, z, index, ground)))) return null;
     // Nor over somebody's ruin or camp: a clearing round every landmark,
     // wide enough that no canopy reaches in over it.
     if (landmarksFor(this).some((l) => (!wild || l.kind === 'kingdom') && Math.max(Math.abs(l.x - x), Math.abs(l.z - z)) <= l.half + LANDMARK_CLEARING)) return null;
@@ -918,6 +918,7 @@ export class ChunkGen {
         if (water) {
           for (let y = h; y < Math.min(water, this.height); y++) chunk.set(lx, y, lz, WATER);
           if (road && water <= this.height) chunk.set(lx, water - 1, lz, BRIDGE);
+          else if (wild) { const lily = wildLily(this, x, z, index, h, water); if (lily) chunk.set(lx, water, lz, lily); }
         } else if (!road && !bare) {
           const sc = this.patchAt(x, z, below, patches) || this.scatterAt(x, z, below) || (wild ? wildPlant(this, x, z, index, h, below) : 0);
           if (sc && h < this.height) chunk.set(lx, h, lz, sc);
@@ -927,7 +928,7 @@ export class ChunkGen {
 
     for (let i = 0; i < oreSeeds.length; i += 4) this.growCluster(chunk, oreSeeds[i], oreSeeds[i + 1], oreSeeds[i + 2], oreSeeds[i + 3]);
 
-    if (wild) stampBoulders(this, chunk, CHUNK_SIZE);
+    if (wild) { stampBoulders(this, chunk, CHUNK_SIZE); stampBushes(this, chunk, CHUNK_SIZE); }
     stampDeepCaves(this, chunk, CHUNK_SIZE);
     stampCaveRuins(this, chunk, CHUNK_SIZE);
     // Abandoned mines in the walls (UNDER-5), the old library under the start, and the tablets (UNDER-2, UNDER-3).
@@ -1152,7 +1153,9 @@ const STREAM_DEPTH = 4;
 // than a fraction of the map, because an endless map has no fraction to take.
 const HOME_RADIUS = 51;
 const AIR = 0;
-const SNOW_ID = 12;
+const SNOW_ID = 12, SANDSTONE_ID = 333;
+/** Whether a tree of the big countries roots in this top: not in snow or bare rock, and in the desert only in grass. */
+const ROOTS_IN = (index, top) => top !== SNOW_ID && top !== SANDSTONE_ID && top !== GRAVEL_ID && !(index === DESERT_INDEX && top !== 1);
 const SAND = 6;
 const WATER = 11;
 const LAVA = 45;
