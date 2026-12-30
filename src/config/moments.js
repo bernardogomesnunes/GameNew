@@ -120,6 +120,14 @@ export const MOMENTS = {
     title: 'A stone that remembers',
     text: 'A great stone raised for something nobody remembers. Whatever it was, it mattered enough to drag all this here.',
   },
+  found_spring: {
+    title: 'A sky in the ground',
+    text: 'Blue in the middle, then green, then gold, then rust, like something painted and left out to dry. It breathes. The hermit would say the land is asleep here, and dreaming in colour.',
+  },
+  found_mushroom_wood: {
+    title: 'Under the red roofs',
+    text: 'You came down from a kingdom of towers, and here are towers nobody built. When the light goes, they light themselves. Something up on the caps is laughing, or it is only the wind.',
+  },
   found_camp: {
     title: 'Bandit fires',
     text: 'Tents, a fire pit, and whatever they took from the road piled up beside it. They\'ve been watching your settlement from here. Now you\'re watching back.',

@@ -227,11 +227,11 @@ export const BLOCK_TEXTURES = {
   'Screen':        { frame: 1, mottle: 0.12, depth: 0.2, speck: 0.03 },
   'Lava':          { crust: 5, glow: [1.08, 1.75, 1.85], depth: 0.5, speck: 0.03 },
   'Flowing Lava':  { crust: 5, glow: [1.08, 1.75, 1.85], depth: 0.5, speck: 0.03 },
-  // The storybook look (blocks.js, CAP_RED and on): mushroom caps with pale
+  // The storybook look (blocks.js, CAP_RED and on): mushroom caps in the dirt's hand, with pale
   // spots on them, a soft stem, and glass in pieces of colour in leading.
-  'Red Mushroom Cap':   { ore: 5, nugget: [1.2, 3.2, 3.0], mottle: 0.1, depth: 0.2, speck: 0.02, bump: 0.35 },
-  'Pale Mushroom Cap':  { ore: 5, nugget: [1.1, 1.14, 1.2], mottle: 0.1, depth: 0.2, speck: 0.02, bump: 0.35 },
-  'Lilac Mushroom Cap': { ore: 5, nugget: [1.5, 1.95, 1.2], mottle: 0.1, depth: 0.2, speck: 0.02, bump: 0.35 },
+  'Red Mushroom Cap': { clods: 8, marks: 9, flecks: [[1.16, 2.5, 2.4]], mottle: 0.06, hue: 0.1, depth: 0.16, bump: 0.25, lean: 1 },
+  'Pale Mushroom Cap': { clods: 8, marks: 9, flecks: [[1.09, 1.12, 1.16]], mottle: 0.06, hue: 0.1, depth: 0.16, bump: 0.25, lean: 1 },
+  'Lilac Mushroom Cap': { clods: 8, marks: 9, flecks: [[1.4, 1.7, 1.16]], mottle: 0.06, hue: 0.1, depth: 0.16, bump: 0.25, lean: 1 },
   // PLAY-18: the caps' pale speckle on cream, no red.
   'Mushroom Plaster':   { ore: 5, nugget: [1.1, 1.14, 1.2], mottle: 0.07, depth: 0.14, speck: 0.02, bump: 0.2 },
   'Mushroom Stem':      { strata: 3, marks: 10, flecks: [[0.94, 0.9, 0.86]], depth: 0.1, mottle: 0.05, speck: 0.02, bump: 0.2 },
@@ -260,6 +260,14 @@ export const BLOCK_TEXTURES = {
   'Palm Fronds':   { leaves: 70, long: 12, wide: 1.5, flecks: [[1.1, 1.06, 0.82], [1, 1, 1], [0.92, 0.98, 0.94]], deep: [0.76, 0.9, 0.86], depth: 0.32, rampStep: 0.05, open: 0.6, bite: 2 },
   'Willow Leaves': { leaves: 96, long: 10, wide: 1.2, flecks: [[1.08, 1.05, 0.86], [1, 1, 1], [0.93, 0.98, 0.92]], deep: [0.78, 0.9, 0.84], depth: 0.28, rampStep: 0.045, open: 0.62, bite: 2 },
   'Russet Leaves': { leaves: 84, long: 6, wide: 2.1, flecks: [[1.12, 1.1, 0.8], [1, 1, 1], [1.02, 0.84, 0.82]], deep: [0.82, 0.78, 0.8], depth: 0.3, rampStep: 0.045, open: 0.5, bite: 2 },
+  // LAND-3, the wonders: the dirt's hand again, in the spring's own colours, and gills in fine folds.
+  'Spring Stone':  { clods: 8, stones: 2, depth: 0.12, mottle: 0.05, hue: 0.1, bump: 0.25, lean: 1 },
+  'Green Spring Stone':  { clods: 8, stones: 3, depth: 0.2, mottle: 0.07, hue: 0.2, bump: 0.25, lean: 1 },
+  'Yellow Spring Stone': { clods: 8, stones: 3, depth: 0.2, mottle: 0.07, hue: 0.2, bump: 0.25, lean: 1 },
+  'Orange Spring Stone': { clods: 8, stones: 3, depth: 0.22, mottle: 0.07, hue: 0.2, bump: 0.25, lean: 1 },
+  'Rust Spring Stone':   { clods: 8, stones: 3, depth: 0.24, mottle: 0.07, hue: 0.2, bump: 0.25, lean: 1 },
+  'Glowing Gills':       { strips: 1, dashes: 30, marks: 10, flecks: [[1.08, 1.04, 1], [0.86, 0.94, 0.95]], depth: 0.3, bump: 0.3 },
+  'Glowing Gills Heart': { strips: 1, dashes: 30, marks: 10, flecks: [[1.08, 1.04, 1], [0.86, 0.94, 0.95]], depth: 0.3, bump: 0.3 },
   'Dark Moss':     { clumps: 18, marks: 24, flecks: [[1.12, 1.1, 0.8], [0.8, 0.92, 0.9]], depth: 0.36, mottle: 0.14, speck: 0.06 },
 };
 

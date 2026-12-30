@@ -139,9 +139,11 @@ function findNearbyDryLand(gen, cx, cz) {
  * mountains stand off from the plot, and what runs down them makes the rivers,
  * so each place is looked at with the plot already there.
  */
-function plotByRiver(gen) {
+export function plotByRiver(gen) {
   const { biomes, shaped } = gen, half = STARTER_SIZE / 2;
   biomes.centreX = biomes.centreZ = 0;
+  // The wonders stand round the start, so there are none until it is chosen (world/wonders.js).
+  shaped.placing = true;
   let best = null, tried = 0;
   for (const at of [...shaped.plotsBeside(half - 3)]) {
     if (tried++ >= PLOTS_TRIED) break;
@@ -157,6 +159,8 @@ function plotByRiver(gen) {
     if (!best || score < best.score) best = { x: at.x, z: at.z, score };
     if (best.score < 6) break;
   }
+  shaped.placing = false;
+  shaped.forget();
   return best ?? { x: 0, z: 0 };
 }
 const PLOTS_TRIED = 90;

@@ -330,6 +330,8 @@ export function wireFlight() {
   // LAUNCH-35: a quick tap of Sneak in a fight, on your own feet.
   p.canSidestep = () => !this.riding && !this.driving && !this.piloting && this.fightNear() && this.canDodge();
   p.onSidestep = () => { this.sound?.swing(); this.dodged(); };
+  // LAND-3: off a red mushroom cap, higher for a harder one.
+  p.onBounce = (up) => { if (up > 9) this.sound?.hit?.('plant', { gain: 0.9, pitch: 0.5 + up / 40 }); };
   p.onFlyRefused = () => this.ui?.toast({
     kind: 'xp', title: 'Flying is the Helix\'s',
     body: 'Set a Helix down and climb in. A Plainer, worn, glides you down from somewhere high.',

@@ -140,6 +140,7 @@ import * as GameTown from './game/GameTown.js';
 import * as GameVault from './game/GameVault.js';
 import * as GameGlass from './game/GameGlass.js';
 import * as GameTremor from './game/GameTremor.js';
+import * as GameWonders from './game/GameWonders.js';
 import { DeepView } from './render/DeepView.js';
 import * as GameFuture from './game/GameFuture.js'; // PAST-2
 import * as GameMover from './game/GameMover.js'; // UNDER-4
@@ -1007,6 +1008,8 @@ export class Game {
   openCrack(...args) { return GameTremor.openCrack.apply(this, args); }
   closeCrack(...args) { return GameTremor.closeCrack.apply(this, args); }
   shakeNow(...args) { return GameTremor.shakeNow.apply(this, args); }
+  // LAND-3 (game/GameWonders.js)
+  tickWonders(...args) { return GameWonders.tickWonders.apply(this, args); }
   // LAUNCH-40 (game/GameGlass.js)
   lookThrough(...args) { return GameGlass.lookThrough.apply(this, args); }
   putGlassAway(...args) { return GameGlass.putGlassAway.apply(this, args); }
@@ -4610,7 +4613,7 @@ export class Game {
       this.cubeTick();
       this.stepSounds(wasAt, wasSwimming);
       if (this.duilt) {
-        if(this.peerSession?.role!=='guest')this.duilt.tick(dt, { resting: this.restingAtHome(wasAt), regen: this.selectedItemId === 'dragon_axe' });
+        if(this.peerSession?.role!=='guest')this.duilt.tick(dt, { resting: this.restingAtHome(wasAt), regen: this.selectedItemId === 'dragon_axe' || this.inWarm });
         this.feelHurt(dt);
         if (this.world.gen?.depths > 0 && !this.ui?.isAnyPanelOpen?.()) this.updateDeep();
         // The Sky Ring (Phase 7c): faster on your feet, and a higher jump.
@@ -4744,6 +4747,7 @@ export class Game {
     this.tickSkyPath(dt, playing);
     this.tickDeep(dt);
     this.tickTremor(dt);
+    this.tickWonders(dt);
     this.tickGlass(dt);
     this.dayCycle.apply(this.camera, this.horizon);
     if (this.world) this.deepView.update(this.world, this.camera.position, { deep: this.deep, reach: this.deepRange });

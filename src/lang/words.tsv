@@ -1238,7 +1238,7 @@ Picked in oak and dark forests, or grown on a Red Mushy Log. Not to be eaten: dr
 Picked in dark forests, or grown on a Lilac Mushy Log. Dry it at a Dehydrator	Apanha-se em florestas escuras, ou cresce num Tronco Húmido Lilás. Seca-o num Desidratador	Se coge en bosques oscuros, o crece en un Tronco Húmedo Lila. Sécala en un Deshidratador	config/items.js
 Picked in oak and birch forests, or grown on a Pale Mushy Log. Dry it at a Dehydrator	Apanha-se em carvalhais e bosques de bétulas, ou cresce num Tronco Húmido Claro. Seca-o num Desidratador	Se coge en robledales y bosques de abedules, o crece en un Tronco Húmedo Pálido. Sécala en un Deshidratador	config/items.js
 Red Mushroom Spores	Esporos de Cogumelo Vermelho	Esporas de Seta Roja	config/items.js
-Sold by the wizard. Craft with a log into a mushy log	Vende-os o feiticeiro. Junta-os a um tronco para fazeres um tronco húmido	Las vende el mago. Únelas a un tronco para hacer un tronco húmedo	config/items.js
+Sold by the wizard, or picked from puffballs in a Mushroom Wood. Craft with a log into a mushy log	Vende-os o feiticeiro, ou apanham-se dos cogumelos-bola num Bosque dos Cogumelos. Junta-os a um tronco para fazeres um tronco húmido	Las vende el mago, o se recogen de las setas bola en un Bosque de Setas. Combínalas con un tronco para hacer un tronco húmedo	config/items.js
 Lilac Mushroom Spores	Esporos de Cogumelo Lilás	Esporas de Seta Lila	config/items.js
 Pale Mushroom Spores	Esporos de Cogumelo Claro	Esporas de Seta Pálida	config/items.js
 Red Mushy Log	Tronco Húmido Vermelho	Tronco Húmedo Rojo	config/items.js
@@ -6058,3 +6058,36 @@ Picked in the desert and on the south coast	Apanhado no deserto e na costa sul	R
 Picked in dark woods	Apanhado em bosques escuros	Recogido en bosques oscuros	config/wildLand.js
 Picked high on the mountains	Apanhado no alto das montanhas	Recogido en lo alto de las montañas	config/wildLand.js
 Picked in marshes and on wet slopes	Apanhado em pântanos e encostas húmidas	Recogido en pantanos y laderas húmedas	config/wildLand.js
+Spring Stone	Pedra da Nascente	Piedra del Manantial	config/wildLand.js
+Green Spring Stone	Pedra Verde da Nascente	Piedra Verde del Manantial	config/wildLand.js
+Yellow Spring Stone	Pedra Amarela da Nascente	Piedra Amarilla del Manantial	config/wildLand.js
+Orange Spring Stone	Pedra Laranja da Nascente	Piedra Naranja del Manantial	config/wildLand.js
+Rust Spring Stone	Pedra Ferrugem da Nascente	Piedra Óxido del Manantial	config/wildLand.js
+Glowing Gills	Lamelas Brilhantes	Láminas Brillantes	config/wildLand.js
+Glowing Gills Heart	Coração de Lamelas Brilhantes	Corazón de Láminas Brillantes	config/wildLand.js
+Red Puffball	Cogumelo-Bola Vermelho	Seta Bola Roja	config/wildLand.js
+Lilac Puffball	Cogumelo-Bola Lilás	Seta Bola Lila	config/wildLand.js
+Pale Puffball	Cogumelo-Bola Claro	Seta Bola Pálida	config/wildLand.js
+Mined round a Rainbow Spring, where the hot water left it	Extraída à volta de uma Nascente Arco-Íris, onde a água quente a deixou	Extraída alrededor de un Manantial Arcoíris, donde la dejó el agua caliente	config/wildLand.js
+Mined from the inner ring of a Rainbow Spring	Extraída do anel interior de uma Nascente Arco-Íris	Extraída del anillo interior de un Manantial Arcoíris	config/wildLand.js
+Mined from the second ring of a Rainbow Spring	Extraída do segundo anel de uma Nascente Arco-Íris	Extraída del segundo anillo de un Manantial Arcoíris	config/wildLand.js
+Mined from the third ring of a Rainbow Spring	Extraída do terceiro anel de uma Nascente Arco-Íris	Extraída del tercer anillo de un Manantial Arcoíris	config/wildLand.js
+Mined from the outer ring of a Rainbow Spring	Extraída do anel exterior de uma Nascente Arco-Íris	Extraída del anillo exterior de un Manantial Arcoíris	config/wildLand.js
+Cut from under the caps of a Mushroom Wood. They glow in the dark	Cortadas debaixo dos chapéus de um Bosque dos Cogumelos. Brilham no escuro	Cortadas de debajo de los sombreros de un Bosque de Setas. Brillan en la oscuridad	config/wildLand.js
+Grows in a Mushroom Wood. Broken, it gives Red Mushroom Spores	Cresce num Bosque dos Cogumelos. Ao partir, dá Esporos de Cogumelo Vermelho	Crece en un Bosque de Setas. Al romperse, da Esporas de Seta Roja	config/wildLand.js
+Grows in a Mushroom Wood. Broken, it gives Lilac Mushroom Spores	Cresce num Bosque dos Cogumelos. Ao partir, dá Esporos de Cogumelo Lilás	Crece en un Bosque de Setas. Al romperse, da Esporas de Seta Lila	config/wildLand.js
+Grows in a Mushroom Wood. Broken, it gives Pale Mushroom Spores	Cresce num Bosque dos Cogumelos. Ao partir, dá Esporos de Cogumelo Claro	Crece en un Bosque de Setas. Al romperse, da Esporas de Seta Pálida	config/wildLand.js
+The Rainbow Spring	A Nascente Arco-Íris	El Manantial Arcoíris	world/landmarks.js
+The Mushroom Wood	O Bosque dos Cogumelos	El Bosque de las Setas	world/landmarks.js
+The geyser is about to blow	O géiser está prestes a rebentar	El géiser está a punto de estallar	game/GameWonders.js
+Stand on it and it throws you up. You land softly	Põe-te em cima dele e atira-te ao ar. Cais sem te magoares	Ponte encima y te lanza hacia arriba. Caes sin hacerte daño	game/GameWonders.js
+The water is warm	A água está morna	El agua está tibia	game/GameWonders.js
+Rest in it and your hearts come back	Descansa nela e os teus corações voltam	Descansa en ella y tus corazones vuelven	game/GameWonders.js
+A sky in the ground	Um céu no chão	Un cielo en el suelo	config/moments.js
+Blue in the middle, then green, then gold, then rust, like something painted and left out to dry. It breathes. The hermit would say the land is asleep here, and dreaming in colour.	Azul no meio, depois verde, depois ouro, depois ferrugem, como algo pintado e posto a secar. Respira. O eremita diria que aqui a terra dorme e sonha a cores.	Azul en el centro, luego verde, luego oro, luego óxido, como algo pintado y puesto a secar. Respira. El ermitaño diría que aquí la tierra duerme y sueña en colores.	config/moments.js
+Under the red roofs	Debaixo dos telhados vermelhos	Bajo los tejados rojos	config/moments.js
+You came down from a kingdom of towers, and here are towers nobody built. When the light goes, they light themselves. Something up on the caps is laughing, or it is only the wind.	Desceste de um reino de torres, e aqui há torres que ninguém construiu. Quando a luz se vai, acendem-se sozinhas. Alguma coisa ri lá em cima dos chapéus, ou é só o vento.	Bajaste de un reino de torres, y aquí hay torres que nadie construyó. Cuando se va la luz, se encienden solas. Algo se ríe allá arriba en los sombreros, o es solo el viento.	config/moments.js
+There's a pool to the {dir} with every colour round it. My knees never felt better.	Há uma poça a {dir} com todas as cores à volta. Os meus joelhos nunca estiveram melhor.	Hay una poza al {dir} con todos los colores alrededor. Mis rodillas nunca estuvieron mejor.	config/wanderers.js
+The ground to the {dir} shakes, and then a river goes straight up into the sky. I saw it.	O chão a {dir} treme, e depois um rio sobe a direito para o céu. Eu vi.	El suelo al {dir} tiembla, y luego un río sube derecho al cielo. Yo lo vi.	config/wanderers.js
+Mushrooms as tall as houses, to the {dir}. The red ones throw you off.	Cogumelos da altura de casas, a {dir}. Os vermelhos atiram-te ao ar.	Setas altas como casas, al {dir}. Las rojas te lanzan al aire.	config/wanderers.js
+Lights in the woods to the {dir} at night, green ones. Nobody lives there.	Luzes no bosque a {dir}, à noite, verdes. Ninguém lá vive.	Luces en el bosque al {dir}, de noche, verdes. Nadie vive allí.	config/wanderers.js

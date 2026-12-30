@@ -92,9 +92,9 @@ Current item reference, generated from the item registry by `node scripts/update
 | Red Mushroom | Picked in oak and dark forests, or grown on a Red Mushy Log. Not to be eaten: dry it for building | 100 | — |
 | Lilac Mushroom | Picked in dark forests, or grown on a Lilac Mushy Log. Dry it at a Dehydrator | 100 | — |
 | Pale Mushroom | Picked in oak and birch forests, or grown on a Pale Mushy Log. Dry it at a Dehydrator | 100 | — |
-| Red Mushroom Spores | Sold by the wizard. Craft with a log into a mushy log | 100 | — |
-| Lilac Mushroom Spores | Sold by the wizard. Craft with a log into a mushy log | 100 | — |
-| Pale Mushroom Spores | Sold by the wizard. Craft with a log into a mushy log | 100 | — |
+| Red Mushroom Spores | Sold by the wizard, or picked from puffballs in a Mushroom Wood. Craft with a log into a mushy log | 100 | — |
+| Lilac Mushroom Spores | Sold by the wizard, or picked from puffballs in a Mushroom Wood. Craft with a log into a mushy log | 100 | — |
+| Pale Mushroom Spores | Sold by the wizard, or picked from puffballs in a Mushroom Wood. Craft with a log into a mushy log | 100 | — |
 | Golden Turf | Dug from the dry plains, where the grass has gone gold | 500 | — |
 | Red Earth | Dug from under the dry plains and the south coast | 500 | — |
 | Granite | Mined from boulders, field walls and mountains | 500 | — |
@@ -110,6 +110,12 @@ Current item reference, generated from the item registry by `node scripts/update
 | Palm Fronds | The crown of a palm. Cut down, they give Leaves | 500 | — |
 | Willow Leaves | The hanging branches of a willow. Cut down, they give Leaves | 500 | — |
 | Russet Leaves | The crown of an old oak that turned early. Cut down, they give Leaves | 500 | — |
+| Spring Stone | Mined round a Rainbow Spring, where the hot water left it | 500 | — |
+| Green Spring Stone | Mined from the inner ring of a Rainbow Spring | 500 | — |
+| Yellow Spring Stone | Mined from the second ring of a Rainbow Spring | 500 | — |
+| Orange Spring Stone | Mined from the third ring of a Rainbow Spring | 500 | — |
+| Rust Spring Stone | Mined from the outer ring of a Rainbow Spring | 500 | — |
+| Glowing Gills | Cut from under the caps of a Mushroom Wood. They glow in the dark | 500 | — |
 | Fern | Picked in shady woods | 100 | — |
 | Tall Grass | Picked in green meadows | 100 | — |
 | Golden Grass | Picked on the dry plains | 100 | — |
@@ -135,6 +141,9 @@ Current item reference, generated from the item registry by `node scripts/update
 | Bramble | Picked in dark woods | 100 | — |
 | Mountain Gentian | Picked high on the mountains | 100 | — |
 | Cotton Grass | Picked in marshes and on wet slopes | 100 | — |
+| Red Puffball | Grows in a Mushroom Wood. Broken, it gives Red Mushroom Spores | 100 | — |
+| Lilac Puffball | Grows in a Mushroom Wood. Broken, it gives Lilac Mushroom Spores | 100 | — |
+| Pale Puffball | Grows in a Mushroom Wood. Broken, it gives Pale Mushroom Spores | 100 | — |
 
 ## Made and built
 

@@ -98,7 +98,7 @@ function placesNear(gen, x, z) {
     all = gen.groundsNear = new Map();
     gen.grounds = new Map();
     for (const lm of landmarksFor(gen)) {
-      if (lm.kind === 'kingdom' || lm.emerging) continue;
+      if (lm.kind === 'kingdom' || lm.emerging || lm.wonder) continue;
       const r = lm.half + (REACH[lm.kind] ?? REACH_ELSE);
       for (let i = (lm.x - r) >> BUCKET; i <= (lm.x + r) >> BUCKET; i++) for (let j = (lm.z - r) >> BUCKET; j <= (lm.z + r) >> BUCKET; j++) {
         const key = at(i, j);

@@ -107,7 +107,7 @@ export function findTitleSite(gen, { groundAt = null } = {}) {
     for (let j = -SEARCH; j <= SEARCH; j += STEP) {
       const x = home.x + i, z = home.z + j;
       if (!OPEN.has(biome(x, z)) || gen.waterLevelAt(x, z)) continue;
-      if (others.some((l) => Math.hypot(l.x - x, l.z - z) < l.half + 120)) continue;
+      if (others.some((l) => Math.hypot(l.x - x, l.z - z) < l.half + (l.wonder ? 40 : 120))) continue;
       // Flat across the middle, where the places go.
       const hs = [];
       let wet = 0;
