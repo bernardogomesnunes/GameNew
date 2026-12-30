@@ -12,10 +12,10 @@ const check = (name, fn) => { try { fn(); console.log('PASS ' + name); } catch (
 const near = (a, b, eps = 1e-6) => assert.ok(Math.abs(a - b) < eps, `${a} is not ${b}`);
 const foods = Object.keys(KEEP_DAYS);
 
-check('27 foods, 27 jar items with the design fields', () => {
-  assert.equal(foods.length, 27);
+check('30 foods, 30 jar items with the design fields', () => {
+  assert.equal(foods.length, 30);
   const jars = ITEMS.filter((i) => i.jarOf);
-  assert.equal(jars.length, 27);
+  assert.equal(jars.length, 30);
   for (const id of foods) {
     const f = ITEMS_BY_ID.get(id), j = ITEMS_BY_ID.get(`jar_${id}`);
     assert.ok(j, id);

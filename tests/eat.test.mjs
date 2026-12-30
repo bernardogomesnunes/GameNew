@@ -58,7 +58,7 @@ const game = readFileSync(new URL('../src/Game.js', import.meta.url), 'utf8') + 
 const ui = readFileSync(new URL('../src/ui/UIManager.js', import.meta.url), 'utf8');
 
 ok('fruit and vegetables take over Break, like the bucket does',
-  /BREAK_OVERRIDE = \{ bucket: 'fillBucket', apple: 'eatSelected', vegetables: 'eatSelected'[, }]/.test(game));
+  /BREAK_OVERRIDE = \{ bucket: 'fillBucket', fishing_rod: 'useRod', apple: 'eatSelected', vegetables: 'eatSelected'[, }]/.test(game));
 ok('and so does any other food — meat, eggs, milk — without listing each one',
   /BREAK_OVERRIDE\[this\.selectedItemId\] \?\? \(isFood\(this\.selectedItemId\) \? 'eatSelected' : null\)/.test(game)
   && /PLACE_OVERRIDE\[this\.selectedItemId\] \?\? \(isFood\(this\.selectedItemId\) \? 'throwSelected' : null\)/.test(game)
