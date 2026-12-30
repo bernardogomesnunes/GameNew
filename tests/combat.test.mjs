@@ -51,7 +51,8 @@ const game = (readFileSync(new URL('../src/Game.js', import.meta.url), 'utf8') +
 const { world } = generateEndlessWorld({ seed: 42 });
 const lms = landmarksFor(world.gen);
 const camp = lms.find((l) => l.kind === 'camp');
-const atCamp = { x: camp.x + 0.5, y: camp.y, z: camp.z + 0.5 };
+// Beside the fire: its ring of stones kept them two blocks off somebody standing in it.
+const atCamp = { x: camp.x + 3.5, y: camp.y, z: camp.z + 0.5 };
 world.ensureAround(atCamp.x, atCamp.z, 48);
 
 {
