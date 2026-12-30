@@ -1625,7 +1625,7 @@ Owner: "Next we should improve mid game, after end game then build multi player"
 | ID | Task | Size | Status |
 |---|---|---|---|
 | FISH-1 | **Fishing.** Owner: "it needs to be special, I would like something realistic while keeping the pixelated elements". Cast with a tap, hook with a tap, hold to reel and let go when it runs. 15 kinds by country, night and rain. Cooked fish and Fisherman's Stew. | Large | done: #532 |
-| FISH-2 | **Bones, scales and glue, the fish book, the giants.** Owner: "can I use the bones of fish to make something, can I use fish glue". Bone meal, bone hook, better rod, 7 giants with wall trophies. | Large | done: PR for `claude/fishing-2` |
+| FISH-2 | **Bones, scales and glue, the fish book, the giants.** Owner: "can I use the bones of fish to make something, can I use fish glue". Bone meal, bone hook, better rod, 7 giants with wall trophies. | Large | done: #533 |
 | FISH-3 | **Breath and the Deepwater Orb.** Owner: "some orb that allows me to dive without respiration issues". 30 seconds of breath, then health goes down. Pearls, clams, sunken chests and a drowned cellar under the library. | Large | done: PR for `claude/fishing-3` |
 | MINI-PIXEL | **Pixel style for the mini games that look too realistic.** Owner: "we are lacking that in some mini games, that are too realistic". | Medium | open, after FISH-3 |
 | AGE-6 | **Mine carts and a town fair.** Rails and carts down into the caves, and a fair with games. Owner: "Then do 6 and 7 which o like them". | Large | open |
