@@ -74,15 +74,16 @@ t0 = performance.now();
 G.generateQueued.call(game, 4);
 const frameMs = performance.now() - t0;
 const madeNow = listed.filter((c) => world.hasChunk(c.cx, c.cz));
-// A chunk takes 10 to 15ms here, and one pause of the machine put a single frame over 20. So the same first frame is
-// timed in four more worlds, and the middle one of the five counts.
+// A chunk takes 10 to 15ms here, and one pause of the machine put a single frame over 20. So the same frame is timed
+// five times, each in a fresh copy of this world with the places round it looked up as above, and the middle one counts.
 const timed = [frameMs];
-for (const seed of [100, 101, 102, 103]) {
-  const other = generateEndlessWorld({ seed }).world;
-  const g = { ...game, world: other, genQueue: undefined, streamedAt: null, remeshQueue: new Set(), player: { position: { x: other.centreX + 2000, y: 100, z: other.centreZ } } };
+for (let i = 0; i < 4; i++) {
+  const again = generateEndlessWorld({ seed: 99 }).world, { centreX, centreZ } = again.gen.biomes, w = 128 * EVERY;
+  const g = { ...game, world: again, genQueue: undefined, streamedAt: null, remeshQueue: new Set() };
   G.streamChunks.call(g);
-  const x = Math.floor(g.player.position.x), z = Math.floor(g.player.position.z);
-  landmarksNear(other.gen, x, z, 60); for (const a of [-11, 0, 11]) for (const b of [-11, 0, 11]) roadAt(other.gen, x + a, z + b); townSite(other.gen, 16, 0); vaultOf(other.gen, 16, 0);
+  const x = pcx * 16 + 8, z = pcz * 16 + 8, at = [(x - centreX) / w, (z - centreZ) / w].map((v) => Math.round(v) * EVERY);
+  townSite(again.gen, ...at); vaultOf(again.gen, ...at);
+  landmarksNear(again.gen, x, z, 60); for (const a of [-11, 0, 11]) for (const b of [-11, 0, 11]) roadAt(again.gen, x + a, z + b); again.gen.heightAt(x, z);
   t0 = performance.now();
   G.generateQueued.call(g, 4);
   timed.push(performance.now() - t0);
