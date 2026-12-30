@@ -113,6 +113,7 @@ export class Landform {
     this.turn = null;
     this.springs = new Map();
     this.patches = new Map();
+    this.woodsSeen = new Map();
     this.nearSprings = null;
     this.woodX = NaN;
   }

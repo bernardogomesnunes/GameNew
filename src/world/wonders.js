@@ -448,20 +448,20 @@ function springNear(form, t) {
 }
 
 /** How high the field must stand for a wood, by country; 9 where none grows. */
-const WOOD_FROM = [0.46, 9, 0.46, 0.55, 9, 0.42, 9, 0.5];
+const WOOD_FROM = [0.54, 9, 0.55, 0.62, 9, 0.5, 9, 0.58];
 /** Above this the caps give way to the mountain. */
 const WOOD_TOP = 134;
 
 /** How deep inside a Mushroom Wood a column is: over 0 in it. */
 function woodDepth(form, x, z, t) {
   const o = t * 913.7;
-  let v = form.grove(x * 0.0041 + o, z * 0.0041) * 0.78;
-  if (v < 0.14) return -1;
+  let v = form.grove(x * 0.0031 + o, z * 0.0031) * 0.82;
+  if (v < 0.26) return -1;
   v += form.grove(x * 0.021 + o, z * 0.021 + 70) * 0.16 + form.fine(x * 0.07 + o, z * 0.07) * 0.06;
   // The start stays open ground.
   const d = Math.hypot(x - form.map.centreX, z - form.map.centreZ);
   if (d < 72) v -= 1.2 * ease((72 - d) / 36);
-  return v < 0.38 ? -1 : v - WOOD_FROM[form.countries.at(x, z)];
+  return v < 0.48 ? -1 : v - WOOD_FROM[form.countries.at(x, z)];
 }
 
 function naturalWoodAt(form, x, z) {
@@ -524,19 +524,22 @@ function patchOf(form, i, j) {
  */
 export function woodRound(form, x, z) {
   if (!form.natural || !mushroomWoodAt(form, x, z)) return null;
-  const t = turnOf(form), G = 8, seen = new Set(), open = [[Math.round(x / G), Math.round(z / G)]], cells = [];
+  const t = turnOf(form), G = 8, seen = new Set(), from = [Math.round(x / G), Math.round(z / G)], open = [from], cells = [];
+  const known = form.woodsSeen.get(from[0] * 65536 + from[1]);
+  if (known !== undefined) return known;
   while (open.length && cells.length < 3000) {
     const [i, j] = open.pop(), key = i * 65536 + j;
     if (seen.has(key)) continue;
     seen.add(key);
-    if (woodDepth(form, i * G, j * G, t) <= 0) continue;
+    if (woodDepth(form, i * G, j * G, t) <= 0 || form.heightAt(i * G, j * G) <= SEA) continue;
     cells.push([i, j]);
     open.push([i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]);
   }
-  if (cells.length < 12) return null;
+  const keep = (w) => { for (const c of cells) form.woodsSeen.set(c[0] * 65536 + c[1], w); form.woodsSeen.set(from[0] * 65536 + from[1], w); return w; };
+  if (cells.length < 12) return keep(null);
   const mi = cells.reduce((n, c) => n + c[0], 0) / cells.length, mj = cells.reduce((n, c) => n + c[1], 0) / cells.length, off = (c) => Math.hypot(c[0] - mi, c[1] - mj);
   const mid = cells.reduce((a, b) => (off(b) < off(a) || (off(b) === off(a) && (b[0] - a[0] || b[1] - a[1]) < 0) ? b : a));
-  return { kind: 'mushroom_wood', x: mid[0] * G, z: mid[1] * G, half: Math.round(Math.sqrt(cells.length) * G / 2) };
+  return keep({ kind: 'mushroom_wood', x: mid[0] * G, z: mid[1] * G, half: Math.round(Math.sqrt(cells.length) * G / 2) });
 }
 
 /** The Mushroom Wood nearest x, z, as woodRound gives it, looked for in rings out to `reach`, or null. */

@@ -32,6 +32,8 @@ import { SQUARE, cardAt, cardsNear, placeIn } from './wildPlaces.js';
 const NO_ROADS = new Set(['mountains1', 'mountains2', 'ocean']);
 /** More than this share of a road in that country, and it isn't built. */
 const TOO_ROUGH = 0.25;
+/** The longest bridge of a road between two places that come of themselves (LAND-7). */
+const LONGEST_BRIDGE = 34;
 /** A road stops this far short of the middle of your land — that's yours to pave. */
 export const HOME_CLEAR = 44;
 /** How far the Stone Kingdom's own road runs straight out from its gate. */
@@ -212,11 +214,14 @@ function lay(gen, cells, a, b, city = null, key = null) {
   const offset = (t) => Math.sin(((t - start) / (end - start)) * Math.PI * waves) * amp * Math.sin(((t - start) / (end - start)) * Math.PI);
 
   const path = [];
-  let rough = 0;
+  let rough = 0, wet = 0;
   for (let t = start; t <= end; t += 1) {
     const o = offset(t);
     const cx = a.x + ux * t + px * o, cz = a.z + uz * t + pz * o;
     path.push([cx, cz]);
+    // Nobody bridged a whole lake to reach a ruin.
+    wet = key && gen.waterLevelAt(Math.round(cx), Math.round(cz)) ? wet + 1 : 0;
+    if (wet > LONGEST_BRIDGE) return;
     if (NO_ROADS.has(BIOMES[gen.biomeIndexAt(Math.round(cx), Math.round(cz))]?.id) && !gen.waterLevelAt(Math.round(cx), Math.round(cz))) rough++;
   }
   // The road to the Stone Kingdom's gate is always laid, rough or not:
