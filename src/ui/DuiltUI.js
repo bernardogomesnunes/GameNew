@@ -1012,7 +1012,7 @@ export class DuiltUI {
         <button class="primary" data-fair-game="${escapeAttr(g.id)}">Play</button></div>`).join('');
     const prizes = fair.stall(d.days).map((p) => {
       const spec = ITEMS_BY_ID.get(p.id), can = p.open && (d.inventory.endless || have >= p.price);
-      return `<button class="fair-prize" data-fair-prize="${escapeAttr(p.id)}" ${can ? '' : 'disabled'}>${itemIcon(spec, { size: 34 }) ?? glyphSvg(spec.glyph, { size: 28, color: spec.color })}
+      return `<button class="fair-prize" data-fair-prize="${escapeAttr(p.id)}" ${can ? '' : 'disabled'}>${itemIcon(spec, { size: 44 }) ?? glyphSvg(spec.glyph, { size: 28, color: spec.color })}
         <span>${p.n > 1 ? `${p.n} ` : ''}${escapeHtml(itemName(p.id))}</span><b>${escapeHtml(p.open ? `${p.price} ${p.price === 1 ? 'ticket' : 'tickets'}` : 'Fair day only')}</b></button>`;
     }).join('');
     return `<div class="building-sec hand-work" data-fair><h4>Games</h4>${games}</div>

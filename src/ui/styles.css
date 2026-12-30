@@ -3049,6 +3049,7 @@ body.spyglass #t-place { visibility: visible !important; }
 .fair-game:first-of-type { border-top: 0; }
 .fair-game .primary { flex: 0 0 auto; min-width: 72px; min-height: 44px; }
 .fair-prizes { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 8px; margin-top: 8px; }
-.fair-prize { display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 44px; padding: 8px 4px; font-size: 12px; line-height: 1.25; text-align: center; }
+.fair-prize { color: var(--px-text, #2b1d12); background: var(--px-paper, #f4e7c5); border: 2px solid var(--px-wood-dark, #4a2e19); box-shadow: inset 0 -3px 0 var(--px-paper-3, #d6bd85); -webkit-tap-highlight-color: transparent;
+  display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 44px; padding: 8px 4px; font-size: 12px; line-height: 1.25; text-align: center; }
 .fair-prize b { font-size: 11.5px; }
 .fair-prize:disabled { opacity: 0.55; }

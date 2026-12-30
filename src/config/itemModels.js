@@ -318,6 +318,25 @@ export function painted(boxes) {
 // FISH-2: a trophy is wider than its cell on the wall; in the bag it is drawn to fit, and turned to you.
 for (const g of GIANTS) ITEM_MODELS[g.trophy] = painted(boxesFor(g.trophy).map((b) => ({ ...b, minX: 0.5 + (b.minX - 0.5) * 0.58, maxX: 0.5 + (b.maxX - 0.5) * 0.58, minY: 0.5 + (b.minY - 0.5) * 0.58, maxY: 0.5 + (b.maxY - 0.5) * 0.58, minZ: 0.4 + b.minZ, maxZ: 0.4 + b.maxZ })));
 
+// AGE-6: the fair: a ticket with its notched ends, an apple in red sugar on a stick, a rocket, and the prizes as they stand.
+ITEM_MODELS.fair_ticket = [
+  box(0.08, 0.24, 0.46, 0.92, 0.44, 0.54, 0xe8b84a), box(0.16, 0.44, 0.46, 0.84, 0.58, 0.54, 0xe8b84a), box(0.08, 0.58, 0.46, 0.92, 0.78, 0.54, 0xe8b84a),
+  box(0.16, 0.3, 0.54, 0.84, 0.34, 0.56, 0xb9562f), box(0.16, 0.68, 0.54, 0.84, 0.72, 0.56, 0xb9562f),
+  box(0.44, 0.38, 0.54, 0.56, 0.64, 0.57, 0xc8443a), box(0.36, 0.46, 0.54, 0.64, 0.56, 0.57, 0xc8443a),
+];
+ITEM_MODELS.candy_apple = [
+  box(0.47, 0.6, 0.47, 0.53, 1.02, 0.53, 0xe6d2a4),
+  ...stack([[0.14, 0.14, 0.02, 0.08, 0x8e1620], [0.24, 0.24, 0.08, 0.18, 0xb01c28], [0.29, 0.29, 0.18, 0.46, 0xc8202c], [0.25, 0.25, 0.46, 0.57, 0xd42c36], [0.15, 0.15, 0.57, 0.63, 0xb01c28]]),
+  box(0.3, 0.36, 0.79, 0.4, 0.46, 0.81, 0xffd6d2),
+];
+ITEM_MODELS.sky_rocket = [
+  box(0.6, 0, 0.42, 0.65, 0.6, 0.47, 0xc79a63),
+  ...stack([[0.05, 0.05, 0.22, 0.28, 0x3a2c2c], [0.13, 0.13, 0.28, 0.4, 0xf3e6c8], [0.13, 0.13, 0.4, 0.52, 0xc8443a], [0.13, 0.13, 0.52, 0.64, 0xf3e6c8], [0.13, 0.13, 0.64, 0.76, 0xc8443a], [0.17, 0.17, 0.76, 0.81, 0x3f78b8], [0.11, 0.11, 0.81, 0.9, 0x3f78b8], [0.05, 0.05, 0.9, 0.98, 0xeab83c]]),
+];
+// Seen from in front, and the bowl by its rims and corners, so the fish shows.
+for (const id of ['windmill_toy', 'plush_bear', 'fair_cup', 'carousel_horse', 'bunting', 'fair_lamps']) ITEM_MODELS[id] = painted(boxesFor(id));
+ITEM_MODELS.goldfish_bowl = painted(boxesFor('goldfish_bowl').filter((b) => !b.pane));
+
 // WIZ-10: spore packets, a mushroom cap on the front in the kind's colour.
 for (const [k, cap] of [['red', 0xd2484f], ['lilac', 0xa178d0], ['pale', 0xe6d6b8]]) {
   ITEM_MODELS[`spores_${k}`] = packet([
