@@ -1682,9 +1682,10 @@ export class Game {
     // in it differs.
     // The title scene behind the worlds screen (`title`) lays out no
     // settlement and starts where it's looked at (openTitle); see
-    // generateEndlessWorld. The showcase is scenery too, but builds on its
+    // generateEndlessWorld. TITLE_SITE was found on the land from before the
+    // rivers (world/landform.js), so it keeps that land. The showcase is scenery too, but builds on its
     // settlement, so it keeps one.
-    const built = generateEndlessWorld({ height: WORLD_HEIGHT, settle: !title, ...(seed != null ? { seed } : {}) });
+    const built = generateEndlessWorld({ height: WORLD_HEIGHT, settle: !title, ...(title ? { land: 0 } : {}), ...(seed != null ? { seed } : {}) });
     this.world = built.world;
     let spawn = title
       ? { x: TITLE_SITE.x + 0.5, y: this.world.gen.heightAt(TITLE_SITE.x, TITLE_SITE.z) + 1, z: TITLE_SITE.z + 0.5 }

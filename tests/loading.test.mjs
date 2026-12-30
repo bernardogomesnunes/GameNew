@@ -49,6 +49,7 @@ ok('  but not without the middle', Game.prototype.titleProgress.call(fake) < 1);
   const { generateEndlessWorld } = await import('../src/world/StarterWorld.js');
   const { world } = generateEndlessWorld({ seed: 718281, settle: false });
   ok('the title scene\'s world makes no land up front: no settlement laid out', [...world.allChunks()].length === 0);
+  ok('  on the land its site was found on', /title \? \{ land: 0 \} : \{\}/.test(game));
   ok('  it starts at the title scene, and streams its land in', /settle: !title/.test(game) && /let spawn = title\s*\? \{ x: TITLE_SITE\.x \+ 0\.5/.test(game) && /this\.rebuildAllChunks\(\{ all: !title \}\);/.test(game));
   ok('  and gets no kit; the showcase, scenery too, keeps its settlement and its kit', /if \(sandbox && !title\) this\.duilt\.grantCreativeKit\(\);/.test(game) && /name: 'Showcase', scenery: true, silent: true, seed: SHOWCASE_SEED/.test(game));
   ok('land is drawn nearest first', /\[\.\.\.this\.remeshQueue\]\.sort\(\(a, b\) => this\.chunkDistSq\(a\) - this\.chunkDistSq\(b\)\)/.test(game));

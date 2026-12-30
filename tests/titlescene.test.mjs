@@ -16,7 +16,7 @@ import {
 let f = 0;
 const ok = (n, c) => { console.log((c ? 'PASS ' : 'FAIL ') + n); if (!c) f++; };
 
-const { world } = generateEndlessWorld({ seed: TITLE_SEED });
+const { world } = generateEndlessWorld({ seed: TITLE_SEED, land: 0 });
 const gen = world.gen;
 const site = { ...TITLE_SITE, y: gen.heightAt(TITLE_SITE.x, TITLE_SITE.z) };
 
