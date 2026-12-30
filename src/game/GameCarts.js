@@ -16,6 +16,8 @@ const WINCH_TALL = 2.6;
 const CART = { long: 0.6, wide: 0.46, tall: 1.05 };
 /** Your feet this far over the rail, sitting in a cart. */
 const SEAT = 0.1;
+/** How much of the slope the view of a rider takes over. */
+const LEAN = 0.85;
 /** Seconds a cart that has emptied itself stands before it rolls back down. */
 const BACK_AFTER = 3;
 /** This near you see it happen, so nothing is said. */
@@ -265,11 +267,11 @@ export function cartState(c) {
 }
 
 /** The lamp on the cart you ride: it shows the track ahead under the ground. */
-const LAMP = { color: 0xffd9a0, intensity: 4.5, distance: 24, decay: 1, y: 0 };
+const LAMP = { color: 0xffd9a0, intensity: 2.6, distance: 24, decay: 0.8, y: 0 };
 export function cartLight() {
-  if (!this.carting) return null;
+  if (!this.carting || !(this.deep > 0.05)) return null;
   const p = this.duilt.carts.at(this.carting), way = Math.sign(this.carting.speed) || 1;
-  return { x: p.x + Math.sin(p.yaw) * way * 1.6 - 0.5, y: p.y + 1.1, z: p.z + Math.cos(p.yaw) * way * 1.6 - 0.5, light: LAMP, strength: 1 };
+  return { x: p.x + Math.sin(p.yaw) * way * 1.6 - 0.5, y: p.y + 1.6, z: p.z + Math.cos(p.yaw) * way * 1.6 - 0.5, light: LAMP, strength: this.deep };
 }
 
 /** Into the cart. Forward pushes it the way you look; down a slope it goes by itself. */
@@ -283,7 +285,7 @@ export function rideCart(c) {
   // Facing the way it can go: away from the end of the line, else down the slope.
   const { carts } = this.duilt, p = carts.at(c), more = (way) => (way > 0 ? c.u < c.trail.length - 1.05 : c.u > 0.05) || carts.read(c, way);
   const front = more(1), back = !front || (more(-1) && carts.slopeAt(c) > 0);
-  this.cartYaw = p.yaw;
+  this.cartYaw = p.yaw; this.cartTilt = 0;
   this.player.yaw = p.yaw + Math.PI + (back ? Math.PI : 0);
   say(this, 'xp', 'In the cart', 'Forward pushes it. Back brakes. Down a slope it rolls by itself. Sneak to get out.');
 }
@@ -300,6 +302,7 @@ export function leaveCart(stay = false) {
     if (this.world.isCollidable(bx, y, bz) && this.world.isCollidable(bx, y + 1, bz)) continue;
     if (this.player.collidesAt?.(x, y + 0.6, z) || !this.world.isCollidable(bx, y - 1, bz) && !this.world.isCollidable(bx, y, bz)) continue;
     this.player.position.set(x, y + 0.6, z);
+    this.player.fallPeak = null;
     this.player.velocity?.set?.(0, 0, 0);
     return;
   }
@@ -357,7 +360,7 @@ export function tickCarts(dt, working = true) {
       if (c.back > 0) { c.back -= dt; if (c.back <= 0 && !c.to && c !== this.carting) this.sendCart(c, false); }
       clack.call(this, c, dt);
     }
-    sit.call(this);
+    sit.call(this, dt);
   }
   if (carts.list.length || winches.list.length || this.mineCartView?.carts.size || this.mineCartView?.winches.size) {
     const p = this.player.position, far = this.renderDistance ?? 64;
@@ -379,7 +382,7 @@ function pushOf(c) {
 }
 
 /** You, in it: your place, and your view turning with it round a corner. */
-function sit() {
+function sit(dt) {
   const c = this.carting;
   if (!c) return;
   const at = this.duilt.carts.at(c), p = this.player;
@@ -387,10 +390,16 @@ function sit() {
   if (this.cartSat && Math.hypot(p.position.x - this.cartSat.x, p.position.z - this.cartSat.z) > 12) { this.cartSat = null; return void this.leaveCart(true); }
   p.position.set(at.x, at.y + SEAT, at.z);
   p.velocity?.set?.(0, 0, 0);
+  p.fallPeak = null; p.landing = 0; // rolling down a slope is not a fall
   this.cartSat = { x: at.x, z: at.z };
   const turn = Math.atan2(Math.sin(at.yaw - this.cartYaw), Math.cos(at.yaw - this.cartYaw));
   p.yaw += turn;
   this.cartYaw = at.yaw;
+  // The view leans with the slope, so the rails ahead stay in it.
+  const ahead = -Math.sin(p.yaw) * Math.sin(at.yaw) - Math.cos(p.yaw) * Math.cos(at.yaw);
+  const lean = Math.atan(this.duilt.carts.slopeAt(c)) * ahead * LEAN, step = (lean - this.cartTilt) * Math.min(1, dt * 3);
+  this.cartTilt += step;
+  p.pitch = Math.max(-1.5, Math.min(1.5, p.pitch + step));
   p.syncCamera?.();
 }
 

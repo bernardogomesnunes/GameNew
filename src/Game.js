@@ -5114,7 +5114,7 @@ export class Game {
     // will do.
     // Manning a catapult the crosshair is for aiming, and the line under it
     // says how the throw is set — see tickCatapult.
-    if (this.glass) {
+    if (this.glass || this.carting) {
       this.hoverBox.visible = false;
       this.ui?.setBuildingHint(null);
       return;
