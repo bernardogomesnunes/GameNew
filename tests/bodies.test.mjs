@@ -219,7 +219,7 @@ const pairsInside = (list, radius) => {
   ok('a mount under you, a falling animal: no room taken', gatherCrowd(crowd, { mobs: mobs.list }).n === 0);
   ok('Game runs it every frame through your own collision, and not for you in the air or the saddle',
     /this\.player\.update\(dt\);\s*this\.keepApart\(\);/.test(game)
-    && /who\.player = this\.player\.flying \|\| this\.riding \|\| this\.piloting \|\| this\.driving \|\| this\.specialOn\?\.spec\.kind === 'dash' \? null : self;/.test(game)
+    && /who\.player = this\.player\.flying \|\| this\.riding \|\| this\.piloting \|\| this\.driving \|\| this\.carting \|\| this\.specialOn\?\.spec\.kind === 'dash' \? null : self;/.test(game)
     && /this\.player\.moveAndCollide\(self\.pushX, 0, self\.pushZ\)/.test(game));
 }
 
