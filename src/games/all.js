@@ -9,3 +9,4 @@ export { diceGame } from './diceGame.js';
 export { prayerGame } from './prayerGame.js';
 export { quarryGame } from './quarryGame.js';
 export { mineGame } from './mineGame.js';
+export { Fisher } from '../game/GameFishing.js';

@@ -366,6 +366,9 @@ Current item reference, generated from the item registry by `node scripts/update
 | Cooked Meat | Raw meat cooked in a Cauldron | 50 | Restores 28 hunger |
 | Egg | Laid by hens in a pen | 50 | Restores 4 hunger |
 | Milk | From cows in a pen | 50 | Restores 8 hunger |
+| Raw Fish | Caught with a Fishing Rod in any pond, river, lake or sea | 50 | Restores 4 hunger |
+| Grilled Fish | Raw fish cooked in a Cauldron | 50 | Restores 30 hunger |
+| Fisherman's Stew | Raw fish, potato, pepper and carrot, simmered in a Cauldron | 50 | Restores 92 hunger |
 | Hunter's Stew | Meat, carrot, potato and dried pale mushroom, simmered in a Cauldron | 50 | Restores 95 hunger |
 | Forest Broth | Meat, broccoli, zucchini and dried lilac mushroom, simmered in a Cauldron | 50 | Restores 90 hunger |
 | Mushroom Soup | Dried lilac mushroom, milk and cabbage, simmered in a Cauldron | 50 | Restores 85 hunger |
@@ -393,6 +396,9 @@ Current item reference, generated from the item registry by `node scripts/update
 | Jar of Cooked Meat | Cooked Meat kept in a Glass Jar: 4 portions, and it keeps 3 times longer. Eating a portion leaves the jar for you to refill | 4 | Restores 28 hunger |
 | Jar of Egg | Egg kept in a Glass Jar: 4 portions, and it keeps 3 times longer. Eating a portion leaves the jar for you to refill | 4 | Restores 4 hunger |
 | Jar of Milk | Milk kept in a Glass Jar: 4 portions, and it keeps 3 times longer. Eating a portion leaves the jar for you to refill | 4 | Restores 8 hunger |
+| Jar of Raw Fish | Raw Fish kept in a Glass Jar: 4 portions, and it keeps 3 times longer. Eating a portion leaves the jar for you to refill | 4 | Restores 4 hunger |
+| Jar of Grilled Fish | Grilled Fish kept in a Glass Jar: 4 portions, and it keeps 3 times longer. Eating a portion leaves the jar for you to refill | 4 | Restores 30 hunger |
+| Jar of Fisherman's Stew | Fisherman's Stew kept in a Glass Jar: 4 portions, and it keeps 3 times longer. Eating a portion leaves the jar for you to refill | 4 | Restores 92 hunger |
 | Jar of Hunter's Stew | Hunter's Stew kept in a Glass Jar: 4 portions, and it keeps 3 times longer. Eating a portion leaves the jar for you to refill | 4 | Restores 95 hunger |
 | Jar of Forest Broth | Forest Broth kept in a Glass Jar: 4 portions, and it keeps 3 times longer. Eating a portion leaves the jar for you to refill | 4 | Restores 90 hunger |
 | Jar of Mushroom Soup | Mushroom Soup kept in a Glass Jar: 4 portions, and it keeps 3 times longer. Eating a portion leaves the jar for you to refill | 4 | Restores 85 hunger |
@@ -453,6 +459,7 @@ Current item reference, generated from the item registry by `node scripts/update
 | Mining Drill | The first lies in a goblin vault. After that, built at an engineering centre | 1 | Set it down, feed it coal, and it digs a tunnel by itself |
 | Storage Remote | Hold and tap or right click to browse this world’s stores from anywhere — reusable | 1 | — |
 | Rope | String and hide, twisted at a Workbench | 100 | Place on a wild dinosaur to rope it |
+| Fishing Rod | Planks, string and an iron hook, made at a Workbench | 1 | Tap water to cast. Tap when the float goes under, then hold to reel |
 | Dinosaur Whistle | Carved from hide and string | 1 | Place to call your dinosaurs to follow — or to stay |
 | The God's Wand | Taken from a god's stash, in his cube | 1 | — |
 | Wizard's Wand | Given by the wizard on your first talk, or made at a workbench once his hut stands. Hold it and break to cast a bolt; it hits harder at higher Magic levels | 1 | — |

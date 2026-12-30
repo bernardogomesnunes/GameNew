@@ -537,6 +537,12 @@ export const ITEMS = [
   { id: 'amber_block', name: 'Amber Block', kind: 'refined', stackTo: STACK_BULK, color: 0xe09a3c, glyph: 'crystal', block: 633, madeBy: 'Four amber at a Workbench. It glows softly' },
   { id: 'rope', name: 'Rope', kind: 'tool', stackTo: STACK_GOODS, color: 0xc9a878, glyph: 'rope', durability: null,
     madeBy: 'String and hide, twisted at a Workbench', unlocks: 'Place on a wild dinosaur to rope it' },
+  // FISH-1
+  { id: 'fishing_rod', name: 'Fishing Rod', kind: 'tool', stackTo: STACK_TOOL, color: 0x9a6c40, glyph: 'fishingRod', durability: null,
+    madeBy: 'Planks, string and an iron hook, made at a Workbench', unlocks: 'Tap water to cast. Tap when the float goes under, then hold to reel' },
+  { id: 'raw_fish', name: 'Raw Fish', kind: 'food', stackTo: STACK_FOOD, color: 0x9fb8b4, glyph: 'fish', feeds: 4, madeBy: 'Caught with a Fishing Rod in any pond, river, lake or sea' },
+  { id: 'cooked_fish', name: 'Grilled Fish', kind: 'food', stackTo: STACK_FOOD, color: 0xc98a4e, glyph: 'fish', feeds: 30, madeBy: 'Raw fish cooked in a Cauldron' },
+  { id: 'fishermans_stew', name: "Fisherman's Stew", kind: 'food', stackTo: STACK_FOOD, color: 0xd07a3a, glyph: 'bowl', feeds: 92, madeBy: 'Raw fish, potato, pepper and carrot, simmered in a Cauldron' },
   // The whistle your tamed dinosaurs answer to (Game.blowWhistle): follow,
   // or stay.
   { id: 'dino_whistle', name: 'Dinosaur Whistle', kind: 'tool', stackTo: STACK_TOOL, color: 0xd8c39a, glyph: 'whistle', durability: null,

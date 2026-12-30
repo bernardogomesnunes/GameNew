@@ -106,6 +106,7 @@ Generated from the current recipe registry by `node scripts/update-wiki.mjs`. Co
 | Ledger Shelf → 1 Ledger Shelf | 6 Oak Planks, 1 Brick, 1 Copper Ingot | — | 5 | — |
 | Strongbox → 1 Strongbox | 3 Iron Ingot, 1 Brick, 1 Gold Ingot | — | 5 | — |
 | Brass Door → 1 Brass Door | 3 Copper Ingot, 1 Iron Ingot, 1 Glass | — | 5 | — |
+| Fishing Rod → 1 Fishing Rod | 3 Oak Planks, 4 String, 1 Iron Ingot | — | 5 | — |
 | Rope → 2 Rope | 4 String, 1 Hide | — | 11 | — |
 | Amber Block → 1 Amber Block | 4 Amber | — | 11 | — |
 | Amber → 4 Amber | 1 Amber Block | — | 11 | — |
@@ -579,6 +580,8 @@ Generated from the current recipe registry by `node scripts/update-wiki.mjs`. Co
 | Zucchini Stew → 1 Zucchini Stew | 1 Raw Meat, 1 Zucchini | — | 2 | — |
 | Broccoli Stew → 1 Broccoli Stew | 1 Raw Meat, 1 Broccoli | — | 2 | — |
 | Cooked Meat → 2 Cooked Meat | 2 Raw Meat | — | 2 | — |
+| Grilled Fish → 2 Grilled Fish | 2 Raw Fish | — | 5 | — |
+| Fisherman's Stew → 1 Fisherman's Stew | 2 Raw Fish, 1 Potatoes, 1 Peppers, 1 Carrots | — | 5 | — |
 
 ### Magic Cauldron
 

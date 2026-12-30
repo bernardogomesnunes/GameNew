@@ -9,6 +9,7 @@ import { FARM_ITEMS } from './crops.js';
  * the middle. Every `kind: 'food'` item has a row (tests/food-aging.test.mjs).
  */
 export const KEEP_DAYS = {
+  raw_fish: 3, cooked_fish: 4, fishermans_stew: 4,
   raw_meat: 3, milk: 3, lettuce: 3, raspberry: 3, mushroom_soup: 3,
   cooked_meat: 4, grape: 4, passion_fruit: 4, zing: 6, zucchini: 4, broccoli: 4,
   hunters_stew: 4, forest_broth: 4,

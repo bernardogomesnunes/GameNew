@@ -1617,3 +1617,18 @@ Owner: "Rivers are not realistic at all, the scenario is beautiful, but I want s
 | LAND-5 | **Upside Falls, Glass Lagoon, Lantern Lake, Walking Stones.** | Large | open, after the closed test |
 | LAND-6 | **Mist, spray at the falls, reeds, flowers, birds.** | Medium | open, after the closed test |
 | LAND-7 | **Land that makes its own wonders and places.** Owner, 30 December: "We should have natural world generation. That includes generation that makes those structures or similar. Pretty much as Minecraft does". From land 4 a Mushroom Wood is a biome that grows where a slow field and the country suit it, in any size. Every square of 288 blocks has a chance of hot springs: their size, colours, geysers (none to three) and small pools differ. Camps, ruins, temples, mines, monuments, tribes, cities, forts, nests, caravans and mossfolk are dealt by the square of 256 blocks to the countries that suit them, without end, and roads join each to its neighbours. Only the Stone Kingdom and the hermit are one to a world. The start is put where a spring or a wood already lies near. Worlds made before keep their land. | Large | done (#530, live 30 December). Not tested on an iPhone |
+
+### The mid game (30 December)
+
+Owner: "Next we should improve mid game, after end game then build multi player". Ages 6 and 7 unlock 0 recipes and 1 building today, and took 224 minutes in the last full playthrough. Design of the fishing: `docs/superpowers/specs/2026-12-30-fishing-design.md`.
+
+| ID | Task | Size | Status |
+|---|---|---|---|
+| FISH-1 | **Fishing.** Owner: "it needs to be special, I would like something realistic while keeping the pixelated elements". Cast with a tap, hook with a tap, hold to reel and let go when it runs. 15 kinds by country, night and rain. Cooked fish and Fisherman's Stew. | Large | done: PR for `claude/fishing` |
+| FISH-2 | **Bones, scales and glue, the fish book, the giants.** Owner: "can I use the bones of fish to make something, can I use fish glue". Bone meal, bone hook, better rod, 7 giants with wall trophies. | Large | open |
+| FISH-3 | **Breath and the Deepwater Orb.** Owner: "some orb that allows me to dive without respiration issues". 30 seconds of breath, then health goes down. Pearls, clams and sunken chests to dive for. | Large | open |
+| MINI-PIXEL | **Pixel style for the mini games that look too realistic.** Owner: "we are lacking that in some mini games, that are too realistic". | Medium | open, after FISH-3 |
+| AGE-6 | **Mine carts and a town fair.** Rails and carts down into the caves, and a fair with games. Owner: "Then do 6 and 7 which o like them". | Large | open |
+| AGE-7 | **Cave beasts that guard Sunstone.** Finding 3 Sunstone took 44 minutes in the last playthrough. | Large | open |
+| AGE-8 | **A Tavern board** with small jobs and hunts each day. | Medium | proposed |
+| AGE-9 | **One practice raid** before the wall falls. | Medium | proposed |

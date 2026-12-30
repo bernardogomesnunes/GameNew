@@ -11,6 +11,7 @@ import { STRUCTURES } from '../src/config/structures.js';
 import { WANDERERS } from '../src/config/wanderers.js';
 import { MOBS } from '../src/config/mobs.js';
 import { CROPS } from '../src/config/crops.js';
+import { FISH } from '../src/config/fish.js';
 import { SHOP } from '../src/config/magic.js';
 import { DuiltGame } from '../src/duilt/DuiltGame.js';
 import { World } from '../src/world/World.js';
@@ -38,6 +39,7 @@ for (const o of SHOP) source.add(o.item); // the wizard's shop
 for (const c of CROPS) { source.add(c.produce); source.add(`seeds_${c.kind}`); if (c.root) source.add(c.root); }
 for (const [id] of [...LEAF_DROPS, ...OAK_DROPS]) source.add(id);
 if (source.has(ANY_FRUIT)) for (const id of FRUITS) source.add(id);
+if (FISH.length) source.add('raw_fish'); // what comes up on a line
 const orphans = BOOK.filter((i) => !source.has(i.id)).map((i) => i.id);
 ok(`every one of the ${BOOK.length} items in the book can be had (${orphans.join(', ') || 'none missing'})`, !orphans.length);
 ok('no ring (one closes the other), no upgraded piece, no crown in it', !BOOK.some((i) => i.kind === 'ring' || i.upgrade || i.id === 'collector_crown'));
@@ -64,7 +66,7 @@ ok('in groups, every item in one', BOOK_GROUPS.reduce((n, g) => n + bookGroup(g.
 {
   const g = new DuiltGame({ world: new World({ sizeX: 16, sizeZ: 16, height: 16 }), scene: new THREE.Scene(), bus: null });
   g.inventory.slots.fill(null);
-  g.inventory.grow(400);
+  g.inventory.grow(BOOK.length + 40);
   for (const i of BOOK) g.inventory.add(i.id, 1);
   const coins = g.inventory.countOf('coin');
   const res = g.noteCollection();

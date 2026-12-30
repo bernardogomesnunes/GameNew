@@ -24,6 +24,7 @@ import * as research from './research.js';
 import * as soldiers from './soldiers.js';
 import * as drinks from './drinks.js';
 import * as tavern from './tavern.js';
+import * as fish from './fish.js';
 import { knownText, language, t, wake } from '../lang.js';
 
 // One lower-case word is an id ("hand", "back") except here.
@@ -44,7 +45,7 @@ export function sayAll(thing, seen = new Set()) {
 wake();
 if (language !== 'en') {
   const seen = new Set();
-  for (const list of [blocks, crops, fruitPlants, items, armour, tiers, upgrades, potions, recipes, structures, skills, research, soldiers, drinks, tavern]) {
+  for (const list of [blocks, crops, fruitPlants, items, armour, tiers, upgrades, potions, recipes, structures, skills, research, soldiers, drinks, tavern, fish]) {
     for (const thing of Object.values(list)) sayAll(thing, seen);
   }
 }

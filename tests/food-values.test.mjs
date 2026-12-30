@@ -18,7 +18,7 @@ for (const [id, feeds] of Object.entries(TABLE)) ok(`${id} feeds ${feeds}`, ITEM
 
 const RAW = ['apple', 'vegetables', 'potato', 'cabbage', 'lettuce', 'pepper', 'zucchini', 'broccoli', 'raw_meat', 'egg', 'milk'];
 ok('every raw food feeds 10 or less', RAW.every((id) => ITEMS_BY_ID.get(id).feeds <= 10));
-const MEALS = ['mushroom_soup', 'forest_broth', 'mushroom_dumplings', 'hunters_stew'];
+const MEALS = ['mushroom_soup', 'forest_broth', 'mushroom_dumplings', 'fishermans_stew', 'hunters_stew'];
 ok('cooked meat is 28, below every Cauldron meal', ITEMS_BY_ID.get('cooked_meat').feeds === 28 && MEALS.every((id) => ITEMS_BY_ID.get(id).feeds > 28));
 ok('full meals fill almost the whole bar: 85 to 95 of 100', MEALS.every((id) => { const v = ITEMS_BY_ID.get(id).feeds; return v >= 85 && v <= 95; }));
 ok('nothing raw feeds more than anything cooked', Math.max(...RAW.map((id) => ITEMS_BY_ID.get(id).feeds)) < 28);
@@ -37,7 +37,7 @@ ok('the old cook_meat bench recipe is gone', !RECIPES.some((r) => r.id === 'cook
   const names = FOODS.filter((x) => !x.jarOf).map((x) => x.id); // filled jars (FOOD-3) rank beside their food
   ok('soldiers eat fruit before carrots', names.indexOf('apple') < names.indexOf('vegetables'));
   ok('and no coffee beans', !names.includes('coffee_beans'));
-  ok('cheapest first (not counting the acorn): a 4 leads, the meals trail in order, the acorn comes last', ITEMS_BY_ID.get(names[0]).feeds === 4 && names.at(-1) === 'acorn' && names.slice(-5, -1).join() === MEALS.join());
+  ok('cheapest first (not counting the acorn): a 4 leads, the meals trail in order, the acorn comes last', ITEMS_BY_ID.get(names[0]).feeds === 4 && names.at(-1) === 'acorn' && names.slice(-1 - MEALS.length, -1).join() === MEALS.join());
 }
 
 process.exit(f ? 1 : 0);

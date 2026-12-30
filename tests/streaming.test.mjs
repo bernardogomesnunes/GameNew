@@ -74,8 +74,23 @@ t0 = performance.now();
 G.generateQueued.call(game, 4);
 const frameMs = performance.now() - t0;
 const madeNow = listed.filter((c) => world.hasChunk(c.cx, c.cz));
-ok(`one frame makes only what fits in its budget (${madeNow.length} chunks, ${frameMs.toFixed(1)}ms)`,
-  madeNow.length >= 1 && madeNow.length < 12 && frameMs < 20);
+// A chunk takes 10 to 15ms here, and one pause of the machine put a single frame over 20. So the same frame is timed
+// five times, each in a fresh copy of this world with the places round it looked up as above, and the middle one counts.
+const timed = [frameMs];
+for (let i = 0; i < 4; i++) {
+  const again = generateEndlessWorld({ seed: 99 }).world, { centreX, centreZ } = again.gen.biomes, w = 128 * EVERY;
+  const g = { ...game, world: again, genQueue: undefined, streamedAt: null, remeshQueue: new Set() };
+  G.streamChunks.call(g);
+  const x = pcx * 16 + 8, z = pcz * 16 + 8, at = [(x - centreX) / w, (z - centreZ) / w].map((v) => Math.round(v) * EVERY);
+  townSite(again.gen, ...at); vaultOf(again.gen, ...at);
+  landmarksNear(again.gen, x, z, 60); for (const a of [-11, 0, 11]) for (const b of [-11, 0, 11]) roadAt(again.gen, x + a, z + b); again.gen.heightAt(x, z);
+  t0 = performance.now();
+  G.generateQueued.call(g, 4);
+  timed.push(performance.now() - t0);
+}
+const middle = [...timed].sort((a, b) => a - b)[2];
+ok(`one frame makes only what fits in its budget (${madeNow.length} chunks, ${timed.map((v) => v.toFixed(1)).join(', ')}ms)`,
+  madeNow.length >= 1 && madeNow.length < 12 && middle < 20);
 ok('nearest first — the chunk you are over comes first', world.hasChunk(pcx, pcz));
 ok('and what it made is queued for a mesh', madeNow.every((c) => game.remeshQueue.has(world.getChunk(c.cx, c.cz))));
 

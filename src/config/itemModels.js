@@ -40,6 +40,13 @@ function packet(patches) {
   ];
 }
 
+/** FISH-1: a fish on its side: back, flank, belly, a forked tail and an eye. */
+const fishModel = ([back, side, belly]) => [
+  box(0.24, 0.12, 0.42, 0.84, 0.3, 0.58, belly), box(0.2, 0.3, 0.38, 0.94, 0.48, 0.62, side), box(0.26, 0.48, 0.42, 0.8, 0.62, 0.58, back),
+  box(0.4, 0.62, 0.47, 0.62, 0.72, 0.53, back), box(0.1, 0.32, 0.45, 0.2, 0.46, 0.55, back), box(0.02, 0.44, 0.46, 0.12, 0.62, 0.54, back), box(0.02, 0.16, 0.46, 0.12, 0.34, 0.54, back),
+  box(0.8, 0.42, 0.36, 0.86, 0.48, 0.64, 0x1d1a16),
+];
+
 export const ITEM_MODELS = {
   // A wooden handheld terminal with a copper aerial and green glass screen.
   storage_remote: [
@@ -166,6 +173,15 @@ export const ITEM_MODELS = {
     box(0.12, 0.22, 0.18, 0.74, 0.26, 0.82, 0xb7825c),
     box(0.74, 0.06, 0.42, 0.96, 0.16, 0.58, 0xf1ead8),
   ],
+  // FISH-1: the bag's picture of the rod; render/heldModel.js has the long one for your hand.
+  fishing_rod: [
+    ...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => box(0.08 + i * 0.09, i * 0.115, 0.44, 0.2 + i * 0.085, i * 0.115 + 0.135, 0.54, i < 2 ? 0x5a3a24 : i % 2 ? 0x9a6c40 : 0x7d5230)),
+    box(0.28, 0.1, 0.42, 0.42, 0.24, 0.58, 0x5a5f66),
+    box(0.8, 0.44, 0.48, 0.83, 0.86, 0.51, 0xf4f0e2), box(0.75, 0.36, 0.43, 0.88, 0.44, 0.56, 0xf4f0e2), box(0.75, 0.28, 0.43, 0.88, 0.36, 0.56, 0xd2402c),
+    box(0.8, 0.1, 0.48, 0.83, 0.28, 0.51, 0xb9bec6), box(0.72, 0.07, 0.48, 0.83, 0.1, 0.51, 0xb9bec6),
+  ],
+  raw_fish: fishModel([0x4a6a72, 0x9fb8b4, 0xe6ecdf]),
+  cooked_fish: fishModel([0x6b3f22, 0xc98a4e, 0xe8c48a]),
   egg: stack([
     [0.13, 0.13, 0, 0.08, 0xe4d6bb],
     [0.21, 0.21, 0.08, 0.24, 0xece0c6],
@@ -557,6 +573,7 @@ ITEM_MODELS.hunters_stew = bowl(0x8a5a2a, [0xb7825c, 0xe8873a]);
 ITEM_MODELS.forest_broth = bowl(0x9a7a3a, [0x3e7b3c, 0xb8a27e]);
 ITEM_MODELS.mushroom_soup = bowl(0xb59ac0, [0x7a5c98]);
 ITEM_MODELS.mushroom_dumplings = bowl(0xd8c39a, [0xe6d3a8, 0xe6d3a8]);
+ITEM_MODELS.fishermans_stew = bowl(0xd07a3a, [0x9fb8b4, 0xd8c078]); // FISH-1
 ITEM_MODELS.carrot_stew = bowl(0xc06a32, [0xb7825c]);
 ITEM_MODELS.potato_stew = bowl(0xb08a56, [0xb7825c]);
 ITEM_MODELS.cabbage_stew = bowl(0x8fb06c, [0xb7825c]);

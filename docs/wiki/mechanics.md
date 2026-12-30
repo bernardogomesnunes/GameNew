@@ -18,16 +18,18 @@
 | Food | Feeds |
 | --- | --- |
 | Hunter's Stew | 95 |
+| Fisherman's Stew | 92 |
 | Forest Broth, Mushroom Dumplings | 90 |
 | Mushroom Soup | 85 |
 | Carrot Stew, Potato Stew, Cabbage Stew, Pepper Stew, Zucchini Stew, Broccoli Stew | 40 |
+| Grilled Fish | 30 |
 | Cooked Meat | 28 |
 | Carrots | 10 |
 | Apple, Grapes, Raspberries, Passion Fruit, Milk | 8 |
 | Cabbage, Broccoli | 7 |
 | Zing, Potatoes, Peppers, Zucchini | 6 |
 | Lettuce | 5 |
-| Raw Meat, Egg | 4 |
+| Raw Meat, Egg, Raw Fish | 4 |
 | Acorn | 1 |
 <!-- food:end -->
 
