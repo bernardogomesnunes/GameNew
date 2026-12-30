@@ -184,6 +184,8 @@ export const PLACE_NAMES = {
  * within reach (all sea, say).
  */
 export function siteNear(gen, x, z, half, taken = [], reach = 160) {
+  // Lakes and seas are wider where the water makes the land (landform.js), so a place looks farther.
+  if (gen.shaped && reach >= 160) reach = Math.max(reach, 480);
   const cx = Math.round(x), cz = Math.round(z);
   for (let r = 0; r <= reach; r += 8) {
     const steps = r === 0 ? 1 : Math.ceil((2 * Math.PI * r) / 8);
@@ -206,10 +208,12 @@ export function siteNear(gen, x, z, half, taken = [], reach = 160) {
 function levelAt(gen, x, z, half) {
   if (UNSETTLED.has(BIOMES[gen.biomeIndexAt(x, z)]?.id)) return null;
   let lo = Infinity, hi = -Infinity;
-  for (let dx = -half; dx <= half; dx += half) {
-    for (let dz = -half; dz <= half; dz += half) {
-      if (gen.waterLevelAt(x + dx, z + dz)) return null;
-      const h = gen.heightAt(x + dx, z + dz);
+  // There a river can pass between the corners too, so the whole floor is looked at.
+  const step = gen.shaped ? half / Math.ceil(half / 6) : half;
+  for (let dx = -half; dx <= half; dx += step) {
+    for (let dz = -half; dz <= half; dz += step) {
+      if (gen.waterLevelAt(Math.round(x + dx), Math.round(z + dz))) return null;
+      const h = gen.heightAt(Math.round(x + dx), Math.round(z + dz));
       lo = Math.min(lo, h);
       hi = Math.max(hi, h);
     }

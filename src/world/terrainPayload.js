@@ -8,7 +8,7 @@ export function terrainConfig(world) {
   return {
     seed: gen.seed, height: world.height, homePull: gen.biomes.homePull,
     homeX: gen.biomes.centreX, homeZ: gen.biomes.centreZ,
-    homeRadius: gen.biomes.homeRadius, depths: gen.depths ?? 0, sky: !!gen.sky, battle: !!gen.battle,
+    homeRadius: gen.biomes.homeRadius, depths: gen.depths ?? 0, land: gen.land ?? 0, sky: !!gen.sky, battle: !!gen.battle,
     skyCut: [...(gen.skyCut ?? [])].sort(),
     emergingPlaces: emergingState(gen.emergingPlaces).places,
   };

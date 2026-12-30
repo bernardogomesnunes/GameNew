@@ -81,7 +81,8 @@ function findSite(gen) {
     }
     if (bad > 4 || wet > 12) continue;
     heights.sort((p, q) => p - q);
-    const spread = heights[heights.length - 5] - heights[4];
+    // A wide river is not built over where there is dry land to be had (landform.js).
+    const spread = heights[heights.length - 5] - heights[4] + (gen.shaped ? wet * 2 : 0);
     const y = heights[heights.length >> 1];
     if (!best || spread < best.spread) best = { x: cx, z: cz, y, spread };
   }

@@ -1,6 +1,7 @@
 import { World } from './World.js';
 import { ChunkGen, WORLD_HEIGHT } from './ChunkGen.js';
 import { DEPTHS } from './theDeep.js';
+import { LAND } from './landform.js';
 import { generateTerrain } from './TerrainGenerator.js';
 import { planSites, outlook } from './siteFinder.js';
 import { buildSites } from './features.js';
@@ -57,8 +58,8 @@ function rng(seed) {
  * one part of an endless world the seed cannot make again, and there are
  * roughly nine of them.
  */
-export function generateEndlessWorld({ height = WORLD_HEIGHT, seed = Date.now() % 1000000, settle = true } = {}) {
-  const gen = new ChunkGen({ seed, height, homeX: 0, homeZ: 0, depths: DEPTHS });
+export function generateEndlessWorld({ height = WORLD_HEIGHT, seed = Date.now() % 1000000, settle = true, land = LAND } = {}) {
+  const gen = new ChunkGen({ seed, height, homeX: 0, homeZ: 0, depths: DEPTHS, land });
   const world = new World({ height, gen });
   // Scenery (the title scene behind the worlds screen) has no settlement:
   // laying one out made sixty-odd chunks of land nobody looks at, before the
@@ -130,6 +131,34 @@ function findNearbyDryLand(gen, cx, cz) {
   return null;
 }
 
+/**
+ * The middle of the first plot in a world whose water makes the land
+ * (world/landform.js): level ground with a river along its edge. The far
+ * mountains stand off from the plot, and what runs down them makes the rivers,
+ * so each place is looked at with the plot already there.
+ */
+function plotByRiver(gen) {
+  const { biomes, shaped } = gen, half = STARTER_SIZE / 2;
+  biomes.centreX = biomes.centreZ = 0;
+  let best = null, tried = 0;
+  for (const at of [...shaped.plotsBeside(half - 3)]) {
+    if (tried++ >= PLOTS_TRIED) break;
+    biomes.centreX = at.x; biomes.centreZ = at.z;
+    let inner = 0, edge = 0, lo = Infinity, hi = 0;
+    for (let dx = -half; dx < half; dx += 2) for (let dz = -half; dz < half; dz += 2) {
+      const deep = Math.max(Math.abs(dx + 0.5), Math.abs(dz + 0.5)) < half - 5;
+      if (gen.waterLevelAt(at.x + dx, at.z + dz)) { if (deep) inner++; else edge++; continue; }
+      const h = gen.heightAt(at.x + dx, at.z + dz);
+      lo = Math.min(lo, h); hi = Math.max(hi, h);
+    }
+    const score = inner * 3 + Math.abs(edge - 10) * 0.2 + (edge ? 0 : 40) + Math.max(0, hi - lo - 2) * 4 + at.away * 0.05;
+    if (!best || score < best.score) best = { x: at.x, z: at.z, score };
+    if (best.score < 6) break;
+  }
+  return best ?? { x: 0, z: 0 };
+}
+const PLOTS_TRIED = 40;
+
 export function settleOrigin(world, seed = 1) {
   const rand = rng(seed);
   const half = STARTER_SIZE / 2;
@@ -141,9 +170,14 @@ export function settleOrigin(world, seed = 1) {
   // it, both move to match rather than staying pinned to (0, 0) — see
   // World.js's own note on why that has to happen before a single chunk is
   // generated, not after.
-  const found = findNearbyWater(world.gen, 0, 0);
+  const shaped = world.gen.shaped;
+  const found = shaped ? null : findNearbyWater(world.gen, 0, 0);
   let centreX = 0, centreZ = 0;
-  if (found) {
+  if (shaped) {
+    ({ x: centreX, z: centreZ } = plotByRiver(world.gen));
+    world.centreX = world.gen.biomes.centreX = centreX;
+    world.centreZ = world.gen.biomes.centreZ = centreZ;
+  } else if (found) {
     // Set back from the water rather than centred on it — the same way the
     // old pinned river was routed to pass within RIVER_NEAR of the
     // settlement rather than straight through the middle of it, so most of
