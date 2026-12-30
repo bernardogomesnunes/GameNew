@@ -33,6 +33,7 @@ const FREQ_DETAIL = 0.0091;
 /** How many of the biomes are ever ground: the sky's (`era: 'sky'`, world/skyPlains.js) come last in the list and are never asked about here. */
 const GROUND = BIOMES.filter((b) => b.era !== 'sky').length;
 const ERAS = BIOMES.map((b) => b.era ?? null);
+const OCEAN = BIOME_INDEX.get('ocean');
 
 /** Same generator the terrain uses, so one seed decides a whole world. */
 function mulberry32(seed) {
@@ -69,6 +70,8 @@ export class BiomeMap {
       if (b.rare) b.rare.within = (b.rare.in ?? []).map((id) => BIOME_INDEX.get(id)).filter((j) => j != null);
     }
     this.homePull = homePull;
+    /** The Landform that says where the sea is (world/landform.js), or null: the climate does. */
+    this.shaped = null;
     this.home = BIOMES[BIOME_INDEX.get(HOME_BIOME) ?? 0];
     this.centreX = sizeX / 2;
     this.centreZ = sizeZ / 2;
@@ -171,7 +174,7 @@ export class BiomeMap {
     // biomes there, and only there.
     const past = inPast(x, this.centreX ?? 0);
     const era = past ? 'past' : inFuture(x, this.centreX ?? 0) ? 'future' : null;
-    const massif = era ? null : mountainRangeAt(this, x, z, wet);
+    const massif = era ? null : mountainRangeAt(this, x, z, this.shaped ? 0.5 : wet);
     const weights = new Array(GROUND);
     let total = 0;
     let best = 0, bestW = -1;
@@ -192,6 +195,8 @@ export class BiomeMap {
       // A rare biome doesn't compete on climate: it takes over land
       // afterwards, below.
       if (b.rare) w = 0;
+      // The sea is wherever the land lies under it, not where the climate is wettest.
+      if (i === OCEAN && this.shaped) w = 0;
       weights[i] = w;
       total += w;
       if (w > bestW) { bestW = w; best = i; }

@@ -58,7 +58,8 @@ function placeMassif(map, rx, rz) {
   const sky = skyAt({ seed, biomes: map });
   if (Math.hypot(x - sky.x, z - sky.z) < outer + TOWER_OUT + 16) return null;
   // Not out at sea.
-  for (const dx of [-radius, 0, radius]) for (const dz of [-radius, 0, radius]) {
+  if (map.shaped) { if (map.shaped.lie(x, z) < 103) return null; }
+  else for (const dx of [-radius, 0, radius]) for (const dz of [-radius, 0, radius]) {
     if (map.climate(x + dx, z + dz).wet > 0.87) return null;
   }
   const peak = 174 + Math.floor(r(0x49a7) * 13);

@@ -16,6 +16,8 @@ import { stampMines } from './deepMines.js';
 import { stampTown } from './goblinTown.js';
 import { stampVault } from './vault.js';
 import { stampTablets } from './tablets.js';
+import { Landform } from './landform.js';
+import { inPast } from './past.js';
 import { deepCaveColumn, stampDeepCaves, stampCaveRuins } from './deepCaves.js';
 
 /** Which BIOMES entry is the short range — used for its streams. */
@@ -80,6 +82,9 @@ const AMETHYST_TOP = 60, AMETHYST_CHANCE = 0.0008;
 /** Which BIOMES entry is the tall, ore-rich range — used for its caverns. */
 const MOUNTAINS2_INDEX = BIOME_INDEX.get('mountains2');
 const PLAINS_INDEX = BIOME_INDEX.get('plains'), DESERT_INDEX = BIOME_INDEX.get('desert');
+const OCEAN_INDEX = BIOME_INDEX.get('ocean'), WETLAND_INDEX = BIOME_INDEX.get('wetland'), DARK_FOREST_INDEX = BIOME_INDEX.get('forestDark');
+/** The highest a marsh lies, in a world whose water makes the land (world/landform.js). */
+const MARSH_TOP = 104;
 
 /**
  * One chunk of land, made from nothing but its coordinates and the seed.
@@ -176,7 +181,7 @@ export class ChunkGen {
    * @param homePull how hard the middle of the world is dragged towards the
    *   home biome, so the starting plot is buildable ground
    */
-  constructor({ seed = 1, height = WORLD_HEIGHT, homePull = 1, homeX = 0, homeZ = 0, depths = 0 } = {}) {
+  constructor({ seed = 1, height = WORLD_HEIGHT, homePull = 1, homeX = 0, homeZ = 0, depths = 0, land = 0 } = {}) {
     this.seed = seed | 0;
     /** The deep this land was made with (world/theDeep.js DEPTHS), or 0: none, a world from before it. */
     this.depths = depths;
@@ -203,6 +208,9 @@ export class ChunkGen {
     this.biomes.centreX = homeX;
     this.biomes.centreZ = homeZ;
     this.biomes.homeRadius = HOME_RADIUS;
+    /** The land this world was made with (world/landform.js LAND), or 0: the land from before its rivers. */
+    this.land = land;
+    this.biomes.shaped = this.shaped = land ? new Landform(seed, this.biomes) : null;
   }
 
   /** The ground height at a column, before anything is planted on it. */
@@ -216,7 +224,13 @@ export class ChunkGen {
     return this.lastHeight;
   }
 
+  /** Whether the landform makes the ground here: not in the Past or the Future. */
+  shapes(x) {
+    return this.shaped !== null && !inFuture(x, this.biomes.centreX) && !inPast(x, this.biomes.centreX);
+  }
+
   heightOfColumn(x, z) {
+    if (this.shapes(x)) return this.shaped.heightAt(x, z);
     // The Future's city stands on level ground (world/future.js).
     if (inFuture(x, this.biomes.centreX)) return FUTURE_GROUND;
     const { weights: biomeWeights, terrainWeights, massif } = this.biomes.weigh(x, z);
@@ -266,6 +280,12 @@ export class ChunkGen {
 
   /** Which biome a column belongs to. */
   biomeIndexAt(x, z) {
+    if (this.shapes(x)) {
+      if (this.shaped.isSea(x, z)) return OCEAN_INDEX;
+      const { index } = this.biomes.weigh(x, z);
+      // A marsh lies low, by the water. Up on a hill the same wet country is dark forest.
+      return index === WETLAND_INDEX && this.heightAt(x, z) > MARSH_TOP ? DARK_FOREST_INDEX : index;
+    }
     return this.biomes.weigh(x, z).index;
   }
 
@@ -319,6 +339,12 @@ export class ChunkGen {
       if ((pick -= w) < 0) return id;
     }
     return STONE_ID;
+  }
+
+  /** Rock on the face of a cliff: the same bands, the bright ones left inside the hill. */
+  cliffAt(x, y, z, rockFloor) {
+    const rock = this.rockAt(x, y, z, rockFloor);
+    return rock === TURQUOISE_STONE_ID || rock === ORANGE_STONE_ID || rock === MARBLE_ID ? STONE_ID : rock;
   }
 
   /** A rare ore in rock anywhere, or 0 — and, down near the bottom, a diamond. */
@@ -425,6 +451,7 @@ export class ChunkGen {
 
   /** A river's own water level over this column, or 0 away from one. */
   riverLevelAt(x, z) {
+    if (this.shapes(x)) return this.shaped.waterAt(x, z);
     if (inFuture(x, this.biomes.centreX)) return 0;
     const cut = this.riverCut(x, z);
     return cut > RIVER_DEPTH * 0.35 ? this.levelInChannel(x, z, 2, cut > RIVER_DEPTH * 0.5) : 0;
@@ -452,7 +479,7 @@ export class ChunkGen {
 
   /** A mountain stream's own water level over this column, or 0 away from one. */
   streamLevelAt(x, z) {
-    if (inFuture(x, this.biomes.centreX)) return 0;
+    if (this.shapes(x) || inFuture(x, this.biomes.centreX)) return 0;
     const { weights } = this.biomes.weigh(x, z);
     const cut = this.streamCut(x, z, weights);
     return cut > STREAM_DEPTH * 0.4 ? this.levelInChannel(x, z, 1, cut > STREAM_DEPTH * 0.45) : 0;
@@ -548,6 +575,8 @@ export class ChunkGen {
     if (biome.treeMaxHeight != null && ground > biome.treeMaxHeight) return null;
     // Not in the water, and not on ground that is about to be water.
     if (this.waterLevelAt(x, z)) return null;
+    // Nor on a cliff.
+    if (this.bareAt(x, z)) return null;
     // Nor in the middle of an old road.
     if (roadAt(this, x, z)) return null;
     // Nor over somebody's ruin or camp: a clearing round every landmark,
@@ -732,8 +761,14 @@ export class ChunkGen {
    */
   beachAt(x, z, h = this.heightAt(x, z), heightOf = (a, b) => this.heightAt(a, b), probes = BEACH_PROBES) {
     if (h < SEA_LEVEL || h > SEA_LEVEL + BEACH_BAND) return false;
+    if (this.shapes(x)) return this.shaped.isShore(x, z);
     for (const [dx, dz] of probes) if (heightOf(x + dx, z + dz) < SEA_LEVEL) return true;
     return false;
+  }
+
+  /** Whether a slope is too steep for soil to stay on it, where the water makes the land: a cliff shows its rock. */
+  bareAt(x, z, heightOf = (a, b) => this.heightAt(a, b)) {
+    return this.shapes(x) && Math.max(Math.abs(heightOf(x + 1, z) - heightOf(x - 1, z)), Math.abs(heightOf(x, z + 1) - heightOf(x, z - 1))) >= 4;
   }
 
   fill(world, chunk) {
@@ -783,7 +818,8 @@ export class ChunkGen {
         const under = beach ? SAND : s.under;
         const hasOres = biome.ores?.length > 0;
         // Deeper soil where it's dirt (SOIL_MIN..SOIL_MAX); other ground keeps its own.
-        const soil = s.under === DIRT_ID && !beach ? this.soilDepthAt(x, z) : s.depth;
+        const bare = !water && !beach && this.bareAt(x, z, heightOf);
+        const soil = bare ? 0 : s.under === DIRT_ID && !beach ? this.soilDepthAt(x, z) : s.depth;
         const rockFloor = h - 1 - soil;
         const layered = s.rock === STONE_ID;
         // What breaks the surface in an outcrop: cobble through soil, or a
@@ -814,11 +850,11 @@ export class ChunkGen {
               block = (y < RING_ORE_TOP && this.ringOreAt(x, y, z, index, rockFloor))
                 || (hasOres && this.oreAt(x, y, z, index))
                 || this.strayOreAt(x, y, z)
-                || (layered ? this.rockAt(x, y, z, rockFloor) : s.rock);
+                || (layered ? (bare ? this.cliffAt(x, y, z, rockFloor) : this.rockAt(x, y, z, rockFloor)) : s.rock);
               if (block === IRON_ORE_ID || block === COPPER_ORE_ID || block === AMETHYST_ORE) oreSeeds.push(lx, y, lz, block);
             }
           } else if (y < h - 1) block = outcrop && y >= h - 3 ? outcropBlock : y < bedFrom ? s.bed : under;
-          else block = water ? bed : outcrop ? outcropBlock : top;
+          else block = water ? bed : bare ? (layered ? this.cliffAt(x, y, z, h) : s.rock) : outcrop ? outcropBlock : top;
           chunk.set(lx, y, lz, block);
           below = block;
         }
@@ -835,7 +871,7 @@ export class ChunkGen {
         if (water) {
           for (let y = h; y < Math.min(water, this.height); y++) chunk.set(lx, y, lz, WATER);
           if (road && water <= this.height) chunk.set(lx, water - 1, lz, BRIDGE);
-        } else if (!road) {
+        } else if (!road && !bare) {
           const sc = this.patchAt(x, z, below, patches) || this.scatterAt(x, z, below);
           if (sc && h < this.height) chunk.set(lx, h, lz, sc);
         }

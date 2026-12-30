@@ -557,6 +557,7 @@ export class World {
         homeX: this.gen.biomes.centreX,
         homeZ: this.gen.biomes.centreZ,
         depths: this.gen.depths ?? 0,
+        land: this.gen.land ?? 0,
         emergingPlaces: emergingState(this.gen.emergingPlaces).places,
         chunks,
       };
@@ -578,7 +579,7 @@ export class World {
   static deserialize(json, { makeGen } = {}) {
     if (json.endless) {
       validateEmergingDescriptors(json.emergingPlaces);
-      const gen = makeGen({ seed: json.seed, height: json.height, homeX: json.homeX ?? 0, homeZ: json.homeZ ?? 0, depths: json.depths ?? 0 });
+      const gen = makeGen({ seed: json.seed, height: json.height, homeX: json.homeX ?? 0, homeZ: json.homeZ ?? 0, depths: json.depths ?? 0, land: json.land ?? 0 });
       installEmergingPlaces(gen, json.emergingPlaces);
       const world = new World({
         height: json.height,

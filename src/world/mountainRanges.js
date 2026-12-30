@@ -89,7 +89,7 @@ export function mountainRangeAt(map,x,z,wet=null){
   if (!best) return null;
   // Existing anchor checks protect their old circular footprint from sea.
   // Long spurs can extend beyond it: fade their relief before deep ocean.
-  const coast=1-smooth(((wet??map.climate(x,z).wet)-.78)/.09);
+  const coast=1-smooth(((wet??(map.shaped?.5:map.climate(x,z).wet))-.78)/.09);
   if(coast<=0)return null;
   return {...best,influence:influence*coast,ridge:best.ridge*coast,uplift:uplift*coast};
 }

@@ -1601,3 +1601,16 @@ Owner: "in the middle we need stuff to make players move", "we need cave generat
 | PACE-1 | **No building takes more than 15 minutes.** The full playthrough waited 36 minutes for a Town Hall and 46 for a Barracks. A big building now goes up in 15 minutes by itself, or about 10 with one builder, who puts several blocks in at a swing. Small buildings are as they were. | Small | done in the PR that adds this line |
 | SKY-COW | **Sky Cows live in the sky, and give things of their own.** Owner, 29 December: "sky cows belong to sky city only", "this cows should give special items please". One cow in nine was drawn as one anywhere on the ground. | Medium | done (#517) |
 | SKY-PLAINS | **Sky plains.** Owner, 29 December: "a new biome which is sky plains, which are sky rocks with a plains biome on top with cows". | Large | done (#517) |
+
+### The new land (30 December)
+
+Owner: "Rivers are not realistic at all, the scenario is beautiful, but I want something a bit more realistic, considering the game play needs like blocks and placement of things". "It should feel enchanted whimsical and magical. Think Iceland, New Zealand, United States parks but with a touch of Harry Potter or Willie wonka." The plan is in the "Duilt new land plan" artifact. Only new worlds get it: a world keeps the land it was made with (`land` in its save, `src/world/landform.js`). On 30 December the owner said "Yes to all three, start with the rivers": one wonder always near the start, Sugar Canyon mostly rock, steps 1 to 3 before the closed test.
+
+| ID | Task | Size | Status |
+|---|---|---|---|
+| LAND-1 | **Rivers, valleys, coasts.** Rivers start in the hills, run down, join, get wider and end in a lake or the sea. A drop of 9 blocks or more is a waterfall. Each has a flat plain beside it. Beaches, sea cliffs and tablelands. The first plot lies along a river that never cuts it. On 300 worlds at least 53% of the land inside every border is flat, and every old place finds its site. Making land takes 9% less time than before. Not yet run on an iPhone. | Large | done in the PR |
+| LAND-2 | **Mountains and countries.** Long ridges with snow and cliffs, countries twice as wide, soft edges. Worlds made with LAND-1 must keep their mountains, so it needs `land` 2. | Large | open |
+| LAND-3 | **Rainbow Spring and Mushroom Wood**, placed by rules, one of them always inside the Age 5 border. | Medium | open |
+| LAND-4 | **Sugar Canyon with the cocoa river, Organ Cliffs.** The canyon is mostly striped rock, with rock sugar as the surprise. | Medium | open, after the closed test |
+| LAND-5 | **Upside Falls, Glass Lagoon, Lantern Lake, Walking Stones.** | Large | open, after the closed test |
+| LAND-6 | **Mist, spray at the falls, reeds, flowers, birds.** | Medium | open, after the closed test |
