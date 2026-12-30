@@ -51,6 +51,7 @@
  * Adding one is an entry here. Nothing else needs to know it exists.
  */
 
+import { alikeBiomes } from './alike.js';
 import {
   GOLDEN_TURF, RED_EARTH, GRANITE, MOSSY_GRANITE, OCHRE, CORK_TRUNK, CORK_LEAVES, OLIVE_LEAVES, PINE_LOG, PINE_NEEDLES,
   FERN, TALL_GRASS, GOLDEN_GRASS, POPPIES, LAVENDER, DAISIES, BROOM, HYDRANGEA, AGAVE, ROCKROSE,
@@ -70,7 +71,7 @@ const IRON_ORE = 38, COPPER_ORE = 39, GOLD_ORE = 40, COAL_ORE = 379, RUBY_ORE = 
 
 const wild = { rock: STONE, deepSoil: true };
 
-export const BIOMES = [
+export const BIOMES = alikeBiomes([
   {
     id: 'plains',
     name: 'Plains',
@@ -405,7 +406,7 @@ export const BIOMES = [
       { block: DAISIES, on: [GRASS], base: 0.03, patch: 0.3, dense: 0.25 },
     ],
   },
-];
+]);
 
 export const BIOMES_BY_ID = new Map(BIOMES.map((b) => [b.id, b]));
 

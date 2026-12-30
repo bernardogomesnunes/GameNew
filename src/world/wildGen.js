@@ -2,6 +2,7 @@ import { BIOMES, BIOME_INDEX } from '../config/biomes.js';
 import {
   GOLDEN_TURF, RED_EARTH, GRANITE, MOSSY_GRANITE, OCHRE, CORK_BARK, REEDS, YELLOW_IRIS, WATER_LILY, isWildPlant,
 } from '../config/wildLand.js';
+import { alike, alikeBiomes } from '../config/alike.js';
 import { WILD_WOODS } from '../config/wildWoods.js';
 import { hash01 } from './ChunkGen.js';
 import { mushroomShape, mushroomWoodAt, springBare, springTop, woodFloor, woodPlant } from './wonders.js';
@@ -62,10 +63,10 @@ export function dryBiome(index, h) {
   return index === WET && h > MARSH_TOP ? PLAINS : index;
 }
 
-const SURFACES = [];
+const SURFACES = alike(BIOMES.map((b, i) => (i === M1 || i === M2 ? { top: GRANITE, under: GRANITE, depth: 3, rock: STONE } : b.surface)));
 /** What a biome is made of here: the mountains are granite, everything else as config/biomes.js says. */
 export function wildSurface(index) {
-  return SURFACES[index] ??= index === M1 || index === M2 ? { top: GRANITE, under: GRANITE, depth: 3, rock: STONE } : BIOMES[index].surface;
+  return SURFACES[index];
 }
 
 /** The block on top of dry ground at x, z. */
@@ -173,7 +174,7 @@ export function wildPlant(gen, x, z, index, h, top) {
   return 0;
 }
 /** config/wildWoods.js by the biome's number. */
-const WOODS_OF = BIOMES.map((b) => WILD_WOODS[b.id] ?? null);
+const WOODS_OF = alikeBiomes(BIOMES.map((b) => WILD_WOODS[b.id] ?? {}));
 
 /** The water lily on still water at x, z whose surface is at `level`, over a bed at h, or 0. */
 export function wildLily(gen, x, z, index, h, level) {

@@ -889,7 +889,8 @@ export class ChunkGen {
         const hasOres = biome.ores?.length > 0;
         // Deeper soil where it's dirt (SOIL_MIN..SOIL_MAX); other ground keeps its own.
         const bare = !water && !beach && this.bareAt(x, z, heightOf);
-        const soil = bare ? 0 : (s.under === DIRT_ID || s.deepSoil) && !beach ? this.soilDepthAt(x, z) : s.depth;
+        const { depth } = s;
+        const soil = bare ? 0 : (s.under === DIRT_ID || s.deepSoil) && !beach ? this.soilDepthAt(x, z) : depth;
         const rockFloor = h - 1 - soil;
         const layered = s.rock === STONE_ID;
         // What breaks the surface in an outcrop: cobble through soil, or a
