@@ -315,6 +315,8 @@ export const RECIPES = [
     blurb: 'Keep it in your bag. Fish bite sooner, and the giant of each country takes nothing else.' },
   { id: 'long_rod', name: 'Long Rod', station: 'workbench', age: 6, inputs: { planks: 4, string: 6, iron_ingot: 2, fish_glue: 2 }, output: { id: 'long_rod', count: 1 },
     blurb: 'Casts 19 blocks, and its line takes a third more pull before it snaps.' },
+  { id: 'deepwater_orb', name: 'Deepwater Orb', station: 'cauldron', age: 6, inputs: { pearl: 3, fish_scale: 8, fish_glue: 3, glass: 4, amethyst: 1 }, output: { id: 'deepwater_orb', count: 1 }, seconds: 120,
+    blurb: 'Keep it in your bag. Under water you never run out of breath, and it lights the dark. Something lies drowned under the old library.' },
   // PAST-1
   {
     id: 'rope',
@@ -1653,6 +1655,7 @@ RECIPES.push({
 
 // Armour (Phase 7b): each piece at the bench, from config/armour.js.
 for (const p of ARMOUR_PIECES) {
+  if (!p.inputs) continue; // found, never made
   RECIPES.push({
     id: p.id, name: p.name, station: 'hand', age: p.age, inputs: p.inputs, output: { id: p.id, count: 1 },
     blurb: `${p.points} armour, worn on the ${p.slot === 'body' ? 'body' : p.slot}. ${p.madeBy}.`,

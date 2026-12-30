@@ -21,8 +21,8 @@ import { LICHEN_STONE, SUNSTONE_ORE, NIGHTSTONE_ORE } from '../config/blocks.js'
  * from before keeps its rock until its player opens it.
  */
 
-/** What a new world is made with: 1 the caves, 2 the library and the tablets too, 3 the abandoned mines, 4 the goblin towns, 5 their vaults, 6 rivers that fill their channels (ChunkGen.levelInChannel), 7 the first vault past the last closed border. A world saved with a lower number gets the difference (see deepen.js). */
-export const DEPTHS = 7;
+/** What a new world is made with: 1 the caves, 2 the library and the tablets too, 3 the abandoned mines, 4 the goblin towns, 5 their vaults, 6 rivers that fill their channels (ChunkGen.levelInChannel), 7 the first vault past the last closed border, 8 the drowned cellar under the library (drowned.js). A world saved with a lower number gets the difference (see deepen.js). */
+export const DEPTHS = 8;
 /** From one gallery's middle to the next, before each is nudged. */
 export const CELL = 128;
 const NUDGE = 12;

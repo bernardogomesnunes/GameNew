@@ -363,14 +363,14 @@ export class PlayerController {
       if (goingDown) up -= 1;
       this.velocity.y = up * speed;
     } else if (this.swimming) {
-      const speed = SWIM_SPEED * this.speedScale;
+      const speed = SWIM_SPEED * this.speedScale * (this.swimScale ?? 1);
       this.velocity.x = wish.x * speed;
       this.velocity.z = wish.z * speed;
       let up = this.externalUp;
       if (this.keys.has(b.jump)) up += 1;
       if (goingDown) up -= 1;
       up = Math.max(-1, Math.min(1, up));
-      const targetVy = up !== 0 ? up * SWIM_VERTICAL_SPEED : SWIM_FLOAT_SPEED;
+      const targetVy = up !== 0 ? up * SWIM_VERTICAL_SPEED * (this.swimScale ?? 1) : SWIM_FLOAT_SPEED;
       // Eased toward rather than snapped to, same idea as the look smoothing
       // above — water resists a change of direction, it doesn't obey it
       // instantly, and jumping straight to full speed read as bobbing like a

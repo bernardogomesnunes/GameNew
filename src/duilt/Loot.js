@@ -33,6 +33,10 @@ export const LOOT = {
   library_armour: { name: 'Somebody\'s armour, folded',
     items: [['armour_leather_head', 1, 1, 1], ['armour_leather_body', 1, 1, 1], ['armour_leather_legs', 1, 1, 1], ['armour_leather_feet', 1, 1, 1]], ring: 0 },
   library_road: { name: 'Packed for the road', items: [['sword_stone', 1, 1, 1], ['cooked_meat', 1, 4, 4], ['coin', 1, 25, 25], ['iron_ingot', 1, 4, 4]], ring: 0 },
+  // FISH-3: a chest on the bed of deep water, and the two in the dry room of the drowned cellar, the same in every world.
+  sunken: { name: 'A sunken chest', items: [['gold', 0.8, 2, 5], ['pearl', 0.5, 1, 1], ['amethyst', 0.4, 1, 2], ['copper_ingot', 0.5, 2, 5], ['glass', 0.4, 2, 4], ['ruby', 0.12, 1, 1], ['coin', 1, 15, 40]], ring: 0.08 },
+  drowned_tide: { name: 'Boots, still dry', items: [['armour_tide_feet', 1, 1, 1], ['pearl', 1, 2, 2], ['coin', 1, 60, 60]], ring: 0 },
+  drowned_gold: { name: 'The keeper\'s savings', items: [['gold', 1, 8, 8], ['amethyst', 1, 3, 3], ['ruby', 1, 1, 1], ['coin', 1, 120, 120]], ring: 0 },
   cave: {
     name: 'An old chest',
     items: [['gold', 0.7, 2, 5], ['iron_ingot', 0.5, 1, 3], ['copper_ingot', 0.4, 1, 3], ['cooked_meat', 0.3, 1, 3], ['lantern', 0.25, 1, 1], ['coffee', 0.2, 1, 2], ['coin', 0.6, 5, 20]],

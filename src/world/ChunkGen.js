@@ -13,6 +13,7 @@ import { inFuture, stampFuture, FUTURE_GROUND } from './future.js';
 import { stampRivals, rivalSites } from './rivals.js';
 import { deepChunk } from './theDeep.js';
 import { stampLibrary } from './library.js';
+import { stampDrowned } from './drowned.js';
 import { stampMines } from './deepMines.js';
 import { stampTown } from './goblinTown.js';
 import { stampVault } from './vault.js';
@@ -973,6 +974,7 @@ export class ChunkGen {
     stampTown(this, chunk);
     stampVault(this, chunk);
     stampLibrary(this, chunk);
+    stampDrowned(this, chunk); // FISH-3
     stampTablets(this, chunk);
 
     // Trees. Every column within a canopy's reach of this chunk is asked

@@ -164,6 +164,16 @@ ARMOUR_PIECES.push({
   madeBy: 'Sewn from the hide of Sky Cows. You jump higher, and a fall counts for half',
 });
 
+/**
+ * Tide Boots (FISH-3): nobody makes them. One pair lies in the dry room of the
+ * drowned cellar (world/drowned.js). You swim 1.6 times as fast in them.
+ */
+ARMOUR_PIECES.push({
+  id: 'armour_tide_feet', set: 'tide', slot: 'feet', name: 'Tide Boots', age: 6, points: 3, durability: 420,
+  inputs: null, main: 0x2f7f8c, trim: 0xf0d890,
+  madeBy: 'Found in the drowned cellar under the old library. You swim much faster in them',
+});
+
 /** What a blow of `amount` half-hearts comes to through `points` of armour: never less than half a heart. */
 export function throughArmour(amount, points) {
   if (amount <= 0 || points <= 0) return amount;

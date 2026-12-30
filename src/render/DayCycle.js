@@ -184,6 +184,8 @@ export class DayCycle {
     this.deepSight = 100;
     /** 1 with your eye under water (game/GameDeep.js). */
     this.under = 0;
+    /** Under water with a Deepwater Orb (FISH-3): twice as far to see, and never dark. */
+    this.clearWater = false;
     /** Toward the sun, unit length (render/SunShadows.js). */
     this.sunDir = new THREE.Vector3(0, 1, 0);
     this.zenith = new THREE.Color();
@@ -226,9 +228,9 @@ export class DayCycle {
 
   /** Your eye under water: blue all round, and close. By night and in a cave it is dark down there. */
   goUnder(fog) {
-    const light = Math.max(0.12, this.light.day) * (1 - 0.85 * this.deep);
+    const light = Math.max(this.clearWater ? 0.5 : 0, Math.max(0.12, this.light.day) * (1 - 0.85 * this.deep));
     UNDER_FOG.copy(UNDER_DAY).multiplyScalar(light);
-    if (fog) { fog.near = 0.5; fog.far = Math.min(fog.far, UNDER_SIGHT); fog.color.copy(UNDER_FOG); }
+    if (fog) { fog.near = 0.5; fog.far = Math.min(fog.far, UNDER_SIGHT * (this.clearWater ? 1.8 : 1)); fog.color.copy(UNDER_FOG); }
     if (this.scene.background?.isColor) this.scene.background.copy(UNDER_FOG);
     this.hemi.color.lerp(UNDER_LIGHT, 0.6);
     this.sunLight.color.lerp(UNDER_LIGHT, 0.6);
