@@ -341,6 +341,12 @@ export class ChunkGen {
     return STONE_ID;
   }
 
+  /** Rock on the face of a cliff: the same bands, the bright ones left inside the hill. */
+  cliffAt(x, y, z, rockFloor) {
+    const rock = this.rockAt(x, y, z, rockFloor);
+    return rock === TURQUOISE_STONE_ID || rock === ORANGE_STONE_ID || rock === MARBLE_ID ? STONE_ID : rock;
+  }
+
   /** A rare ore in rock anywhere, or 0 — and, down near the bottom, a diamond. */
   strayOreAt(x, y, z) {
     const r = hash01(x, z, this.seed ^ (0x0e5d + y * 0x4c1b));
@@ -844,11 +850,11 @@ export class ChunkGen {
               block = (y < RING_ORE_TOP && this.ringOreAt(x, y, z, index, rockFloor))
                 || (hasOres && this.oreAt(x, y, z, index))
                 || this.strayOreAt(x, y, z)
-                || (layered ? this.rockAt(x, y, z, rockFloor) : s.rock);
+                || (layered ? (bare ? this.cliffAt(x, y, z, rockFloor) : this.rockAt(x, y, z, rockFloor)) : s.rock);
               if (block === IRON_ORE_ID || block === COPPER_ORE_ID || block === AMETHYST_ORE) oreSeeds.push(lx, y, lz, block);
             }
           } else if (y < h - 1) block = outcrop && y >= h - 3 ? outcropBlock : y < bedFrom ? s.bed : under;
-          else block = water ? bed : bare ? (layered ? this.rockAt(x, y, z, h) : s.rock) : outcrop ? outcropBlock : top;
+          else block = water ? bed : bare ? (layered ? this.cliffAt(x, y, z, h) : s.rock) : outcrop ? outcropBlock : top;
           chunk.set(lx, y, lz, block);
           below = block;
         }

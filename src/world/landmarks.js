@@ -39,6 +39,8 @@ const LEVEL = 2;
 const SURROUNDS = 5;
 /** Country nobody pitches a camp or builds a hut in. */
 const UNSETTLED = new Set(['mountains1', 'mountains2', 'ocean']);
+/** A place that has to look far for level ground still stands this far from the start. */
+const AWAY = 320;
 /** How far above the floor a site clears the air (trees, overhangs). */
 export const CLEAR = 7;
 
@@ -186,19 +188,38 @@ export const PLACE_NAMES = {
 export function siteNear(gen, x, z, half, taken = [], reach = 160) {
   // Lakes and seas are wider where the water makes the land (landform.js), so a place looks farther.
   if (gen.shaped && reach >= 160) reach = Math.max(reach, 480);
+  const { centreX = 0, centreZ = 0 } = gen.biomes ?? {};
   const cx = Math.round(x), cz = Math.round(z);
   for (let r = 0; r <= reach; r += 8) {
     const steps = r === 0 ? 1 : Math.ceil((2 * Math.PI * r) / 8);
     for (let k = 0; k < steps; k++) {
       const a = (k / steps) * Math.PI * 2;
       const sx = Math.round(cx + Math.cos(a) * r), sz = Math.round(cz + Math.sin(a) * r);
-      // Never on top of another place.
+      // Never on top of another place, nor back towards the start.
       if (taken.some((t) => Math.max(Math.abs(t.x - sx), Math.abs(t.z - sz)) < t.half + half + 6)) continue;
+      if (r > 160 && Math.hypot(sx - centreX, sz - centreZ) < AWAY) continue;
       const y = levelAt(gen, sx, sz, half);
       if (y != null) return { x: sx, z: sz, y };
     }
   }
   return null;
+}
+
+/** Whether a footprint is dry and varies by no more than `most`, looked at every `step` blocks. */
+function levelOver(gen, x, z, half, step, most) {
+  if (gen.shaped && half > 14) most += 2;
+  let lo = Infinity, hi = -Infinity;
+  for (let dx = -half; dx <= half; dx += step) {
+    for (let dz = -half; dz <= half; dz += step) {
+      const px = Math.round(x + dx), pz = Math.round(z + dz);
+      if (gen.waterLevelAt(px, pz)) return false;
+      const h = gen.heightAt(px, pz);
+      lo = Math.min(lo, h);
+      hi = Math.max(hi, h);
+      if (hi - lo > most) return false;
+    }
+  }
+  return true;
 }
 
 /**
@@ -207,18 +228,10 @@ export function siteNear(gen, x, z, half, taken = [], reach = 160) {
  */
 function levelAt(gen, x, z, half) {
   if (UNSETTLED.has(BIOMES[gen.biomeIndexAt(x, z)]?.id)) return null;
-  let lo = Infinity, hi = -Infinity;
-  // There a river can pass between the corners too, so the whole floor is looked at.
-  const step = gen.shaped ? half / Math.ceil(half / 6) : half;
-  for (let dx = -half; dx <= half; dx += step) {
-    for (let dz = -half; dz <= half; dz += step) {
-      if (gen.waterLevelAt(Math.round(x + dx), Math.round(z + dz))) return null;
-      const h = gen.heightAt(Math.round(x + dx), Math.round(z + dz));
-      lo = Math.min(lo, h);
-      hi = Math.max(hi, h);
-    }
-  }
-  if (hi - lo > LEVEL) return null;
+  if (!levelOver(gen, x, z, half, half, LEVEL)) return null;
+  // Where the water makes the land a river can pass between those nine points,
+  // so the whole floor is looked at, once they are level.
+  if (gen.shaped && !levelOver(gen, x, z, half, half / Math.ceil(half / 6), LEVEL)) return null;
   const y = gen.heightAt(x, z);
   const ring = half + 8;
   for (let k = 0; k < 8; k++) {

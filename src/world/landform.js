@@ -345,7 +345,9 @@ export class Landform {
       land += lift * Math.tanh(off / wide) * Math.exp(-(off * off) / (fades * fades));
       sandy = cliff < 0.5;
     }
-    land += up + this.fine(x * 0.05, z * 0.05) * (0.35 + 1.6 * broken) * Math.min(1, Math.abs(off) / 3);
+    // Grain, so a gentle slope goes up in wandering edges rather than even terraces.
+    const grain = this.fine(x * 0.043, z * 0.043) * (0.75 + 1.3 * broken) + this.fine(x * 0.11 + 9, z * 0.11) * 0.25;
+    land += up + grain * Math.min(1, Math.abs(off) / 3);
 
     // The rivers and lakes in reach cut their valleys: `cut` is how much of the
     // land is theirs, `floor` how high the valley's floor lies.
@@ -374,7 +376,7 @@ export class Landform {
       // Out in the sea a river is only the sea.
       if (level <= SEA && land < h) h = land;
     } else if (share) {
-      const s = sum / share, floor = s + 0.2 + bank * 0.045;
+      const s = sum / share, floor = s + 0.2 + bank * 0.045 + grain * Math.min(0.8, bank * 0.1);
       // Into the sea a valley's floor goes on only as a narrow bank.
       if (land >= SEA) h = mix(floor, land, left);
       else if (s > SEA + 0.5) h = mix(floor, land, Math.max(left, ease(bank / 9)));
