@@ -3,7 +3,7 @@ import { ChunkGen } from '../src/world/ChunkGen.js';
 import { Chunk } from '../src/world/World.js';
 import { generateEndlessWorld, plotByRiver, STARTER_SIZE } from '../src/world/StarterWorld.js';
 import { landmarksFor, PLACE_NAMES } from '../src/world/landmarks.js';
-import { cardsNear, landmarksNear, nearestPlace, placeIn, placesOf, SQUARE, talkedOf } from '../src/world/wildPlaces.js';
+import { cardsNear, landmarksNear, nearestPlace, placeIn, placesOf, SQUARE } from '../src/world/wildPlaces.js';
 import { capNear, geysersOf, mushroomAt, mushroomWoodAt, springsNear, springTop, warmAt, wondersOf, woodRound } from '../src/world/wonders.js';
 import { roadArrivals, roadAt, roadTreeAt } from '../src/world/roads.js';
 import { LAND, NATURAL } from '../src/world/landform.js';
@@ -161,7 +161,11 @@ const KINDS = ['camp', 'ruin', 'ruined_temple', 'mine', 'monument', 'tribe', 'ci
   const w = new Wanderers({ world, rand: () => 0.4 });
   ok('a camp near you has its people about', [...w.placesBy({ x: camp.x + 40, y: camp.y, z: camp.z })].includes(camp));
   ok('and one far off has not', ![...w.placesBy({ x: camp.x + 900, y: camp.y, z: camp.z + 900 })].includes(camp));
-  const known = talkedOf(g, cx, cz);
+  // A place that turns up while you play has the world's list made again (emergingPlaces.js): the hermit is still one.
+  const hut = landmarksFor(g).find((l) => l.kind === 'hermit');
+  g.landmarkCache = null;
+  ok('and there is one hermit', [...w.placesBy(hut), ...w.talkedOf(hut)].filter((l) => l.kind === 'hermit').length === 2 && w.placesBy(hut).filter((l) => l.kind === 'hermit').length === 1);
+  const known = w.talkedOf({ x: cx, z: cz });
   ok('people talk of places near, a spring and a mushroom wood', known.length >= 8 && known.some((l) => l.kind === 'spring' || l.kind === 'mushroom_wood') && known.every((l) => PLACE_NAMES[l.kind]), known.map((l) => l.kind).join());
   ok('a messenger has news of one', typeof w.newsFrom({ x: cx, z: cz }) === 'string' && !/\{dir\}/.test(w.newsFrom({ x: cx, z: cz })));
 }

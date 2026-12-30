@@ -153,9 +153,13 @@ class Place {
  * the ones on it.
  */
 export function landmarksNear(gen, x, z, reach) {
-  const near = (l) => Math.abs(l.x - x) <= reach + l.half && Math.abs(l.z - z) <= reach + l.half;
-  const out = landmarksFor(gen).filter(near);
-  if (!gen.shaped?.natural) return out;
+  return [...landmarksFor(gen).filter((l) => Math.abs(l.x - x) <= reach + l.half && Math.abs(l.z - z) <= reach + l.half), ...wildNear(gen, x, z, reach)];
+}
+
+/** Of those, the ones that come of themselves. */
+export function wildNear(gen, x, z, reach) {
+  if (!gen.shaped?.natural) return NONE;
+  const near = (l) => Math.abs(l.x - x) <= reach + l.half && Math.abs(l.z - z) <= reach + l.half, out = [];
   if (gen.shapes(x)) for (const w of springsNear(gen.shaped, x, z, reach)) if (!w.minor) out.push(w);
   // The widest is a city: no place's footprint leaves its square.
   for (let i = Math.floor((x - reach) / SQUARE); i <= Math.floor((x + reach) / SQUARE); i++) for (let j = Math.floor((z - reach) / SQUARE); j <= Math.floor((z + reach) / SQUARE); j++) {
@@ -196,15 +200,14 @@ export function placesOf(gen, x, z, kinds, reach) {
   return out;
 }
 
-/** What people round x, z would speak of: the places on the world's list, and where they have none, the nearest few, the nearest spring and the nearest Mushroom Wood. */
+/** What people round x, z would speak of besides the places on the world's list: the nearest few that come of themselves, the nearest spring and the nearest Mushroom Wood. */
 export function talkedOf(gen, x, z) {
-  const all = landmarksFor(gen);
-  if (!gen.shaped?.natural) return all;
+  if (!gen.shaped?.natural) return NONE;
   const key = `${x >> 6},${z >> 6}`, g = kept(gen);
   if (g.talkKey !== key) {
     g.talkKey = key;
     const far = (l) => Math.hypot(l.x - x, l.z - z), spring = springsNear(gen.shaped, x, z, 500).filter((w) => !w.minor).sort((a, b) => far(a) - far(b))[0];
     g.talk = [spring, woodBy(gen.shaped, x, z, 500), ...cardsNear(gen, x, z, 900).slice(0, 8).map((c) => placeIn(gen, c.i, c.j))].filter(Boolean);
   }
-  return [...all, ...g.talk];
+  return g.talk;
 }

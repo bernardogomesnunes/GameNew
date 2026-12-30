@@ -2,7 +2,7 @@ import { WANDERERS, WANDERER_NAMES, GOBLIN_NAMES, NEWS, rollExplorerGifts } from
 import { FRUITS, ANY_FRUIT } from '../config/items.js';
 import { STUN_SECONDS, BURN_SECONDS, BURN_DAMAGE, FREEZE_SECONDS, FREEZE_SLOW } from '../config/upgrades.js';
 import { landmarksFor } from './landmarks.js';
-import { landmarksNear, nearestPlace, talkedOf } from './wildPlaces.js';
+import { nearestPlace, talkedOf, wildNear } from './wildPlaces.js';
 import { groundAt, surfaceAt, isLoaded, bodyFits } from './Mobs.js';
 import { knock, drift, freeFall } from './bodies.js';
 import { FOES, SHIELD_FOES, FOE_SHIELD, ARCHER_BACK, BOSS_HP, BOSS_STAGGER_EVERY } from '../config/fighting.js';
@@ -229,8 +229,8 @@ export class Wanderers {
     const gen = this.world.gen;
     if (!gen?.shaped?.natural) return this.landmarks;
     const i = Math.floor(player.x / 16), j = Math.floor(player.z / 16);
-    if (this.byI !== i || this.byJ !== j) { this.byI = i; this.byJ = j; this.byYou = landmarksNear(gen, i * 16 + 8, j * 16 + 8, VISIT + 16); }
-    return new Set([...this.landmarks, ...this.byYou]);
+    if (this.byI !== i || this.byJ !== j) { this.byI = i; this.byJ = j; this.byYou = wildNear(gen, i * 16 + 8, j * 16 + 8, VISIT + 16); }
+    return [...this.landmarks, ...this.byYou];
   }
 
   /**
@@ -986,7 +986,7 @@ export class Wanderers {
   /** The places people here know of. */
   talkedOf(at) {
     const gen = this.world.gen;
-    return gen?.shaped?.natural ? [...new Set([...this.landmarks, ...talkedOf(gen, Math.round(at.x), Math.round(at.z))])] : this.landmarks;
+    return gen?.shaped?.natural ? [...this.landmarks, ...talkedOf(gen, Math.round(at.x), Math.round(at.z))] : this.landmarks;
   }
 
   /** One line of news, pointing the way to somewhere real when there is one. */
