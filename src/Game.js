@@ -1,3 +1,4 @@
+import { lateFile } from './game/lateFiles.js';
 import { language } from './lang.js';
 import { several } from './lang/plural.js';
 import * as THREE from 'three';
@@ -4842,8 +4843,7 @@ export class Game {
 
   /** A controller was plugged in, or woke up (game/Gamepad.js). */
   async usePad() {
-    this.padFile ??= import('./game/Gamepad.js');
-    const { GamepadInput, PAD_HELP } = await this.padFile;
+    const { GamepadInput, PAD_HELP } = await lateFile('pad');
     if (this.pad) return;
     this.pad = new GamepadInput(this);
     this.ui.showPadHelp(PAD_HELP);

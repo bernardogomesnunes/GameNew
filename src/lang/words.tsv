@@ -6267,3 +6267,7 @@ Come up for air. A Deepwater Orb would let you stay.	Vem à tona respirar. Um Or
 A pearl!	Uma pérola!	¡Una perla!	game/GameDive.js
 An empty clam	Uma amêijoa vazia	Una almeja vacía	game/GameDive.js
 Swift Tide Boots	Botas da Maré Velozes	Botas de la Marea Veloces	config (made of parts)
+The game was updated	O jogo foi atualizado	El juego se ha actualizado	game/lateFiles.js
+This needs a file of the new version. Your world is saved first, then the page loads again.	Isto precisa de um ficheiro da nova versão. O teu mundo é guardado primeiro e depois a página volta a carregar.	Esto necesita un archivo de la nueva versión. Primero se guarda tu mundo y luego la página se carga de nuevo.	game/lateFiles.js
+Could not save, still in your world	Não foi possível guardar, continuas no teu mundo	No se pudo guardar, sigues en tu mundo	game/lateFiles.js
+Check your connection and try again.	Verifica a ligação e tenta outra vez.	Comprueba tu conexión e inténtalo de nuevo.	game/lateFiles.js

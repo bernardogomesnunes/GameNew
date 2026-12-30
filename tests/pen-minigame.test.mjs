@@ -6,7 +6,8 @@ import { DuiltGame } from '../src/duilt/DuiltGame.js';
 import { HandWork, MIN_REST } from '../src/duilt/HandWork.js';
 import { penProduce, penKinds, PER_KIND } from '../src/duilt/Ranch.js';
 import { startHandPen } from '../src/game/GameStructures.js';
-import { loadMiniGames, miniGames } from '../src/game/miniGames.js';
+import { miniGames } from '../src/game/miniGames.js';
+import { lateFile } from '../src/game/lateFiles.js';
 import { penStage } from '../src/games/penStage.js';
 import { PenView, HOLD_SECONDS, PEN_TASKS, SWIPES, WANDER, HIT_SCALE, penSpot } from '../src/render/PenView.js';
 import { penGame, SWIPE_REACH } from '../src/games/penGame.js';
@@ -346,7 +347,7 @@ const gameWith = (duilt) => ({ duilt, scene, camera, uiRoot: el(), world: { getB
   // LAUNCH-23: a Start before the games have arrived waits for them, then opens and closes the panel.
   let again = 0; fake.startHandPen = (s) => { again++; return startHandPen.call(fake, s); }; fake.ui.closePanel = (id) => { fake.closed = id; };
   ok('a Start before the games are here says not yet', miniGames(fake, () => true) === null && !startHandPen.call(fake, a.pen));
-  await loadMiniGames(); await new Promise((r) => setTimeout(r));
+  await lateFile('games'); await new Promise((r) => setTimeout(r));
   ok('and opens once they are', again === 1 && fake.closed === 'panel-building' && !!fake.buildingGame);
   fake.buildingGame.leave?.(); fake.buildingGame = null;
   ok('Start opens the close-up', startHandPen.call(fake, a.pen) && fake.buildingGame.round.view.kinds.join() === 'chicken,cow');

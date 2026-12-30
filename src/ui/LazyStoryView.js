@@ -1,3 +1,5 @@
+import { lateFile } from '../game/lateFiles.js';
+
 /** Keep the illustrated canvas code out of the title-screen download. */
 export class LazyStoryView {
   constructor(root, panels, { world, onError = () => {} } = {}) {
@@ -34,7 +36,7 @@ export class LazyStoryView {
     this.pending = { world, options };
     this.panels.open('story');
     try {
-      const { StoryView } = await import('./Story.js');
+      const { StoryView } = await lateFile('story');
       if (version !== this.version || !this.open) return;
       if (world !== this.world()) {
         this.pending = null;
