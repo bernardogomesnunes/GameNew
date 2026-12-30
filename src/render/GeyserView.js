@@ -25,7 +25,7 @@ export class GeyserView {
   }
 
   /**
-   * @param s null away from a spring, or { x, z, y, vent: { x, z, y }, power }: its
+   * @param s null away from a spring, or { x, z, y, vent: { x, z, y } or null, power, wide }: its
    *   pool's middle and surface, its geyser, and how hard that blows, 0 to 1
    * @param light 0 in the dead of night, 1 by day
    */
@@ -53,7 +53,7 @@ export class GeyserView {
       this.water.instanceMatrix.needsUpdate = true;
     }
     for (let k = 0; k < PUFFS; k++) {
-      const cloud = k >= 22, run = now / (cloud ? 5 : 8) + part(k, 6), turn = Math.floor(run), p = run - turn, a = part(k + turn * 5, 7) * Math.PI * 2;
+      const cloud = k >= 22 && !!s.vent, run = now / (cloud ? 5 : 8) + part(k, 6), turn = Math.floor(run), p = run - turn, a = part(k + turn * 5, 7) * Math.PI * 2;
       let size = (0.6 + 1.8 * p) * Math.min(1, p * 5) * clamp((1 - p) * 3);
       if (cloud) {
         // Over the vent: a wisp while it sleeps, a cloud at the top of the column while it blows.
@@ -61,7 +61,7 @@ export class GeyserView {
         size *= 0.45 + 2.3 * power;
         at.position.set(s.vent.x + 0.5 + Math.cos(a) * r + p * 1.4, s.vent.y + power * COLUMN * 0.82 + p * (2 + 4 * power), s.vent.z + 0.5 + Math.sin(a) * r);
       } else {
-        const r = Math.sqrt(part(k + turn * 3, 8)) * 8;
+        const r = Math.sqrt(part(k + turn * 3, 8)) * 8 * (s.wide ?? 1);
         at.position.set(s.x + Math.cos(a) * r + p * 1.6, s.y + 0.2 + p * 3.6, s.z + Math.sin(a) * r);
       }
       at.scale.setScalar(Math.max(0.001, size));

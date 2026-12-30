@@ -1,5 +1,6 @@
 import { hash01 } from './ChunkGen.js';
 import { BIOMES } from '../config/biomes.js';
+import { mushroomWoodAt, springsNear } from './wonders.js';
 
 /**
  * The Stone Kingdom (Phase 7e, docs/history/plan-phase7-lore.md): "a walled city of
@@ -69,13 +70,15 @@ function findSite(gen) {
     const cx = Math.round(home.x + Math.cos(a) * r), cz = Math.round(home.z + Math.sin(a) * r);
     // A broad lake can sit right on a candidate's middle.
     if (gen.waterLevelAt(cx, cz)) continue;
+    // Nor over hot springs, where the land has them of itself (LAND-7).
+    if (gen.shaped?.natural && springsNear(gen.shaped, cx, cz, CITY_HALF + 10).length) continue;
     const heights = [];
     let bad = 0, wet = 0;
     for (let i = -4; i <= 4; i++) {
       for (let j = -4; j <= 4; j++) {
         const x = cx + i * 11, z = cz + j * 11;
         if (NOT_HERE.has(BIOMES[gen.biomeIndexAt(x, z)]?.id)) bad++;
-        if (gen.waterLevelAt(x, z)) wet++;
+        if (gen.waterLevelAt(x, z) || (gen.shaped?.natural && mushroomWoodAt(gen.shaped, x, z))) wet++;
         heights.push(gen.heightAt(x, z));
       }
     }

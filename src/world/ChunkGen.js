@@ -4,6 +4,7 @@ import { LOG_SIDE_BASE, AMETHYST_ORE, AMBER_LOG, isPlant } from '../config/block
 import { BiomeMap } from './biomeMap.js';
 import { CHUNK_SIZE } from './World.js';
 import { stampLandmarks, landmarksFor } from './landmarks.js';
+import { landmarksNear } from './wildPlaces.js';
 import { roadAt, roadBlock, roadTreeAt } from './roads.js';
 import { stampKingdom } from './kingdom.js';
 import { stampSky } from './skyKingdom.js';
@@ -83,6 +84,8 @@ const DIAMOND_ORE = 250, DIAMOND_TOP = 32, DIAMOND_CHANCE = 0.0006;
  * opaque, drops the amethyst item), not the clear block 18. Only chunks generated after this change have it.
  */
 const AMETHYST_TOP = 60, AMETHYST_CHANCE = 0.0008;
+/** More than all of these chances together, so most rock is settled by one look. */
+const STRAY_MOST = 0.01;
 /** Which BIOMES entry is the tall, ore-rich range — used for its caverns. */
 const MOUNTAINS2_INDEX = BIOME_INDEX.get('mountains2');
 const PLAINS_INDEX = BIOME_INDEX.get('plains'), DESERT_INDEX = BIOME_INDEX.get('desert');
@@ -249,7 +252,7 @@ export class ChunkGen {
   /** Whether somebody's place or a road is within `by` blocks: nothing big grows or lies there. */
   keptClear(x, z, by) {
     return !!roadAt(this, x, z) || !!roadAt(this, x + by, z) || !!roadAt(this, x - by, z) || !!roadAt(this, x, z + by) || !!roadAt(this, x, z - by)
-      || landmarksFor(this).some((l) => Math.max(Math.abs(l.x - x), Math.abs(l.z - z)) <= l.half + by + 2) || skyKeepsClear(this, x, z) || (this.wild && !!groundsAt(this, x, z)?.clears(x, z));
+      || landmarksNear(this, x, z, by + 2).length > 0 || skyKeepsClear(this, x, z) || (this.wild && !!groundsAt(this, x, z)?.clears(x, z));
   }
 
   /** Whether the landform makes the ground here: not in the Past or the Future. */
@@ -310,6 +313,7 @@ export class ChunkGen {
   biomeIndexAt(x, z) {
     if (this.shapes(x)) {
       if (this.shaped.isSea(x, z)) return OCEAN_INDEX;
+      if (this.shaped.natural && mushroomWoodAt(this.shaped, x, z)) return DARK_FOREST_INDEX;
       const { index } = this.biomes.weigh(x, z);
       if (this.shaped.countries) return dryBiome(index, this.heightAt(x, z));
       // A marsh lies low, by the water. Up on a hill the same wet country is dark forest.
@@ -361,7 +365,17 @@ export class ChunkGen {
   rockAt(x, y, z, rockFloor) {
     if (y >= rockFloor - COBBLE_POCKET_DEPTH && this.pocket(x / 7, y / 5, z / 7) > COBBLE_POCKET) return COBBLE_ID;
     if (this.pocket(x / 5 + GRAVEL_SHIFT, y / 4, z / 5 - GRAVEL_SHIFT) > GRAVEL_POCKET) return GRAVEL_ID;
-    const band = Math.floor((y + this.strata(x / 48, z / 48) * 6) / LAYER_THICK);
+    // Asked for every block of a column in turn, and a column has one tilt and few bands, so the last of each is kept.
+    if (this._tiltX !== x || this._tiltZ !== z) {
+      this._tiltX = x; this._tiltZ = z; this._tilt = this.strata(x / 48, z / 48) * 6; this._band = null;
+    }
+    const band = Math.floor((y + this._tilt) / LAYER_THICK);
+    if (this._band !== band) { this._band = band; this._bandRock = this.bandRock(band, x, z); }
+    return this._bandRock;
+  }
+
+  /** The kind of rock one band is, in the stretch of the map x, z lies in. */
+  bandRock(band, x, z) {
     const region = Math.floor(x / LAYER_REGION) * 7919 + Math.floor(z / LAYER_REGION);
     let pick = hash01(band, region, this.seed ^ 0x51a7) * ROCK_WEIGHT;
     for (const [id, w] of ROCK_LAYERS) {
@@ -379,6 +393,7 @@ export class ChunkGen {
   /** A rare ore in rock anywhere, or 0 — and, down near the bottom, a diamond. */
   strayOreAt(x, y, z) {
     const r = hash01(x, z, this.seed ^ (0x0e5d + y * 0x4c1b));
+    if (r >= STRAY_MOST) return 0;
     let acc = 0;
     for (const [id, chance] of STRAY_ORES) if (r < (acc += chance)) return id;
     if (y < DIAMOND_TOP) return r < acc + DIAMOND_CHANCE ? DIAMOND_ORE : 0;
@@ -594,7 +609,8 @@ export class ChunkGen {
     const wonders = this.shaped?.wondrous && this.shapes(x), wood = wonders ? mushroomWoodAt(this.shaped, x, z) : null;
     if (wood) {
       const great = mushroomAt(this.shaped, wood, x, z);
-      if (great) return great;
+      // One that comes of itself keeps off a road, the Stone Kingdom and the foot of a sky rock's lift (LAND-7).
+      if (great && !(wood.natural && this.keptClear(x, z, 3))) return great;
       if (capNear(this.shaped, wood, x, z)) return null;
     } else if (wonders && springBare(this.shaped, x, z)) return null;
     const roll = hash01(x, z, this.seed ^ 0x5f3a);
@@ -873,7 +889,8 @@ export class ChunkGen {
         const hasOres = biome.ores?.length > 0;
         // Deeper soil where it's dirt (SOIL_MIN..SOIL_MAX); other ground keeps its own.
         const bare = !water && !beach && this.bareAt(x, z, heightOf);
-        const soil = bare ? 0 : (s.under === DIRT_ID || s.deepSoil) && !beach ? this.soilDepthAt(x, z) : s.depth;
+        const { depth } = s;
+        const soil = bare ? 0 : (s.under === DIRT_ID || s.deepSoil) && !beach ? this.soilDepthAt(x, z) : depth;
         const rockFloor = h - 1 - soil;
         const layered = s.rock === STONE_ID;
         // What breaks the surface in an outcrop: cobble through soil, or a

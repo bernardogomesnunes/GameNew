@@ -1,4 +1,4 @@
-import { wonderAt } from './wonders.js';
+import { mushroomWoodAt, wonderAt } from './wonders.js';
 import { hash01 } from './ChunkGen.js';
 import { inFuture } from './future.js';
 
@@ -25,7 +25,7 @@ export function caveSite(gen, rx, rz) {
     || inFuture(x, home.centreX) || inFuture(x + MAIN_ENTRY - ENTRY_RUN, home.centreX)) return null;
   const y = 8 + Math.floor(hash01(rx, rz, gen.seed ^ 0xa341) * 7);
   // Its mouth never opens in a wonder (LAND-3).
-  if (gen.shaped && wonderAt(gen.shaped, x + MAIN_ENTRY - ENTRY_RUN, z)) return null;
+  if (gen.shaped && (wonderAt(gen.shaped, x + MAIN_ENTRY - ENTRY_RUN, z) || (gen.shaped.natural && mushroomWoodAt(gen.shaped, x + MAIN_ENTRY - ENTRY_RUN, z)))) return null;
   const entryY = gen.heightAt(x + MAIN_ENTRY - ENTRY_RUN, z);
   if (entryY <= y + 12 || entryY - y > ENTRY_RUN) return null;
   return { x, y, z, entryY };

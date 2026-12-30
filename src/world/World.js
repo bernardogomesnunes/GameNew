@@ -424,7 +424,10 @@ export class World {
   scanLights(chunk, { placedOnly = false } = {}) {
     const baseX = chunk.cx * CHUNK_SIZE, baseZ = chunk.cz * CHUNK_SIZE;
     const data = chunk.data;
+    // Half of a chunk is air: four cells of it are passed over at a time.
+    const four = data.BYTES_PER_ELEMENT === 1 && !(data.byteOffset & 3) ? new Uint32Array(data.buffer, data.byteOffset, data.length >> 2) : null;
     for (let i = 0; i < data.length; i++) {
+      if (four && !(i & 3) && four[i >> 2] === 0) { i += 3; continue; }
       const m = MARKED[data[i]];
       if (!m || (placedOnly && m & 4)) continue;
       const id = data[i];

@@ -10,6 +10,7 @@ import { DEPTHS } from '../src/world/theDeep.js';
 import { generateEndlessWorld } from '../src/world/StarterWorld.js';
 import { terrainConfig, terrainGenerator } from '../src/world/terrainPayload.js';
 import { landmarksFor } from '../src/world/landmarks.js';
+import { landmarksNear } from '../src/world/wildPlaces.js';
 import { townOf } from '../src/world/goblinTown.js';
 import { vaultOf } from '../src/world/vault.js';
 import { librarySite } from '../src/world/library.js';
@@ -172,7 +173,7 @@ const seedOf = (k) => k * 7919 + 13;
   const kinds = ['kingdom', 'hermit', 'camp', 'ruin', 'ruined_temple', 'mine', 'monument', 'tribe', 'city', 'ruined_city', 'outpost', 'caravan', 'mossfolk', 'dragon_nest'];
   let missing = [], wet = 0;
   for (let k = 0; k < 10; k++) {
-    const g = make(seedOf(k * 3)), list = landmarksFor(g);
+    const g = make(seedOf(k * 3)), list = landmarksNear(g, 0, 0, 2600);
     for (const kind of kinds) if (!list.some((l) => l.kind === kind)) missing.push(`${kind} ${seedOf(k * 3)}`);
     for (const l of list) if (l.kind !== 'kingdom' && !l.wonder && g.waterLevelAt(l.x, l.z)) wet++;
     if (!townOf(g, 0, 0)) missing.push(`town ${g.seed}`);

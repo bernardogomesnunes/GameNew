@@ -62,7 +62,7 @@ import { Guardian } from '../world/Guardian.js';
 import { Notices } from './Notices.js';
 import { Collection } from './Collection.js';
 import { stationsFor, serve as serveStations } from '../world/Passengers.js';
-import { landmarksFor } from '../world/landmarks.js';
+import { placesOf } from '../world/wildPlaces.js';
 import { ensureEmergingPlaces, emergingState, installEmergingPlaces } from '../world/emergingPlaces.js';
 import { ageOf, ageIntro, ageName, goalLabel, FINAL_AGE, WAR_AGE, OLD_AGE, AGES_VERSION } from '../config/ages.js';
 import { pickTale, TALES_BY_ID } from '../config/tales.js';
@@ -1611,7 +1611,7 @@ export class DuiltGame {
     this.untilStations = (this.untilStations ?? 0) - dt;
     if (this.untilStations > 0 || !this.trains.list.length) return [];
     this.untilStations = 0.5;
-    this.stations ??= stationsFor(this.world.gen ? landmarksFor(this.world.gen) : [], { x: this.territory.centreX, z: this.territory.centreZ });
+    this.stations ??= stationsFor(this.world.gen ? placesOf(this.world.gen, this.territory.centreX, this.territory.centreZ, ['city'], 2400) : [], { x: this.territory.centreX, z: this.territory.centreZ });
     const made = serveStations(this.trains.list, this.stations, (t) => this.trains.pointAt(t, t.head - PART_LENGTH / 2), this.rand);
     for (const m of made) {
       if (m.fare > 0 && !this.inventory.endless) {

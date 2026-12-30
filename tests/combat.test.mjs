@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { toolIds } from '../src/config/toolNeeds.js';
 import { generateEndlessWorld } from '../src/world/StarterWorld.js';
-import { landmarksFor } from '../src/world/landmarks.js';
+import { nearestPlace } from '../src/world/wildPlaces.js';
 import { Wanderers } from '../src/world/Wanderers.js';
 import { WANDERERS } from '../src/config/wanderers.js';
 import { FOES } from '../src/config/fighting.js';
@@ -49,8 +49,7 @@ const game = (readFileSync(new URL('../src/Game.js', import.meta.url), 'utf8') +
 // --- a camp, hostile -------------------------------------------------------------------------
 
 const { world } = generateEndlessWorld({ seed: 42 });
-const lms = landmarksFor(world.gen);
-const camp = lms.find((l) => l.kind === 'camp');
+const camp = nearestPlace(world.gen, world.centreX, world.centreZ, ['camp'], 1500);
 // Beside the fire: its ring of stones kept them two blocks off somebody standing in it.
 const atCamp = { x: camp.x + 3.5, y: camp.y, z: camp.z + 0.5 };
 world.ensureAround(atCamp.x, atCamp.z, 48);

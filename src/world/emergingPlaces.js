@@ -1,5 +1,6 @@
 import { hash01 } from './ChunkGen.js';
-import { landmarksFor, siteNear, emergingDesign, emergingLandmark } from './landmarks.js';
+import { siteNear, emergingDesign, emergingLandmark } from './landmarks.js';
+import { landmarksNear } from './wildPlaces.js';
 import { inPast } from './past.js';
 import { inFuture } from './future.js';
 import { skyAt, TOWER_OUT } from './skyKingdom.js';
@@ -42,14 +43,13 @@ export function ensureEmergingPlaces(d) {
   // terrain and no giant catch-up wave when loading an older day-100 save.
   const slot=state.nextSlot++,gen=d.world.gen,kind=KINDS[slot%KINDS.length];
   const seed=Math.floor(hash01(gen.seed,slot,8402)*0x7fffffff),design=emergingDesign(kind,seed);
-  const taken=landmarksFor(gen);
   const homeX=gen.biomes.centreX??0,homeZ=gen.biomes.centreZ??0;
   for(let attempt=0;attempt<24;attempt++){
     const angle=hash01(seed,attempt,8403)*Math.PI*2;
     const radius=560+slot*65+hash01(seed,attempt,8404)*420;
     const x=Math.round(homeX+Math.cos(angle)*radius),z=Math.round(homeZ+Math.sin(angle)*radius);
     if(!freeSite(d,x,z,design.half))continue;
-    const site=siteNear(gen,x,z,design.half,taken,24);
+    const site=siteNear(gen,x,z,design.half,landmarksNear(gen,x,z,design.half+40),24);
     if(!site||!freeSite(d,site.x,site.z,design.half))continue;
     const descriptor={id:`emerging:${slot}`,kind,...site,seed,day};
     state.places.push(descriptor);

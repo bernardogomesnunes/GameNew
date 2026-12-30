@@ -6077,8 +6077,8 @@ Cut from under the caps of a Mushroom Wood. They glow in the dark	Cortadas debai
 Grows in a Mushroom Wood. Broken, it gives Red Mushroom Spores	Cresce num Bosque dos Cogumelos. Ao partir, dá Esporos de Cogumelo Vermelho	Crece en un Bosque de Setas. Al romperse, da Esporas de Seta Roja	config/wildLand.js
 Grows in a Mushroom Wood. Broken, it gives Lilac Mushroom Spores	Cresce num Bosque dos Cogumelos. Ao partir, dá Esporos de Cogumelo Lilás	Crece en un Bosque de Setas. Al romperse, da Esporas de Seta Lila	config/wildLand.js
 Grows in a Mushroom Wood. Broken, it gives Pale Mushroom Spores	Cresce num Bosque dos Cogumelos. Ao partir, dá Esporos de Cogumelo Claro	Crece en un Bosque de Setas. Al romperse, da Esporas de Seta Pálida	config/wildLand.js
-The Rainbow Spring	A Nascente Arco-Íris	El Manantial Arcoíris	world/landmarks.js
-The Mushroom Wood	O Bosque dos Cogumelos	El Bosque de las Setas	world/landmarks.js
+A Rainbow Spring	Uma Nascente Arco-Íris	Un Manantial Arcoíris	world/landmarks.js
+A Mushroom Wood	Um Bosque dos Cogumelos	Un Bosque de las Setas	world/landmarks.js
 The geyser is about to blow	O géiser está prestes a rebentar	El géiser está a punto de estallar	game/GameWonders.js
 Stand on it and it throws you up. You land softly	Põe-te em cima dele e atira-te ao ar. Cais sem te magoares	Ponte encima y te lanza hacia arriba. Caes sin hacerte daño	game/GameWonders.js
 The water is warm	A água está morna	El agua está tibia	game/GameWonders.js

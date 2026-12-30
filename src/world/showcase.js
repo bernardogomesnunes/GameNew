@@ -3,7 +3,8 @@ import { MOBS } from '../config/mobs.js';
 import { WANDERERS } from '../config/wanderers.js';
 import { BIOMES } from '../config/biomes.js';
 import { isFluid } from '../config/blocks.js';
-import { landmarkDesigns, landmarksFor, PLACE_NAMES } from './landmarks.js';
+import { landmarkDesigns, PLACE_NAMES } from './landmarks.js';
+import { landmarksNear } from './wildPlaces.js';
 import { labDesigns } from './labDesigns.js';
 import { kingdomFor, CITY_HALF } from './kingdom.js';
 import { skyFor, FLOOR, ISLAND_R } from './skyKingdom.js';
@@ -449,7 +450,7 @@ export function clearSight(world, eye, look) {
 export function findShowcaseSite(gen) {
   const b = SHOWCASE_BOUNDS;
   const home = { x: gen.biomes?.centreX ?? 0, z: gen.biomes?.centreZ ?? 0 };
-  const places = landmarksFor(gen).filter((l) => l.kind !== 'kingdom');
+  const places = landmarksNear(gen, home.x, home.z, SEARCH + 400).filter((l) => l.kind !== 'kingdom');
   let best = null;
   for (let i = -SEARCH; i <= SEARCH; i += SEARCH_STEP) {
     for (let j = -SEARCH; j <= SEARCH; j += SEARCH_STEP) {

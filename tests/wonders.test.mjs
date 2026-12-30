@@ -14,7 +14,7 @@ import { PlayerController } from '../src/player/PlayerController.js';
 import { BLOWS, EVERY, powerAt, THROW } from '../src/game/GameWonders.js';
 
 let n = 0, bad = 0;
-const ok = (what, yes, more = '') => { n++; if (!yes) { bad++; console.log(`  FAIL  ${what} ${more}`); } else console.log(`  ok    ${what}`); };
+const ok = (what, yes, more = '') => { n++; if (!yes) { bad++; console.log(`FAIL ${what} ${more}`); } else console.log(`PASS ${what}`); };
 const genOf = (seed, land = 3) => { const g = new ChunkGen({ seed, height: 200, depths: 7, land }); const at = plotByRiver(g); g.biomes.centreX = at.x; g.biomes.centreZ = at.z; return g; };
 
 // ---- one of them is always near the start ---------------------------------------
@@ -133,8 +133,8 @@ const cellAt = (gen) => { const kept = new Map(); return (x, y, z) => { const cx
   ok('it blows for eight seconds in every hundred and fifty', EVERY === 150 && BLOWS === 8 && powerAt(3) === 1 && powerAt(20) === 0 && powerAt(-1) === 0);
 }
 {
-  const w = generateEndlessWorld({ seed: 42 }), world = w.world ?? w;
-  ok('a new world has the wonders', world.gen.land === 3 && wondersOf(world.gen.shaped)[0].kind === 'spring');
+  const w = generateEndlessWorld({ seed: 42, land: 3 }), world = w.world ?? w;
+  ok('a world made then keeps them', world.gen.land === 3 && wondersOf(world.gen.shaped)[0].kind === 'spring');
 }
 console.log(`\n${n - bad} passed, ${bad} failed`);
 if (bad) process.exit(1);

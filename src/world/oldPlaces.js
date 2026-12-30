@@ -1,4 +1,4 @@
-import { landmarksFor } from './landmarks.js';
+import { landmarksNear } from './wildPlaces.js';
 import { LIBRARY_BOX, librarySite } from './library.js';
 import { tabletsIn } from './tablets.js';
 import { mineBoxesNear } from './deepMines.js';
@@ -82,7 +82,7 @@ export function oldPlaceIn(gen, box) {
   if (mineBoxesNear(gen, box).some((b) => meets(box, b))) return 'mine';
   const ruin = deepCaveSite(gen, box.minX, box.minZ) ?? deepCaveSite(gen, box.maxX, box.maxZ);
   if (ruin && meets(box, { minX: ruin.x - 10, maxX: ruin.x + 10, minZ: ruin.z - 8, maxZ: ruin.z + 8, minY: ruin.y - 1, maxY: ruin.y + 10 })) return 'ruin';
-  for (const p of [...landmarksFor(gen), ...rivalSites(gen)]) {
+  for (const p of [...landmarksNear(gen, (box.minX + box.maxX) / 2, (box.minZ + box.maxZ) / 2, (box.maxX - box.minX + box.maxZ - box.minZ) / 2 + 2), ...rivalSites(gen)]) {
     if (p.wonder) continue;
     if (p.x + p.half < box.minX || p.x - p.half > box.maxX || p.z + p.half < box.minZ || p.z - p.half > box.maxZ) continue;
     if (meets(box, footprint(p))) return p.kind ?? 'city';

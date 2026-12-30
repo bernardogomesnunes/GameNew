@@ -1,4 +1,5 @@
-import { wondersOf } from './wonders.js';
+import { springsNear, wondersOf } from './wonders.js';
+import { landmarksNear } from './wildPlaces.js';
 import { hash01 } from './ChunkGen.js';
 import { BIOMES } from '../config/biomes.js';
 import { kingdomFor } from './kingdom.js';
@@ -62,12 +63,15 @@ export function landmarksFor(gen) {
   // The wonders (LAND-3) are where the land put them, and the places keep clear of them.
   if (gen.shaped) out.push(...wondersOf(gen.shaped));
 
+  // From land 4 the rest have no list: each square of the map has its own (world/wildPlaces.js).
+  const natural = !!gen.shaped?.natural, clear = [...out];
   const hermitAngle = hash01(seed, 11, 7001) * Math.PI * 2;
   const hermitR = HERMIT_AT[0] + hash01(seed, 12, 7002) * (HERMIT_AT[1] - HERMIT_AT[0]);
-  const hut = siteNear(gen, Math.cos(hermitAngle) * hermitR, Math.sin(hermitAngle) * hermitR, HUT.half, out);
+  if (natural) clear.push(...springsNear(gen.shaped, Math.cos(hermitAngle) * hermitR, Math.sin(hermitAngle) * hermitR, 260));
+  const hut = siteNear(gen, Math.cos(hermitAngle) * hermitR, Math.sin(hermitAngle) * hermitR, HUT.half, clear);
   if (hut) out.push({ kind: 'hermit', ...hut, half: HUT.half, blocks: HUT.blocks });
 
-  for (let i = 0; i < CAMPS; i++) {
+  for (let i = 0; !natural && i < CAMPS; i++) {
     // Spread round the compass, starting well away from the hermit.
     const a = hermitAngle + Math.PI * 0.5 + (i * Math.PI * 2) / CAMPS + (hash01(seed, 20 + i, 7003) - 0.5) * 0.8;
     const r = CAMP_AT[0] + hash01(seed, 30 + i, 7004) * (CAMP_AT[1] - CAMP_AT[0]);
@@ -78,7 +82,7 @@ export function landmarksFor(gen) {
   // Places to find (playtest, P4): ruins, forgotten temples, abandoned
   // mines and monuments, each with a chest worth the walk — see
   // duilt/Loot.js for what's in them.
-  PLACES.forEach((place, k) => {
+  if (!natural) PLACES.forEach((place, k) => {
     for (let i = 0; i < place.count; i++) {
       const a = hash01(seed, 100 + k * 10 + i, 7101) * Math.PI * 2;
       const r = place.at[0] + hash01(seed, 200 + k * 10 + i, 7102) * (place.at[1] - place.at[0]);
@@ -89,7 +93,7 @@ export function landmarksFor(gen) {
 
   // The tree tribes (backlog batch 2, "More places in the wild"): up in the
   // tallest trees — a Giant Grove if there's one near, a forest if not.
-  for (let i = 0; i < TRIBES; i++) {
+  for (let i = 0; !natural && i < TRIBES; i++) {
     const a = hash01(seed, 400 + i, 7501) * Math.PI * 2;
     const r = TRIBE_AT[0] + hash01(seed, 410 + i, 7502) * (TRIBE_AT[1] - TRIBE_AT[0]);
     const site = groveNear(gen, Math.cos(a) * r, Math.sin(a) * r, TRIBE.half, out);
@@ -98,7 +102,7 @@ export function landmarksFor(gen) {
 
   // Cities (world/cities.js): two with people living in them, two long
   // abandoned — further out still, for after the war.
-  CITIES.forEach((ruined, i) => {
+  if (!natural) CITIES.forEach((ruined, i) => {
     const a = hash01(seed, 500 + i, 7701) * Math.PI * 2;
     const r = CITY_AT[0] + hash01(seed, 510 + i, 7702) * (CITY_AT[1] - CITY_AT[0]);
     const site = siteNear(gen, Math.cos(a) * r, Math.sin(a) * r, CITY_HALF, out);
@@ -109,7 +113,7 @@ export function landmarksFor(gen) {
 
   // Stone Kingdom outposts (backlog batch 2): rare, far out, with the
   // Kingdom's guards and an armoury worth the fight.
-  for (let i = 0; i < OUTPOSTS; i++) {
+  for (let i = 0; !natural && i < OUTPOSTS; i++) {
     const a = hash01(seed, 600 + i, 7801) * Math.PI * 2;
     const r = OUTPOST_AT[0] + hash01(seed, 610 + i, 7802) * (OUTPOST_AT[1] - OUTPOST_AT[0]);
     const d = outpostDesign(hash01(seed, 620 + i, 7803));
@@ -120,7 +124,7 @@ export function landmarksFor(gen) {
   // Two new peoples live beyond the old frontier. Their camps are seeded
   // like the existing places, so they arrive as the player explores farther
   // out and remain stable across chunks and saves.
-  for (const [i, people] of RAID_PEOPLES.entries()) {
+  if (!natural) for (const [i, people] of RAID_PEOPLES.entries()) {
     for (let n = 0; n < 2; n++) {
       const salt = 8200 + i * 100 + n * 10;
       const a = hash01(seed, salt, 8101) * Math.PI * 2;
@@ -137,6 +141,23 @@ export function landmarksFor(gen) {
   }
   gen.landmarkCache = out;
   return out;
+}
+
+/**
+ * What each kind of place that comes of itself is built like (world/wildPlaces.js):
+ * how far it reaches, and what stands there for a throw of the dice at x, z.
+ */
+export function wildDesigns() {
+  return {
+    camp: { half: CAMP.half, build: () => ({ blocks: CAMP.blocks }) },
+    ...Object.fromEntries(PLACES.map((p) => [p.kind, { half: p.half, build: (roll) => ({ blocks: p.build(roll) }) }])),
+    tribe: { half: TRIBE.half, groves: GROVES, build: () => ({ clear: TRIBE.clear, blocks: TRIBE.blocks, perches: TRIBE.perches }) },
+    city: { half: CITY_HALF, build: (roll, x, z) => ({ ...cityDesign(roll, false), name: cityName(x, z) }) },
+    ruined_city: { half: CITY_HALF, build: (roll, x, z) => ({ ...cityDesign(roll, true), name: cityName(x, z) }) },
+    outpost: { half: 11, build: outpostDesign },
+    caravan: { half: 9, build: caravanDesign },
+    mossfolk: { half: 9, build: mossfolkDesign },
+  };
 }
 
 /** How many Stone Kingdom outposts, and how far out. */
@@ -181,7 +202,7 @@ export const PLACE_NAMES = {
   ruin: 'An old ruin', ruined_temple: 'A forgotten temple', mine: 'An abandoned mine', monument: 'A monument',
   tribe: 'A tree tribe', city: 'A city', ruined_city: 'An abandoned city', outpost: 'A Stone Kingdom fort',
   caravan: 'A dune caravan', mossfolk: 'A mossfolk village', dragon_nest: 'A dragon\'s nest',
-  spring: 'The Rainbow Spring', mushroom_wood: 'The Mushroom Wood',
+  spring: 'A Rainbow Spring', mushroom_wood: 'A Mushroom Wood',
 };
 
 /**
@@ -230,7 +251,7 @@ function levelOver(gen, x, z, half, step, most) {
  * The floor height for a footprint centred at (x, z), or null if it's wet,
  * rough, in the mountains, or sunk in a hollow with hills close round it.
  */
-function levelAt(gen, x, z, half) {
+export function levelAt(gen, x, z, half) {
   if (UNSETTLED.has(BIOMES[gen.biomeIndexAt(x, z)]?.id)) return null;
   if (!levelOver(gen, x, z, half, half, LEVEL)) return null;
   // Where the water makes the land a river can pass between those nine points,
@@ -254,7 +275,7 @@ function levelAt(gen, x, z, half) {
  */
 export function stampLandmarks(gen, chunk, chunkSize) {
   const ox = chunk.cx * chunkSize, oz = chunk.cz * chunkSize;
-  for (const lm of landmarksFor(gen)) {
+  for (const lm of landmarksNear(gen, ox + chunkSize / 2, oz + chunkSize / 2, chunkSize)) {
     if (lm.kind === 'kingdom' || lm.wonder) continue;
     if (lm.x + lm.half < ox || lm.x - lm.half >= ox + chunkSize) continue;
     if (lm.z + lm.half < oz || lm.z - lm.half >= oz + chunkSize) continue;

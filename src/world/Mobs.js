@@ -92,6 +92,8 @@ export class Mobs {
     this.onPetBreath = onPetBreath;
     /** IMP-45: the dragon nests, { key, x, y, z, type }, each keeping one dragon. */
     this.nests = [];
+    /** LAND-7: (player) => the nests near, where the world has no list of them. */
+    this.nestsNear = null;
     /** When each nest's dragon was last brought down (ms), so it is a while coming back. */
     this.nestSlain = new Map();
     this.sinceNests = NEST_EVERY;
@@ -158,7 +160,7 @@ export class Mobs {
    * over it, unless that dragon fell less than NEST_RESPAWN_MS ago.
    */
   tendNests(player, now = Date.now()) {
-    for (const n of this.nests) {
+    for (const n of this.nestsNear?.(player) ?? this.nests) {
       if (Math.hypot(n.x - player.x, n.z - player.z) > NEST_NEAR) continue;
       if (this.list.some((m) => m.nest === n.key && !m.dead)) continue;
       if (now - (this.nestSlain.get(n.key) ?? -Infinity) < NEST_RESPAWN_MS) continue;

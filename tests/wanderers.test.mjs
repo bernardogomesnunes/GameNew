@@ -1,5 +1,6 @@
 import { generateEndlessWorld } from '../src/world/StarterWorld.js';
 import { landmarksFor, CLEAR } from '../src/world/landmarks.js';
+import { landmarksNear } from '../src/world/wildPlaces.js';
 import { Wanderers, compass } from '../src/world/Wanderers.js';
 import { WANDERERS } from '../src/config/wanderers.js';
 
@@ -21,7 +22,7 @@ const seeds = [1, 42, 777, 4242, 99999, 31337];
 let allHaveHut = true, allDry = true, allFar = true, campsOk = true;
 for (const seed of seeds) {
   const { world } = generateEndlessWorld({ seed });
-  const lms = landmarksFor(world.gen);
+  const lms = landmarksNear(world.gen, world.centreX, world.centreZ, 1300);
   const hut = lms.find((l) => l.kind === 'hermit');
   if (!hut) allHaveHut = false;
   if (lms.filter((l) => l.kind === 'camp').length < 2) campsOk = false;
@@ -71,7 +72,7 @@ ok('and well away from where you start', allFar);
 
 {
   const { world } = generateEndlessWorld({ seed: 42 });
-  const lms = landmarksFor(world.gen);
+  const lms = landmarksNear(world.gen, world.centreX, world.centreZ, 1300);
   const hut = lms.find((l) => l.kind === 'hermit');
   const camp = lms.find((l) => l.kind === 'camp');
   const news = [];
