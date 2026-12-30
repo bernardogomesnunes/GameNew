@@ -892,6 +892,13 @@ body.touch-act-look.touch-walk-right #touch-buttons-left { right: auto; left: 12
 .train-hud-bar i { display: block; height: 100%; background: var(--accent); }
 .train-hud-more { color: var(--text-dim); font-weight: 600; }
 .vital-hearts[hidden] { display: none; }
+/* FISH-3: breath, ten square bubbles. */
+.vital-breath { gap: 2px; padding: 4px 7px; }
+.vital-breath[hidden] { display: none; }
+.vital-breath i { width: 11px; height: 11px; border: 2px solid rgba(35, 60, 80, 0.3); position: relative; }
+.vital-breath i.full { border-color: #2f86a8; background: #a8e6ea; }
+.vital-breath i.full::after { content: ''; position: absolute; left: 1px; top: 1px; width: 3px; height: 3px; background: #fff; }
+.vital-breath.low i.full { border-color: #b8372c; animation: heart-beat 0.6s ease-in-out infinite; }
 .heart { position: relative; width: 13px; height: 13px; display: inline-block; }
 .heart svg { width: 13px; height: 13px; display: block; fill: rgba(35, 42, 45, 0.22); }
 .heart .heart-red { position: absolute; inset: 0; overflow: hidden; width: 0; }

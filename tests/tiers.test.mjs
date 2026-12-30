@@ -48,7 +48,7 @@ ok('the Stone Kingdom\'s set is Dark now, under the same ids', ITEMS_BY_ID.get('
 const points = (key) => ARMOUR_PIECES.filter((p) => p.set === key).reduce((n, p) => n + p.points, 0);
 ok(`each tier guards more than the one before (${['leather', 'iron', 'gold', 'sky', 'stone'].map(points).join(' < ')})`,
   points('leather') < points('iron') && points('iron') < points('gold') && points('gold') < points('sky') && points('sky') <= points('stone'));
-ok('every piece has a recipe', ARMOUR_PIECES.every((p) => recipe(p.id)));
+ok('every piece has a recipe, but the Tide Boots, which are only found', ARMOUR_PIECES.every((p) => !!recipe(p.id) === (p.id !== 'armour_tide_feet')));
 
 // Revealed as you go.
 ok('at Age 5 the bench says what is new: iron tools and armour', ['Iron Axe', 'Iron Pickaxe', 'Iron Shovel', 'Iron Helm'].every((n) => newGearAt(5).includes(n)));

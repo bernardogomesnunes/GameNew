@@ -72,9 +72,13 @@ for (const seed of [71823, 5, 99]) {
   ok(`${seed}: and is broken before the top`, ![...stair].some((k) => { const [, y, z] = k.split(',').map(Number); return z > 20 && y >= high; }));
   ok(`${seed}: the room it comes from is in the rock, 24 or more under the grass`, soft(get(-9, high + 3, 29)) && gen.heightAt(at.x - 11, at.z + 29) - (at.roof + 7) >= 20, gen.heightAt(at.x - 11, at.z + 29) - at.roof);
 
-  // Nothing of it stands in the air: the ground under the walls goes down to the rock.
+  // Nothing of it stands in the air: the ground under the walls goes down to the rock, or stands on the roof of the
+  // drowned cellar's dry room (FISH-3), 11 by 11 under the middle.
   let hollow = 0;
-  for (let x = -15; x <= 15; x++) for (const z of [3, 19]) if (get(x, -1, z) === 0 || isFluid(get(x, -1, z))) hollow++;
+  for (let x = -15; x <= 15; x++) for (const z of [3, 19]) {
+    const y = Math.abs(x) <= 5 && z <= 5 ? 0 : -1;
+    if (get(x, y, z) === 0 || isFluid(get(x, y, z))) hollow++;
+  }
   ok(`${seed}: it stands on firm ground`, hollow === 0, hollow);
 
   // The tablets.

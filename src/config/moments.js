@@ -19,6 +19,14 @@ export const MOMENTS = {
     title: 'Lamps in an empty house',
     text: 'The floor was laid for dancing. The dust is as deep as your boots, and nobody has walked here before you. So you cannot say who lit the lamps.',
   },
+  first_pearl: {
+    title: 'What the lake was holding',
+    text: 'It was shut tight on something small and round, and it had been for years. In your palm it is the colour of the moon through fog. Three of these, the old divers said, and the water lets you breathe.',
+  },
+  first_drowned: {
+    title: 'The cellar went first',
+    text: 'The lamps over the door are the same as the ones upstairs. Whoever kept the library kept this too, until the lake found a way in. The shelves are gone, but the passages still go somewhere.',
+  },
   first_mine: {
     title: 'The picks are still there',
     text: 'The timbers hold. The chairs are pushed back, the way you leave them when you mean to return. Whoever worked here stood as high as your belt, going by the height of the hooks.',

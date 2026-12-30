@@ -6246,3 +6246,24 @@ Every fish there is. The water has no secrets left.	Todos os peixes que há. A �
 Caught: {0}. Heaviest: {1}. {2}	Apanhados: {0}. O mais pesado: {1}. {2}	Pescados: {0}. El más pesado: {1}. {2}	ui/fishBook.js
 Not caught yet	Ainda por apanhar	Aún sin pescar	ui/fishBook.js
 Your next cast there has a {0}% chance.	O teu próximo lançamento aí tem {0}% de hipóteses.	Tu próximo lanzamiento allí tiene un {0}% de probabilidad.	ui/fishBook.js
+You ran out of breath	Ficaste sem ar	Te quedaste sin aire	Game.js
+Tide Boots	Botas da Maré	Botas de la Marea	config/armour.js
+Found in the drowned cellar under the old library. You swim much faster in them	Encontradas na cave inundada por baixo da antiga biblioteca. Com elas nadas muito mais depressa	Halladas en el sótano inundado bajo la antigua biblioteca. Con ellas nadas mucho más rápido	config/armour.js
+Pearl	Pérola	Perla	config/items.js
+In clams on the bed of deep water. One that has a pearl lets bubbles up	Em amêijoas no fundo das águas profundas. As que têm pérola largam bolhas	En almejas en el fondo de aguas profundas. La que tiene perla suelta burbujas	config/items.js
+Deepwater Orb	Orbe das Profundezas	Orbe de las Profundidades	config/items.js
+Pearls, scales and glass set in fish glue, in a Cauldron. With it in your bag you breathe under water	Pérolas, escamas e vidro unidos com cola de peixe, num Caldeirão. Com ele no saco respiras debaixo de água	Perlas, escamas y vidrio unidos con cola de pescado, en un Caldero. Con él en la bolsa respiras bajo el agua	config/items.js
+What the lake was holding	O que o lago guardava	Lo que guardaba el lago	config/moments.js
+It was shut tight on something small and round, and it had been for years. In your palm it is the colour of the moon through fog. Three of these, the old divers said, and the water lets you breathe.	Estava bem fechada sobre uma coisa pequena e redonda, e assim ficara durante anos. Na palma da tua mão tem a cor da lua através do nevoeiro. Três destas, diziam os antigos mergulhadores, e a água deixa-te respirar.	Estaba bien cerrada sobre algo pequeño y redondo, y así llevaba años. En tu palma tiene el color de la luna entre la niebla. Con tres de estas, decían los antiguos buceadores, el agua te deja respirar.	config/moments.js
+The cellar went first	A cave foi a primeira	El sótano fue lo primero	config/moments.js
+The lamps over the door are the same as the ones upstairs. Whoever kept the library kept this too, until the lake found a way in. The shelves are gone, but the passages still go somewhere.	Os candeeiros por cima da porta são iguais aos de lá de cima. Quem cuidava da biblioteca cuidava disto também, até o lago encontrar por onde entrar. As estantes desapareceram, mas os corredores ainda vão dar a algum lado.	Las lámparas sobre la puerta son iguales que las de arriba. Quien cuidaba la biblioteca cuidaba también esto, hasta que el lago encontró por dónde entrar. Los estantes ya no están, pero los pasillos aún llevan a alguna parte.	config/moments.js
+Keep it in your bag. Under water you never run out of breath, and it lights the dark. Something lies drowned under the old library.	Guarda-o no saco. Debaixo de água nunca ficas sem ar, e ele ilumina a escuridão. Há algo inundado por baixo da antiga biblioteca.	Guárdalo en la bolsa. Bajo el agua nunca te quedas sin aire, y alumbra la oscuridad. Hay algo inundado bajo la antigua biblioteca.	config/recipes.js
+A sunken chest	Uma arca afundada	Un cofre hundido	duilt/Loot.js
+Boots, still dry	Botas, ainda secas	Botas, todavía secas	duilt/Loot.js
+The keeper's savings	As poupanças do guardião	Los ahorros del guardián	duilt/Loot.js
+Breath	Ar	Aire	ui/DuiltUI.js
+You are running out of breath	Estás a ficar sem ar	Te estás quedando sin aire	game/GameDive.js
+Come up for air. A Deepwater Orb would let you stay.	Vem à tona respirar. Um Orbe das Profundezas deixava-te ficar.	Sube a respirar. Un Orbe de las Profundidades te dejaría quedarte.	game/GameDive.js
+A pearl!	Uma pérola!	¡Una perla!	game/GameDive.js
+An empty clam	Uma amêijoa vazia	Una almeja vacía	game/GameDive.js
+Swift Tide Boots	Botas da Maré Velozes	Botas de la Marea Veloces	config (made of parts)

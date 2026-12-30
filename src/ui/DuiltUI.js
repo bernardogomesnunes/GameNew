@@ -223,6 +223,8 @@ export class DuiltUI {
       <div id="vitals" hidden>
         <!-- Ten hearts, in halves — see survival/Health.js. Not in Creative. -->
         <div class="vital vital-hearts" id="vital-health" title="Health"></div>
+        <!-- FISH-3: breath, only under water and until it is back. -->
+        <div class="vital vital-breath" id="vital-breath" title="Breath" hidden></div>
         <div class="vital" id="vital-hunger" title="Hunger">
           <span class="vital-icon">🍖</span>
           <div class="vital-track"><div class="vital-fill" id="hunger-fill"></div></div>
@@ -1620,6 +1622,18 @@ export class DuiltUI {
       + (armour ? `<span class="armour-badge"><svg viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.5 3.2 8 7.5 9.5 4.3-1.5 7.5-5 7.5-9.5V6Z"/></svg><b>${armour}</b></span>` : '');
     box.classList.toggle('low', v <= 6);
     box.title = `Health: ${v / 2} of 10 hearts${armour ? ` · ${armour} armour` : ''}`;
+  }
+
+  /** FISH-3: ten bubbles by the hearts while your breath is not full. `n` is how many are left, null for none to show. */
+  renderBreath(n) {
+    if (n === this.breathShown) return;
+    this.breathShown = n;
+    const box = this.q('#vital-breath');
+    if (!box) return;
+    box.hidden = n == null;
+    if (n == null) return;
+    box.innerHTML = Array.from({ length: 10 }, (_, i) => `<i class="${i < n ? 'full' : ''}"></i>`).join('');
+    box.classList.toggle('low', n <= 3);
   }
 
   /** WIZ-4: the Magic level chip, shown once the wizard has come. */

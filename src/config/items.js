@@ -549,6 +549,10 @@ export const ITEMS = [
   { id: 'fish_scale', name: 'Fish Scale', kind: 'raw', stackTo: STACK_GOODS, color: 0x9fd0d8, glyph: 'crystal', madeBy: 'From every fish you land, more from a heavy one' },
   { id: 'fish_glue', name: 'Fish Glue', kind: 'refined', stackTo: STACK_GOODS, color: 0xe0b050, glyph: 'flask', madeBy: 'Fish scales and bones boiled down in a Cauldron' },
   { id: 'bone_meal', name: 'Bone Meal', kind: 'refined', stackTo: STACK_GOODS, color: 0xece6d4, glyph: 'sand', madeBy: 'Fish bones ground by hand', unlocks: 'Place on a crop, a sapling or a fruit plant and it grows on' },
+  // FISH-3: what a diver brings up, and what lets them stay down.
+  { id: 'pearl', name: 'Pearl', kind: 'refined', stackTo: STACK_GOODS, color: 0xf2ecff, glyph: 'crystal', madeBy: 'In clams on the bed of deep water. One that has a pearl lets bubbles up' },
+  { id: 'deepwater_orb', name: 'Deepwater Orb', kind: 'tool', stackTo: STACK_TOOL, color: 0x5fd0e0, glyph: 'crystal', durability: null,
+    madeBy: 'Pearls, scales and glass set in fish glue, in a Cauldron. With it in your bag you breathe under water' },
   { id: 'bone_hook', name: 'Bone Hook', kind: 'tool', stackTo: STACK_TOOL, color: 0xf0ead8, glyph: 'fishingRod', durability: null,
     madeBy: 'Fish bones and string, carved at a Workbench', unlocks: 'Keep it in your bag: fish bite sooner, and a giant takes nothing else' },
   { id: 'long_rod', name: 'Long Rod', kind: 'tool', stackTo: STACK_TOOL, color: 0x5c4870, glyph: 'fishingRod', durability: null,
