@@ -19,11 +19,12 @@ import { shapeWonder } from './wonders.js';
  *
  * A world keeps the land it was made with: `land` in its save, 0 for the old one,
  * 1 for the first with real rivers, 2 for the big countries (world/countries.js),
- * 3 for the wonders (world/wonders.js).
+ * 3 for the wonders (world/wonders.js), 4 for wonders and places that come of themselves,
+ * without end (world/wildPlaces.js).
  */
-export const LAND = 3;
-/** The first land with the big countries, and the first with wonders. */
-export const COUNTRIES = 2, WONDERS = 3;
+export const LAND = 4;
+/** The first land with the big countries, the first with wonders, and the first where they and the places have no list. */
+export const COUNTRIES = 2, WONDERS = 3, NATURAL = 4;
 
 /** How far apart the points that rivers run between are, in blocks. */
 const CELL = 118;
@@ -88,6 +89,9 @@ export class Landform {
     /** Whether this land has wonders, and whether the start is still being chosen (StarterWorld): none stand until it is. */
     this.wondrous = land >= WONDERS;
     this.placing = false;
+    /** Whether wonders and places come of themselves, square by square (LAND-7). */
+    this.natural = land >= NATURAL;
+    this.grove = this.natural ? field(6) : null;
     this.keptX = new Int32Array(KEEP * KEEP);
     this.keptZ = new Int32Array(KEEP * KEEP);
     // One past the end is where `raw` works.
@@ -106,6 +110,11 @@ export class Landform {
     this.keptX.fill(0x7fffffff);
     this.spring = null;
     this.wonders = null;
+    this.turn = null;
+    this.springs = new Map();
+    this.patches = new Map();
+    this.nearSprings = null;
+    this.woodX = NaN;
   }
 
   // ---- the lie of the land ---------------------------------------------------

@@ -13,6 +13,11 @@ import {
  * every chunk, worker and far view agrees. The spring then changes the land round
  * it: Landform.at asks `shapeWonder` last. What stands on it is world/ChunkGen.js's
  * to ask for, and what it does to you is game/GameWonders.js.
+ *
+ * From land 4 (LAND-7; owner, 30 December: "We should have natural world
+ * generation") nothing is counted out any more: a Mushroom Wood is a biome that
+ * grows wherever a slow field and the country say so, in any size, and every
+ * square of the map has a chance of springs of its own. See the end of this file.
  */
 const CAP_RED = 505, CAP_LILAC = 506, STEM = 507, CAP_PALE = 516;
 const SMALL_MUSHROOMS = [565, 566, 567];
@@ -42,7 +47,7 @@ function roll(x, z, salt) {
 
 /** Every wonder of a Landform: [{ kind, x, z, y, half, near }], the near one first. None while the start is being chosen. */
 export function wondersOf(form) {
-  if (!form?.wondrous || form.placing) return NONE;
+  if (!form?.wondrous || form.placing || form.natural) return NONE;
   if (form.homeX !== form.map.centreX || form.homeZ !== form.map.centreZ) form.forget();
   if (form.wonders) return form.wonders;
   const seed = form.seed, home = form.map, out = [];
@@ -115,6 +120,7 @@ function nearSite(form, kind) {
  * column, so the answer for the last square of 32 by 32 is kept: nearly all have none.
  */
 export function wonderAt(form, x, z) {
+  if (form.natural) return springAt(form, x, z);
   const all = wondersOf(form), i = x >> 5, j = z >> 5;
   if (form.nearOf !== all || form.nearI !== i || form.nearJ !== j) {
     form.nearOf = all; form.nearI = i; form.nearJ = j;
@@ -142,26 +148,43 @@ export function geyserOf(w) {
   return w.geyser;
 }
 
+/** Every geyser of a spring: always one in land 3, none to three from land 4. */
+export function geysersOf(w) {
+  if (w.wide === undefined) return [geyserOf(w)];
+  if (!w.geysers) {
+    const n = w.vents, a0 = (w.seed % 997) / 997 * Math.PI * 2, r = Math.min(CONE_AT * w.wide, EASE_FROM * w.wide - CONE);
+    w.geysers = Array.from({ length: n }, (_, k) => {
+      const a = a0 + (k / n + (roll(k, 3, w.seed) - 0.5) * 0.12) * Math.PI * 2;
+      return { x: w.x + Math.round(Math.cos(a) * r), z: w.z + Math.round(Math.sin(a) * r), y: w.y + LIP };
+    });
+  }
+  return w.geysers;
+}
+
+const MATS = [GREEN_MAT, YELLOW_MAT, ORANGE_MAT, RUST_MAT];
+
 /** The colours run out in tongues: how far column x, z lies along them. */
 function along(w, x, z) {
-  const d = Math.hypot(x - w.x, z - w.z), a = Math.atan2(z - w.z, x - w.x), s = w.seed;
+  const q = w.wide ?? 1, d = Math.hypot(x - w.x, z - w.z) / q, a = Math.atan2(z - w.z, x - w.x), s = w.seed;
   const tongue = Math.sin(a * 5 + s) + 0.7 * Math.sin(a * 9 + s * 1.7) + 0.5 * Math.sin(a * 17 + s * 2.3);
-  return d + tongue * (d < 8 ? 0.25 : 0.25 + (d - 8) * 0.16) + (roll(x, z, s) - 0.5) * 0.9;
+  return d + tongue * (d < 8 ? 0.25 : 0.25 + (d - 8) * 0.16) + (roll(x, z, s) - 0.5) * 0.9 / q;
 }
 
 /** The spring's own ground at a column: { h, water, top } or null where the land is as it was. */
 function springColumn(w, x, z) {
-  const d = Math.hypot(x - w.x, z - w.z);
-  if (d > SPRING_HALF + 0.01) return null;
-  const g = geyserOf(w), c = Math.hypot(x - g.x, z - g.z);
-  if (x === g.x && z === g.z) return { h: w.y + VENT_DEEP, water: w.y + LIP, top: SINTER };
-  const lean = c + (roll(x, z, w.seed ^ 0x52) - 0.5) * 0.9;
-  if (c < 1.5) return { h: w.y + LIP, water: 0, top: SINTER };
-  if (lean < CONE) return { h: w.y + (lean < 2.9 ? 2 : 1), water: 0, top: SINTER };
-  const v = along(w, x, z), level = w.y + 1;
-  if (d < DEEP) return { h: level - 2 - Math.round((DEEP - d) * 0.9), water: level, top: SINTER };
-  if (d < SHALLOW) return { h: level - 1, water: level, top: v < 6.4 ? SINTER : v < 8 ? GREEN_MAT : YELLOW_MAT };
-  const top = v < 10.8 ? YELLOW_MAT : v < 13.6 ? ORANGE_MAT : v < 16.2 ? RUST_MAT : SINTER;
+  const real = Math.hypot(x - w.x, z - w.z);
+  if (real > w.half + 0.01) return null;
+  for (const g of geysersOf(w)) {
+    const c = Math.hypot(x - g.x, z - g.z);
+    if (x === g.x && z === g.z) return { h: w.y + VENT_DEEP, water: w.y + LIP, top: SINTER };
+    const lean = c + (roll(x, z, w.seed ^ 0x52) - 0.5) * 0.9;
+    if (c < 1.5) return { h: w.y + LIP, water: 0, top: SINTER };
+    if (lean < CONE) return { h: w.y + (lean < 2.9 ? 2 : 1), water: 0, top: SINTER };
+  }
+  const q = w.wide ?? 1, d = real / q, v = along(w, x, z), level = w.y + 1, [inner, first, second, last] = w.mats ?? MATS;
+  if (d < DEEP) return { h: level - 2 - Math.round((DEEP * q - real) * 0.9), water: level, top: SINTER };
+  if (d < SHALLOW) return { h: level - 1, water: level, top: v < 6.4 ? SINTER : v < 8 ? inner : first };
+  const top = v < 10.8 ? first : v < 13.6 ? second : v < 16.2 ? last : SINTER;
   return { h: d < MOUND ? level : w.y, water: 0, top };
 }
 
@@ -173,7 +196,7 @@ export function shapeWonder(form, x, z, k) {
   const w = wonderAt(form, x, z);
   if (!w || w.kind !== 'spring') return;
   const s = springColumn(w, x, z), d = Math.hypot(x - w.x, z - w.z);
-  const out = ease((d - EASE_FROM) / (SPRING_HALF - EASE_FROM));
+  const from = EASE_FROM * (w.wide ?? 1), out = ease((d - from) / (w.half - from));
   if (out <= 0) { form.keptH[k] = s.h; form.keptW[k] = s.water; form.keptKind[k] = 0; return; }
   if (form.keptW[k]) return;
   form.keptH[k] = Math.round(s.h + (form.keptH[k] - s.h) * out);
@@ -183,7 +206,7 @@ export function shapeWonder(form, x, z, k) {
 export function springTop(form, x, z) {
   const w = wonderAt(form, x, z);
   if (!w || w.kind !== 'spring') return 0;
-  const d = Math.hypot(x - w.x, z - w.z);
+  const d = Math.hypot(x - w.x, z - w.z) / (w.wide ?? 1);
   // The pale crust thins out into the grass.
   if (d > 18 && roll(x, z, w.seed ^ 0x51) < ease((d - 18) / 6)) return 0;
   return springColumn(w, x, z)?.top ?? 0;
@@ -192,19 +215,20 @@ export function springTop(form, x, z) {
 /** Whether a column is the spring's own ground: nothing grows or lies there. */
 export function springBare(form, x, z) {
   const w = wonderAt(form, x, z);
-  return !!w && w.kind === 'spring' && Math.hypot(x - w.x, z - w.z) < EASE_FROM + 1.5;
+  return !!w && w.kind === 'spring' && Math.hypot(x - w.x, z - w.z) < EASE_FROM * (w.wide ?? 1) + 1.5;
 }
 
 /** The spring whose warm water is at a column, or null. */
 export function warmAt(form, x, z) {
   const w = wonderAt(form, x, z);
-  return w?.kind === 'spring' && Math.hypot(x - w.x, z - w.z) < SHALLOW ? w : null;
+  return w?.kind === 'spring' && Math.hypot(x - w.x, z - w.z) < SHALLOW * (w.wide ?? 1) ? w : null;
 }
 
 // ---- the Mushroom Wood ---------------------------------------------------------
 
 /** The Mushroom Wood a column is in, or null: its edge wanders. */
 export function mushroomWoodAt(form, x, z) {
+  if (form.natural) return naturalWoodAt(form, x, z);
   const w = wonderAt(form, x, z);
   if (!w || w.kind !== 'mushroom_wood') return null;
   const d = Math.hypot(x - w.x, z - w.z), a = Math.atan2(z - w.z, x - w.x);
@@ -255,11 +279,17 @@ export function mushroomsOf(form, w) {
 
 /** The great mushroom standing on a column of a wood, or null. */
 export function mushroomAt(form, w, x, z) {
+  if (w.natural) return patchOf(form, Math.floor(x / PATCH), Math.floor(z / PATCH)).all.get(x * 65536 + z)?.tree ?? null;
   return mushroomsOf(form, w).get(x * 65536 + z)?.tree ?? null;
 }
 
 /** Whether an old tree on this column would grow into a mushroom's cap. */
 export function capNear(form, w, x, z) {
+  if (w.natural) {
+    const i0 = Math.floor((x - CAP_REACH) / PATCH), i1 = Math.floor((x + CAP_REACH) / PATCH), j0 = Math.floor((z - CAP_REACH) / PATCH), j1 = Math.floor((z + CAP_REACH) / PATCH);
+    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) if (patchOf(form, i, j).caps.some((c) => Math.hypot(c.x - x, c.z - z) < c.r + 3.4)) return true;
+    return false;
+  }
   mushroomsOf(form, w);
   return w.caps.some((c) => Math.hypot(c.x - x, c.z - z) < c.r + 3.4);
 }
@@ -301,4 +331,188 @@ export function mushroomShape(put, x, z, tree) {
     if (rim) cap(dx, top, dz, true); else put(x + dx, top, z + dz, d < 0.5 ? style.lamp : style.gills, d >= 0.5);
     for (let k = 1; k < layers.length; k++) if (d <= layers[k]) cap(dx, top + k, dz, false);
   }
+}
+
+// ---- from land 4: grown, not placed ---------------------------------------------
+
+/**
+ * Neither the springs nor the woods are moved to the start. The start is chosen
+ * beside one instead: the same rules are read from TURNS different places, and the
+ * world takes the first where a spring or a wood lies near the plot by itself.
+ */
+const TURNS = 60;
+/** How near the start's middle one may lie, and how far off still counts as near it. */
+const FREE = 44, NEAR = NEAR_BORDER + 4;
+
+/** Which of the places the rules are read from is this world's. */
+export function turnOf(form) {
+  if (form.homeX !== form.map.centreX || form.homeZ !== form.map.centreZ) form.forget();
+  if (form.turn !== null) return form.turn;
+  const ways = [springNear, woodNear];
+  if (roll(form.seed, 3, 0x91a1) < 0.5) ways.reverse();
+  for (const near of ways) for (let t = 0; t < TURNS; t++) if (near(form, t)) return form.turn = t;
+  return form.turn = 0;
+}
+
+/** Every square of this many blocks has its chance of springs. They stay IN blocks inside it, so a column asks one square. */
+const SQUARE = 288, IN = 70;
+/** The chance by country, in the order of world/countries.js: most in the desert and on the meadow, least by the warm sea. */
+const SPRING_ODDS = [0.42, 0.24, 0.2, 0.32, 0.1, 0.18, 0.42, 0.26];
+/** The orders the colours come in, from the water out. */
+const HUES = [MATS, MATS, [GREEN_MAT, GREEN_MAT, YELLOW_MAT, ORANGE_MAT], [YELLOW_MAT, ORANGE_MAT, RUST_MAT, RUST_MAT], [YELLOW_MAT, GREEN_MAT, ORANGE_MAT, RUST_MAT], [ORANGE_MAT, YELLOW_MAT, GREEN_MAT, GREEN_MAT]];
+
+/** Where a square's spring would be and how big, or null where the dice or the country say no. */
+function springDice(form, i, j, t) {
+  const q = form.seed ^ Math.imul(t + 1, 0x2545f491), span = SQUARE - 2 * IN;
+  const x = Math.round(i * SQUARE + IN + roll(i, j, q ^ 0xa1) * span), z = Math.round(j * SQUARE + IN + roll(i, j, q ^ 0xa2) * span);
+  if (roll(i, j, q ^ 0xa3) >= 0.42 || roll(i, j, q ^ 0xa3) >= SPRING_ODDS[form.countries.at(x, z)]) return null;
+  const b = roll(i, j, q ^ 0xa4), wide = b < 0.3 ? 0.42 + b : b < 0.75 ? 0.78 + (b - 0.3) * 0.7 : 1.1 + (b - 0.75) * 1.2;
+  return { x, z, wide, half: Math.round(SPRING_HALF * wide), salt: Math.floor(roll(i, j, q ^ 0xa5) * 1e6), i, j };
+}
+
+function clearOfHome(form, x, z, half) {
+  return Math.hypot(x - form.map.centreX, z - form.map.centreZ) >= Math.max(FREE, half + 24);
+}
+
+/** The springs those dice come to on this land: the great one first, then the small hot pools round it. */
+function springsFrom(form, d) {
+  let best = null;
+  for (let k = 0; k < 12; k++) {
+    const a = k * 2.4 + d.salt, r = k * 4, x = Math.round(d.x + Math.cos(a) * r), z = Math.round(d.z + Math.sin(a) * r);
+    if (x < d.i * SQUARE + IN || x > (d.i + 1) * SQUARE - IN || z < d.j * SQUARE + IN || z > (d.j + 1) * SQUARE - IN || !clearOfHome(form, x, z, d.half)) continue;
+    const g = groundOf(form, x, z, d.half, Math.max(3, d.half / 3.4)), score = g.wet * 4 + g.rough;
+    if (score < (best?.score ?? 8) && g.y > SEA + 1) best = { x, z, y: g.y, score };
+    if (best && best.score <= 4) break;
+  }
+  if (!best) return NONE;
+  const r = (n, k = 0) => roll(n, k, d.salt), out = [];
+  const make = (x, z, y, wide, half, more) => out.push({ kind: 'spring', x, z, y, half, wide, near: false, wonder: true, blocks: NONE, mats: HUES[Math.floor(r(1) * HUES.length)], seed: Math.floor(roll(x, z, form.seed ^ 0x91a4) * 1e6), ...more });
+  make(best.x, best.z, best.y, d.wide, d.half, { vents: d.wide < 0.8 ? 0 : d.wide < 1.1 ? (r(2) < 0.8 ? 1 : 0) : 1 + Math.floor(r(2) * 3) });
+  const pools = Math.floor(r(3) * 5) + (d.wide < 0.8 ? 1 : 0);
+  for (let k = 0; k < pools; k++) for (let q = 0; q < 4; q++) {
+    const wide = 0.27 + 0.16 * r(4, k), half = Math.round(SPRING_HALF * wide), a = r(5, k * 4 + q) * Math.PI * 2, off = d.half + half + 1 + 7 * r(6, k * 4 + q);
+    const x = Math.round(best.x + Math.cos(a) * off), z = Math.round(best.z + Math.sin(a) * off);
+    if (!clearOfHome(form, x, z, half) || out.some((w) => Math.hypot(w.x - x, w.z - z) < w.half + half + 1)) continue;
+    const g = groundOf(form, x, z, half, 3);
+    if (g.wet || g.rough > 3 || g.y <= SEA + 1) continue;
+    make(x, z, g.y, wide, half, { vents: 0, minor: true });
+    break;
+  }
+  return out;
+}
+
+function springsIn(form, i, j) {
+  const t = turnOf(form), key = i * 65536 + j;
+  let all = form.springs.get(key);
+  if (!all) {
+    const d = springDice(form, i, j, t);
+    form.springs.set(key, all = d ? springsFrom(form, d) : NONE);
+  }
+  return all;
+}
+
+function springAt(form, x, z) {
+  if (form.placing) return null;
+  const i = x >> 5, j = z >> 5;
+  if (form.homeX !== form.map.centreX || form.homeZ !== form.map.centreZ) form.forget();
+  if (form.nearI !== i || form.nearJ !== j || !form.nearSprings) {
+    const all = springsIn(form, Math.floor(x / SQUARE), Math.floor(z / SQUARE));
+    form.nearI = i; form.nearJ = j;
+    form.nearSprings = all.length ? all.filter((w) => w.x + w.half >= i * 32 && w.x - w.half < i * 32 + 32 && w.z + w.half >= j * 32 && w.z - w.half < j * 32 + 32) : all;
+  }
+  for (const w of form.nearSprings) if ((x - w.x) ** 2 + (z - w.z) ** 2 <= w.half * w.half) return w;
+  return null;
+}
+
+/** Every spring within `reach` of x, z, in whatever land: the small pools too, marked `minor`. */
+export function springsNear(form, x, z, reach) {
+  if (!form?.wondrous || form.placing) return NONE;
+  if (!form.natural) return wondersOf(form).filter((w) => w.kind === 'spring' && Math.max(Math.abs(w.x - x), Math.abs(w.z - z)) <= reach + w.half);
+  const out = [];
+  for (let i = Math.floor((x - reach) / SQUARE); i <= Math.floor((x + reach) / SQUARE); i++) for (let j = Math.floor((z - reach) / SQUARE); j <= Math.floor((z + reach) / SQUARE); j++) {
+    for (const w of springsIn(form, i, j)) if (Math.max(Math.abs(w.x - x), Math.abs(w.z - z)) <= reach + w.half) out.push(w);
+  }
+  return out;
+}
+
+function springNear(form, t) {
+  const { centreX: cx, centreZ: cz } = form.map;
+  for (let i = Math.floor((cx - NEAR) / SQUARE); i <= Math.floor((cx + NEAR) / SQUARE); i++) for (let j = Math.floor((cz - NEAR) / SQUARE); j <= Math.floor((cz + NEAR) / SQUARE); j++) {
+    const d = springDice(form, i, j, t);
+    if (!d || Math.max(Math.abs(d.x - cx), Math.abs(d.z - cz)) > NEAR) continue;
+    const w = springsFrom(form, d)[0];
+    if (w && Math.max(Math.abs(w.x - cx), Math.abs(w.z - cz)) + w.half <= NEAR) return true;
+  }
+  return false;
+}
+
+/** How high the field must stand for a wood, by country; 9 where none grows. */
+const WOOD_FROM = [0.44, 9, 0.42, 0.52, 9, 0.38, 9, 0.46];
+/** Above this the caps give way to the mountain. */
+const WOOD_TOP = 134;
+
+/** How deep inside a Mushroom Wood a column is: over 0 in it. */
+function woodDepth(form, x, z, t) {
+  const o = t * 913.7;
+  let v = form.grove(x * 0.0041 + o, z * 0.0041) * 0.78;
+  if (v < 0.14) return -1;
+  v += form.grove(x * 0.021 + o, z * 0.021 + 70) * 0.16 + form.fine(x * 0.07 + o, z * 0.07) * 0.06;
+  // The start stays open ground.
+  const d = Math.hypot(x - form.map.centreX, z - form.map.centreZ);
+  if (d < 72) v -= 1.2 * ease((72 - d) / 36);
+  return v < 0.38 ? -1 : v - WOOD_FROM[form.countries.at(x, z)];
+}
+
+function naturalWoodAt(form, x, z) {
+  if (form.placing) return null;
+  if (form.woodX === x && form.woodZ === z && form.homeX === form.map.centreX && form.homeZ === form.map.centreZ) return form.woodIs;
+  const t = turnOf(form), is = woodDepth(form, x, z, t) > 0 && form.heightAt(x, z) <= WOOD_TOP;
+  form.wood ??= { kind: 'mushroom_wood', natural: true, seed: Math.floor(roll(form.seed, 5, 0x91a4) * 1e6) };
+  form.woodX = x; form.woodZ = z;
+  return form.woodIs = is ? form.wood : null;
+}
+
+function woodNear(form, t) {
+  const { centreX: cx, centreZ: cz } = form.map;
+  let in_ = 0;
+  for (let dx = -72; dx <= 72; dx += 12) for (let dz = -72; dz <= 72; dz += 12) {
+    const h = woodDepth(form, cx + dx, cz + dz, t) > 0.03 ? form.raw(cx + dx, cz + dz) : 0;
+    if (h > SEA && h <= WOOD_TOP && !form.rawWater) in_++;
+  }
+  // A wood of some 900 blocks at least.
+  return in_ >= 7;
+}
+
+/** The mushrooms are worked out by the square of PATCH blocks, each cap whole inside its own. */
+const PATCH = 48, CAP_REACH = 9;
+function patchOf(form, i, j) {
+  const t = turnOf(form), key = i * 65536 + j;
+  let p = form.patches.get(key);
+  if (p) return p;
+  if (form.patches.size > 3000) form.patches.clear();
+  form.patches.set(key, p = { all: new Map(), caps: [] });
+  const x0 = i * PATCH, z0 = j * PATCH, salt = Math.floor(roll(i, j, form.seed ^ 0x91b1) * 1e6), ground = (x, z) => form.heightAt(x, z);
+  const fits = (x, z) => woodDepth(form, x, z, t) > 0.012 && !form.waterAt(x, z) && ground(x, z) > SEA && ground(x, z) <= WOOD_TOP && !springBare(form, x, z);
+  const add = (x, z, style, top, r) => {
+    const g = ground(x, z), trunk = Math.max(1, top - g - (r > 4.5 ? 3 : 2));
+    p.all.set(x * 65536 + z, { x, z, tree: { style, trunk, ground: g, size: 'normal', form: 'mushroom', canopy: r } });
+    p.caps.push({ x, z, r, top });
+  };
+  // A ring of red ones to climb, where the wood is deep and the ground level.
+  const mx = x0 + 24 + Math.round((roll(i, j, salt) - 0.5) * 7), mz = z0 + 24 + Math.round((roll(j, i, salt) - 0.5) * 7), from = (salt % 628) / 100, way = salt & 1 ? 1 : -1;
+  const ring = CLIMB.map(([d, up, r], k) => ({ x: Math.round(mx + Math.cos(from + way * k * TURN) * d), z: Math.round(mz + Math.sin(from + way * k * TURN) * d), up, r }));
+  if (roll(i, j, salt ^ 0x33) < 0.6 && woodDepth(form, mx, mz, t) > 0.05 && ring.every((c) => fits(c.x, c.z) && Math.abs(ground(c.x, c.z) - ground(mx, mz)) <= 3)) {
+    const y = ground(mx, mz);
+    for (const c of ring) add(c.x, c.z, RED, Math.max(y + c.up, ground(c.x, c.z) + 3), c.r);
+  }
+  // Big ones first, then smaller ones into the gaps.
+  const tries = 300;
+  for (let k = 0; k < tries; k++) {
+    const x = x0 + Math.floor(roll(k, 1, salt) * PATCH), z = z0 + Math.floor(roll(k, 2, salt) * PATCH), size = 1 - k / tries, big = roll(k, 3, salt), r = 1.3 + size * 2.9 * (0.6 + 0.4 * big);
+    if (x - r < x0 || x + r > x0 + PATCH - 1 || z - r < z0 || z + r > z0 + PATCH - 1) continue;
+    if (p.caps.some((c) => Math.hypot(c.x - x, c.z - z) < c.r + r + 1.2) || !fits(x, z)) continue;
+    const kind = roll(k, 4, salt);
+    add(x, z, kind < 0.5 ? LILAC : kind < 0.86 ? PALE : RED, ground(x, z) + Math.round(2 + r * 1.9 + 3 * big * size), r);
+  }
+  return p;
 }
