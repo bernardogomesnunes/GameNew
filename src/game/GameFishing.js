@@ -4,16 +4,17 @@
 import * as THREE from 'three';
 import { WATER, isClear } from '../config/blocks.js';
 import { BIOMES } from '../config/biomes.js';
-import { FISH_BY_ID, waterOf, meatOf } from '../config/fish.js';
+import { FISH_BY_ID, HOOK_BITE, RODS, waterOf, givesOf } from '../config/fish.js';
 import { Angling, BITE, FLIGHT, GOOD } from '../duilt/Fishing.js';
 import { castVoxelRay } from '../interaction/VoxelRaycast.js';
 import { WATER_DIP } from '../render/WaterLook.js';
+import { itemName } from '../config/items.js';
 import { FishingView, bendRod, rodTip } from '../render/FishingView.js';
 import { FishBar } from '../ui/FishBar.js';
 import { inPast } from '../world/past.js';
 
-/** How far the float flies, how much water makes a pond, how far you may walk from it. */
-export const CAST = 13, POND = 24, STRAY = 3;
+/** How much water makes a pond, how far you may walk from the float. */
+export const POND = 24, STRAY = 3;
 /** A cave lake lies this far under the ground above it. */
 const UNDER = 12;
 /** How near the fish comes before it leaves the water, and how long you hold it up. */
@@ -36,7 +37,7 @@ export function isPond(world, x, y, z, need = POND) {
 }
 
 /** The water your cast lands in: what you look at, or the nearest open water that way. { x, y, z } is the surface cell. */
-export function castSpot(world, eye, look, far = CAST) {
+export function castSpot(world, eye, look, far = RODS.fishing_rod.cast) {
   const top = (x, y, z) => { while (wet(world, x, y + 1, z)) y++; return isClear(world.getBlock(x, y + 1, z)) ? { x, y, z } : null; };
   const seen = castVoxelRay(world, eye, look, far, { plants: false });
   if (seen && world.getBlock(seen.x, seen.y, seen.z) === WATER) return top(seen.x, seen.y, seen.z);
@@ -92,11 +93,12 @@ export class Fisher {
   /** Throws the float. Returns whether it went. */
   cast() {
     const g = this.game, d = g.duilt;
-    if (this.trip || !d || g.sleeping || g.selectedItemId !== 'fishing_rod' || performance.now() < this.rest) return false;
-    const eye = g.player.eyePosition(), at = castSpot(g.world, eye, g.player.lookDirection());
+    const rod = RODS[g.selectedItemId];
+    if (this.trip || !d || g.sleeping || !rod || performance.now() < this.rest) return false;
+    const eye = g.player.eyePosition(), at = castSpot(g.world, eye, g.player.lookDirection(), rod.cast);
     if (!at || !isPond(g.world, at.x, at.y, at.z)) {
       g.ui.toast(at ? { kind: 'xp', title: 'No fish in here', body: 'Fish live in ponds, rivers, lakes and the sea.' }
-        : { kind: 'xp', title: 'No water there', body: 'Look at water within 13 blocks and tap.' });
+        : { kind: 'xp', title: 'No water there', body: `Look at water within ${rod.cast} blocks and tap.` });
       return false;
     }
     this.away();
@@ -107,7 +109,8 @@ export class Fisher {
     this.stood = { x: g.player.position.x, z: g.player.position.z };
     this.hearts = d.health?.value;
     // The very first one is always the easy one.
-    this.trip = new Angling(this.waters(at), d.fish.caught ? {} : { pick: () => FISH_BY_ID.get('brook_minnow') });
+    const hook = d.inventory.has('bone_hook');
+    this.trip = new Angling(this.waters(at), { line: rod.line, bite: hook ? HOOK_BITE : 1, pick: d.fish.caught ? d.fish.picker(hook) : () => FISH_BY_ID.get('brook_minnow') });
     this.swim = null;
     this.holding = false;
     this.turn = 0.7;
@@ -151,17 +154,27 @@ export class Fisher {
   }
 
   /** It is yours: into the book and the bag, and held up to look at. */
-  land({ fish, size }) {
-    const g = this.game, d = g.duilt, meat = meatOf(size.kg);
-    const { first, best } = d.fish.note(fish.id, size.kg);
-    const left = d.inventory.add('raw_fish', meat);
-    if (left > 0) g.ui.toast({ kind: 'xp', title: 'Your bag is full', body: `${left} Raw Fish went back in the water.` });
-    d.skills.record('foraging', first ? 6 : 2);
+  land({ fish, size, where }) {
+    const g = this.game, d = g.duilt, gives = givesOf(fish, size.kg);
+    const { first, best } = d.fish.note(fish.id, size.kg, where.water);
+    let lost = 0;
+    for (const [id, n] of gives) {
+      const left = d.inventory.add(id, n);
+      // A trophy is never thrown back: a full bag sends it to your stores.
+      if (left > 0) { if (id === fish.trophy) d.structures.deliver({ [id]: left }); else lost += left; }
+    }
+    if (lost) g.ui.toast({ kind: 'xp', title: 'Your bag is full', body: 'What did not fit went back in the water.' });
+    d.skills.record('foraging', fish.giant ? 20 : first ? 6 : 2);
+    for (const r of d.fish.due()) {
+      const pay = { coin: r.coins, ...(r.item ? { [r.item[0]]: r.item[1] } : {}) };
+      for (const [id, n] of Object.entries(pay)) { const left = d.inventory.add(id, n); if (left > 0) d.structures.deliver({ [id]: left }); }
+      g.ui.toast({ kind: 'achievement', title: `Fish book: ${r.at} kinds`, body: r.item ? `+${r.coins} coins and ${r.item[1]} ${itemName(r.item[0])}` : `+${r.coins} coins`, duration: 6000 });
+    }
     g.editedAt = Date.now();
     this.view.splash(this.swim.x, this.top, this.swim.z, { n: 18, high: 4 });
     g.sound?.splash?.(); g.sound?.lift?.();
     this.shown = { left: SHOWN, fish, long: size.long, from: { x: this.swim.x, y: this.top, z: this.swim.z }, t: 0 };
-    this.bar.caught(fish, { kg: size.kg, first, best, meat });
+    this.bar.caught(fish, { kg: size.kg, first, best, gives });
   }
 
   /** The rod is down, the last fish and its card are gone. */
@@ -177,7 +190,7 @@ export class Fisher {
   tick(dt) {
     const g = this.game;
     if (!this.trip && !this.shown) { if (this.bend > 0.01) this.flex(dt, 0); return; }
-    if (!g.duilt || g.selectedItemId !== 'fishing_rod' || g.sleeping || g.riding) return void this.drop();
+    if (!g.duilt || !RODS[g.selectedItemId] || g.sleeping || g.riding) return void this.drop();
     if (this.trip) this.play(dt); else this.show(dt);
     this.view.step(dt);
   }
@@ -226,7 +239,7 @@ export class Fisher {
       const a = Math.random() * Math.PI * 2;
       this.swim = { a, r: 3.4, x: f.x, z: f.z, yaw: 0, y: this.top - 0.5 };
       this.flee = 0;
-      this.bar.tell('A fish is near the float');
+      this.bar.tell(trip.fish.giant ? 'Something very big is down there' : 'A fish is near the float');
     } else if (said === 'nudge') {
       f.vy = -1; this.tap = 0.35;
       view.splash(f.x, this.top, f.z, { n: 3, high: 1.2 });

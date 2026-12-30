@@ -138,6 +138,7 @@ import * as GameEvents from './game/GameEvents.js';
 import * as GameSkyPath from './game/GameSkyPath.js';
 import * as GameCamp from './game/GameCamp.js';
 import { miniGames } from './game/miniGames.js';
+import { RODS } from './config/fish.js';
 import * as GameDeep from './game/GameDeep.js'; // UNDER-1
 import * as GameTown from './game/GameTown.js';
 import * as GameVault from './game/GameVault.js';
@@ -2379,6 +2380,16 @@ export class Game {
     this.duilt.inventory.add('bucket', 1);
     this.sound?.bucket(false);
     this.ui.toast({ kind: 'xp', title: 'Bucket emptied', body: 'Poured out — watch where it runs' });
+  }
+
+  /** FISH-2: bone meal takes a crop on by a stage, a young tree or a fruit plant by a day. */
+  boneMealSelected() {
+    if (!this.duilt) return;
+    const hit = this.raycast(), done = hit && this.duilt.feedBones(this.world, hit.x, hit.y, hit.z);
+    if (!done?.ok) return void this.ui.toast({ kind: 'xp', title: done?.reason ?? 'Point at a crop, a sapling or a fruit plant' });
+    if (done.changes.length) this.remeshDirty();
+    this.sound?.play?.('chime', { gain: 0.35 });
+    this.ui.toast({ kind: 'xp', title: 'Bone Meal dug in', body: done.body });
   }
 
   compostSelected() {
@@ -5028,7 +5039,7 @@ export class Game {
     if (this.kingTarget(hit) || this.hermitTarget(hit)) return { label: 'Talk', icon: 'person', run: place };
     if (this.traderTarget(hit)) return { label: 'Trade', icon: 'bag', run: place };
     if (this.selectedItemId === 'rope' && !this.led && !(hit && swings(hit.block)) && this.ropeTarget()) return { label: 'Rope', icon: 'place', run: place };
-    if (this.selectedItemId === 'fishing_rod' && !this.fishing) return { label: 'Cast', icon: 'place', run: () => this.useRod() };
+    if (RODS[this.selectedItemId] && !this.fishing) return { label: 'Cast', icon: 'place', run: () => this.useRod() };
     const horse = this.horseTarget(hit);
     if (horse?.owned) return { label: horse.cart ? 'Open' : 'Ride', icon: 'up', run: place };
     if (this.drillTarget(hit)) return { label: 'Open', icon: 'place', run: place }; // UNDER-7

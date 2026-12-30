@@ -68,8 +68,9 @@ const LANTERN = 26, SLAB_STONE = 27, STAIRS_STONE = 29, CHAIR_OAK = 33, RUG_GREE
     if (item && !NATURAL.has(id) && !BLOCKS_BY_ID.get(id).crop && !plantOf(id)) {
       const recipe = RECIPES.find((r) => r.output.id === item.id);
       // CRAFT3D-1: furniture is made at the carpentry counter, with no recipe.
+      // FISH-2: a trophy comes with the giant it was made from.
       // IMP-45: what a dragon sheds is picked up where it lies, never made.
-      ok(`${item.name} is craftable`, !!recipe || FURNITURE_COST.has(item.id) || ['dragon_scale', 'dragon_claw', 'magic_cauldron'].includes(item.id));
+      ok(`${item.name} is craftable`, !!recipe || FURNITURE_COST.has(item.id) || ['dragon_scale', 'dragon_claw', 'magic_cauldron'].includes(item.id) || item.id.startsWith('trophy_'));
     }
   }
 }

@@ -1,4 +1,4 @@
-import { FISH_BY_ID, fishFor, sizeOf } from '../config/fish.js';
+import { FISH_BY_ID, FISH_REWARDS, fishFor, giantChance, giantOf, sizeOf } from '../config/fish.js';
 
 /**
  * FISH-1: fishing with no picture. `Angling` is one cast from the float
@@ -35,6 +35,11 @@ export const FIGHTS = {
   leaper: { calm: [1.1, 1.9], moves: ['leap', 'leap', 'run'] },
   diver: { calm: [1.3, 2.2], moves: ['dive', 'dive', 'run'] },
   sulker: { calm: [1.2, 2], moves: ['sulk', 'sulk', 'run', 'dive'] },
+  // FISH-2: a giant never does only one thing.
+  giant_runner: { calm: [1.2, 2.1], moves: ['run', 'run', 'dive', 'leap'] },
+  giant_leaper: { calm: [1.2, 2.1], moves: ['leap', 'leap', 'run', 'dive'] },
+  giant_diver: { calm: [1.3, 2.2], moves: ['dive', 'dive', 'run', 'sulk'] },
+  giant_sulker: { calm: [1.3, 2.2], moves: ['sulk', 'sulk', 'dive', 'run'] },
 };
 
 const between = ([lo, hi], rand) => lo + rand() * (hi - lo);
@@ -150,25 +155,53 @@ export class Angling {
   }
 }
 
-/** What you have caught: how many of each kind, and the heaviest. */
+/** What you have caught: how many of each kind and the heaviest, and how long each giant has waited. */
 export class FishBook {
-  constructor() { this.kinds = new Map(); }
+  constructor() {
+    this.kinds = new Map();
+    this.since = new Map(); // giant id -> catches in its waters since it last came
+    this.paid = 0;          // how many of FISH_REWARDS have been given
+  }
 
   get caught() { let n = 0; for (const k of this.kinds.values()) n += k.n; return n; }
 
   /** Writes one down. `first` of its kind, or a `best` that beats the last. */
-  note(id, kg) {
-    const was = this.kinds.get(id);
+  note(id, kg, water = null) {
+    const was = this.kinds.get(id), fish = FISH_BY_ID.get(id), giant = water && giantOf(water);
     this.kinds.set(id, { n: (was?.n ?? 0) + 1, kg: Math.max(was?.kg ?? 0, kg) });
+    if (fish?.giant) this.since.set(id, 0);
+    else if (giant) this.since.set(giant.id, (this.since.get(giant.id) ?? 0) + 1);
     return { first: !was, best: !!was && kg > was.kg };
   }
 
-  toJSON() { return this.kinds.size ? [...this.kinds].map(([id, k]) => [id, k.n, k.kg]) : undefined; }
+  /** The rewards reached since the last look, each once. */
+  due() {
+    const out = [];
+    while (this.paid < FISH_REWARDS.length && this.kinds.size >= FISH_REWARDS[this.paid].at) out.push(FISH_REWARDS[this.paid++]);
+    return out;
+  }
 
-  loadJSON(rows) {
-    this.kinds.clear();
+  /** What to pick for a cast: the giant when it is its time and your hook will hold it, else what lives here. */
+  picker(hook) {
+    return (where, rand) => {
+      const giant = giantOf(where.water);
+      return giant && hook && rand() < giantChance(this.since.get(giant.id) ?? 0) ? giant : fishFor(where, rand);
+    };
+  }
+
+  toJSON() {
+    if (!this.kinds.size) return undefined;
+    return { kinds: [...this.kinds].map(([id, k]) => [id, k.n, k.kg]), since: this.since.size ? [...this.since] : undefined, paid: this.paid || undefined };
+  }
+
+  loadJSON(data) {
+    this.kinds.clear(); this.since.clear(); this.paid = 0;
+    // The first saves with fish in them were the list alone.
+    const rows = Array.isArray(data) ? data : data?.kinds;
     for (const [id, n, kg] of Array.isArray(rows) ? rows : []) {
       if (FISH_BY_ID.has(id) && n > 0 && Number.isFinite(kg)) this.kinds.set(id, { n: Math.floor(n), kg });
     }
+    for (const [id, n] of Array.isArray(data?.since) ? data.since : []) if (FISH_BY_ID.get(id)?.giant && n >= 0) this.since.set(id, Math.floor(n));
+    if (data?.paid > 0) this.paid = Math.min(FISH_REWARDS.length, Math.floor(data.paid));
   }
 }

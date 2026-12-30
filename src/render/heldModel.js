@@ -21,6 +21,9 @@ import { tileFor, TILE_SIZE, tileValue } from './BlockTextures.js';
 const box = (x0, y0, z0, x1, y1, z1, color) => ({ minX: x0, minY: y0, minZ: z0, maxX: x1, maxY: y1, maxZ: z1, color });
 const HAFT = 0x8a6440, IRON = 0xb9bec6, DARK = 0x5a5f66;
 
+const rod = (grip, ring, cane) => [box(0.45, 0, 0.45, 0.55, 0.42, 0.55, grip), box(0.46, 0.42, 0.46, 0.54, 0.55, 0.54, ring), box(0.34, 0.3, 0.42, 0.46, 0.46, 0.58, DARK), box(0.3, 0.35, 0.58, 0.36, 0.4, 0.68, ring),
+  ...[0.55, 0.8, 1.05, 1.3, 1.55, 1.8, 2.05].map((y, i) => { const r = 0.036 - i * 0.0035; return box(0.5 - r, y, 0.5 - r, 0.5 + r, y + (i === 6 ? 0.2 : 0.25), 0.5 + r, cane[i % 2]); })];
+
 /** Models for the hand only — the bag keeps its drawings of these. */
 /*
  * A head or a blade always faces -x — the way the hand swings it: towards
@@ -31,9 +34,9 @@ export const HELD_MODELS = {
   pickaxe: [box(0.45, 0, 0.45, 0.55, 0.88, 0.55, HAFT), box(0.12, 0.8, 0.44, 0.88, 0.92, 0.56, IRON), box(0.08, 0.72, 0.45, 0.16, 0.84, 0.55, IRON), box(0.84, 0.72, 0.45, 0.92, 0.84, 0.55, IRON)],
   shovel: [box(0.46, 0, 0.46, 0.54, 0.7, 0.54, HAFT), box(0.36, 0.66, 0.47, 0.64, 1, 0.53, IRON)],
   pry_bar: [box(0.46, 0, 0.46, 0.54, 0.86, 0.54, DARK), box(0.3, 0.8, 0.46, 0.54, 0.88, 0.54, DARK)],
-  // FISH-1: longer than its cell, so it reaches out over the water. render/FishingView.js bends it.
-  fishing_rod: [box(0.45, 0, 0.45, 0.55, 0.42, 0.55, 0x5a3a24), box(0.46, 0.42, 0.46, 0.54, 0.55, 0.54, 0xc9a04a), box(0.34, 0.3, 0.42, 0.46, 0.46, 0.58, DARK), box(0.3, 0.35, 0.58, 0.36, 0.4, 0.68, 0xc9a04a),
-    ...[0.55, 0.8, 1.05, 1.3, 1.55, 1.8, 2.05].map((y, i) => { const r = 0.036 - i * 0.0035; return box(0.5 - r, y, 0.5 - r, 0.5 + r, y + (i === 6 ? 0.2 : 0.25), 0.5 + r, i % 2 ? 0x9a6c40 : 0x8a5c34); })],
+  // FISH-1: longer than their cell, so they reach out over the water. render/FishingView.js bends them.
+  fishing_rod: rod(0x5a3a24, 0xc9a04a, [0x8a5c34, 0x9a6c40]),
+  long_rod: rod(0x2f4a4a, 0x8fe3ee, [0x4a3a5a, 0x5c4870]),
   chalk_line: [box(0.3, 0.2, 0.4, 0.7, 0.6, 0.6, 0xc94a3e), box(0.46, 0.6, 0.48, 0.54, 0.95, 0.52, 0xf2ede2)],
   cart: [box(0.2, 0.2, 0.25, 0.8, 0.5, 0.75, 0xa77b4f), box(0.1, 0.05, 0.4, 0.2, 0.35, 0.6, DARK), box(0.8, 0.05, 0.4, 0.9, 0.35, 0.6, DARK)],
   flying_machine: [box(0.46, 0.2, 0.2, 0.54, 0.3, 0.8, HAFT), box(0.05, 0.3, 0.35, 0.95, 0.34, 0.6, 0xefe6d2), box(0.05, 0.34, 0.35, 0.95, 0.37, 0.38, HAFT)],
@@ -48,7 +51,7 @@ export const HELD_MODELS = {
  */
 export function heldBoxes({ itemId = null, blockId = null } = {}) {
   if (itemId) {
-    const model = (itemId === 'fishing_rod' ? null : ITEM_MODELS[itemId]) ?? HELD_MODELS[itemId];
+    const model = (itemId === 'fishing_rod' || itemId === 'long_rod' ? null : ITEM_MODELS[itemId]) ?? HELD_MODELS[itemId];
     if (model) return model;
     const spec = ITEMS_BY_ID.get(itemId);
     if (spec?.block != null) return heldBoxes({ blockId: spec.block });

@@ -27,6 +27,7 @@
 // palette still has one dark anchor rather than every block converging on
 // the same pale middle.
 import { CROPS, RIPE, cropBaseOf } from './crops.js';
+import { GIANTS } from './fish.js';
 import { blockColour } from './palette.js';
 import { WILD_BLOCKS, WILD_PLANTS, isWildPlant } from './wildLand.js';
 import { FRUIT_PLANTS_BY_KIND, PLANT_BLOCKS, LEGACY_PLANT_BLOCKS, POT_BLOCK } from './fruitPlants.js';
@@ -1148,6 +1149,9 @@ BLOCKS.push(
 export const SPYGLASS = 735;
 quad(SPYGLASS, { name: 'Spyglass', glyph: 'spyglass', color: 0xc79a45, shape: 'spyglass', material: 'wood', unlock: null });
 export const isSpyglass = (id) => id >= SPYGLASS && id < SPYGLASS + 4;
+// FISH-2: the giants on the wall (world/trophyShapes.js), 789 to 816.
+export const TROPHY = 789;
+GIANTS.forEach((g, i) => quad(TROPHY + i * 4, { name: `${g.name}, mounted`, glyph: 'fish', color: g.colours.B, shape: g.trophy, material: 'wood', panel: true, unlock: null }));
 quad(CURL, { name: 'Curled Trim', glyph: 'planks', color: 0xa0784e, shape: 'curl', material: 'wood', facesYou: true, unlock: null });
 
 // The compost bin is a small crafting station for turning spare leaves and

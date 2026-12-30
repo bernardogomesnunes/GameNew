@@ -47,6 +47,7 @@ import { inPast } from '../world/past.js';
 import { skyGroupAt } from '../world/skyPlains.js';
 import { isTurnstileEnabled, mountTurnstile } from '../net/turnstile.js';
 import { reportsOn, setReports } from '../net/reports.js';
+import { renderFishBook } from './fishBook.js';
 import { inFuture } from '../world/future.js';
 import { DIFFICULTIES } from '../config/difficulty.js';
 /** How far the map reaches in the Past or the Future, where it is read off loaded blocks. */
@@ -61,6 +62,8 @@ const ERA_MAP_RADIUS = 150;
 const TOOL_HOTBAR_NOTES = {
   bucket: 'Break to scoop water',
   fishing_rod: 'Tap water to cast',
+  long_rod: 'Tap water to cast',
+  bone_meal: 'Place on a crop to feed it',
   bucket_water: 'Place to pour it out',
   apple: 'Break to eat',
   vegetables: 'Break to eat',
@@ -89,6 +92,8 @@ const PLACE_ONLY = new Set(['Turn', 'Let go', 'Throw']);
 const TOOL_ACTION_LABELS = {
   bucket: ['Fill', 'Place'],
   fishing_rod: ['Cast', 'Cast'],
+  long_rod: ['Cast', 'Cast'],
+  bone_meal: ['Break', 'Feed'],
   bucket_water: ['Break', 'Empty'],
   apple: ['Eat', 'Throw'],
   vegetables: ['Eat', 'Throw'],
@@ -353,12 +358,14 @@ export class UIManager {
             <button class="tab-btn" data-tab="tab-challenges">Today</button>
             <button class="tab-btn" data-tab="tab-lore" id="lore-tab">Lore</button>
             <button class="tab-btn" data-tab="tab-book" id="book-tab">Book</button>
+            <button class="tab-btn" data-tab="tab-fish" id="fish-tab">Fish</button>
           </div>
           <div class="tab-panel" id="tab-achievements"><div id="ach-grid"></div></div>
           <div class="tab-panel" id="tab-quests" hidden><div id="quest-list"></div></div>
           <div class="tab-panel" id="tab-challenges" hidden><div id="challenge-list"></div></div>
           <div class="tab-panel" id="tab-lore" hidden><div id="lore-list"></div></div>
-          <div class="tab-panel" id="tab-book" hidden><div id="book-list"></div></div>`,
+          <div class="tab-panel" id="tab-book" hidden><div id="book-list"></div></div>
+          <div class="tab-panel" id="tab-fish" hidden><div id="fish-list"></div></div>`,
         'panel-menu': `
           <div id="menu-index"></div>
 
@@ -2185,6 +2192,7 @@ export class UIManager {
     }).join('');
     this.renderLore();
     this.renderBook();
+    renderFishBook(this.q('#fish-tab'), this.q('#fish-list'), this.game.duilt);
     this.renderQuests();
   }
 

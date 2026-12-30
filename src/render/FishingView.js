@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { FISH_SHAPES } from '../config/fish.js';
+import { FISH_SHAPES, RODS } from '../config/fish.js';
 import { heldGeometryFor } from './heldModel.js';
 
 /**
@@ -219,8 +219,8 @@ export class FishingView {
 
 /** The rod in your hand bends: `k` 0 to 1 pulls its tip down and `side` pulls it across. */
 export function bendRod(hand, k, side = 0) {
-  if (hand?.key !== 'fishing_rod') return;
-  const rest = heldGeometryFor({ itemId: 'fishing_rod' });
+  if (!RODS[hand?.key]) return;
+  const rest = heldGeometryFor({ itemId: hand.key });
   if (!hand.rodBend || hand.rodBend.rest !== rest) hand.rodBend = { rest, geometry: rest.clone() };
   const now = hand.rodBend.geometry;
   hand.item.geometry = now;
@@ -238,7 +238,7 @@ export const ROD_TIP = { x: -0.02, y: 2.25, z: 0 };
 
 /** Where the rod's tip is in the world, into `out`; false when your hand is not on screen. */
 export function rodTip(hand, out) {
-  if (!hand?.group.visible || hand.key !== 'fishing_rod') return false;
+  if (!hand?.group.visible || !RODS[hand.key]) return false;
   const t = hand.rodBend?.tip ?? ROD_TIP;
   hand.item.updateWorldMatrix(true, false);
   hand.item.localToWorld(out.set(t.x, t.y, t.z));

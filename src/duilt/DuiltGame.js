@@ -2923,6 +2923,20 @@ export class DuiltGame {
     return { ok: true };
   }
 
+  /** FISH-2: one Bone Meal on what grows at (x, y, z): { ok, body, changes } or a reason. A tree or a plant shows it at the game's next look at them. */
+  feedBones(world, x, y, z) {
+    const today = this.days, crop = this.crops.planted.get(`${x},${y},${z}`), tree = this.saplings.get(x, y, z);
+    const base = this.fruitPlants.baseOf(world, x, y, z), plant = base && this.fruitPlants.get(base.x, base.y, base.z);
+    if (!crop && !tree && !plant) return null;
+    if (crop && Crops.stageAt(crop.at, Date.now()) >= RIPE) return { ok: false, reason: 'That crop is already ripe.' };
+    if (plant && this.fruitPlants.ripeOn(plant, today)) return { ok: false, reason: 'It has fruit on it already.' };
+    if (!this.inventory.endless && !this.inventory.remove('bone_meal', 1)) return { ok: false, reason: 'You have no Bone Meal.' };
+    if (crop) { this.crops.compost(x, y, z); return { ok: true, body: 'The crop is a stage further on', changes: this.crops.grow(world) }; }
+    if (tree) { tree.at -= 1; return { ok: true, body: 'The young tree is a day further on', changes: [] }; }
+    plant.at -= 1; if (plant.pickedAt != null) plant.pickedAt -= 1;
+    return { ok: true, body: 'The plant is a day further on', changes: [] };
+  }
+
   /** Add one compost to a farm, advancing each of its growing crops a stage. */
   compostFarm(s) {
     if (!s?.valid || !STRUCTURES_BY_ID.get(s.type)?.fromCrops) return { ok: false, reason: 'That is not a working farm.' };

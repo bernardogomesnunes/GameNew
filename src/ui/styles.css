@@ -2990,6 +2990,16 @@ body.touch #ctl-pad { display: flex; }
   .fish-bar .counter-actions button { min-height: 44px; }
 }
 
+/* FISH-2: the fish book. */
+.fish-give { display: inline-flex; align-items: center; gap: 2px; font-weight: 700; }
+.fish-page { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
+.fish-page button { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; min-height: 76px; padding: 6px 4px; background: rgba(0,0,0,0.06); border: 1px solid transparent; font-size: 12px; line-height: 1.15; color: var(--px-text, #2b1d12); cursor: pointer; }
+.fish-page button.have { background: rgba(232, 194, 74, 0.18); border-color: rgba(232, 194, 74, 0.5); }
+.fish-page img { image-rendering: pixelated; max-width: 84px; height: auto; }
+.fish-page button:not(.have) img { filter: brightness(0); opacity: 0.45; }
+.fish-page:has(.giant) { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.fish-page .giant img { max-width: 150px; }
+
 /* PAST-2: Slow Time, a cold edge round the picture while it lasts. */
 body.slow-time #game-canvas-root::after { content: ''; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 90px 18px rgba(70, 110, 255, 0.5); }
 

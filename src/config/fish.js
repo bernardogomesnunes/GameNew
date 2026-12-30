@@ -83,7 +83,80 @@ export const FISH_SHAPES = {
     '....ff...ff.ff...',
     '....f....f..f....',
   ],
+  // FISH-2: the giants, twice as finely drawn as the rest.
+  pike: [
+    '...............fff......',
+    'f...........ffffff......',
+    'ff..BBBBBBBBBBBBBB......',
+    '.ffBBSBBBSBBBSBBBBBBB...',
+    '.fffSBBBSBBBSBBBBEBBBBB.',
+    '.fffMMSMMMSMMMSMMMMMMMMM',
+    '.ffLLLLLLLLLLLLLLMMM....',
+    'ff...LLLLLLLLLLLLLLLLLL.',
+    'f.......ff....ff........',
+    '........f......f........',
+  ],
+  barrel: [
+    '.......ffffffffff.....',
+    '......ffffffffff......',
+    '....BBBBBBBBBBBB......',
+    'f..BBBSBBSBBSBBBBB....',
+    'ffBBSBBSBBSBBSBBBBB...',
+    'fffBBSBBSBBSBBSBBEBB..',
+    'fffMSMMSMMSMMSMMMMMMM.',
+    'fffMMSMMSMMSMMSMMMMMM.',
+    'ffMMMMMMMMMMMMMMMMMff.',
+    'f..LLLLLLLLLLLLLLL..f.',
+    '....LLLLLLLLLLLLL.....',
+    '......fff....ff.......',
+    '.......f......f.......',
+  ],
+  crowned: [
+    '................G.G.G..',
+    '........fff.....GGGGG..',
+    'f......ffff...BBBBBBB..',
+    'ff..BBBBBBBBBBBBBBBBBB.',
+    '.ffBBSBBBSBBBSBBBBBEBBB',
+    '.fffSBBBSBBBSBBBMMMMMMM',
+    '.fffMMSMMMSMMMSMMMMMM..',
+    '.ffMMMMMMMMMMMMMMMMMMMf',
+    'ff..LLLLLLLLLLLLLLLLff.',
+    'f......ff.....ff.......',
+    '........f......f.......',
+  ],
+  tunny: [
+    '..........ff..........',
+    'f.........fff...f.....',
+    'ff......BBBBBBBBB.....',
+    '.f..fBBBBBBBBBBBBBB...',
+    '.ff.BBBBBBBBBBBBBEBBB.',
+    '..ffSBSBSBSBMMMMMMMMMM',
+    '.ff.MMMMMMMMMMMMMMMMM.',
+    '.f..fLLLLLLLLLLLLLL...',
+    'ff......LLLLLLLLL.....',
+    'f.........fff...f.....',
+    '..........ff..........',
+  ],
+  storm: [
+    '...........f............',
+    '..........fff...........',
+    'f........ffff...........',
+    'ff......BBBBBBBB........',
+    '.ff..BBBBSBBBSBBBBBB....',
+    '.fffBBBSBBBSBBBSBBBEBBB.',
+    '..ffBBBBSBBBSBBBBBBBBBBB',
+    '.fffMMMMMMMMMMMMMMMMMM..',
+    '.ff..LLLLLLLLLLLLLLLLL..',
+    'ff......ffLLLLLLff......',
+    'f......fff.....fff......',
+    '.......f.......f........',
+  ],
 };
+
+/** The rods: `line` is how much more its line takes, `cast` how many blocks it throws. */
+export const RODS = { fishing_rod: { line: 1, cast: 13 }, long_rod: { line: 1.3, cast: 19 } };
+/** A Bone Hook in your bag: fish come this much sooner, and giants take nothing else. */
+export const HOOK_BITE = 1.4;
 
 /**
  * The kinds.
@@ -127,7 +200,46 @@ export const FISH = [
     shape: 'lobed', colours: { B: 0x34486a, M: 0x5a7298, L: 0xa8b4bc, S: 0xd8d2b0, F: 0x4a5a80, E: 0xd8b84a }, says: 'It has not changed its mind in a hundred million years.' },
 ];
 
-export const FISH_BY_ID = new Map(FISH.map((f) => [f.id, f]));
+/**
+ * FISH-2: the giants, one to a country. A Bone Hook is what they take. The
+ * more you catch in their waters the likelier one comes, and the 25th cast is
+ * certain (giantChance). Each gives a trophy to hang on a wall.
+ */
+export const GIANTS = [
+  { id: 'duke_pike', name: 'The Duke', where: ['meadow', 'forest', 'marsh'], kg: [24, 48], long: [1.9, 2.4], fight: 'giant_runner', power: 1.15, tire: 11,
+    shape: 'pike', colours: { B: 0x3f5a2e, M: 0x86985a, L: 0xe4dcae, S: 0xc8c06a, F: 0xb0562e, E: 0xf0c23a }, says: 'A pike as old as the first mill. Ducks take the long way round.' },
+  { id: 'old_barrel', name: 'Old Barrel', where: ['golden'], kg: [40, 85], long: [1.8, 2.3], fight: 'giant_sulker', power: 1.1, tire: 13,
+    shape: 'barrel', colours: { B: 0x7a4a26, M: 0xc48a44, L: 0xf0d090, S: 0xe0a850, F: 0x8a3e22, E: 0x1d1a16 }, says: 'Round as a barrel and just as hard to move.' },
+  { id: 'grey_duchess', name: 'The Grey Duchess', where: ['misty', 'high'], kg: [18, 36], long: [1.8, 2.3], fight: 'giant_leaper', power: 1.1, tire: 10,
+    shape: 'crowned', colours: { B: 0x4a5a68, M: 0xa8b8c0, L: 0xf0f2ea, S: 0x7a3a5a, F: 0x6a4a6a, E: 0x1d1a16, G: 0xd8dce4 }, says: 'She is seen in fog, once in a generation, and never says why she came.' },
+  { id: 'weir_king', name: 'King of the Weir', where: ['green'], kg: [22, 45], long: [1.9, 2.4], fight: 'giant_leaper', power: 1.15, tire: 11,
+    shape: 'crowned', colours: { B: 0x3a5a3a, M: 0xd0785a, L: 0xf4d8b0, S: 0x7a2e2a, F: 0x4a6a3a, E: 0x1d1a16, G: 0xe8c040 }, says: 'He climbed every waterfall in the Terraces, and kept the crown.' },
+  { id: 'red_tunny', name: 'The Red Tunny', where: ['ochre'], kg: [90, 210], long: [2.1, 2.7], fight: 'giant_runner', power: 1.25, tire: 12,
+    shape: 'tunny', colours: { B: 0x2a3a5a, M: 0xb8c4cc, L: 0xe6ddd2, S: 0xc0402e, F: 0xe8b83a, E: 0x1d1a16 }, says: 'It crosses the sea to eat sardines off this one coast.' },
+  { id: 'stormback', name: 'Stormback', where: ['sea'], kg: [150, 380], long: [2.3, 3], fight: 'giant_diver', power: 1.25, tire: 13,
+    shape: 'storm', colours: { B: 0x2e3e56, M: 0x7a90a8, L: 0xe8eef2, S: 0xf0e070, F: 0x24324a, E: 0xf0e070 }, says: 'The marks on its back are lightning. It was there each time.' },
+  { id: 'blind_king', name: 'The Blind King', where: ['cave'], kg: [35, 80], long: [1.8, 2.4], fight: 'giant_diver', power: 1.15, tire: 12,
+    shape: 'crowned', colours: { B: 0xd8d0c8, M: 0xf0e8e0, L: 0xfaf6f2, S: 0xe0a0a8, F: 0xc8a0b0, E: 0xe8e0d8, G: 0x7ae0d0 }, says: 'He rules a lake he has never seen. His crown is for you to find him by.' },
+].map((g) => ({ ...g, giant: true, share: 0, trophy: `trophy_${g.id}` }));
+
+/** The giant of a water, or null: the Past keeps none. */
+export const giantOf = (water) => GIANTS.find((g) => g.where.includes(water)) ?? null;
+/** How likely it comes to a Bone Hook after `n` catches in its waters since the last time. */
+export const giantChance = (n) => Math.min(1, 0.01 + (n / 25) ** 2);
+
+/** Every kind, giants last. */
+export const ALL_FISH = [...FISH, ...GIANTS];
+
+/** What the fish book pays, by how many kinds are in it. */
+export const FISH_REWARDS = [
+  { at: 3, coins: 40 },
+  { at: 7, coins: 120 },
+  { at: 11, coins: 200, item: ['amethyst', 2] },
+  { at: 15, coins: 400, item: ['diamond', 1] },
+  { at: 22, coins: 1500 },
+];
+
+export const FISH_BY_ID = new Map(ALL_FISH.map((f) => [f.id, f]));
 
 /** Every water a fish can live in, as the fish book names it. */
 export const WATERS = {
@@ -174,6 +286,12 @@ export function sizeOf(fish, rand = Math.random) {
 
 /** Raw fish it gives in the kitchen. */
 export function meatOf(kg) { return kg < 0.6 ? 1 : kg < 4 ? 2 : kg < 20 ? 3 : 5; }
+
+/** Everything it gives: [item, how many]. */
+export function givesOf(fish, kg) {
+  const big = kg < 0.6 ? 0 : kg < 4 ? 1 : kg < 20 ? 2 : 4;
+  return [['raw_fish', meatOf(kg)], ['fish_bone', 1 + big], ['fish_scale', 1 + big], ...(fish.trophy ? [[fish.trophy, 1]] : [])];
+}
 
 /** "0.35 kg", "12 kg". */
 export function kgText(kg) { return `${kg < 1 ? kg.toFixed(2) : kg < 10 ? kg.toFixed(1) : Math.round(kg)} kg`; }

@@ -1,3 +1,4 @@
+import { GIANTS } from './fish.js';
 import { ITEMS } from './items.js';
 import { CROPS } from './crops.js';
 import { ALL_POTIONS } from './potions.js';
@@ -180,6 +181,32 @@ export const ITEM_MODELS = {
     box(0.8, 0.44, 0.48, 0.83, 0.86, 0.51, 0xf4f0e2), box(0.75, 0.36, 0.43, 0.88, 0.44, 0.56, 0xf4f0e2), box(0.75, 0.28, 0.43, 0.88, 0.36, 0.56, 0xd2402c),
     box(0.8, 0.1, 0.48, 0.83, 0.28, 0.51, 0xb9bec6), box(0.72, 0.07, 0.48, 0.83, 0.1, 0.51, 0xb9bec6),
   ],
+  long_rod: [
+    ...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => box(0.04 + i * 0.105, i * 0.115, 0.44, 0.17 + i * 0.1, i * 0.115 + 0.135, 0.54, i < 2 ? 0x2f4a4a : i % 2 ? 0x5c4870 : 0x4a3a5a)),
+    box(0.26, 0.08, 0.42, 0.4, 0.22, 0.58, 0x8fe3ee),
+    box(0.83, 0.3, 0.48, 0.86, 0.88, 0.51, 0xf4f0e2), box(0.76, 0.04, 0.48, 0.86, 0.07, 0.51, 0xf0ead8), box(0.83, 0.04, 0.48, 0.86, 0.3, 0.51, 0xf0ead8), box(0.76, 0.07, 0.48, 0.79, 0.14, 0.51, 0xf0ead8),
+  ],
+  fish_bone: [
+    box(0.2, 0.42, 0.46, 0.82, 0.5, 0.54, 0xf0ead8), box(0.78, 0.34, 0.42, 0.96, 0.58, 0.58, 0xf6f1e2), box(0.9, 0.46, 0.4, 0.93, 0.52, 0.6, 0x5a5448),
+    ...[0.3, 0.44, 0.58, 0.7].map((x, i) => box(x, 0.28 - i * 0.03, 0.47, x + 0.05, 0.64 + i * 0.03, 0.53, 0xe2dac4)),
+    box(0.08, 0.5, 0.46, 0.22, 0.62, 0.54, 0xe2dac4), box(0.08, 0.3, 0.46, 0.22, 0.42, 0.54, 0xe2dac4),
+  ],
+  fish_scale: [
+    box(0.3, 0.06, 0.46, 0.7, 0.2, 0.54, 0x6aa8b8), box(0.2, 0.2, 0.45, 0.8, 0.5, 0.55, 0x9fd0d8), box(0.26, 0.5, 0.45, 0.74, 0.74, 0.55, 0xc4e8ea), box(0.36, 0.74, 0.46, 0.64, 0.86, 0.54, 0xe4f6f4),
+    box(0.34, 0.3, 0.55, 0.42, 0.62, 0.57, 0xe4f6f4), box(0.58, 0.24, 0.55, 0.64, 0.5, 0.57, 0x6aa8b8),
+  ],
+  fish_glue: [
+    ...stack([[0.24, 0.24, 0, 0.4, 0xd89c3a], [0.2, 0.2, 0.4, 0.52, 0xe8c070], [0.24, 0.24, 0.52, 0.6, 0x7a5232]]),
+    box(0.46, 0.6, 0.46, 0.54, 0.98, 0.54, 0x8a6440), box(0.72, 0.18, 0.44, 0.78, 0.36, 0.56, 0xe8c070),
+  ],
+  bone_meal: [
+    ...stack([[0.24, 0.24, 0, 0.36, 0x9a7a52], [0.2, 0.2, 0.36, 0.46, 0xc9b38a], [0.18, 0.18, 0.46, 0.56, 0xf4efe0], [0.1, 0.1, 0.56, 0.64, 0xffffff]]),
+    box(0.78, 0, 0.6, 0.94, 0.05, 0.76, 0xf4efe0),
+  ],
+  bone_hook: [
+    box(0.56, 0.24, 0.45, 0.66, 0.86, 0.55, 0xf0ead8), box(0.34, 0.12, 0.45, 0.66, 0.24, 0.55, 0xf6f1e2), box(0.3, 0.2, 0.45, 0.4, 0.44, 0.55, 0xf0ead8), box(0.4, 0.34, 0.46, 0.48, 0.42, 0.54, 0xe2dac4),
+    box(0.5, 0.82, 0.43, 0.72, 0.96, 0.57, 0xc9b38a), box(0.59, 0.96, 0.48, 0.63, 1, 0.52, 0xf4f0e2),
+  ],
   raw_fish: fishModel([0x4a6a72, 0x9fb8b4, 0xe6ecdf]),
   cooked_fish: fishModel([0x6b3f22, 0xc98a4e, 0xe8c48a]),
   egg: stack([
@@ -278,6 +305,9 @@ export function painted(boxes) {
   ITEM_MODELS.iron_bed = painted([...part('iron_bed_head', 0, 'minZ', 'maxZ'), ...part('iron_bed', 1, 'minZ', 'maxZ')]);
   ITEM_MODELS.brass_door = painted([...part('brass_door', 0, 'minY', 'maxY'), ...part('brass_door_top', 1, 'minY', 'maxY')].filter((b) => b.maxZ > 0.4).map(slim));
 }
+
+// FISH-2: a trophy is wider than its cell on the wall; in the bag it is drawn to fit, and turned to you.
+for (const g of GIANTS) ITEM_MODELS[g.trophy] = painted(boxesFor(g.trophy).map((b) => ({ ...b, minX: 0.5 + (b.minX - 0.5) * 0.58, maxX: 0.5 + (b.maxX - 0.5) * 0.58, minY: 0.5 + (b.minY - 0.5) * 0.58, maxY: 0.5 + (b.maxY - 0.5) * 0.58, minZ: 0.4 + b.minZ, maxZ: 0.4 + b.maxZ })));
 
 // WIZ-10: spore packets, a mushroom cap on the front in the kind's colour.
 for (const [k, cap] of [['red', 0xd2484f], ['lilac', 0xa178d0], ['pale', 0xe6d6b8]]) {
