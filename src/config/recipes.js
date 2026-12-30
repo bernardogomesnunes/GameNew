@@ -927,6 +927,9 @@ export const RECIPES = [
     batch: 8,
     blurb: 'Two iron rails on wooden sleepers. Lay them in a line; they turn corners and climb a step on their own.',
   },
+  // AGE-6: the fair's tents.
+  { id: 'tent_red', name: 'Red Tent Cloth', station: 'workshop', age: 6, inputs: { wool: 2, brick: 1 }, output: { id: 'tent_red', count: 6 }, batch: 6, blurb: 'Red and cream stripes for the tents of a Fairground.' },
+  { id: 'tent_blue', name: 'Blue Tent Cloth', station: 'workshop', age: 6, inputs: { wool: 2, glass: 1 }, output: { id: 'tent_blue', count: 6 }, batch: 6, blurb: 'Blue and cream stripes for the tents of a Fairground.' },
   {
     id: 'winch',
     name: 'Winch',

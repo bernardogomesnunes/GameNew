@@ -217,6 +217,7 @@ function paint(recipe, spec, salt) {
   if (recipe.bark) (recipe.birch ? birch : bark)(c, recipe, salt, depth);
   if (recipe.rings) rings(c, recipe, salt, depth);
   if (recipe.beams) beams(c, recipe, salt);
+  if (recipe.stripes) stripes(c, recipe, salt, depth);
   // Calçada (playtest, P9): little stones in mortar, every one a shade of its own.
   if (recipe.setts) {
     setts(c, recipe, salt, depth);
@@ -515,6 +516,16 @@ function rings(c, recipe, salt, depth) {
     const off = Math.abs(Math.sin(a - crackAngle)) * Math.hypot(x - mid, y - mid);
     if (off < 0.6 && Math.cos(a - crackAngle) > 0 && d < n * 0.38) f *= 1 - depth * 1.4;
     shade(c, x, y, f);
+  });
+}
+
+/** Tent cloth (AGE-6): upright stripes, dyed and plain in turn, a fine weave in both and a darker thread down each seam. */
+function stripes(c, recipe, salt, depth) {
+  const w = recipe.stripes;
+  each((x, y, px, py) => {
+    const dyed = Math.floor(x / w) % 2 === 0, seam = x % w === 0 || x % w === w - 1;
+    setTint(c, x, y, dyed ? recipe.dye : recipe.plain);
+    shade(c, x, y, (1 + ((x + y) % 2 ? depth * 0.35 : -depth * 0.35)) * (seam ? 1 - depth : 1) * (0.96 + vnoise(px, py, 4, 4, salt) * 0.08));
   });
 }
 

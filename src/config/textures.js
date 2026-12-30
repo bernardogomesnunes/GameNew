@@ -49,6 +49,7 @@
  *   plate     a metal block: bevelled plate with a brushed face and a sheen
  *   band      gold trim: rails top and bottom, a groove and studs between
  *   beams     timber framing: dark beams N pixels wide round the edge and across
+ *   stripes   cloth in upright stripes this many pixels wide, `dye` and `plain` in turn
  *   setts     calçada: little stones about N pixels across, `joint` between them
  *   wave      a band of dark setts swinging across the tile, the calçada's wave
  *   facets    obsidian, amethyst: glassy fractured faces with a `sheen` on them
@@ -268,6 +269,9 @@ export const BLOCK_TEXTURES = {
   'Rust Spring Stone':   { clods: 8, stones: 3, depth: 0.24, mottle: 0.07, hue: 0.2, bump: 0.25, lean: 1 },
   'Glowing Gills':       { strips: 1, dashes: 30, marks: 10, flecks: [[1.08, 1.04, 1], [0.86, 0.94, 0.95]], depth: 0.3, bump: 0.3 },
   'Glowing Gills Heart': { strips: 1, dashes: 30, marks: 10, flecks: [[1.08, 1.04, 1], [0.86, 0.94, 0.95]], depth: 0.3, bump: 0.3 },
+  // AGE-6: the fair's tents: woven stripes, eight pixels each, a darker thread at each seam.
+  'Red Tent Cloth':  { stripes: 8, dye: [0.93, 0.44, 0.4], plain: [1.1, 1.6, 1.62], depth: 0.1, speck: 0.03, bump: 0.12 },
+  'Blue Tent Cloth': { stripes: 8, dye: [0.42, 0.72, 1.0], plain: [1.58, 1.32, 1.06], depth: 0.1, speck: 0.03, bump: 0.12 },
   'Dark Moss':     { clumps: 18, marks: 24, flecks: [[1.12, 1.1, 0.8], [0.8, 0.92, 0.9]], depth: 0.36, mottle: 0.14, speck: 0.06 },
 };
 

@@ -15,7 +15,7 @@ export const KEEP_DAYS = {
   hunters_stew: 4, forest_broth: 4,
   carrot_stew: 4, potato_stew: 4, cabbage_stew: 4, pepper_stew: 4, zucchini_stew: 4, broccoli_stew: 4,
   pepper: 5, mushroom_dumplings: 5,
-  apple: 6, vegetables: 6, cabbage: 6, egg: 6,
+  apple: 6, candy_apple: 7, vegetables: 6, cabbage: 6, egg: 6,
   potato: 7, acorn: 7,
 };
 
