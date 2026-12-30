@@ -1,26 +1,9 @@
 import { escapeHtml } from './html.js';
-import { FISH_SHAPES, kgText } from '../config/fish.js';
+import { kgText } from '../config/fish.js';
 import { GOOD } from '../duilt/Fishing.js';
 
 /** A press shorter than this, that did not slide, is a tap. */
 const TAP_MS = 260, SLIDE = 12;
-
-const pictures = new Map();
-/** A kind as a small picture, one letter of its drawing to a pixel. */
-export function fishPicture(fish) {
-  if (pictures.has(fish.id)) return pictures.get(fish.id);
-  const rows = FISH_SHAPES[fish.shape], c = document.createElement('canvas');
-  c.width = Math.max(...rows.map((r) => r.length)); c.height = rows.length;
-  const g = c.getContext('2d');
-  rows.forEach((row, y) => [...row].forEach((ch, x) => {
-    if (ch === '.') return;
-    g.fillStyle = `#${(fish.colours[ch === 'f' ? 'F' : ch] ?? 0x888888).toString(16).padStart(6, '0')}`;
-    g.fillRect(x, y, 1, 1);
-  }));
-  const out = { src: c.toDataURL(), w: c.width, h: c.height };
-  pictures.set(fish.id, out);
-  return out;
-}
 
 /**
  * FISH-1: the bar while you fish. A press anywhere on the picture is your hand
@@ -68,6 +51,7 @@ export class FishBar {
 
   put(kind, html) {
     this.el.hidden = false;
+    this.el.parentElement?.classList.add('fishing');
     this.el.dataset.kind = kind;
     this.el.innerHTML = html;
     this.say = this.el.querySelector('[data-say]');
@@ -84,10 +68,10 @@ export class FishBar {
 
   fight(name) {
     this.on = true;
-    this.put('fight', `<p class="counter-say" data-say></p>
+    this.put('fight', `<div class="fish-rows"><p class="counter-say" data-say></p>
       <div class="tug-row"><span>${escapeHtml(name)}</span><div class="fish-meter" data-tired><i></i></div></div>
-      <div class="tug-row"><span>Line</span><div class="fish-meter" data-tension><b style="left:${GOOD[0] * 100}%;right:${100 - GOOD[1] * 100}%"></b><i></i></div></div>
-      <div class="counter-actions"><button class="primary" data-reel>Hold to reel</button></div>`);
+      <div class="tug-row"><span>Line</span><div class="fish-meter" data-tension><b style="left:${GOOD[0] * 100}%;right:${100 - GOOD[1] * 100}%"></b><i></i></div></div></div>
+      <button class="primary" data-reel>Hold to reel</button>`);
     this.tired = this.el.querySelector('[data-tired] i');
     this.tension = this.el.querySelector('[data-tension] i');
   }
@@ -105,19 +89,17 @@ export class FishBar {
   /** The fish in your hand. */
   caught(fish, { kg, first, best, meat }) {
     this.on = false;
-    const p = fishPicture(fish), wide = Math.min(8, Math.floor(150 / p.w));
-    this.put('caught', `<div class="fish-card"><img src="${p.src}" width="${p.w * wide}" height="${p.h * wide}" alt="">
-        <div><h3>${escapeHtml(fish.name)}</h3><p>${escapeHtml(fish.says)}</p></div></div>
-      <p class="fish-facts"><b>${kgText(kg)}</b>${first ? '<em>New kind</em>' : best ? '<em>Your heaviest</em>' : ''}<span>${meat} Raw Fish</span></p>
-      <div class="counter-actions"><button class="secondary" data-stop>Put the rod down</button><button class="primary" data-again>Cast again</button></div>`);
+    this.put('caught', `<div class="fish-card"><h3>${escapeHtml(fish.name)}</h3><b>${kgText(kg)}</b>${first ? '<em>New kind</em>' : best ? '<em>Your heaviest</em>' : ''}<span>+${meat} Raw Fish</span></div>
+      <p class="fish-says">${escapeHtml(fish.says)}</p>
+      <div class="counter-actions"><button class="secondary" data-stop>Done</button><button class="primary" data-again>Cast again</button></div>`);
   }
 
   lost(text) {
     this.on = false;
     this.put('lost', `<p class="counter-say" data-say></p>
-      <div class="counter-actions"><button class="secondary" data-stop>Put the rod down</button><button class="primary" data-again>Cast again</button></div>`);
+      <div class="counter-actions"><button class="secondary" data-stop>Done</button><button class="primary" data-again>Cast again</button></div>`);
     this.tell(text);
   }
 
-  hide() { this.on = false; this.el.hidden = true; }
+  hide() { this.on = false; this.el.hidden = true; this.el.parentElement?.classList.remove('fishing'); }
 }

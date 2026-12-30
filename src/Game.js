@@ -1959,7 +1959,7 @@ export class Game {
       : this.selectedItemId ? { itemId: this.selectedItemId } : { blockId: this.selectedBlockId };
     const third = this.player.view !== 'first';
     this.avatarView.update(dt, this.player, { look: this.controls.look, worn: this.duilt?.worn ?? {}, held: this.sleeping ? {} : held, visible: playing && third, ghost: !!this.duilt?.boosted('p_invis'), draw: this.drawing ? this.drawPower() : 0, ...this.fightPose(), lie: this.sleeping ? { x: this.sleeping.centre.x, y: this.sleeping.centre.y, z: this.sleeping.centre.z, dir: this.sleeping.dir, amount: this.sleeping.lie } : null });
-    this.handView.update(dt, this.player, { look: this.controls.look, held, visible: playing && !third && !this.manning && !this.glass, draw: this.drawing ? this.drawPower() : 0, ...this.fightPose(), offhand: this.duilt?.worn?.offhand?.id ?? null });
+    this.handView.update(dt, this.player, { look: this.controls.look, held, visible: playing && !third && !this.manning && !this.glass && !this.fisher?.shown?.fish, draw: this.drawing ? this.drawPower() : 0, ...this.fightPose(), offhand: this.duilt?.worn?.offhand?.id ?? null });
     // The flying machine went with it: you come down on its wings.
     if (this.player.flying && !this.player.canFly()) {
       this.player.flying = false;
@@ -5028,6 +5028,7 @@ export class Game {
     if (this.kingTarget(hit) || this.hermitTarget(hit)) return { label: 'Talk', icon: 'person', run: place };
     if (this.traderTarget(hit)) return { label: 'Trade', icon: 'bag', run: place };
     if (this.selectedItemId === 'rope' && !this.led && !(hit && swings(hit.block)) && this.ropeTarget()) return { label: 'Rope', icon: 'place', run: place };
+    if (this.selectedItemId === 'fishing_rod' && !this.fishing) return { label: 'Cast', icon: 'place', run: () => this.useRod() };
     const horse = this.horseTarget(hit);
     if (horse?.owned) return { label: horse.cart ? 'Open' : 'Ride', icon: 'up', run: place };
     if (this.drillTarget(hit)) return { label: 'Open', icon: 'place', run: place }; // UNDER-7
@@ -5094,7 +5095,7 @@ export class Game {
     }
 
     // PAST-1: the tug has its own bar to say what to do.
-    if (this.tug || this.fishing) { this.hoverBox.visible = false; return void this.ui?.setBuildingHint(null); }
+    if (this.tug || this.fishing || this.fisher?.shown) { this.hoverBox.visible = false; return void this.ui?.setBuildingHint(null); }
 
     if (this.selectedItemId === 'storage_remote' && !this.armed) {
       this.hoverBox.visible = false;

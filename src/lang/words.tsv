@@ -6091,3 +6091,92 @@ There's a pool to the {dir} with every colour round it. My knees never felt bett
 The ground to the {dir} shakes, and then a river goes straight up into the sky. I saw it.	O chão a {dir} treme, e depois um rio sobe a direito para o céu. Eu vi.	El suelo al {dir} tiembla, y luego un río sube derecho al cielo. Yo lo vi.	config/wanderers.js
 Mushrooms as tall as houses, to the {dir}. The red ones throw you off.	Cogumelos da altura de casas, a {dir}. Os vermelhos atiram-te ao ar.	Setas altas como casas, al {dir}. Las rojas te lanzan al aire.	config/wanderers.js
 Lights in the woods to the {dir} at night, green ones. Nobody lives there.	Luzes no bosque a {dir}, à noite, verdes. Ninguém lá vive.	Luces en el bosque al {dir}, de noche, verdes. Nadie vive allí.	config/wanderers.js
+Fishing Rod	Cana de Pesca	Caña de Pescar	config/items.js
+Planks, string and an iron hook, made at a Workbench	Tábuas, fio e um anzol de ferro, feita numa Bancada	Tablas, cuerda y un anzuelo de hierro, hecha en un Banco de trabajo	config/items.js
+Tap water to cast. Tap when the float goes under, then hold to reel	Toca na água para lançar. Toca quando a boia afundar e mantém premido para enrolar	Toca el agua para lanzar. Toca cuando se hunda el flotador y mantén pulsado para recoger	config/items.js
+Raw Fish	Peixe Cru	Pescado Crudo	config/items.js
+Caught with a Fishing Rod in any pond, river, lake or sea	Apanhado com uma Cana de Pesca em qualquer lagoa, rio, lago ou mar	Se pesca con una Caña de Pescar en cualquier estanque, río, lago o mar	config/items.js
+Grilled Fish	Peixe Grelhado	Pescado a la Brasa	config/items.js
+Raw fish cooked in a Cauldron	Peixe cru cozinhado num Caldeirão	Pescado crudo cocinado en un Caldero	config/items.js
+Fisherman's Stew	Caldeirada	Guiso de Pescador	config/items.js
+Raw fish, potato, pepper and carrot, simmered in a Cauldron	Peixe cru, batata, pimento e cenoura, cozidos em lume brando num Caldeirão	Pescado crudo, patata, pimiento y zanahoria, a fuego lento en un Caldero	config/items.js
+Jar of Raw Fish	Frasco de Peixe Cru	Frasco de Pescado Crudo	config (made of parts)
+Raw Fish kept in a Glass Jar: 4 portions, and it keeps 3 times longer. Eating a portion leaves the jar for you to refill	Peixe Cru num Frasco de Vidro: 4 doses, e dura 3 vezes mais. Quando comeres uma dose, o frasco fica para o encheres de novo	Pescado Crudo en un Frasco de Vidrio: 4 raciones, y dura 3 veces más. Al comer una ración, el frasco queda para que lo rellenes	config (made of parts)
+Jar of Grilled Fish	Frasco de Peixe Grelhado	Frasco de Pescado a la Brasa	config (made of parts)
+Grilled Fish kept in a Glass Jar: 4 portions, and it keeps 3 times longer. Eating a portion leaves the jar for you to refill	Peixe Grelhado num Frasco de Vidro: 4 doses, e dura 3 vezes mais. Quando comeres uma dose, o frasco fica para o encheres de novo	Pescado a la Brasa en un Frasco de Vidrio: 4 raciones, y dura 3 veces más. Al comer una ración, el frasco queda para que lo rellenes	config (made of parts)
+Jar of Fisherman's Stew	Frasco de Caldeirada	Frasco de Guiso de Pescador	config (made of parts)
+Fisherman's Stew kept in a Glass Jar: 4 portions, and it keeps 3 times longer. Eating a portion leaves the jar for you to refill	Caldeirada num Frasco de Vidro: 4 doses, e dura 3 vezes mais. Quando comeres uma dose, o frasco fica para o encheres de novo	Guiso de Pescador en un Frasco de Vidrio: 4 raciones, y dura 3 veces más. Al comer una ración, el frasco queda para que lo rellenes	config (made of parts)
+Tap water to cast. Tap when the float goes under, hold to reel, and let go when the fish runs.	Toca na água para lançar. Toca quando a boia afundar, mantém premido para enrolar e larga quando o peixe fugir.	Toca el agua para lanzar. Toca cuando se hunda el flotador, mantén pulsado para recoger y suelta cuando el pez huya.	config/recipes.js
+Raw fish cooked in the pot.	Peixe cru cozinhado na panela.	Pescado crudo cocinado en la olla.	config/recipes.js
+Fish, potato, pepper and carrot in one pot, the way the coast makes it.	Peixe, batata, pimento e cenoura numa só panela, como se faz na costa.	Pescado, patata, pimiento y zanahoria en una olla, como lo hacen en la costa.	config/recipes.js
+Brook Minnow	Vairão-de-Ribeiro	Piscardo de Arroyo	config/fish.js
+The first fish most people ever catch.	O primeiro peixe que quase toda a gente apanha.	El primer pez que casi todos pescan.	config/fish.js
+Meadow Perch	Perca do Prado	Perca del Prado	config/fish.js
+Striped like the reeds it hides in.	Às riscas, como os juncos onde se esconde.	A rayas, como los juncos donde se esconde.	config/fish.js
+Acorn Roach	Ruivaca das Bolotas	Bermejuela de Bellota	config/fish.js
+It waits under oaks for what falls in.	Espera debaixo dos carvalhos pelo que cai.	Espera bajo los robles lo que caiga.	config/fish.js
+Cork Carp	Carpa de Cortiça	Carpa de Corcho	config/fish.js
+Slow, heavy and patient, like the plains it lives in.	Lenta, pesada e paciente, como a planície onde vive.	Lenta, pesada y paciente, como la llanura donde vive.	config/fish.js
+Mist Trout	Truta da Névoa	Trucha de la Niebla	config/fish.js
+It jumps to see what is pulling.	Salta para ver quem está a puxar.	Salta para ver quién tira.	config/fish.js
+Vine Eel	Enguia das Vinhas	Anguila de las Viñas	config/fish.js
+It winds round roots the way vines wind round posts.	Enrola-se nas raízes como as vinhas nos esteios.	Se enrosca en las raíces como las vides en los postes.	config/fish.js
+Copper Sardine	Sardinha de Cobre	Sardina de Cobre	config/fish.js
+One of a thousand. The others saw everything.	Uma em mil. As outras viram tudo.	Una entre mil. Las demás lo vieron todo.	config/fish.js
+Frost Char	Truta da Geada	Trucha de Escarcha	config/fish.js
+Its belly is the only warm thing in the lake.	A barriga dela é a única coisa quente do lago.	Su vientre es lo único cálido del lago.	config/fish.js
+Mudwhisker	Bigodes-de-Lama	Bigotes de Barro	config/fish.js
+It lies on the bottom and lets go of nothing.	Fica no fundo e não larga nada.	Se queda en el fondo y no suelta nada.	config/fish.js
+Moonscale	Escama-de-Lua	Escama de Luna	config/fish.js
+It comes up when the moon is on the water.	Sobe quando a lua está na água.	Sube cuando la luna está en el agua.	config/fish.js
+Rain Dancer	Dançarino da Chuva	Bailarín de la Lluvia	config/fish.js
+Only rain brings it up. It thinks the drops are flies.	Só a chuva o faz subir. Julga que as gotas são moscas.	Solo la lluvia lo hace subir. Cree que las gotas son moscas.	config/fish.js
+Storm Mackerel	Cavala da Tempestade	Caballa de Tormenta	config/fish.js
+Fast, and always in a hurry to be somewhere else.	Rápida, e sempre com pressa de estar noutro sítio.	Rápida, y siempre con prisa por estar en otro sitio.	config/fish.js
+Lanternfish	Peixe-Lanterna	Pez Linterna	config/fish.js
+It carries its own lamp and still bumps into things.	Traz a sua própria luz e mesmo assim vai contra as coisas.	Lleva su propia luz y aun así choca con todo.	config/fish.js
+Glass Fish	Peixe de Vidro	Pez de Cristal	config/fish.js
+You can see its bones. It cannot see you.	Tu vês-lhe os ossos. Ele não te vê a ti.	Tú le ves los huesos. Él no te ve a ti.	config/fish.js
+Old Bonefin	Velho Barbatana-de-Osso	Viejo Aleta de Hueso	config/fish.js
+It has not changed its mind in a hundred million years.	Não muda de ideias há cem milhões de anos.	No cambia de idea desde hace cien millones de años.	config/fish.js
+Meadow ponds	Lagoas dos prados	Charcas de los prados	config/fish.js
+Forest streams	Ribeiros da floresta	Arroyos del bosque	config/fish.js
+Marshes	Pântanos	Pantanos	config/fish.js
+Mountain lakes	Lagos da montanha	Lagos de montaña	config/fish.js
+The Golden Plains	A Planície Dourada	La Llanura Dorada	config/fish.js
+The Misty Hills	Os Montes da Névoa	Los Montes de la Niebla	config/fish.js
+The Green Terraces	Os Socalcos Verdes	Las Terrazas Verdes	config/fish.js
+The Ochre Coast	A Costa Ocre	La Costa Ocre	config/fish.js
+The sea	O mar	El mar	config/fish.js
+The black lakes	Os lagos negros	Los lagos negros	config/fish.js
+No fish in here	Aqui não há peixe	Aquí no hay peces	game/GameFishing.js
+Fish live in ponds, rivers, lakes and the sea.	Os peixes vivem em lagoas, rios, lagos e no mar.	Los peces viven en charcas, ríos, lagos y el mar.	game/GameFishing.js
+No water there	Aí não há água	Ahí no hay agua	game/GameFishing.js
+Look at water within 13 blocks and tap.	Olha para água a menos de 13 blocos e toca.	Mira agua a menos de 13 bloques y toca.	game/GameFishing.js
+Out it goes	Lá vai ela	Allá va	game/GameFishing.js
+Too soon. It swam off, but another will come	Cedo demais. Fugiu, mas outro há de vir	Demasiado pronto. Se fue, pero vendrá otro	game/GameFishing.js
+The line snapped. The {0} got away	A linha partiu-se. Fugiu: {0}	El sedal se rompió. Se escapó: {0}	game/GameFishing.js
+The line went slack. The {0} shook the hook out	A linha ficou frouxa. Soltou-se do anzol: {0}	El sedal quedó flojo. Se soltó del anzuelo: {0}	game/GameFishing.js
+{0} Raw Fish went back in the water.	Voltaram à água: {0} Peixe Cru.	Volvieron al agua: {0} Pescado Crudo.	game/GameFishing.js
+Wait for a fish	Espera por um peixe	Espera a un pez	game/GameFishing.js
+A fish is near the float	Há um peixe perto da boia	Hay un pez cerca del flotador	game/GameFishing.js
+It tries the bait. Not yet...	Está a provar o isco. Ainda não...	Prueba el cebo. Todavía no...	game/GameFishing.js
+NOW! Tap	AGORA! Toca	¡AHORA! Toca	game/GameFishing.js
+NOW! Click	AGORA! Clica	¡AHORA! Haz clic	game/GameFishing.js
+It took the bait and left. Another will come	Levou o isco e foi-se. Outro há de vir	Se llevó el cebo y se fue. Vendrá otro	game/GameFishing.js
+Reel in	Recolher	Recoger	ui/FishBar.js
+Line	Linha	Sedal	ui/FishBar.js
+Hold to reel	Mantém para enrolar	Mantén para recoger	ui/FishBar.js
+It runs! Let go	Está a fugir! Larga	¡Huye! Suelta	ui/FishBar.js
+It jumps! Let go	Saltou! Larga	¡Salta! Suelta	ui/FishBar.js
+It dives! Give it line	Mergulha! Dá-lhe linha	¡Se hunde! Dale sedal	ui/FishBar.js
+It turns...	Está a virar...	Se gira...	ui/FishBar.js
+It sits on the bottom. Reel	Está parado no fundo. Enrola	Se queda en el fondo. Recoge	ui/FishBar.js
+The line is tight. Ease off	A linha está esticada. Alivia	El sedal está tenso. Afloja	ui/FishBar.js
+Keep reeling	Continua a enrolar	Sigue recogiendo	ui/FishBar.js
++{0} Raw Fish	+{0} Peixe Cru	+{0} Pescado Crudo	ui/FishBar.js
+Cast again	Lançar outra vez	Lanzar otra vez	ui/FishBar.js
+New kind	Nova espécie	Nueva especie	ui/FishBar.js
+Your heaviest	O teu mais pesado	El más pesado	ui/FishBar.js
+Tap water to cast	Toca na água para lançar	Toca el agua para lanzar	ui/UIManager.js
+Cast	Lançar	Lanzar	ui/UIManager.js

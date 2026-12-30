@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { WATER, isClear } from '../config/blocks.js';
 import { BIOMES } from '../config/biomes.js';
 import { FISH_BY_ID, waterOf, meatOf } from '../config/fish.js';
-import { Angling, FLIGHT, GOOD } from '../duilt/Fishing.js';
+import { Angling, BITE, FLIGHT, GOOD } from '../duilt/Fishing.js';
 import { castVoxelRay } from '../interaction/VoxelRaycast.js';
 import { WATER_DIP } from '../render/WaterLook.js';
 import { FishingView, bendRod, rodTip } from '../render/FishingView.js';
@@ -67,7 +67,7 @@ export class Fisher {
     this.shown = null;
     this.rest = 0;
     this.bend = 0;
-    this.tip = new THREE.Vector3(); this.nose = new THREE.Vector3(); this.front = new THREE.Vector3();
+    this.tip = new THREE.Vector3(); this.nose = new THREE.Vector3(); this.front = new THREE.Vector3(); this.pose = new THREE.Quaternion(); this.euler = new THREE.Euler();
     this.bar = new FishBar({
       root: game.uiRoot,
       onHold: (on) => { this.holding = on; },
@@ -250,7 +250,10 @@ export class Fisher {
     const swell = Math.sin(trip.age * 2.1) * 0.02;
     view.showFloat(f.x, this.top + f.dip + swell, f.z, Math.sin(trip.age * 1.7) * 0.08);
     view.showLine(tip, { x: f.x, y: this.top + f.dip + 0.2, z: f.z }, { sag: trip.phase === 'bite' ? 0.1 : 0.55 });
-    this.flex(dt, trip.phase === 'bite' ? 0.3 : 0.04);
+    const bite = trip.phase === 'bite';
+    view.showMark(bite, { x: f.x, y: this.top, z: f.z, t: BITE - trip.left, yaw: g.player.yaw });
+    if (bite && Math.random() < dt * 14) view.splash(f.x, this.top, f.z, { n: 2, high: 1.6 });
+    this.flex(dt, bite ? 0.34 : 0.04);
     if (this.turn > 0) { this.turn -= dt; this.watch(dt, f.x, this.top, f.z, 3); }
     this.circle(dt);
   }
@@ -277,7 +280,7 @@ export class Fisher {
     s.x = x; s.z = z;
     // Only where there is water to swim in: at the bank it is out of sight for a moment.
     if (!wet(this.game.world, x, this.at.y, z)) return void this.view.hideFish();
-    this.view.showFish(dt, { x, y: s.y, z, yaw: s.yaw, long: trip.size?.long ?? 0.6, dark: true, beat: this.flee ? 22 : 9 });
+    this.view.showFish(dt, { x, y: s.y, z, yaw: s.yaw, long: (trip.size?.long ?? 0.6) * 1.2, dark: true, beat: this.flee ? 22 : 9 });
   }
 
   /** The fight: it pulls out, across and down, and comes nearer as it tires. */
@@ -305,7 +308,7 @@ export class Fisher {
     if (said === 'run' || said === 'dive') { view.splash(s.x, this.top, s.z, { n: 10, high: 2.4 }); g.sound?.play?.('splash', { gain: 0.45, rate: 1.2 }); }
     const across = this.angle + Math.PI / 2 * side * this.way;
     if (said === 'warn') { view.splash(s.x + Math.sin(across) * 0.5, this.top, s.z + Math.cos(across) * 0.5, { n: 7, high: 1.8, ring: false, way: { x: Math.sin(across), z: Math.cos(across) } }); g.sound?.play?.('click', { gain: 0.4, rate: 0.6 }); }
-    let y = this.top - 0.42 - (move === 'dive' || move === 'sulk' ? Math.min(deep, 2) * 0.8 : 0), pitch = move === 'dive' ? -0.5 : 0, roll = 0;
+    let y = this.top - 0.24 + Math.sin(trip.age * 5) * 0.05 - (move === 'dive' || move === 'sulk' ? Math.min(deep, 2) * 0.8 : 0), pitch = move === 'dive' ? -0.5 : 0, roll = 0;
     if (this.jump != null) {
       this.jump += dt / 0.7;
       if (this.jump >= 1) { this.jump = null; view.splash(s.x, this.top, s.z, { n: 16, high: 3 }); g.sound?.splash?.(); }
@@ -323,7 +326,8 @@ export class Fisher {
     view.showLine(tip, this.nose, { sag: Math.max(0.02, 0.35 - tension * 0.6), strain: tension });
     const shake = tension > GOOD[1] ? Math.sin(trip.age * 60) * 0.05 : 0;
     this.flex(dt, 0.12 + tension * 0.75 + (runs ? 0.15 : 0) + shake, -side * this.way * (runs ? 1 : 0.3));
-    this.watch(dt, s.x, this.top + 0.3, s.z, 2.6);
+    // A little under it, so it is clear of the bar at the foot of the screen.
+    this.watch(dt, s.x, this.top - this.dist * 0.16, s.z, 2.6);
     if (this.holding && (this.ticked -= dt) <= 0) { this.ticked = 0.11; g.sound?.play?.('click', { gain: 0.12, rate: 1.5 + tension * 0.6 }); }
     this.bar.update({ tired, tension, move, reeling: this.holding });
     if (trip.over) this.end(trip.over);
@@ -339,12 +343,14 @@ export class Fisher {
     s.t = Math.min(1, s.t + dt / 0.75);
     const cam = g.camera, high = Math.tan((cam.fov * Math.PI) / 360), wide = high * cam.aspect;
     // As far off as it takes to see all of it, in the upper half of the screen.
-    const far = Math.max(1.1, s.long * 0.62 / Math.min(wide, 1.1)), k = 1 - (1 - s.t) ** 3;
-    this.front.set(0, high * far * 0.22, -far).applyMatrix4(cam.matrixWorld);
+    const far = Math.max(1.1, s.long * 0.66 / Math.min(wide, 0.95)), k = 1 - (1 - s.t) ** 3;
+    this.front.set(0, high * far * 0.3, -far).applyMatrix4(cam.matrixWorld);
     const x = s.from.x + (this.front.x - s.from.x) * k, z = s.from.z + (this.front.z - s.from.z) * k;
     const y = s.from.y + (this.front.y - s.from.y) * k + Math.sin(k * Math.PI) * 1.2;
     const turn = SHOWN - s.left;
-    this.view.showFish(dt, { x, y, z, yaw: (g.player.yaw ?? 0) + Math.sin(turn * 1.1) * 0.55, pitch: 0.12 + Math.sin(turn * 2) * 0.05, long: s.long, beat: 7 + 12 * Math.max(0, 1 - turn / 2), bend: 0.3 });
+    // Side on to your eyes, and swaying enough to show its thickness.
+    this.pose.setFromEuler(this.euler.set(0.1, Math.sin(turn * 1.1) * 0.6, 0.1 + Math.sin(turn * 2) * 0.05)).premultiply(cam.quaternion);
+    this.view.showFish(dt, { x, y, z, turn: this.pose, long: s.long, beat: 7 + 12 * Math.max(0, 1 - turn / 2), bend: 0.3 });
     if (s.t < 1 && Math.random() < dt * 30) this.view.splash(x, y, z, { n: 1, high: 0.5, ring: false });
   }
 }

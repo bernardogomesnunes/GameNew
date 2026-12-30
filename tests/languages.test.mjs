@@ -75,7 +75,7 @@ test('the config lists keep their ids in every language', () => {
         if (typeof v === 'string') out[path + '.' + k] = v; else walk(v, path + '.' + (typeof k === 'object' ? '?' : k));
       }
     };
-    for (const f of ['blocks', 'items', 'recipes', 'structures', 'tiers', 'armour', 'skills', 'research', 'soldiers', 'potions', 'upgrades', 'crops', 'fruitPlants', 'drinks', 'tavern'])
+    for (const f of ['blocks', 'items', 'recipes', 'structures', 'tiers', 'armour', 'skills', 'research', 'soldiers', 'potions', 'upgrades', 'crops', 'fruitPlants', 'drinks', 'tavern', 'fish'])
       walk(await import('./src/config/' + f + '.js').then((m) => ({ ...m })), f);
     console.log(JSON.stringify(out));`], { maxBuffer: 1 << 28 }));
   const en = read('en'), pt = read('pt'), es = read('es');

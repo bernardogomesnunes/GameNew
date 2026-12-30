@@ -2955,6 +2955,7 @@ body.touch #ctl-pad { display: flex; }
 }
 
 /* FISH-1: the bar while you fish. Its meters fill a square at a time. */
+#ui-root.fishing :is(#hotbar-wrap, #crosshair) { visibility: hidden; }
 .fish-bar .counter-say { margin: 0; font-size: 17px; font-weight: 700; text-align: center; }
 .fish-bar[data-kind="wait"] { display: flex; align-items: center; gap: 12px; width: min(420px, calc(100vw - 32px - var(--sal) - var(--sar))); }
 .fish-bar[data-kind="wait"][hidden] { display: none; }
@@ -2968,17 +2969,25 @@ body.touch #ctl-pad { display: flex; }
 .fish-bar.tight .fish-meter[data-tension] i { background: #d2402c; }
 .fish-meter::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(5% - 2px), rgba(43, 29, 18, 0.75) calc(5% - 2px) 5%); }
 .fish-bar [data-reel] { touch-action: none; user-select: none; -webkit-user-select: none; }
-.fish-card { display: flex; align-items: center; gap: 14px; }
-.fish-card img { flex: 0 0 auto; image-rendering: pixelated; }
-.fish-card h3 { margin: 0 0 2px; font-size: 19px; }
-.fish-card p { margin: 0; font-size: 14px; line-height: 1.3; }
-.fish-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 8px 0; font-size: 15px; }
-.fish-facts b { font-size: 18px; }
-.fish-facts em { font-style: normal; font-weight: 700; padding: 1px 8px; background: var(--px-gold, #e8c65a); color: #2b1d12; }
+.fish-bar[data-kind="fight"] { display: flex; align-items: center; gap: 12px; }
+.fish-bar[data-kind="fight"][hidden] { display: none; }
+.fish-rows { flex: 1; min-width: 0; }
+.fish-rows .tug-row > span { flex-basis: 84px; line-height: 1.1; }
+.fish-bar [data-reel] { flex: 0 0 auto; min-width: 104px; min-height: 64px; }
+.fish-card { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 15px; }
+.fish-card h3 { margin: 0; font-size: 19px; }
+.fish-card b { font-size: 18px; }
+.fish-card em { font-style: normal; font-weight: 700; padding: 1px 8px; background: var(--px-gold, #e8c65a); color: #2b1d12; }
+.fish-says { margin: 4px 0 8px; font-size: 14px; line-height: 1.3; }
+@media (max-width: 480px) {
+  .fish-bar[data-kind="fight"] { flex-direction: column; align-items: stretch; gap: 8px; }
+}
 @media (max-height: 480px) {
   .fish-bar { padding: 6px 10px; bottom: max(8px, var(--sab)); }
-  .fish-bar .tug-row { margin: 2px 0; }
-  .fish-bar .counter-actions { margin-top: 4px; }
+  .fish-bar .tug-row { margin: 3px 0; }
+  .fish-bar .counter-say { font-size: 15px; }
+  .fish-says { margin: 0 0 4px; }
+  .fish-bar .counter-actions button { min-height: 44px; }
 }
 
 /* PAST-2: Slow Time, a cold edge round the picture while it lasts. */

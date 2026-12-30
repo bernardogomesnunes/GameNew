@@ -9,8 +9,8 @@ import { heldGeometryFor } from './heldModel.js';
  * and cut in three, so it bends as it swims.
  */
 
-/** Pixels thick, by letter: fins are thin, the body is round. */
-const THICK = { f: 1, B: 3, M: 5, L: 3, S: 4, E: 5, G: 2 };
+/** Pixels thick, by how far a pixel is from the edge of the body: round in the middle, thin at the rim. Fins are one. */
+const ROUND = [2, 3, 4, 5];
 const SHADOW = 0x10262c;
 const LINE = 18, DROPS = 40;
 const X = new THREE.Vector3(1, 0, 0);
@@ -19,7 +19,14 @@ const X = new THREE.Vector3(1, 0, 0);
 export function fishPieces(fish) {
   const rows = FISH_SHAPES[fish.shape], h = rows.length, w = Math.max(...rows.map((r) => r.length)), px = 1 / w;
   const at = (x, y) => rows[y]?.[x] ?? '.';
-  const thick = (x, y) => { const c = at(x, y); return c === '.' || c === undefined ? 0 : THICK[c]; };
+  const body = (x, y) => { const c = at(x, y); return c !== '.' && c !== 'f'; };
+  const thick = (x, y) => {
+    const c = at(x, y);
+    if (c === '.' || c === 'f') return c === 'f' ? 1 : 0;
+    let d = 0;
+    while (d < 3 && body(x - d - 1, y) && body(x + d + 1, y) && body(x, y - d - 1) && body(x, y + d + 1)) d++;
+    return ROUND[d] + (c === 'E' ? 1 : 0);
+  };
   const cuts = [Math.round(w * 0.24), Math.round(w * 0.52), w];
   const c = new THREE.Color();
   return cuts.map((to, i) => {
@@ -70,7 +77,17 @@ export class FishingView {
       m.position.y = y;
       this.float.add(m);
     }
+    this.float.scale.setScalar(1.35);
     this.group.add(this.float);
+    // The bite: a mark in square pixels over the float, turned to you.
+    this.mark = new THREE.Group();
+    const gold = new THREE.MeshBasicMaterial({ color: 0xffd45a }), ink = new THREE.MeshBasicMaterial({ color: 0x2b1d12 });
+    for (const [w, h, y, z, m] of [[0.2, 0.44, 0.3, 0, ink], [0.12, 0.36, 0.3, 0.03, gold], [0.2, 0.2, -0.02, 0, ink], [0.12, 0.12, -0.02, 0.03, gold]]) {
+      const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.04), m);
+      b.position.set(0, y, z);
+      this.mark.add(b);
+    }
+    this.group.add(this.mark);
     this.drops = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), white(), DROPS);
     this.drops.frustumCulled = false;
     this.group.add(this.drops);
@@ -88,7 +105,7 @@ export class FishingView {
   }
 
   hide() {
-    this.group.visible = false; this.fish.visible = this.line.visible = this.float.visible = false;
+    this.group.visible = false; this.fish.visible = this.line.visible = this.float.visible = this.mark.visible = false;
     this.bits.length = 0;
   }
 
@@ -110,7 +127,7 @@ export class FishingView {
   }
 
   /** The fish: where, which way its nose is, how long. `dark` is the shape under the water, `beat` how fast it swims. */
-  showFish(dt, { x, y, z, yaw = 0, pitch = 0, roll = 0, long = 1, dark = false, beat = 6, bend = 0.35 }) {
+  showFish(dt, { x, y, z, yaw = 0, pitch = 0, roll = 0, long = 1, dark = false, beat = 6, bend = 0.35, turn = null }) {
     this.group.visible = this.fish.visible = true;
     this.beat += dt * beat;
     this.fish.position.set(x, y, z);
@@ -122,7 +139,7 @@ export class FishingView {
     for (const p of this.pieces) p.material = dark ? this.dark : this.skin;
     // The tail swings behind the joint and the head nods the other way.
     tail.rotation.y = s * bend * 1.5; middle.rotation.y = 0; head.rotation.y = 0;
-    this.fish.rotation.y += s * bend * 0.22;
+    if (turn) this.fish.quaternion.copy(turn); else this.fish.rotation.y += s * bend * 0.22;
   }
 
   hideFish() { this.fish.visible = false; }
@@ -133,7 +150,16 @@ export class FishingView {
     this.float.rotation.set(tilt * 0.7, 0, tilt);
   }
 
-  hideFloat() { this.float.visible = false; }
+  hideFloat() { this.float.visible = this.mark.visible = false; }
+
+  /** The mark over the float: `t` seconds since the bite, `yaw` the way you look. */
+  showMark(on, { x, y, z, t = 0, yaw = 0 } = {}) {
+    this.mark.visible = on;
+    if (!on) return;
+    this.mark.position.set(x, y + 0.65 + Math.min(1, t * 9) * 0.15, z);
+    this.mark.rotation.y = yaw;
+    this.mark.scale.setScalar(1 + Math.max(0, 0.6 - t * 5) + (Math.floor(t * 8) % 2) * 0.08);
+  }
 
   /** The line from the rod's tip: it hangs when slack and reddens as it tightens. */
   showLine(from, to, { sag = 0.4, strain = 0 } = {}) {

@@ -48,7 +48,7 @@ export const HELD_MODELS = {
  */
 export function heldBoxes({ itemId = null, blockId = null } = {}) {
   if (itemId) {
-    const model = ITEM_MODELS[itemId] ?? HELD_MODELS[itemId];
+    const model = (itemId === 'fishing_rod' ? null : ITEM_MODELS[itemId]) ?? HELD_MODELS[itemId];
     if (model) return model;
     const spec = ITEMS_BY_ID.get(itemId);
     if (spec?.block != null) return heldBoxes({ blockId: spec.block });

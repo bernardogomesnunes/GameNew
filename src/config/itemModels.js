@@ -173,7 +173,13 @@ export const ITEM_MODELS = {
     box(0.12, 0.22, 0.18, 0.74, 0.26, 0.82, 0xb7825c),
     box(0.74, 0.06, 0.42, 0.96, 0.16, 0.58, 0xf1ead8),
   ],
-  // FISH-1
+  // FISH-1: the bag's picture of the rod; render/heldModel.js has the long one for your hand.
+  fishing_rod: [
+    ...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => box(0.08 + i * 0.09, i * 0.115, 0.44, 0.2 + i * 0.085, i * 0.115 + 0.135, 0.54, i < 2 ? 0x5a3a24 : i % 2 ? 0x9a6c40 : 0x7d5230)),
+    box(0.28, 0.1, 0.42, 0.42, 0.24, 0.58, 0x5a5f66),
+    box(0.8, 0.44, 0.48, 0.83, 0.86, 0.51, 0xf4f0e2), box(0.75, 0.36, 0.43, 0.88, 0.44, 0.56, 0xf4f0e2), box(0.75, 0.28, 0.43, 0.88, 0.36, 0.56, 0xd2402c),
+    box(0.8, 0.1, 0.48, 0.83, 0.28, 0.51, 0xb9bec6), box(0.72, 0.07, 0.48, 0.83, 0.1, 0.51, 0xb9bec6),
+  ],
   raw_fish: fishModel([0x4a6a72, 0x9fb8b4, 0xe6ecdf]),
   cooked_fish: fishModel([0x6b3f22, 0xc98a4e, 0xe8c48a]),
   egg: stack([
