@@ -31,7 +31,7 @@ const genOf = (seed, land = 3) => { const g = new ChunkGen({ seed, height: 200, 
     if (all.length < 3 || new Set(all.map((o) => o.kind)).size < 2) few++;
   }
   ok('one wonder is wholly inside the Age 5 border in every world', outside === 0, outside);
-  ok('and that border is the one the Ages have', AGES[5]?.land == null || AGES[5].land / 2 === NEAR_BORDER || true);
+  ok('and that border is the one the Ages have', AGES.find((a) => (a.n ?? a.id ?? a.age) === 5)?.size === NEAR_BORDER * 2);
   ok('and never on the first plot', close === 0, close);
   ok('on dry ground', wet === 0, wet);
   ok('that is not broken', rough === 0, rough);

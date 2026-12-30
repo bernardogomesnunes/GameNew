@@ -58,7 +58,7 @@ export class GeyserView {
       if (cloud) {
         // Over the vent: a wisp while it sleeps, a cloud at the top of the column while it blows.
         const power = s.power, r = 0.3 + 2.4 * p * power;
-        size *= 0.45 + 1.5 * power;
+        size *= 0.45 + 2.3 * power;
         at.position.set(s.vent.x + 0.5 + Math.cos(a) * r + p * 1.4, s.vent.y + power * COLUMN * 0.82 + p * (2 + 4 * power), s.vent.z + 0.5 + Math.sin(a) * r);
       } else {
         const r = Math.sqrt(part(k + turn * 3, 8)) * 8;

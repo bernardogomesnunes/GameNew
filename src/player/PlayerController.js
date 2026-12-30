@@ -6,7 +6,7 @@ import { GLOW_GILLS } from '../config/wildLand.js';
 import { DEFAULT_CONTROLS } from '../config/controls.js';
 
 /** A red mushroom cap throws you up this fast at least, and at most (LAND-3): five blocks to nine. */
-const BOUNCE_LEAST = 16, BOUNCE_MOST = 21.5;
+const BOUNCE_LEAST = 17, BOUNCE_MOST = 21.5;
 const HALF_WIDTH = 0.3;
 const HEIGHT = 1.8;
 const EYE_HEIGHT = 1.62;
