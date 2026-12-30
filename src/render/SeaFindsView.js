@@ -63,7 +63,7 @@ export class SeaFindsView {
     };
     this.clams = many(CLAM, MOST);
     this.chests = many(CHEST, 24);
-    this.bubbles = many([[-0.5, -0.5, -0.5, 0.5, 0.5, 0.5, 0xe8fbff]], BUBBLES, new THREE.MeshBasicMaterial({ color: 0xe8fbff, transparent: true, opacity: 0.8 }));
+    this.bubbles = many([[-0.5, -0.5, -0.5, 0.5, 0.5, 0.5, 0xe8fbff]], BUBBLES, new THREE.MeshBasicMaterial({ color: 0xffffff }));
     // The one that is opening: the two halves apart, and the pearl.
     this.opening = new THREE.Group();
     const low = new THREE.Mesh(boxes([...half(false), [-0.26, -0.04, 0.08, 0.26, 0.02, 0.5, FLESH]]), skin);
@@ -93,12 +93,13 @@ export class SeaFindsView {
     this.clams.instanceMatrix.needsUpdate = this.chests.instanceMatrix.needsUpdate = true;
   }
 
-  /** A clam opens. */
-  show(find) {
+  /** A clam opens, turning its mouth to you. */
+  show(find, eye) {
     this.left = OPEN_S;
     this.opening.visible = true;
     this.opening.position.set(find.x, find.y, find.z);
-    this.opening.rotation.y = find.turn;
+    this.from = find.turn;
+    this.turn = Math.atan2(Math.sin(Math.atan2(eye.x - find.x, eye.z - find.z) - find.turn), Math.cos(Math.atan2(eye.x - find.x, eye.z - find.z) - find.turn));
     this.pearl.visible = find.kind === 'pearl';
   }
 
@@ -107,6 +108,7 @@ export class SeaFindsView {
     if (this.left > 0) {
       this.left -= dt;
       const k = Math.min(1, (OPEN_S - this.left) / 0.35);
+      this.opening.rotation.y = this.from + this.turn * k;
       this.lid.rotation.x = -1.15 * k * (2 - k);
       this.pearl.position.set(0, 0.34 + Math.max(0, OPEN_S - this.left - 0.35) * 0.35, 0);
       this.pearl.rotation.y += dt * 2;
@@ -116,10 +118,10 @@ export class SeaFindsView {
     this.q.identity();
     for (const f of this.bubbling) {
       if (Math.hypot(f.x - eye.x, f.z - eye.z) > 34) continue;
-      const deep = f.top - 0.15 - f.y;
+      const deep = f.top + 0.02 - f.y;
       // Four a line, each a little to its own side, gone at the surface.
       for (let i = 0; i < 4 && n < BUBBLES; i++) {
-        const at = (this.t * 0.32 / Math.max(1, deep / 4) + i / 4 + f.turn) % 1, size = 0.05 + 0.05 * ((i * 7 + 3) % 4) / 3 + at * 0.04;
+        const at = (this.t * 0.32 / Math.max(1, deep / 4) + i / 4 + f.turn) % 1, size = 0.07 + 0.06 * ((i * 7 + 3) % 4) / 3 + at * 0.06;
         this.m.compose(this.p.set(f.x + Math.sin(this.t * 2 + i * 2.1 + f.turn) * 0.09, f.y + 0.4 + at * (deep - 0.4), f.z + Math.cos(this.t * 1.7 + i) * 0.09), this.q, this.s.setScalar(size));
         this.bubbles.setMatrixAt(n++, this.m);
       }

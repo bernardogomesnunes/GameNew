@@ -72,7 +72,7 @@ export function openFind() {
   this.digTarget = null;
   const gives = kind === 'chest' ? lootFor('sunken', Math.floor(find.x), find.y, Math.floor(find.z), this.world.gen?.seed ?? 0) : kind === 'pearl' ? { pearl: 1 } : { bone_meal: 1 };
   const got = d.collect(gives), line = Object.entries(got).filter(([, n]) => n > 0).map(([id, n]) => `+${n} ${itemName(id)}`).join(', ');
-  if (kind === 'chest') { this.sound?.chest?.(); } else { this.sound?.lift?.(); this.seaView.show(find); }
+  if (kind === 'chest') { this.sound?.chest?.(); } else { this.sound?.lift?.(); this.seaView.show(find, this.player.eyePosition()); }
   this.ui?.toast({ kind: kind === 'clam' ? 'xp' : 'challenge',
     title: kind === 'chest' ? 'A sunken chest' : kind === 'pearl' ? 'A pearl!' : 'An empty clam',
     body: line || (d.sandbox ? undefined : 'Your bag is full') });
