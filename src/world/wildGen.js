@@ -4,6 +4,7 @@ import {
 } from '../config/wildLand.js';
 import { WILD_WOODS } from '../config/wildWoods.js';
 import { hash01 } from './ChunkGen.js';
+import { mushroomShape, mushroomWoodAt, springBare, springTop, woodFloor, woodPlant } from './wonders.js';
 import { ALENTEJO, ALGARVE, DESERT, HOME, MARSH, MINHO, SINTRA, WOODS } from './countries.js';
 
 /**
@@ -29,6 +30,7 @@ const ease = (v) => { const t = v < 0 ? 0 : v > 1 ? 1 : v; return t * t * (3 - 2
 /** Which biome a dry column is, before the sea has its say. `map` is the BiomeMap. */
 export function wildBiome(map, x, z, massif) {
   const form = map.shaped, countries = form.countries;
+  if (mushroomWoodAt(form, x, z)) return DARK;
   const nearHome = Math.hypot(x - map.centreX, z - map.centreZ);
   const kind = nearHome < MEADOW ? HOME : countries.at(x, z);
   if (massif) {
@@ -67,7 +69,10 @@ export function wildSurface(index) {
 
 /** The block on top of dry ground at x, z. */
 export function wildTop(gen, x, z, index, h) {
-  const c = gen.shaped.countries;
+  const c = gen.shaped.countries, spring = springTop(gen.shaped, x, z);
+  if (spring) return spring;
+  const wood = index === DARK && mushroomWoodAt(gen.shaped, x, z);
+  if (wood) return woodFloor(wood, x, z);
   if (index === M2 || index === M1) {
     const n = c.small(x * 0.03 + 40, z * 0.03), m = c.small(x * 0.11 + 40, z * 0.11);
     if (h > 150 + 9 * n + 3 * m) return SNOW;
@@ -139,6 +144,9 @@ const PLOT = 19;
 
 /** The plant on a dry column with this top, or 0. */
 export function wildPlant(gen, x, z, index, h, top) {
+  if (springBare(gen.shaped, x, z)) return 0;
+  const wood = index === DARK && mushroomWoodAt(gen.shaped, x, z);
+  if (wood) return woodPlant(wood, x, z);
   const c = gen.shaped.countries, seed = gen.seed;
   const plot = Math.max(Math.abs(x - gen.biomes.centreX), Math.abs(z - gen.biomes.centreZ)) <= PLOT;
   let roll = hash01(x, z, seed ^ 0x71c1);
@@ -168,7 +176,7 @@ const WOODS_OF = BIOMES.map((b) => WILD_WOODS[b.id] ?? null);
 
 /** The water lily on still water at x, z whose surface is at `level`, over a bed at h, or 0. */
 export function wildLily(gen, x, z, index, h, level) {
-  if (index === OCEAN || index === DRY || level - h > 3) return 0;
+  if (index === OCEAN || index === DRY || level - h > 3 || springBare(gen.shaped, x, z)) return 0;
   const n = gen.shaped.countries.small(x * 0.045 + 250, z * 0.045);
   return hash01(x, z, gen.seed ^ 0x71c3) < (index === WET ? 0.3 * ease((n + 0.1) / 0.4) : 0.22 * ease((n - 0.35) / 0.3)) ? WATER_LILY : 0;
 }
@@ -319,6 +327,7 @@ const STEADY = new Set(['olive', 'palm', 'willow']);
 
 /** How wide and deep one's leaves are, for the far view. */
 export function formCrown(tree) {
+  if (tree.form === 'mushroom') return { r: tree.canopy + 0.2, below: 0, above: tree.canopy > 4.5 ? 3 : 2 };
   if (tree.form === 'cypress') return { r: 1.2, below: tree.trunk - 1, above: 2 };
   if (tree.form === 'pine') return { r: tree.canopy + 0.6, below: 0.6, above: 2.2 };
   if (tree.form === 'fir') return { r: tree.canopy - 0.4, below: tree.trunk - 3, above: 2 };
@@ -330,6 +339,7 @@ export function formCrown(tree) {
 
 /** Lays one out, as treeShape does. */
 export function formShape(put, x, z, tree, seed, crown) {
+  if (tree.form === 'mushroom') return mushroomShape(put, x, z, tree);
   const { style, trunk, ground, form, canopy } = tree, top = ground + trunk, salt = x * 31 + z * 17;
   const roll = (n) => hash01(x * 13 + n, z * 19 - n, seed ^ 0x74d1);
   if (form === 'cypress') {

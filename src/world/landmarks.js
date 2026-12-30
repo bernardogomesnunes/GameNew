@@ -1,3 +1,4 @@
+import { wondersOf } from './wonders.js';
 import { hash01 } from './ChunkGen.js';
 import { BIOMES } from '../config/biomes.js';
 import { kingdomFor } from './kingdom.js';
@@ -58,6 +59,8 @@ export function landmarksFor(gen) {
   // keeps clear of it. Its blocks are its own to lay — stampKingdom.
   const kingdom = kingdomFor(gen);
   if (kingdom) out.push(kingdom);
+  // The wonders (LAND-3) are where the land put them, and the places keep clear of them.
+  if (gen.shaped) out.push(...wondersOf(gen.shaped));
 
   const hermitAngle = hash01(seed, 11, 7001) * Math.PI * 2;
   const hermitR = HERMIT_AT[0] + hash01(seed, 12, 7002) * (HERMIT_AT[1] - HERMIT_AT[0]);
@@ -178,6 +181,7 @@ export const PLACE_NAMES = {
   ruin: 'An old ruin', ruined_temple: 'A forgotten temple', mine: 'An abandoned mine', monument: 'A monument',
   tribe: 'A tree tribe', city: 'A city', ruined_city: 'An abandoned city', outpost: 'A Stone Kingdom fort',
   caravan: 'A dune caravan', mossfolk: 'A mossfolk village', dragon_nest: 'A dragon\'s nest',
+  spring: 'The Rainbow Spring', mushroom_wood: 'The Mushroom Wood',
 };
 
 /**
@@ -251,7 +255,7 @@ function levelAt(gen, x, z, half) {
 export function stampLandmarks(gen, chunk, chunkSize) {
   const ox = chunk.cx * chunkSize, oz = chunk.cz * chunkSize;
   for (const lm of landmarksFor(gen)) {
-    if (lm.kind === 'kingdom') continue;
+    if (lm.kind === 'kingdom' || lm.wonder) continue;
     if (lm.x + lm.half < ox || lm.x - lm.half >= ox + chunkSize) continue;
     if (lm.z + lm.half < oz || lm.z - lm.half >= oz + chunkSize) continue;
     const put = (x, y, z, id) => {

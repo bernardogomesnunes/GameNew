@@ -13,7 +13,10 @@ export const GOLDEN_TURF = 739, RED_EARTH = 740, GRANITE = 741, MOSSY_GRANITE = 
   HYDRANGEA = 758, REEDS = 759, AGAVE = 760, ROCKROSE = 761, SUNFLOWER = 762, VINE_ROW = 763,
   BLUEBELLS = 764, FOXGLOVE = 765, DAFFODILS = 766, YELLOW_IRIS = 767, WATER_LILY = 768, DRY_BUSH = 769, PRICKLY_PEAR = 770, ALOE = 771,
   BRAMBLE = 772, GENTIAN = 773, COTTON_GRASS = 774,
-  PALM_LOG = 775, PALM_FRONDS = 776, WILLOW_LEAVES = 777, RUSSET_LEAVES = 778;
+  PALM_LOG = 775, PALM_FRONDS = 776, WILLOW_LEAVES = 777, RUSSET_LEAVES = 778,
+  // The wonders (LAND-3, world/wonders.js).
+  SINTER = 779, GREEN_MAT = 780, YELLOW_MAT = 781, ORANGE_MAT = 782, RUST_MAT = 783, GLOW_GILLS = 784, GILL_LAMP = 785,
+  RED_PUFF = 786, LILAC_PUFF = 787, PALE_PUFF = 788;
 
 /** Ground, rock and trees. `drops` is the item it gives when that is not itself. */
 export const WILD_BLOCKS = [
@@ -32,6 +35,14 @@ export const WILD_BLOCKS = [
   { id: PALM_FRONDS, item: 'palm_fronds', name: 'Palm Fronds', glyph: 'leaf', color: 0x8ba66c, material: 'plant', drops: 'leaves', from: 'The crown of a palm. Cut down, they give Leaves' },
   { id: WILLOW_LEAVES, item: 'willow_leaves', name: 'Willow Leaves', glyph: 'leaf', color: 0xa5bd78, material: 'plant', drops: 'leaves', from: 'The hanging branches of a willow. Cut down, they give Leaves' },
   { id: RUSSET_LEAVES, item: 'russet_leaves', name: 'Russet Leaves', glyph: 'leaf', color: 0xc08e5c, material: 'plant', drops: 'leaves', from: 'The crown of an old oak that turned early. Cut down, they give Leaves' },
+  { id: SINTER, item: 'spring_stone', name: 'Spring Stone', glyph: 'stone', color: 0xe6ddd2, material: 'stone', from: 'Mined round a Rainbow Spring, where the hot water left it' },
+  { id: GREEN_MAT, item: 'green_spring_stone', name: 'Green Spring Stone', glyph: 'stone', color: 0x7fae8c, material: 'stone', from: 'Mined from the inner ring of a Rainbow Spring' },
+  { id: YELLOW_MAT, item: 'yellow_spring_stone', name: 'Yellow Spring Stone', glyph: 'stone', color: 0xe3c267, material: 'stone', from: 'Mined from the second ring of a Rainbow Spring' },
+  { id: ORANGE_MAT, item: 'orange_spring_stone', name: 'Orange Spring Stone', glyph: 'stone', color: 0xd99255, material: 'stone', from: 'Mined from the third ring of a Rainbow Spring' },
+  { id: RUST_MAT, item: 'rust_spring_stone', name: 'Rust Spring Stone', glyph: 'stone', color: 0xad6248, material: 'stone', from: 'Mined from the outer ring of a Rainbow Spring' },
+  { id: GLOW_GILLS, item: 'glow_gills', name: 'Glowing Gills', glyph: 'mushroom', color: 0xc4ecd2, material: 'plant', glows: true, from: 'Cut from under the caps of a Mushroom Wood. They glow in the dark' },
+  // The same, with the light in it: one in the middle of each cap.
+  { id: GILL_LAMP, item: null, name: 'Glowing Gills Heart', glyph: 'mushroom', color: 0xc4ecd2, material: 'plant', glows: true, drops: 'glow_gills', light: { color: 0xa8f0d0, intensity: 2.2, distance: 13, decay: 1, y: -1.2 } },
 ];
 
 /** Plants. The colour is the one a map or a bag shows. A `flat` one lies on water. */
@@ -61,10 +72,13 @@ export const WILD_PLANTS = [
   { id: BRAMBLE, item: 'bramble', name: 'Bramble', kind: 'bramble', w: 1.4, h: 0.9, color: 0x557a48, from: 'Picked in dark woods' },
   { id: GENTIAN, item: 'gentian', name: 'Mountain Gentian', kind: 'gentian', w: 0.95, h: 0.5, color: 0x3f62c8, from: 'Picked high on the mountains' },
   { id: COTTON_GRASS, item: 'cotton_grass', name: 'Cotton Grass', kind: 'cotton', w: 1, h: 0.95, color: 0xf1ede0, from: 'Picked in marshes and on wet slopes' },
+  { id: RED_PUFF, item: 'red_puffball', name: 'Red Puffball', kind: 'redpuff', w: 0.95, h: 0.7, color: 0xd2606a, drops: 'spores_red', from: 'Grows in a Mushroom Wood. Broken, it gives Red Mushroom Spores' },
+  { id: LILAC_PUFF, item: 'lilac_puffball', name: 'Lilac Puffball', kind: 'lilacpuff', w: 0.95, h: 0.7, color: 0xb490dc, drops: 'spores_lilac', from: 'Grows in a Mushroom Wood. Broken, it gives Lilac Mushroom Spores' },
+  { id: PALE_PUFF, item: 'pale_puffball', name: 'Pale Puffball', kind: 'palepuff', w: 0.95, h: 0.7, color: 0xeadfc6, drops: 'spores_pale', from: 'Grows in a Mushroom Wood. Broken, it gives Pale Mushroom Spores' },
 ];
 
 /** Every trunk and every kind of leaf, the old ones first. */
 export const TRUNK_IDS = [4, 41, 43, 632, CORK_TRUNK, CORK_BARK, PINE_LOG, PALM_LOG];
 export const LEAF_IDS = [5, 42, 44, 517, CORK_LEAVES, OLIVE_LEAVES, PINE_NEEDLES, PALM_FRONDS, WILLOW_LEAVES, RUSSET_LEAVES];
 export const PLANT_AT = new Map(WILD_PLANTS.map((p) => [p.id, p]));
-export const isWildPlant = (id) => id >= FERN && id <= COTTON_GRASS;
+export const isWildPlant = (id) => (id >= FERN && id <= COTTON_GRASS) || (id >= RED_PUFF && id <= PALE_PUFF);

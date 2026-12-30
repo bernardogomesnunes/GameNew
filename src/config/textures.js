@@ -260,6 +260,14 @@ export const BLOCK_TEXTURES = {
   'Palm Fronds':   { leaves: 70, long: 12, wide: 1.5, flecks: [[1.1, 1.06, 0.82], [1, 1, 1], [0.92, 0.98, 0.94]], deep: [0.76, 0.9, 0.86], depth: 0.32, rampStep: 0.05, open: 0.6, bite: 2 },
   'Willow Leaves': { leaves: 96, long: 10, wide: 1.2, flecks: [[1.08, 1.05, 0.86], [1, 1, 1], [0.93, 0.98, 0.92]], deep: [0.78, 0.9, 0.84], depth: 0.28, rampStep: 0.045, open: 0.62, bite: 2 },
   'Russet Leaves': { leaves: 84, long: 6, wide: 2.1, flecks: [[1.12, 1.1, 0.8], [1, 1, 1], [1.02, 0.84, 0.82]], deep: [0.82, 0.78, 0.8], depth: 0.3, rampStep: 0.045, open: 0.5, bite: 2 },
+  // LAND-3, the wonders: the dirt's hand again, in the spring's own colours, and gills in fine folds.
+  'Spring Stone':  { clods: 8, stones: 2, depth: 0.12, mottle: 0.05, hue: 0.1, bump: 0.25, lean: 1 },
+  'Green Spring Stone':  { clods: 8, stones: 3, depth: 0.2, mottle: 0.07, hue: 0.2, bump: 0.25, lean: 1 },
+  'Yellow Spring Stone': { clods: 8, stones: 3, depth: 0.2, mottle: 0.07, hue: 0.2, bump: 0.25, lean: 1 },
+  'Orange Spring Stone': { clods: 8, stones: 3, depth: 0.22, mottle: 0.07, hue: 0.2, bump: 0.25, lean: 1 },
+  'Rust Spring Stone':   { clods: 8, stones: 3, depth: 0.24, mottle: 0.07, hue: 0.2, bump: 0.25, lean: 1 },
+  'Glowing Gills':       { strips: 1, dashes: 30, marks: 10, flecks: [[1.08, 1.04, 1], [0.86, 0.94, 0.95]], depth: 0.3, bump: 0.3 },
+  'Glowing Gills Heart': { strips: 1, dashes: 30, marks: 10, flecks: [[1.08, 1.04, 1], [0.86, 0.94, 0.95]], depth: 0.3, bump: 0.3 },
   'Dark Moss':     { clumps: 18, marks: 24, flecks: [[1.12, 1.1, 0.8], [0.8, 0.92, 0.9]], depth: 0.36, mottle: 0.14, speck: 0.06 },
 };
 

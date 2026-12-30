@@ -1278,8 +1278,8 @@ for (const b of [...LEGACY_PLANT_BLOCKS, ...PLANT_BLOCKS]) {
 }
 
 // LAND-2: what the big countries are made of (config/wildLand.js).
-for (const { id, name, glyph, color, soil, material, drops } of WILD_BLOCKS) BLOCKS.push({ id, name, glyph, color, ...(soil ? { soil } : {}), material, ...(drops ? { drops } : {}), unlock: null });
-for (const { id, name, color } of WILD_PLANTS) BLOCKS.push({ id, name, glyph: 'sprout', color, shape: 'plant', material: 'plant', unlock: null });
+for (const { id, name, glyph, color, soil, material, drops, glows, light } of WILD_BLOCKS) BLOCKS.push({ id, name, glyph, color, ...(soil ? { soil } : {}), material, ...(drops ? { drops } : {}), ...(glows ? { glows } : {}), ...(light ? { light } : {}), unlock: null });
+for (const { id, name, color, drops } of WILD_PLANTS) BLOCKS.push({ id, name, glyph: 'sprout', color, shape: 'plant', material: 'plant', ...(drops ? { drops } : {}), unlock: null });
 /** A wild plant: walked through, and a block put in its cell takes its place. */
 export const isPlant = isWildPlant;
 /** Nothing there that stops anything: air, or a wild plant. */

@@ -17,8 +17,9 @@ import { stampTown } from './goblinTown.js';
 import { stampVault } from './vault.js';
 import { stampTablets } from './tablets.js';
 import { Landform } from './landform.js';
-import { LEAF_IDS, TRUNK_IDS, WILD_PLANTS } from '../config/wildLand.js';
+import { LEAF_IDS, SINTER, TRUNK_IDS, WILD_PLANTS } from '../config/wildLand.js';
 import { groundsAt, layGrounds, roadStones } from './grounds.js';
+import { capNear, mushroomAt, mushroomWoodAt, springBare, springTop } from './wonders.js';
 import { WILD_INDEX, grove, boulderTop, dryBiome, formShape, formTree, seaHollow, stampBoulders, stampBushes, treeKind, treeLine, wildLily, wildPlant, wildRock, wildShell, wildSurface, wildTop, woodsOf } from './wildGen.js';
 import { inPast } from './past.js';
 import { deepCaveColumn, stampDeepCaves, stampCaveRuins } from './deepCaves.js';
@@ -589,6 +590,13 @@ export class ChunkGen {
       if (planted) return planted;
       if (grounds?.clears(x, z)) return null;
     }
+    // The great mushrooms of a Mushroom Wood, and none on a Rainbow Spring (world/wonders.js).
+    const wonders = this.shaped?.wondrous && this.shapes(x), wood = wonders ? mushroomWoodAt(this.shaped, x, z) : null;
+    if (wood) {
+      const great = mushroomAt(this.shaped, wood, x, z);
+      if (great) return great;
+      if (capNear(this.shaped, wood, x, z)) return null;
+    } else if (wonders && springBare(this.shaped, x, z)) return null;
     const roll = hash01(x, z, this.seed ^ 0x5f3a);
     if (roll >= MAX_TREE_CHANCE) return null;
     const index = this.biomeIndexAt(x, z), biome = BIOMES[index], wild = this.wildAt(x);
@@ -633,7 +641,7 @@ export class ChunkGen {
     if (t.form) return formTree(t, ground, base, hash01(x, z, this.seed ^ 0x4e2b));
 
     // A giant: one in GIANT_ONE_IN, or most of them in a giant grove.
-    const giantOdds = t.giants ?? 1 / GIANT_ONE_IN;
+    const giantOdds = wood ? 0 : t.giants ?? 1 / GIANT_ONE_IN;
     if (giantOdds > 0 && hash01(x, z, this.seed ^ 0x61a7) < giantOdds && this.giantFits(x, z, ground)) {
       const profile = giantProfile(x, z, this.seed);
       const trunk = Math.min(profile.trunk, this.height - ground - 14);
@@ -859,7 +867,9 @@ export class ChunkGen {
         // gets its own bed below.
         const beach = !water && this.beachAt(x, z, h, heightOf);
         const top = beach ? SAND : this.topAt(x, z, index, h);
-        const under = beach ? SAND : s.under;
+        // A Rainbow Spring's own stone, down to where the rock begins, under its water too.
+        const crust = wild && this.shaped.wondrous ? springTop(this.shaped, x, z) : 0;
+        const under = beach ? SAND : crust ? SINTER : s.under;
         const hasOres = biome.ores?.length > 0;
         // Deeper soil where it's dirt (SOIL_MIN..SOIL_MAX); other ground keeps its own.
         const bare = !water && !beach && this.bareAt(x, z, heightOf);
@@ -869,7 +879,7 @@ export class ChunkGen {
         // What breaks the surface in an outcrop: cobble through soil, or a
         // biome's own (sandstone through desert sand, #33).
         const outcropBlock = s.outcrop ?? (s.under === DIRT_ID ? COBBLE_ID : 0);
-        const outcrop = !water && !beach && outcropBlock && this.outcropAt(x, z);
+        const outcrop = !water && !beach && !crust && outcropBlock && this.outcropAt(x, z);
         // A bed of rock under the cover of loose ground (the desert's sandstone).
         const bedFrom = s.bed && !beach ? h - 1 - s.cover : -1;
         // The Ochre Coast's caves under a cliff, and the walls that hold Minho's fields.
@@ -906,7 +916,7 @@ export class ChunkGen {
               if (block === IRON_ORE_ID || block === COPPER_ORE_ID || block === AMETHYST_ORE) oreSeeds.push(lx, y, lz, block);
             }
           } else if (y < h - 1) block = h - wallFrom >= 2 && y >= wallFrom ? wildRock(this, x, y, z, index) : outcrop && y >= h - 3 ? outcropBlock : y < bedFrom ? s.bed : under;
-          else block = water ? bed : bare ? (wild ? wildRock(this, x, y, z, index) : layered ? this.cliffAt(x, y, z, h) : s.rock) : outcrop ? outcropBlock : top;
+          else block = crust || water ? crust || bed : bare ? (wild ? wildRock(this, x, y, z, index) : layered ? this.cliffAt(x, y, z, h) : s.rock) : outcrop ? outcropBlock : top;
           chunk.set(lx, y, lz, block);
           below = block;
         }
@@ -924,7 +934,7 @@ export class ChunkGen {
           for (let y = h; y < Math.min(water, this.height); y++) chunk.set(lx, y, lz, WATER);
           if (road && water <= this.height) chunk.set(lx, water - 1, lz, BRIDGE);
           else if (wild) { const lily = wildLily(this, x, z, index, h, water); if (lily) chunk.set(lx, water, lz, lily); }
-        } else if (!road && !bare) {
+        } else if (!road && !bare && !crust) {
           const sc = this.patchAt(x, z, below, patches) || this.scatterAt(x, z, below) || (wild ? wildPlant(this, x, z, index, h, below) : 0);
           if (sc && h < this.height) chunk.set(lx, h, lz, sc);
         }

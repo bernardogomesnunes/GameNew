@@ -1,6 +1,7 @@
 import { createNoise2D } from 'simplex-noise';
 import { mountainRangeAt } from './mountainRanges.js';
 import { Countries } from './countries.js';
+import { shapeWonder } from './wonders.js';
 
 /**
  * Land shaped by its water (LAND-1).
@@ -17,11 +18,12 @@ import { Countries } from './countries.js';
  * chunk, worker or far view gets the same answer.
  *
  * A world keeps the land it was made with: `land` in its save, 0 for the old one,
- * 1 for the first with real rivers, 2 for the big countries (world/countries.js).
+ * 1 for the first with real rivers, 2 for the big countries (world/countries.js),
+ * 3 for the wonders (world/wonders.js).
  */
-export const LAND = 2;
-/** The first land with the big countries. */
-export const COUNTRIES = 2;
+export const LAND = 3;
+/** The first land with the big countries, and the first with wonders. */
+export const COUNTRIES = 2, WONDERS = 3;
 
 /** How far apart the points that rivers run between are, in blocks. */
 const CELL = 118;
@@ -83,11 +85,15 @@ export class Landform {
     this.leanZ = Math.sin(lean) * 0.02;
     /** The big countries, or null in a world from before them. */
     this.countries = land >= COUNTRIES ? new Countries(seed, (x, z) => this.height0(x, z)) : null;
+    /** Whether this land has wonders, and whether the start is still being chosen (StarterWorld): none stand until it is. */
+    this.wondrous = land >= WONDERS;
+    this.placing = false;
     this.keptX = new Int32Array(KEEP * KEEP);
     this.keptZ = new Int32Array(KEEP * KEEP);
-    this.keptH = new Int16Array(KEEP * KEEP);
-    this.keptW = new Int16Array(KEEP * KEEP);
-    this.keptKind = new Uint8Array(KEEP * KEEP);
+    // One past the end is where `raw` works.
+    this.keptH = new Int16Array(KEEP * KEEP + 1);
+    this.keptW = new Int16Array(KEEP * KEEP + 1);
+    this.keptKind = new Uint8Array(KEEP * KEEP + 1);
     this.forget();
   }
 
@@ -99,6 +105,7 @@ export class Landform {
     this.tiles = new Map();
     this.keptX.fill(0x7fffffff);
     this.spring = null;
+    this.wonders = null;
   }
 
   // ---- the lie of the land ---------------------------------------------------
@@ -319,9 +326,18 @@ export class Landform {
     const k = (z & (KEEP - 1)) * KEEP + (x & (KEEP - 1));
     if (this.keptX[k] !== x || this.keptZ[k] !== z) {
       this.work(x, z, k);
+      if (this.wondrous && !this.placing) shapeWonder(this, x, z, k);
       this.keptX[k] = x; this.keptZ[k] = z;
     }
     return k;
+  }
+
+  /** The ground here before any wonder: its height, and its water's height in `rawWater`. */
+  raw(x, z) {
+    if (this.homeX !== this.map.centreX || this.homeZ !== this.map.centreZ) this.forget();
+    this.work(x, z, KEEP * KEEP);
+    this.rawWater = this.keptW[KEEP * KEEP];
+    return this.keptH[KEEP * KEEP];
   }
 
   heightAt(x, z) { return this.keptH[this.at(x, z)]; }

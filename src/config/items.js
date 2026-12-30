@@ -765,6 +765,7 @@ export const TOOL_FOR = new Map(
 
 // LAND-2: the big countries' ground, rock, trees and plants (config/wildLand.js).
 for (const b of [...WILD_BLOCKS, ...WILD_PLANTS]) {
+  if (!b.item) continue; // a state of another block (Glowing Gills with its light)
   ITEMS.push({ id: b.item, name: b.name, kind: 'raw', stackTo: b.kind ? STACK_GOODS : STACK_BULK, color: b.color, glyph: b.glyph ?? 'sprout', block: b.id, madeBy: b.from,
     noBook: true }); // a world made before them has none, and its book must still fill
 }

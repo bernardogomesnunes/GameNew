@@ -53,6 +53,16 @@ function grass(s, count, high, tones, lean = 7) {
     s.blade(x, high * (0.55 + 0.5 * s.r(k + 40)), (s.r(k + 80) - 0.5) * 2 * lean, tones, s.r(k + 120) < 0.35 ? 2 : 1);
   }
 }
+/** Puffballs: a big one and small ones round it, a hole in the top of each and spores over it. */
+function puffs(s, tones) {
+  grass(s, 7, 7, GREENS.slice(0, 2), 4);
+  for (const [x, y, r] of [[16, 9, 6.4], [6.5, 5, 3.6], [25, 5.5, 4], [21, 3, 2.4]]) {
+    s.blob(x, y, r, tones);
+    for (let k = 0; k < r * 2; k++) s.dot(x + (s.r(k * 7 + x) - 0.5) * r * 1.3, y + (s.r(k * 11 + x) - 0.4) * r * 1.2, 0xfff4e4);
+    if (r > 3) { s.dot(x, y + r - 1, tones[0]); s.dot(x + 1, y + r - 1, tones[0]); }
+  }
+  for (let k = 0; k < 9; k++) s.dot(10 + 13 * s.r(k + 60), 18 + 10 * s.r(k + 80), tones[2 + (k & 1)]);
+}
 /** Stems with something at the top of each. */
 function stems(s, count, low, high, tones, head, lean = 5) {
   for (let k = 0; k < count; k++) {
@@ -193,6 +203,9 @@ const PAINT = {
       s.line(x, y + 1, x, y + 3, [0xffe778]); s.dot(x, y - 1, 0x8a5a24);
     }, 3);
   },
+  redpuff(s) { puffs(s, [0x9c3340, 0xc04b58, 0xdc6f78, 0xf0a0a0]); },
+  lilacpuff(s) { puffs(s, [0x7a58ac, 0x9a78cc, 0xb898e2, 0xd8c4f4]); },
+  palepuff(s) { puffs(s, [0xb8a484, 0xd6c6a6, 0xeadfc6, 0xfcf6e6]); },
   lily(s) {
     // Seen from above: round pads with a notch cut in each, and a flower on one.
     [[11, 11, 7.4, 0.6], [22, 19, 6, 3.4], [9, 23, 4.4, 5]].forEach(([cx, cy, r, notch], k) => {

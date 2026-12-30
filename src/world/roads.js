@@ -1,3 +1,4 @@
+import { springBare } from './wonders.js';
 import { hash01 } from './ChunkGen.js';
 import { BIOMES } from '../config/biomes.js';
 import { landmarksFor } from './landmarks.js';
@@ -133,6 +134,8 @@ function lay(gen, cells, a, b, city = null) {
       const x = Math.round(cx + px * w), z = Math.round(cz + pz * w);
       // Never through the city's walls: round them, or not at all.
       if (city && Math.max(Math.abs(x - city.x), Math.abs(z - city.z)) <= CITY_HALF + 1) continue;
+      // A road stops at the crust of a Rainbow Spring and goes on past it.
+      if (gen.shaped && springBare(gen.shaped, x, z)) continue;
       const key = `${x},${z}`;
       if (w === 0 || !cells.has(key)) cells.set(key, w === 0 ? 'crown' : 'verge');
     }
