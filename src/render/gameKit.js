@@ -4,6 +4,7 @@ import { BLOCKS_BY_ID } from '../config/blocks.js';
 import { layerFor, topLayerFor } from './BlockTextures.js';
 import { gameMaterial } from '../world/ChunkMesher.js';
 import { heldBoxes } from './heldModel.js';
+import { pixelled } from './pixelRound.js';
 
 /**
  * MINI-19: what the close-up games are built from. Every piece is drawn with
@@ -107,16 +108,18 @@ export class Kit {
   /**
    * Any three geometry in one colour (or `paint(x, y, z)` giving a colour per
    * vertex, in the geometry's own space). With a look, its uv picks the tile, `rep` times over.
+   * A round shape is cut out of cubes first (pixelRound.js): its paint goes by each face's middle, its tile by the block.
    */
   shape(geo, what, at = [0, 0, 0], { rot = null, scale = 1, paint = null, rep = [1, 1] } = {}) {
-    const tex = what && typeof what === 'object' ? what : null;
+    const tex = what && typeof what === 'object' ? what : null, cut = pixelled(geo, !!paint);
+    if (cut) { geo.dispose(); geo = cut; rep = [1, 1]; }
     this.place(at, rot, scale);
     const P = geo.attributes.position, N = geo.attributes.normal, U = geo.attributes.uv;
-    const base = this.pos.length / 3;
+    const base = this.pos.length / 3, M = geo.attributes.mid;
     this.c.setHex(tex ? tex.color : what ?? 0xffffff);
     for (let i = 0; i < P.count; i++) {
       const p = [P.getX(i), P.getY(i), P.getZ(i)];
-      if (paint) this.c.setHex(paint(...p, i));
+      if (paint) this.c.setHex(paint(...(M ? [M.getX(i), M.getY(i), M.getZ(i)] : p), i));
       this.vertex(p, [N.getX(i), N.getY(i), N.getZ(i)], 1, (U?.getX(i) ?? 0) * rep[0], (U?.getY(i) ?? 0) * rep[1], tex ? tex.layer : -1);
     }
     if (geo.index) for (const i of geo.index.array) this.idx.push(base + i);

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { roomAnchor, buildRoom } from './tavernRoom.js';
 import { Kit, LOOKS, look, barrel, Shadows } from '../render/gameKit.js';
+import { pixelled } from '../render/pixelRound.js';
 import { gameMaterial } from '../world/ChunkMesher.js';
 import { BALLS, PINS, BALL_Z, BALL_R, FRONT_Z, LANE_HALF, PIN_SPOTS, roll, skittlesGold } from './skittlesRules.js';
 
@@ -88,7 +89,7 @@ export const skittlesGame = {
     round.lane.position.set(ax, ay + 0.02, az + mid);
     stage.group.add(round.lane);
     // Where the Roll button aims: the middle of the diamond.
-    round.marker = new THREE.Mesh(new THREE.RingGeometry(0.12, 0.17, 24), new THREE.MeshBasicMaterial({ color: 0xffd75a, transparent: true, opacity: 0.8, fog: false, depthWrite: false }));
+    round.marker = new THREE.Mesh(pixelled(new THREE.TorusGeometry(0.145, 0.025)), new THREE.MeshBasicMaterial({ color: 0xffd75a, transparent: true, opacity: 0.8, fog: false, depthWrite: false }));
     round.marker.rotation.x = -Math.PI / 2;
     round.marker.position.set(ax, ay + 0.04, az + LAST_Z + 0.4);
     stage.group.add(round.marker);
