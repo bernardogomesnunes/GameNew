@@ -26,7 +26,7 @@ const ui = readFileSync(new URL('../src/ui/UIManager.js', import.meta.url), 'utf
 ok('placing has its own held-since/last-fired state, like breaking',
   /this\.placing = false;/.test(game) && /this\.placeHeldSince = 0;/.test(game) && /this\.lastPlaceAt = 0;/.test(game));
 ok('setPlacing starts the hold the same way setBreaking does',
-  /setPlacing\(on\) \{\s*const want = on && !this\.armed && !this\.moving;/.test(game));
+  /setPlacing\(on\) \{\s*const want = on && !this\.armed && !this\.moving && !this\.glass;/.test(game));
 ok('tickPlacing waits out the same kind of delay-then-interval as tickBreaking',
   /tickPlacing\(now\) \{\s*if \(!this\.placing\) return;\s*if \(now - this\.placeHeldSince < HOLD_PLACE_DELAY_MS\) return;\s*if \(now - this\.lastPlaceAt < HOLD_PLACE_INTERVAL_MS\) return;/.test(game));
 ok('and each fire actually places a block', /tickPlacing\(now\) \{[\s\S]{0,300}this\.placeBlock\(\);/.test(game));
