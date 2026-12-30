@@ -1,3 +1,4 @@
+import { LEAF_IDS, TRUNK_IDS } from '../config/wildLand.js';
 import { MOBS_BY_ID, mobsForBiome } from '../config/mobs.js';
 import { BIOMES } from '../config/biomes.js';
 import { isFluid } from '../config/blocks.js';
@@ -61,9 +62,9 @@ const SKY_NEAR = 12;        // one may come this near you behind your back; in f
 const SKY_FALLEN = 12;      // this far under its rock's grass it is gone
 const GRASS = 1;
 
-const LEAVES = new Set([5, 42, 44, 517]);
+const LEAVES = new Set(LEAF_IDS);
 /** The trunks of wild trees. */
-const TRUNKS = new Set([4, 41, 43, 632]);
+const TRUNKS = new Set(TRUNK_IDS);
 
 /** IMP-45: how often nests are looked at, how near you must be, and how long a fallen nest's dragon takes to come back. */
 const NEST_EVERY = 3, NEST_NEAR = 160, NEST_RESPAWN_MS = 20 * 60 * 1000;

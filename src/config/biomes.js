@@ -41,12 +41,20 @@
  *             radius: [lo, hi], density, on }. `chance` is per column for a
  *             patch centre; every column within `radius` of it, whose top is
  *             `on`, gets one of `blocks` with probability `density`.
+ *   plants    LAND-2: wild plants (config/wildLand.js), as { block, on: [tops],
+ *             base, patch, dense }: `base` of the columns anywhere, rising to `dense`
+ *             where that plant's own slow noise is over `patch`.
  *   fallenLogs  PLAY-26: logs lying on the ground, as { chance, length: [lo, hi],
  *             wood, mushrooms: [ids], mushroomChance }. `chance` is per column
  *             for one end of a log; `wood` is the upright wood id.
  *
  * Adding one is an entry here. Nothing else needs to know it exists.
  */
+
+import {
+  GOLDEN_TURF, RED_EARTH, GRANITE, MOSSY_GRANITE, OCHRE, CORK_TRUNK, CORK_LEAVES, OLIVE_LEAVES, PINE_LOG, PINE_NEEDLES,
+  FERN, TALL_GRASS, GOLDEN_GRASS, POPPIES, LAVENDER, DAISIES, BROOM, HYDRANGEA, AGAVE, ROCKROSE,
+} from './wildLand.js';
 
 const GRASS = 1, DIRT = 2, STONE = 3, WOOD = 4, LEAVES = 5, SAND = 6, COBBLE = 8, SANDSTONE = 333;
 /** Ripe hemp — config/crops.js, block base + RIPE. */
@@ -59,6 +67,8 @@ const MUSH_RED = 565, MUSH_LILAC = 566, MUSH_PALE = 567;
 const WHITE_WOOD = 41, WHITE_LEAVES = 42, DARK_WOOD = 43, DARK_LEAVES = 44, DARK_MOSS = 46;
 const FOREST_FLOOR = 147;
 const IRON_ORE = 38, COPPER_ORE = 39, GOLD_ORE = 40, COAL_ORE = 379, RUBY_ORE = 251;
+
+const wild = { rock: STONE, deepSoil: true };
 
 export const BIOMES = [
   {
@@ -309,6 +319,91 @@ export const BIOMES = [
     surface: { top: GRASS, under: DIRT, depth: 3, rock: STONE },
     trees: { chance: 0.003, trunk: [4, 6], canopy: 2, wood: WOOD, leaves: LEAVES },
     scatter: [{ block: WILD_HEMP, chance: 0.012, on: GRASS }],
+  },
+  // --- the big countries (LAND-2, world/countries.js) -------------------------
+  //
+  // Owner, 30 December: "Let's think Portugal, Alentejo. Sintra, Minho, Algarve
+  // but bigger." `country`: only in land made with the big countries, where
+  // world/wildLand.js says what is on top, and its trees are of several
+  // `kinds`, each with its `share`. Their height is the landform's.
+  {
+    // Golden plains with cork oaks and olive trees far apart, red earth under them.
+    id: 'alentejo', name: 'Golden Plains', country: true,
+    niche: { temp: 0.8, wet: 0.3 }, base: 107, amplitude: 4, rough: 0.5, flat: 1.6,
+    surface: { ...wild, top: GOLDEN_TURF, under: RED_EARTH, depth: 5, outcrop: GRANITE },
+    trees: { chance: 0.0055, trunk: [4, 5], canopy: 4, wood: CORK_TRUNK, leaves: CORK_LEAVES, giants: 0, kinds: [
+      { share: 0.62, form: 'cork', trunk: [4, 6], canopy: 4, wood: CORK_TRUNK, leaves: CORK_LEAVES },
+      { share: 0.3, form: 'olive', trunk: [4, 5], canopy: 2, wood: WOOD, leaves: OLIVE_LEAVES },
+      { share: 0.08, form: 'pine', trunk: [8, 11], canopy: 4, wood: PINE_LOG, leaves: PINE_NEEDLES },
+    ] },
+    scatter: [{ block: WILD_HEMP, chance: 0.002, on: GOLDEN_TURF }],
+    plants: [
+      { block: GOLDEN_GRASS, on: [GOLDEN_TURF], base: 0.05, patch: 0.1, dense: 0.5 },
+      { block: POPPIES, on: [GOLDEN_TURF, GRASS], base: 0.004, patch: 0.5, dense: 0.4 },
+      { block: LAVENDER, on: [GOLDEN_TURF], base: 0.002, patch: 0.58, dense: 0.55 },
+      { block: ROCKROSE, on: [GOLDEN_TURF, RED_EARTH], base: 0.006, patch: 0.45, dense: 0.12 },
+      { block: BROOM, on: [GOLDEN_TURF], base: 0.002, patch: 0.5, dense: 0.06 },
+    ],
+  },
+  {
+    // Dark wet woods on hills, with granite boulders, ferns and hydrangeas.
+    id: 'sintra', name: 'Misty Hills', country: true,
+    niche: { temp: 0.45, wet: 0.9 }, base: 116, amplitude: 14, rough: 4, flat: 0.8,
+    surface: { ...wild, top: DARK_MOSS, under: DIRT, depth: 3, outcrop: MOSSY_GRANITE },
+    mapTint: PINE_NEEDLES,
+    trees: { chance: 0.08, trunk: [6, 9], canopy: 2, wood: DARK_WOOD, leaves: DARK_LEAVES, giants: 0.05, kinds: [
+      { share: 0.5, trunk: [6, 9], canopy: 2, wood: DARK_WOOD, leaves: DARK_LEAVES },
+      { share: 0.34, trunk: [6, 9], canopy: 3, wood: WOOD, leaves: LEAVES },
+      { share: 0.16, form: 'pine', trunk: [10, 14], canopy: 4, wood: PINE_LOG, leaves: PINE_NEEDLES },
+    ] },
+    scatter: [{ block: MUSH_LILAC, chance: 0.003, on: DARK_MOSS }, { block: MUSH_RED, chance: 0.002, on: DARK_MOSS }],
+    patches: [{ blocks: [MUSH_LILAC, MUSH_RED], chance: 0.0012, radius: [2, 3], density: 0.45, on: DARK_MOSS }],
+    fallenLogs: { chance: 0.01, length: [3, 6], wood: DARK_WOOD, mushrooms: [MUSH_LILAC, MUSH_RED], mushroomChance: 0.4 },
+    plants: [
+      { block: FERN, on: [DARK_MOSS, MOSS], base: 0.07, patch: 0.05, dense: 0.36 },
+      { block: HYDRANGEA, on: [DARK_MOSS, MOSS], base: 0.004, patch: 0.45, dense: 0.24 },
+      { block: TALL_GRASS, on: [MOSS], base: 0.05, patch: 0.3, dense: 0.2 },
+    ],
+  },
+  {
+    // The greenest: fields cut into steps with granite walls, small woods between them.
+    id: 'minho', name: 'Green Terraces', country: true,
+    niche: { temp: 0.42, wet: 0.72 }, base: 115, amplitude: 10, rough: 2, flat: 1.1,
+    surface: { ...wild, top: GRASS, under: DIRT, depth: 3, outcrop: GRANITE },
+    mapTint: LEAVES,
+    trees: { chance: 0.017, trunk: [5, 8], canopy: 2, wood: WOOD, leaves: LEAVES, kinds: [
+      { share: 0.74, trunk: [5, 8], canopy: 3, wood: WOOD, leaves: LEAVES },
+      { share: 0.1, trunk: [4, 7], canopy: 2, wood: WHITE_WOOD, leaves: WHITE_LEAVES },
+      { share: 0.16, form: 'pine', trunk: [9, 12], canopy: 4, wood: PINE_LOG, leaves: PINE_NEEDLES },
+    ] },
+    scatter: [{ block: WILD_HEMP, chance: 0.003, on: GRASS }, { block: MUSH_PALE, chance: 0.0015, on: GRASS }],
+    plants: [
+      { block: TALL_GRASS, on: [GRASS], base: 0.05, patch: 0.1, dense: 0.34 },
+      { block: DAISIES, on: [GRASS], base: 0.008, patch: 0.35, dense: 0.3 },
+      { block: BROOM, on: [GRASS], base: 0.003, patch: 0.5, dense: 0.12 },
+      { block: FERN, on: [GRASS], base: 0.01, patch: 0.45, dense: 0.18 },
+      { block: HYDRANGEA, on: [GRASS], base: 0.001, patch: 0.62, dense: 0.14 },
+    ],
+  },
+  {
+    // Ochre cliffs over a clear sea: almond trees in blossom, umbrella pines, agaves.
+    id: 'algarve', name: 'Ochre Coast', country: true,
+    niche: { temp: 0.85, wet: 0.4 }, base: 109, amplitude: 5, rough: 1, flat: 1.2,
+    surface: { ...wild, top: GOLDEN_TURF, under: RED_EARTH, depth: 3, outcrop: OCHRE },
+    mapTint: OCHRE,
+    trees: { chance: 0.009, trunk: [4, 6], canopy: 2, wood: WHITE_WOOD, leaves: WHITE_LEAVES, giants: 0, kinds: [
+      { share: 0.42, trunk: [4, 6], canopy: 2, wood: WHITE_WOOD, leaves: WHITE_LEAVES },
+      { share: 0.34, form: 'pine', trunk: [7, 11], canopy: 4, wood: PINE_LOG, leaves: PINE_NEEDLES },
+      { share: 0.24, form: 'olive', trunk: [4, 5], canopy: 2, wood: WOOD, leaves: OLIVE_LEAVES },
+    ] },
+    scatter: [{ block: WILD_HEMP, chance: 0.002, on: GRASS }],
+    plants: [
+      { block: GOLDEN_GRASS, on: [GOLDEN_TURF], base: 0.04, patch: 0.3, dense: 0.3 },
+      { block: AGAVE, on: [GOLDEN_TURF, RED_EARTH], base: 0.008, patch: 0.4, dense: 0.07 },
+      { block: ROCKROSE, on: [GOLDEN_TURF, RED_EARTH, GRASS], base: 0.012, patch: 0.3, dense: 0.18 },
+      { block: LAVENDER, on: [GOLDEN_TURF, RED_EARTH], base: 0.004, patch: 0.55, dense: 0.4 },
+      { block: DAISIES, on: [GRASS], base: 0.03, patch: 0.3, dense: 0.25 },
+    ],
   },
 ];
 

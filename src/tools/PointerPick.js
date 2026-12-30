@@ -1,4 +1,4 @@
-import { AIR } from '../config/blocks.js';
+import { AIR, isClear } from '../config/blocks.js';
 import { groundHeightAt } from '../world/skyPlains.js';
 
 /**
@@ -48,7 +48,7 @@ const unkey = (k) => k.split(',').map(Number);
  */
 export function columnTop(world, x, y, z) {
   let top = y;
-  while (top + 1 < world.height && world.getBlock(x, top + 1, z) !== AIR) top++;
+  while (top + 1 < world.height && !isClear(world.getBlock(x, top + 1, z))) top++;
   return top;
 }
 
@@ -62,7 +62,7 @@ export function wallCourse(world, x, y, z, cap = PICK_CAP) {
     for (const [ox, oz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
       const nx = cx + ox, nz = cz + oz, k = key(nx, nz);
       if (seen.has(k)) continue;
-      if (world.getBlock(nx, y, nz) === AIR) continue;
+      if (isClear(world.getBlock(nx, y, nz))) continue;
       seen.add(k);
       if (seen.size > cap) return null;
       queue.push([nx, nz]);
@@ -234,7 +234,7 @@ export function wallFootprintAt(world, hit, { cap = PICK_CAP } = {}) {
       const nx = x + dx, ny = y + dy, nz = z + dz, k = `${nx},${ny},${nz}`;
       if (seen.has(k)) continue;
       if (!world.inBounds(nx, ny, nz)) continue;
-      if (world.getBlock(nx, ny, nz) === AIR) continue;
+      if (isClear(world.getBlock(nx, ny, nz))) continue;
       if (!above(nx, ny, nz)) continue; // only the block you clicked is exempt
       seen.add(k);
       if (seen.size > cap) return null;
@@ -271,7 +271,7 @@ export function pickBuild(world, hit, { cap = PICK_CAP } = {}) {
       const nx = x + dx, ny = y + dy, nz = z + dz, k = `${nx},${ny},${nz}`;
       if (seen.has(k)) continue;
       if (!world.inBounds(nx, ny, nz)) continue;
-      if (world.getBlock(nx, ny, nz) === AIR) continue;
+      if (isClear(world.getBlock(nx, ny, nz))) continue;
       if (!above(nx, ny, nz)) continue;
       seen.add(k);
       if (seen.size > cap) return null;

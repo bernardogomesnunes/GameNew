@@ -1,5 +1,6 @@
 import {
   AIR, isWater, isFlowing, waterLevel, flowingWater, isLava, isLavaFlow, lavaLevel, flowingLava,
+  isClear,
 } from '../config/blocks.js';
 
 /**
@@ -97,14 +98,15 @@ export class FluidFlow {
     if (!this.loaded(x, z)) return false;
     const r = this.rules;
     const id = this.world.getBlock(x, y, z);
-    if (id !== AIR && !r.flows(id)) return false;
+    if (!isClear(id) && !r.flows(id)) return false;
     const want = this.supply(x, y, z);
     let next = want > 0 ? r.block(want) : AIR;
     // Running lava that touches water sets hard.
     if (next !== AIR && r.quench && DIRS.some(([dx, dy, dz]) => dy <= 0 && r.quench(this.block(x + dx, y + dy, z + dz)))) {
       next = COBBLESTONE;
     }
-    if (next === id) return false;
+    // A wild plant stands until the water reaches it.
+    if (next === id || (next === AIR && isClear(id))) return false;
     this.world.setBlock(x, y, z, next);
     for (const [dx, dy, dz] of DIRS) this.wake(x + dx, y + dy, z + dz);
     this.onChange?.(x, y, z);

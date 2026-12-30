@@ -1,3 +1,4 @@
+import { WILD_BLOCKS, WILD_PLANTS } from '../config/wildLand.js';
 import { AIR, FACING_STEP, FROST_LAYER, blockName, isFluid, isLava, isLavaFlow, isSystemBlock } from '../config/blocks.js';
 import { STRUCTURES_BY_ID } from '../config/structures.js';
 import { Inventory } from '../items/Inventory.js';
@@ -53,6 +54,7 @@ export const NATURAL = new Set([
   38, 39, 40, 191, 192, 250, 251, 254, 379, // ore
   4, 5, 41, 42, 43, 44, 517, 240, 241, 242, 243, 244, 245, // trees
   340, 565, 566, 567, // wild hemp and mushrooms
+  ...WILD_BLOCKS.map((b) => b.id), ...WILD_PLANTS.map((p) => p.id), // LAND-2
 ]);
 /** Rock the land never has over its own surface: up there, somebody put it down. */
 const WALLING = new Set([3, 8, 17, 235, 236, 237, 238, 333]);

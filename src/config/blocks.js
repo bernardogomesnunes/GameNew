@@ -28,6 +28,7 @@
 // the same pale middle.
 import { CROPS, RIPE, cropBaseOf } from './crops.js';
 import { blockColour } from './palette.js';
+import { WILD_BLOCKS, WILD_PLANTS, isWildPlant } from './wildLand.js';
 import { FRUIT_PLANTS_BY_KIND, PLANT_BLOCKS, LEGACY_PLANT_BLOCKS, POT_BLOCK } from './fruitPlants.js';
 
 /** Flowing water of level L is block FLOW_BASE + L, for L in 1..7. */
@@ -1275,6 +1276,14 @@ for (const b of [...LEGACY_PLANT_BLOCKS, ...PLANT_BLOCKS]) {
   const p = FRUIT_PLANTS_BY_KIND.get(b.kind);
   BLOCKS.push({ id: b.id, name: b.fruit ? `Ripe ${p.name}` : p.name, glyph: 'sprout', color: p.leaf, shape: b.shape, material: 'plant', unlock: null });
 }
+
+// LAND-2: what the big countries are made of (config/wildLand.js).
+for (const { id, name, glyph, color, soil, material, drops } of WILD_BLOCKS) BLOCKS.push({ id, name, glyph, color, ...(soil ? { soil } : {}), material, ...(drops ? { drops } : {}), unlock: null });
+for (const { id, name, color } of WILD_PLANTS) BLOCKS.push({ id, name, glyph: 'sprout', color, shape: 'plant', material: 'plant', unlock: null });
+/** A wild plant: walked through, and a block put in its cell takes its place. */
+export const isPlant = isWildPlant;
+/** Nothing there that stops anything: air, or a wild plant. */
+export const isClear = (id) => id === 0 || isWildPlant(id);
 
 export const BLOCKS_BY_ID = new Map(BLOCKS.map((b) => [b.id, b]));
 

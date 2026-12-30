@@ -14,6 +14,7 @@
  * to explain itself: "needs 2 more dirt" teaches, "invalid" infuriates.
  */
 
+import { CORK_TRUNK, CORK_BARK, PINE_LOG, CORK_LEAVES, OLIVE_LEAVES, PINE_NEEDLES } from './wildLand.js';
 import { knownText, t } from '../lang.js';
 import { stationOf, BED, BED_HEAD } from './blocks.js'; // PLAY-11
 
@@ -36,7 +37,7 @@ const FIREPLACES = [228, 330, 331];
 const WINDOWS = [GLASS, 15, 16, 176, 177, 178, 179];
 const GILDING = [159, GOLD];
 /** A forest's trees, in any of the three woods (IMP-33). */
-const FOREST_LOGS = [WOOD, 41, 43], FOREST_LEAVES = [LEAVES, 42, 44];
+const FOREST_LOGS = [WOOD, 41, 43, CORK_TRUNK, CORK_BARK, PINE_LOG], FOREST_LEAVES = [LEAVES, 42, 44, CORK_LEAVES, OLIVE_LEAVES, PINE_NEEDLES];
 /** The woods a forest can grow, from what age, and what each yields in place of oak. */
 export const FOREST_WOODS = {
   oak: { name: 'Oak', age: 1, swap: {} },

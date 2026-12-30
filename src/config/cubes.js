@@ -3,6 +3,7 @@ import { GLYPHS, inkOn } from './glyphs.js';
 import { boxesFor, fenceBoxes, wallBoxes, boxColor } from '../world/propShapes.js';
 import { slopeGeometry, orient } from '../world/slopes.js';
 import { tileFor, TILE_SIZE, tileValue } from '../render/BlockTextures.js';
+import { plantPicture } from '../render/plantTiles.js';
 import { ITEM_MODELS } from './itemModels.js';
 import { UPGRADES } from './upgrades.js';
 
@@ -281,8 +282,27 @@ function squeeze(b, half) {
   };
 }
 
-/** A block's icon: a cube, or its real shape if it isn't one. */
+const plantIcons = new Map();
+/** A wild plant's picture as a PNG with nothing round it: a header, the pixels as they are, and two sums over them. */
+function plantImage(blockId) {
+  if (plantIcons.has(blockId)) return plantIcons.get(blockId);
+  const px = plantPicture(blockId), n = 32, row = n * 4 + 1, raw = new Uint8Array(row * n);
+  for (let y = 0; y < n; y++) raw.set(px.subarray((n - 1 - y) * n * 4, (n - y) * n * 4), y * row + 1);
+  const crc = (bytes) => { let c = ~0; for (const b of bytes) { c ^= b; for (let k = 0; k < 8; k++) c = c & 1 ? (c >>> 1) ^ 0xedb88320 : c >>> 1; } return ~c >>> 0; };
+  const u32 = (v) => [v >>> 24, (v >>> 16) & 255, (v >>> 8) & 255, v & 255];
+  const part = (name, data) => { const body = [...name].map((ch) => ch.charCodeAt(0)).concat(...[data]); return [...u32(data.length), ...body, ...u32(crc(body))]; };
+  let a = 1, b = 0;
+  for (const v of raw) { a = (a + v) % 65521; b = (b + a) % 65521; }
+  const len = raw.length, zlib = [0x78, 1, 1, len & 255, len >> 8, ~len & 255, (~len >> 8) & 255, ...raw, b >> 8, b & 255, a >> 8, a & 255];
+  const png = [137, 80, 78, 71, 13, 10, 26, 10, ...part('IHDR', [...u32(n), ...u32(n), 8, 6, 0, 0, 0]), ...part('IDAT', zlib), ...part('IEND', [])];
+  const url = `data:image/png;base64,${btoa(String.fromCharCode(...png))}`;
+  plantIcons.set(blockId, url);
+  return url;
+}
+
+/** A block's icon: a cube, a plant's picture, or its real shape if it is neither. */
 export function blockIcon(blockId, { size = 22 } = {}) {
+  if (shapeOf(blockId) === 'plant') return `<svg class="cube" viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true"><image href="${plantImage(blockId)}" x="0.5" y="0.5" width="23" height="23" style="image-rendering:pixelated"/></svg>`;
   return shapeOf(blockId) === 'cube' ? cubeSvg(blockId, { size }) : shapeSvg(blockId, { size });
 }
 

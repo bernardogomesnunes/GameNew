@@ -1,3 +1,4 @@
+import { WILD_BLOCKS, WILD_PLANTS } from '../src/config/wildLand.js';
 import { plantOf } from '../src/config/fruitPlants.js';
 import * as THREE from 'three';
 import { World } from '../src/world/World.js';
@@ -37,7 +38,7 @@ const LANTERN = 26, SLAB_STONE = 27, STAIRS_STONE = 29, CHAIR_OAK = 33, RUG_GREE
   ok('a chair is shaped', shapeOf(CHAIR_OAK) === 'chair');
   ok('a rug is shaped', shapeOf(RUG_GREEN) === 'rug');
   ok('an ordinary block defaults to cube', shapeOf(STONE) === 'cube');
-  ok('every shaped block has real prop geometry registered', BLOCKS.filter((b) => b.shape && b.shape !== 'vault_rim').every((b) => boxesFor(b.shape).length > 0)); // UNDER-7: the rim of a vault's door is drawn by the door's middle
+  ok('every shaped block has real prop geometry registered', BLOCKS.filter((b) => b.shape && b.shape !== 'vault_rim' && b.shape !== 'plant').every((b) => boxesFor(b.shape).length > 0)); // UNDER-7: the rim of a vault's door is drawn by the door's middle; LAND-2: a wild plant is a picture (world/plantMesh.js)
   ok('every new block id is unique', new Set(BLOCKS.map((b) => b.id)).size === BLOCKS.length);
   ok('every new block places freely — Duilt gates by recipe, not by unlock', BLOCKS.filter((b) => b.id >= 26).every((b) => b.unlock === null));
 }
@@ -52,7 +53,7 @@ const LANTERN = 26, SLAB_STONE = 27, STAIRS_STONE = 29, CHAIR_OAK = 33, RUG_GREE
   // The rarer rocks (235-238) are mined from their layers, not made, and
   // so is coal ore (379).
   // The Past's ground and its eggs (world/past.js) are found there, not made.
-  const NATURAL = new Set([38, 39, 40, 41, 42, 43, 44, 45, 46, 147, 191, 192, 235, 236, 237, 238, 250, 251, 254, 379, 442, 443, 444, 445, 446, 517, 537, 565, 566, 567, 632, 636, 668]); // 636: a Sky Cow's crystal; 668: rock with lichen on it, mined in the deep; 632: amber in a trunk of the Past; 537: the dragon egg, found in a nest
+  const NATURAL = new Set([38, 39, 40, 41, 42, 43, 44, 45, 46, 147, 191, 192, 235, 236, 237, 238, 250, 251, 254, 379, 442, 443, 444, 445, 446, 517, 537, 565, 566, 567, 632, 636, 668, ...WILD_BLOCKS.map((b) => b.id), ...WILD_PLANTS.map((p) => p.id)]); // 636: a Sky Cow's crystal; 668: rock with lichen on it, mined in the deep; 632: amber in a trunk of the Past; 537: the dragon egg, found in a nest
   // A block that's only another one in a different state (an open gate) has
   // no item of its own — see blocks.js's `stateOf`.
   // Nor does world furniture nobody places — Godstone and the way out of

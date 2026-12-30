@@ -115,6 +115,8 @@ export class GrassView {
     this.vec = new THREE.Vector3();
     this.size = new THREE.Vector3();
     this.colour = new THREE.Color();
+    // LAND-2: gold on the dry plains' turf, a deeper green on moss.
+    this.bases = new Map([[GRASS, new THREE.Color(PALETTE.spring)], [739, new THREE.Color(0xdcc27a)], [22, new THREE.Color(0x7fae5c)]]);
     this.base = new THREE.Color(PALETTE.spring);   // the grass block's own (config/palette.js)
   }
 
@@ -142,6 +144,7 @@ export class GrassView {
         const x = px + dx, z = pz + dz;
         if (tuftHash(x, z) > DENSITY) continue;
         const y = this.groundAt(world, x, z, player.y);
+        const on = y == null ? null : this.bases.get(world.getBlock(x, y - 1, z));
         if (y == null || Math.abs(y - player.y) > RADIUS) continue;
         // Shrinking away over the last FADE blocks.
         const fade = Math.min(1, (RADIUS - d) / FADE);
@@ -155,7 +158,7 @@ export class GrassView {
         this.mesh.setMatrixAt(n, this.matrix);
         // A green of its own: lighter, darker, warmer, cooler.
         const v = tuftHash(x, z, 6), w = tuftHash(x, z, 7) - 0.5;
-        this.colour.copy(this.base).multiplyScalar(0.85 + v * 0.3);
+        this.colour.copy(on ?? this.base).multiplyScalar(0.85 + v * 0.3);
         this.colour.r *= 1 + w * 0.25; this.colour.b *= 1 - w * 0.25;
         this.mesh.setColorAt(n, this.colour);
         n++;
@@ -176,7 +179,8 @@ export class GrassView {
     // Up on a floating rock, the rock's own grass (world/skyPlains.js).
     const h = groundHeightAt(world, x, z, from + 2);
     for (const y of [h, h + 1, h - 1]) {
-      if (world.getBlock(x, y - 1, z) === GRASS && world.getBlock(x, y, z) === 0) return y;
+      const id = world.getBlock(x, y - 1, z);
+      if ((id === GRASS || (world.gen?.wild && this.bases.has(id))) && world.getBlock(x, y, z) === 0) return y;
     }
     return null;
   }

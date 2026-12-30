@@ -23,7 +23,8 @@ const game = (readFileSync(new URL('../src/Game.js', import.meta.url), 'utf8') +
 
 // --- saplings: dirt and grass only, and uprooted with their ground --------------------------------
 
-ok('a sapling goes in dirt or grass, and nothing else', [...SAPLING_GROUND].sort().join() === '1,2'
+// 739 and 740: the golden turf and red earth of the big countries (LAND-2).
+ok('a sapling goes in dirt or grass, and nothing else', [...SAPLING_GROUND].sort().join() === '1,2,739,740'
   && /held === SAPLING && !SAPLING_GROUND\.has/.test(game) && /Plant it on grass or dirt/.test(game));
 ok('break the ground under one and it comes away into your bag',
   /above === SAPLING && !SAPLING_GROUND\.has\(c\.next\)/.test(game) && /this\.withUprooted\(/.test(game));

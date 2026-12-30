@@ -1,3 +1,4 @@
+import { formCrown, grove, treeKind, treeLine, wildRock, woodsOf } from '../world/wildGen.js';
 import * as THREE from 'three';
 import { withHeightFog } from './atmosphere.js';
 import { biomeCssColours, waterCssColour } from './biomePalette.js';
@@ -309,8 +310,13 @@ export class FarTerrain {
             const low = edge?.top ?? o.top;
             if (low >= c.top) continue;
             const a = (dx ? za : xa) + k * step / strips, b = a + step / strips;
-            if (dx) quad(out, [x, low, a], [x, c.top, a], [x, c.top, b], [x, low, b], [nx, 0, nz], c.side);
-            else quad(out, [a, low, z], [b, low, z], [b, c.top, z], [a, c.top, z], [nx, 0, nz], c.side);
+            const face = (lo, hi, colour) => {
+              if (dx) quad(out, [x, lo, a], [x, hi, a], [x, hi, b], [x, lo, b], [nx, 0, nz], colour);
+              else quad(out, [a, lo, z], [b, lo, z], [b, hi, z], [a, hi, z], [nx, 0, nz], colour);
+            };
+            // A cliff or a sea stack is rock under its turf.
+            if (c.wall && c.top - low > 5) { face(c.top - 2, c.top, c.side); face(low, c.top - 2, c.wall); }
+            else face(low, c.top, c.side);
           }
         }
         if (c.canopy && layer.trees !== 'real') this.clump(out, xa, za, step, c.top, c.canopy);
@@ -496,18 +502,21 @@ export class FarTerrain {
     // The same shore as the real ground (ChunkGen.beachAt): low, and by the sea.
     const beach = gen.beachAt ? gen.beachAt(cx, cz, h, undefined, FAR_BEACH_PROBES) : h <= SEA_LEVEL + BEACH_BAND;
     // A cliff shows its rock from afar too.
-    const bare = !beach && step <= 12 && !!gen.shaped && biome?.surface.rock === STONE && gen.bareAt(cx, cz);
-    const topId = biome ? (beach ? SAND : bare ? STONE : surfaceFor(biome, h)) : null;
+    const wild = !!biome && !!gen.wildAt?.(cx);
+    const bare = !beach && step <= 12 && !!gen.shaped && (wild || biome?.surface.rock === STONE) && gen.bareAt(cx, cz);
+    const rock = wild && bare ? wildRock(gen, cx, h, cz, index) : STONE;
+    const topId = biome ? (beach ? SAND : bare ? rock : wild ? gen.topAt(cx, cz, index, h) : surfaceFor(biome, h)) : null;
     const colour = topId != null ? colourOf(topId) : (this.colours[index] ?? this.colours[0]);
     // Half the earth's colour down the sides: a real grass block has turf
     // hanging over it, and dark brown walls drew a line round every step.
-    const side = biome ? colour.clone().lerp(colourOf(beach ? SAND : bare ? STONE : biome.surface.under), 0.45) : colour;
-    const col = { top: h - SINK, water: false, colour, side, canopy: null };
+    const side = biome ? colour.clone().lerp(colourOf(beach ? SAND : bare ? rock : wild ? gen.surfaceOf(cx, index).under : biome.surface.under), 0.45) : colour;
+    const col = { top: h - SINK, water: false, colour, side, wall: wild && step <= 12 ? colourOf(wildRock(gen, cx, h - 5, cz, index)) : null, canopy: null };
     // Woods: each column is wooded as often as its biome grows trees, so a
     // forest is a solid roof of leaves and a meadow has a lone clump here
     // and there — seen from far off, which is all this is for.
-    const trees = biome?.trees;
-    if (gen.treeAt && trees?.chance && !beach && !bare && (biome.treeMaxHeight == null || h <= biome.treeMaxHeight)) {
+    // LAND-2: which of a country's trees stand here, and how thick its groves are.
+    const kind = wild ? treeKind(woodsOf(index), cx, cz, gen.seed) : biome?.trees, trees = wild && kind?.chance ? { ...kind, chance: kind.chance * grove(gen, cx, cz, biome) } : kind;
+    if (gen.treeAt && trees?.chance && !beach && !bare && ((wild ? treeLine(index) : biome.treeMaxHeight) ?? 999) >= h && !(wild && topId === SAND)) {
       const density = Math.min(1, trees.chance * 28);
       const leaves = colourOf(trees.leaves);
       if (canopyHeight > 0) {
@@ -825,6 +834,7 @@ function post(out, x, z, half, bottom, top, colour) {
 
 /** How wide and deep the real tree's leaves are round the top of its trunk (ChunkGen's treeShape and plantGiant). */
 function crownSize(tree) {
+  if (tree.form && !tree.giant) return formCrown(tree);
   if (tree.giant) {
     if (tree.form === 'spire') return { r: tree.crown * 0.85, below: tree.trunk * 0.5, above: 6 };
     if (tree.form === 'tiered') return { r: tree.crown, below: tree.trunk * 0.4, above: 5 };

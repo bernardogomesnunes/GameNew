@@ -5982,3 +5982,79 @@ Needs a Spyglass on top. Make one at the workbench from planks and glass	Precisa
 Climb the stair and look through the Spyglass.	Sobe a escada e olha pela Luneta.	Sube la escalera y mira por el Catalejo.	config/starterDesigns.js
 Look through the Spyglass on top to see the places past your border. Look at one for a moment and it goes on your map.	Olha pela Luneta no topo para veres os lugares para lá da tua fronteira. Olha para um por um momento e ele fica no teu mapa.	Mira por el Catalejo de lo alto para ver los lugares más allá de tu frontera. Mira uno un momento y queda en tu mapa.	config/buildingWords.js
 Spyglass — {0}	Luneta: {0}	Catalejo: {0}	Game.js
+Golden Turf	Turfa Dourada	Césped Dorado	config/wildLand.js
+Red Earth	Terra Vermelha	Tierra Roja	config/wildLand.js
+Granite	Granito	Granito	config/wildLand.js
+Mossy Granite	Granito com Musgo	Granito con Musgo	config/wildLand.js
+Ochre Limestone	Calcário Ocre	Caliza Ocre	config/wildLand.js
+Harvested Cork Oak	Sobreiro Descortiçado	Alcornoque Descorchado	config/wildLand.js
+Cork Bark	Cortiça	Corcho	config/wildLand.js
+Cork Oak Leaves	Folhas de Sobreiro	Hojas de Alcornoque	config/wildLand.js
+Olive Leaves	Folhas de Oliveira	Hojas de Olivo	config/wildLand.js
+Pine Log	Tronco de Pinheiro	Tronco de Pino	config/wildLand.js
+Pine Needles	Agulhas de Pinheiro	Agujas de Pino	config/wildLand.js
+Palm Log	Tronco de Palmeira	Tronco de Palmera	config/wildLand.js
+Palm Fronds	Folhas de Palmeira	Hojas de Palmera	config/wildLand.js
+Willow Leaves	Folhas de Salgueiro	Hojas de Sauce	config/wildLand.js
+Russet Leaves	Folhas Ruivas	Hojas Rojizas	config/wildLand.js
+Fern	Feto	Helecho	config/wildLand.js
+Tall Grass	Erva Alta	Hierba Alta	config/wildLand.js
+Golden Grass	Erva Dourada	Hierba Dorada	config/wildLand.js
+Poppies	Papoilas	Amapolas	config/wildLand.js
+Lavender	Alfazema	Lavanda	config/wildLand.js
+Daisies	Margaridas	Margaritas	config/wildLand.js
+Heather	Urze	Brezo	config/wildLand.js
+Broom	Giesta	Retama	config/wildLand.js
+Hydrangea	Hortênsia	Hortensia	config/wildLand.js
+Reeds	Juncos	Juncos	config/wildLand.js
+Agave	Agave	Agave	config/wildLand.js
+Rockrose	Esteva	Jara	config/wildLand.js
+Sunflower	Girassol	Girasol	config/wildLand.js
+Grape Vine Row	Fila de Videiras	Hilera de Vides	config/wildLand.js
+Bluebells	Campainhas Azuis	Campanillas Azules	config/wildLand.js
+Foxglove	Dedaleira	Dedalera	config/wildLand.js
+Daffodils	Narcisos	Narcisos	config/wildLand.js
+Yellow Iris	Lírio Amarelo	Lirio Amarillo	config/wildLand.js
+Water Lily	Nenúfar	Nenúfar	config/wildLand.js
+Dry Bush	Arbusto Seco	Arbusto Seco	config/wildLand.js
+Prickly Pear	Figueira da Índia	Chumbera	config/wildLand.js
+Aloe	Aloé	Aloe	config/wildLand.js
+Mountain Gentian	Genciana da Montanha	Genciana de Montaña	config/wildLand.js
+Cotton Grass	Erva Algodão	Hierba Algodonera	config/wildLand.js
+Dug from the dry plains, where the grass has gone gold	Escavada nas planícies secas, onde a erva ficou dourada	Excavado en las llanuras secas, donde la hierba se ha vuelto dorada	config/wildLand.js
+Dug from under the dry plains and the south coast	Escavada debaixo das planícies secas e da costa sul	Excavada bajo las llanuras secas y la costa sur	config/wildLand.js
+Mined from boulders, field walls and mountains	Extraído de rochedos, muros de campos e montanhas	Extraído de peñascos, muros de campos y montañas	config/wildLand.js
+Mined from boulders in the misty woods	Extraído de rochedos nos bosques de neblina	Extraído de peñascos en los bosques de niebla	config/wildLand.js
+Mined from the cliffs of the south coast	Extraído das falésias da costa sul	Extraída de los acantilados de la costa sur	config/wildLand.js
+The red foot of a cork oak, where its bark was taken. Cut down, it gives Oak Logs	O pé vermelho de um sobreiro, onde lhe tiraram a cortiça. Cortado, dá Troncos de Carvalho	El pie rojo de un alcornoque, donde le quitaron el corcho. Talado, da Troncos de Roble	config/wildLand.js
+Cut from the upper trunk of a cork oak. A soft, warm block to build with	Cortada da parte de cima do tronco de um sobreiro. Um bloco macio e quente para construir	Cortado de la parte alta del tronco de un alcornoque. Un bloque suave y cálido para construir	config/wildLand.js
+The crown of a cork oak. Cut down, they give Leaves	A copa de um sobreiro. Cortadas, dão Folhas	La copa de un alcornoque. Taladas, dan Hojas	config/wildLand.js
+The crown of an olive tree. Cut down, they give Leaves	A copa de uma oliveira. Cortadas, dão Folhas	La copa de un olivo. Taladas, dan Hojas	config/wildLand.js
+The trunk of a pine. Cut down, it gives Oak Logs	O tronco de um pinheiro. Cortado, dá Troncos de Carvalho	El tronco de un pino. Talado, da Troncos de Roble	config/wildLand.js
+The crown of a pine or a cypress. Cut down, they give Leaves	A copa de um pinheiro ou de um cipreste. Cortadas, dão Folhas	La copa de un pino o de un ciprés. Taladas, dan Hojas	config/wildLand.js
+The trunk of a palm. Cut down, it gives Oak Logs	O tronco de uma palmeira. Cortado, dá Troncos de Carvalho	El tronco de una palmera. Talado, da Troncos de Roble	config/wildLand.js
+The crown of a palm. Cut down, they give Leaves	A copa de uma palmeira. Cortadas, dão Folhas	La copa de una palmera. Taladas, dan Hojas	config/wildLand.js
+The hanging branches of a willow. Cut down, they give Leaves	Os ramos pendentes de um salgueiro. Cortados, dão Folhas	Las ramas colgantes de un sauce. Taladas, dan Hojas	config/wildLand.js
+The crown of an old oak that turned early. Cut down, they give Leaves	A copa de um carvalho velho que mudou de cor cedo. Cortadas, dão Folhas	La copa de un roble viejo que cambió de color temprano. Taladas, dan Hojas	config/wildLand.js
+Picked in shady woods	Apanhado em bosques com sombra	Recogido en bosques con sombra	config/wildLand.js
+Picked in green meadows	Apanhado em prados verdes	Recogido en prados verdes	config/wildLand.js
+Picked on the dry plains	Apanhado nas planícies secas	Recogido en las llanuras secas	config/wildLand.js
+Picked on plains, most of them in spring fields	Apanhadas nas planícies, a maior parte em campos de primavera	Recogidas en las llanuras, la mayoría en campos de primavera	config/wildLand.js
+Picked on the dry plains and the south coast	Apanhado nas planícies secas e na costa sul	Recogido en las llanuras secas y en la costa sur	config/wildLand.js
+Picked on mountain slopes	Apanhado nas encostas das montanhas	Recogido en las laderas de las montañas	config/wildLand.js
+Picked on hills and mountain slopes	Apanhado em colinas e encostas de montanha	Recogido en colinas y laderas de montaña	config/wildLand.js
+Picked in the misty woods	Apanhado nos bosques de neblina	Recogido en los bosques de niebla	config/wildLand.js
+Picked at the edge of rivers and lakes	Apanhado à beira de rios e lagos	Recogido a la orilla de ríos y lagos	config/wildLand.js
+Picked on the south coast	Apanhado na costa sul	Recogido en la costa sur	config/wildLand.js
+Picked in fields near towns	Apanhado em campos perto de cidades	Recogido en campos cerca de ciudades	config/wildLand.js
+Picked in vineyards near towns	Apanhada em vinhas perto de cidades	Recogida en viñedos cerca de ciudades	config/wildLand.js
+Picked in oak woods	Apanhado em bosques de carvalho	Recogido en bosques de roble	config/wildLand.js
+Picked at the edge of woods	Apanhado à beira dos bosques	Recogido al borde de los bosques	config/wildLand.js
+Picked in birch woods and green meadows	Apanhado em bosques de bétula e prados verdes	Recogido en bosques de abedul y prados verdes	config/wildLand.js
+Picked in marshes and on river banks	Apanhado em pântanos e nas margens dos rios	Recogido en pantanos y en las orillas de los ríos	config/wildLand.js
+Picked from still water	Apanhado em água parada	Recogido en agua quieta	config/wildLand.js
+Picked in the desert	Apanhado no deserto	Recogido en el desierto	config/wildLand.js
+Picked in the desert and on the south coast	Apanhado no deserto e na costa sul	Recogido en el desierto y en la costa sur	config/wildLand.js
+Picked in dark woods	Apanhado em bosques escuros	Recogido en bosques oscuros	config/wildLand.js
+Picked high on the mountains	Apanhado no alto das montanhas	Recogido en lo alto de las montañas	config/wildLand.js
+Picked in marshes and on wet slopes	Apanhado em pântanos e encostas húmidas	Recogido en pantanos y laderas húmedas	config/wildLand.js

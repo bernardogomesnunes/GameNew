@@ -1,11 +1,24 @@
-import { AIR, WATER, isFlowing, isLavaFlow } from '../config/blocks.js';
+import { AIR, WATER, isFlowing, isLavaFlow, isPlant } from '../config/blocks.js';
+import { PLANT_AT } from '../config/wildLand.js';
+
+/** Whether a ray passes through the middle of a plant: within 0.28 blocks of its stem, under its top. */
+function meets(plant, x, y, z, o, d) {
+  const flat = d.x * d.x + d.z * d.z, dx = x + 0.5 - o.x, dz = z + 0.5 - o.z;
+  const t = flat > 1e-6 ? Math.max(0, (dx * d.x + dz * d.z) / flat) : (y - o.y) / (d.y || 1);
+  const at = o.y + d.y * t;
+  return Math.hypot(o.x + d.x * t - x - 0.5, o.z + d.z * t - z - 0.5) < 0.28 && at > y - 0.1 && at < y + plant.h * 0.85;
+}
 
 /**
  * 3D DDA voxel traversal (Amanatides & Woo). Returns the first solid block
  * hit along the ray, the face normal, and the empty cell just before it
  * (where a new block would be placed), or null if nothing is within range.
+ *
+ * A wild plant (LAND-2) is met only where it is drawn, so a field of them does
+ * not hide the ground, and what is placed on it goes into its own cell. With
+ * `plants` false it is looked through: sight and arrows.
  */
-export function castVoxelRay(world, origin, direction, maxDistance = 7) {
+export function castVoxelRay(world, origin, direction, maxDistance = 7, { plants = true } = {}) {
   let x = Math.floor(origin.x), y = Math.floor(origin.y), z = Math.floor(origin.z);
   const stepX = Math.sign(direction.x) || 0;
   const stepY = Math.sign(direction.y) || 0;
@@ -40,7 +53,9 @@ export function castVoxelRay(world, origin, direction, maxDistance = 7) {
     // Flowing water is looked straight through, to whatever it's running
     // over — you break the ground under a spill, not the spill.
     if (diving && block !== WATER) diving = false;
-    if (block !== AIR && !isFlowing(block) && !isLavaFlow(block)) {
+    if (isPlant(block)) {
+      if (plants && meets(PLANT_AT.get(block), x, y, z, origin, direction)) return { x, y, z, block, normal: { x: 0, y: 1, z: 0 }, placeX: x, placeY: y, placeZ: z, point: { x: x + 0.5, y, z: z + 0.5 } };
+    } else if (block !== AIR && !isFlowing(block) && !isLavaFlow(block)) {
       const hit = {
         x, y, z,
         block,

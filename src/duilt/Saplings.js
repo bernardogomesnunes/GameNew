@@ -1,4 +1,6 @@
-import { AIR } from '../config/blocks.js';
+import { GOLDEN_TURF, RED_EARTH } from '../config/wildLand.js';
+import { formTree, treeKind, woodsOf } from '../world/wildGen.js';
+import { AIR, isClear } from '../config/blocks.js';
 import { BIOMES } from '../config/biomes.js';
 import { TREE_SIZES, hash01, sizedTree, treeShape } from '../world/ChunkGen.js';
 
@@ -17,7 +19,7 @@ import { TREE_SIZES, hash01, sizedTree, treeShape } from '../world/ChunkGen.js';
 
 export const SAPLING = 20;
 /** What a sapling grows in: dirt or grass — asked for directly, "only grow in dirt and turf". */
-export const SAPLING_GROUND = new Set([1, 2]);
+export const SAPLING_GROUND = new Set([1, 2, GOLDEN_TURF, RED_EARTH]);
 /** Game days from planting to a tree. */
 export const GROW_DAYS = 10;
 /** Where there's no wild tree to copy (a desert, an old fixed world): an oak. */
@@ -90,6 +92,7 @@ export class Saplings {
 
 /** The wild trees of the land at (x, z), or an oak where there are none. */
 export function treeStyleAt(world, x, z) {
+  if (world.gen?.wildAt?.(x)) return treeKind(woodsOf(world.gen.biomeIndexAt(x, z)), x, z, world.gen.seed);
   const t = world.gen ? BIOMES[world.gen.biomeIndexAt(x, z)]?.trees : null;
   return t?.wood ? t : OAK;
 }
@@ -107,7 +110,7 @@ export function treeFor(world, x, y, z) {
   const roll = hash01(x, z, seed ^ 0x4e2b);
   const want = TREE_SIZES.findIndex((c) => roll < c.upTo);
   for (let i = want; i >= 0; i--) {
-    const tree = sizedTree(style, y, base, TREE_SIZES[i].size);
+    const tree = style.form ? formTree(style, y, base - (want - i), roll) : sizedTree(style, y, base, TREE_SIZES[i].size);
     const cells = [];
     let fits = true;
     treeShape((bx, by, bz, block, airOnly) => {
@@ -117,12 +120,12 @@ export function treeFor(world, x, y, z) {
       if (airOnly) {
         // Leaves fill the air round it; they meet other leaves and wood
         // happily, but anything built is in the way.
-        if (here === AIR) cells.push({ x: bx, y: by, z: bz, block });
+        if (isClear(here)) cells.push({ x: bx, y: by, z: bz, block });
         else if (!TREE_BLOCKS.has(here)) fits = false;
         return;
       }
       // The trunk: up from the sapling's own cell, through nothing but air.
-      if (here !== AIR && !(bx === x && by === y && bz === z)) { fits = false; return; }
+      if (!isClear(here) && !(bx === x && by === y && bz === z)) { fits = false; return; }
       cells.push({ x: bx, y: by, z: bz, block });
     }, x, z, tree, seed);
     if (fits) return cells;

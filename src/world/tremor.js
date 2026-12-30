@@ -1,4 +1,4 @@
-import { isFluid } from '../config/blocks.js';
+import { isClear, isFluid } from '../config/blocks.js';
 
 /**
  * Tremors (UNDER-8): down in the great caves the ground shakes now and then,
@@ -31,17 +31,17 @@ export function seamOf(rand) {
  * you are allowed to dig.
  */
 export function findWall(world, from, rand, may = () => true) {
-  const get = (x, y, z) => world.getBlock(x, y, z), solid = (id) => id !== AIR && !isFluid(id);
+  const get = (x, y, z) => world.getBlock(x, y, z), solid = (id) => !isClear(id) && !isFluid(id);
   const y0 = Math.floor(from.y) + 1, start = Math.floor(rand() * 4);
   for (let go = 0; go < 90; go++) {
     const dir = (start + go) & 3, [fx, fz] = STEP[dir], [sx, sz] = STEP[(dir + 1) & 3], off = Math.round((rand() * 2 - 1) * 14);
     let x = Math.floor(from.x) + sx * off, z = Math.floor(from.z) + sz * off, far = 0;
-    if (get(x, y0, z) !== AIR) continue;
-    while (far < FAR && get(x + fx, y0, z + fz) === AIR) { x += fx; z += fz; far++; }
+    if (!isClear(get(x, y0, z))) continue;
+    while (far < FAR && isClear(get(x + fx, y0, z + fz))) { x += fx; z += fz; far++; }
     if (far < NEAR || far >= FAR || !solid(get(x + fx, y0, z + fz))) continue;
     // Down to the ground in front of it.
     let y = y0;
-    while (y > 5 && y0 - y < 12 && get(x, y - 1, z) === AIR) y--;
+    while (y > 5 && y0 - y < 12 && isClear(get(x, y - 1, z))) y--;
     if (get(x, y - 1, z) === AIR || get(x, y - 1, z) === LAVA) continue;
     x += fx; z += fz;
     if (!may(x, z) || !may(x + fx * DEEP, z + fz * DEEP)) continue;

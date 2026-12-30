@@ -59,7 +59,8 @@ import { UIManager } from './ui/UIManager.js';
 import { EventBus } from './core/EventBus.js';
 import { Diagnostics, describeGraphicsBackend } from './core/Diagnostics.js';
 import { EconomyEngine } from './economy/EconomyEngine.js';
-import { JAR_BLOCK, isShelf, pairPart, pairOther, AIR, WATER, BLOCKS_BY_ID, bedPart, FACING_STEP, isFlowing, turns, doorPart, isChest, isLava, isLavaFlow, CHEST, isCatapult, isTrapdoor, isOpenTrapdoor, stationOf, isGate, isOpenGate, isPainting } from './config/blocks.js';
+import { PLANT_WIND, showPlants } from './world/plantMesh.js';
+import { isClear, JAR_BLOCK, isShelf, pairPart, pairOther, AIR, WATER, BLOCKS_BY_ID, bedPart, FACING_STEP, isFlowing, turns, doorPart, isChest, isLava, isLavaFlow, CHEST, isCatapult, isTrapdoor, isOpenTrapdoor, stationOf, isGate, isOpenGate, isPainting } from './config/blocks.js';
 import { SAPLING } from './duilt/Saplings.js';
 import { mushyOf } from './duilt/MushyLogs.js'; // PLAY-14..21
 import { plantOf, POT_BLOCK } from './config/fruitPlants.js'; // FRUIT-4
@@ -2360,7 +2361,7 @@ export class Game {
     }
     const at = { x: hit.placeX, y: hit.placeY, z: hit.placeZ };
     const prev = this.world.getBlock(at.x, at.y, at.z);
-    if (prev !== AIR && !isFlowing(prev)) return;
+    if (!isClear(prev) && !isFlowing(prev)) return;
     if (!this.applyChanges([{ ...at, prev, next: WATER }], { chargeResources: false })) return;
     if (!this.duilt.inventory.remove('bucket_water', 1)) return;
     this.duilt.inventory.add('bucket', 1);
@@ -2535,7 +2536,7 @@ export class Game {
     this.frostLayers ??= [];
     if (frost && this.player.grounded) {
       const x = Math.floor(p.x), y = Math.floor(p.y + 0.01), z = Math.floor(p.z);
-      if (this.world.getBlock(x, y, z) === 0 && this.world.isSolid(x, y - 1, z) && !isFluid(this.world.getBlock(x, y - 1, z))) {
+      if (this.world.getBlock(x, y, z) === 0 && this.world.isCollidable(x, y - 1, z) && !isFluid(this.world.getBlock(x, y - 1, z))) {
         this.world.setBlock(x, y, z, FROST_LAYER);
         this.frostLayers.push({ x, y, z, left: SNOW_LAYER_SECONDS });
       }
@@ -3380,7 +3381,7 @@ export class Game {
     const id = this.selectedItemId, t = { x: hit.placeX, y: hit.placeY, z: hit.placeZ };
     if (!this.world.inBounds(t.x, t.y, t.z) || this.blockOverlapsPlayerAABB(t)) return;
     const prev = this.world.getBlock(t.x, t.y, t.z);
-    if (prev !== AIR && prev !== WATER && !isFlowing(prev)) return;
+    if (!isClear(prev) && prev !== WATER && !isFlowing(prev)) return;
     const slot = d.inventory.slots.find((s) => s?.id === id);
     if (!slot && !d.sandbox) return;
     const rec = id === 'jar' ? {} : { food: ITEMS_BY_ID.get(id).jarOf, portions: slot?.count ?? 4, used: slot?.used ?? 0 };
@@ -4637,8 +4638,9 @@ export class Game {
       this.smoke.update(this.world, this.player.position);
       this.jarView.update(this.duilt?.jars, this.player.position, undefined, this.duilt?.shelves); // FOOD-5, FOOD-6
       this.grass.update(this.world, this.player.position, performance.now(), { enabled: this.graphics.grass !== false });
+      if (this.world?.gen?.wild) showPlants(this.world.allChunks(), this.camera.position.x, this.camera.position.z, this.coarse);
       // The wind in the leaves (ChunkMesher's WIND).
-      WIND.value = performance.now() / 1000;
+      PLANT_WIND.value = WIND.value = performance.now() / 1000;
       this.tickPads(dt); // PAST-2
       this.tickSize(dt);
       this.tickCamp(dt); // PAST-1: before the animals move, so the roped one goes where the rope says
@@ -4750,7 +4752,7 @@ export class Game {
     this.updateMinimap();
     if (this.closeUp?.active) {
       // The game waits behind a close-up, but its leaves still stir; no grass blade pokes through the set (MINI-19).
-      WIND.value = performance.now() / 1000;
+      PLANT_WIND.value = WIND.value = performance.now() / 1000;
       if (this.closeUp.machine.hidesGrass) this.grass.mesh.visible = false;
     }
     this.mobView.update(this.closeUp?.active && this.closeUp.machine.hidesMobs ? [] : this.mobs?.list ?? []); // MINI-19: no animal walks through a close-up

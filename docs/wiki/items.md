@@ -95,6 +95,46 @@ Current item reference, generated from the item registry by `node scripts/update
 | Red Mushroom Spores | Sold by the wizard. Craft with a log into a mushy log | 100 | — |
 | Lilac Mushroom Spores | Sold by the wizard. Craft with a log into a mushy log | 100 | — |
 | Pale Mushroom Spores | Sold by the wizard. Craft with a log into a mushy log | 100 | — |
+| Golden Turf | Dug from the dry plains, where the grass has gone gold | 500 | — |
+| Red Earth | Dug from under the dry plains and the south coast | 500 | — |
+| Granite | Mined from boulders, field walls and mountains | 500 | — |
+| Mossy Granite | Mined from boulders in the misty woods | 500 | — |
+| Ochre Limestone | Mined from the cliffs of the south coast | 500 | — |
+| Harvested Cork Oak | The red foot of a cork oak, where its bark was taken. Cut down, it gives Oak Logs | 500 | — |
+| Cork Bark | Cut from the upper trunk of a cork oak. A soft, warm block to build with | 500 | — |
+| Cork Oak Leaves | The crown of a cork oak. Cut down, they give Leaves | 500 | — |
+| Olive Leaves | The crown of an olive tree. Cut down, they give Leaves | 500 | — |
+| Pine Log | The trunk of a pine. Cut down, it gives Oak Logs | 500 | — |
+| Pine Needles | The crown of a pine or a cypress. Cut down, they give Leaves | 500 | — |
+| Palm Log | The trunk of a palm. Cut down, it gives Oak Logs | 500 | — |
+| Palm Fronds | The crown of a palm. Cut down, they give Leaves | 500 | — |
+| Willow Leaves | The hanging branches of a willow. Cut down, they give Leaves | 500 | — |
+| Russet Leaves | The crown of an old oak that turned early. Cut down, they give Leaves | 500 | — |
+| Fern | Picked in shady woods | 100 | — |
+| Tall Grass | Picked in green meadows | 100 | — |
+| Golden Grass | Picked on the dry plains | 100 | — |
+| Poppies | Picked on plains, most of them in spring fields | 100 | — |
+| Lavender | Picked on the dry plains and the south coast | 100 | — |
+| Daisies | Picked in green meadows | 100 | — |
+| Heather | Picked on mountain slopes | 100 | — |
+| Broom | Picked on hills and mountain slopes | 100 | — |
+| Hydrangea | Picked in the misty woods | 100 | — |
+| Reeds | Picked at the edge of rivers and lakes | 100 | — |
+| Agave | Picked on the south coast | 100 | — |
+| Rockrose | Picked on the dry plains and the south coast | 100 | — |
+| Sunflower | Picked in fields near towns | 100 | — |
+| Grape Vine Row | Picked in vineyards near towns | 100 | — |
+| Bluebells | Picked in oak woods | 100 | — |
+| Foxglove | Picked at the edge of woods | 100 | — |
+| Daffodils | Picked in birch woods and green meadows | 100 | — |
+| Yellow Iris | Picked in marshes and on river banks | 100 | — |
+| Water Lily | Picked from still water | 100 | — |
+| Dry Bush | Picked in the desert | 100 | — |
+| Prickly Pear | Picked in the desert and on the south coast | 100 | — |
+| Aloe | Picked in the desert | 100 | — |
+| Bramble | Picked in dark woods | 100 | — |
+| Mountain Gentian | Picked high on the mountains | 100 | — |
+| Cotton Grass | Picked in marshes and on wet slopes | 100 | — |
 
 ## Made and built
 

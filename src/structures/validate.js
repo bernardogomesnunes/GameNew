@@ -1,4 +1,4 @@
-import { AIR, countsAs } from '../config/blocks.js';
+import { countsAs, isClear } from '../config/blocks.js';
 import { STRUCTURES_BY_ID } from '../config/structures.js';
 
 /**
@@ -26,7 +26,7 @@ export function inspect(world, region) {
         // fence (blocks.js countsAs).
         const id = countsAs(world.getBlock(x, y, z));
         tally.set(id, (tally.get(id) ?? 0) + 1);
-        if (id !== AIR) solids++;
+        if (!isClear(id)) solids++;
       }
     }
   }
@@ -75,7 +75,7 @@ export function inspect(world, region) {
         for (let y = minY; y <= maxY; y++) {
           for (let z = minZ; z <= maxZ; z++) {
             const edge = x === minX || x === maxX || y === minY || y === maxY || z === minZ || z === maxZ;
-            if (!edge || world.getBlock(x, y, z) !== AIR) continue;
+            if (!edge || !isClear(world.getBlock(x, y, z))) continue;
             const i = at(x, y, z);
             if (!outside[i]) { outside[i] = 1; stack.push([x, y, z]); }
           }
@@ -88,7 +88,7 @@ export function inspect(world, region) {
         for (const [dx, dy, dz] of step) {
           const nx = x + dx, ny = y + dy, nz = z + dz;
           if (nx < minX || nx > maxX || ny < minY || ny > maxY || nz < minZ || nz > maxZ) continue;
-          if (world.getBlock(nx, ny, nz) !== AIR) continue;
+          if (!isClear(world.getBlock(nx, ny, nz))) continue;
           const i = at(nx, ny, nz);
           if (outside[i]) continue;
           outside[i] = 1;
@@ -100,7 +100,7 @@ export function inspect(world, region) {
       for (let x = minX; x <= maxX; x++) {
         for (let y = minY; y <= maxY; y++) {
           for (let z = minZ; z <= maxZ; z++) {
-            if (world.getBlock(x, y, z) === AIR && !outside[at(x, y, z)]) sealed++;
+            if (isClear(world.getBlock(x, y, z)) && !outside[at(x, y, z)]) sealed++;
           }
         }
       }
@@ -125,11 +125,11 @@ export function inspect(world, region) {
       for (let x = minX; x <= maxX; x++) {
         for (let y = minY; y <= maxY; y++) {
           for (let z = minZ; z <= maxZ; z++) {
-            if (world.getBlock(x, y, z) !== AIR) continue;
+            if (!isClear(world.getBlock(x, y, z))) continue;
 
             let roofed = false;
             for (let ry = y + 1; ry <= maxY; ry++) {
-              if (world.getBlock(x, ry, z) !== AIR) { roofed = true; break; }
+              if (!isClear(world.getBlock(x, ry, z))) { roofed = true; break; }
             }
             if (!roofed) continue;
 
@@ -138,7 +138,7 @@ export function inspect(world, region) {
               for (let k = 1; k <= Math.max(maxX - minX, maxZ - minZ) + 1; k++) {
                 const wx = x + dx * k, wz = z + dz * k;
                 if (wx < minX || wx > maxX || wz < minZ || wz > maxZ) break;
-                if (world.getBlock(wx, y, wz) !== AIR) { walls++; break; }
+                if (!isClear(world.getBlock(wx, y, wz))) { walls++; break; }
               }
             }
             if (walls === 4) sheltered++;
@@ -156,18 +156,18 @@ export function inspect(world, region) {
         for (let z = minZ; z <= maxZ; z++) {
           let sawAir = false;
           for (let y = minY; y <= maxY; y++) {
-            if (world.getBlock(x, y, z) === AIR) sawAir = true;
+            if (isClear(world.getBlock(x, y, z))) sawAir = true;
           }
           if (!sawAir) continue;
           // A column that contains room air needs a lid above the highest air.
           let highestAir = -1;
           for (let y = maxY; y >= minY; y--) {
-            if (world.getBlock(x, y, z) === AIR) { highestAir = y; break; }
+            if (isClear(world.getBlock(x, y, z))) { highestAir = y; break; }
           }
           if (highestAir === -1) continue;
           let covered = false;
           for (let y = highestAir + 1; y <= maxY; y++) {
-            if (world.getBlock(x, y, z) !== AIR) { covered = true; break; }
+            if (!isClear(world.getBlock(x, y, z))) { covered = true; break; }
           }
           // Columns with no solid anywhere are outside the room, not holes in it.
           const anySolid = this.columnHasSolid(x, z);
@@ -215,7 +215,7 @@ export function inspect(world, region) {
         for (let z = region.minZ; z <= region.maxZ; z++) {
           let blocked = false;
           for (let y = region.maxY + 1; y < world.height; y++) {
-            if (world.getBlock(x, y, z) !== AIR) { blocked = true; break; }
+            if (!isClear(world.getBlock(x, y, z))) { blocked = true; break; }
           }
           if (!blocked) open++;
         }
@@ -226,7 +226,7 @@ export function inspect(world, region) {
 
     columnHasSolid(x, z) {
       for (let y = region.minY; y <= region.maxY; y++) {
-        if (world.getBlock(x, y, z) !== AIR) return true;
+        if (!isClear(world.getBlock(x, y, z))) return true;
       }
       return false;
     },

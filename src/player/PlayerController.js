@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { VIEW_DISTANCE } from '../config/avatar.js';
 import { isTyping } from '../ui/Panels.js';
-import { AIR, isFluid } from '../config/blocks.js';
+import { AIR, isClear, isFluid } from '../config/blocks.js';
 import { DEFAULT_CONTROLS } from '../config/controls.js';
 
 const HALF_WIDTH = 0.3;
@@ -698,7 +698,7 @@ export class PlayerController {
     for (let bx = Math.floor(x - r); bx <= Math.floor(x + r); bx++) {
       for (let by = Math.floor(y - r); by <= Math.floor(y + r); by++) {
         for (let bz = Math.floor(z - r); bz <= Math.floor(z + r); bz++) {
-          if (this.world.getBlock(bx, by, bz) !== AIR) return true;
+          if (!isClear(this.world.getBlock(bx, by, bz))) return true;
         }
       }
     }
@@ -724,7 +724,7 @@ export class PlayerController {
     for (let t = 0.3; t <= max; t += 0.1) {
       const x = from.x + (dx / len) * t, y = from.y + (dy / len) * t, z = from.z + (dz / len) * t;
       const id = this.world.getBlock(Math.floor(x), Math.floor(y), Math.floor(z));
-      if (id !== AIR && !isFluid(id)) return Math.max(0.3, t - 0.35);
+      if (!isClear(id) && !isFluid(id)) return Math.max(0.3, t - 0.35);
     }
     return max;
   }

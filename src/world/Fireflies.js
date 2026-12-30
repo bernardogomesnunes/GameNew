@@ -1,4 +1,5 @@
-import { isSoil, isFluid } from '../config/blocks.js';
+import { LEAF_IDS, TRUNK_IDS } from '../config/wildLand.js';
+import { isClear, isSoil, isFluid } from '../config/blocks.js';
 import { isLoaded } from './Mobs.js';
 
 /**
@@ -23,7 +24,7 @@ const SPAWN_EVERY = 0.6;          // seconds between tries at a new swarm
 const FADE = 4;                   // seconds to fade fully in or out
 const CATCH = 5;                  // dots one catch takes
 const SCATTER_BELOW = 6;          // a swarm this thin scatters
-const LEAVES = new Set([5, 42, 44, 517]);
+const LEAVES = new Set(LEAF_IDS), TRUNKS = new Set(TRUNK_IDS);
 
 export class Fireflies {
   constructor({ world, rand = Math.random }) {
@@ -70,9 +71,9 @@ export class Fireflies {
     const w = this.world;
     for (let y = Math.min(w.height - 2, (w.surfaceHeight(x, z) | 0) + 10); y > 0; y--) {
       const id = w.getBlock(x, y, z);
-      if (id === 0 || LEAVES.has(id) || id === 4 || id === 41 || id === 43) continue;
+      if (isClear(id) || LEAVES.has(id) || TRUNKS.has(id)) continue;
       if (isFluid(id) || (!anyGround && !isSoil(id))) return null;
-      return w.getBlock(x, y + 1, z) === 0 ? y + 1 : null;
+      return isClear(w.getBlock(x, y + 1, z)) ? y + 1 : null;
     }
     return null;
   }
