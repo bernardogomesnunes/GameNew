@@ -3,6 +3,7 @@
 // are in duilt/Fight.js and the numbers in config/fighting.js; how those you
 // fight swing back is in world/Wanderers.js. Every function runs with `this`
 // set to the Game, which delegates to it. Nothing here runs at import time.
+import { lateFile } from './lateFiles.js';
 import { Fight } from '../duilt/Fight.js';
 import { CHAINS, CHARGE, GUARD, STAMINA, SPECIAL, FEEL, weaponKind } from '../config/fighting.js';
 import { ITEMS_BY_ID, itemName } from '../config/items.js';
@@ -475,7 +476,7 @@ export function tickFight(dt) {
 export async function loadFightLooks() {
   this.fightLooks = true;
   try {
-    const [{ HitFx }, { FightView }] = await Promise.all([import('../render/HitFx.js'), import('../render/FightView.js')]);
+    const [{ HitFx }, { FightView }] = await Promise.all([lateFile('sparks'), lateFile('fight')]);
     // The camera is put back where you look from every frame, so its own shake stays off (pushCamera instead).
     this.hitFx = new HitFx({ group: this.scene, camera: this.camera, reduceMotion: () => true });
     this.fightView = new FightView(this.scene, this.camera);

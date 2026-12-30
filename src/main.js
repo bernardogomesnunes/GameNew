@@ -11,7 +11,7 @@ import '@fontsource/ibm-plex-sans/latin-700.css';
 import './ui/styles.css';
 import './config/sayConfig.js';   // before the game: it reads the names this puts in the player's language
 import { Game } from './Game.js';
-import { loadMiniGames } from './game/miniGames.js';
+import { fetchLateFiles, lateFile } from './game/lateFiles.js';
 import { receiveWorlds } from './storage/MoveWorlds.js';
 import { shouldReport, startReports } from './net/reports.js';
 import { loadingProgress, loadingDone, nextPaint, followDrawing } from './ui/loading.js';
@@ -40,8 +40,8 @@ const arriving = receiveWorlds();
   await followDrawing(() => game.titleProgress(), { from: 60 });
   game.booting = false;
   // The tests start a game at once, so there they are waited for.
-  if (import.meta.env.DEV) await loadMiniGames();
-  else setTimeout(() => loadMiniGames().catch(() => { /* a Start asks again */ }), 1500);
+  if (import.meta.env.DEV) await lateFile('games');
+  else setTimeout(fetchLateFiles, 1500);
   loadingDone();
   arriving?.then((it) => it && game.takeWorlds(it.pack).then(it.done)).catch(console.warn);
   // LAUNCH-48: inside a games site. Empty in the game's own build, which drops these lines.
