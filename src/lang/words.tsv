@@ -6348,3 +6348,7 @@ With a Winch at the top of the line it goes up by itself.	Com um Guincho no topo
 It needs a line of rail, 2 long at least.	Precisa de uma linha de carris com pelo menos 2.	Necesita una línea de raíles de al menos 2.	world/Carts.js
 A cart stands there already.	Já lá está um vagonete.	Ya hay una vagoneta ahí.	world/Carts.js
 Place to open · hold Break to pick up	Colocar para abrir · mantém Partir para recolher	Colocar para abrir · mantén Romper para recoger	Game.js
+The game was updated	O jogo foi atualizado	El juego se ha actualizado	game/lateFiles.js
+This needs a file of the new version. Your world is saved first, then the page loads again.	Isto precisa de um ficheiro da nova versão. O teu mundo é guardado primeiro e depois a página volta a carregar.	Esto necesita un archivo de la nueva versión. Primero se guarda tu mundo y luego la página se carga de nuevo.	game/lateFiles.js
+Could not save, still in your world	Não foi possível guardar, continuas no teu mundo	No se pudo guardar, sigues en tu mundo	game/lateFiles.js
+Check your connection and try again.	Verifica a ligação e tenta outra vez.	Comprueba tu conexión e inténtalo de nuevo.	game/lateFiles.js

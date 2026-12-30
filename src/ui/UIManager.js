@@ -12,6 +12,7 @@ import { bindMenuZoom } from './menuZoom.js';
 import { TEXT_SIZES, COLOUR_SETS, applyReading } from '../config/reading.js';
 import { INTRO, ENDINGS, endingFor } from './StoryText.js';
 import { LazyStoryView } from './LazyStoryView.js';
+import { lateFile, offerReload } from '../game/lateFiles.js';
 import { html, escapeHtml } from './html.js';
 import { askConfirm } from './Confirm.js';
 import { askPlayerName } from './NamePrompt.js';
@@ -3703,10 +3704,11 @@ export class UIManager {
     const scale = this.q('#map-scale');
     if (scale) scale.textContent = 'Loading the map…';
     try {
-      this.mapModule ??= await import('../render/WorldMap.js');
+      this.mapModule ??= await lateFile('map');
     } catch {
       if (version === this.mapLoadVersion && this.game.world === world && this.panels.isOpen('panel-map')) {
         if (scale) scale.textContent = 'Map could not load. Close and reopen to try again.';
+        offerReload(this.game);
       }
       return;
     }
