@@ -266,7 +266,7 @@ export const WANDERERS = {
     speed: 2.2, roam: 4,
     hp: 900, hits: 6, reach: 2.6, every: 1.6, windup: 0.8,
     aggro: 70, run: 3.4, fleeBelow: -1, leash: 400,
-    god: true, minion: 'shade', noKnock: true,
+    tall: 3.2, god: true, minion: 'shade', noKnock: true,
     drops: { coin: [400, 600], diamond: [3, 6], nightstone: [2, 4] },
   },
   white_god: {
@@ -275,7 +275,7 @@ export const WANDERERS = {
     speed: 2.2, roam: 4,
     hp: 900, hits: 6, reach: 2.6, every: 1.6, windup: 0.8,
     aggro: 70, run: 3.4, fleeBelow: -1, leash: 400,
-    god: true, minion: 'seraph', noKnock: true,
+    tall: 3.2, god: true, minion: 'seraph', noKnock: true,
     drops: { coin: [400, 600], diamond: [3, 6], sunstone: [2, 4] },
   },
   shade: {

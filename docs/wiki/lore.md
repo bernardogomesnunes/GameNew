@@ -138,15 +138,29 @@ After the big wars, you must face the god you did not choose. No matter which ri
 
 | | The stone god | The sky god |
 |---|---|---|
-| Health | 600 | 600 |
+| Health | 900, in three stages of 300 | 900, in three stages of 300 |
 | Fights with | Shades (22 health, hit for 3) | Seraphs (22 health, hit for 3) |
 | Drops if killed | 400 to 600 coins, 3 to 6 diamonds, 2 to 4 Nightstone | 400 to 600 coins, 3 to 6 diamonds, 2 to 4 Sunstone |
 
-Each god is huge, slow and hits hard, raising heavy blows where you can see them. Nothing knocks him back. Every 14 seconds he calls up to 3 of his creatures (8 at most alive at once), and twice as often once he is below half health.
+Each god stands over five blocks tall, and nothing knocks him back. Each move shows before it lands: raised arms, orange marks on the floor, or both.
+
+| Move | Stage | What to do |
+|---|---|---|
+| Swing (5) | 1 to 3, twice in a row from stage 2 | Step back, dodge or guard |
+| Slam (4), a wave over the floor | 1 to 3, two waves in stage 3 | Jump over it |
+| Leap (6) | 1 to 3, with a wave from stage 2 | Leave the round mark |
+| Charge (7), the stone god only | 1 to 3 | Stand in front of a pillar and step aside. He runs into it, it falls, and he is stunned for 4 seconds |
+| Ball of light (5), the sky god only | 1 to 3 | Strike it. It flies back and stuns him for 4 seconds |
+| Stones or light from the roof (5) | 2 and 3, four then six | Leave each mark |
+| Five cracks over the floor (6) | 3 | Stand between them. He is open for 2 seconds after |
+
+Stunned, he takes 1.4 times the damage. Between two stages nothing hurts him for 8 seconds: he stands in the middle, and the floor falls away. The rim goes first, then all but the middle and the way from the entrance to the altar. In stage 3 the slabs he strikes fall too, and come back after 11 seconds. Falling through costs 4 half hearts and throws you back up. He calls 2 or 3 of his creatures every 24 seconds, 4 at most at once.
+
+If he beats you, you find him at the start of the stage you had reached.
 
 **Two ways out.** The Way Out lets you leave only once he is dead or his stash has been taken.
 
-1. **Kill the god.** A boss fight in waves.
+1. **Kill the god**, stage by stage.
 2. **Steal his stash** from the altar and reach the Way Out alive. The stash holds 2,500 to 3,000 coins, 4 to 8 diamonds and **The God's Wand**.
 
 **The God's Wand.**

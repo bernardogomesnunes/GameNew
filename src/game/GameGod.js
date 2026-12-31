@@ -3,6 +3,7 @@ import { cubeSite, cubeDesign, slabCells, pillarCells, CUBE_SIZE, CUBE_FLOOR, CU
 import { standsIn } from '../world/cubeFloor.js';
 import { FALL, STAGES } from '../config/godFight.js';
 import { WANDERERS } from '../config/wanderers.js';
+import { CHEST } from '../config/blocks.js';
 import { LOOT } from '../duilt/Loot.js';
 import { lateFile, lateNow, offerReload } from './lateFiles.js';
 
@@ -39,6 +40,8 @@ export function enterCube() {
   const god = d.otherGod, kind = `${god}_god`, stage = Math.min(STAGES - 1, d.cube.stage ?? 0);
   const plan = cubeDesign(god, { deep: site.deep, gone: (i) => !standsIn(i, stage) });
   const lay = (cells) => { for (const [x, y, z, id] of cells) this.world.setBlock(site.x + x, site.y + y, site.z + z, id, { byHand: false }); };
+  empty(this.world, site);
+  if (this.mobs) this.mobs.list = this.mobs.list.filter((m) => m.owned || m.x < site.x || m.x > site.x + CUBE_SIZE || m.z < site.z || m.z > site.z + CUBE_SIZE || m.y < site.y - site.deep);
   lay(plan.blocks);
   const abs = (p) => ({ x: site.x + p.x, y: site.y + p.y, z: site.z + p.z });
   // The stash, laid in once: the chest keeps what's left of it after.
@@ -48,6 +51,8 @@ export function enterCube() {
     chest.found = 'god_stash';
     if (!d.cube.stash) for (const [id, , lo] of LOOT.god_stash.items) chest.inventory.add(id, lo);
   }
+  const brought = bringGraves(d, site);
+  for (const at of brought) this.world.setBlock(at.x, at.y, at.z, CHEST);
   const lm = { kind: 'cube', x: site.x + CUBE_SIZE / 2, z: site.z + CUBE_SIZE / 2, y: site.y + 1, half: CUBE_SIZE / 2, leave: 400, spawns: plan.spawns.map(abs) };
   this.dropGod();
   this.wanderers.list = this.wanderers.list.filter((p) => p.landmark?.kind !== 'cube');
@@ -77,7 +82,34 @@ export function enterCube() {
   this.drawCube(site);
   this.tellMoment(god === 'dark' ? 'cube_dark' : 'cube_white');
   this.ui?.toast({ kind: 'story', title: god === 'dark' ? "The stone god's cube" : "The sky god's cube", body: 'Beat him — or take his stash from the altar and get back to the way out alive.', duration: 8000 });
+  if (brought.length) this.ui?.toast({ kind: 'xp', title: 'What you were carrying is here', body: 'The chest stands beside the way out.' });
   this.editedAt = Date.now();
+}
+
+/** What you left where you fell in here, moved beside the way in: the floor you fell on may be gone. Returns where each chest stands. */
+export function bringGraves(d, site) {
+  const out = [], inside = (x, z) => x >= site.x && x < site.x + CUBE_SIZE && z >= site.z && z < site.z + CUBE_SIZE;
+  const spots = [];
+  for (const dz of [97, 96]) for (const dx of [48, 52, 47, 53, 46, 54, 45, 55]) spots.push({ x: site.x + dx, y: site.y + 1, z: site.z + dz });
+  const graves = [...d.chests].filter(([key, c]) => { const [x, , z] = key.split(',').map(Number); return c.grave && inside(x, z); });
+  for (const [key] of graves) d.chests.delete(key);
+  for (const [key, c] of graves) {
+    const at = spots.shift();
+    if (!at) { d.chests.set(key, c); continue; }
+    d.chests.set(`${at.x},${at.y},${at.z}`, c);
+    out.push(at);
+  }
+  return out;
+}
+
+/** Whatever grew or floats where the hall and the pit go is taken out first: a sky island hung in the middle of it. */
+function empty(world, site) {
+  for (let x = site.x; x < site.x + CUBE_SIZE; x++) for (let z = site.z; z < site.z + CUBE_SIZE; z++) {
+    const chunk = world.getChunk(x >> 4, z >> 4);
+    if (!chunk) continue;
+    const lx = x & 15, lz = z & 15;
+    for (let y = site.y - site.deep; y < site.y + CUBE_TALL; y++) if (chunk.get(lx, y, lz)) world.setBlock(x, y, z, 0, { byHand: false });
+  }
 }
 
 /**
@@ -252,7 +284,7 @@ export function cubeTick(dt = 0) {
   const open = fight.mood === 'stun' && god.open > 1;
   c.tip += dt;
   const tip = c.tip < c.tipFor || (fight.stage === 0 && !c.tipDone && fight.mood === fight.own) ? TIPS[fight.kind][fight.stage] : '';
-  this.godBar?.show(WANDERERS[fight.kind].noun, god.hp / fight.max, fight.mood === 'change' ? SAFE : open ? OPEN : tip, fight.safe ? 'safe' : open ? 'open' : '');
+  this.godBar?.show(fight.kind === 'dark_god' ? 'The stone god' : 'The sky god', god.hp / fight.max, fight.mood === 'change' ? SAFE : open ? OPEN : tip, fight.safe ? 'safe' : open ? 'open' : '');
 }
 
 /** You went through a hole in the floor: thrown back up onto the nearest slab that holds. */

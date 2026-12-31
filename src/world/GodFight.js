@@ -222,7 +222,7 @@ export class GodFight {
     if (!can.length) return;
     // A stage begins with what is new in it.
     if (this.fresh && can.includes(this.fresh)) { const move = this.fresh; this.fresh = null; return this.begin(p, move, player); }
-    const pick = can.length > 1 ? can.filter((m) => m !== this.last || m === 'swing') : can;
+    const other = can.filter((m) => m !== this.last || m === 'swing'), pick = other.length ? other : can;
     this.begin(p, pick[Math.floor(this.rand() * pick.length)], player);
   }
 

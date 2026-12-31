@@ -8,17 +8,17 @@
  */
 export const STAGES = 3;
 export const GOD = {
-  size: 2.2,            // times a person: a little over four blocks tall
-  body: 0.95,           // half his width, against pillars and edges
+  size: 1.65,           // times his own model, which is 3.2 blocks tall: over five
+  body: 1.05,           // half his width, against pillars and edges
   walk: 3.1, run: 4.6,
-  stand: 2.7,           // how far off he stands to strike
+  stand: 3.2,           // how far off he stands to strike
   wake: 2.4,            // his roar as you come in, and again before each stage
   rest: [1.5, 1.15, 0.85], // between two moves, by stage
   stuck: 1.6,           // this long without a way to you and he leaps
 };
 
 export const MOVES = {
-  swing: { reach: 4.6, arc: 150, wind: 0.75, hurts: 5, every: 2.2, times: [1, 2, 2] },
+  swing: { reach: 5.2, arc: 150, wind: 0.75, hurts: 5, every: 2.2, times: [1, 2, 2] },
   slam: { wind: 0.95, every: 7, within: 13, rings: [1, 1, 2], apart: 0.85 },
   leap: { wind: 0.55, air: 0.95, high: 7, r: 3.4, hurts: 6, every: 7, from: 13, most: 34 },
   back: 12, // with you too near for his own move, he leaps this far off first

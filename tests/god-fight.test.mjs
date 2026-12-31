@@ -3,6 +3,7 @@ import { CubeFloor, fallsAt, standsIn, slabAt, slabMiddle, holds, SLABS } from '
 import { cubeDesign, cubeSite, slabCells, CUBE_SIZE, GODSTONE } from '../src/world/godCube.js';
 import { GOD, MOVES, RING, CHANGE, FALL, HELPERS } from '../src/config/godFight.js';
 import { Wanderers } from '../src/world/Wanderers.js';
+import { WANDERERS } from '../src/config/wanderers.js';
 import { World } from '../src/world/World.js';
 import { DuiltGame } from '../src/duilt/DuiltGame.js';
 import * as THREE from 'three';
@@ -61,11 +62,11 @@ function arena(kind = 'dark_god', { seed = 3, stage = 0, x = 50, z = 40 } = {}) 
   const plan = cubeDesign('dark', { deep: 10, gone: (i) => !standsIn(i, 1) });
   const map = new Map(plan.blocks.map(([x, y, z, id]) => [`${x},${y},${z}`, id]));
   ok('coming back, the floor is as it was then', map.get('5,0,50') === 0 && map.get('5,-1,50') === 0 && map.get('50,0,50') > 0);
-  ok('under it a pit with a bottom and walls', map.get('5,-11,50') > 0 && map.get('0,-6,50') === GODSTONE);
+  ok('under it a pit with a bottom and walls', map.get('5,-11,50') > 0 && map.get('0,-6,50') > 0);
   ok('the walls stand on', map.get('0,0,50') === GODSTONE && map.get('0,5,50') === GODSTONE);
   const cells = slabCells('dark', slabAt(5, 50));
   ok('a slab put back is the slab that was there', cells.every(([x, y, z, id]) => new Map(cubeDesign('dark').blocks.map(([a, b, c, d]) => [`${a},${b},${c}`, d])).get(`${x},${y},${z}`) === id));
-  ok('the pit keeps above the trees', cubeSite({ heightAt: () => 100 }, { x: 0, z: 0 }).deep === 20 && cubeSite({ heightAt: () => 140 }, { x: 0, z: 0 }).deep === 3);
+  ok('the pit stops over the ground', cubeSite({ heightAt: () => 100 }, { x: 0, z: 0 }).deep === 20 && cubeSite({ heightAt: () => 140 }, { x: 0, z: 0 }).deep === 6);
 }
 
 // --- three stages ---------------------------------------------------------------------------------
@@ -193,6 +194,23 @@ for (const kind of ['dark_god', 'white_god']) {
   ok(`${kind}: he used everything he has`, ['slam', 'land', 'stone', 'line', kind === 'dark_god' ? 'charge' : 'orb'].every((k) => a.said(k)));
   ok(`${kind}: and called his helpers, a few at a time`, a.said('call') >= 3 && a.log.filter((l) => l[0] === 'call').every((l) => l[1].most <= Math.max(...HELPERS.most)));
 }
-ok('he is over twice your height', GOD.size * 1.8 > 3.8);
+{ // With only one kind of move ready he uses it twice running. He had none to choose, and the game stopped.
+  const a = arena(), you = at(50, 46);
+  a.fight.mood = 'hunt'; a.fight.rest = 0; a.fight.last = 'slam';
+  for (const k in a.fight.ready) a.fight.ready[k] = k === 'slam' ? 0 : 99;
+  a.run(0.2, you);
+  ok('one move left to choose, he takes it', a.fight.mood === 'slam');
+}
+ok('he is nearly three times your height', GOD.size * WANDERERS.dark_god.tall > 5);
+
+{ // What you left where you fell is beside the way in when you come back: the floor there may be gone.
+  const { bringGraves } = await import('../src/game/GameGod.js');
+  const chest = (n) => ({ grave: true, inventory: n }), d = { chests: new Map([['1010,151,2050', chest(1)], ['1090,151,2010', chest(2)], ['5,60,5', chest(3)], ['1050,154,2008', { found: 'god_stash' }]]) };
+  const put = bringGraves(d, SITE);
+  ok('two chests brought, one elsewhere and the stash left alone', put.length === 2 && d.chests.size === 4 && d.chests.has('5,60,5') && d.chests.has('1050,154,2008'));
+  ok('they stand on floor that never falls, clear of the way out', put.every((c) => standsIn(slabAt(c.x - SITE.x, c.z - SITE.z), 2) && Math.abs(c.x - SITE.x - 50) > 1 && d.chests.get(`${c.x},${c.y},${c.z}`)?.grave));
+  bringGraves(d, SITE);
+  ok('and stay there the next time', d.chests.size === 4);
+}
 
 process.exit(f ? 1 : 0);

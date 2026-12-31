@@ -5130,6 +5130,8 @@ export class Game {
       ? this.wanderView.pick(this.wanderers.list, this.player.eyePosition(), this.player.lookDirection())
       : null;
     if (stranger) {
+      // The god has a bar of his own at the top (END-1).
+      if (stranger.fight) { this.hoverBox.visible = false; this.ui?.setBuildingHint(null); return; }
       const spec = WANDERERS[stranger.kind];
       const fights = spec.hp && !spec.flees && this.wanderers.hostileOf(stranger);
       this.ui?.setPersonHint(stranger.name, spec.flees && stranger.fear > 0 ? `${spec.noun} — running from you`

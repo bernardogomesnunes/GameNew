@@ -126,7 +126,7 @@ export class GodView {
         this.put(solid, s.x, y + 0.9 + h, s.z, 1.9, 1.7, 1.8, L.rock[0], now * 3, now * 2, 0);
         this.put(solid, s.x + 0.5, y + 1.7 + h, s.z - 0.3, 1.1, 1, 1.2, L.rock[2], now * 3, now * 2, 0);
         this.put(solid, s.x - 0.7, y + 0.6 + h, s.z + 0.5, 0.9, 1, 0.9, L.rock[1], now * 3, now * 2, 0);
-      } else this.put(flat, s.x, y + 17, s.z, 0.25 + (1 - f) * 0.6, 34, 0.25 + (1 - f) * 0.6, L.light);
+      } else this.put(flat, s.x, y + 17, s.z, 0.15 + (1 - f) * 0.35, 34, 0.15 + (1 - f) * 0.35, L.light);
     }
 
     for (const r of fight.rings) {
@@ -189,7 +189,13 @@ export class GodView {
 
   /** What goes round him: a ring of stones nothing gets through, or the stars of a stunned head. */
   round(fight, p, L, now, dark) {
-    const tall = 2 * GOD.size;
+    const tall = 3.2 * GOD.size, wild = fight.stage * 0.5;
+    // A wheel of shards behind his head, that opens wider and turns faster as he is hurt.
+    const bx = p.x - Math.sin(p.facing) * 0.75, bz = p.z - Math.cos(p.facing) * 0.75, cos = Math.cos(p.facing), sin = Math.sin(p.facing), still = fight.mood === 'stun';
+    for (let i = 0; i < 10; i++) {
+      const a = (still ? 0 : now * (0.5 + wild)) + (i * Math.PI) / 5, r = (i % 2 ? 1.75 : 1.4) + wild * 0.5, up = p.y + tall * 0.84 + Math.cos(a) * r, side = Math.sin(a) * r;
+      this.put(i % 2 ? this.flat : this.solid, bx + cos * side, up, bz - sin * side, 0.3, i % 2 ? 0.75 : 0.55, 0.2, i % 2 ? L.hot : L.rock[0], 0, p.facing, -a);
+    }
     if (fight.mood === 'change' || fight.mood === 'wake') {
       for (let i = 0; i < 12; i++) {
         const a = now * 1.8 + (i * Math.PI) / 6, h = 0.7 + (i % 3) * 1.4 + Math.sin(now * 2 + i) * 0.25, r = 2.5;
@@ -216,7 +222,7 @@ export class GodView {
       const t = b.age / b.life;
       if (t >= 1) return false;
       const up = Math.min(1, t * 6) * (t > 0.6 ? 1 - (t - 0.6) / 0.4 : 1);
-      if (b.how === 'light') this.put(this.flat, b.x, y + 17, b.z, b.r * 1.5 * (1 - t), 34, b.r * 1.5 * (1 - t), L.light, 0, 0.785, 0);
+      if (b.how === 'light') this.put(this.flat, b.x, y + 17, b.z, b.r * 0.9 * (1 - t), 34, b.r * 0.9 * (1 - t), L.light, 0, 0.785, 0);
       else for (let d = 1.5; d < b.long; d += 1.05) {
         const x = b.x + Math.sin(b.a) * d, z = b.z + Math.cos(b.a) * d, h = (1.5 + ((d * 7) % 3) * 0.5) * up;
         if (!fight.floor.solid(x - fight.site.x, z - fight.site.z)) continue;
