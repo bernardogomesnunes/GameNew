@@ -261,6 +261,9 @@ export class Sound {
   drillCut(at, ore = false) { this.play(ACTION_SOUNDS.drillCut, { gain: 0.8, at }); if (ore) this.play(ACTION_SOUNDS.drillOre, { gain: 0.5, at }); }
   drillStart(at) { this.play(ACTION_SOUNDS.drillStart, { gain: 0.7, at }); }
   drillStop(at) { this.play(ACTION_SOUNDS.drillStop, { gain: 0.7, at }); }
+  /** AGE-6: a cart's wheels over a rail joint, louder the faster it goes, and its stop at the end of the line. */
+  cartClack(at, gain = 0.6) { this.play(ACTION_SOUNDS.cartClack, { gain: 0.5 * (gain || 0.6), at, jitter: 0.08, gap: 0.04 }); }
+  cartStop(at) { this.play(ACTION_SOUNDS.cartStop, { gain: 0.7, at }); }
   chest() { this.play(ACTION_SOUNDS.chest, { gain: 0.7 }); }
 
   eat() { this.play(ACTION_SOUNDS.eat, { gain: 0.7 }); }
@@ -317,6 +320,9 @@ export class Sound {
   gong() { this.play(ACTION_SOUNDS.gong, { gain: 0.8, jitter: 0 }); }
   rumble() { this.play(ACTION_SOUNDS.rumble, { gain: 1, jitter: 0 }); }
   boom(at = null) { this.play(ACTION_SOUNDS.boom, { gain: 0.9, at }); }
+  /** AGE-6: a firework going up, and opening. */
+  rocket(at = null) { this.play(ACTION_SOUNDS.dash, { gain: 0.5, rate: 1.5, at }); }
+  firework(at = null) { this.play(ACTION_SOUNDS.boom, { gain: 0.45, rate: 1.7, jitter: 0.12, at }); }
   catapult(at = null) { this.play(ACTION_SOUNDS.catapult, { gain: 0.8, at }); }
   chain() { this.play(ACTION_SOUNDS.chain, { gain: 0.7 }); }
   lift() { this.play(ACTION_SOUNDS.lift, { gain: 0.7 }); }

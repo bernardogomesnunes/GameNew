@@ -1567,6 +1567,42 @@ STARTER_DESIGNS.push({
   note: 'Climb the stair and look through the Spyglass.', blocks: lookoutBlocks(),
 });
 
+/**
+ * AGE-6: the Fairground. Three striped stalls round a square, red, blue and
+ * red, each with a plank counter and a peaked roof, a gate of cloth at the
+ * front, and a tall pole of lanterns in the middle. In from -z.
+ */
+function fairgroundBlocks() {
+  const g = grid(), RED = 817, BLUE = 818;
+  // A stall 5 wide and 4 deep in its own space, its counter at z = 0. `at(x, z)` turns it into place.
+  const stall = (cloth, at) => {
+    const put = (x, y, z, id) => { const [px, pz] = at(x, z); g.put(px, y, pz, id); };
+    for (const x of [0, 4]) for (const z of [0, 3]) for (let y = 0; y < 3; y++) put(x, y, z, FENCE);
+    for (let y = 0; y < 3; y++) { for (let x = 1; x <= 3; x++) put(x, y, 3, cloth); for (const x of [0, 4]) for (const z of [1, 2]) put(x, y, z, cloth); }
+    for (let x = 1; x <= 3; x++) put(x, 0, 0, PLANKS);
+    // The roof, a step in at a time, in the other colour at the edge.
+    const edge = cloth === RED ? BLUE : RED;
+    for (let x = 0; x <= 4; x++) for (let z = 0; z <= 3; z++) if (x === 0 || x === 4 || z === 0 || z === 3) put(x, 3, z, edge);
+    for (let x = 1; x <= 3; x++) for (const z of [1, 2]) put(x, 4, z, cloth);
+    put(2, 5, 1, cloth);
+    put(1, 1, 0, LANTERN);
+  };
+  stall(BLUE, (x, z) => [3 - z, 3 + x]);
+  stall(BLUE, (x, z) => [11 + z, 3 + x]);
+  stall(RED, (x, z) => [5 + x, 9 + z]);
+  // The gate, and the pole in the middle of the square.
+  for (const x of [4, 10]) { g.box(x, 0, 0, x, 4, 0, WOOD); g.put(x, 5, 0, LANTERN); }
+  for (let x = 5; x <= 9; x++) g.put(x, 4, 0, x % 2 ? RED : BLUE);
+  g.box(7, 0, 5, 7, 5, 5, WOOD);
+  g.put(7, 6, 5, LANTERN);
+  for (const [x, z] of [[6, 5], [8, 5], [7, 4], [7, 6]]) g.put(x, 5, z, x === 7 ? RED : BLUE);
+  return g.blocks();
+}
+STARTER_DESIGNS.push({
+  id: 'starter_fairground', structure: 'fairground', name: 'Fairground', size: 15, footprint: '15 x 13',
+  note: 'Give it open ground. The stalls stand round a square.', blocks: fairgroundBlocks(),
+});
+
 // The first themed designs established the house, storehouse and market
 // motifs. Carry that visual language through the rest of the catalogue while
 // giving each roof its own pastel pairing. The transformation only replaces

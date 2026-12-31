@@ -48,6 +48,17 @@ export function overLibrary(gen, { minX, maxX, minY, minZ, maxZ }, margin = 0) {
     && maxZ + margin >= at.z + b.minZ && minZ - margin <= at.z + b.maxZ;
 }
 
+/** Whether a small box holds any block of it, for the Winch, which may pass over its roof (duilt/Winch.js). */
+export function touchesLibrary(gen, b) {
+  if (!overLibrary(gen, b)) return false;
+  const blocks = libraryBlocks(gen, librarySite(gen));
+  for (let cx = b.minX >> 4; cx <= b.maxX >> 4; cx++) for (let cz = b.minZ >> 4; cz <= b.maxZ >> 4; cz++) {
+    const l = blocks.get(`${cx},${cz}`) ?? [];
+    for (let i = 0; i < l.length; i += 4) if (l[i + 1] >= b.minY && l[i + 1] <= b.maxY && l[i] >= b.minX && l[i] <= b.maxX && l[i + 2] >= b.minZ && l[i + 2] <= b.maxZ) return true;
+  }
+  return false;
+}
+
 /** Its chests and what each holds (duilt/Loot.js), from the middle of the library. */
 const CHESTS = [
   { x: 18, z: -13, facing: 3, kind: 'library_seeds' },

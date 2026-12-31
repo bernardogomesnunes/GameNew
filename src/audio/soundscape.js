@@ -60,6 +60,7 @@ export const ACTION_SOUNDS = {
   doorOpen: 'doorOpen', doorClose: 'doorClose', gateOpen: 'gateOpen', gateClose: 'gateClose',
   trapdoor: 'trapdoor', chest: 'chest',
   stoneSlide: 'stoneSlide', stoneStuck: 'stoneStuck', vaultDoor: 'vaultDoor', lever: 'lever',
+  cartClack: 'cartClack', cartStop: 'cartStop', // AGE-6
   drillEngine: 'drillEngine', drillCut: 'drillCut', drillOre: 'drillOre', drillStart: 'drillStart', drillStop: 'drillStop',
   splash: 'splash', bucketFill: 'bucketFill', bucketPour: 'bucketPour', sizzle: 'sizzle',
   eat: 'eat', drink: 'drink', click: 'click', chime: 'chime',

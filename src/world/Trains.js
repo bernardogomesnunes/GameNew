@@ -63,6 +63,14 @@ export function trainLength(cars) {
   return PART_LENGTH * (1 + cars) + PART_GAP * cars;
 }
 
+/** The point `u` cells along a run of rail cells: between their middles, on top of the rail. A rail with one a step up beside it is a ramp, half a block up at its middle. */
+export function railPoint(cells, u) {
+  const n = cells.length, i = Math.max(0, Math.min(n - 1, Math.floor(u))), j = Math.min(n - 1, i + 1), f = Math.max(0, Math.min(1, u - i));
+  const high = (k) => cells[k].y + (cells[k - 1]?.y > cells[k].y || cells[k + 1]?.y > cells[k].y ? 0.5 : 0);
+  const a = cells[i], b = cells[j];
+  return { x: a.x + 0.5 + (b.x - a.x) * f, y: high(i) + (high(j) - high(i)) * f, z: a.z + 0.5 + (b.z - a.z) * f };
+}
+
 export class Trains {
   /**
    * @param makeLoad (saved?) → what a car carries, an Inventory — given by
@@ -209,15 +217,8 @@ export class Trains {
     if (t.trail.length > front + 1) t.trail.length = front + 1;
   }
 
-  /** The point `u` blocks along a train's trail: between cell centres, on top of the rail. */
-  pointAt(t, u) {
-    const n = t.trail.length;
-    const i = Math.max(0, Math.min(n - 1, Math.floor(u)));
-    const j = Math.min(n - 1, i + 1);
-    const f = Math.max(0, Math.min(1, u - i));
-    const a = t.trail[i], b = t.trail[j];
-    return { x: a.x + 0.5 + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, z: a.z + 0.5 + (b.z - a.z) * f };
-  }
+  /** The point `u` blocks along a train's trail. */
+  pointAt(t, u) { return railPoint(t.trail, u); }
 
   /**
    * Where each part stands: { kind: 'engine' | 'car', index, x, y, z, yaw,

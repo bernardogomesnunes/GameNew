@@ -82,12 +82,13 @@ export function fitsScreen(camera, box, viewport, barPx) {
  * left. `day` adds to the world's own light only what the hour lacks: at noon a
  * touch, at midnight enough to work by. A closed set (BuildingGame) is drawn
  * without the world and its sun, so its mood is all the light there is but for
- * its lantern: `tavern` warm, `mine` dark, `chapel` dusk.
+ * its lantern: `tavern` warm, `fair` warm and bright, `mine` dark, `chapel` dusk.
  */
 export const MOODS = {
   day: { fill: [0xfff4e0, 0x6a5a48, 0.9], key: [0xfff1da, 0.8] },
   tavern: { fill: [0xfff0dc, 0x8a6448, 1.75], key: [0xffe6c4, 1.35] },
   mine: { fill: [0xc6c0e0, 0x51465a, 0.95], key: [0xffdcb0, 0.8] },
+  fair: { fill: [0xfff4e2, 0x9a7656, 1.85], key: [0xffeed2, 1.3] },
   chapel: { fill: [0xc3bdf5, 0x5a5078, 1.2], key: [0xffe6c4, 0.8] },
 };
 /** The world's light at noon (ambient, sun and hemisphere, render/DayCycle.js), which the `day` mood measures against. */

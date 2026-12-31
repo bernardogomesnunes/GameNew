@@ -61,6 +61,7 @@ const DESKS = [31, 32]; // oak and marble tables
 const STAIRS = [29, 30, 57, 58, 59, 60, 61, 62]; // stone and plank stairs, every facing
 const RAILS = [FENCE, 257, 289, 161, 162, 163, 164]; // fences and low walls, in every colour
 const SPYGLASSES = [735, 736, 737, 738];
+const TENTS = [817, 818]; // AGE-6
 const RACKS = [212, 213, 214, 215];
 const TRAINING = [216, 217, 218, 219, 220, 221, 222, 223];
 const CALCADAS = [209, 210, 211];
@@ -889,6 +890,28 @@ export const STRUCTURES = [
         ],
       },
     ],
+  },
+
+  // AGE-6: the fair. Tents and a counter, nothing else: what you put round them is yours.
+  {
+    id: 'fairground',
+    name: 'Fairground',
+    icon: '🎪',
+    age: 6,
+    optional: true,
+    blurb: 'Striped tents with three games in them, and a stall that swaps your tickets for prizes.',
+    minSize: 6,
+    maxSize: 18,
+    cost: { planks: 6 },
+    requires: [
+      { id: 'tents', test: (ctx) => count(ctx, TENTS) >= 30, say: (ctx) => `Needs ${30 - count(ctx, TENTS)} more tent cloth. Weave it at the workshop from wool` },
+      { id: 'colours', test: (ctx) => TENTS.every((id) => count(ctx, [id]) >= 6), say: (ctx) => `Needs 6 of each colour of tent cloth, red and blue` },
+      { id: 'counters', test: (ctx) => count(ctx, [PLANKS, ...TABLES]) >= 6, say: (ctx) => `Needs ${plural(6 - count(ctx, [PLANKS, ...TABLES]), 'plank')} for the counters` },
+      { id: 'lights', test: (ctx) => count(ctx, LIGHTS) >= 2, say: (ctx) => `Needs ${plural(2 - count(ctx, LIGHTS), 'light')} to play by after dark` },
+    ],
+    produces: {},
+    everySeconds: 0,
+    skill: 'politics',
   },
 
   {

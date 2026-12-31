@@ -328,7 +328,7 @@ export function wireFlight() {
   p.canFly = () => !this.duilt || this.duilt.sandbox || this.hasFlyingMachine();
   p.canGlide = () => this.wearingPlainer();
   // LAUNCH-35: a quick tap of Sneak in a fight, on your own feet.
-  p.canSidestep = () => !this.riding && !this.driving && !this.piloting && this.fightNear() && this.canDodge();
+  p.canSidestep = () => !this.riding && !this.driving && !this.carting && !this.piloting && this.fightNear() && this.canDodge();
   p.onSidestep = () => { this.sound?.swing(); this.dodged(); };
   // LAND-3: off a red mushroom cap, higher for a harder one.
   p.onBounce = (up) => { if (up > 9) this.sound?.hit?.('plant', { gain: 0.9, pitch: 0.5 + up / 40 }); };

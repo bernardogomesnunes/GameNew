@@ -33,6 +33,7 @@ import { maxLines } from '../structures/Factory.js';
 import { BLOCKS, stationOf } from '../config/blocks.js';
 import { STANDS_FOR, workerLine, goesToLine, counted } from '../config/buildingWords.js';
 import { describeMade, HAND_NONE } from '../duilt/HandWork.js'; // WORK-2
+import { FAIR_GAMES, daysToFair, isFairDay } from '../config/fair.js'; // AGE-6
 import { TAVERN_GAMES, tavernUnlocked, lockedText } from '../config/tavern.js'; // MINI-16
 import { StationWork, usesSpots, batchSeconds } from '../duilt/StationWork.js';
 import { howToGet, RECIPES, RECIPES_BY_ID } from '../config/recipes.js';
@@ -438,6 +439,8 @@ export class DuiltUI {
           <div id="wizard-body"></div>`,
         'panel-mover': `
           <div id="mover-body"></div>`,
+        'panel-winch': `
+          <div id="winch-body"></div>`,
         'panel-drill': `
           <div id="drill-body"></div>`,
         'panel-finish': `
@@ -971,6 +974,7 @@ export class DuiltUI {
 
   /** The small game at a forest, quarry, mine or farm: a bar, a lit window, a button. */
   handWorkHtml(structure) {
+    if (structure?.type === 'fairground') return this.fairHtml(structure);
     const hw = this.duilt?.handWork;
     const st = hw?.status(structure);
     if (!st?.game) return HAND_NONE[structure?.type] ? `<div class="building-sec hand-work" data-hand-none><p class="dim">${escapeHtml(HAND_NONE[structure.type])}</p></div>` : '';
@@ -996,6 +1000,40 @@ export class DuiltUI {
         ${g.closeUp && st.left ? `<button class="primary hand-go" data-hand-wait disabled>Start ${rest(st.left)}</button>`
           : structure.type === 'pen' && st.reason === 'No animals in the pen.' ? '<button class="primary hand-go" data-hand-wait disabled>Start</button>' : ''}`}
     </div>`;
+  }
+
+  /** AGE-6: the Fairground: its three games with your best, and the prize stall. */
+  fairHtml(structure) {
+    const d = this.duilt, fair = d?.fair;
+    if (!fair || !structure.valid) return '';
+    const have = d.inventory.countOf('fair_ticket'), to = daysToFair(d.days);
+    const games = FAIR_GAMES.map((g) => `<div class="fair-game"><div><b>${escapeHtml(g.name)}</b><p class="dim">${escapeHtml(g.blurb)}</p>
+        <p class="dim">${escapeHtml(`${g.at.join(', ')} points win 1, 2, 3 tickets.`)} ${escapeHtml(fair.best[g.id] ? `Your best: ${fair.best[g.id]}.` : 'Not played yet.')}</p></div>
+        <button class="primary" data-fair-game="${escapeAttr(g.id)}">Play</button></div>`).join('');
+    const prizes = fair.stall(d.days).map((p) => {
+      const spec = ITEMS_BY_ID.get(p.id), can = p.open && (d.inventory.endless || have >= p.price);
+      return `<button class="fair-prize" data-fair-prize="${escapeAttr(p.id)}" ${can ? '' : 'disabled'}>${itemIcon(spec, { size: 44 }) ?? glyphSvg(spec.glyph, { size: 28, color: spec.color })}
+        <span>${p.n > 1 ? `${p.n} ` : ''}${escapeHtml(itemName(p.id))}</span><b>${escapeHtml(p.open ? `${p.price} ${p.price === 1 ? 'ticket' : 'tickets'}` : 'Fair day only')}</b></button>`;
+    }).join('');
+    return `<div class="building-sec hand-work" data-fair><h4>Games</h4>${games}</div>
+      <div class="building-sec" data-fair-stall><h4>Prize stall</h4>
+        <p>${escapeHtml(have === 1 ? 'You have 1 ticket.' : `You have ${have} tickets.`)} <span class="dim" data-fair-left>${escapeHtml(this.fairLeft())}</span></p>
+        <p class="dim">${escapeHtml(isFairDay(d.days) ? 'Today is a fair day: two more prizes, and fireworks after dark.' : to === 1 ? 'The next fair day is tomorrow.' : `The next fair day is in ${to} days.`)}</p>
+        <div class="fair-prizes">${prizes}</div></div>`;
+  }
+
+  /** What the stall still gives out, and when the next ticket comes. */
+  fairLeft() {
+    const { left, next } = this.duilt.fair, m = Math.ceil(next / 60);
+    const more = next ? (m >= 60 ? `One more in ${Math.floor(m / 60)} h ${m % 60} min.` : `One more in ${m} min.`) : '';
+    return `${left === 1 ? 'The stall has 1 more to win.' : `The stall has ${left} more to win.`} ${more}`.trim();
+  }
+
+  wireFair(body, structure) {
+    for (const b of body.querySelectorAll('[data-fair-game]')) b.addEventListener('click', () => { if (this.game.startFairGame?.(structure, b.dataset.fairGame)) this.closePanel('panel-building'); });
+    for (const b of body.querySelectorAll('[data-fair-prize]')) b.addEventListener('click', () => { if (this.game.buyPrize?.(b.dataset.fairPrize)?.ok && this.building?.id === structure.id) this.showBuilding(structure, this.buildingActionsCache); });
+    const left = body.querySelector('[data-fair-left]');
+    if (left) this.handTimer = setInterval(() => { if (!left.isConnected) return clearInterval(this.handTimer); left.textContent = this.fairLeft(); }, 10000);
   }
 
   /**
@@ -1059,6 +1097,7 @@ export class DuiltUI {
 
   wireHandWork(body, structure) {
     clearInterval(this.handTimer);
+    if (structure?.type === 'fairground') return this.wireFair(body, structure);
     const root = body.querySelector('[data-hand]');
     const hw = this.duilt?.handWork;
     if (!root || !hw) return;
@@ -1671,6 +1710,54 @@ export class DuiltUI {
     body.querySelectorAll('[data-far]').forEach((b) => b.addEventListener('click', () => { g.setMover(at, { far: Number(b.dataset.far) }); this.showMover(at); }));
     body.querySelector('#mover-turn').addEventListener('click', () => { g.setMover(at, { turn: true }); this.showMover(at); });
     body.querySelector('#mover-push').addEventListener('click', () => { g.setMover(at, { push: true }); this.showMover(at); });
+  }
+
+  /**
+   * AGE-6: a Winch. Before its first step: the four ways down and where each
+   * one ends, worked out one a frame. Then how far it is, what it holds, and
+   * the cart on its line.
+   */
+  showWinch(id = this.winchId) {
+    const g = this.game, body = this.q('#winch-body'), s = g?.winchState(id);
+    this.winchId = id;
+    if (!body) return;
+    if (!s) { this.closePanel?.('panel-winch'); return; }
+    const lack = { rails: s.endless ? 0 : Math.max(0, s.need.rails - s.rails), planks: s.endless ? 0 : Math.max(0, s.need.planks - s.planks) };
+    const row = (key, item, have) => {
+      const room = Math.min(have, s.max[key] - s[key]), it = ITEMS_BY_ID.get(item), enough = !lack[key];
+      return `<div class="winch-stock"><span class="winch-pic">${itemIcon(it, { size: 30 }) ?? ''}</span>
+        <div class="drill-good"><b>${escapeHtml(it.name)}: ${s[key]} of ${s.need[key]}</b><span>${enough ? 'Enough for the whole way' : `${lack[key]} more for the whole way`}</span></div>
+        <button class="secondary" data-winch="${key}"${room > 0 ? '' : ' disabled'}>${have > 0 ? 'Put in' : 'None in your bag'}</button></div>`;
+    };
+    body.innerHTML = `
+      <div class="drill-top${s.done ? ' alone' : ''}">
+        <div class="drill-now" role="status"><p id="winch-line"></p>${s.done ? '' : '<div class="drill-bar" aria-hidden="true"><i id="winch-share"></i></div>'}</div>
+        ${s.done ? '' : `<button class="${s.running ? 'danger' : 'primary'} drill-go" data-winch="${s.running ? 'stop' : 'dig'}">${s.running ? 'Stop' : 'Dig'}</button>`}
+      </div>
+      ${s.fresh ? `<h3 class="drill-h">Which way</h3><div class="winch-ways" role="group" aria-label="Which way">
+        ${[0, 1, 2, 3].map((f) => { const w = s.ways[f]; return `<button class="secondary${s.facing === f ? ' on' : ''}${w?.good ? ' good' : ''}" data-winch="turn" data-value="${f}" aria-pressed="${s.facing === f}"><b>${['North', 'East', 'South', 'West'][f]}</b><span>${w ? escapeHtml(w.line) : 'Looking...'}</span>${w ? `<span>${w.rails} rails, ${w.planks} planks</span>` : ''}</button>`; }).join('')}
+      </div>` : ''}
+      ${s.done || s.endless ? '' : `<h3 class="drill-h">What it needs</h3>${row('rails', 'rail', s.haveRails)}${row('planks', 'planks', s.havePlanks)}`}
+      ${s.k ? `<h3 class="drill-h">The cart</h3>${s.carts ? `<div class="drill-pair"><button class="secondary" data-winch="up"${s.cartUp || s.cartMoving ? ' disabled' : ''}>Bring it up</button><button class="secondary" data-winch="down"${s.cartMoving ? ' disabled' : ''}>Let it down</button></div>` : '<p class="export-note">Set a Mine Cart on the rails. The Winch winds it up and lets it down.</p>'}` : ''}
+      <div class="winch-pick"><button class="secondary" data-winch="pick">Pick up the Winch</button></div>`;
+    this.winchKey = this.winchKeyOf(s);
+    body.querySelectorAll('[data-winch]').forEach((b) => b.addEventListener('click', () => { g.setWinch(id, b.dataset.winch, b.dataset.value == null ? undefined : Number(b.dataset.value)); this.showWinch(id); }));
+    this.winchLineUp(s);
+  }
+  winchKeyOf(s) {
+    return [s.running, s.done, s.fresh, s.facing, s.ways?.filter(Boolean).length, s.rails, s.planks, s.need.rails, s.need.planks, s.haveRails > 0, s.havePlanks > 0, s.carts, s.cartUp, s.cartMoving, s.k > 0].join('|');
+  }
+  winchLineUp(s) {
+    const line = this.q('#winch-line'), bar = this.q('#winch-share');
+    if (line && line.textContent !== s.line) line.textContent = s.line;
+    if (bar) bar.style.width = `${Math.round(s.share * 100)}%`;
+  }
+  /** Each frame while it is open. */
+  tickWinch() {
+    if (this.winchId == null || !this.isPanelOpen?.('panel-winch')) return;
+    const s = this.game?.winchState(this.winchId);
+    if (!s || this.winchKeyOf(s) !== this.winchKey) this.showWinch();
+    else this.winchLineUp(s);
   }
 
   /**
@@ -2769,7 +2856,7 @@ export class DuiltUI {
     const sort = this.q('#btn-store-sort');
     if (sort) sort.hidden = !!summary.grave;
     const title = this.q('#store-title');
-    if (title) title.textContent = summary.mount ? 'Cart' : summary.car ? 'Rail car' : summary.chest ? (summary.grave ? 'What you were carrying' : summary.found ?? summary.box ?? 'Chest') : summary.granary ? 'Granary' : summary.shelf ? 'Pantry Shelf' : 'Storehouse';
+    if (title) title.textContent = summary.mineCart ? 'Mine Cart' : summary.mount ? 'Cart' : summary.car ? 'Rail car' : summary.chest ? (summary.grave ? 'What you were carrying' : summary.found ?? summary.box ?? 'Chest') : summary.granary ? 'Granary' : summary.shelf ? 'Pantry Shelf' : 'Storehouse';
 
     const kind = summary.tier?.name ?? 'On the shelves';
     this.q('#store-where').textContent = summary.granary
@@ -2780,7 +2867,18 @@ export class DuiltUI {
 
     const next = this.q('#store-next');
     // A cart comes with its horse: get on from here.
-    if (next && summary.mount) {
+    if (next && summary.mineCart) {
+      // AGE-6: ride it, or send it along a Winch's line.
+      const cart = summary.mineCart, way = this.game.cartState?.(cart);
+      next.hidden = false;
+      next.innerHTML = `<div class="cart-acts"><button type="button" class="primary" data-cart="ride">Ride it</button>${way
+        ? `<button type="button" class="secondary" data-cart="up"${way.up && !way.moving ? '' : ' disabled'}>Send it up</button><button type="button" class="secondary" data-cart="down"${way.down && !way.moving ? '' : ' disabled'}>Send it down</button>` : ''}</div>
+        <p class="export-note">${way ? 'At the top it empties into a chest beside the last rail, then rolls back down.' : 'With a Winch at the top of the line it goes up by itself.'}</p>`;
+      next.querySelectorAll('[data-cart]').forEach((b) => b.addEventListener('click', () => {
+        if (b.dataset.cart === 'ride') this.game.rideCart(cart);
+        else if (this.game.sendCart(cart, b.dataset.cart === 'up')) this.closePanel?.('panel-store');
+      }));
+    } else if (next && summary.mount) {
       next.hidden = false;
       next.innerHTML = '<button type="button" class="primary" data-store-ride>Ride the horse</button>';
       next.querySelector('[data-store-ride]').addEventListener('click', () => this.game.startRide?.(summary.mount));
@@ -2831,7 +2929,7 @@ export class DuiltUI {
     if (!box || !chips) return;
     // A chest takes nothing from deliveries — only what you put in it. A
     // granary takes all the farms grow, and only that: nothing to choose.
-    if (summary.chest || summary.mount || summary.car || summary.granary || summary.shelf) { box.hidden = true; return; }
+    if (summary.chest || summary.mount || summary.car || summary.mineCart || summary.granary || summary.shelf) { box.hidden = true; return; }
     if (!PRODUCIBLE_ITEMS.length) { box.hidden = true; return; }
     box.hidden = false;
 

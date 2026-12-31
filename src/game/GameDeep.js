@@ -101,7 +101,7 @@ const open = (id) => !id || isTransparent(id) || shapeOf(id) !== 'cube';
 
 /** What you light the dark with, for LightManager: null by day and in the open. */
 export function carriedLight() {
-  const orb = this.orbLight?.(); // FISH-3
+  const orb = this.orbLight?.() ?? this.cartLight?.(); // FISH-3, AGE-6
   if (orb) return orb;
   if (!(this.deep > 0.05)) return null;
   const light = BRIGHT_ITEMS.test(this.selectedItemId ?? '') ? TORCH_LIGHT : OWN_LIGHT;

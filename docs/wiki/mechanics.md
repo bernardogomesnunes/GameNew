@@ -24,6 +24,7 @@
 | Carrot Stew, Potato Stew, Cabbage Stew, Pepper Stew, Zucchini Stew, Broccoli Stew | 40 |
 | Grilled Fish | 30 |
 | Cooked Meat | 28 |
+| Candy Apple | 22 |
 | Carrots | 10 |
 | Apple, Grapes, Raspberries, Passion Fruit, Milk | 8 |
 | Cabbage, Broccoli | 7 |

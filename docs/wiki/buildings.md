@@ -215,6 +215,15 @@ Somewhere to eat, drink and hear the news. Small coin changes hands too.
 | 2 | An Inn | 4 Gold Ingot | — | None |
 | 3 | A Great Hall | 6 Gold Ingot | — | None |
 
+### Fairground
+
+Striped tents with three games in them, and a stall that swaps your tickets for prizes.
+
+- Available from Age 6; claim region 6–18 blocks on a side.
+- Claim fee: 6 Oak Planks.
+
+See the building panel for its purpose and claim requirements.
+
 ### Foundry
 
 A hotter fire than the kiln keeps — hot enough to run ore.

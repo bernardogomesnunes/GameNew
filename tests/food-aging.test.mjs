@@ -18,8 +18,8 @@ const near = (a, b, eps = 1e-6) => assert.ok(Math.abs(a - b) < eps, `${a} is not
 
 // ---- the table ----
 const FOODS = ITEMS.filter((i) => i.kind === 'food' && !i.jarOf); // filled jars (FOOD-3) read their food's row
-check('every food item has a keep time of 3 to 7 days (30 foods)', () => {
-  assert.equal(FOODS.length, 30);
+check('every food item has a keep time of 3 to 7 days (31 foods)', () => {
+  assert.equal(FOODS.length, 31);
   for (const f of FOODS) {
     assert.ok(f.id in KEEP_DAYS, `${f.id} has no row`);
     assert.ok(KEEP_DAYS[f.id] >= 3 && KEEP_DAYS[f.id] <= 7, f.id);

@@ -3415,6 +3415,12 @@ export class UIManager {
     this.duiltUI?.showMover(at);
   }
 
+  /** AGE-6: a Winch's panel. */
+  openWinch(id) {
+    this.openPanel('panel-winch');
+    this.duiltUI?.showWinch(id);
+  }
+
   /** UNDER-7: a Mining Drill's panel. */
   openDrill(id) {
     this.openPanel('panel-drill');

@@ -70,7 +70,7 @@ check('a jar holds one food: another food is refused with its name', () => {
   assert.equal(r.ok, false); assert.equal(r.reason, 'This jar holds Apple.'); assert.equal(bag.countOf('potato'), 5);
   assert.equal(jars.get(K).portions, 2);
 });
-check('an empty jar takes any of the 30 foods', () => {
+check('an empty jar takes any of the 31 foods', () => {
   for (const id of ['raw_meat', 'milk', 'hunters_stew', 'carrot_stew', 'potato', 'egg', 'acorn']) {
     const jars = new Jars(), bag = bagWith(id, 1);
     jars.put(K);
@@ -115,10 +115,10 @@ check('breaking gives jar_<food> with its portions and used; an empty jar gives 
   assert.deepEqual(Jars.itemsFor(null), [{ id: 'jar', count: 1, used: 0 }]);
   assert.deepEqual(Jars.itemsFor({ food: null, portions: 0, used: 0, rotten: 3 }), [{ id: 'jar', count: 1, used: 0 }, { id: 'rotten_food', count: 3, used: 0 }]);
 });
-check('isJarItem: the empty jar and all 30 filled ones', () => {
+check('isJarItem: the empty jar and all 31 filled ones', () => {
   assert.equal(isJarItem('jar'), true); assert.equal(isJarItem('jar_apple'), true);
   assert.equal(isJarItem('apple'), false); assert.equal(isJarItem(null), false);
-  assert.equal([...ITEMS_BY_ID.keys()].filter(isJarItem).length, 31);
+  assert.equal([...ITEMS_BY_ID.keys()].filter(isJarItem).length, 32);
 });
 
 // ---- keeping ----

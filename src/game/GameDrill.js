@@ -3,6 +3,7 @@
 // the Game.
 import { AIR, FACING_STEP } from '../config/blocks.js';
 import { COAL_BLOCKS, COAL_MAX, DRILL_SIZES, FACE, FIRST, NATURAL, ORES, bodyBox, boxOf, drillAt, drillLine, spread } from '../duilt/Drills.js';
+import { winchBulks } from './GameCarts.js'; // AGE-6
 import { rayBox } from '../world/Mobs.js';
 // Game.js imports this file and this file imports Game.js: REACH is only read
 // inside functions, after both modules have loaded.
@@ -237,6 +238,6 @@ export function rollDrill(d, dt) {
 
 /** The machines are solid: the boxes the player bumps into and stands on (PlayerController.collisionBoxesAt). */
 export function syncBulks() {
-  const list = this.duilt?.drills?.list;
-  if (this.world) this.world.bulks = list?.length ? list.map(bulkOf) : null;
+  const all = [...(this.duilt?.drills?.list ?? []).map(bulkOf), ...winchBulks(this.duilt?.winches?.list ?? [])];
+  if (this.world) this.world.bulks = all.length ? all : null;
 }

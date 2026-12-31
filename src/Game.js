@@ -153,6 +153,9 @@ import * as GameFuture from './game/GameFuture.js'; // PAST-2
 import * as GameMover from './game/GameMover.js'; // UNDER-4
 import * as GameDrill from './game/GameDrill.js'; // UNDER-7
 import { DrillView } from './render/DrillView.js';
+import * as GameCarts from './game/GameCarts.js'; // AGE-6
+import * as GameFair from './game/GameFair.js';
+import { MineCartView } from './render/MineCartView.js';
 import { MoverView } from './render/MoverView.js';
 import { DODGE_CAUSES, CLOUD_JUMP, CLOUD_FALL } from './config/armour.js';
 import { difficulty as hardnessOf } from './config/difficulty.js';
@@ -498,6 +501,7 @@ export class Game {
     this.jarView = new JarView(this.scene); // FOOD-5
     this.moverView = new MoverView(this.scene); // UNDER-4
     this.drillView = new DrillView(this.scene); // UNDER-7
+    this.mineCartView = new MineCartView(this.scene); // AGE-6
     this.mesher.leverDown = (x, y, z) => !!this.duilt?.movers.leverDown(x, y, z);
     this.grass = new GrassView(this.scene);
     this.arrowView = new ArrowView(this.scene);
@@ -960,6 +964,30 @@ export class Game {
     const games = miniGames(this, () => { this.useRod(); return false; });
     if (games && this.duilt) (this.fisher ??= new games.Fisher(this)).cast();
   }
+  // AGE-6 (game/GameCarts.js)
+  setDownWinch(...args) { return GameCarts.setDownWinch.apply(this, args); }
+  winchTarget(...args) { return GameCarts.winchTarget.apply(this, args); }
+  useWinch(...args) { return GameCarts.useWinch.apply(this, args); }
+  pickUpWinch(...args) { return GameCarts.pickUpWinch.apply(this, args); }
+  setWinch(...args) { return GameCarts.setWinch.apply(this, args); }
+  winchState(...args) { return GameCarts.winchState.apply(this, args); }
+  winchHint(...args) { return GameCarts.winchHint.apply(this, args); }
+  winchNear(...args) { return GameCarts.winchNear.apply(this, args); }
+  setDownCart(...args) { return GameCarts.setDownCart.apply(this, args); }
+  cartTarget(...args) { return GameCarts.cartTarget.apply(this, args); }
+  pickUpCart(...args) { return GameCarts.pickUpCart.apply(this, args); }
+  sendCart(...args) { return GameCarts.sendCart.apply(this, args); }
+  cartState(...args) { return GameCarts.cartState.apply(this, args); }
+  rideCart(...args) { return GameCarts.rideCart.apply(this, args); }
+  cartLight(...args) { return GameCarts.cartLight.apply(this, args); }
+  leaveCart(...args) { return GameCarts.leaveCart.apply(this, args); }
+  tickCarts(...args) { return GameCarts.tickCarts.apply(this, args); }
+  // AGE-6 (game/GameFair.js)
+  startFairGame(...args) { return GameFair.startFairGame.apply(this, args); }
+  buyPrize(...args) { return GameFair.buyPrize.apply(this, args); }
+  sendRocket(...args) { return GameFair.sendRocket.apply(this, args); }
+  launchRocket(...args) { return GameFair.launchRocket.apply(this, args); }
+  tickFair(...args) { return GameFair.tickFair.apply(this, args); }
   // UNDER-7 (game/GameDrill.js)
   setDownDrill(...args) { return GameDrill.setDownDrill.apply(this, args); }
   drillRefused(...args) { return GameDrill.drillRefused.apply(this, args); }
@@ -1651,6 +1679,7 @@ export class Game {
   disposeDuilt() {
     this.moverView?.clear();
     this.drillView?.clear();
+    this.mineCartView?.clear();
     if (!this.acceptingPeerSnapshot) {
       this.peerPanel?.dispose();this.peerPanel=null;this.peerSession=null;
       this.clearPeerAvatar();
@@ -3305,7 +3334,7 @@ export class Game {
     who.warriors = d?.army?.field ?? null;
     who.guardian = d?.guardian ?? null;
     // In the air, in the saddle, at the controls or dashing through them, you aren't in anybody's way.
-    who.player = this.player.flying || this.riding || this.piloting || this.driving || this.specialOn?.spec.kind === 'dash' ? null : self;
+    who.player = this.player.flying || this.riding || this.piloting || this.driving || this.carting || this.specialOn?.spec.kind === 'dash' ? null : self;
     gatherCrowd(crowd, who).resolve(this.world);
     // You are moved through your own collision, so nobody walks you into a wall.
     if (who.player && (self.pushX || self.pushZ)) this.player.moveAndCollide(self.pushX, 0, self.pushZ);
@@ -4736,6 +4765,8 @@ export class Game {
     this.tickMovers(dt); // UNDER-4: a slide goes on behind an open panel
     // UNDER-7: a drill digs on behind an open panel too, but not in the pause menu.
     if (this.duilt && !this.title) this.tickDrills(dt, playing || !!this.ui?.isAnyPanelOpen?.());
+    if (this.duilt && !this.title) this.tickCarts(dt, playing || !!this.ui?.isAnyPanelOpen?.()); // AGE-6
+    if (this.duilt && !this.title) this.tickFair(dt, playing || !!this.ui?.isAnyPanelOpen?.());
     // These run regardless: the world should finish drawing itself behind the
     // worlds screen rather than streaming in after you arrive.
     this.streamChunks();
@@ -4982,6 +5013,7 @@ export class Game {
       if (this.piloting && this.player) { this.player.seatHeight = 0; this.player.viewReach = 0; }
       this.piloting = null;
       this.driving = null;
+      this.carting = null;
       this.mobsHerdOf = this.duilt;
     }
   }
@@ -5052,6 +5084,9 @@ export class Game {
     if (this.findTarget()) return { label: 'Open', icon: 'place', run: () => this.openFind() }; // FISH-3
     const horse = this.horseTarget(hit);
     if (horse?.owned) return { label: horse.cart ? 'Open' : 'Ride', icon: 'up', run: place };
+    if (this.carting) return { label: 'Get out', icon: 'up', run: () => this.leaveCart() }; // AGE-6
+    if (this.cartTarget(hit)) return { label: 'Open', icon: 'place', run: place };
+    if (this.winchTarget(hit)) return { label: 'Open', icon: 'place', run: place };
     if (this.drillTarget(hit)) return { label: 'Open', icon: 'place', run: place }; // UNDER-7
     if (hit && isMover(hit.block)) return { label: 'Set', icon: 'place', run: () => this.openMover(hit) }; // UNDER-4: whatever you hold
     const swing = hit ? swingLabel(hit.block) : null;
@@ -5087,7 +5122,7 @@ export class Game {
     // will do.
     // Manning a catapult the crosshair is for aiming, and the line under it
     // says how the throw is set — see tickCatapult.
-    if (this.glass) {
+    if (this.glass || this.carting) {
       this.hoverBox.visible = false;
       this.ui?.setBuildingHint(null);
       return;
@@ -5211,6 +5246,12 @@ export class Game {
     if (drill) {
       this.hoverBox.visible = false;
       this.ui?.setPersonHint('Mining Drill', this.drillHint(drill));
+      return;
+    }
+    const cart = this.armed ? null : this.cartTarget(hit), winch = this.armed || cart ? null : this.winchTarget(hit); // AGE-6
+    if (cart || winch) {
+      this.hoverBox.visible = false;
+      this.ui?.setPersonHint(cart ? 'Mine Cart' : 'Winch', cart ? 'Place to open · hold Break to pick up' : this.winchHint(winch));
       return;
     }
     const aboard = this.armed ? null : this.trainTarget(hit);

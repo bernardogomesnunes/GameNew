@@ -1628,8 +1628,8 @@ Owner: "Next we should improve mid game, after end game then build multi player"
 | FISH-2 | **Bones, scales and glue, the fish book, the giants.** Owner: "can I use the bones of fish to make something, can I use fish glue". Bone meal, bone hook, better rod, 7 giants with wall trophies. | Large | done: #533 |
 | FISH-3 | **Breath and the Deepwater Orb.** Owner: "some orb that allows me to dive without respiration issues". 30 seconds of breath, then health goes down. Pearls, clams, sunken chests and a drowned cellar under the library. | Large | done: #534 |
 | UPDATE-1 | **The map would not open in an open game after an update.** Owner: "Map is not working I'm on creative". The files of the old version leave the server; an open game now fetches them early, and offers a reload when one is missing. | Small | done: PR #536 |
-| MINI-PIXEL | **Pixel style for the mini games that look too realistic.** Owner: "we are lacking that in some mini games, that are too realistic". | Medium | done: PR for `claude/mini-pixel` |
-| AGE-6 | **Mine carts and a town fair.** Rails and carts down into the caves, and a fair with games. Owner: "Then do 6 and 7 which o like them". | Large | open |
+| MINI-PIXEL | **Pixel style for the mini games that look too realistic.** Owner: "we are lacking that in some mini games, that are too realistic". | Medium | done: PR #535 |
+| AGE-6 | **Mine carts and a town fair.** Owner: "Then do 6 and 7 which o like them". A Winch digs a way down and lays the rails, a Mine Cart carries you or 27 slots. A Fairground with three games, a prize stall and fireworks every fourth day. | Large | done: PR for `claude/fair` |
 | AGE-7 | **Cave beasts that guard Sunstone.** Finding 3 Sunstone took 44 minutes in the last playthrough. | Large | open |
 | AGE-8 | **A Tavern board** with small jobs and hunts each day. | Medium | proposed |
 | AGE-9 | **One practice raid** before the wall falls. | Medium | proposed |

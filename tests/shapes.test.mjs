@@ -1,3 +1,4 @@
+import { FAIR_PRIZES, FAIR_CUP } from '../src/config/fair.js';
 import { WILD_BLOCKS, WILD_PLANTS } from '../src/config/wildLand.js';
 import { plantOf } from '../src/config/fruitPlants.js';
 import * as THREE from 'three';
@@ -53,6 +54,7 @@ const LANTERN = 26, SLAB_STONE = 27, STAIRS_STONE = 29, CHAIR_OAK = 33, RUG_GREE
   // The rarer rocks (235-238) are mined from their layers, not made, and
   // so is coal ore (379).
   // The Past's ground and its eggs (world/past.js) are found there, not made.
+  const WON = new Set([...FAIR_PRIZES.map((p) => p.id), FAIR_CUP]);
   const NATURAL = new Set([38, 39, 40, 41, 42, 43, 44, 45, 46, 147, 191, 192, 235, 236, 237, 238, 250, 251, 254, 379, 442, 443, 444, 445, 446, 517, 537, 565, 566, 567, 632, 636, 668, ...WILD_BLOCKS.map((b) => b.id), ...WILD_PLANTS.map((p) => p.id)]); // 636: a Sky Cow's crystal; 668: rock with lichen on it, mined in the deep; 632: amber in a trunk of the Past; 537: the dragon egg, found in a nest
   // A block that's only another one in a different state (an open gate) has
   // no item of its own — see blocks.js's `stateOf`.
@@ -69,8 +71,9 @@ const LANTERN = 26, SLAB_STONE = 27, STAIRS_STONE = 29, CHAIR_OAK = 33, RUG_GREE
       const recipe = RECIPES.find((r) => r.output.id === item.id);
       // CRAFT3D-1: furniture is made at the carpentry counter, with no recipe.
       // FISH-2: a trophy comes with the giant it was made from.
+      // AGE-6: a prize comes from the fair's stall.
       // IMP-45: what a dragon sheds is picked up where it lies, never made.
-      ok(`${item.name} is craftable`, !!recipe || FURNITURE_COST.has(item.id) || ['dragon_scale', 'dragon_claw', 'magic_cauldron'].includes(item.id) || item.id.startsWith('trophy_'));
+      ok(`${item.name} is craftable`, !!recipe || FURNITURE_COST.has(item.id) || ['dragon_scale', 'dragon_claw', 'magic_cauldron'].includes(item.id) || item.id.startsWith('trophy_') || WON.has(item.id));
     }
   }
 }

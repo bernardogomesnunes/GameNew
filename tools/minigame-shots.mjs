@@ -22,6 +22,9 @@ const GAMES = {
   temple: { start: 'startHandTemple', steps: { start: '', show: 'run(0.9)', input: 'run(4); tap(); run(0.05); tap(); run(0.1)', pray: 'for (let i = 0; i < 400 && r.phase !== "pray"; i++) { if (r.phase === "input") tap(); run(0.1); } sh.keyHold(true); run(1.3)' } },
   darts: { start: 'darts', steps: { start: 'run(0.3)', thrown: 'tap(); run(0.8); tap(); run(0.5)' } },
   skittles: { start: 'skittles', steps: { start: '', roll: 'tap(); run(0.75)', down: 'run(0.35)' } },
+  hoops: { start: 'hoops', steps: { start: 'run(0.4)', far: 'tap(); run(0.35)', fly: 'tap(); run(0.3)', on: 'run(1); while (Math.abs(sh.module.sideNow(r) + 0.38) > 0.05) run(1 / 60); tap(); while (!sh.module.ringGold(r)) run(1 / 60); tap(); run(1.2)' } },
+  ducks: { start: 'ducks', steps: { start: 'run(0.5)', shot: 'tap(); run(0.1)', hit: 'for (let i = 0; i < 3; i++) { sh.act(); run(0.3); } r.aim = { x: 0, y: 2.3, z: -1.6 }; sh.act(); run(0.3)' } },
+  bell: { start: 'bell', steps: { start: 'run(0.5)', rise: 'while (r.t < 1.19) run(1 / 60); tap(); run(0.45)', ring: 'run(0.3)', low: 'run(1.6); tap(); run(0.35)' } },
   dice: { start: 'dice', steps: { start: '', tumble: 'tap(); run(0.3)', hold: 'run(1); sh.strike(r.dice[1], r.dice[1].position.clone()); run(0.1)' } },
 };
 
@@ -69,6 +72,8 @@ try {
     ['chicken', 'sheep', 'cow', 'pig'].forEach((k, i) => d.herd.push({ type: k, x: px + i * 0.5, y, z, penId: 9005, facing: 0 }));
     clear(px, fz); all.temple = add(9006, 'temple', px, fz); w.setBlock(px, y, fz, 32);
     for (let i = 0; i < 3; i++) all[['darts', 'skittles', 'dice'][i]] = add(9010 + i, 'tavern', px, gz, { tier: i });
+    const fx = x0 + 20, fair = { type: 'fairground', region: { minX: fx - 7, maxX: fx + 7, minY: y, maxY: y + 6, minZ: z - 22, maxZ: z - 10 } };
+    for (const [i, id] of ['hoops', 'ducks', 'bell'].entries()) all[id] = add(9020 + i, 'fairground', fx, z - 16, fair);
     game.remeshDirty();
   });
   await page.waitForTimeout(3000);
@@ -82,7 +87,7 @@ try {
       game.player.position.set((rg.minX + rg.maxX) / 2 + 0.5, rg.minY + 1, rg.maxZ + 2);
       game.selectHotbarSlot(name === 'tree' ? 0 : 1);
       const rand = Math.random; let n = 7; Math.random = () => (n = (n * 16807) % 2147483647) / 2147483647;
-      const ok = game[g.start] ? game[g.start](s) : game.startHandTavern(s, g.start);
+      const ok = s.type === 'fairground' ? game.startFairGame(s, g.start) : game[g.start] ? game[g.start](s) : game.startHandTavern(s, g.start);
       Math.random = rand;
       const sh = game.buildingGame;
       // The round's clock is ours: the page's own frames only draw.

@@ -1152,6 +1152,22 @@ export const isSpyglass = (id) => id >= SPYGLASS && id < SPYGLASS + 4;
 // FISH-2: the giants on the wall (world/trophyShapes.js), 789 to 816.
 export const TROPHY = 789;
 GIANTS.forEach((g, i) => quad(TROPHY + i * 4, { name: `${g.name}, mounted`, glyph: 'fish', color: g.colours.B, shape: g.trophy, material: 'wood', panel: true, unlock: null }));
+// AGE-6: the cloth of the fair's tents, and the prizes of its stall (world/fairShapes.js), 817 to 846.
+export const TENT_RED = 817, TENT_BLUE = 818, FAIR_LAMPS = 823, BUNTING = 827;
+BLOCKS.push(
+  { id: TENT_RED, name: 'Red Tent Cloth', glyph: 'rug', color: 0xdc9080, material: 'plant', unlock: null },
+  { id: TENT_BLUE, name: 'Blue Tent Cloth', glyph: 'rug', color: 0x98b0c4, material: 'plant', unlock: null },
+  { id: 819, name: 'Red Balloon', glyph: 'fruit', color: 0xd8483e, shape: 'balloon_red', material: 'plant', unlock: null },
+  { id: 820, name: 'Blue Balloon', glyph: 'fruit', color: 0x3f86cc, shape: 'balloon_blue', material: 'plant', unlock: null },
+  { id: 821, name: 'Yellow Balloon', glyph: 'fruit', color: 0xf0bd3a, shape: 'balloon_yellow', material: 'plant', unlock: null },
+  { id: 822, name: 'Goldfish Bowl', glyph: 'fish', color: 0x86c4da, shape: 'goldfish_bowl', material: 'stone', unlock: null },
+);
+quad(FAIR_LAMPS, { name: 'Paper Lamps', glyph: 'lantern', color: 0xffd76a, shape: 'fair_lamps', material: 'plant', unlock: null, light: { color: 0xffcf90, intensity: 2.4, distance: 9, decay: 1, y: 0.6 } });
+quad(BUNTING, { name: 'Bunting', glyph: 'banner', color: 0xc8443a, shape: 'bunting', material: 'plant', unlock: null });
+quad(831, { name: 'Paper Windmill', glyph: 'crystal', color: 0xeab83c, shape: 'windmill_toy', material: 'plant', unlock: null });
+quad(835, { name: 'Toy Bear', glyph: 'wool', color: 0xa8713f, shape: 'plush_bear', material: 'plant', unlock: null });
+quad(839, { name: 'Carousel Horse', glyph: 'horse', color: 0xf6efe2, shape: 'carousel_horse', material: 'wood', unlock: null });
+quad(843, { name: "Fair Champion's Cup", glyph: 'vase', color: 0xeabf55, shape: 'fair_cup', material: 'stone', unlock: null });
 quad(CURL, { name: 'Curled Trim', glyph: 'planks', color: 0xa0784e, shape: 'curl', material: 'wood', facesYou: true, unlock: null });
 
 // The compost bin is a small crafting station for turning spare leaves and

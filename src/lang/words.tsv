@@ -1137,7 +1137,6 @@ Boards for a wall, at the wood mill — goes flat on the face you point at	Tábu
 Raised squares for a wall, at the wood mill	Quadrados em relevo para uma parede, no moinho de madeira	Cuadros en relieve para una pared, en el molino de madera	config/items.js
 Dark below, light above, a rail between — at the wood mill	Escuro em baixo, claro em cima, com um friso no meio, no moinho de madeira	Oscuro abajo, claro arriba, con un listón en medio, en el molino de madera	config/items.js
 Built at the bench — stand by it and stone goes further, and it grinds gravel and mushroom flour; Place on it to use it	Faz-se na bancada. Perto dele a pedra rende mais, e mói gravilha e farinha de cogumelo; Colocar nele para o usares	Se hace en el banco. Cerca de él la piedra cunde más, y muele grava y harina de seta; usa Colocar en él para usarlo	config/items.js
-Iron on wooden sleepers, at an engineering centre — lay it in a line, and it joins up round corners and up a step	Ferro sobre travessas de madeira, num centro de engenharia. Põe-no em linha: liga-se nas curvas e a subir um degrau	Hierro sobre traviesas de madera, en un centro de ingeniería. Ponlo en línea: se une en las curvas y al subir un escalón	config/items.js
 Dug from the deepest rock, near the bottom of the world — rare. A mine at its fifth level brings some up	Tira-se da rocha mais funda, perto do fundo do mundo. É raro. Uma mina no quinto nível traz alguns	Se saca de la roca más honda, cerca del fondo del mundo. Es raro. Una mina en su quinto nivel trae algunos	config/items.js
 Ruby	Rubi	Rubí	config/items.js
 Found in the rock of the high peaks; a foundry strikes coins from it	Está na rocha dos altos picos; uma fundição cunha moedas com ele	Está en la roca de las altas cumbres; una fundición acuña monedas con él	config/items.js
@@ -6267,7 +6266,174 @@ Come up for air. A Deepwater Orb would let you stay.	Vem à tona respirar. Um Or
 A pearl!	Uma pérola!	¡Una perla!	game/GameDive.js
 An empty clam	Uma amêijoa vazia	Una almeja vacía	game/GameDive.js
 Swift Tide Boots	Botas da Maré Velozes	Botas de la Marea Veloces	config (made of parts)
+Digs a way down with rails in it, then winds your carts up.	Escava uma descida com carris e depois puxa os teus vagonetes para cima.	Excava una bajada con raíles y luego sube tus vagonetas.	config/panels.js
+Winch	Guincho	Cabrestante	config/recipes.js
+Set it down, choose a way and put in rails and planks. It digs a shaft down to the caves by itself, then winds your carts up.	Pousa-o, escolhe uma direção e mete carris e tábuas. Escava sozinho um túnel até às grutas e depois puxa os teus vagonetes para cima.	Colócalo, elige una dirección y mete raíles y tablones. Excava solo un túnel hasta las cuevas y luego sube tus vagonetas.	config/recipes.js
+Mine Cart	Vagonete	Vagoneta	config/recipes.js
+Carries 27 slots. It rolls down by itself, with you in it if you like. Sent up a Winch's line, it empties into a chest beside the last rail.	Leva 27 espaços. Desce sozinho, contigo lá dentro se quiseres. Puxado por um Guincho, esvazia-se num baú ao lado do último carril.	Lleva 27 huecos. Baja sola, contigo dentro si quieres. Subida por un Cabrestante, se vacía en un cofre junto al último raíl.	config/recipes.js
+Built at a workshop	Faz-se numa oficina	Se hace en un taller	config/items.js
+Digs a sloped shaft down to the caves, lays its rails and winds carts back up	Escava um túnel inclinado até às grutas, põe os carris e puxa os vagonetes para cima	Excava un túnel inclinado hasta las cuevas, pone los raíles y sube las vagonetas	config/items.js
+Built at a workshop. Set it on a rail to load it, ride it or send it up a Winch's line	Faz-se numa oficina. Põe-no num carril para o carregar, andar nele ou mandá-lo subir pela linha de um Guincho	Se hace en un taller. Ponla en un raíl para cargarla, montar en ella o mandarla arriba por la línea de un Cabrestante	config/items.js
+Iron on wooden sleepers, at a workshop — lay it in a line, and it joins up round corners and up a step	Ferro sobre travessas de madeira, numa oficina. Põe-no em linha: liga-se nas curvas e a subir um degrau	Hierro sobre traviesas de madera, en un taller. Ponlo en línea: se une en las curvas y al subir un escalón	config/items.js
+{0} winches is the most one world holds.	Um mundo leva no máximo {0} guinchos.	Un mundo admite como mucho {0} cabrestantes.	duilt/DuiltGame.js
+You have no Winch.	Não tens nenhum Guincho.	No tienes ningún Cabrestante.	duilt/DuiltGame.js
+Your bag has no room for it and what is in it.	O teu saco não tem espaço para ele e para o que tem dentro.	Tu bolsa no tiene sitio para él y lo que lleva dentro.	duilt/DuiltGame.js
+{0} carts is the most one world holds.	Um mundo leva no máximo {0} vagonetes.	Un mundo admite como mucho {0} vagonetas.	duilt/DuiltGame.js
+You have no Mine Cart.	Não tens nenhum Vagonete.	No tienes ninguna Vagoneta.	duilt/DuiltGame.js
+Empty the cart first.	Esvazia primeiro o vagonete.	Vacía antes la vagoneta.	duilt/DuiltGame.js
+mine cart	vagonete	vagoneta	duilt/DuiltGame.js
+It has reached the floor of a cave	Chegou ao chão de uma gruta	Ha llegado al suelo de una cueva	duilt/Winch.js
+It has reached water	Chegou à água	Ha llegado al agua	duilt/Winch.js
+This is as deep as it goes	Não desce mais do que isto	No baja más que esto	duilt/Winch.js
+It is out of rails	Ficou sem carris	Se ha quedado sin raíles	duilt/Winch.js
+It is out of planks	Ficou sem tábuas	Se ha quedado sin tablones	duilt/Winch.js
+North	Norte	Norte	game/GameCarts.js
+East	Este	Este	game/GameCarts.js
+South	Sul	Sur	game/GameCarts.js
+West	Oeste	Oeste	game/GameCarts.js
+Only the host can work the winch and the carts	Só o anfitrião pode usar o guincho e os vagonetes	Solo el anfitrión puede usar el cabrestante y las vagonetas	game/GameCarts.js
+It needs 3 by 2 blocks of level ground, open 2 blocks up.	Precisa de 3 por 2 blocos de chão plano, com 2 blocos livres por cima.	Necesita 3 por 2 bloques de suelo llano, con 2 bloques libres encima.	game/GameCarts.js
+No Winch set down	Guincho não pousado	Cabrestante sin colocar	game/GameCarts.js
+Winch set down	Guincho pousado	Cabrestante colocado	game/GameCarts.js
+Open it to choose a way down, put in rails and planks, and press Dig.	Abre-o para escolher uma descida, mete carris e tábuas e carrega em Escavar.	Ábrelo para elegir una bajada, mete raíles y tablones y pulsa Excavar.	game/GameCarts.js
+A building stands there.	Há aí um edifício.	Ahí hay un edificio.	game/GameCarts.js
+{0} {1} in the Winch	{0} {1} no Guincho	{0} {1} en el Cabrestante	game/GameCarts.js
+It holds no more of those	Não leva mais disso	No admite más de eso	game/GameCarts.js
+Winch picked up	Guincho recolhido	Cabrestante recogido	game/GameCarts.js
+It is back in your bag, with its rails and planks. The line stays.	Voltou para o teu saco, com os carris e as tábuas. A linha fica.	Ha vuelto a tu bolsa, con sus raíles y tablones. La línea se queda.	game/GameCarts.js
+It does not start	Não arranca	No arranca	game/GameCarts.js
+{0} after {1} rails	{0} ao fim de {1} carris	{0} tras {1} raíles	game/GameCarts.js
+Down to the floor of a cave	Desce até ao chão de uma gruta	Baja hasta el suelo de una cueva	game/GameCarts.js
+Down to water in a cave	Desce até à água numa gruta	Baja hasta el agua de una cueva	game/GameCarts.js
+Rock all the way down	Rocha até ao fundo	Roca hasta el fondo	game/GameCarts.js
+Digging. {0} s to the next step, about {1} min in all.	A escavar. {0} s até ao próximo passo, cerca de {1} min ao todo.	Excavando. {0} s hasta el próximo paso, unos {1} min en total.	game/GameCarts.js
+{0}. {1} rails long.	{0}. {1} carris de comprimento.	{0}. {1} raíles de largo.	game/GameCarts.js
+Choose a way down.	Escolhe uma descida.	Elige una bajada.	game/GameCarts.js
+Place to put them in · it holds {0} rails and {1} planks	Colocar para os meter · tem {0} carris e {1} tábuas	Colocar para meterlos · tiene {0} raíles y {1} tablones	game/GameCarts.js
+Lay rails, or let a Winch lay them on the way down.	Põe carris, ou deixa que um Guincho os ponha a descer.	Pon raíles, o deja que un Cabrestante los ponga al bajar.	game/GameCarts.js
+No cart set down	Vagonete não pousado	Vagoneta sin colocar	game/GameCarts.js
+Mine Cart on the rails	Vagonete nos carris	Vagoneta en los raíles	game/GameCarts.js
+Open it to load it, ride it or send it up the line.	Abre-o para o carregar, andar nele ou mandá-lo linha acima.	Ábrela para cargarla, montar en ella o mandarla línea arriba.	game/GameCarts.js
+Mine Cart picked up	Vagonete recolhido	Vagoneta recogida	game/GameCarts.js
+No Winch holds this line	Nenhum Guincho segura esta linha	Ningún Cabrestante sujeta esta línea	game/GameCarts.js
+A Winch winds a cart up its own rails.	Um Guincho puxa um vagonete pelos seus próprios carris.	Un Cabrestante sube una vagoneta por sus propios raíles.	game/GameCarts.js
+It is at the top already	Já está no topo	Ya está arriba	game/GameCarts.js
+It is at the end of the line already	Já está no fim da linha	Ya está al final de la línea	game/GameCarts.js
+Forward pushes it. Back brakes. Down a slope it rolls by itself. Sneak to get out.	Para a frente empurra-o. Para trás trava. Numa descida anda sozinho. Agacha-te para sair.	Hacia delante la empuja. Hacia atrás frena. Cuesta abajo rueda sola. Agáchate para salir.	game/GameCarts.js
+The way down is open	A descida está aberta	La bajada está abierta	game/GameCarts.js
+The Winch stopped	O Guincho parou	El Cabrestante se ha parado	game/GameCarts.js
+Set a Mine Cart on the rails at the top and ride.	Põe um Vagonete nos carris lá em cima e desce.	Pon una Vagoneta en los raíles de arriba y baja.	game/GameCarts.js
+{0} things tipped into the chest	{0} coisas despejadas no baú	{0} cosas volcadas en el cofre	game/GameCarts.js
+The chest is full, the rest stays in the cart.	O baú está cheio, o resto fica no vagonete.	El cofre está lleno, el resto se queda en la vagoneta.	game/GameCarts.js
+The cart is at the top	O vagonete está no topo	La vagoneta está arriba	game/GameCarts.js
+Stand a chest beside its last rail and it empties itself.	Põe um baú ao lado do último carril e ele esvazia-se sozinho.	Pon un cofre junto a su último raíl y se vacía sola.	game/GameCarts.js
+Enough for the whole way	Chega para o caminho todo	Basta para todo el camino	ui/DuiltUI.js
+{0} more for the whole way	Faltam {0} para o caminho todo	Faltan {0} para todo el camino	ui/DuiltUI.js
+None in your bag	Nada no teu saco	Nada en tu bolsa	ui/DuiltUI.js
+Pick up the Winch	Recolher o Guincho	Recoger el Cabrestante	ui/DuiltUI.js
+Dig	Escavar	Excavar	ui/DuiltUI.js
+Which way	Para que lado	Hacia dónde	ui/DuiltUI.js
+Looking...	A ver...	Mirando...	ui/DuiltUI.js
+{0} rails, {1} planks	{0} carris, {1} tábuas	{0} raíles, {1} tablones	ui/DuiltUI.js
+What it needs	Do que precisa	Lo que necesita	ui/DuiltUI.js
+The cart	O vagonete	La vagoneta	ui/DuiltUI.js
+Bring it up	Puxar para cima	Subirla	ui/DuiltUI.js
+Let it down	Deixar descer	Dejarla bajar	ui/DuiltUI.js
+Set a Mine Cart on the rails. The Winch winds it up and lets it down.	Põe um Vagonete nos carris. O Guincho puxa-o para cima e deixa-o descer.	Pon una Vagoneta en los raíles. El Cabrestante la sube y la deja bajar.	ui/DuiltUI.js
+Ride it	Andar nele	Montar en ella	ui/DuiltUI.js
+Send it up	Mandar subir	Mandarla arriba	ui/DuiltUI.js
+Send it down	Mandar descer	Mandarla abajo	ui/DuiltUI.js
+At the top it empties into a chest beside the last rail, then rolls back down.	No topo esvazia-se num baú ao lado do último carril e volta a descer.	Arriba se vacía en un cofre junto al último raíl y vuelve a bajar.	ui/DuiltUI.js
+With a Winch at the top of the line it goes up by itself.	Com um Guincho no topo da linha, sobe sozinho.	Con un Cabrestante arriba de la línea, sube sola.	ui/DuiltUI.js
+It needs a line of rail, 2 long at least.	Precisa de uma linha de carris com pelo menos 2.	Necesita una línea de raíles de al menos 2.	world/Carts.js
+A cart stands there already.	Já lá está um vagonete.	Ya hay una vagoneta ahí.	world/Carts.js
+Place to open · hold Break to pick up	Colocar para abrir · mantém Partir para recolher	Colocar para abrir · mantén Romper para recoger	Game.js
 The game was updated	O jogo foi atualizado	El juego se ha actualizado	game/lateFiles.js
 This needs a file of the new version. Your world is saved first, then the page loads again.	Isto precisa de um ficheiro da nova versão. O teu mundo é guardado primeiro e depois a página volta a carregar.	Esto necesita un archivo de la nueva versión. Primero se guarda tu mundo y luego la página se carga de nuevo.	game/lateFiles.js
 Could not save, still in your world	Não foi possível guardar, continuas no teu mundo	No se pudo guardar, sigues en tu mundo	game/lateFiles.js
 Check your connection and try again.	Verifica a ligação e tenta outra vez.	Comprueba tu conexión e inténtalo de nuevo.	game/lateFiles.js
+Red Tent Cloth	Pano de Tenda Vermelho	Lona de Carpa Roja	config/blocks.js
+Blue Tent Cloth	Pano de Tenda Azul	Lona de Carpa Azul	config/blocks.js
+Red Balloon	Balão Vermelho	Globo Rojo	config/blocks.js
+Blue Balloon	Balão Azul	Globo Azul	config/blocks.js
+Yellow Balloon	Balão Amarelo	Globo Amarillo	config/blocks.js
+Goldfish Bowl	Aquário com Peixe-dourado	Pecera con Pez Dorado	config/blocks.js
+Paper Lamps	Balões de Papel com Luz	Farolillos de Papel	config/blocks.js
+Bunting	Bandeirinhas	Banderines	config/blocks.js
+Paper Windmill	Cata-vento de Papel	Molinillo de Papel	config/blocks.js
+Toy Bear	Urso de Peluche	Oso de Peluche	config/blocks.js
+Carousel Horse	Cavalo de Carrossel	Caballo de Carrusel	config/blocks.js
+Fair Champion's Cup	Taça do Campeão da Feira	Copa del Campeón de la Feria	config/blocks.js
+Play the three games as often as you like. Good rounds win Fair Tickets, and the stall swaps them for prizes.	Joga os três jogos quantas vezes quiseres. As boas rondas dão Bilhetes da Feira, e a banca troca-os por prémios.	Juega a los tres juegos cuantas veces quieras. Las buenas rondas dan Boletos de Feria, y el puesto los cambia por premios.	config/buildingWords.js
+Hoops	Argolas	Aros	config/fair.js
+4 hoops, 6 posts. Tap once for the side, once for how far. The post at the back is worth 3.	4 argolas, 6 estacas. Toca uma vez para o lado e outra para a distância. A estaca do fundo vale 3.	4 aros, 6 postes. Toca una vez para el lado y otra para la distancia. El poste del fondo vale 3.	config/fair.js
+Tin Ducks	Patos de Lata	Patos de Hojalata	config/fair.js
+10 corks and 3 rows of ducks. Tap a duck to shoot it. The gold one is worth 5.	10 rolhas e 3 filas de patos. Toca num pato para disparar. O dourado vale 5.	10 corchos y 3 filas de patos. Toca un pato para dispararle. El dorado vale 5.	config/fair.js
+Ring the Bell	Toca o Sino	Toca la Campana	config/fair.js
+3 blows with the mallet. Tap when the light is at the top. The third one is fast.	3 pancadas com o malho. Toca quando a luz estiver no topo. A terceira é rápida.	3 golpes con el mazo. Toca cuando la luz esté arriba del todo. El tercero es rápido.	config/fair.js
+Wool woven at a workshop, dyed with brick	Lã tecida numa oficina, tingida com tijolo	Lana tejida en un taller, teñida con ladrillo	config/items.js
+Wool woven at a workshop, dyed with glass	Lã tecida numa oficina, tingida com vidro	Lana tejida en un taller, teñida con vidrio	config/items.js
+Fair Ticket	Bilhete da Feira	Boleto de Feria	config/items.js
+Won at the games of a Fairground	Ganha-se nos jogos de um Recinto da Feira	Se gana en los juegos de un Recinto Ferial	config/items.js
+Swap them at its prize stall	Troca-os na banca de prémios	Cámbialos en su puesto de premios	config/items.js
+Candy Apple	Maçã Caramelizada	Manzana de Caramelo	config/items.js
+From the prize stall of a Fairground	Da banca de prémios de um Recinto da Feira	Del puesto de premios de un Recinto Ferial	config/items.js
+Sky Rocket	Foguete de Festa	Cohete de Feria	config/items.js
+Place to send it up. Best after dark	Usa Colocar para o lançar. É melhor de noite	Usa Colocar para lanzarlo. Mejor de noche	config/items.js
+From the prize stall, on a fair day only	Da banca de prémios, só em dia de feira	Del puesto de premios, solo en día de feria	config/items.js
+Given once, for a round of 3 tickets at each of the three fair games	Dada uma vez, por uma ronda de 3 bilhetes em cada um dos três jogos da feira	Se da una vez, por una ronda de 3 boletos en cada uno de los tres juegos de la feria	config/items.js
+Red and cream stripes for the tents of a Fairground.	Riscas vermelhas e creme para as tendas de um Recinto da Feira.	Rayas rojas y crema para las carpas de un Recinto Ferial.	config/recipes.js
+Blue and cream stripes for the tents of a Fairground.	Riscas azuis e creme para as tendas de um Recinto da Feira.	Rayas azules y crema para las carpas de un Recinto Ferial.	config/recipes.js
+Give it open ground. The stalls stand round a square.	Dá-lhe terreno aberto. As bancas ficam à volta de um largo.	Dale terreno abierto. Los puestos rodean una plaza.	config/starterDesigns.js
+Fairground	Recinto da Feira	Recinto Ferial	config/structures.js
+Striped tents with three games in them, and a stall that swaps your tickets for prizes.	Tendas às riscas com três jogos lá dentro, e uma banca que troca os teus bilhetes por prémios.	Carpas a rayas con tres juegos dentro, y un puesto que cambia tus boletos por premios.	config/structures.js
+Needs {0} more tent cloth. Weave it at the workshop from wool	Faltam {0} panos de tenda. Tece-os na oficina com lã	Faltan {0} lonas de carpa. Téjelas en el taller con lana	config/structures.js
+Needs 6 of each colour of tent cloth, red and blue	Precisa de 6 panos de tenda de cada cor, vermelho e azul	Necesita 6 lonas de carpa de cada color, roja y azul	config/structures.js
+Needs {0} for the counters	Precisa de {0} para os balcões	Necesita {0} para los mostradores	config/structures.js
+Needs {0} to play by after dark	Precisa de {0} para se jogar à noite	Necesita {0} para jugar de noche	config/structures.js
+{0} points, your best yet.	{0} pontos, o teu melhor até agora.	{0} puntos, tu mejor marca.	duilt/DuiltGame.js
+{0} points. Your best is {1}.	{0} pontos. O teu melhor é {1}.	{0} puntos. Tu mejor marca es {1}.	duilt/DuiltGame.js
+Three tickets at all three games: the cup is yours.	Três bilhetes nos três jogos: a taça é tua.	Tres boletos en los tres juegos: la copa es tuya.	duilt/DuiltGame.js
+The stall is out of tickets for now.	A banca ficou sem bilhetes por agora.	El puesto se ha quedado sin boletos por ahora.	duilt/DuiltGame.js
+{0} points win {1} tickets.	{0} pontos dão {1} bilhetes.	{0} puntos dan {1} boletos.	duilt/DuiltGame.js
+{0} points win 1 ticket.	{0} pontos dão 1 bilhete.	{0} puntos dan 1 boleto.	duilt/DuiltGame.js
+Champion of the fair	Campeão da feira	Campeón de la feria	duilt/DuiltGame.js
+You won the cup	Ganhaste a taça	Has ganado la copa	duilt/DuiltGame.js
+No room for tickets in your bag.	Não há espaço para bilhetes na tua mochila.	No hay sitio para boletos en tu mochila.	duilt/Fair.js
+The stall has none.	A banca não tem nenhum.	El puesto no tiene ninguno.	duilt/Fair.js
+Only on a fair day.	Só em dia de feira.	Solo en día de feria.	duilt/Fair.js
+Not enough tickets.	Não tens bilhetes que cheguem.	No tienes suficientes boletos.	duilt/Fair.js
+The Fairground is closed	O Recinto da Feira está fechado	El Recinto Ferial está cerrado	game/GameFair.js
+Repair it first.	Repara-o primeiro.	Repáralo primero.	game/GameFair.js
+No prize yet	Ainda não há prémio	Aún no hay premio	game/GameFair.js
+From the prize stall	Da banca de prémios	Del puesto de premios	game/GameFair.js
+Strike	Bater	Golpear	games/bellGame.js
+Blow {0} of {1}. {2} points. {3}	Pancada {0} de {1}. {2} pontos. {3}	Golpe {0} de {1}. {2} puntos. {3}	games/bellGame.js
+It rang!	Tocou!	¡Ha sonado!	games/bellGame.js
+Tap when the light is at the top.	Toca quando a luz estiver no topo.	Toca cuando la luz esté arriba del todo.	games/bellGame.js
+Shoot	Disparar	Disparar	games/ducksGame.js
+{0} corks, {1} seconds. {2} points.	{0} rolhas, {1} segundos. {2} pontos.	{0} corchos, {1} segundos. {2} puntos.	games/ducksGame.js
+{0} Tap a duck. Aim a little ahead of the quick ones.	{0} Toca num pato. Aponta um pouco à frente dos rápidos.	{0} Toca un pato. Apunta un poco por delante de los rápidos.	games/ducksGame.js
+Hoop {0} of {1}. {2} points.	Argola {0} de {1}. {2} pontos.	Aro {0} de {1}. {2} puntos.	games/hoopsGame.js
+{0} Tap when the ring turns gold.	{0} Toca quando o anel ficar dourado.	{0} Toca cuando el anillo se ponga dorado.	games/hoopsGame.js
+{0} Tap to stop the line on a post.	{0} Toca para parar a linha numa estaca.	{0} Toca para parar la línea en un poste.	games/hoopsGame.js
+Play	Jogar	Jugar	ui/DuiltUI.js
+{0} points win 1, 2, 3 tickets.	{0} pontos dão 1, 2, 3 bilhetes.	{0} puntos dan 1, 2, 3 boletos.	ui/DuiltUI.js
+Your best: {0}.	O teu melhor: {0}.	Tu mejor marca: {0}.	ui/DuiltUI.js
+Not played yet.	Ainda não jogaste.	Aún no has jugado.	ui/DuiltUI.js
+Fair day only	Só em dia de feira	Solo en día de feria	ui/DuiltUI.js
+Games	Jogos	Juegos	ui/DuiltUI.js
+Prize stall	Banca de prémios	Puesto de premios	ui/DuiltUI.js
+You have 1 ticket.	Tens 1 bilhete.	Tienes 1 boleto.	ui/DuiltUI.js
+You have {0} tickets.	Tens {0} bilhetes.	Tienes {0} boletos.	ui/DuiltUI.js
+Today is a fair day: two more prizes, and fireworks after dark.	Hoje é dia de feira: mais dois prémios, e fogo de artifício à noite.	Hoy es día de feria: dos premios más, y fuegos artificiales de noche.	ui/DuiltUI.js
+The next fair day is tomorrow.	O próximo dia de feira é amanhã.	El próximo día de feria es mañana.	ui/DuiltUI.js
+The next fair day is in {0} days.	O próximo dia de feira é daqui a {0} dias.	El próximo día de feria es dentro de {0} días.	ui/DuiltUI.js
+One more in {0} h {1} min.	Mais um daqui a {0} h {1} min.	Uno más en {0} h {1} min.	ui/DuiltUI.js
+One more in {0} min.	Mais um daqui a {0} min.	Uno más en {0} min.	ui/DuiltUI.js
+The stall has 1 more to win.	A banca tem mais 1 para ganhar.	El puesto tiene 1 más para ganar.	ui/DuiltUI.js
+The stall has {0} more to win.	A banca tem mais {0} para ganhar.	El puesto tiene {0} más para ganar.	ui/DuiltUI.js
+ticket	bilhete	boleto	ui/DuiltUI.js
+tickets	bilhetes	boletos	ui/DuiltUI.js
+Play again	Jogar outra vez	Jugar otra vez	ui/GameBar.js
+Jar of Candy Apple	Frasco de Maçã Caramelizada	Frasco de Manzana de Caramelo	config/items.js

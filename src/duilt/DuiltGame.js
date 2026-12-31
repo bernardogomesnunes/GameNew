@@ -41,9 +41,13 @@ import { inPast } from '../world/past.js';
 import { Pads } from './Pads.js'; // PAST-2
 import { Movers } from './Movers.js';
 import { COAL_MAX, DRILLS_MAX, Drills } from './Drills.js';
+import { WINCHES_MAX, WINCH_PLANKS, WINCH_RAILS, Winches } from './Winch.js'; // AGE-6
+import { CARTS_MAX, CART_SLOTS as TUB_SLOTS, Carts } from '../world/Carts.js';
 import { FishBook } from './Fishing.js';
 import { SeaFinds } from './SeaFinds.js';
 import { HandWork, isAxeItem, isPickaxeItem, QUARRY_ROUND, QUARRY_CRACKS, SWINGS, TREE_LOGS, prayerPays } from './HandWork.js'; // WORK-2
+import { Fair } from './Fair.js'; // AGE-6
+import { FAIR_CUP, fairGame } from '../config/fair.js';
 import { TAVERN_MAX_GOLD, tavernUnlocked, lockedText } from '../config/tavern.js'; // MINI-16
 import { afterRound as dartsAfter } from '../games/dartsRules.js'; // MINI-16
 import { AIR, BLOCKS_BY_ID, isClear, isFluid, doorPart, stationOf, JAR_BLOCK, SHELF, AMBER_LOG, STRONGBOX } from '../config/blocks.js';
@@ -200,6 +204,8 @@ export class DuiltGame {
     this.pads = new Pads(); // PAST-2: teleport pads, joined two by two
     this.movers = new Movers(); // UNDER-4: what each Mover pushes, and holds out
     this.drills = new Drills({ bus: this.bus }); // UNDER-7: Mining Drills set down in the world
+    this.winches = new Winches(); // AGE-6: what digs a way down, and the carts that run on it
+    this.carts = new Carts({ world, makeLoad: (saved) => { const load = new Inventory({ slots: TUB_SLOTS, bus: this.bus }); if (saved) load.loadJSON(saved); return load; } });
     this.sea = new SeaFinds(); // FISH-3: the clams and sunken chests you have opened
     this.fish = new FishBook(); // FISH-1: the kinds you have caught
     this.jars = new Jars(); // FOOD-5: placed Glass Jars, "x,y,z" -> { food, portions, used }
@@ -325,6 +331,7 @@ export class DuiltGame {
       hasPickaxe: () => this.inventory.slots.some((x) => x && isPickaxeItem(x.id)), // MINI-11b
       useTool: (id, n) => this.inventory.useTool(id, n),
     });
+    this.fair = new Fair(); // AGE-6
     // CRAFT3D-1: each carpentry counter's furniture in progress.
     this.counters = new Counters({ bag: () => this.inventory, deliver: (payload) => this.structures.deliver(payload) });
     // CRAFT3D-3: each crucible's melt and pour, heated only inside a foundry.
@@ -1125,6 +1132,54 @@ export class DuiltGame {
     return { ok: true };
   }
 
+  /** AGE-6: a Winch from your bag. Returns { ok, reason, winch }. */
+  placeWinch(x, y, z, facing) {
+    if (this.winches.list.length >= WINCHES_MAX) return { ok: false, reason: `${WINCHES_MAX} winches is the most one world holds.` };
+    if (!this.inventory.endless && !this.inventory.remove('winch', 1)) return { ok: false, reason: 'You have no Winch.' };
+    return { ok: true, winch: this.winches.place(x, y, z, facing) };
+  }
+  /** Back into your bag with the rails and planks still in it, all of it or none. */
+  pickUpWinch(w) {
+    if (!this.winches.list.includes(w)) return { ok: false, reason: 'It is not here.' };
+    const back = [['winch', 1], ['rail', w.rails], ['planks', w.planks]].filter(([, n]) => n > 0);
+    if (!this.takeBack(back)) return { ok: false, reason: 'Your bag has no room for it and what is in it.' };
+    this.winches.remove(w);
+    return { ok: true };
+  }
+  /** Rails or planks from your bag into a winch, as many as fit. Returns how many. */
+  fillWinch(w, id) {
+    const key = id === 'rail' ? 'rails' : 'planks', max = id === 'rail' ? WINCH_RAILS : WINCH_PLANKS;
+    const n = Math.min(max - w[key], this.inventory.endless ? Infinity : this.inventory.countOf(id));
+    if (!(n > 0)) return 0;
+    if (!this.inventory.endless) this.inventory.remove(id, n);
+    w[key] += n;
+    return n;
+  }
+  /** A Mine Cart from your bag onto a rail. Returns { ok, reason, cart }. */
+  placeCart(at) {
+    if (this.carts.list.length >= CARTS_MAX) return { ok: false, reason: `${CARTS_MAX} carts is the most one world holds.` };
+    if (!this.inventory.endless && !this.inventory.has('mine_cart', 1)) return { ok: false, reason: 'You have no Mine Cart.' };
+    const r = this.carts.place(at);
+    if (r.ok && !this.inventory.endless) this.inventory.remove('mine_cart', 1);
+    return r;
+  }
+  /** An empty cart back into your bag. */
+  pickUpCart(cart) {
+    if (cart.load?.slots.some(Boolean)) return { ok: false, reason: 'Empty the cart first.' };
+    if (!this.takeBack([['mine_cart', 1]])) return { ok: false, reason: 'Your bag is full.' };
+    this.carts.remove(cart);
+    return { ok: true };
+  }
+  /** [[id, n]] into your bag, all of it or none. */
+  takeBack(list) {
+    if (this.inventory.endless) return true;
+    const copy = new Inventory({ slots: this.inventory.size });
+    copy.loadJSON(this.inventory.toJSON());
+    if (list.some(([id, n]) => copy.add(id, n) > 0)) return false;
+    for (const [id, n] of list) this.inventory.add(id, n);
+    return true;
+  }
+
   /** Coal from your bag into a drill, up to `max`. Returns how much went in. */
   coalDrill(drill, max = Infinity) {
     const n = Math.min(max, COAL_MAX - drill.coal, this.inventory.endless ? Infinity : this.inventory.countOf('coal'));
@@ -1178,6 +1233,10 @@ export class DuiltGame {
    * without walking its slots itself.
    */
   storeSummary(structure) {
+    if (structure?.mineCart) {
+      const store = structure.mineCart.load, used = store.slots.filter(Boolean).length;
+      return { structure: null, mineCart: structure.mineCart, store, used, free: store.size - used, size: store.size, items: store.slots.reduce((n, s) => n + (s?.count ?? 0), 0), tier: { name: 'In the cart' } };
+    }
     if (structure?.car) {
       const store = structure.car;
       const used = store.slots.filter(Boolean).length;
@@ -1884,6 +1943,7 @@ export class DuiltGame {
     for (const [key, shelf] of this.shelves.map) out.push({ label: 'shelf', place: this.cellarOf(key) ? 'cellar' : 'loose', inventory: shelf }); // FOOD-6
     for (const t of this.trains.list) for (const load of t.loads) if (load) out.push({ label: 'train car', place: 'loose', inventory: load });
     for (const d of this.drills.list) out.push({ label: 'drill', place: 'loose', inventory: d.store }); // UNDER-7
+    for (const c of this.carts.list) if (c.load) out.push({ label: 'mine cart', place: 'loose', inventory: c.load }); // AGE-6
     for (const inventory of this.jobs.hallSupplies.values()) out.push({ label: 'supplies', place: 'loose', inventory });
     return out;
   }
@@ -2035,6 +2095,7 @@ export class DuiltGame {
     // WIZ-5: each finished batch at a Magic Cauldron counts for the open brew quest.
     for (const done of this.stationWork.tick(dtSeconds)) if (done.recipe.station === 'magic_cauldron') this.magic.note('brew');
     this.handWork.tick(dtSeconds); // WORK-2
+    this.fair.tick(dtSeconds); // AGE-6
     this.crucibles.tick(dtSeconds);
     this.kilnOvens.tick(dtSeconds);
     this.dehydrators.tick(dtSeconds); // PLAY-16
@@ -2177,6 +2238,22 @@ export class DuiltGame {
       r.champion = after.champion;
       if (r.champion) this.bus?.emit('toast', { kind: 'challenge', title: 'Champion', body: '9 points at the fastest drift' });
     }
+    return r;
+  }
+
+  /**
+   * AGE-6: a fair round ended with `score`. Tickets go in your bag, the best is
+   * kept, and the card says both. Nothing rests: the next round can start at once.
+   */
+  fairRound(s, id, score) {
+    if (s?.type !== 'fairground') return { ok: false, reason: 'That game is not played here.' };
+    const r = this.fair.round(id, score, (item, n) => this.inventory.roomFor(item, n) >= n && this.inventory.add(item, n) === 0);
+    if (!r.ok) return r;
+    r.made = { ...(r.tickets ? { fair_ticket: r.tickets } : {}), ...(r.cup ? { [FAIR_CUP]: 1 } : {}) };
+    const g = fairGame(id), next = g.at.find((n) => r.score < n);
+    r.say = r.best ? `${r.score} points, your best yet.` : `${r.score} points. Your best is ${this.fair.best[id] ?? 0}.`;
+    r.note = r.cup ? 'Three tickets at all three games: the cup is yours.' : r.short ? 'The stall is out of tickets for now.' : next ? g.at.indexOf(next) ? `${next} points win ${g.at.indexOf(next) + 1} tickets.` : `${next} points win 1 ticket.` : '';
+    if (r.cup) this.bus?.emit('toast', { kind: 'challenge', title: 'Champion of the fair', body: 'You won the cup' });
     return r;
   }
 
@@ -3430,6 +3507,7 @@ export class DuiltGame {
     if (target?.mount) return target.mount.cart ? target.mount.inventory ?? null : null;
     // A train's car: a thousand slots on the rails.
     if (target?.car) return target.car;
+    if (target?.mineCart) return target.mineCart.load; // AGE-6
     if (target?.chest) {
       const { x, y, z } = target.chest;
       return this.chestAt(x, y, z)?.inventory ?? null;
@@ -3716,6 +3794,7 @@ export class DuiltGame {
       staffedWork: true, workGraceUntil: this.workGraceUntil, workGraceTold: this.workGraceTold,
       stationWork: this.stationWork.toJSON(),
       handWork: this.handWork.toJSON(), // WORK-2
+      fair: this.fair.toJSON(), // AGE-6
       counters: this.counters.toJSON(),
       crucibles: this.crucibles.toJSON(),
       kilnOvens: this.kilnOvens.toJSON(),
@@ -3724,6 +3803,8 @@ export class DuiltGame {
       pads: this.pads.toJSON(), // PAST-2
       movers: this.movers.toJSON(), // UNDER-4
       drills: this.drills.toJSON(), // UNDER-7
+      winches: this.winches.toJSON(), // AGE-6
+      carts: this.carts.toJSON(),
       fish: this.fish.toJSON(), // FISH-1
       sea: this.sea.toJSON(),
       jars: this.jars.toJSON(), // FOOD-5
@@ -3852,6 +3933,7 @@ export class DuiltGame {
     this.jobs.loadJSON(data.jobs);
     this.stationWork.loadJSON(data.stationWork);
     this.handWork.loadJSON(data.handWork); // WORK-2
+    this.fair.loadJSON(data.fair); // AGE-6
     this.counters.loadJSON(data.counters);
     this.crucibles.loadJSON(data.crucibles);
     this.kilnOvens.loadJSON(data.kilnOvens);
@@ -3860,6 +3942,8 @@ export class DuiltGame {
     this.pads.loadJSON(data.pads);
     this.movers.loadJSON(data.movers);
     this.drills.loadJSON(data.drills);
+    this.winches.loadJSON(data.winches);
+    this.carts.loadJSON(data.carts);
     this.fish.loadJSON(data.fish);
     this.sea.loadJSON(data.sea, this.days);
     this.jars.loadJSON(data.jars); // FOOD-5

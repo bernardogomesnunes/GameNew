@@ -221,6 +221,15 @@ export const PANELS = [
     label: 'Mover',
   },
   {
+    // AGE-6: opened from the Winch itself, so it has no key.
+    id: 'panel-winch',
+    title: 'Winch',
+    sub: 'Digs a way down with rails in it, then winds your carts up.',
+    layer: 'duilt',
+    mode: 'duilt',
+    label: 'Winch',
+  },
+  {
     // UNDER-7: opened from the drill itself, so it has no key.
     id: 'panel-drill',
     title: 'Mining Drill',
