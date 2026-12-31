@@ -16,7 +16,7 @@ import { Board, trailOf } from '../duilt/Board.js';
 const LOOK_S = 0.4, POST_S = 3, SEA = 100, FRESH_MOST = 60;
 /** Places a letter can go to: somebody lives there, or somebody might come by. */
 const LETTER_TO = new Set(['hermit', 'tribe', 'city', 'caravan', 'mossfolk', 'mine', 'ruin', 'monument', 'spring', 'mushroom_wood', 'ruined_city', 'ruined_temple']);
-export const placeName = (kind) => (PLACE_NAMES[kind] ?? 'the place').replace(/^(A|An|The) /, (a) => a.toLowerCase());
+export const placeName = (kind) => PLACE_NAMES[kind] ?? 'A ruin';
 
 const middle = (s) => ({ x: (s.region.minX + s.region.maxX + 1) / 2, z: (s.region.minZ + s.region.maxZ + 1) / 2 });
 
@@ -81,7 +81,7 @@ export function tickTrail(dt, hunt, p) {
       this.duilt.board.felled(hunt.id);
       this.editedAt = Date.now();
       this.sound?.chime?.();
-      this.ui?.toast({ kind: 'challenge', title: `${spec.name} will trouble nobody now`, body: `Go back to the tavern: ${this.duilt.board.coinsFor(hunt)} coins${this.duilt.board.beaten[hunt.id] ? '' : ' and its head for your wall'}.`, duration: 8000 });
+      this.ui?.toast({ kind: 'challenge', title: `${spec.name} will trouble nobody now`, body: this.duilt.board.beaten[hunt.id] ? `Go back to the tavern: ${this.duilt.board.coinsFor(hunt)} coins.` : `Go back to the tavern: ${this.duilt.board.coinsFor(hunt)} coins and its head for your wall.`, duration: 8000 });
     } else if (!on.met && Math.hypot(beast.x - p.x, beast.z - p.z) < 34) {
       on.met = true;
       this.ui?.toast({ kind: 'challenge', title: `There it is: ${spec.name}`, body: spec.skittish ? 'It runs when you come near. Use a bow, or corner it.' : spec.hunts ? 'It has seen you. Dodge as it rears back, then strike.' : 'It lets you come close. The first blow will change its mind.', duration: 6000 });
@@ -136,7 +136,7 @@ export function takeJob(key) {
   this.editedAt = Date.now();
   this.sound?.lift?.();
   if (j.kind === 'beast') this.ui.toast({ kind: 'challenge', title: `Wanted: ${wantedBeast(j.id).name}`, body: `Its prints begin ${compass(j.from.x - inn.x, j.from.z - inn.z)} of the tavern.`, duration: 8000 });
-  else this.ui.toast({ kind: 'challenge', title: 'A letter to carry', body: `To ${placeName(j.to.kind)}, ${Math.round(Math.hypot(j.to.x - inn.x, j.to.z - inn.z))} blocks ${compass(j.to.x - inn.x, j.to.z - inn.z)}. It is on your map.`, duration: 8000 });
+  else this.ui.toast({ kind: 'challenge', title: 'A letter to carry', body: `${placeName(j.to.kind)}, ${Math.round(Math.hypot(j.to.x - inn.x, j.to.z - inn.z))} blocks ${compass(j.to.x - inn.x, j.to.z - inn.z)}. It is on your map.`, duration: 8000 });
   return true;
 }
 
@@ -156,7 +156,7 @@ export function payJob(key) {
   this.gamification?.addXp(r.xp, 'Tavern job');
   this.gamification?.checkAchievements(null);
   const got = [...(r.coins ? [`+${r.coins} coins`] : []), ...r.prizes.map(([id]) => itemName(id))].join(', ');
-  this.ui.toast({ kind: r.prizes.length ? 'achievement' : 'challenge', title: r.job.kind === 'beast' ? `${wantedBeast(r.job.id).name}: paid` : 'Job done', body: r.short ? `${got ? `${got}. ` : ''}The purse is empty for now.` : got, duration: 6000 });
+  this.ui.toast({ kind: r.prizes.length ? 'achievement' : 'challenge', title: r.job.kind === 'beast' ? `${wantedBeast(r.job.id).name}: paid` : 'Job done', body: r.short ? [got, 'The purse is empty for now.'].filter(Boolean).join('. ') : got, duration: 6000 });
   return true;
 }
 
@@ -191,7 +191,7 @@ export function jobCard(j) {
 
 function cardOf(j, bag, inn) {
   if (j.kind === 'beast') { const w = wantedBeast(j.id); return { wanted: true, title: w.name, text: w.ask, icon: headOf(j.id), state: j.ready ? 'Brought down' : j.taken ? `Its prints begin ${compass(j.from.x - inn.x, j.from.z - inn.z)} of the tavern.` : '' }; }
-  if (j.kind === 'letter') return { title: `A letter to ${placeName(j.to.kind)}`, text: LETTER.says, icon: null, state: j.ready ? 'Handed over' : `${Math.round(Math.hypot(j.to.x - inn.x, j.to.z - inn.z))} blocks ${compass(j.to.x - inn.x, j.to.z - inn.z)} of the tavern.` };
+  if (j.kind === 'letter') return { title: 'A letter to carry', text: LETTER.says, icon: null, state: j.ready ? 'Handed over' : `${placeName(j.to.kind)}, ${Math.round(Math.hypot(j.to.x - inn.x, j.to.z - inn.z))} blocks ${compass(j.to.x - inn.x, j.to.z - inn.z)} of the tavern.` };
   if (j.kind === 'fish') return { title: `Catch ${j.n} fish`, text: CATCH.says, icon: 'raw_fish', state: `${j.have}/${j.n}` };
   if (j.kind === 'play') return { title: 'Win at the bar', text: PLAY.says, icon: 'gold', state: j.ready ? 'Won' : 'Not won yet' };
   return { title: `${j.n} × ${itemName(j.item)}`, text: BRING_SAYS[j.item], icon: j.item, state: `${bag.endless ? j.n : Math.min(j.n, bag.countOf(j.item))}/${j.n}` };

@@ -72,8 +72,9 @@ const LANTERN = 26, SLAB_STONE = 27, STAIRS_STONE = 29, CHAIR_OAK = 33, RUG_GREE
       // CRAFT3D-1: furniture is made at the carpentry counter, with no recipe.
       // FISH-2: a trophy comes with the giant it was made from.
       // AGE-6: a prize comes from the fair's stall.
+      // AGE-8: heads and the dartboard are pay from the tavern's board.
       // IMP-45: what a dragon sheds is picked up where it lies, never made.
-      ok(`${item.name} is craftable`, !!recipe || FURNITURE_COST.has(item.id) || ['dragon_scale', 'dragon_claw', 'magic_cauldron'].includes(item.id) || item.id.startsWith('trophy_') || WON.has(item.id));
+      ok(`${item.name} is craftable`, !!recipe || FURNITURE_COST.has(item.id) || ['dragon_scale', 'dragon_claw', 'magic_cauldron', 'dartboard'].includes(item.id) || item.id.startsWith('head_') || item.id.startsWith('trophy_') || WON.has(item.id));
     }
   }
 }

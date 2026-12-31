@@ -317,6 +317,14 @@ Current item reference, generated from the item registry by `node scripts/update
 | Paper Lamps | From the prize stall, on a fair day only | 100 | — |
 | Carousel Horse | From the prize stall, on a fair day only | 100 | — |
 | Fair Champion's Cup | Given once, for a round of 3 tickets at each of the three fair games | 100 | — |
+| Old Tusk, mounted | A wanted beast from the tavern board, brought down. Hang it on a wall | 100 | — |
+| The White Hart, mounted | A wanted beast from the tavern board, brought down. Hang it on a wall | 100 | — |
+| Thunderhorn, mounted | A wanted beast from the tavern board, brought down. Hang it on a wall | 100 | — |
+| Red Marta, mounted | A wanted beast from the tavern board, brought down. Hang it on a wall | 100 | — |
+| The Cabbage Thief, mounted | A wanted beast from the tavern board, brought down. Hang it on a wall | 100 | — |
+| General Cluck, mounted | A wanted beast from the tavern board, brought down. Hang it on a wall | 100 | — |
+| Dartboard | Given for 5 jobs from the tavern board. Hang it on a wall | 100 | — |
+| Herd Horn | Given for 12 jobs from the tavern board | 1 | Break with it in hand and a herd comes to you. Once a game day |
 | Pavement | Paving slabs from the Future — cut at an engineering centre | 500 | — |
 | Asphalt | The Future's roads: gravel bound in coal tar | 500 | — |
 | Tinted Glass | The towers' blue glass, from the Future | 500 | — |

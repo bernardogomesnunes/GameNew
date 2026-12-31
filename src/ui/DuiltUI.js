@@ -976,17 +976,13 @@ export class DuiltUI {
   /** The small game at a forest, quarry, mine or farm: a bar, a lit window, a button. */
   handWorkHtml(structure) {
     if (structure?.type === 'fairground') return this.fairHtml(structure);
-    if (structure?.type === 'tavern') return this.boardHtml(structure) + this.workHtml(structure);
-    return this.workHtml(structure);
-  }
-
-  workHtml(structure) {
+    const board = structure?.type === 'tavern' ? this.boardHtml?.(structure) ?? '' : '';
     const hw = this.duilt?.handWork;
     const st = hw?.status(structure);
-    if (!st?.game) return HAND_NONE[structure?.type] ? `<div class="building-sec hand-work" data-hand-none><p class="dim">${escapeHtml(HAND_NONE[structure.type])}</p></div>` : '';
+    if (!st?.game) return board + (HAND_NONE[structure?.type] ? `<div class="building-sec hand-work" data-hand-none><p class="dim">${escapeHtml(HAND_NONE[structure.type])}</p></div>` : '');
     const g = st.game;
     const rest = (n) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
-    return `<div class="building-sec hand-work" data-hand>
+    return board + `<div class="building-sec hand-work" data-hand>
       <h4>${escapeHtml(g.title)}</h4>
       ${st.ok && structure.type === 'farm' ? `<p class="dim">Sow the 5 holes, water the row, then pick each plant. It pays 5 food and 1 seed.</p>
         <button class="primary hand-go" data-hand-farm>Start</button>`

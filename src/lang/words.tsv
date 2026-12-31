@@ -6462,3 +6462,98 @@ Its hide stops most of a blow. Step aside when it charges, so it runs into the r
 It is asleep. Walk softly: hold Sneak	Está a dormir. Anda devagarinho: mantém Agachar	Está dormido. Camina con sigilo: mantén Agachar	ui/LairBar.js
 Break off a crystal, then let it settle	Parte um cristal e deixa-o sossegar	Arranca un cristal y deja que se calme	ui/LairBar.js
 It stirs! Stand still	Está a mexer-se! Fica quieto	¡Se mueve! Quédate quieto	ui/LairBar.js
+Blow	Tocar	Tocar	Game.js
+Dartboard	Alvo de Dardos	Diana de Dardos	config/items.js
+Old Tusk	Velho Presas	Viejo Colmillo	config/board.js
+A boar the size of a cart has dug up two fields and a grave. It does not run from people. It runs at them.	Um javali do tamanho de uma carroça revirou dois campos e uma sepultura. Não foge das pessoas. Corre para cima delas.	Un jabalí del tamaño de un carro ha levantado dos campos y una tumba. No huye de la gente. Corre hacia ella.	config/board.js
+The White Hart	O Veado Branco	El Ciervo Blanco	config/board.js
+White as milk, and gone before you have said so. Bring a bow. Nobody has come near enough for a sword.	Branco como leite, e desaparece antes de o dizeres. Leva um arco. Ninguém chegou perto o suficiente para usar a espada.	Blanco como la leche, y desaparece antes de que lo digas. Lleva un arco. Nadie se ha acercado lo bastante para usar la espada.	config/board.js
+Thunderhorn	Corno de Trovão	Cuerno de Trueno	config/board.js
+He has knocked four shepherds off the same rock. He lets you come close. Then you strike him, and he remembers it.	Já atirou quatro pastores da mesma rocha abaixo. Deixa-te chegar perto. Depois bates-lhe, e ele não esquece.	Ha tirado a cuatro pastores de la misma roca. Te deja acercarte. Luego lo golpeas, y él no lo olvida.	config/board.js
+Red Marta	Marta Vermelha	Marta la Roja	config/board.js
+Somebody's cow, once. She walked through the barn wall and has not been milked since.	Em tempos foi a vaca de alguém. Atravessou a parede do celeiro e nunca mais ninguém a ordenhou.	Antes era la vaca de alguien. Atravesó la pared del granero y nadie la ha ordeñado desde entonces.	config/board.js
+The Cabbage Thief	O Ladrão de Couves	El Ladrón de Coles	config/board.js
+Eleven cabbages in one night. We thought it was a man in a coat, until it hopped.	Onze couves numa noite. Parecia um homem de casaco, até dar um salto.	Once coles en una noche. Parecía un hombre con abrigo, hasta que dio un salto.	config/board.js
+General Cluck	General Cocó	General Clocló	config/board.js
+Do not laugh. The last man who laughed is still picking feathers out of his hat.	Não te rias. O último que se riu ainda anda a tirar penas do chapéu.	No te rías. El último que se rio todavía se quita plumas del sombrero.	config/board.js
+Friday, and the cook has never caught anything but a cold.	É sexta-feira, e o cozinheiro só costuma apanhar constipações.	Es viernes, y el cocinero solo ha pescado resfriados.	config/board.js
+The hunters want their own stew back.	Os caçadores querem o guisado deles de volta.	Los cazadores quieren su guiso de vuelta.	config/board.js
+Three sailors at table four, and they will not eat anything with legs.	Três marinheiros na mesa quatro, e não comem nada que tenha pernas.	Tres marineros en la mesa cuatro, y no comen nada que tenga patas.	config/board.js
+A wedding tomorrow. The barrels are empty today.	Amanhã há casamento. Hoje os barris estão vazios.	Mañana hay boda. Hoy los barriles están vacíos.	config/board.js
+The night watch asked for something hot.	A guarda da noite pediu qualquer coisa quente.	La guardia de noche pidió algo caliente.	config/board.js
+A long table is booked, and the pot is short.	Reservaram uma mesa comprida, e a panela é pequena.	Han reservado una mesa larga, y la olla se queda corta.	config/board.js
+The watchtower counts its arrows every evening. The number is wrong.	A torre de vigia conta as flechas todas as tardes. O número está errado.	La torre de vigilancia cuenta sus flechas cada tarde. El número no cuadra.	config/board.js
+The path to the well is dark, and there was a fall.	O caminho para o poço é escuro, e houve uma queda.	El camino al pozo está oscuro, y hubo una caída.	config/board.js
+The saddler pays, and the tavern takes its share.	O seleiro paga, e a taberna fica com a sua parte.	El guarnicionero paga, y la taberna se queda su parte.	config/board.js
+Blankets, before the cold comes down.	Mantas, antes que chegue o frio.	Mantas, antes de que llegue el frío.	config/board.js
+Somebody was thrown through the window. It was a good night.	Alguém saiu pela janela. Foi uma boa noite.	Alguien salió por la ventana. Fue una buena noche.	config/board.js
+Pancakes. Do not ask for whom.	Panquecas. Não perguntes para quem.	Tortitas. No preguntes para quién.	config/board.js
+Any three fish, today's. The cat has standards.	Três peixes quaisquer, de hoje. O gato é exigente.	Tres peces cualesquiera, de hoy. El gato es exigente.	config/board.js
+A man at the bar says nobody here can throw. Win 2 gold in one round of any game.	Um homem ao balcão diz que aqui ninguém sabe atirar. Ganha 2 de ouro numa ronda de qualquer jogo.	Un hombre en la barra dice que aquí nadie sabe lanzar. Gana 2 de oro en una ronda de cualquier juego.	config/board.js
+The seal is not to be broken. They will know who sent it.	Não quebres o selo. Eles sabem quem a mandou.	No rompas el sello. Ellos sabrán quién la envía.	config/board.js
+A wanted beast from the tavern board, brought down. Hang it on a wall	Uma fera procurada do quadro da taberna, abatida. Pendura-a numa parede	Una bestia buscada del tablón de la taberna, abatida. Cuélgala en una pared	config/items.js
+Given for 5 jobs from the tavern board. Hang it on a wall	Dado por 5 trabalhos do quadro da taberna. Pendura-o numa parede	Se da por 5 trabajos del tablón de la taberna. Cuélgala en una pared	config/items.js
+Herd Horn	Corno das Manadas	Cuerno de las Manadas	config/items.js
+Given for 12 jobs from the tavern board	Dado por 12 trabalhos do quadro da taberna	Se da por 12 trabajos del tablón de la taberna	config/items.js
+Break with it in hand and a herd comes to you. Once a game day	Parte com ele na mão e uma manada vem ter contigo. Uma vez por dia de jogo	Rompe con él en la mano y una manada viene a ti. Una vez por día de juego	config/items.js
+Nobody left to post	Já não há quem procurar	No queda a quién buscar	config/secrets.js
+The barkeep has run out of faces to draw.	O taberneiro já não tem mais caras para desenhar.	Al tabernero no le quedan caras que dibujar.	config/secrets.js
+Brought down all 6 wanted beasts from the tavern board.	Abateste as 6 feras procuradas do quadro da taberna.	Abatiste a las 6 bestias buscadas del tablón de la taberna.	config/secrets.js
+That job is gone.	Esse trabalho já não está lá.	Ese trabajo ya no está.	duilt/Board.js
+A job is done	Trabalho feito	Trabajo hecho	duilt/DuiltGame.js
+The barkeep owes you {0} coins.	O taberneiro deve-te {0} moedas.	El tabernero te debe {0} monedas.	duilt/DuiltGame.js
+The barkeep has put up a board	O taberneiro pendurou um quadro	El tabernero ha colgado un tablón	game/GameBoard.js
+Jobs and wanted beasts, new ones each day. Look in your tavern.	Trabalhos e feras procuradas, novos todos os dias. Vê na tua taberna.	Trabajos y bestias buscadas, nuevos cada día. Mira en tu taberna.	game/GameBoard.js
+A new job at the tavern	Um trabalho novo na taberna	Un trabajo nuevo en la taberna	game/GameBoard.js
+{0} new jobs at the tavern	{0} trabalhos novos na taberna	{0} trabajos nuevos en la taberna	game/GameBoard.js
+Letter handed over	Carta entregue	Carta entregada	game/GameBoard.js
+{0} will trouble nobody now	{0} já não incomoda ninguém	{0} ya no molestará a nadie	game/GameBoard.js
+Go back to the tavern: {0} coins.	Volta à taberna: {0} moedas.	Vuelve a la taberna: {0} monedas.	game/GameBoard.js
+Go back to the tavern: {0} coins and its head for your wall.	Volta à taberna: {0} moedas e a cabeça para a tua parede.	Vuelve a la taberna: {0} monedas y su cabeza para tu pared.	game/GameBoard.js
+There it is: {0}	Lá está: {0}	Ahí está: {0}	game/GameBoard.js
+It runs when you come near. Use a bow, or corner it.	Foge quando te aproximas. Usa um arco, ou encurrala-o.	Huye cuando te acercas. Usa un arco, o acorrálalo.	game/GameBoard.js
+It has seen you. Dodge as it rears back, then strike.	Já te viu. Esquiva-te quando recuar, depois ataca.	Te ha visto. Esquiva cuando se eche atrás, luego ataca.	game/GameBoard.js
+It lets you come close. The first blow will change its mind.	Deixa-te chegar perto. O primeiro golpe muda-lhe a ideia.	Te deja acercarte. El primer golpe le hará cambiar de idea.	game/GameBoard.js
+You are on its trail	Estás no rasto dela	Estás en su rastro	game/GameBoard.js
+Follow the way the toes point.	Segue para onde apontam os dedos.	Sigue hacia donde apuntan los dedos.	game/GameBoard.js
+Wanted: {0}	Procura-se: {0}	Se busca: {0}	game/GameBoard.js
+Its prints begin {0} of the tavern.	As pegadas começam a {0} da taberna.	Sus huellas empiezan al {0} de la taberna.	game/GameBoard.js
+A letter to carry	Uma carta para levar	Una carta que llevar	game/GameBoard.js
+{0}, {1} blocks {2}. It is on your map.	{0}, a {1} blocos, a {2}. Está no teu mapa.	{0}, a {1} bloques, al {2}. Está en tu mapa.	game/GameBoard.js
+Tavern job	Trabalho da taberna	Trabajo de la taberna	game/GameBoard.js
+{0}: paid	{0}: pago	{0}: pagado	game/GameBoard.js
+Job done	Trabalho feito	Trabajo hecho	game/GameBoard.js
+The purse is empty for now.	Por agora a bolsa está vazia.	Por ahora la bolsa está vacía.	game/GameBoard.js
+Nothing here knows that horn	Aqui ninguém conhece esse corno	Aquí nadie conoce ese cuerno	game/GameBoard.js
+They have just been	Acabaram de cá estar	Acaban de estar aquí	game/GameBoard.js
+The herds listen again in {0} min.	As manadas voltam a ouvir daqui a {0} min.	Las manadas vuelven a oír en {0} min.	game/GameBoard.js
+Nothing answers here	Nada responde aqui	Aquí nada responde	game/GameBoard.js
+Try it in open country.	Tenta em campo aberto.	Inténtalo en campo abierto.	game/GameBoard.js
+A herd answers	Uma manada responde	Una manada responde	game/GameBoard.js
+{0}, from the {1}	{0}, de {1}	{0}, desde el {1}	game/GameBoard.js
+Brought down	Abatida	Abatida	game/GameBoard.js
+Handed over	Entregue	Entregada	game/GameBoard.js
+{0}, {1} blocks {2} of the tavern.	{0}, {1} blocos a {2} da taberna.	{0}, {1} bloques al {2} de la taberna.	game/GameBoard.js
+Catch {0} fish	Pesca {0} peixes	Pesca {0} peces	game/GameBoard.js
+Win at the bar	Ganha ao balcão	Gana en la barra	game/GameBoard.js
+Won	Ganho	Ganado	game/GameBoard.js
+Not won yet	Ainda por ganhar	Aún sin ganar	game/GameBoard.js
+1 more job wins the {0}.	Mais 1 trabalho e ganhas: {0}.	1 trabajo más y ganas: {0}.	ui/DuiltUI.js
+{0} more jobs win the {1}.	Mais {0} trabalhos e ganhas: {1}.	{0} trabajos más y ganas: {1}.	ui/DuiltUI.js
+The board	O quadro	El tablón	ui/DuiltUI.js
+The next job goes up tomorrow.	O próximo trabalho aparece amanhã.	El próximo trabajo sale mañana.	ui/DuiltUI.js
+{0} more jobs go up tomorrow.	Amanhã aparecem mais {0} trabalhos.	Mañana salen {0} trabajos más.	ui/DuiltUI.js
+The purse has {0} coins left. It fills through the day.	A bolsa ainda tem {0} moedas. Vai enchendo ao longo do dia.	A la bolsa le quedan {0} monedas. Se llena a lo largo del día.	ui/DuiltUI.js
+Get paid	Receber	Cobrar	ui/DuiltUI.js
+Give up	Desistir	Abandonar	ui/DuiltUI.js
+Wanted	Procura-se	Se busca	ui/DuiltUI.js
+and its head for your wall	e a cabeça para a tua parede	y su cabeza para tu pared	ui/DuiltUI.js
+From the tavern board. The barkeep pays there.	Do quadro da taberna. O taberneiro paga lá.	Del tablón de la taberna. El tabernero paga allí.	ui/DuiltUI.js
+The trail begins	O rasto começa	Empieza el rastro	ui/UIManager.js
+Old Tusk, mounted	Velho Presas, na parede	Viejo Colmillo, en la pared	config/items.js
+The White Hart, mounted	O Veado Branco, na parede	El Ciervo Blanco, en la pared	config/items.js
+Thunderhorn, mounted	Corno de Trovão, na parede	Cuerno de Trueno, en la pared	config/items.js
+Red Marta, mounted	Marta Vermelha, na parede	Marta la Roja, en la pared	config/items.js
+The Cabbage Thief, mounted	O Ladrão de Couves, na parede	El Ladrón de Coles, en la pared	config/items.js
+General Cluck, mounted	General Cocó, na parede	General Clocló, en la pared	config/items.js
+A ruin	Uma ruína	Una ruina	game/GameBoard.js
