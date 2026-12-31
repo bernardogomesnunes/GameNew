@@ -600,7 +600,7 @@ export function beatenBy(foe) {
   const spec = WANDERERS[kind];
   if (spec?.god || kind === 'shade' || kind === 'seraph') return 'The god beat you';
   return {
-    guard: 'The Stone Kingdom\'s guards beat you', king: 'The Stone King beat you', tribe: 'The tree people beat you', city_guard: 'The city guard beat you',
+    guard: 'The Stone Kingdom\'s guards beat you', fort_captain: 'The fort\'s captain beat you', king: 'The Stone King beat you', tribe: 'The tree people beat you', city_guard: 'The city guard beat you',
     rival_soldier: 'The rival city beat you', rival_guard: 'The rival city beat you', caravan_guard: 'The caravan\'s guards beat you', moss_guard: 'The mossfolk\'s guards beat you', goblin_guard: 'The goblins beat you',
   }[kind] ?? 'The bandits beat you';
 }
@@ -1071,7 +1071,8 @@ export function tickDefence(dt) {
   const d = this.duilt;
   if (!d || d.sandbox || !this.wanderers) return;
   this.syncDefence();
-  const enemies = this.wanderers.list.filter((p) => WANDERERS[p.kind].hp && !p.dead && !p.done && (p.war || p.raider || p.angry));
+  const enemies = this.wanderers.list.filter((p) => WANDERERS[p.kind].hp && !p.dead && !p.done && !p.held && (p.war || p.raider || p.angry || p.aloft));
+  if (this.siege) enemies.push(...this.siege.targets); // END-2: the gate itself
   // Soldiers who went without their meal fight weaker (Defenders.tick).
   d.defenders.hungry = Math.min(d.settlers.soldiersHungry ?? 0, d.settlers.soldiers ?? 0);
   d.defenders.dark = !!d.settlers.dark; // VIL-1: soldiers sleep in their barracks
@@ -1133,9 +1134,11 @@ export function crewThrows(engine, target, crew) {
 
 /** One of your soldiers' blows, or an archer's arrow, landing. */
 export function defenderHits(e, damage, by) {
+  if (e.gate) return void this.siege?.batter(damage, 'soldier', { x: by.x, y: by.y, z: by.z - 0.8 });
   const res = this.wanderers.hit(e, damage, by.x, by.z);
   if (!res?.killed) return;
   const gained = this.duilt.collect(res.drops) ?? {};
+  if (e.besieged) return; // the bar at the top counts them
   const got = Object.entries(gained).map(([id, n]) => `+${n} ${itemName(id).toLowerCase()}`).join(', ');
   const who = by.kind === 'archer' || by.kind === 'bowman' ? 'archers' : by.kind === 'crew' ? 'catapult crew' : 'soldiers';
   this.ui?.toast({ kind: 'xp', title: `Your ${who} brought down ${e.name}`, body: got || undefined });
@@ -1151,7 +1154,8 @@ export function villagerHits(e, damage, by) {
 }
 
 /** A raider's blow on one of your soldiers — or one of your army. */
-export function soldierHit(p, soldier, hits) {
+export function soldierHit(p, soldier, hits, all = true) {
+  if (all && p && p === this.siege?.captain) for (const s of this.siege.swept(soldier)) this.soldierHit(p, s, Math.ceil(hits / 2), false); // END-2
   // Knocked back along the blow (IMP-28); a villager without the hop.
   if (p && soldier) knock(soldier, p.x, p.z, 1, 1, !this.duilt?.settlers.people.includes(soldier));
   if (p?.practice) return; // AGE-9: wood, and nobody is hurt
@@ -1167,6 +1171,7 @@ export function soldierHit(p, soldier, hits) {
     return;
   }
   if (!this.duilt.defenders.hurt(soldier, hits)) return;
+  if (soldier.sent) return void this.ui?.toast({ kind: 'xp', title: `${soldier.name ?? 'Your soldier'} has fallen`, body: 'Gone from the barracks too.', duration: 2500 });
   this.ui?.toast({ kind: 'xp', title: 'One of your soldiers has fallen', body: `${soldier.name ?? 'Your soldier'} is gone — train another at the barracks` });
 }
 
@@ -1505,6 +1510,7 @@ export function blowHorn() {
   const d = this.duilt;
   if (!d || d.sandbox) return;
   this.sound?.horn();
+  if (this.hornAtFort()) return; // END-2
   if (d.war.callBack(d.days)) {
     const n = d.war.after.round;
     this.ui?.toast({ kind: 'challenge', title: 'The King\'s captains answer', body: `${roundName(n)}: ${companyWords(n, WANDERERS, d.hardness.army)}. They'll come in about a minute.` });
@@ -1654,8 +1660,10 @@ export function stoneLands(landed, stone = {}) {
   // Your crew's stones hurt the enemy where they land, and nothing else.
   if (stone.crew) {
     this.sound?.boom?.({ x: c.x, z: c.z });
+    const board = this.siege?.targets[1];
+    if (board && Math.hypot(board.x - c.x, board.z - c.z) < 4) this.siege.batter(1, 'stone', board);
     for (const p of this.wanderers?.list ?? []) {
-      if (!WANDERERS[p.kind].hp || p.dead || !(p.war || p.raider || p.angry)) continue;
+      if (!WANDERERS[p.kind].hp || p.dead || p.held || !(p.war || p.raider || p.angry || p.aloft)) continue;
       if (Math.hypot(p.x - c.x, p.z - c.z) < 2.5 && Math.abs(p.y - c.y) < 3) this.defenderHits(p, blowOf(stone.crew, STONE_HITS), stone.crew);
     }
     return;

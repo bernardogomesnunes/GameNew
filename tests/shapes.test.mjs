@@ -74,7 +74,7 @@ const LANTERN = 26, SLAB_STONE = 27, STAIRS_STONE = 29, CHAIR_OAK = 33, RUG_GREE
       // AGE-6: a prize comes from the fair's stall.
       // AGE-8: heads and the dartboard are pay from the tavern's board.
       // IMP-45: what a dragon sheds is picked up where it lies, never made.
-      ok(`${item.name} is craftable`, !!recipe || FURNITURE_COST.has(item.id) || ['dragon_scale', 'dragon_claw', 'magic_cauldron', 'dartboard', 'straw_captain'].includes(item.id) || item.id.startsWith('head_') || item.id.startsWith('trophy_') || WON.has(item.id));
+      ok(`${item.name} is craftable`, !!recipe || FURNITURE_COST.has(item.id) || ['dragon_scale', 'dragon_claw', 'magic_cauldron', 'dartboard', 'straw_captain', 'banner_fort'].includes(item.id) || item.id.startsWith('head_') || item.id.startsWith('trophy_') || WON.has(item.id));
     }
   }
 }

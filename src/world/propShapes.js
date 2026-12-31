@@ -910,6 +910,15 @@ PROP_SHAPES.banner_white = [
   { minX: 0.48, maxX: 0.52, minY: 0.96, maxY: 1.4, minZ: 0.6, maxZ: 0.615, color: GILT },
   { minX: 0.28, maxX: 0.72, minY: 1.16, maxY: 1.2, minZ: 0.6, maxZ: 0.615, color: GILT },
 ];
+// END-2: over a fort you took, blue with its tower in gold.
+PROP_SHAPES.banner_fort = [
+  ...bannerFrame(GILT),
+  { minX: 0.38, maxX: 0.62, minY: 0.9, maxY: 0.98, minZ: 0.6, maxZ: 0.62, color: GILT },
+  { minX: 0.42, maxX: 0.58, minY: 0.98, maxY: 1.26, minZ: 0.6, maxZ: 0.62, color: GILT },
+  { minX: 0.38, maxX: 0.44, minY: 1.26, maxY: 1.4, minZ: 0.6, maxZ: 0.62, color: GILT },
+  { minX: 0.47, maxX: 0.53, minY: 1.26, maxY: 1.4, minZ: 0.6, maxZ: 0.62, color: GILT },
+  { minX: 0.56, maxX: 0.62, minY: 1.26, maxY: 1.4, minZ: 0.6, maxZ: 0.62, color: GILT },
+];
 PROP_SHAPES.banner_black = [
   ...bannerFrame(BLOOD),
   { minX: 0.42, maxX: 0.58, minY: 0.9, maxY: 1.34, minZ: 0.6, maxZ: 0.62, color: BLOOD },

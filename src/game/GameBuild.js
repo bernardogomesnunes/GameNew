@@ -663,6 +663,7 @@ export function breakBlock() {
   if (this.manning || this.glass) return;
   const hit = this.raycast();
   if (this.hitBandit(hit)) return;
+  if (this.hitGate(hit)) return; // END-2
   if (this.catchFireflies(hit)) return;
   if (this.hitMob(hit)) return;
   if (!hit || isFluid(hit.block)) { this.digTarget = null; if (!hit) this.sayTooFar(); return; }

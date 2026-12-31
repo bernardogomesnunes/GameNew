@@ -6,6 +6,7 @@ import { nearestPlace, talkedOf, wildNear } from './wildPlaces.js';
 import { groundAt, surfaceAt, isLoaded, bodyFits } from './Mobs.js';
 import { knock, drift, freeFall } from './bodies.js';
 import { FOES, SHIELD_FOES, FOE_SHIELD, ARCHER_BACK, BOSS_HP, BOSS_STAGGER_EVERY } from '../config/fighting.js';
+import { WATCH } from '../config/siege.js'; // END-2
 import { t } from '../lang.js';
 
 /**
@@ -157,6 +158,8 @@ export class Wanderers {
     this.unseen = null;
     // LAUNCH-30: (fort, i) => whether that captive has been freed.
     this.captiveFreed = null;
+    // END-2: (fort) => whether you took it.
+    this.fortHeld = null;
     // UNDER-6: () => the goblin town near you, as a place with people.
     this.towns = null;
     // LAUNCH-36: () => this world's difficulty (config/difficulty.js); null is Normal.
@@ -208,6 +211,8 @@ export class Wanderers {
       if (p.fear > 0) p.fear = Math.max(0, p.fear - dt);
       if (this.suffer(p, dt)) continue;
       // END-1: the god in his cube has a mind of his own.
+      // END-2: an archer up on a fort's tower stays there.
+      if (p.mind) { p.mind(dt, player); continue; }
       if (p.fight) { p.fight.tick(p, p.frozen > 0 ? dt * FREEZE_SLOW : dt, player); continue; }
       // POT-8: frozen solid, it does nothing at all.
       if (p.frozenSolid) { p.target = null; p.speed = 0; continue; }
@@ -462,8 +467,8 @@ export class Wanderers {
     return true;
   }
 
-  /** An archer looses at you: aimed where you are, dropping a little on the way. */
-  loose(p, player) {
+  /** An archer looses at you: aimed where you are, dropping a little on the way. `foe` when it is at a soldier of yours. */
+  loose(p, player, foe = null) {
     const from = { x: p.x, y: p.y + 1.45, z: p.z };
     const dx = player.x - from.x, dy = player.y + 1.1 - from.y, dz = player.z - from.z;
     const d = Math.hypot(dx, dz) || 1;
@@ -471,7 +476,7 @@ export class Wanderers {
     this.arrows.push({
       x: from.x, y: from.y, z: from.z,
       vx: dx / t, vz: dz / t, vy: dy / t + 0.5 * ARROW_GRAVITY * t,
-      from: p, age: 0, stuck: false,
+      from: p, age: 0, stuck: false, ...(foe ? { foe } : {}),
     });
   }
 
@@ -485,7 +490,11 @@ export class Wanderers {
       for (let i = 0; i < STEPS && !a.stuck && !a.done; i++) {
         a.vy -= ARROW_GRAVITY * h;
         a.x += a.vx * h; a.y += a.vy * h; a.z += a.vz * h;
-        if (Math.hypot(a.x - player.x, a.z - player.z) < 0.55 && a.y > player.y - 0.1 && a.y < player.y + 1.9) {
+        const f = a.foe;
+        if (f && f.hp > 0 && Math.hypot(a.x - f.x, a.z - f.z) < 0.7 && a.y > f.y - 0.1 && a.y < f.y + 1.9) {
+          a.done = true;
+          this.onFoe?.(a.from, f, WANDERERS[a.from.kind]?.hits ?? 2);
+        } else if (Math.hypot(a.x - player.x, a.z - player.z) < 0.55 && a.y > player.y - 0.1 && a.y < player.y + 1.9) {
           a.done = true;
           this.onAttack?.(a.from, WANDERERS[a.from.kind]?.hits ?? 2);
         } else if (a.y < 0 || this.world.collisionBoxAt(Math.floor(a.x), Math.floor(a.y), Math.floor(a.z))) {
@@ -883,6 +892,14 @@ export class Wanderers {
       this.list.push(this.person('hermit', lm.x + 0.5, lm.y, lm.z + 3.5, { landmark: lm, home }));
       return;
     }
+    // END-2: a fort you took has your own watch in it.
+    if (lm.kind === 'outpost' && this.fortHeld?.(lm)) {
+      for (const [dx, dz] of WATCH) {
+        const x = lm.x + 0.5 + dx, z = lm.z + 0.5 + dz;
+        this.list.push(this.person('fort_watch', x, lm.y, z, { landmark: lm, home: { x, z } }));
+      }
+      return;
+    }
     if (lm.kind === 'city' || lm.kind === 'outpost' || lm.kind === 'caravan' || lm.kind === 'mossfolk') {
       // Guards at the gates, merchants at their stalls, citizens in the streets.
       for (const at of lm.people ?? []) {
@@ -1023,7 +1040,7 @@ export class Wanderers {
     }
     if (spec.siege === 'ram') return this.ram(p, dt, spec);
     if (spec.siege === 'catapult') return this.catapult(p, dt, spec);
-    const fights = p.kind === 'bandit' || p.kind === 'guard' || p.kind === 'tribe' || p.kind === 'city_guard' || p.kind === 'goblin_guard' || spec.garrison || spec.sky || p.war
+    const fights = p.besieged || p.kind === 'bandit' || p.kind === 'guard' || p.kind === 'tribe' || p.kind === 'city_guard' || p.kind === 'goblin_guard' || spec.garrison || spec.sky || p.war
       || spec.god || p.kind === 'shade' || p.kind === 'seraph';
     if (fights) p.cooldown = Math.max(0, p.cooldown - (spec.god && p.hp < spec.hp / 2 ? dt * 1.6 : dt));
     if (spec.god && !p.dead) this.summon(p, dt, spec);
@@ -1050,7 +1067,7 @@ export class Wanderers {
     }
 
     if (p.kind === 'hermit' || p.kind === 'bandit' || p.kind === 'guard' || p.kind === 'sky_guard' || p.kind === 'royal_guard' || p.kind === 'tribe'
-      || p.kind === 'citizen' || p.kind === 'futurian' || p.kind === 'city_guard' || spec.goblin || spec.garrison || spec.god || p.kind === 'shade' || p.kind === 'seraph') {
+      || p.kind === 'citizen' || p.kind === 'fort_watch' || p.kind === 'futurian' || p.kind === 'city_guard' || spec.goblin || spec.garrison || spec.god || p.kind === 'shade' || p.kind === 'seraph') {
       const dx = p.x - player.x, dz = p.z - player.z;
       const d = Math.hypot(dx, dz) || 1;
       // Bandits don't come to you — not yet. They back off and watch.
@@ -1152,7 +1169,7 @@ export class Wanderers {
     }
     // One of your soldiers nearer than you is who it fights.
     let foe = null, fd = d;
-    if (hostile && (p.war || p.raider || spec.sky)) {
+    if (hostile && (p.war || p.raider || spec.sky || p.besieged)) {
       for (const f of this.foes()) {
         if (f.hp <= 0) continue;
         const e = Math.hypot(f.x - p.x, f.z - p.z);
@@ -1192,7 +1209,7 @@ export class Wanderers {
       if (mine && p.cooldown <= 0 && d <= spec.reach + (spec.windup ? 0 : FOES.from) && Math.abs(player.y - p.y) < 2) this.windUp(p, spec);
       return true;
     }
-    if (p.landmark && p.angry && leashed) {
+    if (p.landmark && p.angry && leashed && !p.besieged) {
       // You've gone; back to the fire, and they calm down by morning.
       if (!this.night()) p.angry = false;
     }
@@ -1319,6 +1336,7 @@ export class Wanderers {
   }
 
   move(p, dt) {
+    if (p.way && p.target) p.target = p.way(p, p.target.x, p.target.z); // END-2: round a fort's walls
     // Thrown by a blow (hit): carried back a little way first.
     if (p.kx || p.kz) drift(this.world, p, dt, TALL, WANDERERS[p.kind]?.siege ? 0.05 : undefined, p.perch != null ? p.perch - 0.6 : -Infinity);
     if (p.target && p.speed > 0) {

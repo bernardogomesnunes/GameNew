@@ -53,8 +53,8 @@ export function tickSkyPath(dt, playing) {
 
 // ---- the captives (LAUNCH-30) ----
 
-/** Tapped: a captive goes free, and the fort's guards come for you. */
-export function freeCaptive(person) {
+/** Tapped: a captive goes free, and the fort's guards come for you. `quiet` when the fort is yours and nobody is left to mind (END-2). */
+export function freeCaptive(person, { quiet = false } = {}) {
   const d = this.duilt, fort = person.landmark;
   if (!d || d.sandbox || !fort || person.freed) return;
   if (d.ring === 'black') {
@@ -62,10 +62,11 @@ export function freeCaptive(person) {
   }
   if (!d.skyPath.free(fort, person.captive)) return;
   this.wanderers.release(person);
-  const angry = this.wanderers.anger(fort);
+  const angry = quiet ? 0 : this.wanderers.anger(fort);
   const n = Math.min(d.skyPath.freed.size, CAPTIVES_WANTED);
   this.editedAt = Date.now();
   if (d.skyPath.freed.size % CAPTIVES_WANTED) {
+    if (quiet) return;
     return void this.ui?.toast({ kind: 'challenge', title: `Captive freed: ${n} of ${CAPTIVES_WANTED}`, body: angry ? '“The gate! Run!” The guards saw it. They are coming for you.' : '“The gate! Run!”', duration: 5000 });
   }
   const city = nearestPlace(this.world.gen, fort.x, fort.z, ['city'], 6000);

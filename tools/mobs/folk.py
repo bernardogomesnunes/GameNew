@@ -741,6 +741,10 @@ FOLK = [
          gear='greatsword', gearColour='#8d8d9a', skin='light', belt='#241c1c', boots='#1f1c22', scale=1.06),
     folk('warlord', 'Vorhak the Warlord', plate='#34313b', void=True, glow=RED, hat='visor', hatColour='#34313b', hatTrim='#8f3026', horns='#b8ac98', cape='#1d1a22', trim='#8f3026', emblem=('eye', C['red'], RED), fur='#4a4048',
          gear='axe', gearColour='#55525e', gearGlow=RED, belt='#241c1c', boots='#17151b', scale=1.15, extra=spikes),
+    # END-2: a fort's captain, and your watch in one you took.
+    folk('fort_captain', 'Fort captain', plate='#4a4653', void=True, glow='#ffb03a', hat='visor', hatColour='#4a4653', hatTrim='#c89a3e', plume='#b8362e', cape='#7a2028', capeTrim='#c89a3e', trim='#c89a3e', emblem=('tower', '#c89a3e', G['gold']),
+         gear='sword', gearColour='#c4c4cf', shield=('#35313d', '#c89a3e', G['gold'], 'tower'), belt='#241c1c', boots='#17151b', scale=1.12),
+    folk('fort_watch', 'Fort watch', hat='helm', hatColour=STEEL, hatTrim='#3f9ad0', coat='#2f5f92', tabard=('#3f86c0', GOLD), emblem=('tower', GOLD, G['gold']), gear='spear', shield=('#3f86c0', GOLD, G['gold'], 'kite', 'tower'), trousers='#3a3a48', cape='#2f5f92', capeTrim=GOLD),
     # The Sky Kingdom.
     white('sky_guard', 'Sky guard', hat='helm', helm_wings=True, plume='#fffdf6', gear='spear', gearColour='#c9d2d6', gearGlow=G['teal'], cape='#4f86c0', capeTrim=GOLD),
     white('royal_guard', 'Royal guard', hat='helm', plume='#d0443a', gear='spear', gearColour='#e0b04a', gearGlow=G['gold'], cape='#c0392b', capeTrim=GOLD, emblem=('sun', C['red'], G['gold'])),

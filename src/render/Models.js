@@ -30,7 +30,7 @@ export const MAX_PARALLEL = 6;
 
 const ANIMALS = ['cow', 'moon_cow', 'sheep', 'pig', 'chicken', 'deer', 'boar', 'goat', 'rabbit', 'horse'];
 const PEOPLE = /^(citizen|settler)(_\d+)?$|^(tribe|trader|merchant|hermit|explorer|messenger|crew|futurian)$/;
-const LATE = /^(aurelion|umbra|dark_god|white_god|elder_dragon|fire_drake|frost_wyvern|storm_dragon|basilisk|seraph|shade|longneck|raptor|king|sky_king|warlord|cart|catapult|battering_ram|warbeast|glider|helix|train_engine|rail_car|tram|trike|flying_car(_\d+)?|goblin_.*|crucible_.*|carpentry_.*)$/;
+const LATE = /^(aurelion|umbra|dark_god|white_god|elder_dragon|fire_drake|frost_wyvern|storm_dragon|basilisk|seraph|shade|longneck|raptor|king|sky_king|warlord|fort_captain|fort_watch|cart|catapult|battering_ram|warbeast|glider|helix|train_engine|rail_car|tram|trike|flying_car(_\d+)?|goblin_.*|crucible_.*|carpentry_.*)$/;
 
 /** 0 animals, 1 people, 2 other mobs, 3 bosses and vehicles: the order they are fetched in. */
 export function loadRank(id) {

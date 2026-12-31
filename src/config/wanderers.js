@@ -366,6 +366,25 @@ export const WANDERERS = {
     neutral: true,
     drops: { coin: [1, 4] },
   },
+  // END-2: a Stone fort's captain, out of the keep when few of the garrison are
+  // left (world/Siege.js; his health is set there), and your own watch in a fort you took.
+  fort_captain: {
+    noun: 'the fort\'s captain',
+    about: 'the captain of a Stone fort',
+    aboutHostile: 'the captain of the fort — his shield stops light blows, hold one to break it',
+    colours: [0x2c2a31],
+    helm: 0xb08a3a,
+    speed: 2, roam: 2,
+    hp: 110, hits: 5, reach: 2.4, every: 1.5, windup: 0.95,
+    aggro: 40, run: 3.9, fleeBelow: -1, leash: 200,
+    drops: { gold: [3, 5], diamond: [1, 1] },
+  },
+  fort_watch: {
+    noun: 'one of your watch',
+    about: 'one of your watch — the fort is yours',
+    colours: [0x2f7f86],
+    speed: 1.2, roam: 2.5,
+  },
   city_guard: {
     noun: 'a city guard',
     about: 'a city guard — keeping the peace',

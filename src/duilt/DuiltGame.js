@@ -49,6 +49,7 @@ import { Lairs } from './Lairs.js';
 import { HandWork, isAxeItem, isPickaxeItem, QUARRY_ROUND, QUARRY_CRACKS, SWINGS, TREE_LOGS, prayerPays } from './HandWork.js'; // WORK-2
 import { Fair } from './Fair.js'; // AGE-6
 import { Practice } from './Practice.js';
+import { Forts } from './Forts.js'; // END-2
 import { Board } from './Board.js'; // AGE-8
 import { FAIR_CUP, fairGame } from '../config/fair.js';
 import { TAVERN_MAX_GOLD, tavernUnlocked, lockedText } from '../config/tavern.js'; // MINI-16
@@ -339,6 +340,7 @@ export class DuiltGame {
     this.fair = new Fair(); // AGE-6
     this.board = new Board(); // AGE-8
     this.practice = new Practice(); // AGE-9
+    this.forts = new Forts(); // END-2
     // CRAFT3D-1: each carpentry counter's furniture in progress.
     this.counters = new Counters({ bag: () => this.inventory, deliver: (payload) => this.structures.deliver(payload) });
     // CRAFT3D-3: each crucible's melt and pour, heated only inside a foundry.
@@ -1817,10 +1819,10 @@ export class DuiltGame {
     return !this.sandbox && this.ring !== 'black' && !this.skyFallen;
   }
 
-  /** Whether it is time a fort was marked on your map: at war, or in Age 11, with nobody freed yet. */
+  /** Whether it is time a fort was marked on your map: at war, with nobody freed yet. In Age 11 the next fort is marked for everybody (GameSiege). */
   fortDue() {
     return this.skySide && !this.skyPath.told && !this.skyPath.enough
-      && (this.war.atWar || (this.age >= 11 && !['tribe', 'outpost'].some((k) => this.raidedKinds().has(k))));
+      && this.war.atWar;
   }
 
   /** Whether the Stone King will talk: at war, with a fort's captives freed. */
@@ -3607,7 +3609,7 @@ export class DuiltGame {
     return [...this.found].map((k) => {
       const [kind, at] = k.split('@');
       const [x, z] = at.split(',').map(Number);
-      return { kind, x, z, raided: this.raided.has(k) };
+      return { kind, x, z, raided: this.raided.has(k), ...(kind === 'outpost' && this.forts.holds({ x, z }) ? { mine: true } : {}) };
     });
   }
 
@@ -3811,6 +3813,7 @@ export class DuiltGame {
       fair: this.fair.toJSON(), // AGE-6
       board: this.board.toJSON(), // AGE-8
       practice: this.practice.toJSON(), // AGE-9
+      forts: this.forts.toJSON(), // END-2
       counters: this.counters.toJSON(),
       crucibles: this.crucibles.toJSON(),
       kilnOvens: this.kilnOvens.toJSON(),
@@ -3954,6 +3957,7 @@ export class DuiltGame {
     this.fair.loadJSON(data.fair); // AGE-6
     this.board.loadJSON(data.board); // AGE-8
     this.practice.loadJSON(data.practice); // AGE-9
+    this.forts.loadJSON(data.forts, this.age >= 11 && ['tribe', 'outpost'].some((k) => this.raidedKinds().has(k))); // END-2
     this.counters.loadJSON(data.counters);
     this.crucibles.loadJSON(data.crucibles);
     this.kilnOvens.loadJSON(data.kilnOvens);

@@ -147,6 +147,7 @@ import * as GameLair from './game/GameLair.js'; // AGE-7
 import * as GameGod from './game/GameGod.js'; // END-1
 import * as GameBoard from './game/GameBoard.js'; // AGE-8
 import * as GamePractice from './game/GamePractice.js'; // AGE-9
+import * as GameSiege from './game/GameSiege.js'; // END-2
 import * as GameTown from './game/GameTown.js';
 import * as GameVault from './game/GameVault.js';
 import * as GameGlass from './game/GameGlass.js';
@@ -196,7 +197,7 @@ const HATCHLINGS = ['fire_drake', 'frost_wyvern', 'storm_dragon'];
 const PET_FIGHT = 28;
 const WHISTLE_REACH = 60, PACK_HEEL = 4, PACK_FIGHT = 14, PACK_CATCH_UP = 40, PACK_STUCK = 3, PACK_LOST = 120, PACK_TRAVEL = 24;
 /** Out in the world, who'll stop for a word (config/talk.js). */
-const TALKERS = new Set(['wizard', 'explorer', 'messenger', 'tribe', 'citizen', 'city_guard', 'futurian', 'caravaner', 'mossfolk', 'captive', 'sky_visitor', 'goblin_miner', 'goblin_guard', 'goblin_chief']);
+const TALKERS = new Set(['fort_watch', 'wizard', 'explorer', 'messenger', 'tribe', 'citizen', 'city_guard', 'futurian', 'caravaner', 'mossfolk', 'captive', 'sky_visitor', 'goblin_miner', 'goblin_guard', 'goblin_chief']);
 /** How much land round the title scene's middle, and under its camera, is ready before the worlds screen shows. */
 const TITLE_READY_REACH = 24, TITLE_EYE_REACH = 16;
 /** How fast the touch stick walks at its rim, against a key's full walking pace. */
@@ -1049,6 +1050,21 @@ export class Game {
   openFind(...args) { return GameDive.openFind.apply(this, args); }
   orbLight(...args) { return GameDive.orbLight.apply(this, args); }
   // AGE-9
+  fortNear(...args) { return GameSiege.fortNear.apply(this, args); }
+  hornAtFort(...args) { return GameSiege.hornAtFort.apply(this, args); }
+  beginSiege(...args) { return GameSiege.beginSiege.apply(this, args); }
+  shutFort(...args) { return GameSiege.shutFort.apply(this, args); }
+  openFort(...args) { return GameSiege.openFort.apply(this, args); }
+  hitGate(...args) { return GameSiege.hitGate.apply(this, args); }
+  siegeDid(...args) { return GameSiege.siegeDid.apply(this, args); }
+  takeFort(...args) { return GameSiege.takeFort.apply(this, args); }
+  giveUpSiege(...args) { return GameSiege.giveUpSiege.apply(this, args); }
+  endSiege(...args) { return GameSiege.endSiege.apply(this, args); }
+  tickSiege(...args) { return GameSiege.tickSiege.apply(this, args); }
+  markFort(...args) { return GameSiege.markFort.apply(this, args); }
+  talkToWatch(...args) { return GameSiege.talkToWatch.apply(this, args); }
+  wakeAtFort(...args) { return GameSiege.wakeAtFort.apply(this, args); }
+  askSiege(...args) { return GameSiege.askSiege.apply(this, args); }
   practiceSide(...args) { return GamePractice.practiceSide.apply(this, args); }
   callPractice(...args) { return GamePractice.callPractice.apply(this, args); }
   tickPractice(...args) { return GamePractice.tickPractice.apply(this, args); }
@@ -1725,7 +1741,7 @@ export class Game {
     this.terrainWorker = null;
     if (!this.duilt) return;
     this.duilt.territory.dispose();
-    this.tug = null; this.led = null; this.tugBar?.hide(); this.ropeView?.hide(); this.fisher?.drop(); this.seaNear = null; this.seaSign = null; this.seaView?.clear(); this.breath = null; this.leaveLairs(); this.heardLairs = null; this.leaveBoard(); this.dropGod();
+    this.tug = null; this.led = null; this.tugBar?.hide(); this.ropeView?.hide(); this.fisher?.drop(); this.seaNear = null; this.seaSign = null; this.seaView?.clear(); this.breath = null; this.leaveLairs(); this.heardLairs = null; this.leaveBoard(); this.dropGod(); this.siege = null; this.siegeBar?.hide(); this.fortTold = null;
     this.duilt = null;
   }
 
@@ -2588,6 +2604,7 @@ export class Game {
   /** The next line of a conversation (config/talk.js), in a speech bubble. */
   talkTo({ who, person, quiet = false }) {
     if (who === 'sky_visitor') return void this.skyKingOffer(); // LAUNCH-29
+    if (who === 'fort_watch') return void this.talkToWatch(person); // END-2
     if (who === 'captive') return void this.freeCaptive(person); // LAUNCH-30
     if ((who === 'citizen' || who === 'city_guard') && this.returnHeirloom(person)) return;
     // WIZ-3: the wizard has his own panel.
@@ -3860,6 +3877,7 @@ export class Game {
     if (!lm) return false;
     // Taken from: Age 11 counts it (a city's treasure, a second people).
     this.duilt?.raid(lm);
+    if (this.duilt?.forts.holds(lm)) return false; // END-2: it is yours
     // An abandoned city has nobody left to mind.
     if (lm.kind === 'ruined_city') return false;
     const already = this.wanderers.list.some((p) => p.landmark === lm && p.angry && !p.dead);
@@ -3943,7 +3961,8 @@ export class Game {
     // Fallen in an attack on the Sky Kingdom: driven back home, whatever
     // painting or camp you'd have woken by.
     const routed = !!this.duilt.skyWar.attack && !this.duilt.sandbox;
-    const home = routed ? this.homeSpawn() : this.respawnPoint();
+    this.giveUpSiege('You fell at the fort.'); // END-2
+    const own = routed ? this.homeSpawn() : this.respawnPoint(), fort = routed ? null : this.wakeAtFort(own), home = fort ?? own;
     // Beaten in the god's cube you are out of it: it stayed "inside", and the next time
     // the world was opened it put you where you had gone in.
     if (this.duilt.cube?.inside) this.backFromCube();
@@ -3955,7 +3974,7 @@ export class Game {
       ?? (cause === 'bandit' ? GameWar.beatenBy(this.foe) : 'You died');
     this.ui?.toast({
       kind: 'xp',
-      title: `${how} — you woke ${inPast(home.x, this.world.centreX) ? 'in your camp hut' : this.duilt.spawn && !routed ? 'by your painting' : 'at home'}`,
+      title: `${how} — you woke ${inPast(home.x, this.world.centreX) ? 'in your camp hut' : fort ? 'in your fort' : this.duilt.spawn && !routed ? 'by your painting' : 'at home'}`,
       body: left
         ? `What you were carrying is in a chest where you fell, at ${x}, ${z}`
         : 'You had nothing with you to leave behind',
@@ -4739,6 +4758,7 @@ export class Game {
     this.tickLairs(dt, playing);
     this.tickBoard(dt, playing);
     this.tickPractice(dt, playing);
+    this.tickSiege(dt, playing);
     this.tickTremor(dt);
     this.tickWonders(dt);
     this.tickGlass(dt);
@@ -4773,7 +4793,7 @@ export class Game {
     this.defenderView.update(this.withShowcase('defenders', ours?.people ?? []));
     this.warriorView.update(this.withShowcase('warriors', this.duilt?.army.field ?? []));
     this.showcaseView.update(this.showcase, dt);
-    this.armyView.update(strangers, [...(this.wanderers?.arrows ?? []), ...(ours?.arrows ?? [])], dt);
+    this.armyView.update(this.siege ? [...strangers, this.siege.ram] : strangers, [...(this.wanderers?.arrows ?? []), ...(ours?.arrows ?? [])], dt);
     this.engineView.update(ours?.engines ?? []);
     this.projectileView.update(this.projectiles?.list ?? []);
     this.arrowView.update(this.arrows?.list ?? []);
@@ -4915,7 +4935,7 @@ export class Game {
         onBatter: (p, cells) => this.siegeBreak(cells.map((c) => ({ ...c, id: this.world.getBlock(c.x, c.y, c.z) })), p),
         onThrow: (p, at) => this.enemyThrows(p, at),
         // Your soldiers stand between them and you.
-        foes: () => [...(this.duilt?.defenders.soldiers ?? []), ...(this.duilt?.army.field ?? [])],
+        foes: () => [...(this.duilt?.defenders.soldiers ?? []), ...(this.duilt?.defenders.sent ?? []), ...(this.duilt?.army.field ?? [])],
         villagers: () => (this.duilt && !this.duilt.sandbox ? this.duilt.settlers.people : []),
         onFoe: (p, soldier, hits) => this.soldierHit(p, soldier, hits),
         // The Sky Kingdom: there while it stands, on the Stone path (and in
@@ -4931,6 +4951,7 @@ export class Game {
     if (this.duilt) this.duilt.dodging = () => (this.player?.dodgeTime ?? 0) > 0; // LAUNCH-35
     this.wanderers.hardness = () => this.duilt?.hardness ?? hardnessOf();
     this.wanderers.towns = () => this.townFolk(); // UNDER-6
+    this.wanderers.fortHeld = (fort) => !!this.duilt?.forts.holds(fort); // END-2
     this.wanderers.captiveFreed = (fort, i) => !!this.duilt?.skyPath.isFree(fort, i); // LAUNCH-30
     this.syncRivals();
     // Your penned animals come back with the save, and join the wild ones.
@@ -5143,6 +5164,7 @@ export class Game {
             // A Battle rival's army marches in no round, and none of it is the Stone Kingdom's.
             : stranger.rival != null ? `${spec.aboutRival ?? spec.about} — hit to fight`
             : stranger.practice ? spec.about
+            : stranger.besieged ? spec.aboutHostile ?? spec.about
             : stranger.war ? `${spec.about} — ${roundName(stranger.round).toLowerCase()}, hit to fight`
               : stranger.raider ? 'a bandit, raiding — hit to fight' : spec.aboutHostile);
       return;
