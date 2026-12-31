@@ -152,7 +152,7 @@ export async function enterFloor() {
     plan.each((x, y, z, id) => { if (w.getBlock(site.x + x, site.y + y, site.z + z) !== id) w.setBlock(site.x + x, site.y + y, site.z + z, id, { byHand: false }); });
     const abs = (at) => ({ x: site.x + at.x, y: site.y + at.y, z: site.z + at.z });
     const lm = { kind: 'floor', x: site.x + files.WIDE / 2, z: site.z + files.LONG / 2, y: site.y + 1, half: files.LONG, leave: 400 };
-    const f = this.floors = { plan, site, lm, n, chests: new Set(), tip: 0, heal: 0, keep: null, redraw: new Set(), dirty: false };
+    const f = this.floors = { plan, site, lm, n, size: { wide: files.WIDE, long: files.LONG }, chests: new Set(), tip: 0, heal: 0, keep: null, redraw: new Set(), dirty: false };
     f.run = new files.FloorRun({
       plan, rand: this.wanderers.rand,
       set: (x, y, z, id) => { w.setBlock(site.x + x, site.y + y, site.z + z, id, { byHand: false }); f.dirty = true; },
@@ -182,6 +182,14 @@ export async function enterFloor() {
   if (!f) return;
   const twist = TWISTS_BY_ID.get(f.plan.twist);
   toast(this, 'story', `Floor ${f.n}`, twist ? `${lookOf(f.n).name}. ${twist.text}` : lookOf(f.n).name, 7000);
+}
+
+/** Whether a chunk is worth making and drawing: on a floor only those it stands in. The rock round it is never seen. */
+export function floorChunk(cx, cz) {
+  const f = this.floors;
+  if (!f) return true;
+  const { x, z } = f.site, { wide, long } = f.size;
+  return cx >= Math.floor(x / CHUNK_SIZE) && cx <= Math.floor((x + wide) / CHUNK_SIZE) && cz >= Math.floor(z / CHUNK_SIZE) && cz <= Math.floor((z + long) / CHUNK_SIZE);
 }
 
 /** All of it drawn before you see it, as the god's cube is. */

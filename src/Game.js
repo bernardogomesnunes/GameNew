@@ -1077,6 +1077,7 @@ export class Game {
   enterFloor(...args) { return GameFloors.enterFloor.apply(this, args); }
   floorFoe(...args) { return GameFloors.floorFoe.apply(this, args); }
   floorGuardian(...args) { return GameFloors.floorGuardian.apply(this, args); }
+  floorChunk(...args) { return GameFloors.floorChunk.apply(this, args); }
   floorFell(...args) { return GameFloors.floorFell.apply(this, args); }
   floorHurts(...args) { return GameFloors.floorHurts.apply(this, args); }
   floorDid(...args) { return GameFloors.floorDid.apply(this, args); }
@@ -2049,7 +2050,7 @@ export class Game {
       const dx = Math.max(minX - px, 0, px - (minX + CHUNK_SIZE));
       const dz = Math.max(minZ - pz, 0, pz - (minZ + CHUNK_SIZE));
       mesh.visible = dx * dx + dz * dz <= (mesh.userData.deep ? deepSq : maxSq)
-        && !(under && !mesh.userData.deep && bottomOf(mesh) > under);
+        && !(under && !mesh.userData.deep && bottomOf(mesh) > under) && this.floorChunk(chunk.cx, chunk.cz);
       if (mesh.visible && !mesh.userData.deep) drawn.add(chunkId(chunk.cx, chunk.cz));
     }
     // Wherever a real chunk is drawn, the far terrain isn't — see FarTerrain.
@@ -4371,7 +4372,7 @@ export class Game {
     for (let dx = -c; dx <= c; dx++) {
       for (let dz = -c; dz <= c; dz++) {
         const d2 = dx * dx + dz * dz;
-        if (d2 > c * c || this.world.hasChunk(cx + dx, cz + dz)) continue;
+        if (d2 > c * c || this.world.hasChunk(cx + dx, cz + dz) || !this.floorChunk(cx + dx, cz + dz)) continue;
         wanted.push({ cx: cx + dx, cz: cz + dz, d2 });
       }
     }
