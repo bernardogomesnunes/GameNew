@@ -31,6 +31,8 @@ export const OUTFITS = {
   sky_visitor: { hat: 'crown', cape: 0x3a5aa8, beard: 0xece6d8, gear: 'sword', gearColour: 0xe8c04f }, // LAUNCH-29
   sky_escort: { hat: 'helm', plume: 0xc0392b, gear: 'spear', gearColour: 0xe8c04f },
   // Out in the world.
+  straw_fighter: { hat: 'cap', hatColour: 0xe2c777, gear: 'sword', gearColour: 0x9a6b3c }, // AGE-9
+  straw_archer: { hat: 'cap', hatColour: 0xd6b46c, gear: 'bow', gearColour: 0x9a6b3c },
   bandit: { hat: 'hood', hatColour: 0x2f2925, gear: 'sword' },
   wizard: { hat: 'wizard', hatColour: 0x3e2a6b, cape: 0x4a3578, beard: 0xe6e2da, gear: 'staff' }, // WIZ-2
   hermit: { hat: 'hood', hatColour: 0x6b6355, beard: 0xd9d4c8, gear: 'staff' },

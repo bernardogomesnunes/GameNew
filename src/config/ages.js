@@ -166,6 +166,7 @@ export const AGES = [
       { ...built('wall'), label: 'Raise a stone wall' },
       { ...built('gatehouse'), label: 'Raise a gatehouse' },
       { ...built('watchtower'), label: 'Raise a watchtower' },
+      { id: 'practice', label: 'Come through a practice raid', test: (d) => (d.practice?.runs ?? 0) > 0 || !!d.battle }, // AGE-9
       { id: 'fifteen', label: 'Fifteen buildings standing', test: (d) => buildings(d) >= 15, progress: (d) => `${Math.min(buildings(d), 15)}/15` },
     ],
   },

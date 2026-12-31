@@ -346,6 +346,7 @@ ITEM_MODELS.sky_rocket = [
 for (const id of ['windmill_toy', 'plush_bear', 'fair_cup', 'carousel_horse', 'bunting', 'fair_lamps']) ITEM_MODELS[id] = painted(boxesFor(id));
 // AGE-8: heads and the dartboard a little smaller than they hang, so antlers fit.
 for (const id of [...WANTED.map((w) => headOf(w.id)), 'dartboard']) ITEM_MODELS[id] = painted(boxesFor(id).map((o) => ({ ...o, minX: 0.5 + (o.minX - 0.5) * 0.8, maxX: 0.5 + (o.maxX - 0.5) * 0.8, minY: o.minY * 0.78 + 0.02, maxY: o.maxY * 0.78 + 0.02, minZ: 0.2 + o.minZ * 0.8, maxZ: 0.2 + o.maxZ * 0.8 })));
+ITEM_MODELS.straw_captain = painted(boxesFor('straw_captain').map((o) => ({ ...o, minX: 0.5 + (o.minX - 0.5) * 0.62, maxX: 0.5 + (o.maxX - 0.5) * 0.62, minY: o.minY * 0.6, maxY: o.maxY * 0.6, minZ: 0.5 + (o.minZ - 0.5) * 0.62, maxZ: 0.5 + (o.maxZ - 0.5) * 0.62 })));
 ITEM_MODELS.goldfish_bowl = painted(boxesFor('goldfish_bowl').filter((b) => !b.pane));
 
 // WIZ-10: spore packets, a mushroom cap on the front in the kind's colour.

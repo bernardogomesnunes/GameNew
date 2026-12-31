@@ -3084,3 +3084,15 @@ body.spyglass #t-place { visibility: visible !important; }
 .job-foot { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 30px; font-size: 13px; font-weight: 700; }
 .job-foot button { min-height: 44px; flex: 0 0 auto; }
 .job-board.in-list { margin-bottom: 10px; }
+
+/* AGE-9: the practice's three marks, a seal in front of each: empty, won in gold, missed in red. */
+.practice-marks { list-style: none; margin: 8px 0; padding: 0; }
+.practice-marks li { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 6px 0; border-top: 1px solid rgba(60, 40, 20, 0.18); }
+.practice-marks li:first-child { border-top: 0; }
+.practice-marks i { flex: 0 0 auto; width: 18px; height: 18px; background: rgba(60, 40, 20, 0.14); border: 3px solid var(--px-wood-dark, #4a2e19); }
+.practice-marks .has i { background: #eab83c; box-shadow: inset -3px -3px 0 #c08a24; }
+.practice-marks .missed i { background: #b8402f; box-shadow: inset -3px -3px 0 #8a2c20; }
+.practice-marks span { flex: 1 1 auto; }
+.practice-marks strong, .practice-marks small { display: block; line-height: 1.3; }
+.practice-marks small { font-size: 12.5px; opacity: 0.8; }
+.practice-marks em { flex: 0 0 auto; font-style: normal; font-weight: 700; font-size: 13px; }

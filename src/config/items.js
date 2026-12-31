@@ -588,6 +588,7 @@ export const ITEMS = [
     madeBy: 'A wanted beast from the tavern board, brought down. Hang it on a wall' })),
   { id: 'dartboard', name: 'Dartboard', kind: 'refined', stackTo: STACK_GOODS, color: 0xb8402f, glyph: 'horn', block: 871, noBook: true, madeBy: 'Given for 5 jobs from the tavern board. Hang it on a wall' },
   { id: 'herd_horn', name: 'Herd Horn', kind: 'refined', stackTo: 1, color: 0x9a7248, glyph: 'horn', noBook: true, madeBy: 'Given for 12 jobs from the tavern board', unlocks: 'Break with it in hand and a herd comes to you. Once a game day' },
+  { id: 'straw_captain', name: 'Straw Captain', kind: 'refined', stackTo: STACK_GOODS, color: 0xe2c777, glyph: 'helm', block: 875, noBook: true, madeBy: 'Given once, for all three marks of the practice raid' }, // AGE-9
   // The whistle your tamed dinosaurs answer to (Game.blowWhistle): follow,
   // or stay.
   { id: 'dino_whistle', name: 'Dinosaur Whistle', kind: 'tool', stackTo: STACK_TOOL, color: 0xd8c39a, glyph: 'whistle', durability: null,

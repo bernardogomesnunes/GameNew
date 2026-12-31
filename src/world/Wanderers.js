@@ -405,11 +405,11 @@ export class Wanderers {
    * if they must. Returns them, or null when there's nowhere loaded to stand
    * (it tries again next frame).
    */
-  sendWarband(home, towards, edge, who, round) {
+  sendWarband(home, towards, edge, who, round, { from = ARMY_FROM } = {}) {
     const d0 = Math.hypot(towards.x - home.x, towards.z - home.z) || 1;
     const ux = (towards.x - home.x) / d0, uz = (towards.z - home.z) / d0;
     let ox = null, oz = null, y = null;
-    for (let r = edge + ARMY_FROM; r >= 24; r -= 8) {
+    for (let r = edge + from; r >= 24; r -= 8) {
       const x = home.x + ux * r, z = home.z + uz * r;
       if (!isLoaded(this.world, x, z)) continue;
       const top = surfaceAt(this.world, Math.floor(x), Math.floor(z));

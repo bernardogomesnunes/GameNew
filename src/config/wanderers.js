@@ -142,6 +142,34 @@ export const WANDERERS = {
     fleeBelow: 4,     // runs for it at or below this many hit points
     drops: { gold: [1, 2] },
   },
+  // AGE-9: the Straw Company, who come for a practice (config/practice.js). They
+  // fight as a round does and drop nothing.
+  straw_fighter: {
+    noun: 'a straw fighter', one: 'a straw fighter', many: 'straw fighters',
+    about: 'one of the Straw Company, with a wooden sword',
+    colours: [0xc9a45a, 0xb8924a, 0xd6b46c], helm: 0xe2c777,
+    speed: 1.9,
+    hp: 12, hits: 2, reach: 1.7, every: 1.4,
+    aggro: 14, run: 3.4, fleeBelow: -1,
+  },
+  straw_archer: {
+    noun: 'a straw archer', one: 'a straw archer', many: 'straw archers',
+    about: 'an archer of the Straw Company, with blunt arrows',
+    colours: [0xb8924a, 0xa8823e], helm: 0xd6b46c,
+    speed: 1.9,
+    hp: 10, hits: 1, reach: 1.6, every: 2.6,
+    shoots: 15, standOff: 9,
+    aggro: 18, run: 3.6, fleeBelow: -1,
+  },
+  straw_ram: {
+    noun: 'a practice ram', one: 'a practice ram', many: 'practice rams',
+    about: 'a practice ram, and it breaks walls like a real one',
+    siege: 'ram',
+    colours: [0xc9a45a],
+    speed: 1.3,
+    hp: 40, every: 2.5,
+    fleeBelow: -1,
+  },
   // The Stone Kingdom's army (the Ten Rounds — config/war.js). They come
   // from the King's side of the map, for your storehouses and for you, and
   // never wait for dark. `helm` colours the head where hair would be.

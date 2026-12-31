@@ -145,6 +145,7 @@ import * as GameDeep from './game/GameDeep.js'; // UNDER-1
 import * as GameDive from './game/GameDive.js'; // FISH-3
 import * as GameLair from './game/GameLair.js'; // AGE-7
 import * as GameBoard from './game/GameBoard.js'; // AGE-8
+import * as GamePractice from './game/GamePractice.js'; // AGE-9
 import * as GameTown from './game/GameTown.js';
 import * as GameVault from './game/GameVault.js';
 import * as GameGlass from './game/GameGlass.js';
@@ -1046,6 +1047,16 @@ export class Game {
   findTarget(...args) { return GameDive.findTarget.apply(this, args); }
   openFind(...args) { return GameDive.openFind.apply(this, args); }
   orbLight(...args) { return GameDive.orbLight.apply(this, args); }
+  // AGE-9
+  practiceSide(...args) { return GamePractice.practiceSide.apply(this, args); }
+  callPractice(...args) { return GamePractice.callPractice.apply(this, args); }
+  tickPractice(...args) { return GamePractice.tickPractice.apply(this, args); }
+  sendPractice(...args) { return GamePractice.sendPractice.apply(this, args); }
+  practiceTracking(...args) { return GamePractice.practiceTracking.apply(this, args); }
+  practiceBlow(...args) { return GamePractice.practiceBlow.apply(this, args); }
+  practiceReaches(...args) { return GamePractice.practiceReaches.apply(this, args); }
+  endPractice(...args) { return GamePractice.endPractice.apply(this, args); }
+  mendPractice(...args) { return GamePractice.mendPractice.apply(this, args); }
   // AGE-8
   boardSees(...args) { return GameBoard.boardSees.apply(this, args); }
   tickBoard(...args) { return GameBoard.tickBoard.apply(this, args); }
@@ -4016,7 +4027,7 @@ export class Game {
     if (!this.duilt || this.dying) return;
     this.dying = true;
     // Beaten in a round of the war: it's lost, and they go home with it.
-    for (const party of [this.wanderers?.warParty, this.wanderers?.rivalParty]) {
+    for (const party of [this.wanderers?.warParty, this.wanderers?.rivalParty, this.wanderers?.practiceParty]) {
       if (!party) continue;
       party.died = true;
       for (const q of party.band) q.retreat = true;
@@ -4082,7 +4093,7 @@ export class Game {
     const d = this.duilt;
     if (!d || !this.dayCycle || this.sleeping) return false;
     if (daylightAt(this.dayCycle.time).day > 0.35) return void this.ui.toast({ kind: 'xp', title: 'You can only sleep at night' });
-    if (d.war?.live.stage === 'fighting') return void this.ui.toast({ kind: 'xp', title: 'No sleeping through a battle' });
+    if (d.war?.live.stage === 'fighting' || d.practice.on) return void this.ui.toast({ kind: 'xp', title: 'No sleeping through a battle' });
     const part = aimed && bedPart(aimed.block);
     if (!part) return false;
     d.firsts.add('slept');
@@ -4709,7 +4720,7 @@ export class Game {
         this.ui?.duiltUI?.renderTraining();
         this.ui?.duiltUI?.renderGoalLine();
         this.ui?.setFightNear?.(this.nearFoe = this.fightNear());
-        this.ui?.duiltUI?.renderWar(this.warTracking(), this.duilt.war.live.round, this.warComing());
+        this.ui?.duiltUI?.renderWar(this.practiceTracking() ?? this.warTracking(), this.duilt.practice.on ? 'practice' : this.duilt.war.live.round, this.warComing());
         this.ui?.duiltUI?.renderArmy();
         this.player.jumpScale = Math.max(white ? WHITE_RING_JUMP : 1, this.duilt.cloudShod() ? CLOUD_JUMP : 1);
         if (this.duilt.boosted('p_jump')) this.player.jumpScale *= JUMP_POTION; // POT-5
@@ -4834,6 +4845,7 @@ export class Game {
     this.tickDive(dt, playing);
     this.tickLairs(dt, playing);
     this.tickBoard(dt, playing);
+    this.tickPractice(dt, playing);
     this.tickTremor(dt);
     this.tickWonders(dt);
     this.tickGlass(dt);
@@ -5007,7 +5019,7 @@ export class Game {
         // The camp in the Past (PAST-1) is out of any army's reach.
         buildings: () => (this.duilt && !this.duilt.sandbox ? this.duilt.structures.list().filter((s) => !STRUCTURES_BY_ID.get(s.type)?.era) : []),
         inLand: (x, z) => !!(this.duilt && !this.duilt.sandbox && this.duilt.territory.contains(x, z)),
-        onBatter: (p, cells) => this.siegeBreak(cells.map((c) => ({ ...c, id: this.world.getBlock(c.x, c.y, c.z) }))),
+        onBatter: (p, cells) => this.siegeBreak(cells.map((c) => ({ ...c, id: this.world.getBlock(c.x, c.y, c.z) })), p),
         onThrow: (p, at) => this.enemyThrows(p, at),
         // Your soldiers stand between them and you.
         foes: () => [...(this.duilt?.defenders.soldiers ?? []), ...(this.duilt?.army.field ?? [])],
@@ -5235,6 +5247,7 @@ export class Game {
           : stranger.hp < spec.hp ? `${spec.noun} — hurt, keep at it`
             // A Battle rival's army marches in no round, and none of it is the Stone Kingdom's.
             : stranger.rival != null ? `${spec.aboutRival ?? spec.about} — hit to fight`
+            : stranger.practice ? `${spec.about}. Hit to fight`
             : stranger.war ? `${spec.about} — ${roundName(stranger.round).toLowerCase()}, hit to fight`
               : stranger.raider ? 'a bandit, raiding — hit to fight' : spec.aboutHostile);
       return;

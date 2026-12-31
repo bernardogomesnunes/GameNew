@@ -506,6 +506,7 @@ export function focusGuardian(p, result) {
 
 /** A bandit beaten, by a blow or an arrow: experience, what they had, and saying so. */
 export function banditFell(p, res) {
+  if (p.practice) return void this.ui.toast({ kind: 'xp', title: `${p.name} is out` });
   this.personKilled(p);
   const gained = this.duilt?.collect(res.drops) ?? {};
   const got = Object.entries(gained).map(([id, n]) => `+${n} ${itemName(id).toLowerCase()}`).join(', ');
@@ -514,6 +515,7 @@ export function banditFell(p, res) {
 
 /** Experience for a person you brought down yourself — as much as they took to beat. */
 export function personKilled(p) {
+  if (p.practice) return; // AGE-9
   this.gamification.onKill({ kind: 'person', hp: WANDERERS[p.kind]?.hp ?? 0, name: p.name });
 }
 
@@ -610,7 +612,7 @@ export function banditHits(p, hits, blow = {}) {
   const guard = this.guardBlow(p, hits, blow);
   hits = guard.hits;
   if (!(hits > 0)) return;
-  const taken = this.duilt.hurt(hits, p.war ? 'army' : WANDERERS[p.kind]?.sky ? 'sky' : 'bandit');
+  const taken = p.practice ? this.practiceBlow(hits) : this.duilt.hurt(hits, p.war ? 'army' : WANDERERS[p.kind]?.sky ? 'sky' : 'bandit');
   if (!taken) return;
   this.dodgeTip();
   if (blow.heavy) this.fightTip('heavy');
@@ -644,6 +646,7 @@ export function banditHits(p, hits, blow = {}) {
  * two kinds at most. Beat them before they get away and it's yours again.
  */
 export function banditSteals(p, structure) {
+  if (p.practice) return this.practiceReaches(p, structure); // AGE-9
   const store = this.duilt?.structures.storeFor(structure);
   if (!store) return {};
   const kinds = store.heldIds().sort(() => Math.random() - 0.5).slice(0, 2);
@@ -688,6 +691,7 @@ export function tickWar() {
   const d = this.duilt;
   if (!d || d.sandbox || !this.wanderers) return;
   const war = d.war.live;
+  if (d.practice?.on) return; // AGE-9: a round waits for the practice to end
   if (war.stage === 'fighting') {
     if (this.wanderers.warParty) this.watchRound();
     else this.sendRound();
@@ -715,6 +719,7 @@ export function tickWar() {
 /** Between rounds: { seconds, away } until the next one sets out, or null. */
 export function warComing() {
   const d = this.duilt, war = d?.war?.live;
+  if (d?.practice?.stage === 'called') return { seconds: d.practice.t, away: false }; // AGE-9
   if (!war || d.sandbox || war.stage === 'fighting') return null;
   const left = war.daysToNext(d.days);
   if (left == null) return null;
@@ -977,7 +982,7 @@ export function takeStandard(aimed) {
  * bottom of the world, and nothing comes to you for it. A claimed
  * building that loses a block is broken until you put it back.
  */
-export function siegeBreak(cells) {
+export function siegeBreak(cells, by = null) {
   if (!this.duilt) return 0;
   const changes = [];
   this.siegeDamage ??= new Map();
@@ -1002,6 +1007,7 @@ export function siegeBreak(cells) {
     if (s) hit.set(s, [...(hit.get(s) ?? []), { ...c, id: c.prev }]);
   }
   for (const [s, cells] of hit) noteLost(s, cells);
+  if (by?.practice) this.duilt.practice.breaks(changes, hit.size ? STRUCTURES_BY_ID.get([...hit.keys()][0].type)?.name : null); // AGE-9: they mend it after
   const working = [...hit.keys()].filter((s) => s.valid);
   for (const c of changes) {
     this.world.setBlock(c.x, c.y, c.z, AIR);
@@ -1017,7 +1023,7 @@ export function siegeBreak(cells) {
   this.duilt.settlers.revalidate();
   this.duilt.territory.onBlocksChanged(changes);
   for (const s of working) {
-    if (s.valid) continue;
+    if (s.valid || by?.practice) continue;
     this.ui?.toast({ kind: 'xp', title: `${STRUCTURES_BY_ID.get(s.type)?.name ?? 'Building'} has stopped`, body: 'The attack knocked blocks out of it. Tap it, then Repair.' });
   }
   this.editedAt = Date.now();
@@ -1147,6 +1153,7 @@ export function villagerHits(e, damage, by) {
 export function soldierHit(p, soldier, hits) {
   // Knocked back along the blow (IMP-28); a villager without the hop.
   if (p && soldier) knock(soldier, p.x, p.z, 1, 1, !this.duilt?.settlers.people.includes(soldier));
+  if (p?.practice) return; // AGE-9: wood, and nobody is hurt
   // A villager (owner, 8 November: the raid "starts killing everyone").
   if (this.duilt?.settlers.people.includes(soldier)) {
     if (this.duilt.settlers.hurt(soldier, hits)) {

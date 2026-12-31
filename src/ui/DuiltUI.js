@@ -34,6 +34,8 @@ import { BLOCKS, stationOf } from '../config/blocks.js';
 import { STANDS_FOR, workerLine, goesToLine, counted } from '../config/buildingWords.js';
 import { describeMade, HAND_NONE } from '../duilt/HandWork.js'; // WORK-2
 import { BOARD_AGE, JOBS_UP } from '../config/board.js'; // AGE-8
+import { ALL_MARKS, PRACTICE_AGE, MARKS } from '../config/practice.js'; // AGE-9
+import { practiceAdvice } from '../duilt/Practice.js';
 import { FAIR_GAMES, daysToFair, isFairDay } from '../config/fair.js'; // AGE-6
 import { TAVERN_GAMES, tavernUnlocked, lockedText } from '../config/tavern.js'; // MINI-16
 import { StationWork, usesSpots, batchSeconds } from '../duilt/StationWork.js';
@@ -931,6 +933,7 @@ export class DuiltUI {
       ${spec?.fromCrops ? this.farmSeedsHtml(structure) : ''}
       ${this.handWorkHtml(structure) /* WORK-2 */}
       ${structure.type === 'war_hall' ? this.warHallHtml(structure) : '' /* PLAY-12 */}
+      ${structure.type === 'barracks' || structure.type === 'gatehouse' || structure.type === 'watchtower' ? this.practiceHtml() : '' /* AGE-9 */}
       ${structure.type === 'barracks' || structure.type === 'military' ? this.barracksHtml(structure) : ''}
       ${structure.type === 'workshop' || structure.type === 'foundry' || structure.type === 'kiln' ? this.workshopHtml(structure) : ''}
       ${structure.type === 'kiln' ? this.firingHtml(structure, spec) : ''}
@@ -1139,6 +1142,7 @@ export class DuiltUI {
     clearInterval(this.handTimer);
     if (structure?.type === 'fairground') return this.wireFair(body, structure);
     if (structure?.type === 'tavern') this.wireBoard(body, structure);
+    body.querySelector('[data-practice]')?.addEventListener('click', () => { if (this.game.callPractice()) this.closePanel('panel-building'); }); // AGE-9
     const root = body.querySelector('[data-hand]');
     const hw = this.duilt?.handWork;
     if (!root || !hw) return;
@@ -1254,6 +1258,23 @@ export class DuiltUI {
         ${pick}
         ${compost}
       </div>`;
+  }
+
+  /** AGE-9: the practice. What it is, the marks it gave, what to mend before the war, and the horn. */
+  practiceHtml() {
+    const d = this.duilt, practice = d?.practice;
+    if (!practice || d.sandbox || d.battle || d.age < PRACTICE_AGE || d.war.stage === 'won' || d.war.stage === 'truce') return '';
+    const r = practice.last, no = practice.refusal({ age: d.age, war: d.war.live, sandbox: d.sandbox, battle: !!d.battle });
+    const row = (m) => {
+      const has = practice.marks.has(m.id), prize = Object.entries(m.prize).map(([id, n]) => `${n} ${itemName(id).toLowerCase()}`).join(', ');
+      return `<li class="${has ? 'has' : r && !r.marks[m.id] ? 'missed' : ''}"><i aria-hidden="true"></i><span><strong>${escapeHtml(m.name)}</strong><small>${escapeHtml(m.about)}</small></span><em>${has ? 'Done' : escapeHtml(prize)}</em></li>`;
+    };
+    return `<div class="building-sec practice"><h4>Practice raid</h4>
+      <p class="dim">${escapeHtml(`The Straw Company attacks with wooden swords: 4 fighters, 2 archers and a ram, from the ${this.game.practiceSide?.() ?? 'north'}. Nothing is taken, nobody dies, and they mend what they break.`)}</p>
+      <ul class="practice-marks">${MARKS.map(row).join('')}</ul>
+      ${practice.all ? '' : `<p class="dim">${escapeHtml(`All three marks win the ${itemName(ALL_MARKS)}.`)}</p>`}
+      ${r ? practiceAdvice(r).map((t) => `<p class="building-line bad">${escapeHtml(t)}</p>`).join('') : ''}
+      <button class="primary" data-practice${no ? ' disabled' : ''}>Sound the horn</button>${no ? `<p class="dim">${escapeHtml(no)}</p>` : ''}</div>`;
   }
 
   /**
@@ -2062,8 +2083,8 @@ export class DuiltUI {
       this.warKey = key;
       box.hidden = false;
       box.classList.add('coming');
-      box.querySelector('.war-text').textContent = `Round ${round} comes ${when}`;
-      box.title = coming.away ? 'A round only comes while you are near home' : 'The next round of the war';
+      box.querySelector('.war-text').textContent = round === 'practice' ? `Practice raid ${when}` : `Round ${round} comes ${when}`;
+      box.title = round === 'practice' ? 'A practice raid' : coming.away ? 'A round only comes while you are near home' : 'The next round of the war';
       return;
     }
     const deg = track ? Math.round((track.turn * 180) / Math.PI / 10) * 10 : 0;
@@ -2074,7 +2095,7 @@ export class DuiltUI {
     box.classList.remove('coming');
     if (!track) return;
     const far = Math.round(track.dist);
-    box.querySelector('.war-text').textContent = `Round ${round} · ${track.left} of ${track.total} left · ${far} m`;
+    box.querySelector('.war-text').textContent = round === 'practice' ? `Practice · ${track.left} of ${track.total} left · ${far} m` : `Round ${round} · ${track.left} of ${track.total} left · ${far} m`;
     // IMP-27 (owner, 8 November): "a bar on top, that empties when a soldier
     // is killed": full when the round arrives, empty when the last one falls.
     box.querySelector('.war-bar i').style.width = `${Math.round((100 * track.left) / Math.max(1, track.total))}%`;
