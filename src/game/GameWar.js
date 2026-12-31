@@ -1155,9 +1155,10 @@ export function villagerHits(e, damage, by) {
 
 /** A raider's blow on one of your soldiers — or one of your army. */
 export function soldierHit(p, soldier, hits, all = true) {
-  if (all && p && p === this.siege?.captain) for (const s of this.siege.swept(soldier)) this.soldierHit(p, s, Math.ceil(hits / 2), false); // END-2
   // Knocked back along the blow (IMP-28); a villager without the hop.
   if (p && soldier) knock(soldier, p.x, p.z, 1, 1, !this.duilt?.settlers.people.includes(soldier));
+  // END-2: a fort's captain sweeps, and those beside the one he hits take half.
+  if (all && p && p === this.siege?.captain) for (const s of this.siege.swept(soldier)) this.soldierHit(p, s, Math.ceil(hits / 2), false);
   if (p?.practice) return; // AGE-9: wood, and nobody is hurt
   // A villager (owner, 8 November: the raid "starts killing everyone").
   if (this.duilt?.settlers.people.includes(soldier)) {
