@@ -13,7 +13,7 @@ export const FOES = {
   hollow_brute: { cost: 3, from: 4, share: 2 },
 };
 /** How many a room holds on floor `n`, counted in `cost`, and how many of them at once. */
-export const crowd = (n) => Math.min(12, 3 + n * 0.6);
+export const crowd = (n) => Math.min(13, 4 + n * 0.6);
 export const AT_ONCE = 5;
 /** Out of the floor in so many seconds, and what the guardian calls: at these shares of its health, so many. */
 export const RISE = 0.9, CALLS = { at: [0.66, 0.33], come: [2, 2, 3, 3] };
@@ -30,11 +30,11 @@ export const GUARDIAN_HP = { hollow_captain: 150, sunback: 150, nightback: 160, 
 
 /** What is different about a floor. The first has nothing, the rest one each. */
 export const TWISTS = [
-  { id: 'gloom', name: 'The lamps are nearly out', text: 'You see half as far.' },
-  { id: 'swarm', name: 'A crowd of them', text: 'Twice as many, and half as strong.' },
-  { id: 'archers', name: 'Bows in the dark', text: 'Half of them shoot.' },
-  { id: 'glass', name: 'Thin armour', text: 'Your blows and theirs land half as hard again.' },
-  { id: 'quick', name: 'Light feet', text: 'They run faster, and so do you.' },
+  { id: 'gloom', text: 'The lamps are nearly out: you see half as far.' },
+  { id: 'swarm', text: 'A crowd is here: twice as many, and half as strong.' },
+  { id: 'archers', text: 'Bows in the dark: half of them shoot.' },
+  { id: 'glass', text: 'Thin armour: your blows and theirs do half as much again.' },
+  { id: 'quick', text: 'Light feet: they run faster, and so do you.' },
 ];
 export const TWISTS_BY_ID = new Map(TWISTS.map((t) => [t.id, t]));
 

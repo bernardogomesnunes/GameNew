@@ -509,7 +509,7 @@ export function focusGuardian(p, result) {
 /** A bandit beaten, by a blow or an arrow: experience, what they had, and saying so. */
 export function banditFell(p, res) {
   if (p.practice) return void this.ui.toast({ kind: 'xp', title: `${p.name} is out` });
-  if (this.floorFell?.(p)) return; // END-3
+  if (this.floorFell?.(p, res)) return; // END-3
   this.personKilled(p);
   const gained = this.duilt?.collect(res.drops) ?? {};
   const got = Object.entries(gained).map(([id, n]) => `+${n} ${itemName(id).toLowerCase()}`).join(', ');

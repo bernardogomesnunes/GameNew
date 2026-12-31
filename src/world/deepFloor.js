@@ -14,7 +14,7 @@ export const PITCH = 18, WIDE = 56, LONG = 88, PIT = 5;
 const HALL = 12, HALL_TALL = 13, HALL_Z = 15;
 const colX = (c) => 10 + c * PITCH, rowZ = (r) => LONG - 10 - r * PITCH;
 
-const AIR = 0, WATER = 11, LAVA = 45, WAY_OUT = 253, LICHEN = 668, CAMPFIRE = 228, CHEST = 148, URN = 181, VASE = 180, FIREFLY = 190, FENCE = 289,
+const AIR = 0, WATER = 11, LAVA = 45, WAY_OUT = 253, LICHEN = 668, CAMPFIRE = 228, CHANDELIER = 85, CHEST = 148, URN = 181, VASE = 180, FIREFLY = 190, FENCE = 289,
   STONE_BRICK = 329, DARK_BRICK = 157, DARK_STONE = 156, GOLD_TRIM = 159, DARK_PILLAR = 167, MARBLE_PILLAR = 166, STONE_PILLAR = 165, MARBLE = 17, GREY = 238, STONE = 3, COBBLE = 8, MOSS = 22,
   DARK_PLANKS = 288, DARK_LOG = 43, BOOKCASE = 657, CALCADA = 210, OBSIDIAN = 14, AMETHYST = 18, RED_RUG = 35, TURQUOISE = 236, SUNSTONE = 191, GRAVEL = 23, VINES = 509;
 /** The bars that shut a doorway. */
@@ -174,6 +174,7 @@ export function makeFloor({ seed, n, look = lookOf(n).id }) {
     }
   }
   lamps(hall); corners(hall);
+  put(hall.x, hall.tall, hall.z, CHANDELIER);
   // Four posts in the hall: what charges into one is stunned.
   hall.posts = [];
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) {

@@ -21,6 +21,9 @@ import { lateFile, lateNow, offerReload } from './lateFiles.js';
 const AWAY = 30000, HIGH = 40, APART = 96, PLACES = 40;
 /** The well, from the middle of the library (world/library.js): its ballroom's floor. */
 const WELL = { x: 0, y: 2, z: 11 };
+/** The lights of the hall: one high in the middle, and one at each post. */
+const HALL_LIGHTS = [[-6, -6], [6, -6], [-6, 6], [6, 6]];
+const GLOW = { color: 0xd8f4ff, intensity: 9, distance: 34, decay: 1, y: 0 }, LAMP = { color: 0x8ff0da, intensity: 4, distance: 14, decay: 1, y: 0 };
 const NEAR_WELL = 60, REACH = 4.6, LOOK_S = 0.5;
 const TELL = {
   spikes: ['Spikes', 'The holes glow red before the spikes come up. Cross while they are down.'],
@@ -169,6 +172,8 @@ export async function enterFloor() {
     const at = abs(plan.entry);
     this.player.teleport(at.x, at.y, at.z);
     this.player.yaw = 0; this.player.pitch = 0;
+    // The hall is lit from its roof, so you see the marks on its floor.
+    for (const [i, [x, z]] of [[0, 0], ...HALL_LIGHTS].entries()) w.lights?.set(`floor:${i}`, { x: site.x + plan.hall.x + x, y: site.y + (i ? 4 : 9), z: site.z + plan.hall.z + z, light: i ? LAMP : GLOW });
     drawFloor(this, site, files);
     this.editedAt = Date.now();
     return true;
@@ -176,8 +181,7 @@ export async function enterFloor() {
   const f = this.floors;
   if (!f) return;
   const twist = TWISTS_BY_ID.get(f.plan.twist);
-  toast(this, 'story', `Floor ${f.n}`, lookOf(f.n).name);
-  if (twist) toast(this, 'challenge', twist.name, twist.text, 8000);
+  toast(this, 'story', `Floor ${f.n}`, twist ? `${lookOf(f.n).name}. ${twist.text}` : lookOf(f.n).name, 7000);
 }
 
 /** All of it drawn before you see it, as the god's cube is. */
@@ -197,7 +201,7 @@ function drawFloor(game, site, { WIDE, LONG }) {
 /** One of them, up out of the floor. */
 export function floorFoe(kind, at, { rising = 0, ...extra }) {
   const w = this.wanderers, f = this.floors, spec = WANDERERS[kind], y = at.y;
-  const p = w.person(kind, at.x, y, at.z, { landmark: f.lm, home: { x: at.x, z: at.z }, angry: true, noticed: true, name: spec.noun, ...extra });
+  const p = w.person(kind, at.x, y, at.z, { landmark: f.lm, home: { x: at.x, z: at.z }, angry: true, noticed: true, name: spec.called, ...extra });
   const you = this.player.position;
   p.facing = Math.atan2(you.x - at.x, you.z - at.z);
   if (rising > 0) {
@@ -232,7 +236,7 @@ export function floorGuardian(kind, at, { hp, fierce, pace }) {
     on: (what, data) => (what === 'angry' ? this.floorDid('angry', data) : this.godDid(what, data)),
     call: (come, most) => f.run.call(come, inside(this), most),
   });
-  const p = w.person(kind, at.x, at.y, at.z, { landmark: f.lm, home: { x: at.x, z: at.z }, angry: true, name: WANDERERS.keeper.noun, facing: 0, fight, size: fight.size });
+  const p = w.person(kind, at.x, at.y, at.z, { landmark: f.lm, home: { x: at.x, z: at.z }, angry: true, name: WANDERERS.keeper.called, facing: 0, fight, size: fight.size });
   p.hp = p.most = hp;
   w.list.push(p);
   this.godView = new GodView(this.scene);
@@ -252,9 +256,10 @@ function inside(game) {
 }
 
 /** One of them is down, by your blow or arrow. True when nothing more is to be said about it. */
-export function floorFell(p) {
+export function floorFell(p, res) {
   if (p.landmark?.kind !== 'floor') return false;
   this.personKilled(p);
+  this.duilt.collect(res?.drops ?? {});
   this.floorView?.burst(p.x, p.y + 0.8, p.z, 10, { hex: 0x5fe0c4, shine: true, up: 5, size: 0.16 });
   if (this.duilt.depths.mends()) this.duilt.health.heal(1);
   return true;
@@ -385,6 +390,7 @@ export function dropFloor() {
   if (!f) return;
   if (this.wanderers) { this.wanderers.list = this.wanderers.list.filter((p) => p.landmark?.kind !== 'floor'); if (this.wanderers.arrows) this.wanderers.arrows.length = 0; }
   if (this.mobs) this.mobs.list = this.mobs.list.filter((m) => m.lair !== 'floor');
+  for (let i = 0; i <= HALL_LIGHTS.length; i++) this.world?.lights?.delete(`floor:${i}`);
 }
 
 /** A world saved down there opens where you went in. */
@@ -422,7 +428,7 @@ export function tickFloors(dt, playing) {
   if (!g || f.won || g.dead || g.dying > 0) return void this.floorBar?.hide();
   f.tip += dt;
   const kind = plan.guardian, beast = MOBS_BY_ID.has(kind), open = beast ? g.mood === 'stun' : f.keep ? f.keep.fight.mood === 'stun' && g.open > 1 : g.stunned > 0;
-  this.floorBar?.show(beast ? MOBS_BY_ID.get(kind).name : WANDERERS[kind].noun, g.hp / (g.most ?? GUARDIAN_HP[kind]), open ? (beast ? OPEN_BEAST : OPEN) : f.tip < 12 ? HINT[kind] : '', open ? 'open' : '');
+  this.floorBar?.show(beast ? MOBS_BY_ID.get(kind).name : WANDERERS[kind].called, g.hp / (g.most ?? GUARDIAN_HP[kind]), open ? (beast ? OPEN_BEAST : OPEN) : f.tip < 12 ? HINT[kind] : '', open ? 'open' : '');
 }
 
 /** How much of the usual you see: half where the lamps are nearly out. */

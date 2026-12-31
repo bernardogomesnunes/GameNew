@@ -6,10 +6,10 @@ import { stoneTile } from './GodView.js';
  * END-3: what moves on a floor under the library and is no block: the spikes,
  * the cracks in a tile about to fall, the light of the stones you follow, the
  * dust where somebody comes up. And the well in the library that leads down.
- * One mesh of solid pieces and one of light, a box each.
+ * One mesh of stone pieces, one of steel and one of light, a box each.
  */
-const SOLID = 900, FLAT = 700;
-const STEEL = [0x9aa6a8, 0x7d8a8d], TEAL = 0x5fe0c4, PALE = 0xb6ffe9, WARM = 0xffc04a, RED = 0xff5a3c, DUST = [0x8a8478, 0x6e685e, 0xa39c8e];
+const SOLID = 1800, FLAT = 1200;
+const STEEL = [[0.21, 0.4, 0x7f8c90], [0.14, 0.75, 0xb4c0c2], [0.065, 1.02, 0xf2f8f8]], TEAL = 0x5fe0c4, PALE = 0xb6ffe9, WARM = 0xffc04a, RED = 0xff5a3c, DUST = [0x8a8478, 0x6e685e, 0xa39c8e];
 /** The four points of a cell of spikes. */
 const POINTS = [[0.27, 0.27], [0.73, 0.3], [0.3, 0.73], [0.72, 0.72]];
 const CRACKS = [[0, 0, 1.5, 0.08, 0.5], [0.3, 0.35, 0.8, 0.07, -0.7], [-0.4, -0.2, 0.9, 0.07, 1.9], [0.1, -0.55, 0.7, 0.06, 0.2], [-0.35, 0.5, 0.8, 0.07, 1.2]];
@@ -21,8 +21,9 @@ class Boxes {
     const cube = new THREE.BoxGeometry(1, 1, 1);
     this.solid = new THREE.InstancedMesh(cube, new THREE.MeshLambertMaterial({ map: stoneTile() }), SOLID);
     this.flat = new THREE.InstancedMesh(cube.clone(), new THREE.MeshBasicMaterial({ toneMapped: false }), FLAT);
+    this.steel = new THREE.InstancedMesh(cube.clone(), new THREE.MeshLambertMaterial(), SOLID);
     this.c = new THREE.Color(); this.m = new THREE.Matrix4(); this.q = new THREE.Quaternion(); this.e = new THREE.Euler(); this.p = new THREE.Vector3(); this.s = new THREE.Vector3();
-    for (const [mesh, n] of [[this.solid, SOLID], [this.flat, FLAT]]) {
+    for (const [mesh, n] of [[this.solid, SOLID], [this.steel, SOLID], [this.flat, FLAT]]) {
       mesh.frustumCulled = false; mesh.count = 0; mesh.userData.max = n;
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       mesh.setColorAt(0, this.c.set(0xffffff));
@@ -39,12 +40,12 @@ class Boxes {
     mesh.count++;
   }
 
-  begin() { this.solid.count = 0; this.flat.count = 0; }
-  end() { for (const mesh of [this.solid, this.flat]) { mesh.visible = mesh.count > 0; if (mesh.count) { mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true; } } }
+  begin() { this.solid.count = 0; this.steel.count = 0; this.flat.count = 0; }
+  end() { for (const mesh of [this.solid, this.steel, this.flat]) { mesh.visible = mesh.count > 0; if (mesh.count) { mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true; } } }
 
   dispose() {
     this.scene.remove(this.group);
-    for (const mesh of [this.solid, this.flat]) { mesh.geometry.dispose(); mesh.material.map?.dispose(); mesh.material.dispose(); mesh.dispose(); }
+    for (const mesh of [this.solid, this.steel, this.flat]) { mesh.geometry.dispose(); mesh.material.map?.dispose(); mesh.material.dispose(); mesh.dispose(); }
   }
 }
 
@@ -97,10 +98,10 @@ export class FloorView extends Boxes {
         for (let i = 0; i < 4; i++) this.put(warn > 0.02 ? this.flat : this.solid, x + POINTS[i][0], top + 0.012, z + POINTS[i][1], 0.17, 0.02, 0.17, warn > 0.02 ? RED : 0x24282c, 0, 0, 0, warn > 0.02 ? 0.35 + warn * 0.65 : 1);
         continue;
       }
-      // Steel in two steps, the upper one thinner and lighter.
+      // Steel in three steps, each thinner and brighter than the one under it.
       for (let i = 0; i < 4; i++) {
-        this.put(this.solid, x + POINTS[i][0], top + out * 0.3, z + POINTS[i][1], 0.15, out * 0.6, 0.15, STEEL[1]);
-        this.put(this.solid, x + POINTS[i][0], top + out * 0.78, z + POINTS[i][1], 0.075, out * 0.5, 0.075, STEEL[0], 0, 0, 0, 1.25);
+        let low = 0;
+        for (const [wide, high, hex] of STEEL) { this.put(this.steel, x + POINTS[i][0], top + (out * (low + high)) / 2, z + POINTS[i][1], wide, out * (high - low), wide, hex); low = high; }
       }
     }
   }

@@ -160,7 +160,7 @@ export function beastDid(m, what) {
   if (what === 'roar') {
     this.sound?.roar?.(at); push(0.12);
     this.lairBar?.hide();
-    if (!this.toldBeast) { this.toldBeast = true; this.ui?.toast({ kind: 'challenge', title: `The ${MOBS_BY_ID.get(m.type).name} is awake`, body: 'Its hide stops most of a blow. Step aside when it charges, so it runs into the rock. Then hit it.', duration: 9000 }); }
+    if (!this.toldBeast && m.lair !== 'floor') { this.toldBeast = true; this.ui?.toast({ kind: 'challenge', title: `The ${MOBS_BY_ID.get(m.type).name} is awake`, body: 'Its hide stops most of a blow. Step aside when it charges, so it runs into the rock. Then hit it.', duration: 9000 }); }
   } else if (what === 'swipe' || what === 'miss') { this.lairView?.swiped(); this.sound?.swing?.(at); }
   else if (what === 'charge') this.sound?.gallop?.(at);
   else if (what === 'crash') { this.fightView?.slam({ x: ahead.x, y: ahead.y, z: ahead.z }, 2.6); this.sound?.slam?.(); this.sound?.rumble?.(); push(0.14); }
