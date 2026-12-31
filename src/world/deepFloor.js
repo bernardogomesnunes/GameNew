@@ -191,7 +191,7 @@ export function makeFloor({ seed, n, look = lookOf(n).id }) {
   put(last.x + 2, 1, last.z, CAMPFIRE);
   const chests = extra.map((q) => {
     const d = SIDES[q.doors[0].side], x = q.x - d[0] * 2, z = q.z - d[1] * 2;
-    const facing = { n: 2, e: 3, s: 0, w: 1 }[q.doors[0].side];
+    const facing = { n: 0, e: 1, s: 2, w: 3 }[q.doors[0].side]; // its latch towards the door
     put(x, 1, z, CHEST + facing);
     for (const s of [-1, 1]) put(x + (d[0] ? 0 : s), 1, z + (d[0] ? s : 0), FIREFLY);
     return { x, y: 1, z, room: q };

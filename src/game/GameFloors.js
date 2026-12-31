@@ -417,6 +417,8 @@ export function tickFloors(dt, playing) {
   if (playing && d?.depths.owed && d.inventory.roomFor(d.depths.owed, 1) > 0) { d.collect({ [d.depths.owed]: 1 }); d.depths.owed = null; }
   if (!f || !d) return;
   const { run, site, plan } = f, you = inside(this);
+  // Taken away by some other road (the map of a creative world, for one): the floor is over.
+  if (Math.hypot(this.player.position.x - site.x, this.player.position.z - site.z) > 400) { this.dropFloor(); d.depths.back = null; this.deep = this.deepWant = 0; return; }
   if (playing) {
     run.tick(dt, you);
     if (this.floors !== f) return;

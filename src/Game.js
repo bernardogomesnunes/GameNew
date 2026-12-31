@@ -1077,6 +1077,8 @@ export class Game {
   enterFloor(...args) { return GameFloors.enterFloor.apply(this, args); }
   floorFoe(...args) { return GameFloors.floorFoe.apply(this, args); }
   floorGuardian(...args) { return GameFloors.floorGuardian.apply(this, args); }
+  /** Where the map puts you: on a floor under the library, where you went down (END-3). */
+  mapPlace() { return (this.floors && this.duilt?.depths.back) || this.player.position; }
   floorChunk(...args) { return GameFloors.floorChunk.apply(this, args); }
   floorFell(...args) { return GameFloors.floorFell.apply(this, args); }
   floorHurts(...args) { return GameFloors.floorHurts.apply(this, args); }
@@ -1981,7 +1983,7 @@ export class Game {
       const r = s.reach ?? reach;
       const c0x = Math.floor((s.x - r) / CHUNK_SIZE), c1x = Math.floor((s.x + r) / CHUNK_SIZE);
       const c0z = Math.floor((s.z - r) / CHUNK_SIZE), c1z = Math.floor((s.z + r) / CHUNK_SIZE);
-      for (let cx = c0x; cx <= c1x; cx++) for (let cz = c0z; cz <= c1z; cz++) keys.add(`${cx},${cz}`);
+      for (let cx = c0x; cx <= c1x; cx++) for (let cz = c0z; cz <= c1z; cz++) if (this.floorChunk(cx, cz)) keys.add(`${cx},${cz}`);
     }
     let done = 0;
     for (const key of keys) {
@@ -4223,7 +4225,8 @@ export class Game {
    */
   lookForPlaces(dt) {
     this.placeClock = (this.placeClock ?? 0) + dt;
-    if (this.placeClock < 1 || !this.duilt || !this.world.gen) return;
+    // The god's cube and the floors under the library stand far out: what is over them is no find of yours.
+    if (this.placeClock < 1 || !this.duilt || !this.world.gen || this.cube || this.floors) return;
     this.placeClock = 0;
     const { x, z } = this.player.position;
     const wood = this.world.gen.shaped?.natural ? woodRound(this.world.gen.shaped, Math.floor(x), Math.floor(z)) : null;
