@@ -13,8 +13,9 @@ Colours are the game's palette (src/ui/styles.css). Pixels in a GLOW colour
 glow: they go into an emission map as well as the colour map. Teal and gold
 are the world's own magic; red is the Stone Kingdom's, violet the stone god's.
 """
-import bpy, json, math, os, struct
+import bpy, json, math, os
 from mathutils import Euler, Vector
+from pack import pack
 
 C = dict(
     ink='#2b1d12', paper='#f4e7c5', paper2='#e6d2a2', paper3='#d6bd85',
@@ -293,44 +294,8 @@ def clear_scene():
             coll.remove(item)
 
 
-def pack_glb(path):
-    """Normals and texture coordinates in 4 bytes each instead of 12 and 8 (KHR_mesh_quantization)."""
-    raw = open(path, 'rb').read()
-    n = struct.unpack_from('<I', raw, 12)[0]
-    doc, blob = json.loads(raw[20:20 + n]), raw[28 + n:]
-    views, out = doc['bufferViews'], [None] * len(doc['bufferViews'])
-    for mesh in doc['meshes']:
-        for prim in mesh['primitives']:
-            for key, size, code, kind, top in (('NORMAL', 3, 'b', 5120, 127), ('TEXCOORD_0', 2, 'H', 5123, 65535)):
-                acc = doc['accessors'][prim['attributes'][key]]
-                view = views[acc['bufferView']]
-                v = struct.unpack_from(f"<{acc['count'] * size}f", blob, view.get('byteOffset', 0))
-                low = -top if code == 'b' else 0
-                v = [max(low, min(top, round(c * top))) for c in v]
-                if code == 'b':
-                    v = [c for i in range(0, len(v), 3) for c in (*v[i:i + 3], 0)]
-                out[acc['bufferView']] = struct.pack(f'<{len(v)}{code}', *v)
-                acc.update(componentType=kind, normalized=True)
-                acc.pop('min', None); acc.pop('max', None)
-                if code == 'b':
-                    view['byteStride'] = 4
-    data = b''
-    for i, view in enumerate(views):
-        part = out[i] if out[i] is not None else blob[view.get('byteOffset', 0):view.get('byteOffset', 0) + view['byteLength']]
-        view.update(byteOffset=len(data), byteLength=len(part))
-        data += part + b'\0' * (-len(part) % 4)
-    doc['buffers'][0]['byteLength'] = len(data)
-    for k in ('extensionsUsed', 'extensionsRequired'):
-        doc[k] = sorted({*doc.get(k, []), 'KHR_mesh_quantization'})
-    text = json.dumps(doc, separators=(',', ':')).encode()
-    text += b' ' * (-len(text) % 4)
-    with open(path, 'wb') as f:
-        f.write(struct.pack('<III', 0x46546c67, 2, 28 + len(text) + len(data)))
-        f.write(struct.pack('<II', len(text), 0x4e4f534a) + text + struct.pack('<II', len(data), 0x004e4942) + data)
-
-
 def export_each(models, out_dir):
-    """One .glb per model, with its walk cycle."""
+    """One .glb per model, packed small (pack.py)."""
     stats = {}
     for model in models:
         clear_scene()
@@ -341,8 +306,7 @@ def export_each(models, out_dir):
         path = os.path.join(out_dir, f"{model['id']}.glb")
         bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', export_animations=True,
                                   export_animation_mode='ACTIVE_ACTIONS', export_apply=False, export_yup=True)
-        if model.get('join'):
-            pack_glb(path)
+        pack(path)
         stats[model['id']] = dict(cubes=info['cubes'], triangles=info['triangles'], atlas=info['atlas'],
                                   kb=round(os.path.getsize(path) / 1024, 1))
     return stats

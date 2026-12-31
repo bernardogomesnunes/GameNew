@@ -6,7 +6,7 @@
    128,
    64
   ],
-  "kb": 42.8,
+  "kb": 25.2,
   "name": "Cow",
   "group": "animals"
  },
@@ -17,7 +17,7 @@
    128,
    32
   ],
-  "kb": 41.6,
+  "kb": 24.6,
   "name": "Deer",
   "group": "animals"
  },
@@ -28,7 +28,7 @@
    128,
    16
   ],
-  "kb": 30.3,
+  "kb": 19.3,
   "name": "Rabbit",
   "group": "animals"
  },
@@ -39,7 +39,7 @@
    128,
    32
   ],
-  "kb": 34.6,
+  "kb": 21.1,
   "name": "Boar",
   "group": "animals"
  },
@@ -50,7 +50,7 @@
    128,
    32
   ],
-  "kb": 34.4,
+  "kb": 21.5,
   "name": "Goat",
   "group": "animals"
  },
@@ -61,7 +61,7 @@
    128,
    32
   ],
-  "kb": 33.5,
+  "kb": 21.7,
   "name": "Sheep",
   "group": "animals"
  },
@@ -72,7 +72,7 @@
    128,
    32
   ],
-  "kb": 31.1,
+  "kb": 19.7,
   "name": "Pig",
   "group": "animals"
  },
@@ -83,7 +83,7 @@
    128,
    16
   ],
-  "kb": 29.1,
+  "kb": 18.7,
   "name": "Chicken",
   "group": "animals"
  },
@@ -94,7 +94,7 @@
    128,
    64
   ],
-  "kb": 33.7,
+  "kb": 21.6,
   "name": "Horse",
   "group": "animals"
  },
@@ -105,7 +105,7 @@
    128,
    128
   ],
-  "kb": 53.4,
+  "kb": 29.7,
   "name": "Raptor",
   "group": "animals"
  },
@@ -116,7 +116,7 @@
    256,
    256
   ],
-  "kb": 82.9,
+  "kb": 41.8,
   "name": "Triceratops",
   "group": "animals"
  },
@@ -127,7 +127,7 @@
    512,
    256
   ],
-  "kb": 104.6,
+  "kb": 55.4,
   "name": "Long-neck",
   "group": "animals"
  },
@@ -138,7 +138,7 @@
    256,
    128
   ],
-  "kb": 80.3,
+  "kb": 41.1,
   "name": "Basilisk",
   "group": "animals"
  },
@@ -149,7 +149,7 @@
    128,
    64
   ],
-  "kb": 49.8,
+  "kb": 28.5,
   "name": "Moon Cow",
   "group": "creatures"
  },
@@ -160,7 +160,7 @@
    128,
    64
   ],
-  "kb": 46.7,
+  "kb": 26.7,
   "name": "Aurelion, the white stag",
   "group": "creatures"
  },
@@ -171,7 +171,7 @@
    128,
    64
   ],
-  "kb": 43.4,
+  "kb": 26.1,
   "name": "Umbra, the black beast",
   "group": "creatures"
  },
@@ -182,7 +182,7 @@
    128,
    128
   ],
-  "kb": 47.6,
+  "kb": 26.3,
   "name": "The Warlord's beast",
   "group": "creatures"
  },
@@ -193,95 +193,95 @@
    128,
    32
   ],
-  "kb": 39.7,
+  "kb": 19.1,
   "name": "Settler",
   "group": "people"
  },
  "soldier": {
-  "cubes": 10,
-  "triangles": 114,
+  "cubes": 54,
+  "triangles": 566,
   "atlas": [
-   128,
-   32
+   256,
+   64
   ],
-  "kb": 21.0,
+  "kb": 35.9,
   "name": "Soldier",
   "group": "people"
  },
  "archer": {
-  "cubes": 15,
-  "triangles": 164,
+  "cubes": 59,
+  "triangles": 636,
   "atlas": [
-   128,
-   32
+   256,
+   128
   ],
-  "kb": 27.4,
+  "kb": 38.9,
   "name": "Archer",
   "group": "people"
  },
  "footman": {
-  "cubes": 11,
-  "triangles": 122,
+  "cubes": 51,
+  "triangles": 538,
   "atlas": [
    128,
-   32
+   128
   ],
-  "kb": 22.1,
+  "kb": 34.4,
   "name": "Footman",
   "group": "people"
  },
  "swordsman": {
-  "cubes": 12,
-  "triangles": 136,
+  "cubes": 58,
+  "triangles": 608,
   "atlas": [
-   128,
-   32
+   256,
+   64
   ],
-  "kb": 23.7,
+  "kb": 37.9,
   "name": "Swordsman",
   "group": "people"
  },
  "bowman": {
-  "cubes": 15,
-  "triangles": 164,
+  "cubes": 59,
+  "triangles": 636,
   "atlas": [
-   128,
-   32
+   256,
+   128
   ],
-  "kb": 27.4,
+  "kb": 39.0,
   "name": "Bowman",
   "group": "people"
  },
  "crew": {
-  "cubes": 9,
-  "triangles": 100,
+  "cubes": 43,
+  "triangles": 448,
   "atlas": [
    128,
-   32
+   128
   ],
-  "kb": 19.2,
+  "kb": 30.0,
   "name": "Siege crew",
   "group": "people"
  },
  "hermit": {
-  "cubes": 11,
-  "triangles": 120,
+  "cubes": 56,
+  "triangles": 592,
   "atlas": [
-   128,
-   64
+   256,
+   128
   ],
-  "kb": 22.6,
+  "kb": 37.0,
   "name": "Hermit",
   "group": "people"
  },
  "messenger": {
-  "cubes": 10,
-  "triangles": 108,
+  "cubes": 47,
+  "triangles": 494,
   "atlas": [
    128,
-   32
+   128
   ],
-  "kb": 20.7,
+  "kb": 32.4,
   "name": "Messenger",
   "group": "people"
  },
@@ -292,18 +292,18 @@
    128,
    64
   ],
-  "kb": 32.6,
+  "kb": 16.6,
   "name": "Explorer",
   "group": "people"
  },
  "bandit": {
-  "cubes": 13,
-  "triangles": 142,
+  "cubes": 52,
+  "triangles": 548,
   "atlas": [
-   128,
-   32
+   256,
+   64
   ],
-  "kb": 24.6,
+  "kb": 34.9,
   "name": "Bandit",
   "group": "people"
  },
@@ -314,216 +314,216 @@
    128,
    32
   ],
-  "kb": 38.5,
+  "kb": 18.8,
   "name": "Citizen",
   "group": "people"
  },
  "merchant": {
-  "cubes": 11,
-  "triangles": 118,
+  "cubes": 60,
+  "triangles": 618,
   "atlas": [
-   128,
-   32
+   256,
+   64
   ],
-  "kb": 22.0,
+  "kb": 38.8,
   "name": "Merchant",
   "group": "people"
  },
  "trader": {
-  "cubes": 12,
-  "triangles": 134,
+  "cubes": 42,
+  "triangles": 446,
   "atlas": [
    128,
-   32
+   128
   ],
-  "kb": 23.4,
+  "kb": 29.7,
   "name": "Goblin trader",
   "group": "people"
  },
  "tribe": {
-  "cubes": 15,
-  "triangles": 164,
+  "cubes": 66,
+  "triangles": 720,
   "atlas": [
-   128,
-   32
+   256,
+   128
   ],
-  "kb": 27.4,
+  "kb": 43.0,
   "name": "Tree person",
   "group": "people"
  },
  "city_guard": {
-  "cubes": 9,
-  "triangles": 100,
+  "cubes": 53,
+  "triangles": 550,
   "atlas": [
-   128,
-   64
+   256,
+   128
   ],
-  "kb": 20.0,
+  "kb": 35.3,
   "name": "City guard",
   "group": "people"
  },
  "rival_soldier": {
-  "cubes": 9,
-  "triangles": 102,
+  "cubes": 50,
+  "triangles": 524,
   "atlas": [
-   128,
-   32
+   256,
+   64
   ],
-  "kb": 19.6,
+  "kb": 34.0,
   "name": "Rival soldier",
   "group": "people"
  },
  "rival_guard": {
-  "cubes": 9,
-  "triangles": 100,
+  "cubes": 53,
+  "triangles": 550,
   "atlas": [
-   128,
-   64
+   256,
+   128
   ],
-  "kb": 20.0,
+  "kb": 35.4,
   "name": "Rival guard",
   "group": "people"
  },
  "futurian": {
-  "cubes": 6,
-  "triangles": 70,
+  "cubes": 57,
+  "triangles": 582,
   "atlas": [
-   128,
-   32
+   256,
+   64
   ],
-  "kb": 15.4,
+  "kb": 36.2,
   "name": "Futurian",
   "group": "people"
  },
  "guard": {
-  "cubes": 9,
-  "triangles": 100,
+  "cubes": 60,
+  "triangles": 618,
   "atlas": [
-   128,
-   64
+   256,
+   128
   ],
-  "kb": 19.8,
+  "kb": 38.1,
   "name": "Stone guard",
   "group": "people"
  },
  "warrior": {
-  "cubes": 9,
-  "triangles": 102,
+  "cubes": 64,
+  "triangles": 674,
   "atlas": [
-   128,
-   32
+   256,
+   64
   ],
-  "kb": 19.4,
+  "kb": 40.6,
   "name": "Stone warrior",
   "group": "people"
  },
  "stone_archer": {
-  "cubes": 15,
-  "triangles": 164,
+  "cubes": 59,
+  "triangles": 636,
   "atlas": [
-   128,
-   32
+   256,
+   128
   ],
-  "kb": 27.6,
+  "kb": 39.0,
   "name": "Stone archer",
   "group": "people"
  },
  "king": {
-  "cubes": 18,
-  "triangles": 194,
+  "cubes": 84,
+  "triangles": 852,
   "atlas": [
-   128,
-   64
+   256,
+   128
   ],
-  "kb": 31.6,
+  "kb": 49.2,
   "name": "Stone King",
   "group": "people"
  },
  "warlord": {
-  "cubes": 12,
-  "triangles": 136,
+  "cubes": 77,
+  "triangles": 808,
   "atlas": [
-   128,
-   64
+   256,
+   128
   ],
-  "kb": 24.4,
+  "kb": 47.4,
   "name": "Vorhak the Warlord",
   "group": "people"
  },
  "sky_guard": {
-  "cubes": 11,
-  "triangles": 120,
+  "cubes": 68,
+  "triangles": 702,
   "atlas": [
-   128,
-   64
+   256,
+   128
   ],
-  "kb": 22.6,
+  "kb": 42.3,
   "name": "Sky guard",
   "group": "people"
  },
  "royal_guard": {
-  "cubes": 12,
-  "triangles": 132,
+  "cubes": 62,
+  "triangles": 630,
   "atlas": [
-   128,
-   64
+   256,
+   128
   ],
-  "kb": 24.3,
+  "kb": 39.0,
   "name": "Royal guard",
   "group": "people"
  },
  "sky_king": {
-  "cubes": 18,
-  "triangles": 194,
+  "cubes": 76,
+  "triangles": 776,
   "atlas": [
-   128,
-   64
+   256,
+   128
   ],
-  "kb": 31.9,
+  "kb": 45.6,
   "name": "Sky King",
   "group": "people"
  },
  "seraph": {
-  "cubes": 15,
-  "triangles": 168,
+  "cubes": 85,
+  "triangles": 922,
   "atlas": [
-   128,
-   64
+   256,
+   128
   ],
-  "kb": 30.3,
+  "kb": 54.4,
   "name": "Seraph",
   "group": "people"
  },
  "white_god": {
-  "cubes": 17,
-  "triangles": 182,
+  "cubes": 155,
+  "triangles": 1790,
   "atlas": [
-   128,
-   64
+   512,
+   256
   ],
-  "kb": 30.9,
-  "name": "The white god",
+  "kb": 96.9,
+  "name": "The sky god",
   "group": "people"
  },
  "dark_god": {
-  "cubes": 18,
-  "triangles": 194,
+  "cubes": 121,
+  "triangles": 1312,
   "atlas": [
-   128,
-   64
+   256,
+   256
   ],
-  "kb": 32.0,
-  "name": "The dark god",
+  "kb": 78.1,
+  "name": "The stone god",
   "group": "people"
  },
  "shade": {
-  "cubes": 12,
-  "triangles": 132,
+  "cubes": 63,
+  "triangles": 650,
   "atlas": [
-   128,
-   32
+   256,
+   64
   ],
-  "kb": 23.4,
+  "kb": 39.0,
   "name": "Shade",
   "group": "people"
  },
@@ -534,7 +534,7 @@
    128,
    64
   ],
-  "kb": 39.2,
+  "kb": 20.9,
   "name": "Sky Warrior",
   "group": "people"
  },
@@ -545,7 +545,7 @@
    128,
    128
   ],
-  "kb": 26.5,
+  "kb": 12.9,
   "name": "Horse cart",
   "group": "vehicles"
  },
@@ -556,7 +556,7 @@
    128,
    128
   ],
-  "kb": 21.5,
+  "kb": 10.9,
   "name": "Flying machine",
   "group": "vehicles"
  },
@@ -567,7 +567,7 @@
    128,
    256
   ],
-  "kb": 33.8,
+  "kb": 15.2,
   "name": "The Helix",
   "group": "vehicles"
  },
@@ -578,7 +578,7 @@
    512,
    256
   ],
-  "kb": 78.6,
+  "kb": 31.8,
   "name": "Steam engine",
   "group": "vehicles"
  },
@@ -589,7 +589,7 @@
    512,
    256
   ],
-  "kb": 70.2,
+  "kb": 28.1,
   "name": "Rail car",
   "group": "vehicles"
  },
@@ -600,7 +600,7 @@
    128,
    128
   ],
-  "kb": 17.3,
+  "kb": 7.7,
   "name": "Flying car",
   "group": "vehicles"
  },
@@ -611,7 +611,7 @@
    512,
    256
   ],
-  "kb": 25.4,
+  "kb": 9.3,
   "name": "Maglev tram",
   "group": "vehicles"
  },
@@ -622,7 +622,7 @@
    256,
    128
   ],
-  "kb": 34.8,
+  "kb": 18.5,
   "name": "Battering ram",
   "group": "vehicles"
  },
@@ -633,7 +633,7 @@
    128,
    128
   ],
-  "kb": 29.2,
+  "kb": 16.5,
   "name": "Siege catapult",
   "group": "vehicles"
  },
@@ -644,7 +644,7 @@
    128,
    32
   ],
-  "kb": 42.4,
+  "kb": 20.1,
   "name": "Settler 2",
   "group": "people"
  },
@@ -655,7 +655,7 @@
    128,
    32
   ],
-  "kb": 43.6,
+  "kb": 20.5,
   "name": "Settler 3",
   "group": "people"
  },
@@ -666,7 +666,7 @@
    128,
    32
   ],
-  "kb": 39.8,
+  "kb": 19.1,
   "name": "Settler 4",
   "group": "people"
  },
@@ -677,7 +677,7 @@
    128,
    32
   ],
-  "kb": 40.0,
+  "kb": 19.3,
   "name": "Settler 5",
   "group": "people"
  },
@@ -688,7 +688,7 @@
    128,
    32
   ],
-  "kb": 42.5,
+  "kb": 20.1,
   "name": "Settler 6",
   "group": "people"
  },
@@ -699,7 +699,7 @@
    128,
    32
   ],
-  "kb": 41.2,
+  "kb": 19.7,
   "name": "Citizen 2",
   "group": "people"
  },
@@ -710,7 +710,7 @@
    128,
    32
   ],
-  "kb": 40.0,
+  "kb": 19.3,
   "name": "Citizen 3",
   "group": "people"
  },
@@ -721,7 +721,7 @@
    128,
    32
   ],
-  "kb": 41.3,
+  "kb": 19.8,
   "name": "Citizen 4",
   "group": "people"
  },
@@ -732,7 +732,7 @@
    128,
    128
   ],
-  "kb": 17.3,
+  "kb": 7.7,
   "name": "Flying car 2",
   "group": "vehicles"
  },
@@ -743,7 +743,7 @@
    128,
    128
   ],
-  "kb": 17.3,
+  "kb": 7.7,
   "name": "Flying car 3",
   "group": "vehicles"
  },
@@ -754,7 +754,7 @@
    128,
    128
   ],
-  "kb": 17.3,
+  "kb": 7.7,
   "name": "Flying car 4",
   "group": "vehicles"
  },
@@ -765,7 +765,7 @@
    128,
    128
   ],
-  "kb": 17.3,
+  "kb": 7.7,
   "name": "Flying car 5",
   "group": "vehicles"
  },
@@ -776,7 +776,7 @@
    128,
    128
   ],
-  "kb": 17.3,
+  "kb": 7.7,
   "name": "Flying car 6",
   "group": "vehicles"
  },
@@ -787,7 +787,7 @@
    128,
    16
   ],
-  "kb": 16.5,
+  "kb": 8.0,
   "name": "Crucible hearth",
   "group": "machines"
  },
@@ -798,7 +798,7 @@
    128,
    16
   ],
-  "kb": 7.6,
+  "kb": 4.3,
   "name": "Crucible pot",
   "group": "machines"
  },
@@ -809,7 +809,7 @@
    128,
    16
   ],
-  "kb": 3.8,
+  "kb": 2.8,
   "name": "Plank",
   "group": "machines"
  },
@@ -820,18 +820,18 @@
    128,
    16
   ],
-  "kb": 4.7,
+  "kb": 3.2,
   "name": "Panel saw",
   "group": "machines"
  },
  "shield_guard": {
-  "cubes": 9,
-  "triangles": 100,
+  "cubes": 52,
+  "triangles": 540,
   "atlas": [
-   128,
-   64
+   256,
+   128
   ],
-  "kb": 20.0,
+  "kb": 35.0,
   "name": "Spear guard",
   "group": "people"
  },
@@ -842,7 +842,7 @@
    512,
    512
   ],
-  "kb": 304.2,
+  "kb": 116.0,
   "name": "Elder Dragon",
   "group": "dragons"
  },
@@ -853,7 +853,7 @@
    256,
    256
   ],
-  "kb": 188.0,
+  "kb": 77.2,
   "name": "Fire Drake",
   "group": "dragons"
  },
@@ -864,7 +864,7 @@
    256,
    128
   ],
-  "kb": 162.5,
+  "kb": 66.6,
   "name": "Frost Wyvern",
   "group": "dragons"
  },
@@ -875,7 +875,7 @@
    256,
    128
   ],
-  "kb": 184.8,
+  "kb": 76.9,
   "name": "Storm Dragon",
   "group": "dragons"
  },
@@ -886,7 +886,7 @@
    128,
    128
   ],
-  "kb": 50.0,
+  "kb": 42.8,
   "name": "Goblin miner",
   "group": "people"
  },
@@ -897,7 +897,7 @@
    128,
    128
   ],
-  "kb": 49.7,
+  "kb": 42.7,
   "name": "Goblin miner 2",
   "group": "people"
  },
@@ -908,7 +908,7 @@
    128,
    128
   ],
-  "kb": 59.1,
+  "kb": 51.1,
   "name": "Goblin miner 3",
   "group": "people"
  },
@@ -919,7 +919,7 @@
    128,
    128
   ],
-  "kb": 51.9,
+  "kb": 44.6,
   "name": "Goblin keeper",
   "group": "people"
  },
@@ -930,7 +930,7 @@
    128,
    128
   ],
-  "kb": 52.9,
+  "kb": 45.0,
   "name": "Goblin guard",
   "group": "people"
  },
@@ -941,30 +941,85 @@
    128,
    128
   ],
-  "kb": 63.1,
+  "kb": 55.2,
   "name": "Goblin chief",
   "group": "people"
  },
  "straw_fighter": {
-  "cubes": 12,
-  "triangles": 134,
+  "cubes": 49,
+  "triangles": 508,
   "atlas": [
-   128,
-   32
+   256,
+   64
   ],
-  "kb": 24.2,
+  "kb": 33.6,
   "name": "Straw fighter",
   "group": "people"
  },
  "straw_archer": {
-  "cubes": 17,
-  "triangles": 186,
+  "cubes": 57,
+  "triangles": 598,
   "atlas": [
-   128,
-   32
+   256,
+   128
   ],
-  "kb": 30.8,
+  "kb": 37.8,
   "name": "Straw archer",
+  "group": "people"
+ },
+ "wizard": {
+  "cubes": 72,
+  "triangles": 768,
+  "atlas": [
+   256,
+   128
+  ],
+  "kb": 45.5,
+  "name": "Wizard",
+  "group": "people"
+ },
+ "mossfolk": {
+  "cubes": 61,
+  "triangles": 644,
+  "atlas": [
+   256,
+   64
+  ],
+  "kb": 39.4,
+  "name": "Mossfolk",
+  "group": "people"
+ },
+ "caravaner": {
+  "cubes": 50,
+  "triangles": 524,
+  "atlas": [
+   256,
+   64
+  ],
+  "kb": 33.7,
+  "name": "Caravaner",
+  "group": "people"
+ },
+ "moss_guard": {
+  "cubes": 74,
+  "triangles": 778,
+  "atlas": [
+   256,
+   128
+  ],
+  "kb": 46.1,
+  "name": "Mossfolk guard",
+  "group": "people"
+ },
+ "caravan_guard": {
+  "cubes": 60,
+  "triangles": 630,
+  "atlas": [
+   256,
+   128
+  ],
+  "kb": 39.5,
+  "name": "Caravan guard",
   "group": "people"
  }
 }
