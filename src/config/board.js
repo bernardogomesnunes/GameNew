@@ -21,17 +21,17 @@ export const STALE_DAYS = 3;
  * neither runs, so it wants a bow. `head` is the prize of the first time.
  */
 export const WANTED = [
-  { id: 'old_tusk', name: 'Old Tusk', like: 'boar', size: 2.1, tint: [0.62, 0.55, 0.55], hp: 110, run: 6.2, hunts: { aggro: 13, give: 34, damage: 4, reach: 2.6, every: 1.6 },
+  { id: 'old_tusk', name: 'Old Tusk', like: 'boar', size: 2.1, tint: [0.62, 0.55, 0.55], hp: 110, run: 6.2, hunts: { aggro: 13, give: 34, damage: 4, reach: 3.5, every: 1.6 },
     drops: { raw_meat: [5, 7], hide: [3, 4] }, coins: 12, ask: 'A boar the size of a cart has dug up two fields and a grave. It does not run from people. It runs at them.' },
-  { id: 'white_hart', name: 'The White Hart', like: 'deer', size: 1.5, tint: [2.1, 2.3, 2.6], hp: 34, run: 8, skittish: true,
+  { id: 'white_hart', name: 'The White Hart', like: 'deer', size: 1.5, tint: [1.75, 3, 5.4], hp: 34, run: 8, skittish: true,
     drops: { raw_meat: [3, 5], hide: [3, 4] }, coins: 12, ask: 'White as milk, and gone before you have said so. Bring a bow. Nobody has come near enough for a sword.' },
-  { id: 'thunderhorn', name: 'Thunderhorn', like: 'goat', size: 2.2, tint: [0.5, 0.52, 0.6], hp: 90, run: 6, charges: { damage: 5, reach: 2.7, every: 1.8, for: 14 },
+  { id: 'thunderhorn', name: 'Thunderhorn', like: 'goat', size: 1.9, tint: [0.5, 0.52, 0.6], hp: 90, run: 6, charges: { damage: 5, reach: 3.6, every: 1.8, for: 14 },
     drops: { raw_meat: [4, 6], hide: [2, 3] }, coins: 12, ask: 'He has knocked four shepherds off the same rock. He lets you come close. Then you strike him, and he remembers it.' },
-  { id: 'red_marta', name: 'Red Marta', like: 'cow', size: 1.6, tint: [1.15, 0.42, 0.34], hp: 130, run: 5.2, charges: { damage: 5, reach: 3, every: 1.9, for: 16 },
+  { id: 'red_marta', name: 'Red Marta', like: 'cow', size: 1.6, tint: [1.15, 0.42, 0.34], hp: 130, run: 5.2, charges: { damage: 5, reach: 3.7, every: 1.9, for: 16 },
     drops: { raw_meat: [6, 8], hide: [3, 5] }, coins: 13, ask: 'Somebody\'s cow, once. She walked through the barn wall and has not been milked since.' },
   { id: 'cabbage_thief', name: 'The Cabbage Thief', like: 'rabbit', size: 3.2, tint: [0.72, 0.62, 0.5], hp: 22, run: 8.2, skittish: true,
     drops: { raw_meat: [2, 3], hide: [2, 3] }, coins: 10, ask: 'Eleven cabbages in one night. We thought it was a man in a coat, until it hopped.' },
-  { id: 'general_cluck', name: 'General Cluck', like: 'chicken', size: 3.6, tint: [1, 0.72, 0.42], hp: 60, run: 6.4, hunts: { aggro: 11, give: 30, damage: 3, reach: 2, every: 1 },
+  { id: 'general_cluck', name: 'General Cluck', like: 'chicken', size: 3.6, tint: [1, 0.72, 0.42], hp: 60, run: 6.4, hunts: { aggro: 11, give: 30, damage: 3, reach: 2.8, every: 1 },
     drops: { raw_meat: [3, 4], feather: [6, 10] }, coins: 11, ask: 'Do not laugh. The last man who laughed is still picking feathers out of his hat.' },
 ];
 export const wantedBeast = (id) => WANTED.find((w) => w.id === id) ?? null;

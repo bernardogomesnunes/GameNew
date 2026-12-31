@@ -1,27 +1,38 @@
 import * as THREE from 'three';
 
-/** AGE-8: the prints of a wanted beast on the ground. Flat squares, four to a print, one draw for all. */
+/** AGE-8: the prints of a wanted beast on the ground. Pressed squares of dirt, four to a print, one draw for all. */
 const MOST = 160;
 const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), P = new THREE.Vector3(), S = new THREE.Vector3(), C = new THREE.Color();
-const OLD = new THREE.Color(0x3a2418), FRESH = new THREE.Color(0xe8a040);
+const OLD = new THREE.Color(0.45, 0.45, 0.45), FRESH = new THREE.Color(1.25, 1.2, 1.1);
+// The turned-up edge, the side in shadow, and the pressed floor, darkest last.
+const EDGE = new THREE.Color(0xc79a6a), FLOOR = new THREE.Color(0x5e3a22), DEEP = new THREE.Color(0x3f2616);
 
 function printShape() {
-  const pos = [], index = [];
-  // A heel and three toes, pointing at +z.
-  for (const [x0, z0, x1, z1] of [[-0.13, -0.2, 0.13, 0.04], [-0.17, 0.09, -0.07, 0.22], [-0.05, 0.12, 0.05, 0.27], [0.07, 0.09, 0.17, 0.22]]) {
+  const pos = [], colour = [], index = [];
+  const flat = (x0, z0, x1, z1, y, c) => {
     const n = pos.length / 3;
-    pos.push(x0, 0, z0, x1, 0, z0, x1, 0, z1, x0, 0, z1);
+    pos.push(x0, y, z0, x1, y, z0, x1, y, z1, x0, y, z1);
+    for (let i = 0; i < 4; i++) colour.push(c.r, c.g, c.b);
     index.push(n, n + 2, n + 1, n, n + 3, n + 2);
+  };
+  // A heel and three toes, pointing at +z.
+  for (const [x0, z0, x1, z1] of [[-0.14, -0.21, 0.14, 0.03], [-0.2, 0.09, -0.08, 0.21], [-0.06, 0.13, 0.06, 0.28], [0.08, 0.09, 0.2, 0.21]]) {
+    const e = 0.025;
+    flat(x0 - e, z0 - e, x1 + e, z1 + e, 0, EDGE);
+    flat(x0, z0, x1, z1, 0.004, FLOOR);
+    flat(x0, z0, x0 + (x1 - x0) * 0.45, z1, 0.008, DEEP);
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(colour, 3));
   g.setIndex(index);
   return g;
 }
 
 export class TracksView {
   constructor(scene) {
-    this.mesh = new THREE.InstancedMesh(printShape(), new THREE.MeshBasicMaterial({ polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), MOST);
+    this.mesh = new THREE.InstancedMesh(printShape(), new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), MOST);
     this.mesh.frustumCulled = false;
     this.mesh.count = 0;
     this.mesh.visible = false;

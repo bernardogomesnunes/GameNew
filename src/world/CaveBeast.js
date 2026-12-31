@@ -109,14 +109,14 @@ export function tickBeast(mobs, m, dt, player) {
     default: hunt(mobs, m, dt, player, spec, d, face);
   }
   mobs.move(m, dt);
-  giveGround(mobs, m, dt, player, spec, 4);
+  giveGround(mobs, m, dt, player, spec, 4, BEAST.apart);
 }
 
 /** It is long: nearer than `apart` its head would be where you are, so it steps back. */
-function giveGround(mobs, m, dt, player, spec, speed) {
+export function giveGround(mobs, m, dt, player, spec, speed, apart) {
   const dx = player.x - m.x, dz = player.z - m.z, d = Math.hypot(dx, dz);
-  if (d >= BEAST.apart || Math.abs((player.y ?? m.y) - m.y) > 2.6) return;
-  const s = Math.min(BEAST.apart - d, speed * dt), ux = d > 0.05 ? dx / d : Math.sin(m.facing), uz = d > 0.05 ? dz / d : Math.cos(m.facing);
+  if (d >= apart || Math.abs((player.y ?? m.y) - m.y) > 2.6) return;
+  const s = Math.min(apart - d, speed * dt), ux = d > 0.05 ? dx / d : Math.sin(m.facing), uz = d > 0.05 ? dz / d : Math.cos(m.facing);
   const x = m.x - ux * s, z = m.z - uz * s, y = mobs.groundAt(x, z, m.y, spec);
   if (y == null || y - m.y > 1.05) return;
   m.x = x; m.z = z; m.stride -= s;

@@ -100,7 +100,7 @@ export function tickTrail(dt, hunt, p) {
   const seen = [], put = (q, i, glow) => {
     if (Math.hypot(q.x - p.x, q.z - p.z) > TRAIL.see) return;
     const y = this.mobs?.surfaceAt(Math.floor(q.x), Math.floor(q.z));
-    if (y != null) seen.push({ x: q.x, y, z: q.z, turn: q.turn, side: i & 1 ? 1 : -1, size: Math.min(1.7, 0.8 + spec.body.w * 0.6), glow });
+    if (y != null) seen.push({ x: q.x, y, z: q.z, turn: q.turn, side: i & 1 ? 1 : -1, size: Math.min(1.3, 0.7 + spec.body.w * 0.35), glow });
   };
   on.fresh.forEach((q, i) => put(q, i, i / on.fresh.length));
   on.prints.forEach((q, i) => put(q, i, i >= at && i < at + 14 ? 1 - (i - at) / 16 : 0.12));
@@ -168,7 +168,7 @@ export function blowHerdHorn() {
   if (inPast(p.x, cx) || inFuture(p.x, cx)) return void this.ui.toast({ kind: 'xp', title: 'Nothing here knows that horn' });
   if (!d.sandbox && d.board.horn > 0) return void this.ui.toast({ kind: 'xp', title: 'They have just been', body: `The herds listen again in ${Math.ceil(d.board.horn / 60)} min.` });
   this.sound?.horn?.();
-  const from = this.mobs.list.length, cap = this.mobs.cap, own = mobsForBiome(BIOMES[this.world.biomeIndex(Math.floor(p.x), Math.floor(p.z))]?.id).filter((k) => !k.sky && !k.flies && !k.hunts);
+  const from = this.mobs.list.length, cap = this.mobs.cap, own = mobsForBiome(BIOMES[this.world.biomeIndex(Math.floor(p.x), Math.floor(p.z))]?.id).filter((k) => !k.sky && !k.flies && !k.hunts && k.leg > 0.2);
   const kinds = own.length ? own : [MOBS_BY_ID.get('deer'), MOBS_BY_ID.get('sheep')];
   this.mobs.cap = this.mobs.wild() + 6;
   let made = 0;
