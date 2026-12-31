@@ -12,7 +12,7 @@ import { ageOf } from '../src/config/ages.js';
 globalThis.window ??= { addEventListener() {}, removeEventListener() {} };
 let f = 0;
 const ok = (n, c) => { console.log((c ? 'PASS ' : 'FAIL ') + n); if (!c) f++; };
-const game = readFileSync(new URL('../src/Game.js', import.meta.url), 'utf8');
+const game = readFileSync(new URL('../src/Game.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/game/GameGod.js', import.meta.url), 'utf8');
 
 ok('Age 11 is Conquest, Age 12 the god', ageOf(11).name === 'Conquest' && ageOf(12).name === 'The God' && ageOf(12).final);
 ok('  Conquest: a city\'s treasure, another people, diamond armour, half the book',
