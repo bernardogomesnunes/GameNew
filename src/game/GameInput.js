@@ -201,7 +201,7 @@ export function primaryAction() {
   if (this.sleeping || this.tug || this.fishing || this.armsBusy?.()) return;
   this.avatarView?.strike();
   this.handView?.strike();
-  if (!this.moving && (this.openFind() || this.takeCrystal())) return; // FISH-3, AGE-7
+  if (!this.moving && (this.openFind() || this.takeCrystal?.())) return; // FISH-3, AGE-7
   if (this.moving) return void this.cancelMove();
   // Manning a catapult, Break throws.
   if (this.manning) return void this.throwStone();
@@ -293,7 +293,7 @@ export function secondaryAction() {
   if (this.sleeping || this.tug || this.fishing) return;
   this.avatarView?.strike();
   this.handView?.strike();
-  if (!this.moving && (this.openFind() || this.takeCrystal())) return; // FISH-3, AGE-7
+  if (!this.moving && (this.openFind() || this.takeCrystal?.())) return; // FISH-3, AGE-7
   // The held remote uses this world's existing shelves, wherever you aim.
   if (this.glass) return void this.putGlassAway(); // LAUNCH-40
   if (this.selectedItemId === 'storage_remote' && !this.armed && !this.moving && !this.manning) {
