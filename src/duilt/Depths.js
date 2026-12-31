@@ -9,12 +9,13 @@ import { roller } from '../world/deepFloor.js';
  *   tries    how often you went down: every time the rooms are others
  *   offer    three runes on the table, when a guardian fell and you have not chosen
  *   back     where you went in, while you are down there. A world saved inside opens there
- *   open     the lid has been seen to open
+ *   open     you have been told that the well is open
+ *   owed     a thing for your house that did not fit in your bag
  */
 const whole = Number.isSafeInteger;
 
 export class Depths {
-  constructor() { this.cleared = 0; this.runes = {}; this.tries = 0; this.offer = null; this.back = null; this.open = false; this.felled = 0; }
+  constructor() { this.cleared = 0; this.runes = {}; this.tries = 0; this.offer = null; this.back = null; this.open = false; this.owed = null; this.felled = 0; }
 
   get next() { return this.cleared + 1; }
   get count() { return Object.values(this.runes).reduce((n, v) => n + v, 0); }
@@ -51,13 +52,14 @@ export class Depths {
 
   toJSON() {
     if (!this.cleared && !this.tries && !this.open && !this.back) return undefined;
-    return { cleared: this.cleared, runes: this.runes, tries: this.tries, offer: this.offer ?? undefined, back: this.back ?? undefined, open: this.open || undefined };
+    return { cleared: this.cleared, runes: this.runes, tries: this.tries, offer: this.offer ?? undefined, back: this.back ?? undefined, open: this.open || undefined, owed: this.owed ?? undefined };
   }
 
   loadJSON(data) {
     this.cleared = whole(data?.cleared) && data.cleared > 0 ? data.cleared : 0;
     this.tries = whole(data?.tries) && data.tries > 0 ? data.tries : 0;
     this.open = data?.open === true;
+    this.owed = Object.values(KEEPSAKES).includes(data?.owed) ? data.owed : null;
     this.runes = {};
     for (const [id, n] of Object.entries(data?.runes ?? {})) { const r = RUNES_BY_ID.get(id); if (r && whole(n) && n > 0) this.runes[id] = Math.min(r.most, n); }
     const offer = Array.isArray(data?.offer) ? data.offer.filter((id) => RUNES_BY_ID.has(id) && (this.runes[id] ?? 0) < RUNES_BY_ID.get(id).most) : [];

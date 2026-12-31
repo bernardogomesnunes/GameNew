@@ -179,10 +179,11 @@ export function strikeCooldown() {
 export function blowDamage(tool, target = null) {
   const potion = this.duilt?.boosted('p_strength') ? this.duilt.magic.potionBonus(STRENGTH_DAMAGE) : 0; // POT-6
   // IMP-45: the Dragon Axe fells anything in one blow, but not a god.
-  if (tool?.id === 'dragon_axe' && target && !target.god) return DRAGON_AXE_BLOW;
+  // Nor whoever is down on the floors (END-3).
+  if (tool?.id === 'dragon_axe' && target && !target.god && !this.floors) return DRAGON_AXE_BLOW;
   // Bare hands take a whole heart — asked for directly: "without weapons
   // 1 heart should go".
-  return (tool?.damage ?? FIST_DAMAGE) + (this.duilt?.boosted('strength') ? KOMBUCHA_DAMAGE : 0) + potion;
+  return ((tool?.damage ?? FIST_DAMAGE) + (this.duilt?.boosted('strength') ? KOMBUCHA_DAMAGE : 0) + potion) * (1 + (this.duilt?.depths?.power('might') ?? 0)); // END-3
 }
 
 /**
@@ -268,7 +269,7 @@ export function shootBow(shot = drawShot(FULL_DRAW_MS)) {
     if (d.inventory.useTool('bow') === 'worn') this.ui.toast({ kind: 'xp', title: 'Bow broke', body: 'Worn out — craft another' });
   }
   const eye = this.player.eyePosition(), dir = this.player.lookDirection();
-  this.arrows?.shoot({ x: eye.x + dir.x * 0.4, y: eye.y + dir.y * 0.4 - 0.08, z: eye.z + dir.z * 0.4 }, dir, shot.speed, shot.damage);
+  this.arrows?.shoot({ x: eye.x + dir.x * 0.4, y: eye.y + dir.y * 0.4 - 0.08, z: eye.z + dir.z * 0.4 }, dir, shot.speed, shot.damage * (1 + (d?.depths?.power('aim') ?? 0)));
   this.sound?.strike({ weapon: true });
 }
 
@@ -508,6 +509,7 @@ export function focusGuardian(p, result) {
 /** A bandit beaten, by a blow or an arrow: experience, what they had, and saying so. */
 export function banditFell(p, res) {
   if (p.practice) return void this.ui.toast({ kind: 'xp', title: `${p.name} is out` });
+  if (this.floorFell?.(p)) return; // END-3
   this.personKilled(p);
   const gained = this.duilt?.collect(res.drops) ?? {};
   const got = Object.entries(gained).map(([id, n]) => `+${n} ${itemName(id).toLowerCase()}`).join(', ');

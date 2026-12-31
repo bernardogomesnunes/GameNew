@@ -47,6 +47,7 @@ export function buildingActions(structure) {
     onEvolve: () => this.evolveBuilding(structure),
     onRepair: () => this.repairBuilding(structure),
     onCube: () => this.enterCube(),
+    onFloors: this.floorsOpen() && (this.duilt.depths.tries > 0 || !this.wellAt()) ? () => this.goDown() : null, // END-3
     onSow: (kind) => this.sowFarm(structure, kind, true),
     onUnsow: (kind) => this.sowFarm(structure, kind, false),
     onCompostFarm: () => this.compostFarm(structure),

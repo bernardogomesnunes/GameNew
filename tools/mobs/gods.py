@@ -544,9 +544,11 @@ def keeper():
                 p.set(x, y, FIRE if r > 0.35 else '#b6ffe9' if r > 0.18 else FIRE_D)
         if face == 'north':
             w = p.w
-            p.rect(0, 3, w, 1, FIRE_D)
-            for x in (1, w - 4): p.rect(x, 4, 3, 3, '#0e2a28').set(x + 1, 5, '#d8fff4')
-            p.rect(3, 9, w - 6, 1, '#0e2a28')
+            # Two slits that lean down to the middle: he is cross with whoever came in.
+            for i in range(4):
+                for k in (0, 1): p.set(i, 3 + i // 2 + k, '#0e2a28').set(w - 1 - i, 3 + i // 2 + k, '#0e2a28')
+                p.set(i, 5 + i // 2, '#d8fff4' if i > 1 else '#0e2a28').set(w - 1 - i, 5 + i // 2, '#d8fff4' if i > 1 else '#0e2a28')
+            for x in range(2, w - 2, 2): p.rect(x, 9, 1, 2, FIRE_D)
     q = []
     q += both([
         at('foot', 'leg_r', (8.5, 0, -1.5), (13, 6, 18), masonry(), skip=('down',)),

@@ -29,6 +29,7 @@ import * as fish from './fish.js';
 import * as board from './board.js';
 import * as practice from './practice.js';
 import * as siege from './siege.js';
+import * as deepFloors from './deepFloors.js';
 import { knownText, language, t, wake } from '../lang.js';
 
 // One lower-case word is an id ("hand", "back") except here.

@@ -276,6 +276,7 @@ export function tapAction(at = null) {
     || aimed.block === STORAGE_CONTROLLER || aimed.block === STORAGE_INTERFACE || stationOf(aimed.block)
     || aimed.block === SKY_LIFT || aimed.block === WAY_OUT || aimed.block === TIME_MACHINE || aimed.block === ARCHIVE || isTablet(aimed.block) || isVaultDoor(aimed.block) || isSpyglass(aimed.block) || aimed.block === WAR_STANDARD || isCatapult(aimed.block)
     || (aimed.block === NIGHTSTONE_ORE && this.isAltar(aimed)))) return places();
+  if (this.wellTarget?.()) return places(); // END-3
   // UNDER-4: a lever is thrown whatever you hold; a Mover is set, or built against. A hoe turns the ground it is tapped on.
   if (aimed && (isLever(aimed.block) || isMover(aimed.block))) return places();
   const item = this.selectedItemId;
@@ -324,6 +325,7 @@ export function secondaryAction() {
   if (this.pendingTemplate) return void this.turnTemplate();
   if (this.armed) return void this.clearPending();
   if (this.manning) return void this.letGo();
+  if (this.wellTarget?.()) return void this.goDown(); // END-3
   // Pointing at a gate, Place opens or shuts it — before anything you're
   // holding gets a say, the same way you'd reach for a latch.
   const aimed = this.raycast();
@@ -352,7 +354,7 @@ export function secondaryAction() {
   if (aimed && isLever(aimed.block)) return void this.pullLever(aimed);
   if (aimed && isMover(aimed.block) && this.selectedItemId) return void this.openMover(aimed);
   // And at a chest, Place opens it.
-  if (aimed && isChest(aimed.block)) return void this.openChest(aimed);
+  if (aimed && isChest(aimed.block)) return void (this.openFloorChest?.(aimed) || this.openChest(aimed));
   // FOOD-5: a placed jar: food in hand fills it. Holding a jar, Place builds against it instead.
   if (aimed && aimed.block === JAR_BLOCK && !isJarItem(this.selectedItemId)) return void this.tapJar(aimed);
   // FOOD-6: a Pantry Shelf: a jar in hand goes on it, anything else opens it.
@@ -384,7 +386,7 @@ export function secondaryAction() {
   // At an anchor tower's lift (or one on the island), up or down it goes.
   if (aimed && aimed.block === SKY_LIFT) return void this.rideLift(aimed);
   // The way out of the god's cube.
-  if (aimed && aimed.block === WAY_OUT) return void this.leaveCube();
+  if (aimed && aimed.block === WAY_OUT) return void (this.floors ? this.askLeaveFloor() : this.leaveCube());
   // A time machine: to the Past, or home from it.
   if (aimed && aimed.block === TIME_MACHINE) return void this.useTimeMachine();
   // The Archive, in the Future's university: its knowledge, to take home.

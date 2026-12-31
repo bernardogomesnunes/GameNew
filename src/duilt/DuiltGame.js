@@ -50,6 +50,7 @@ import { HandWork, isAxeItem, isPickaxeItem, QUARRY_ROUND, QUARRY_CRACKS, SWINGS
 import { Fair } from './Fair.js'; // AGE-6
 import { Practice } from './Practice.js';
 import { Forts } from './Forts.js'; // END-2
+import { Depths } from './Depths.js'; // END-3
 import { Board } from './Board.js'; // AGE-8
 import { FAIR_CUP, fairGame } from '../config/fair.js';
 import { TAVERN_MAX_GOLD, tavernUnlocked, lockedText } from '../config/tavern.js'; // MINI-16
@@ -341,6 +342,7 @@ export class DuiltGame {
     this.board = new Board(); // AGE-8
     this.practice = new Practice(); // AGE-9
     this.forts = new Forts(); // END-2
+    this.depths = new Depths(); // END-3
     // CRAFT3D-1: each carpentry counter's furniture in progress.
     this.counters = new Counters({ bag: () => this.inventory, deliver: (payload) => this.structures.deliver(payload) });
     // CRAFT3D-3: each crucible's melt and pour, heated only inside a foundry.
@@ -2076,7 +2078,7 @@ export class DuiltGame {
     // starting full value, which is also what keeps the HUD bar honest
     // without needing its own sandbox check: full is full.
     if (!this.sandbox) {
-      this.hunger.tick(dtSeconds * this.skills.hungerRelief() * this.hardness.hunger);
+      this.hunger.tick(dtSeconds * this.skills.hungerRelief() * this.hardness.hunger * (1 - this.depths.power('bread')));
       this.hunger.exertion = Math.max(0, this.hunger.exertion - dtSeconds); // decays back to resting
       // Heals while you're fed, faster resting in a house.
       // IMP-45: the Dragon Axe held, you heal without eating, as fast as resting at home.
@@ -3286,8 +3288,25 @@ export class DuiltGame {
     if (this.sandbox) return 0;
     if (DODGE_CAUSES.has(cause) && this.dodging()) return 0;
     if (FOE_CAUSES.has(cause) && amount > 0) amount = Math.max(1, Math.round(amount * this.hardness.blows));
-    if (HIT_CAUSES.has(cause)) amount = this.absorb(amount);
+    if (HIT_CAUSES.has(cause)) amount = this.warded(this.absorb(amount));
     return this.health.hurt(amount, cause, opts);
+  }
+
+  /** Your Runes of the Wall (END-3): what is left of a part of a half heart comes off a later blow. */
+  warded(amount) {
+    const share = this.depths.power('ward');
+    if (!share || amount <= 1) return amount;
+    this.wardLeft = (this.wardLeft ?? 0) + amount * share;
+    const off = Math.min(amount - 1, Math.floor(this.wardLeft));
+    this.wardLeft -= off;
+    return amount - off;
+  }
+
+  /** You have one more rune: a new heart comes full. */
+  runesChanged() {
+    const more = this.depths.power('heart') - this.health.extra;
+    this.health.extra += more;
+    if (more > 0) this.health.heal(more);
   }
 
   // ---- armour (Phase 7b) ----
@@ -3549,7 +3568,7 @@ export class DuiltGame {
       this.boosts[spec.boost] = seconds;
       return { ok: true, boost: spec.boost, seconds };
     }
-    if (this.health.value >= 20) return { ok: false, reason: 'You are not hurt.' };
+    if (this.health.value >= this.health.max) return { ok: false, reason: 'You are not hurt.' };
     this.inventory.remove(itemId, 1);
     return { ok: true, healed: this.health.heal(spec.heals) };
   }
@@ -3814,6 +3833,7 @@ export class DuiltGame {
       board: this.board.toJSON(), // AGE-8
       practice: this.practice.toJSON(), // AGE-9
       forts: this.forts.toJSON(), // END-2
+      depths: this.depths.toJSON(), // END-3
       counters: this.counters.toJSON(),
       crucibles: this.crucibles.toJSON(),
       kilnOvens: this.kilnOvens.toJSON(),
@@ -3881,7 +3901,8 @@ export class DuiltGame {
     this.territory.setAge(data.agesVersion >= AGES_VERSION ? was : OLD_AGE[was] ?? was);
     this.structures.loadJSON(data.structures);
     this.hunger.loadJSON(data.hunger);
-    this.health.loadJSON(data.health);
+    this.depths.loadJSON(data.depths); // END-3: before your health, which has a heart more for some runes
+    this.health.loadJSON(data.health, this.depths.power('heart'));
     this.ring = data.ring === 'white' || data.ring === 'black' ? data.ring : null;
     // PLAY-12: engineering and the Armoury's pieces; unknown ids and anything not `true` are dropped.
     this.research = {};

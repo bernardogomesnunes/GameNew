@@ -1176,6 +1176,10 @@ quad(871, { name: 'Dartboard', glyph: 'horn', color: 0xb8402f, shape: 'dartboard
 quad(875, { name: 'Straw Captain', glyph: 'helm', color: 0xe2c777, shape: 'straw_captain', material: 'plant', unlock: null }); // AGE-9, 875 to 878
 export const FORT_BANNER = 879; // END-2: yours, over a fort you took. 879 to 882
 quad(FORT_BANNER, { name: 'Fort Banner', glyph: 'banner', color: 0x3f86c0, shape: 'banner_fort', material: 'plant', unlock: null });
+// END-3: what the floors under the library leave for your house (world/floorShapes.js), 883 to 894.
+quad(883, { name: 'Rune Lamp', glyph: 'lantern', color: 0x5fe0c4, shape: 'rune_lamp', material: 'stone', unlock: null, light: { color: 0x8ff0da, intensity: 3.6, distance: 13, decay: 1, y: 0.9 } });
+quad(887, { name: 'Hollow Armour', glyph: 'helm', color: 0x6f8380, shape: 'hollow_stand', material: 'wood', unlock: null });
+quad(891, { name: 'Keeper Statue', glyph: 'helm', color: 0x747b85, shape: 'keeper_statue', material: 'stone', unlock: null });
 quad(CURL, { name: 'Curled Trim', glyph: 'planks', color: 0xa0784e, shape: 'curl', material: 'wood', facesYou: true, unlock: null });
 
 // The compost bin is a small crafting station for turning spare leaves and

@@ -40,13 +40,15 @@ export function eyeInWater(world, eye) {
 /** How deep in the dark you are, 0..1, and how high the roof is over you: looked at four times a second, eased every frame. */
 export function tickDeep(dt) {
   const p = this.player?.position, gen = this.world?.gen;
-  const here = !!(p && gen?.depths && this.world.endless && !this.cube && !this.title);
+  const floor = !!this.floors; // END-3: dark from the first step, whatever world it is
+  const here = !!(p && (gen?.depths || floor) && this.world.endless && !this.cube && !this.title);
   this.deepLook = (this.deepLook ?? 0) - dt;
   if (this.deepLook <= 0) {
     this.deepLook = LOOK_S;
     this.deepWant = 0;
     this.roofOver = 0;
-    if (here && this.world.hasChunk(Math.floor(p.x) >> 4, Math.floor(p.z) >> 4)) {
+    if (here && floor) { this.deepWant = 1; this.roofOver = 8; }
+    else if (here && this.world.hasChunk(Math.floor(p.x) >> 4, Math.floor(p.z) >> 4)) {
       const x = Math.floor(p.x), z = Math.floor(p.z), ground = this.world.surfaceHeight(x, z);
       const down = ground - p.y;
       this.deepWant = clamp01((down - DUSK) / (DARK - DUSK));
@@ -64,7 +66,7 @@ export function tickDeep(dt) {
   this.dayCycle.deep = this.deep;
   this.dayCycle.deepSight = this.deepSight;
   this.dayCycle.under = eyeInWater(this.world, this.camera?.position) ? 1 : 0;
-  if (this.deep > 0.9 && this.deepLook === LOOK_S) { this.deepMoments(p, gen); this.lookForTown(p, gen); } else if (this.town && this.deep < 0.5) this.town = null;
+  if (this.deep > 0.9 && this.deepLook === LOOK_S && !floor) { this.deepMoments(p, gen); this.lookForTown(p, gen); } else if (this.town && this.deep < 0.5) this.town = null;
   if (this.sound) this.sound.echo = this.deep > 0.5 ? clamp01((this.roofOver - 9) / 22) : 0;
 }
 

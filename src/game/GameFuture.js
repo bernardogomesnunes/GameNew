@@ -94,6 +94,7 @@ export function goTo(at, from = null) {
 /** The Recall potion: home at once, from wherever you are. Returns why not, or null. */
 export function recallRefuses() {
   if (this.duilt?.cube.inside) return 'The cube holds you. Only its Way Out leads home.';
+  if (this.floors) return 'You are too deep for it. Leave by the way out first.'; // END-3
   if (this.tug) return 'Let go of the rope first.';
   return null;
 }

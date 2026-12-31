@@ -148,6 +148,7 @@ import * as GameGod from './game/GameGod.js'; // END-1
 import * as GameBoard from './game/GameBoard.js'; // AGE-8
 import * as GamePractice from './game/GamePractice.js'; // AGE-9
 import * as GameSiege from './game/GameSiege.js'; // END-2
+import * as GameFloors from './game/GameFloors.js'; // END-3
 import * as GameTown from './game/GameTown.js';
 import * as GameVault from './game/GameVault.js';
 import * as GameGlass from './game/GameGlass.js';
@@ -1065,6 +1066,30 @@ export class Game {
   talkToWatch(...args) { return GameSiege.talkToWatch.apply(this, args); }
   wakeAtFort(...args) { return GameSiege.wakeAtFort.apply(this, args); }
   askSiege(...args) { return GameSiege.askSiege.apply(this, args); }
+  wellAt(...args) { return GameFloors.wellAt.apply(this, args); }
+  floorsOpen(...args) { return GameFloors.floorsOpen.apply(this, args); }
+  floorRefuses(...args) { return GameFloors.floorRefuses.apply(this, args); }
+  wellTarget(...args) { return GameFloors.wellTarget.apply(this, args); }
+  tickWell(...args) { return GameFloors.tickWell.apply(this, args); }
+  dropWell(...args) { return GameFloors.dropWell.apply(this, args); }
+  goDown(...args) { return GameFloors.goDown.apply(this, args); }
+  chooseRune(...args) { return GameFloors.chooseRune.apply(this, args); }
+  enterFloor(...args) { return GameFloors.enterFloor.apply(this, args); }
+  floorFoe(...args) { return GameFloors.floorFoe.apply(this, args); }
+  floorGuardian(...args) { return GameFloors.floorGuardian.apply(this, args); }
+  floorFell(...args) { return GameFloors.floorFell.apply(this, args); }
+  floorHurts(...args) { return GameFloors.floorHurts.apply(this, args); }
+  floorDid(...args) { return GameFloors.floorDid.apply(this, args); }
+  floorWon(...args) { return GameFloors.floorWon.apply(this, args); }
+  openFloorChest(...args) { return GameFloors.openFloorChest.apply(this, args); }
+  askLeaveFloor(...args) { return GameFloors.askLeaveFloor.apply(this, args); }
+  leaveFloor(...args) { return GameFloors.leaveFloor.apply(this, args); }
+  fellOnFloor(...args) { return GameFloors.fellOnFloor.apply(this, args); }
+  dropFloor(...args) { return GameFloors.dropFloor.apply(this, args); }
+  outOfSavedFloor(...args) { return GameFloors.outOfSavedFloor.apply(this, args); }
+  tickFloors(...args) { return GameFloors.tickFloors.apply(this, args); }
+  floorSight(...args) { return GameFloors.floorSight.apply(this, args); }
+  floorPace(...args) { return GameFloors.floorPace.apply(this, args); }
   practiceSide(...args) { return GamePractice.practiceSide.apply(this, args); }
   callPractice(...args) { return GamePractice.callPractice.apply(this, args); }
   tickPractice(...args) { return GamePractice.tickPractice.apply(this, args); }
@@ -1741,7 +1766,7 @@ export class Game {
     this.terrainWorker = null;
     if (!this.duilt) return;
     this.duilt.territory.dispose();
-    this.tug = null; this.led = null; this.tugBar?.hide(); this.ropeView?.hide(); this.fisher?.drop(); this.seaNear = null; this.seaSign = null; this.seaView?.clear(); this.breath = null; this.leaveLairs(); this.heardLairs = null; this.leaveBoard(); this.dropGod(); this.siege = null; this.siegeBar?.hide(); this.gateView?.dispose(); this.gateView = null; this.fortTold = null;
+    this.tug = null; this.led = null; this.tugBar?.hide(); this.ropeView?.hide(); this.fisher?.drop(); this.seaNear = null; this.seaSign = null; this.seaView?.clear(); this.breath = null; this.leaveLairs(); this.heardLairs = null; this.leaveBoard(); this.dropGod(); this.dropFloor(); this.dropWell(); this.floorTold = null; this.siege = null; this.siegeBar?.hide(); this.gateView?.dispose(); this.gateView = null; this.fortTold = null;
     this.duilt = null;
   }
 
@@ -1998,14 +2023,14 @@ export class Game {
 
   /** How far off the sealed parts are drawn: a cave's length, or the whole of the god's cube. */
   get deepRange() {
-    if (this.cube) return CUBE_RANGE;
+    if (this.cube || this.floors) return CUBE_RANGE;
     if (!this.world?.gen?.depths) return DEEP_RANGE;
     // Over the deep (UNDER-1): on the ground only what a shaft could show you, below it as far as you see.
     return this.deepWant > 0 ? this.deepSight + 8 : DEEP_FROM_ABOVE;
   }
 
   /** How far you see in the dark of the deep. */
-  get deepSight() { return this.coarse ? GameDeep.DEEP_SIGHT.coarse : GameDeep.DEEP_SIGHT.fine; }
+  get deepSight() { return (this.coarse ? GameDeep.DEEP_SIGHT.coarse : GameDeep.DEEP_SIGHT.fine) * this.floorSight(); }
 
   updateChunkVisibility() {
     const px = this.player.position.x, pz = this.player.position.z;
@@ -3755,7 +3780,7 @@ export class Game {
   /** A dinosaur's bite: through your armour, and a jolt, as a bandit's blow is. */
   dinoBites(m, damage) {
     if (!this.duilt || this.duilt.sandbox || this.riding === m) return;
-    const guard = this.guardBlow(m, damage);
+    const guard = this.guardBlow(m, Math.round(damage * (m.fierce ?? 1))); // END-3: a guardian hits harder
     damage = guard.hits;
     if (!(damage > 0)) return;
     const taken = this.duilt.hurt(damage, m.lair ? 'beast' : 'dinosaur');
@@ -3917,7 +3942,7 @@ export class Game {
   feelHurt() {
     const fall = this.player.takeLanding();
     // Sky Milk takes all of a fall, Cloud Boots half its height.
-    if (fall > 0 && !this.duilt.boosted('sky_milk')) this.duilt.hurt(fallDamage(this.duilt.cloudShod() ? fall * CLOUD_FALL : fall), 'fall');
+    if (fall > 0 && !this.duilt.boosted('sky_milk')) this.duilt.hurt(fallDamage((this.duilt.cloudShod() ? fall * CLOUD_FALL : fall) - this.duilt.depths.power('feather')), 'fall');
     const p = this.player.position;
     const x = Math.floor(p.x), z = Math.floor(p.z);
     for (const y of [Math.floor(p.y + 0.1), Math.floor(p.y + 1.2)]) {
@@ -3936,6 +3961,7 @@ export class Game {
    */
   die(cause) {
     if (!this.duilt || this.dying) return;
+    if (this.floors) return void this.fellOnFloor(); // END-3: nothing is lost down there
     this.dying = true;
     // Beaten in a round of the war: it's lost, and they go home with it.
     for (const party of [this.wanderers?.warParty, this.wanderers?.rivalParty, this.wanderers?.practiceParty]) {
@@ -4623,7 +4649,7 @@ export class Game {
         if (this.world.gen?.depths > 0 && !this.ui?.isAnyPanelOpen?.()) this.updateDeep();
         // The Sky Ring (Phase 7c): faster on your feet, and a higher jump.
         const white = this.duilt.ringWorn() === 'white';
-        this.player.speedScale = this.fightWalk() * this.duilt.hunger.speedFactor * this.duilt.skills.moveSpeed() * (white ? WHITE_RING_SPEED : 1)
+        this.player.speedScale = this.fightWalk() * this.floorPace() * (1 + this.duilt.depths.power('step')) * this.duilt.hunger.speedFactor * this.duilt.skills.moveSpeed() * (white ? WHITE_RING_SPEED : 1)
           * (this.duilt.boosted('speed') ? COFFEE_SPEED : 1) * (this.duilt.boosted('p_speed') ? SPEED_POTION : 1) * (this.duilt.wearing('swift') ? SWIFT_SPEED : 1)
           * (this.riding ? RIDE_SPEED : 1);
         this.dayCycle.nightSight = this.duilt.wearing('night') || this.duilt.boosted('p_night'); // POT-2, and a Zing (UNDER-4)
@@ -4759,6 +4785,7 @@ export class Game {
     this.tickBoard(dt, playing);
     this.tickPractice(dt, playing);
     this.tickSiege(dt, playing);
+    this.tickFloors(dt, playing); // END-3
     this.tickTremor(dt);
     this.tickWonders(dt);
     this.tickGlass(dt);
@@ -5042,6 +5069,7 @@ export class Game {
     if (this.winchTarget(hit)) return { label: 'Open', icon: 'place', run: place };
     if (this.drillTarget(hit)) return { label: 'Open', icon: 'place', run: place }; // UNDER-7
     if (hit && isMover(hit.block)) return { label: 'Set', icon: 'place', run: () => this.openMover(hit) }; // UNDER-4: whatever you hold
+    if (this.wellTarget()) return { label: 'Go down', icon: 'place', run: () => this.goDown() }; // END-3
     const swing = hit ? swingLabel(hit.block) : null;
     if (swing) return { label: swing, icon: 'place', run: place };
     if (hit && this.duilt.structures.at(hit.x, hit.y, hit.z)) return { label: 'Open', icon: 'home', run: () => this.openClaim() };
@@ -5106,6 +5134,13 @@ export class Game {
     // PAST-1: the tug has its own bar to say what to do.
     if (this.tug || this.fishing || this.fisher?.shown) { this.hoverBox.visible = false; return void this.ui?.setBuildingHint(null); }
 
+    if (!this.armed && this.wellTarget()) { // END-3
+      this.hoverBox.visible = false;
+      this.hintUses = true;
+      this.ui?.setAimedSwing('Go down');
+      this.ui?.setBuildingHint(`Well under the library · ${this.ui?.isTouch ? 'tap' : 'right click'} to go down`, { manage: false });
+      return;
+    }
     if (this.selectedItemId === 'storage_remote' && !this.armed) {
       this.hoverBox.visible = false;
       this.hintUses = true;

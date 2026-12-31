@@ -62,6 +62,9 @@ const ANIMAL_PITCH = { chicken: 1.5, sheep: 1.2, pig: 0.9, cow: 0.7 };
 /** What comes back as an echo in a great cave: steps, digging and building. */
 const ECHOES = /^(place|break|dig|step|land):/;
 
+/** Five notes and four an octave on: no two of them sound wrong together. */
+const STONE_NOTES = [0.5, 0.5625, 0.625, 0.75, 0.84, 1, 1.125, 1.25, 1.5];
+
 export class Sound {
   constructor(levels = {}) {
     this.levels = { ...DEFAULT_LEVELS };
@@ -303,6 +306,8 @@ export class Sound {
   sniff(at = null) { this.play(ACTION_SOUNDS.sniff, { gain: 0.9, at }); }
   roar(at = null, rate = 1) { this.play(ACTION_SOUNDS.roar, { gain: 1, at, rate, jitter: 0.03 }); }
   gallop(at = null) { this.play(ACTION_SOUNDS.gallop, { gain: 0.9, at }); }
+  /** END-3: the note of a stone that lights up, one of nine. */
+  stoneNote(i, at = null) { this.play(ACTION_SOUNDS.chime, { gain: 0.55, rate: STONE_NOTES[i] ?? 1, at, jitter: 0, gap: 0.05 }); }
   crystal() { this.play(ACTION_SOUNDS.crystal, { gain: 0.7 }); }
   slam() { this.play(ACTION_SOUNDS.slam, { gain: 0.95 }); }
   dash() { this.play(ACTION_SOUNDS.dash, { gain: 0.8 }); }

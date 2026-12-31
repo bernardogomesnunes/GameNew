@@ -29,16 +29,20 @@ export class Health {
   constructor(bus) {
     this.bus = bus;
     this.value = MAX_HEALTH;
+    this.extra = 0;
     this.regenClock = 0;
     this.cooldown = 0;
   }
+
+  /** Ten hearts, and one more for every Rune of the Heart (END-3). */
+  get max() { return MAX_HEALTH + this.extra; }
 
   get hearts() {
     return this.value / 2;
   }
 
   get ratio() {
-    return this.value / MAX_HEALTH;
+    return this.value / this.max;
   }
 
   get dead() {
@@ -66,7 +70,7 @@ export class Health {
   heal(amount) {
     if (amount <= 0 || this.dead) return 0;
     const before = this.value;
-    this.value = Math.min(MAX_HEALTH, this.value + amount);
+    this.value = Math.min(this.max, this.value + amount);
     if (this.value !== before) this.bus?.emit('health:change', { value: this.value, ratio: this.ratio, healed: this.value - before });
     return this.value - before;
   }
@@ -77,7 +81,7 @@ export class Health {
    */
   tick(dt, { hungerRatio = 1, resting = false } = {}) {
     this.cooldown = Math.max(0, this.cooldown - dt);
-    if (this.dead || this.value >= MAX_HEALTH || hungerRatio < REGEN_ABOVE_HUNGER) {
+    if (this.dead || this.value >= this.max || hungerRatio < REGEN_ABOVE_HUNGER) {
       this.regenClock = 0;
       return;
     }
@@ -90,7 +94,7 @@ export class Health {
 
   /** Back to full — a respawn. */
   restore() {
-    this.value = MAX_HEALTH;
+    this.value = this.max;
     this.regenClock = 0;
     this.cooldown = 0;
     this.bus?.emit('health:change', { value: this.value, ratio: this.ratio });
@@ -100,11 +104,12 @@ export class Health {
     return { value: this.value };
   }
 
-  loadJSON(data) {
+  loadJSON(data, extra = 0) {
+    this.extra = extra;
     // A save from before health had any is at full; so is one that died
     // mid-save, which would otherwise load straight into death.
     const v = data?.value;
-    this.value = typeof v === 'number' && v > 0 ? Math.min(MAX_HEALTH, v) : MAX_HEALTH;
+    this.value = typeof v === 'number' && v > 0 ? Math.min(this.max, v) : this.max;
   }
 }
 

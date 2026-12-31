@@ -376,6 +376,9 @@ export const ITEMS = [
   { id: 'urn', name: 'Urn', kind: 'refined', stackTo: STACK_GOODS, color: 0xb08d57, glyph: 'urn', block: 181, madeBy: 'Beaten from copper' },
   { id: 'banner_white', name: 'White Banner', kind: 'refined', stackTo: STACK_GOODS, color: 0xf4f1ea, glyph: 'banner', block: 182, madeBy: 'Woven white, with the gold sun of the sky' },
   { id: 'banner_fort', name: 'Fort Banner', kind: 'refined', stackTo: STACK_GOODS, color: 0x3f86c0, glyph: 'banner', block: 879, noBook: true, madeBy: 'Given when a Stone fort falls to you' }, // END-2
+  { id: 'rune_lamp', name: 'Rune Lamp', kind: 'refined', stackTo: STACK_GOODS, color: 0x5fe0c4, glyph: 'lantern', block: 883, noBook: true, madeBy: 'Left by the guardian of floor 3 under the library' }, // END-3
+  { id: 'hollow_stand', name: 'Hollow Armour', kind: 'refined', stackTo: STACK_GOODS, color: 0x6f8380, glyph: 'helm', block: 887, noBook: true, madeBy: 'Left by the guardian of floor 6 under the library' },
+  { id: 'keeper_statue', name: 'Keeper Statue', kind: 'refined', stackTo: STACK_GOODS, color: 0x747b85, glyph: 'helm', block: 891, noBook: true, madeBy: 'Left by the guardian of floor 10 under the library' },
   { id: 'banner_black', name: 'Black Banner', kind: 'refined', stackTo: STACK_GOODS, color: 0x2e2a33, glyph: 'banner', block: 186, madeBy: 'Woven black, with the red tower of the stone' },
   { id: 'firefly_lantern', name: 'Firefly Lantern', kind: 'refined', stackTo: STACK_GOODS, color: 0xd9ec9a, glyph: 'lantern', block: 190, madeBy: 'Glass, with fireflies you caught in it' },
   // Batch: "catching fireflies should be done with a jar that needs to be

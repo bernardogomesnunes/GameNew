@@ -12,11 +12,12 @@ import { SLAB_SIZE, slabMiddle } from '../world/cubeFloor.js';
 const FLAT = 1500, SOLID = 640, BITS = 260;
 const LOOKS = {
   dark_god: { mark: 0xff7a1e, lit: 0xffc04a, rock: [0x3a3444, 0x2a2533, 0x4a4258], hot: 0xb06cff, slab: [0x39343f, 0x1f1b27], light: 0xb06cff },
+  keeper: { mark: 0xff7a1e, lit: 0xffc04a, rock: [0x747b85, 0x565c66, 0x8f96a0], hot: 0x5fe0c4, slab: [0x747b85, 0x565c66], light: 0x5fe0c4 }, // END-3
   white_god: { mark: 0xff7a1e, lit: 0xffc04a, rock: [0xe9e3d3, 0xd8cfb8, 0xf6f1e4], hot: 0xffe08a, slab: [0xe6e0d2, 0xcfd9e6], light: 0xfff0b8 },
 };
 
 /** Stone in pixels: grey, that the pieces' own colours are multiplied by. */
-function stoneTile() {
+export function stoneTile() {
   const N = 16, data = new Uint8Array(N * N * 4), tone = [176, 204, 226, 244, 255];
   let seed = 23;
   const next = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
@@ -107,7 +108,7 @@ export class GodView {
     flat.count = 0; solid.count = 0;
     this.now += dt;
     this.look = LOOKS[fight.kind];
-    const L = this.look, y = fight.y, dark = fight.kind === 'dark_god', now = this.now, blink = 0.75 + 0.25 * Math.sin(now * 16);
+    const L = this.look, y = fight.y, dark = fight.kind !== 'white_god', now = this.now, blink = 0.75 + 0.25 * Math.sin(now * 16);
 
     for (const c of fight.floor.cracking) {
       if (c.t > c.of) continue;
@@ -189,7 +190,7 @@ export class GodView {
 
   /** What goes round him: a ring of stones nothing gets through, or the stars of a stunned head. */
   round(fight, p, L, now, dark) {
-    const tall = 3.2 * GOD.size, wild = fight.stage * 0.5;
+    const tall = 3.2 * (fight.size ?? GOD.size), wild = fight.stage * 0.5;
     // A wheel of shards behind his head, that opens wider and turns faster as he is hurt.
     const bx = p.x - Math.sin(p.facing) * 0.75, bz = p.z - Math.cos(p.facing) * 0.75, cos = Math.cos(p.facing), sin = Math.sin(p.facing), still = fight.mood === 'stun';
     for (let i = 0; i < 10; i++) {

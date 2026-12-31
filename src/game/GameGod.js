@@ -197,7 +197,7 @@ function callHelpers(game, n, most) {
 
 /** Something the god did (world/GodFight.js): heard, felt and seen. */
 export function godDid(what, at = {}) {
-  const c = this.cube, v = this.godView, s = this.sound;
+  const c = this.cube ?? this.floors?.keep, v = this.godView, s = this.sound; // END-3: the Keeper fights as he does
   if (!c) return;
   const { fight, god } = c, y = fight.y, here = { x: god.x, z: god.z }, you = this.player.position;
   const push = (k, x = god.x, z = god.z) => { if (Math.hypot(x - you.x, z - you.z) < 26) this.pushCamera?.(k); };
@@ -210,7 +210,7 @@ export function godDid(what, at = {}) {
     case 'land': s?.slam?.(); s?.boom?.(here); push(0.2, at.x, at.z); v?.burst(at.x, y, at.z, 22, { speed: 8, up: 7, wide: at.r * 0.6, size: 0.42 }); break;
     case 'cast': s?.rumble?.(); break;
     case 'stone':
-      if (fight.kind === 'dark_god') { s?.boom?.({ x: at.x, z: at.z }); v?.burst(at.x, y, at.z, 12, { speed: 6, up: 5, wide: 0.8 }); }
+      if (fight.kind !== 'white_god') { s?.boom?.({ x: at.x, z: at.z }); v?.burst(at.x, y, at.z, 12, { speed: 6, up: 5, wide: 0.8 }); }
       else { s?.crystal?.(); v?.strike({ how: 'light', ...at }); v?.burst(at.x, y, at.z, 8, { shine: true, hex: 0xffe9a0, size: 0.22 }); }
       push(0.07, at.x, at.z); break;
     case 'line': v?.strike({ how: 'line', ...at }); break;
@@ -218,8 +218,8 @@ export function godDid(what, at = {}) {
     case 'charge': s?.gallop?.(here); break;
     case 'crash': s?.slam?.(); push(0.12); v?.burst(at.x, y + 1, at.z, 12, { speed: 5 }); break;
     case 'pillar':
-      c.lay(pillarCells(at.x, at.z)); c.dirty = true; c.tipDone = true;
-      v?.pillar(c.site.x + at.x, c.site.z + at.z, y, CUBE_TALL - 2, at.ux, at.uz);
+      c.lay(c.post?.(at.x, at.z) ?? pillarCells(at.x, at.z)); c.dirty = true; c.tipDone = true;
+      v?.pillar(c.site.x + at.x, c.site.z + at.z, y, c.tall ?? CUBE_TALL - 2, at.ux, at.uz);
       s?.boom?.(here); s?.slam?.(); s?.rumble?.(); push(0.22); this.hitStop(0.07); break;
     case 'orb': s?.charged?.(); break;
     case 'orbBack': s?.parry?.(); this.hitStop(0.05); break;
@@ -237,7 +237,7 @@ export function godDid(what, at = {}) {
 
 /** A blow of his on you. His arm, his charge and his light can be stopped with a shield; what falls or runs over the floor cannot. */
 export function godHurts(hits, how, from) {
-  const c = this.cube, d = this.duilt;
+  const c = this.cube ?? this.floors?.keep, d = this.duilt;
   if (!c || !d || d.sandbox) return;
   if (how === 'swing' || how === 'charge' || how === 'orb') return void this.banditHits(c.god, hits, { heavy: true });
   this.foe = { kind: c.god.kind, rival: false };
@@ -292,7 +292,7 @@ export function cubeTick(dt = 0) {
  * first. All at once (remeshDirty) was four of them in a frame, every time a
  * part of the floor fell. The slab on its way down covers the wait.
  */
-function redraw(game, c) {
+export function redraw(game, c) {
   if (c.dirty) {
     c.dirty = false;
     c.redraw ??= new Set();

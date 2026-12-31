@@ -11,13 +11,14 @@ import { HELPERS } from '../config/godFight.js';
  * `site` is the corner of the hall, `posts` [[x, z]] from it.
  */
 const SIZE = 1.3, BODY = 0.95;
-const FIRM = { solid: () => true, tick() {}, crack: () => false, settle() {}, mend() {}, cracking: [] };
+/** A floor that never falls, as far as the walls of the hall. */
+const firm = (wide) => ({ solid: (x, z) => x > 0 && z > 0 && x < wide && z < wide, tick() {}, crack: () => false, settle() {}, mend() {}, cracking: [] });
 
 export class KeeperFight extends GodFight {
   constructor({ wide, posts, hp, ...rest }) {
     super({ ...rest, kind: 'keeper' });
     Object.assign(this, { wide, posts, most: hp });
-    this.floor = FIRM;
+    this.floor = firm(wide);
     this.size = SIZE;
     this.angry = false;
     this.helpIn = HELPERS.first;

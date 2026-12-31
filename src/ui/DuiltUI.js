@@ -679,7 +679,7 @@ export class DuiltUI {
    * The way to the other god's cube, from your Sanctuary (world/godCube.js):
    * open once the big wars are won, and said why not until then.
    */
-  cubeHtml() {
+  cubeHtml(floors = false) {
     const d = this.duilt;
     if (!d) return '';
     const refuse = d.cubeRefuses();
@@ -687,7 +687,10 @@ export class DuiltUI {
       <p class="building-line"><strong>${d.otherGod === 'dark' ? 'The stone god' : 'The sky god'}</strong> — the god you didn't choose, in his cube beyond the world.</p>
       ${refuse ? `<p class="dim">${escapeHtml(refuse)}</p>` : `<p class="dim">${d.cube.stage ? 'He remembers you: the fight goes on from the stage you had reached.' : 'Beat him, or take his stash and get out alive.'}</p>`}
       <button class="${refuse ? 'secondary cannot' : 'primary'}" data-cube${refuse ? ' disabled' : ''}>Step through to his cube</button>
-    </div>`;
+    </div>${floors ? `<div class="building-sec">
+      <p class="building-line"><strong>The floors under the library</strong> — ${d.depths.cleared ? escapeHtml(`you have beaten ${d.depths.cleared}. The next one is harder.`) : 'rooms that change every time, and a guardian with a rune at the end.'}</p>
+      <button class="primary" data-floors>${escapeHtml(`Go down to floor ${d.depths.next}`)}</button>
+    </div>` : ''}`;
   }
 
   /**
@@ -804,6 +807,7 @@ export class DuiltUI {
     body.querySelectorAll('[data-soldier-order]').forEach((b) => b.addEventListener('click', () => actions.onSoldierOrder?.(b.dataset.soldierOrder)));
     this.wireWarHall(body, structure);  // PLAY-12
     body.querySelector('[data-cube]')?.addEventListener('click', () => { this.closePanel('panel-building'); actions.onCube?.(); });
+    body.querySelector('[data-floors]')?.addEventListener('click', () => { this.closePanel('panel-building'); actions.onFloors?.(); }); // END-3
     if ((structure.type === 'barracks' || structure.type === 'military') && this.duilt) {
       const t = this.duilt.defenders.barracks(structure.id);
       this.barracksShape = `${t.roster.length}/${t.queue.length}`;
@@ -938,7 +942,7 @@ export class DuiltUI {
       ${structure.type === 'workshop' || structure.type === 'foundry' || structure.type === 'kiln' ? this.workshopHtml(structure) : ''}
       ${structure.type === 'kiln' ? this.firingHtml(structure, spec) : ''}
       ${structure.type === 'market' ? `<div class="building-sec">${this.sellOrdersHtml(structure)}</div>` : ''}
-      ${structure.type === 'sanctuary_white' || structure.type === 'sanctuary_black' ? this.cubeHtml() : ''}
+      ${structure.type === 'sanctuary_white' || structure.type === 'sanctuary_black' ? this.cubeHtml(!!this.buildingActionsCache?.onFloors) : ''}
       ${levelSec}
       ${structure.type === 'factory' ? this.factoryLinesHtml(structure) : '' /* PLAY-11 */}
       ${this.stationRecipesHtml(spec, structure)}
@@ -1718,11 +1722,11 @@ export class DuiltUI {
     const heart = (fill) => `<span class="heart ${fill}"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7.4-4.5-9.4-9C1.1 8.2 3.1 4.5 6.7 4.5c2.2 0 3.7 1.2 5.3 3.1 1.6-1.9 3.1-3.1 5.3-3.1 3.6 0 5.6 3.7 4.1 7-2 4.5-9.4 9-9.4 9Z"/></svg>`
       + `<span class="heart-red"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7.4-4.5-9.4-9C1.1 8.2 3.1 4.5 6.7 4.5c2.2 0 3.7 1.2 5.3 3.1 1.6-1.9 3.1-3.1 5.3-3.1 3.6 0 5.6 3.7 4.1 7-2 4.5-9.4 9-9.4 9Z"/></svg></span></span>`;
     const armour = d.armour();
-    box.innerHTML = Array.from({ length: 10 }, (_, i) => heart(v >= 2 * (i + 1) ? 'full' : v === 2 * i + 1 ? 'half' : 'empty')).join('')
+    box.innerHTML = Array.from({ length: Math.ceil(d.health.max / 2) }, (_, i) => heart(v >= 2 * (i + 1) ? 'full' : v === 2 * i + 1 ? 'half' : 'empty')).join('')
       // What you're wearing, beside the hearts: a shield and its points.
       + (armour ? `<span class="armour-badge"><svg viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.5 3.2 8 7.5 9.5 4.3-1.5 7.5-5 7.5-9.5V6Z"/></svg><b>${armour}</b></span>` : '');
     box.classList.toggle('low', v <= 6);
-    box.title = `Health: ${v / 2} of 10 hearts${armour ? ` · ${armour} armour` : ''}`;
+    box.title = `Health: ${v / 2} of ${d.health.max / 2} hearts${armour ? ` · ${armour} armour` : ''}`;
   }
 
   /** FISH-3: ten bubbles by the hearts while your breath is not full. `n` is how many are left, null for none to show. */
