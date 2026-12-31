@@ -1175,8 +1175,6 @@ Dug from the ocean floor	Tira-se do fundo do oceano	Se saca del fondo del océan
 Mined from the Summit, or brought up by a mine from its second level	Tira-se do Cume, ou vem de uma mina a partir do segundo nível	Se saca de la Cima, o lo trae una mina desde su segundo nivel	config/items.js
 Mined from the Summit, or brought up by any mine	Tira-se do Cume, ou vem de qualquer mina	Se saca de la Cima, o lo trae cualquier mina	config/items.js
 Mined from the Summit, or brought up by a mine from its third level	Tira-se do Cume, ou vem de uma mina a partir do terceiro nível	Se saca de la Cima, o lo trae una mina desde su tercer nivel	config/items.js
-Very rare — deep in the caves, in a chest, or brought up by a mine at its fifth level. For the Sky Ring	Muito rara: no fundo das cavernas, num baú, ou de uma mina no quinto nível. Para o Anel do Céu	Muy rara: en lo hondo de las cuevas, en un cofre, o de una mina en su quinto nivel. Para el Anillo del Cielo	config/items.js
-Very rare — deep in the caves, in a chest, or brought up by a mine at its fifth level. For the Stone Ring	Muito rara: no fundo das cavernas, num baú, ou de uma mina no quinto nível. Para o Anel da Pedra	Muy rara: en lo hondo de las cuevas, en un cofre, o de una mina en su quinto nivel. Para el Anillo de la Piedra	config/items.js
 Iron Ingot	Lingote de Ferro	Lingote de Hierro	config/items.js
 Smelted at a foundry	Funde-se numa fundição	Se funde en una fundición	config/items.js
 Copper Ingot	Lingote de Cobre	Lingote de Cobre	config/items.js
@@ -6437,3 +6435,30 @@ ticket	bilhete	boleto	ui/DuiltUI.js
 tickets	bilhetes	boletos	ui/DuiltUI.js
 Play again	Jogar outra vez	Jugar otra vez	ui/GameBar.js
 Jar of Candy Apple	Frasco de Maçã Caramelizada	Frasco de Manzana de Caramelo	config/items.js
+A cave beast beat you	Um monstro das grutas venceu-te	Una bestia de las cuevas te ha vencido	Game.js
+asleep, walk softly	a dormir, anda devagarinho	dormido, camina con sigilo	Game.js
+hit it now	bate-lhe agora	golpéalo ahora	Game.js
+its hide is hard	tem a pele dura	tiene la piel dura	Game.js
+Under a sleeping Sunback in the great caves, in a rare chest, or brought up by a mine at its fifth level. For the Sky Ring	Debaixo de um Dorso-de-Sol a dormir nas grandes grutas, num baú raro, ou de uma mina no quinto nível. Para o Anel do Céu	Bajo un Lomo de Sol dormido en las grandes cuevas, en un cofre raro, o de una mina en su quinto nivel. Para el Anillo del Cielo	config/items.js
+Under a sleeping Nightback in the great caves, in a rare chest, or brought up by a mine at its fifth level. For the Stone Ring	Debaixo de um Dorso-da-Noite a dormir nas grandes grutas, num baú raro, ou de uma mina no quinto nível. Para o Anel da Pedra	Bajo un Lomo de Noche dormido en las grandes cuevas, en un cofre raro, o de una mina en su quinto nivel. Para el Anillo de la Piedra	config/items.js
+Beast Claw	Garra de Monstro	Garra de Bestia	config/items.js
+From a Sunback or a Nightback, the beasts that sleep on crystals in the great caves	De um Dorso-de-Sol ou de um Dorso-da-Noite, os monstros que dormem em cima de cristais nas grandes grutas	De un Lomo de Sol o un Lomo de Noche, las bestias que duermen sobre cristales en las grandes cuevas	config/items.js
+Climbing Claws	Garras de Escalada	Garras de Escalada	config/items.js
+Four beast claws bound in leather and iron at a Workbench	Quatro garras de monstro presas com couro e ferro numa Bancada de Trabalho	Cuatro garras de bestia atadas con cuero y hierro en un Banco de Trabajo	config/items.js
+Hold them or wear them on your left hand, and walk into a wall to climb it. Sneak to hang still	Leva-as na mão ou veste-as na mão esquerda e anda contra uma parede para a subir. Agacha-te para ficares parado	Llévalas en la mano o póntelas en la izquierda y camina contra una pared para treparla. Agáchate para quedarte quieto	config/items.js
+Sunback	Dorso-de-Sol	Lomo de Sol	config/mobs.js
+Nightback	Dorso-da-Noite	Lomo de Noche	config/mobs.js
+Something is asleep	Há qualquer coisa a dormir	Algo está durmiendo	config/moments.js
+You took it for a boulder until it breathed out. The light comes from under it, and from the crystals along its back. It has very large ears. You find that you have stopped breathing.	Pensaste que era um pedregulho, até que respirou. A luz vem debaixo dele e dos cristais que tem no dorso. Tem umas orelhas muito grandes. Reparas que deixaste de respirar.	Lo tomaste por una roca hasta que respiró. La luz sale de debajo de él y de los cristales de su lomo. Tiene unas orejas muy grandes. Te das cuenta de que has dejado de respirar.	config/moments.js
+Hold them or wear them on your left hand. Walk into a wall and you climb it. Hold Sneak to hang still, and pull back to let yourself down.	Leva-as na mão ou veste-as na mão esquerda. Anda contra uma parede e sobes por ela. Mantém Agachar para ficares parado, e anda para trás para desceres.	Llévalas en la mano o póntelas en la izquierda. Camina contra una pared y la trepas. Mantén Agachar para quedarte quieto, y tira hacia atrás para bajar.	config/recipes.js
+Quiet hands	Mãos silenciosas	Manos silenciosas	config/secrets.js
+It never knew you were there.	Nunca soube que lá estiveste.	Nunca supo que estuviste allí.	config/secrets.js
+Took all 3 crystals of a cave beast, and left it sleeping.	Levaste os 3 cristais de um monstro das grutas e deixaste-o a dormir.	Te llevaste los 3 cristales de una bestia de las cuevas y la dejaste durmiendo.	config/secrets.js
+Something big is snoring	Alguma coisa grande está a ressonar	Algo grande está roncando	game/GameLair.js
+It comes from the {0}.	Vem de {0}.	Viene del {0}.	game/GameLair.js
+It turned over in its sleep. Let it settle before the next one.	Virou-se a dormir. Deixa-o sossegar antes do próximo.	Se ha dado la vuelta dormido. Deja que se calme antes del siguiente.	game/GameLair.js
+The {0} is awake	O {0} acordou	El {0} se ha despertado	game/GameLair.js
+Its hide stops most of a blow. Step aside when it charges, so it runs into the rock. Then hit it.	A pele dele aguenta quase todos os golpes. Desvia-te quando ele investir, para bater na rocha. Depois ataca.	Su piel detiene casi todos los golpes. Apártate cuando embista, para que choque con la roca. Entonces golpéalo.	game/GameLair.js
+It is asleep. Walk softly: hold Sneak	Está a dormir. Anda devagarinho: mantém Agachar	Está dormido. Camina con sigilo: mantén Agachar	ui/LairBar.js
+Break off a crystal, then let it settle	Parte um cristal e deixa-o sossegar	Arranca un cristal y deja que se calme	ui/LairBar.js
+It stirs! Stand still	Está a mexer-se! Fica quieto	¡Se mueve! Quédate quieto	ui/LairBar.js

@@ -102,8 +102,8 @@ ok('  the long-neck carries its head up on a neck', longneck.neck?.up > 2);
 }
 ok('on a phone, a tap on your own tames or rides — on a wild one, with what it eats in hand, tames it (it used to strike it)',
   /const mount = this\.horseTarget\(aimed\);\s*if \(mount && \(mount\.owned \|\| MOBS_BY_ID\.get\(mount\.type\)\?\.tameWith\?\.includes\(this\.selectedItemId\)\)\) return places\(\);/.test(game));
-ok('a bite hurts through your armour, as a blow does', /const taken = this\.duilt\.hurt\(damage, 'dinosaur'\);/.test(game)
-  && /HIT_CAUSES = new Set\(\[[^\]]*'dinosaur'/.test(readFileSync(new URL('../src/config/armour.js', import.meta.url), 'utf8')));
+ok('a bite hurts through your armour, as a blow does', /const taken = this\.duilt\.hurt\(damage, m\.lair \? 'beast' : 'dinosaur'\);/.test(game)
+  && /HIT_CAUSES = new Set\(\[[^\]]*'beast'[^\]]*'dinosaur'|HIT_CAUSES = new Set\(\[[^\]]*'dinosaur'[^\]]*'beast'/.test(readFileSync(new URL('../src/config/armour.js', import.meta.url), 'utf8')));
 
 // --- eggs --------------------------------------------------------------------------------------------------
 

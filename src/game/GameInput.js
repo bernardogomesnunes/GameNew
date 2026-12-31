@@ -201,7 +201,7 @@ export function primaryAction() {
   if (this.sleeping || this.tug || this.fishing || this.armsBusy?.()) return;
   this.avatarView?.strike();
   this.handView?.strike();
-  if (!this.moving && this.openFind()) return; // FISH-3
+  if (!this.moving && (this.openFind() || this.takeCrystal?.())) return; // FISH-3, AGE-7
   if (this.moving) return void this.cancelMove();
   // Manning a catapult, Break throws.
   if (this.manning) return void this.throwStone();
@@ -249,7 +249,7 @@ export function tapAction(at = null) {
       return this.kingTarget(hit) || this.hermitTarget(hit) || this.traderTarget(hit) || this.talkTarget(hit);
     });
     if (someone) return this.aimedAlong(ray, places);
-    if (ray && this.aimedAlong(ray, () => this.findTarget())) return this.aimedAlong(ray, places); // FISH-3
+    if (ray && this.aimedAlong(ray, () => this.findTarget() || this.crystalTarget())) return this.aimedAlong(ray, places); // FISH-3
   }
   const aimed = this.raycast();
   // Someone who'll talk gets a word, not a blow: a tap is Place. Holding
@@ -293,7 +293,7 @@ export function secondaryAction() {
   if (this.sleeping || this.tug || this.fishing) return;
   this.avatarView?.strike();
   this.handView?.strike();
-  if (!this.moving && this.openFind()) return; // FISH-3
+  if (!this.moving && (this.openFind() || this.takeCrystal?.())) return; // FISH-3, AGE-7
   // The held remote uses this world's existing shelves, wherever you aim.
   if (this.glass) return void this.putGlassAway(); // LAUNCH-40
   if (this.selectedItemId === 'storage_remote' && !this.armed && !this.moving && !this.manning) {

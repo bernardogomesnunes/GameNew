@@ -262,6 +262,24 @@ const EFFECTS = {
       t.modes({ at: at + 0.12, modes: [[1050, 1, 0.09], [1730, 0.5, 0.06]], gain: 0.08 });
     }
   }],
+  // AGE-7. A long breath in through a big nose, and out again.
+  snore: [3.2, (t) => {
+    t.voice({ len: 1.2, f: 44, to: 58, formants: [[240, 4, 1], [520, 5, 0.5], [1300, 6, 0.08]], gain: 0.7 });
+    t.grains({ at: 0.1, len: 1.0, f: 300, q: 1.2, rate: 46, gain: 0.35 });
+    t.sweep({ at: 1.55, len: 1.3, f: 420, peak: 180, q: 0.9, gain: 0.35 });
+  }],
+  sniff: [0.9, (t) => { for (const at of [0, 0.24, 0.5]) t.sweep({ at, len: 0.18, f: 700, peak: 1700, q: 1.4, gain: 0.5 }); }],
+  roar: [1.8, (t) => {
+    t.voice({ len: 1.3, f: 92, to: 58, formants: [[380, 3, 1], [780, 4, 0.8], [1900, 5, 0.2]], gain: 0.9 });
+    t.voice({ at: 0.05, len: 1.2, f: 61, to: 44, formants: [[300, 3, 1], [640, 4, 0.6]], gain: 0.6 });
+    t.sweep({ len: 1.2, f: 260, peak: 900, q: 0.8, gain: 0.35 });
+  }],
+  gallop: [1.4, (t) => { for (let i = 0; i < 6; i++) t.thump({ at: i * 0.21 + (i % 2) * 0.06, f: 110, to: 45, decay: 0.09, gain: 0.9 }); }],
+  crystal: [0.9, (t) => {
+    t.modes({ modes: [[1320, 1, 0.28], [2480, 0.6, 0.2], [3720, 0.35, 0.12]], gain: 0.35 });
+    t.modes({ at: 0.07, modes: [[1760, 1, 0.24], [3140, 0.5, 0.14]], gain: 0.2 });
+    t.grains({ len: 0.16, f: 3600, q: 1.4, rate: 180, gain: 0.3 });
+  }],
   slam: [1, (t) => {
     t.thump({ f: 95, to: 34, decay: 0.28, gain: 1 });
     t.noise({ filter: 'lowpass', f: 420, decay: 0.16, gain: 0.7 });

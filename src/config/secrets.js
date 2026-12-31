@@ -23,6 +23,8 @@ import { TABLETS } from './tablets.js';
 const PLACE_KINDS = ['ruin', 'ruined_temple', 'mine', 'monument', 'camp', 'hermit', 'kingdom'];
 const placesFound = (d) => new Set((d?.foundPlaces?.() ?? []).map((p) => p.kind));
 
+/** Every animal but the beasts of the caves, which a world without caves does not have. */
+const WALKERS = MOBS.filter((m) => !m.lair);
 const DINOSAURS = ['raptor', 'trike', 'longneck'];
 const pennedKinds = (d) => DINOSAURS.filter((k) => d?.herd?.some((m) => m.type === k && m.penId)).length;
 
@@ -84,8 +86,8 @@ export const SECRETS = [
     id: 's_woods', name: 'Know the woods', icon: '🦌', xpReward: 200,
     hint: 'Every creature that walks these lands.',
     description: 'Hunted one of every kind of animal, today and in the Past.',
-    check: (c) => MOBS.every((m) => c.duilt?.huntedKinds?.has(m.id)),
-    count: (c) => [MOBS.filter((m) => c.duilt?.huntedKinds?.has(m.id)).length, MOBS.length],
+    check: (c) => WALKERS.every((m) => c.duilt?.huntedKinds?.has(m.id)),
+    count: (c) => [WALKERS.filter((m) => c.duilt?.huntedKinds?.has(m.id)).length, WALKERS.length],
   },
   {
     id: 's_errands', name: 'Everyone\'s errand', icon: '📜', xpReward: 300,
@@ -120,5 +122,11 @@ export const SECRETS = [
     hint: 'Someone, someday, wrote it all down.',
     description: 'Read the Archive in the Future\'s university.',
     check: (c) => !!c.duilt?.time?.futureKnown,
+  },
+  {
+    id: 's_quiet_hands', name: 'Quiet hands', icon: '💎', xpReward: 300,
+    hint: 'It never knew you were there.',
+    description: 'Took all 3 crystals of a cave beast, and left it sleeping.',
+    check: (c) => !!c.duilt?.quietHands,
   },
 ].map((s) => ({ ...s, secret: true, age: null }));

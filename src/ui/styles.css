@@ -2975,6 +2975,22 @@ body.touch #ctl-pad { display: flex; }
   .tug-bar .counter-actions button { padding-top: 7px; padding-bottom: 7px; }
 }
 
+/* AGE-7: how near a sleeping beast is to waking. */
+.lair-bar { position: fixed; left: 50%; bottom: calc(210px + var(--sab, 0px)); transform: translateX(-50%); z-index: 12; width: min(330px, calc(100vw - 150px)); box-sizing: border-box; padding: 7px 10px;
+  background: rgba(34, 26, 20, 0.86); border: 3px solid var(--px-ink, #2b1d12); color: #f6ead0; pointer-events: none; }
+.lair-bar[hidden] { display: none; }
+.lair-bar p { margin: 0 0 5px; font-size: 15px; font-weight: 700; text-align: center; }
+.lair-bar[data-state="stirs"] { border-color: #e0672c; }
+.lair-bar[data-state="stirs"] p { color: #ffb27a; }
+.lair-row { display: flex; align-items: center; gap: 8px; }
+.lair-row span { flex: 0 0 auto; font-size: 13px; }
+.lair-squares { flex: 1; display: flex; gap: 3px; }
+.lair-squares i { flex: 1; height: 11px; background: #57483a; }
+.lair-squares i.on { background: #f0b83c; }
+.lair-squares i.on.high { background: #e0672c; }
+@media (max-height: 480px) { #ui-root:has(.lair-bar:not([hidden])) #hotbar-label { visibility: hidden; } }
+@media (max-height: 480px) { .lair-bar { bottom: calc(74px + var(--sab, 0px)); padding: 4px 8px; } .lair-bar p { margin-bottom: 3px; font-size: 14px; } }
+
 /* FISH-1: the bar while you fish. Its meters fill a square at a time. */
 #ui-root.fishing :is(#hotbar-wrap, #crosshair) { visibility: hidden; }
 .fish-bar .counter-say { margin: 0; font-size: 17px; font-weight: 700; text-align: center; }

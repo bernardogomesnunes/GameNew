@@ -18,7 +18,8 @@ const ok = (n, c) => { console.log((c ? 'PASS ' : 'FAIL ') + n); if (!c) f++; };
 // --- every one is shipped ------------------------------------------------------------
 const index = JSON.parse(readFileSync(new URL('../public/models/index.json', import.meta.url), 'utf8'));
 const shipped = (id) => index.includes(id) && existsSync(new URL(`../public/models/${id}.glb`, import.meta.url));
-ok('every animal has a model', MOBS.every((m) => shipped(mobModel({ type: m.id }))));
+// A cave beast (AGE-7) is built by render/LairView.js.
+ok('every animal has a model', MOBS.every((m) => m.lair || shipped(mobModel({ type: m.id }))));
 // The wizard (WIZ-2) is drawn from boxes, with a pointed hat, robe and staff, until he has a model of his own.
 ok('every kind of person in the outfits has one', Object.keys(OUTFITS).filter((k) => k !== 'wizard').every((k) => shipped(personModel({ kind: k, name: 'Edda' }))));
 ok('settlers and citizens come in several looks',

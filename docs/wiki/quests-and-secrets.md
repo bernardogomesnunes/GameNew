@@ -97,6 +97,7 @@ Hidden achievements appear as hints until earned. None blocks an age.
 | Both ways | Backwards, and forwards. | Travelled to the Past, and to the Future. | 200 |
 | At the end of a rope | Three kinds, one fence. | Had a raptor, a triceratops and a long-neck in the pen at your camp in the Past. | 250 |
 | Tomorrow's scholar | Someone, someday, wrote it all down. | Read the Archive in the Future's university. | 200 |
+| Quiet hands | It never knew you were there. | Took all 3 crystals of a cave beast, and left it sleeping. | 300 |
 
 ## Daily challenges
 
@@ -121,7 +122,7 @@ One-off lines of story, told the first time something happens in a world. Each i
 
 ## The Collection Book
 
-The Book tab records every eligible item you have held in this world. Rings, upgraded pieces and the crown are excluded. The current registry contains **422 items** across five groups. Tap an entry in the game for its source and trader.
+The Book tab records every eligible item you have held in this world. Rings, upgraded pieces and the crown are excluded. The current registry contains **424 items** across five groups. Tap an entry in the game for its source and trader.
 
 | Collected | Reward |
 | --- | --- |
@@ -131,9 +132,9 @@ The Book tab records every eligible item you have held in this world. Rings, upg
 | 75% | 800 coins |
 | 100% | 2000 coins and Collector's Crown |
 
-### From the land (90)
+### From the land (91)
 
-Dirt, Oak Log, Leaves, Stone, White Stone, Turquoise Stone, Dark Grey Stone, Orange Stone, Sand, Turf, Moss, Gravel, Clay, White Log, White Leaves, Pink Leaves, Dark Log, Dark Leaves, Lava, Dark Moss, Forest Floor, Cobblestone, Carrot Seeds, Potato Seeds, Cabbage Seeds, Lettuce Seeds, Pepper Seeds, Zucchini Seeds, Broccoli Seeds, Coffee Seeds, Hemp Seeds, Cotton Seeds, Apple Seeds, Grape Seeds, Raspberry Seeds, Passion Fruit Seeds, Sapling, Broccoli Root, Carrot Root, Lettuce Root, Coffee Beans, Hide, Wool, Cloud Hide, Sky Crystal, Feather, Hemp Fibre, Dragon Scale, Dragon Claw, Dragon Egg, Dragon Relic, Jar of Fireflies, Diamond, Ruby, Diamond Ore, Ruby Ore, Amethyst Ore, Coal Ore, Coal, Sandstone, Water, Snow, Obsidian, Amethyst, Silt, Iron Ore, Copper Ore, Gold Ore, Lichen Stone, Sunstone, Nightstone, Devotion, Jungle Floor, Fern Turf, Raptor Egg, Triceratops Egg, Long-neck Egg, Basilisk Scale, Amber, Amber Log, Fish Bone, Fish Scale, Fair Ticket, Cotton, Red Mushroom, Lilac Mushroom, Pale Mushroom, Red Mushroom Spores, Lilac Mushroom Spores, Pale Mushroom Spores.
+Dirt, Oak Log, Leaves, Stone, White Stone, Turquoise Stone, Dark Grey Stone, Orange Stone, Sand, Turf, Moss, Gravel, Clay, White Log, White Leaves, Pink Leaves, Dark Log, Dark Leaves, Lava, Dark Moss, Forest Floor, Cobblestone, Carrot Seeds, Potato Seeds, Cabbage Seeds, Lettuce Seeds, Pepper Seeds, Zucchini Seeds, Broccoli Seeds, Coffee Seeds, Hemp Seeds, Cotton Seeds, Apple Seeds, Grape Seeds, Raspberry Seeds, Passion Fruit Seeds, Sapling, Broccoli Root, Carrot Root, Lettuce Root, Coffee Beans, Hide, Wool, Cloud Hide, Sky Crystal, Feather, Hemp Fibre, Dragon Scale, Dragon Claw, Dragon Egg, Dragon Relic, Jar of Fireflies, Diamond, Ruby, Diamond Ore, Ruby Ore, Amethyst Ore, Coal Ore, Coal, Sandstone, Water, Snow, Obsidian, Amethyst, Silt, Iron Ore, Copper Ore, Gold Ore, Lichen Stone, Sunstone, Nightstone, Devotion, Jungle Floor, Fern Turf, Raptor Egg, Triceratops Egg, Long-neck Egg, Basilisk Scale, Amber, Amber Log, Fish Bone, Fish Scale, Beast Claw, Fair Ticket, Cotton, Red Mushroom, Lilac Mushroom, Pale Mushroom, Red Mushroom Spores, Lilac Mushroom Spores, Pale Mushroom Spores.
 
 ### Made and built (208)
 
@@ -147,8 +148,8 @@ Apple, Grapes, Raspberries, Passion Fruit, Acorn, Carrots, Potatoes, Cabbage, Le
 
 Carpentry Saw, Chisel, Weapon Mold, Stone Axe, Stone Hoe, Stone Pickaxe, Stone Shovel, Stone Hammer, Iron Hammer, Bucket, Bucket of Water, Wooden Sword, Stone Sword, Iron Sword, Dragon Axe, Bow, Cart, Helix, Mining Drill, Storage Remote, Winch, Rope, Fishing Rod, Deepwater Orb, Bone Hook, Long Rod, Dinosaur Whistle, The God's Wand, Iron Axe, Iron Pickaxe, Iron Shovel, Gold Axe, Gold Pickaxe, Gold Shovel, Gold Sword, Sky Axe, Sky Pickaxe, Sky Shovel, Sky Sword, Dark Axe, Dark Pickaxe, Dark Shovel, Dark Sword, Diamond Axe, Diamond Pickaxe, Diamond Shovel, Diamond Sword.
 
-### Armour and gear (32)
+### Armour and gear (33)
 
-Plainer, Leather Cap, Leather Tunic, Leather Leggings, Leather Boots, Iron Helm, Iron Cuirass, Iron Greaves, Iron Boots, Gold Helm, Gold Cuirass, Gold Greaves, Gold Boots, Diamond Helm, Diamond Cuirass, Diamond Greaves, Diamond Boots, Sky Helm, Sky Cuirass, Sky Greaves, Sky Boots, Dark Helm, Dark Cuirass, Dark Greaves, Dark Boots, Cloud Boots, Tide Boots, Wooden Shield, Iron Shield, Diamond Shield, Leather Backpack, Reinforced Backpack.
+Plainer, Climbing Claws, Leather Cap, Leather Tunic, Leather Leggings, Leather Boots, Iron Helm, Iron Cuirass, Iron Greaves, Iron Boots, Gold Helm, Gold Cuirass, Gold Greaves, Gold Boots, Diamond Helm, Diamond Cuirass, Diamond Greaves, Diamond Boots, Sky Helm, Sky Cuirass, Sky Greaves, Sky Boots, Dark Helm, Dark Cuirass, Dark Greaves, Dark Boots, Cloud Boots, Tide Boots, Wooden Shield, Iron Shield, Diamond Shield, Leather Backpack, Reinforced Backpack.
 
 The Collector's Crown is worn on the head, gives 5 armour and never wears out.

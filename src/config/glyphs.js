@@ -14,6 +14,8 @@
  */
 
 export const GLYPHS = {
+  // AGE-7: three claw marks.
+  claw: 'M6 3h2.4c.2 6-.3 11.5-3.4 17.5H3.5C5.6 14.5 6.2 9 6 3zM11.3 3h2.6c.3 6.5-.4 12.5-3.7 18.5H8.6c2.3-6 3-12 2.7-18.5zM16.9 3h2.5c.3 6-.4 11.5-3.6 17.5h-1.6c2.3-6 3-11.5 2.7-17.5z',
   // AGE-6: a ticket with its torn ends and a star, a rocket on a stick, a horse on a pole.
   ticket: 'M3 7h18v3.2a1.8 1.8 0 0 0 0 3.6V17H3v-3.2a1.8 1.8 0 0 0 0-3.6zM12 9l1 2 2.2.2-1.7 1.4.6 2.1L12 13.5l-2.1 1.2.6-2.1-1.7-1.4L11 11z',
   rocket: 'M9 14V7l3-4 3 4v7zM9 10h6M12 14v7M9 14l-1.5 2M15 14l1.5 2',

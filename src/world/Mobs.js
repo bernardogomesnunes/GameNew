@@ -1,5 +1,6 @@
 import { LEAF_IDS, TRUNK_IDS } from '../config/wildLand.js';
 import { MOBS_BY_ID, mobsForBiome } from '../config/mobs.js';
+import { tickBeast, hideStops } from './CaveBeast.js';
 import { BIOMES } from '../config/biomes.js';
 import { isFluid } from '../config/blocks.js';
 import { floatingAt, pasturesNear } from './skyPlains.js';
@@ -97,6 +98,10 @@ export class Mobs {
     /** When each nest's dragon was last brought down (ms), so it is a while coming back. */
     this.nestSlain = new Map();
     this.sinceNests = NEST_EVERY;
+    /** AGE-7: (beast, what it just did), for the sounds, the dust and the lair. */
+    this.onBeast = null;
+    /** AGE-7: () => whether your feet are off the ground: a beast's stomp goes under you. */
+    this.inAir = null;
     // (mob, damage): a dinosaur's bite landing on you — Game hurts you for it.
     this.onBite = onBite;
     this.rand = rand;
@@ -149,6 +154,7 @@ export class Mobs {
       if (m.frozen > 0 && !(m.dying > 0)) { m.target = null; m.speed = 0; continue; }
       // Being ridden: where it goes is where you go (Game.tickRide).
       if (m.ridden) continue;
+      if (m.lair) { tickBeast(this, m, dt, player); continue; } // AGE-7
       if (MOBS_BY_ID.get(m.type)?.flies) { this.fly(m, dt, player); continue; }
       this.think(m, dt, player, lure);
       this.move(m, dt);
@@ -219,7 +225,7 @@ export class Mobs {
   /** How many wild animals are about. The cap doesn't count yours, nor the sky's. */
   wild() {
     let n = 0;
-    for (const m of this.list) if (!m.penId && !m.owned && m.skyTop == null) n++;
+    for (const m of this.list) if (!m.penId && !m.owned && m.skyTop == null && !m.lair) n++;
     return n;
   }
 
@@ -259,7 +265,7 @@ export class Mobs {
     const about = this.kindsAbout();
     const free = this.list.filter((m) => {
       const spec = MOBS_BY_ID.get(m.type);
-      return spec && !spec.flies && !spec.sky && !m.nest && !m.penId && !m.owned && !m.still && !m.ridden && !m.follow && !m.led && !m.tugged && !m.chasing
+      return spec && !spec.flies && !spec.sky && !m.nest && !m.lair && !m.penId && !m.owned && !m.still && !m.ridden && !m.follow && !m.led && !m.tugged && !m.chasing
         && !m.dead && !(m.dying > 0) && !(m.angryFor > 0) && !(m.burning > 0) && !(m.frozen > 0) && m.hp >= spec.hp
         && Math.hypot(m.x - player.x, m.z - player.z) > LEAVE_MIN && !(look && this.inView(m.x, m.z, player, look));
     });
@@ -361,6 +367,7 @@ export class Mobs {
    */
   afflict(m, element, seconds) {
     if (m.dead || m.dying > 0 || m.owned || m.still) return;
+    if (m.lair) seconds *= 0.4; // AGE-7: too big to burn or freeze for long
     if (element === 'fire') { m.burning = seconds; m.burnTick = 1; }
     else if (element === 'ice') { m.frozen = seconds; m.target = null; m.speed = 0; }
   }
@@ -378,6 +385,7 @@ export class Mobs {
     if (m.hp > 0) return false;
     if (m.nest) this.nestSlain.set(m.nest, Date.now());
     if (m.pasture) this.skyRest.set(m.pasture, SKY_REST);
+    if (m.lair) this.onBeast?.(m, 'fell');
     m.dying = DYING_TIME;
     m.target = null;
     m.speed = 0;
@@ -417,6 +425,11 @@ export class Mobs {
   }
 
   // ---- ground -------------------------------------------------------------
+
+  /** Whether something solid stands at a point, from knee to head of a beast there (AGE-7). */
+  rockAt(x, y, z) {
+    return [1, 2].some((o) => !!this.world.collisionBoxAt(Math.floor(x), Math.floor(y + 0.1) + o, Math.floor(z)));
+  }
 
   /** Whether a column's chunk already exists — never generate one by looking. */
   loaded(x, z) {
@@ -832,6 +845,7 @@ export class Mobs {
    */
   hit(m, damage, fromX, fromZ, power = 1) {
     const spec = MOBS_BY_ID.get(m.type);
+    if (m.lair) { damage = hideStops(this, m, damage); power *= 0.3; } // AGE-7
     m.hp -= damage;
     m.hurt = HURT_FLASH;
     m.noticed = true; // POT-4: it knows you now, invisible or not
@@ -843,11 +857,13 @@ export class Mobs {
     if (m.hp <= 0) {
       if (m.nest) this.nestSlain.set(m.nest, Date.now());
       if (m.pasture) this.skyRest.set(m.pasture, SKY_REST);
+      if (m.lair) this.onBeast?.(m, 'fell');
       m.dying = DYING_TIME;
       m.target = null;
       m.speed = 0;
       return { killed: true, drops: this.rollDrops(spec) };
     }
+    if (m.lair) return { killed: false, drops: {} };
     // A dinosaur that fights back turns on you instead of running.
     if ((spec.hunts || spec.charges) && !m.owned) {
       m.angryFor = spec.charges?.for ?? 10;

@@ -19,6 +19,10 @@ export const MOMENTS = {
     title: 'Lamps in an empty house',
     text: 'The floor was laid for dancing. The dust is as deep as your boots, and nobody has walked here before you. So you cannot say who lit the lamps.',
   },
+  first_lair: {
+    title: 'Something is asleep',
+    text: 'You took it for a boulder until it breathed out. The light comes from under it, and from the crystals along its back. It has very large ears. You find that you have stopped breathing.',
+  },
   first_pearl: {
     title: 'What the lake was holding',
     text: 'It was shut tight on something small and round, and it had been for years. In your palm it is the colour of the moon through fog. Three of these, the old divers said, and the water lets you breathe.',
