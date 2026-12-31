@@ -8,9 +8,8 @@ GROUPS = {
 }
 try:
     import people
-    GROUPS['people'] = people.PEOPLE[:9] + [featured.EXPLORER] + people.PEOPLE[9:] + [featured.SKY]
-    import goblins
-    GROUPS['people'] += goblins.GOBLINS
+    import goblins, folk, gods
+    GROUPS['people'] = people.PEOPLE + folk.FOLK + [featured.EXPLORER, featured.SKY] + gods.GODS + goblins.GOBLINS
 except ImportError:
     pass
 try:

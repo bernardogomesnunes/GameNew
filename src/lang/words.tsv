@@ -6605,3 +6605,15 @@ All three marks win the {0}.	As três marcas dão: {0}.	Las tres marcas dan: {0}
 Practice raid {0}	Ataque de treino {0}	Ataque de práctica {0}	ui/DuiltUI.js
 A practice raid	Um ataque de treino	Un ataque de práctica	ui/DuiltUI.js
 Practice · {0} of {1} left · {2} m	Treino · faltam {0} de {1} · {2} m	Práctica · quedan {0} de {1} · {2} m	ui/DuiltUI.js
+Stand in front of a pillar when he charges, then step aside	Põe-te à frente de um pilar quando ele carregar e desvia-te	Ponte delante de un pilar cuando cargue y apártate	game/GameGod.js
+Leave the marks on the floor. Jump over the waves	Sai das marcas no chão. Salta por cima das ondas	Sal de las marcas del suelo. Salta por encima de las olas	game/GameGod.js
+Slabs fall and come back. Do not stand still	As lajes caem e voltam. Não fiques parado	Las losas caen y vuelven. No te quedes quieto	game/GameGod.js
+Strike his ball of light and it flies back at him	Bate na bola de luz dele e ela volta para trás	Golpea su bola de luz y volverá contra él	game/GameGod.js
+Nothing hurts him now. Get to the middle of the floor	Nada o fere agora. Vai para o meio do chão	Nada le hace daño ahora. Ve al centro del suelo	game/GameGod.js
+He is stunned. Hit him!	Está atordoado. Bate-lhe!	Está aturdido. ¡Golpéalo!	game/GameGod.js
+The floor begins to fall	O chão começa a cair	El suelo empieza a caer	game/GameGod.js
+Only the middle still stands	Só o meio continua de pé	Solo queda en pie el centro	game/GameGod.js
+If he beats you now, you start again from here.	Se ele te vencer agora, recomeças a partir daqui.	Si te vence ahora, vuelves a empezar desde aquí.	game/GameGod.js
+He remembers you: the fight goes on from the stage you had reached.	Ele lembra-se de ti: a luta continua a partir da fase a que chegaste.	Se acuerda de ti: la lucha sigue desde la fase a la que llegaste.	ui/DuiltUI.js
+What you were carrying is here	O que levavas está aqui	Lo que llevabas está aquí	game/GameGod.js
+The chest stands beside the way out.	O baú está ao lado da saída.	El cofre está junto a la salida.	game/GameGod.js

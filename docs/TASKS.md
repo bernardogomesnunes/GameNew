@@ -1632,4 +1632,15 @@ Owner: "Next we should improve mid game, after end game then build multi player"
 | AGE-6 | **Mine carts and a town fair.** Owner: "Then do 6 and 7 which o like them". A Winch digs a way down and lays the rails, a Mine Cart carries you or 27 slots. A Fairground with three games, a prize stall and fireworks every fourth day. | Large | done: PR #537 |
 | AGE-7 | **Cave beasts that guard Sunstone.** Finding 3 Sunstone took 44 minutes in the last playthrough. Now a Sunback or a Nightback sleeps on 3 crystals in the great caves near home: steal softly or fight it. Its claws make Climbing Claws. | Large | done: PR #538 |
 | AGE-8 | **A Tavern board** with small jobs and hunts each day. Three jobs hang in the tavern from Age 8, and one is always a wanted beast: six named animals, each found by its prints. Pay stops at 60 coins a real day. Each beast gives its head for the wall. 5 jobs give a dartboard, 12 give the Herd Horn. | Medium | done: PR #539 |
-| AGE-9 | **One practice raid** before the wall falls. A horn at the barracks, gatehouse or watchtower calls the Straw Company: 4 fighters, 2 archers and a ram with wooden swords, from the Stone Kingdom's side. Nothing is taken, nobody dies, and every broken block goes back. Three marks each pay once, all three give the Straw Captain, and the report says what to mend. It is a goal of Age 9, in place of "Fifteen buildings standing". | Medium | done: PR for `claude/drill` |
+| AGE-9 | **One practice raid** before the wall falls. A horn at the barracks, gatehouse or watchtower calls the Straw Company: 4 fighters, 2 archers and a ram with wooden swords, from the Stone Kingdom's side. Nothing is taken, nobody dies, and every broken block goes back. Three marks each pay once, all three give the Straw Captain, and the report says what to mend. It is a goal of Age 9, in place of "Fifteen buildings standing". | Medium | done: PR #540 |
+
+### The end game (31 December)
+
+Owner: "Yes go", to three parts, the god fight first.
+
+| ID | Task | Size | Status |
+|---|---|---|---|
+| END-1 | **The god fight in three stages.** The god had 600 health and one kind of blow. Now he has 900 in three parts, seven moves with a mark or a wind-up before each, and a floor of slabs that falls away as he is hurt. The stone god is stunned by a pillar, the sky god by his own ball of light. Beaten, you start again from the stage you had reached. | Large | done: PR for `claude/god-fight` |
+| LOOK-1 | **The people drawn again** (owner, 31 December: the stone god "looks weird", "check for others"). The two gods are figures of their own (`tools/mobs/gods.py`). 34 other people share a finer figure (`tools/mobs/folk.py`): kings, guards, soldiers, archers, bandits, traders. The wizard, the caravan and the mossfolk had no model and showed as plain boxes. Settlers and citizens are as they were. `tools/mobs/pack.py` packs every model: 93 take 3.0 MB, where 88 took 3.7 MB. | Medium | done: PR for `claude/god-fight` |
+| END-2 | **Sieges in Age 11.** Stone forts fall to your own soldiers. A fort you take stays yours, with a teleport pad. | Large | next |
+| END-3 | **The door under the deep library.** After Age 12 it opens on a new floor each time, each harder, with rooms, a guardian and a prize. | Large | open |

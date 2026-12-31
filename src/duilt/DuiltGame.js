@@ -3836,7 +3836,7 @@ export class DuiltGame {
       trains: this.trains.toJSON(),
       notices: this.notices.toJSON(),
       collection: this.collection.toJSON(),
-      cube: { beaten: this.cube.beaten, stash: this.cube.stash, entered: this.cube.entered || undefined, ...(this.cube.inside ? { inside: true, back: this.cube.back } : {}) },
+      cube: { beaten: this.cube.beaten, stash: this.cube.stash, entered: this.cube.entered || undefined, stage: this.cube.stage || undefined, ...(this.cube.inside ? { inside: true, back: this.cube.back } : {}) },
       mounts: this.mounts.filter((m) => !m.dead).map((m) => ({
         type: m.type, x: Math.round(m.x * 100) / 100, y: Math.round(m.y * 100) / 100, z: Math.round(m.z * 100) / 100,
         facing: Math.round((m.facing ?? 0) * 100) / 100, owned: true, cart: !!m.cart, ...(m.follow ? { follow: true } : {}),
@@ -3978,7 +3978,7 @@ export class DuiltGame {
     this.notices.loadJSON(data.notices);
     this.collection.loadJSON(data.collection);
     const cube = data.cube ?? {};
-    this.cube = { beaten: cube.beaten === true, stash: cube.stash === true, entered: cube.entered === true || cube.beaten === true || cube.stash === true };
+    this.cube = { beaten: cube.beaten === true, stash: cube.stash === true, entered: cube.entered === true || cube.beaten === true || cube.stash === true, ...([1, 2].includes(cube.stage) && cube.beaten !== true ? { stage: cube.stage } : {}) };
     // Saved inside the cube: you come back out where you went in (Game).
     if (cube.inside && cube.back && Number.isFinite(cube.back.x)) this.cube.back = { x: cube.back.x, y: cube.back.y, z: cube.back.z };
     this.mounts = (data.mounts ?? []).map((r) => {

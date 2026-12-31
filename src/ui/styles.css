@@ -2991,6 +2991,21 @@ body.touch #ctl-pad { display: flex; }
 @media (max-height: 480px) { #ui-root:has(.lair-bar:not([hidden])) #hotbar-label { visibility: hidden; } }
 @media (max-height: 480px) { .lair-bar { bottom: calc(74px + var(--sab, 0px)); padding: 4px 8px; } .lair-bar p { margin-bottom: 3px; font-size: 14px; } }
 
+/* END-1: the god's health, in three parts. */
+.god-bar { position: fixed; left: 50%; top: calc(54px + var(--sat, 0px)); transform: translateX(-50%); z-index: 12; width: min(420px, calc(100vw - 32px - var(--sal, 0px) - var(--sar, 0px))); box-sizing: border-box; text-align: center; color: #f6ead0; pointer-events: none; }
+.god-bar[hidden] { display: none; }
+#ui-root:has(.god-bar:not([hidden])) #goal-line { visibility: hidden; }
+.god-bar b { font-size: 16px; text-shadow: 0 2px 0 #1a120c; }
+.god-parts { display: flex; gap: 4px; margin-top: 3px; padding: 3px; background: rgba(34, 26, 20, 0.9); border: 3px solid var(--px-ink, #2b1d12); }
+.god-parts span { flex: 1; height: 12px; background: #57483a; }
+.god-parts i { display: block; height: 100%; width: 100%; background: #c8402c; box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.22); }
+.god-bar[data-state="safe"] i { background: #8d8494; }
+.god-bar[data-state="open"] i { background: #f0b83c; }
+.god-bar p { display: inline-block; margin: 5px 0 0; padding: 3px 10px; font-size: 14px; font-weight: 700; background: rgba(34, 26, 20, 0.86); }
+.god-bar p[hidden] { display: none; }
+@media (max-width: 600px) and (min-height: 481px) { .god-bar { top: calc(126px + var(--sat, 0px)); } #ui-root:has(.god-bar:not([hidden])) #toast-stack { top: calc(236px + var(--sat, 0px)); } }
+@media (max-height: 480px) { #ui-root:has(.god-bar:not([hidden])) #vitals { max-width: calc(50vw - 134px); } .god-bar { top: calc(4px + var(--sat, 0px)); left: calc(50% + 78px); width: min(290px, calc(100vw - 440px)); } .god-bar b { font-size: 14px; } .god-parts span { height: 9px; } .god-bar p { font-size: 13px; padding: 2px 8px; } }
+
 /* FISH-1: the bar while you fish. Its meters fill a square at a time. */
 #ui-root.fishing :is(#hotbar-wrap, #crosshair) { visibility: hidden; }
 .fish-bar .counter-say { margin: 0; font-size: 17px; font-weight: 700; text-align: center; }

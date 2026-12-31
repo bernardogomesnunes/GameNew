@@ -1,4 +1,4 @@
-import { CHEST } from '../config/blocks.js';
+import { CHEST, TENT_BLUE } from '../config/blocks.js';
 
 /**
  * The god's cube (backlog batch 4, C): the main story's end. Asked for
@@ -41,9 +41,32 @@ export function cubeSite(gen, home) {
     const z = Math.round(home.z);
     let top = 0;
     for (let dx = 0; dx <= CUBE_SIZE; dx += 10) for (let dz = 0; dz <= CUBE_SIZE; dz += 10) top = Math.max(top, gen.heightAt(x + dx, z + dz));
-    if (top < CUBE_FLOOR - 4) return { x, y: CUBE_FLOOR, z };
+    if (top < CUBE_FLOOR - 4) return { x, y: CUBE_FLOOR, z, deep: pitDeep(top) };
   }
-  return { x: Math.round(home.x + CUBE_AWAY), y: CUBE_FLOOR, z: Math.round(home.z) };
+  return { x: Math.round(home.x + CUBE_AWAY), y: CUBE_FLOOR, z: Math.round(home.z), deep: pitDeep(CUBE_FLOOR) };
+}
+
+/** How far down it goes under the floor (END-1): to just over the ground under it, twenty blocks at most. */
+const pitDeep = (top) => Math.max(3, Math.min(20, CUBE_FLOOR - top - 4));
+
+const FLOORS = { dark: [DARK_STONE, OBSIDIAN], white: [MARBLE, SKY_MARBLE] };
+
+/** The blocks of one slab of the floor (cubeFloor.js), as [dx, dy, dz, id]; `gone`, the same cells empty. */
+export function slabCells(god, i, gone = false) {
+  const tx = i % (CUBE_SIZE / 4), tz = Math.floor(i / (CUBE_SIZE / 4)), id = FLOORS[god][(tx + tz) & 1], out = [];
+  for (let x = tx * 4; x < tx * 4 + 4; x++) for (let z = tz * 4; z < tz * 4 + 4; z++) {
+    if (x === 0 || z === 0 || x === CUBE_SIZE - 1 || z === CUBE_SIZE - 1) continue;
+    out.push([x, 0, z, gone ? 0 : id], [x, -1, z, gone ? 0 : GODSTONE]);
+  }
+  return out;
+}
+
+/** The blocks of a pillar that has been run into: gone, and its lights with it. */
+export function pillarCells(x, z) {
+  const out = [];
+  for (let y = 1; y < CUBE_TALL; y++) out.push([x, y, z, 0]);
+  out.push([x + 1, 6, z, 0], [x - 1, 6, z, 0]);
+  return out;
 }
 
 /**
@@ -54,14 +77,19 @@ export function cubeSite(gen, home) {
  * Also: where you come in (`entry`), the way out (`exit`), where the god
  * stands (`throne`), the stash's chest (`stash`), and the spots his
  * creatures come from (`spawns`) — all from the corner too.
+ *
+ * `deep` is how far the walls go on under the floor, and `gone(i)` says which
+ * slabs of it have fallen already (END-1).
  */
-export function cubeDesign(god = 'dark') {
+export function cubeDesign(god = 'dark', { deep = 12, gone = () => false } = {}) {
   const S = CUBE_SIZE, T = CUBE_TALL;
   const dark = god === 'dark';
-  const floor = dark ? [DARK_STONE, OBSIDIAN] : [MARBLE, SKY_MARBLE];
+  const floor = FLOORS[dark ? 'dark' : 'white'];
   const pillar = dark ? DARK_PILLAR : MARBLE_PILLAR;
   const trim = dark ? DARK_BRICK : GOLD_TRIM;
   const light = dark ? FIREFLY_LANTERN : LANTERN;
+  // Dark under the stone god's floor, the blue of the sky under the other's: nobody stands there (cubeFloor.js, FALL).
+  const under = dark ? OBSIDIAN : TENT_BLUE;
   const blocks = [];
   const put = (x, y, z, id) => blocks.push([x, y, z, id]);
 
@@ -70,9 +98,13 @@ export function cubeDesign(god = 'dark') {
   for (let x = 0; x < S; x++) {
     for (let z = 0; z < S; z++) {
       const edge = x === 0 || z === 0 || x === S - 1 || z === S - 1;
-      put(x, -1, z, GODSTONE);
+      const hole = !edge && gone((z >> 2) * (S / 4) + (x >> 2));
+      put(x, -1, z, hole ? 0 : GODSTONE);
       put(x, T, z, GODSTONE);
-      put(x, 0, z, edge ? GODSTONE : floor[(x >> 2) + (z >> 2) & 1]);
+      put(x, 0, z, edge ? GODSTONE : hole ? 0 : floor[(x >> 2) + (z >> 2) & 1]);
+      // The pit under it, and at the bottom of that a floor of light, broken like embers.
+      put(x, -1 - deep, z, !edge && (x * 7 + z * 13 + (x * z) % 11) % 23 === 0 ? light : under);
+      if (edge) for (let y = -deep; y < -1; y++) put(x, y, z, under);
       if (edge) for (let y = 1; y < T; y++) put(x, y, z, GODSTONE);
     }
   }

@@ -477,6 +477,7 @@ export function hitBandit(hit) {
   if (!res) return false;
   // Caught on a raised shield: nothing got through (config/fighting.js).
   if (res.blocked) { this.struck(p, swing, { blocked: true }); return true; }
+  if (res.shrugged) { this.spark(p, 0xc8c0b0, 'chip'); this.sound?.guard?.({ x: p.x, z: p.z }); return true; } // END-1: between two stages nothing hurts him
   if (!res.killed) this.potionStrike(p, true); // POT-7, POT-8
   // An upgraded sword (playtest, P6): stuns, burns or freezes as it lands.
   if (tool?.element && !res.killed) this.wanderers.afflict(p, tool.element);

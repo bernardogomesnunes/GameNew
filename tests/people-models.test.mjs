@@ -1,47 +1,65 @@
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { makePose, makeState, posePerson, traitsOf, GEAR_BOW, GEAR_SPEAR, GEAR_SWORD } from '../src/render/personPose.js';
+import { SETTLERS } from '../src/config/settlers.js';
+import { WANDERERS } from '../src/config/wanderers.js';
+import { personModel } from '../src/render/SettlerView.js';
 import { AvatarView } from '../src/render/AvatarView.js';
 
 /**
  * Owner: "improve their 3d model, animations" for every person, "include user
- * avatar please" — and the camera struggled beside many warriors, so no person
- * may cost more triangles than it did before the rework.
+ * avatar please". And 31 December: the gods "look low quality", "check for
+ * others and improve them". Soldiers, kings, strangers and gods are drawn in
+ * small pixels now (tools/mobs/folk.py, gods.py), so each may cost more than a
+ * villager does. What a war round draws at once still has a ceiling.
  */
 
 let f = 0;
 const ok = (n, c) => { console.log((c ? 'PASS ' : 'FAIL ') + n); if (!c) f++; };
 
-// --- the models: no more triangles than before, the same bones ------------------------
-/** Triangles per model on main before this work (12 a box). */
-const BEFORE = {
+// --- the models: within their triangles, the same bones -------------------------------
+/** The most triangles each may have. Villagers: what they had before the rework (12 a box). */
+const VILLAGERS = {
   settler: 300, settler_1: 324, settler_2: 336, settler_3: 300, settler_4: 300, settler_5: 324,
-  soldier: 120, archer: 180, footman: 132, swordsman: 144, bowman: 180, shield_guard: 108, crew: 108,
-  hermit: 132, explorer: 216, messenger: 120, bandit: 156, citizen: 288, citizen_1: 312, citizen_2: 300, citizen_3: 312,
-  merchant: 132, trader: 144, tribe: 180, city_guard: 108, rival_soldier: 108, rival_guard: 108, futurian: 72,
-  guard: 108, warrior: 108, stone_archer: 180, king: 204, warlord: 144, sky_guard: 120, royal_guard: 132,
-  sky_king: 216, seraph: 168, white_god: 204, dark_god: 216, shade: 144, sky_warrior: 252,
+  citizen: 288, citizen_1: 312, citizen_2: 300, citizen_3: 312, explorer: 216, sky_warrior: 252,
 };
+/** Dozens at once: your army, the Stone Kingdom's, a rival's, a city's. */
+const MANY = ['soldier', 'archer', 'footman', 'swordsman', 'bowman', 'shield_guard', 'crew', 'warrior', 'guard', 'stone_archer', 'sky_guard', 'royal_guard',
+  'city_guard', 'rival_soldier', 'rival_guard', 'futurian', 'straw_fighter', 'straw_archer'];
+/** A handful at a time. */
+const FEW = ['hermit', 'wizard', 'messenger', 'bandit', 'merchant', 'trader', 'tribe', 'caravaner', 'caravan_guard', 'mossfolk', 'moss_guard', 'king', 'warlord', 'sky_king', 'seraph', 'shade'];
+const GODS = ['white_god', 'dark_god'];
+const MOST = { ...VILLAGERS, ...Object.fromEntries([...MANY.map((id) => [id, 720]), ...FEW.map((id) => [id, 950]), ...GODS.map((id) => [id, 1900])]) };
 const glb = (id) => {
   const buf = readFileSync(new URL(`../public/models/${id}.glb`, import.meta.url));
   return JSON.parse(buf.subarray(20, 20 + buf.readUInt32LE(12)).toString('utf8'));
 };
+const trianglesOf = (g) => g.meshes.reduce((s, m) => s + m.primitives.reduce((t, p) => t + g.accessors[p.indices].count / 3, 0), 0);
 const over = [], boneless = [];
-let total = 0, was = 0;
-for (const [id, budget] of Object.entries(BEFORE)) {
-  const g = glb(id);
-  const tris = g.meshes.reduce((s, m) => s + m.primitives.reduce((t, p) => t + g.accessors[p.indices].count / 3, 0), 0);
-  total += tris; was += budget;
-  if (tris > budget) over.push(`${id} ${tris} > ${budget}`);
+for (const [id, most] of Object.entries(MOST)) {
+  const g = glb(id), tris = trianglesOf(g);
+  if (tris > most) over.push(`${id} ${tris} > ${most}`);
   const names = new Set(g.nodes.map((n) => n.name));
   if (!['body', 'head', 'arm_l', 'arm_r', 'leg_l', 'leg_r'].every((b) => names.has(`${id}_${b}`)) || !names.has(id)) boneless.push(id);
 }
-ok(`all 41 people cost no more triangles than before (${total} now, ${was} then)${over.length ? ': ' + over.join(', ') : ''}`, !over.length && total < was);
+ok(`all ${Object.keys(MOST).length} people are within their triangles${over.length ? ': ' + over.join(', ') : ''}`, !over.length);
 ok(`each keeps its id and its six bones${boneless.length ? ': ' + boneless.join(', ') : ''}`, !boneless.length);
-ok('the warriors of a war round are lighter than they were', ['warrior', 'guard', 'stone_archer', 'soldier', 'archer'].every((id) => {
-  const g = glb(id);
-  return g.meshes.reduce((s, m) => s + m.primitives.reduce((t, p) => t + g.accessors[p.indices].count / 3, 0), 0) < BEFORE[id];
-}));
+{
+  const round = 14 * trianglesOf(glb('warrior')) + 6 * trianglesOf(glb('stone_archer')) + 20 * trianglesOf(glb('soldier'));
+  ok(`the tenth war round, 20 attackers and 20 of yours, is under 30,000 triangles (${round})`, round < 30000);
+}
+{
+  const have = new Set(JSON.parse(readFileSync(new URL('../public/models/index.json', import.meta.url), 'utf8')));
+  const engines = new Set(['ram', 'straw_ram', 'siege_catapult']);     // drawn by their own view
+  const bare = Object.keys(WANDERERS).filter((kind) => !engines.has(kind) && !have.has(personModel({ kind, name: 'x' }, 'wanderers')));
+  ok(`everybody you can meet has a model of their own${bare.length ? ': ' + bare.join(', ') : ''}`, !bare.length);
+}
+{
+  // A pixel of the god, in his hall, is about as small as a block's (1/16), where it was 2.6 times that.
+  const { GOD } = await import('../src/config/godFight.js');
+  const scale = glb('dark_god').nodes.find((n) => n.name === 'dark_god').scale[0];
+  ok('the gods are drawn finely enough for their size', scale * (SETTLERS.build.height / 2) * GOD.size < 1.1 && traitsOf('white_god').winged);
+}
 
 // --- how they move ------------------------------------------------------------------
 const pose = makePose();

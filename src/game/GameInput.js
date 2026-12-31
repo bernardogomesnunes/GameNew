@@ -201,7 +201,7 @@ export function primaryAction() {
   if (this.sleeping || this.tug || this.fishing || this.armsBusy?.()) return;
   this.avatarView?.strike();
   this.handView?.strike();
-  if (!this.moving && (this.openFind() || this.takeCrystal?.())) return; // FISH-3, AGE-7
+  if (!this.moving && (this.openFind() || this.takeCrystal?.() || this.strikeLight?.())) return; // FISH-3, AGE-7, END-1
   if (this.moving) return void this.cancelMove();
   // Manning a catapult, Break throws.
   if (this.manning) return void this.throwStone();

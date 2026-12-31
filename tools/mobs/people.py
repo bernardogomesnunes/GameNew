@@ -55,14 +55,9 @@ def cloth(p, c, face=None, fleck=0.14):
     return p
 
 
-# Today's triangles per model (12 a box, before faces could be left out): the
-# most each may have. A war round draws dozens of these at once.
-BUDGET = {'settler': 300, 'soldier': 120, 'archer': 180, 'footman': 132, 'swordsman': 144, 'bowman': 180, 'shield_guard': 108,
-          'crew': 108, 'hermit': 132, 'messenger': 120, 'bandit': 156, 'citizen': 288, 'merchant': 132, 'trader': 144, 'tribe': 180,
-          'city_guard': 108, 'rival_soldier': 108, 'rival_guard': 108, 'futurian': 72, 'guard': 108, 'warrior': 108, 'stone_archer': 180,
-          'king': 204, 'warlord': 144, 'sky_guard': 120, 'royal_guard': 132, 'sky_king': 216, 'seraph': 168, 'white_god': 204,
-          'dark_god': 216, 'shade': 144, 'settler_1': 324, 'settler_2': 336, 'settler_3': 300, 'settler_4': 300, 'settler_5': 324,
-          'citizen_1': 312, 'citizen_2': 300, 'citizen_3': 312}
+# The most triangles each villager may have: a town draws dozens of these at once.
+BUDGET = {'settler': 300, 'settler_1': 324, 'settler_2': 336, 'settler_3': 300, 'settler_4': 300, 'settler_5': 324,
+          'citizen': 288, 'citizen_1': 312, 'citizen_2': 300, 'citizen_3': 312}
 
 
 def triangles(cubes):
@@ -508,78 +503,10 @@ def person(id, name, **kw):
     return dict(id=id, name=name, bones=bones, cubes=cubes, anim=anim, rest=rest, scale=o['scale'])
 
 
-IRON = ('#3a3840', '#2c2a31', '#4c4a55')
-SKYP = (C['steel'], C['steel2'], C['steel3'])
-GOLDP = ('#f1d070', '#e0b84a', '#c79a2a')
-
+# The soldiers, guards, archers, kings and strangers are in folk.py, the gods in gods.py.
 PEOPLE = [
-    # Your own.
     person('settler', 'Settler', coat=C['teal'], shirt=C['paper'], trousers='#5a4636', hair='#6b4a2e'),
-    person('soldier', 'Soldier', hat='helm', hatColour=C['steel3'], hatTrim=C['teal'], coat=C['teal'], trim=C['gold'],
-           emblem=C['gold'], gear='sword', shield=(C['teal'], C['gold']), emblemGlow=G['tealMid'], trousers=C['tealDeep']),
-    person('archer', 'Archer', hat='hood', hatColour=C['tealDeep'], hatTrim=C['gold'], coat=C['teal'], trousers='#5a4636', gear='bow', quiver=C['wood'], skin='light'),
-    person('footman', 'Footman', hat='cap', hatColour='#7a5a3a', coat='#8a6a4a', trim='#5a4030', gear='sword', gearColour='#afafb7', trousers='#4a3a30', skin='tan'),
-    person('swordsman', 'Swordsman', hat='helm', hatColour=C['steel3'], plume='#3a5aa8', coat='#3a5aa8', trim=C['gold'], gear='sword', shield=('#3a5aa8', C['gold'])),
-    person('bowman', 'Bowman', hat='hood', hatColour='#24321d', hatTrim='#a8743f', coat='#5f7f4a', trousers='#3a3024', gear='bow', quiver=C['woodDark']),
-    # The Garrison's spear guard (owner, 4 November: "still headless"): it had no
-    # model, and the stand-in's helm box hid the whole face. An open-face helm here.
-    person('shield_guard', 'Spear guard', hat='helm', hatColour=C['steel3'], hatTrim=C['gold'], coat=C['teal'], trim=C['gold'],
-           gear='spear', gearColour='#afafb7', shield=(C['teal'], C['gold']), skin='light'),
-    person('crew', 'Siege crew', hat='cap', hatColour='#5a4030', coat='#7a6a52', apron='#5a4030', trousers='#4a3a30', skin='dark', hair='#2a1e16'),
-    # Out in the world.
-    person('hermit', 'Hermit', hat='hood', hatColour='#6b6355', beard='#d9d4c8', hair='#d9d4c8', coat='#7a7062', robe=True, belt='#4a3a2a',
-           buckle=None, gear='staff', gearGlow=G['tealMid'], skin='light'),
-    person('messenger', 'Messenger', hat='cap', hatColour='#2f4f7a', hatTrim=C['gold'], coat='#3a5a8a', shirt=C['paper'], trousers='#3a3024',
-           satchel=C['wood'], skin='light', hair='#c98a3a'),
-    person('bandit', 'Bandit', hat='hood', hatColour='#2f2925', coat='#4a3a30', trousers='#2f2925', scarf=C['redDark'], gear='sword', gearColour='#9a9aa6', skin='tan'),
-    # AGE-9: the Straw Company, who come for a practice raid.
-    person('straw_fighter', 'Straw fighter', hat='straw', hatColour='#e2c777', hatTrim=C['redDark'], coat='#c9a978', trousers='#8a6a44', belt=C['redDark'], buckle='#e2c777',
-           scarf='#b8402f', gear='sword', gearColour='#a9794a', skin='mid', hair='#d9b25a'),
-    person('straw_archer', 'Straw archer', hat='straw', hatColour='#d6b46c', hatTrim='#4a7a4a', coat='#b89a66', trousers='#7a5f3e', belt='#4a7a4a', buckle='#e2c777',
-           scarf='#5a8a4a', gear='bow', gearColour='#a9794a', quiver=C['wood'], skin='tan', hair='#8a5a32'),
     person('citizen', 'Citizen', hat='cap', hatColour='#c47a3a', coat=C['paper2'], trim='#c47a3a', trousers='#6a5a4a', hair='#3a2414', skin='dark'),
-    person('merchant', 'Merchant', hat='cap', hatColour='#6b1f24', hatTrim=C['gold'], coat='#8a5a32', trim=C['gold'], beard='#5a3f2a', hair='#5a3f2a',
-           satchel=C['goldDark'], skirt=True, buckle=G['gold']),
-    person('trader', 'Goblin trader', hat='cap', hatColour=C['gold'], goblin=True, skin='goblin', hair=None, eye='#c79a2a',
-           coat='#7a5a3a', apron=C['paper2'], trousers='#4a3a30'),
-    person('tribe', 'Tree person', hat='hood', hatColour='#3c7a2c', hatTrim='#5aa53a', coat='#4f8a3a', trousers='#3a5a2a', gear='bow', gearColour='#6b4a2e',
-           quiver='#6b4a2e', skin='tan', emblem=G['gold']),
-    # Living cities and rivals.
-    person('city_guard', 'City guard', hat='helm', hatColour=C['steel3'], coat=C['tealDark'], trim=C['gold'], gear='spear', gearColour='#afafb7', shield=(C['tealDark'], C['gold'])),
-    person('rival_soldier', 'Rival soldier', hat='helm', hatColour='#6a6a72', coat=C['red'], trim=C['redDark'], gear='sword', gearColour='#afafb7'),
-    person('rival_guard', 'Rival guard', hat='helm', hatColour='#6a6a72', coat=C['red'], trim=C['paper2'], gear='spear', gearColour='#afafb7', shield=(C['red'], C['paper2'])),
-    person('futurian', 'Futurian', hat='helm', hatColour='#e8eef4', visor=True, visorGlow=G['teal'], hatTrim=G['tealMid'],
-           armour='plate', plate=('#e8eef4', '#d0dae2', '#aab8c4'), trim=G['tealMid'], emblemGlow=G['teal'], belt=None),
-    # The Stone Kingdom.
-    person('guard', 'Stone guard', hat='helm', hatColour='#2c2a31', visor=True, visorGlow=G['red'], armour='plate', plate=IRON, trim='#55525e',
-           gear='spear', shield=('#2c2a31', '#55525e'), emblemGlow=G['red']),
-    person('warrior', 'Stone warrior', hat='helm', hatColour='#2c2a31', visor=True, visorGlow=G['red'], armour='plate', plate=IRON, trim=C['redDark'],
-           emblem=C['redDark'], gear='sword', gearColour='#9a9aa6'),
-    person('stone_archer', 'Stone archer', hat='hood', hatColour='#2c2a31', coat='#3a3840', trim=C['redDark'], trousers='#2c2a31', gear='bow', quiver='#2c2a31',
-           skin='light', hair='#2a2228'),
-    person('king', 'Stone King', hat='crown', hatColour='#b08a3a', crownGem=G['red'], cape='#6b1f24', capeTrim=C['gold'], beard='#2a2228', hair='#2a2228',
-           armour='plate', plate=IRON, trim='#b08a3a', emblem=C['red'], emblemGlow=G['red'], gear='sword', skin='light'),
-    person('warlord', 'Vorhak the Warlord', hat='helm', hatColour='#1d1a22', visor=True, visorGlow=G['red'], plume='#9a2c2c', cape='#1d1a22', capeTrim=C['redDark'],
-           armour='plate', plate=('#2c2a31', '#1d1a22', '#3a3840'), trim=C['redDark'], emblem=C['red'], emblemGlow=G['red'],
-           gear='sword', gearColour='#55525e', gearGlow=G['red'], scale=1.15),
-    # The Sky Kingdom.
-    person('sky_guard', 'Sky guard', hat='helm', hatColour=C['steel'], hatTrim=C['gold'], plume=C['white'], armour='plate', plate=SKYP, trim=C['gold'],
-           emblem=C['gold'], emblemGlow=G['teal'], gear='spear', gearColour=C['steel3'], gearGlow=G['teal']),
-    person('royal_guard', 'Royal guard', hat='helm', hatColour=C['steel'], hatTrim=C['gold'], plume='#c0392b', armour='plate', plate=SKYP, trim=C['gold'],
-           emblem=C['red'], emblemGlow=G['gold'], gear='spear', gearColour='#e8c04f', gearGlow=G['gold'], cape='#c0392b', capeTrim=C['gold']),
-    person('sky_king', 'Sky King', hat='crown', crownGem=G['teal'], cape='#3a5aa8', capeTrim=C['gold'], beard='#ece6d8', hair='#ece6d8',
-           coat=C['steel'], trim=C['gold'], robe=True, emblem=C['gold'], gear='sword', gearColour='#e8c04f', gearGlow=G['gold'], skin='light'),
-    person('seraph', 'Seraph', hat='helm', hatColour=C['steel'], hatTrim=C['gold'], plume=C['white'], visor=True, visorGlow=G['teal'], armour='plate', plate=SKYP,
-           trim=C['gold'], emblem=C['gold'], emblemGlow=G['teal'], gear='spear', gearColour='#e8c04f', gearGlow=G['teal'], wings=True),
-    # The gods and their creatures.
-    person('white_god', 'The sky god', hat='crown', crownGem=G['gold'], cape=C['white'], capeTrim=C['gold'], beard='#ece6d8', hair='#ece6d8',
-           coat=C['white'], trim=G['gold'], robe=True, emblem=G['gold'], gear='staff', gearColour=C['gold'], gearGlow=G['gold'],
-           glowEyes=G['gold'], skin='light', scale=1.6, belt=C['gold']),
-    person('dark_god', 'The stone god', hat='crown', hatColour='#4a3a5a', crownGem=G['violet'], cape='#1d1a22', capeTrim='#4a3a5a', beard='#2a2228', hair='#2a2228',
-           coat='#2c2433', trim='#4a3a5a', robe=True, emblem=G['violet'], gear='sword', gearColour='#6a4a8a', gearGlow=G['violet'],
-           glowEyes=G['violet'], skin='pale', scale=1.6, belt='#1d1a22', buckle=G['violet']),
-    person('shade', 'Shade', hat='hood', hatColour='#16131a', skin='void', glowEyes=G['violet'], hair=None, coat='#1d1a22', trim='#2e2838', robe=True,
-           belt=None, gear='sword', gearColour='#4a3a5a', gearGlow=G['violet']),
 ]
 
 # A town is many people: settlers and citizens come in several looks, and the

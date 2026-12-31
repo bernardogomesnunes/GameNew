@@ -326,7 +326,7 @@ export function gatherCrowd(crowd, who) {
       if (!spec) continue;
       // Engines, gods and whoever keeps a seat or a stall (speed 0) are walked round, not shifted.
       const engine = spec.siege || spec.beast;
-      crowd.add(p, engine ? ENGINE_RADIUS : PERSON_RADIUS, engine || spec.noKnock || !spec.speed ? Infinity : PERSON_MASS, 2, spec.siege ? 0.05 : BODY_HALF);
+      crowd.add(p, engine ? ENGINE_RADIUS : PERSON_RADIUS * (p.size ?? 1), engine || spec.noKnock || !spec.speed ? Infinity : PERSON_MASS, 2, spec.siege ? 0.05 : BODY_HALF);
     }
   }
   const settlers = who.settlers;
