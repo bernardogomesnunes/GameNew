@@ -40,9 +40,6 @@ const built = (structure, count = 1) => ({ structure, count });
 /** Whether a mine of yours has reached a level (0 is its first): see the mine's tiers in structures.js. */
 const mineDownTo = (d, tier) => d.structures.list().some((s) => s.type === 'mine' && s.valid !== false && (s.tier ?? 0) >= tier);
 
-/** How many buildings you have, of any kind. */
-const buildings = (d) => d.structures.list().filter((s) => s.valid !== false).length;
-
 /** The places out in the world you've found, by kind (DuiltGame.discover). */
 const foundKind = (kind) => (d) => !!d.foundPlaces?.().some((p) => p.kind === kind);
 
@@ -166,7 +163,7 @@ export const AGES = [
       { ...built('wall'), label: 'Raise a stone wall' },
       { ...built('gatehouse'), label: 'Raise a gatehouse' },
       { ...built('watchtower'), label: 'Raise a watchtower' },
-      { id: 'fifteen', label: 'Fifteen buildings standing', test: (d) => buildings(d) >= 15, progress: (d) => `${Math.min(buildings(d), 15)}/15` },
+      { id: 'practice', label: 'Come through a practice raid', test: (d) => (d.practice?.runs ?? 0) > 0 || !!d.battle }, // AGE-9
     ],
   },
   {

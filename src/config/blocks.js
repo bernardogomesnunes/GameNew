@@ -1173,6 +1173,7 @@ quad(843, { name: "Fair Champion's Cup", glyph: 'vase', color: 0xeabf55, shape: 
 export const HEAD = 847;
 WANTED.forEach((w, i) => quad(HEAD + i * 4, { name: `${w.name}, mounted`, glyph: 'horn', color: 0x8a6440, shape: headOf(w.id), material: 'wood', panel: true, unlock: null }));
 quad(871, { name: 'Dartboard', glyph: 'horn', color: 0xb8402f, shape: 'dartboard', material: 'wood', panel: true, unlock: null });
+quad(875, { name: 'Straw Captain', glyph: 'helm', color: 0xe2c777, shape: 'straw_captain', material: 'plant', unlock: null }); // AGE-9, 875 to 878
 quad(CURL, { name: 'Curled Trim', glyph: 'planks', color: 0xa0784e, shape: 'curl', material: 'wood', facesYou: true, unlock: null });
 
 // The compost bin is a small crafting station for turning spare leaves and

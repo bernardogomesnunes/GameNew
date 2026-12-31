@@ -944,5 +944,27 @@
   "kb": 63.1,
   "name": "Goblin chief",
   "group": "people"
+ },
+ "straw_fighter": {
+  "cubes": 12,
+  "triangles": 134,
+  "atlas": [
+   128,
+   32
+  ],
+  "kb": 24.2,
+  "name": "Straw fighter",
+  "group": "people"
+ },
+ "straw_archer": {
+  "cubes": 17,
+  "triangles": 186,
+  "atlas": [
+   128,
+   32
+  ],
+  "kb": 30.8,
+  "name": "Straw archer",
+  "group": "people"
  }
 }

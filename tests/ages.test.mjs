@@ -149,7 +149,7 @@ function satisfy(g, goal, give) {
     mine_gold: () => { if (!g.structures.countOf('mine')) give('mine', 1); g.structures.structures.find((s) => s.type === 'mine').tier = 2; },
     ring: () => { g.ring = 'white'; },
     sanctuary: () => give('sanctuary_white', 1),
-    fifteen: () => give('house', Math.max(0, 15 - g.structures.list().length)),
+    practice: () => { g.practice.runs = 1; },
     twentyfive: () => give('house', Math.max(0, 25 - g.structures.list().length)),
     war: () => { g.war.stage = 'won'; },
     renowned: () => { give('farm', 1); g.structures.structures.at(-1).tier = renowned; },

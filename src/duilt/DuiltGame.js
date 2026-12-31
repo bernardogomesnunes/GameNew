@@ -48,6 +48,7 @@ import { SeaFinds } from './SeaFinds.js';
 import { Lairs } from './Lairs.js';
 import { HandWork, isAxeItem, isPickaxeItem, QUARRY_ROUND, QUARRY_CRACKS, SWINGS, TREE_LOGS, prayerPays } from './HandWork.js'; // WORK-2
 import { Fair } from './Fair.js'; // AGE-6
+import { Practice } from './Practice.js';
 import { Board } from './Board.js'; // AGE-8
 import { FAIR_CUP, fairGame } from '../config/fair.js';
 import { TAVERN_MAX_GOLD, tavernUnlocked, lockedText } from '../config/tavern.js'; // MINI-16
@@ -337,6 +338,7 @@ export class DuiltGame {
     });
     this.fair = new Fair(); // AGE-6
     this.board = new Board(); // AGE-8
+    this.practice = new Practice(); // AGE-9
     // CRAFT3D-1: each carpentry counter's furniture in progress.
     this.counters = new Counters({ bag: () => this.inventory, deliver: (payload) => this.structures.deliver(payload) });
     // CRAFT3D-3: each crucible's melt and pour, heated only inside a foundry.
@@ -387,7 +389,7 @@ export class DuiltGame {
     // VIL-7: villagers ask only for what can be had at the current Age (all items in a sandbox).
     this.settlers.asksAllowed = (id) => allowedAt(this.age, this.sandbox)(id);
     // VIL-1: bedtime follows the day clock (Game keeps dayTime), except in a battle.
-    this.settlers.night = () => isBedtime(this.dayTime) && this.war?.live.stage !== 'fighting';
+    this.settlers.night = () => isBedtime(this.dayTime) && this.war?.live.stage !== 'fighting' && !this.practice?.on;
     this.jobs = new VillagerJobs({world,settlers:this.settlers,structures:this.structures,inventory:this.inventory,bus});
     this.lastCollect = Date.now();
   }
@@ -3808,6 +3810,7 @@ export class DuiltGame {
       handWork: this.handWork.toJSON(), // WORK-2
       fair: this.fair.toJSON(), // AGE-6
       board: this.board.toJSON(), // AGE-8
+      practice: this.practice.toJSON(), // AGE-9
       counters: this.counters.toJSON(),
       crucibles: this.crucibles.toJSON(),
       kilnOvens: this.kilnOvens.toJSON(),
@@ -3950,6 +3953,7 @@ export class DuiltGame {
     this.handWork.loadJSON(data.handWork); // WORK-2
     this.fair.loadJSON(data.fair); // AGE-6
     this.board.loadJSON(data.board); // AGE-8
+    this.practice.loadJSON(data.practice); // AGE-9
     this.counters.loadJSON(data.counters);
     this.crucibles.loadJSON(data.crucibles);
     this.kilnOvens.loadJSON(data.kilnOvens);

@@ -318,6 +318,18 @@ def person(id, name, **kw):
                 p.row(-1, o['hatTrim'] or shade(hc, 0.7))
         cubes.append(box('cap', 'head', (-4.5, 30.5, -4.5), (4.5, 33, 4.5), cap, skip=('down',)))
         cubes.append(box('cap_brim', 'head', (-4.5, 30.5, -6.5), (4.5, 31.25, -4.5), lambda p, f: cloth(p, hc, f), skip=('south',)))
+    elif hat == 'straw':
+        # A wide straw hat: rings of plait, a frayed rim, a band round the crown.
+        def brim(p, f):
+            cloth(p, hc, f, 0.3)
+            if f in ('up', 'down'):
+                p.border(shade(hc, 0.82), 'lrtb')
+        def crown(p, f):
+            cloth(p, hc, f, 0.3)
+            if f in ('north', 'south', 'east', 'west'):
+                p.row(-1, o['hatTrim'] or shade(hc, 0.7))
+        cubes.append(box('straw_brim', 'head', (-7, 30.5, -7), (7, 31.5, 7), brim))
+        cubes.append(box('straw_crown', 'head', (-4, 31.5, -4), (4, 34.5, 4), crown, skip=('down',)))
     elif hat == 'crown':
         gold = hc if o['hatColour'] else C['gold']
         def band(p, f):
@@ -520,6 +532,11 @@ PEOPLE = [
     person('messenger', 'Messenger', hat='cap', hatColour='#2f4f7a', hatTrim=C['gold'], coat='#3a5a8a', shirt=C['paper'], trousers='#3a3024',
            satchel=C['wood'], skin='light', hair='#c98a3a'),
     person('bandit', 'Bandit', hat='hood', hatColour='#2f2925', coat='#4a3a30', trousers='#2f2925', scarf=C['redDark'], gear='sword', gearColour='#9a9aa6', skin='tan'),
+    # AGE-9: the Straw Company, who come for a practice raid.
+    person('straw_fighter', 'Straw fighter', hat='straw', hatColour='#e2c777', hatTrim=C['redDark'], coat='#c9a978', trousers='#8a6a44', belt=C['redDark'], buckle='#e2c777',
+           scarf='#b8402f', gear='sword', gearColour='#a9794a', skin='mid', hair='#d9b25a'),
+    person('straw_archer', 'Straw archer', hat='straw', hatColour='#d6b46c', hatTrim='#4a7a4a', coat='#b89a66', trousers='#7a5f3e', belt='#4a7a4a', buckle='#e2c777',
+           scarf='#5a8a4a', gear='bow', gearColour='#a9794a', quiver=C['wood'], skin='tan', hair='#8a5a32'),
     person('citizen', 'Citizen', hat='cap', hatColour='#c47a3a', coat=C['paper2'], trim='#c47a3a', trousers='#6a5a4a', hair='#3a2414', skin='dark'),
     person('merchant', 'Merchant', hat='cap', hatColour='#6b1f24', hatTrim=C['gold'], coat='#8a5a32', trim=C['gold'], beard='#5a3f2a', hair='#5a3f2a',
            satchel=C['goldDark'], skirt=True, buckle=G['gold']),
