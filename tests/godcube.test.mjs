@@ -131,8 +131,8 @@ ok('their creatures: shades for the stone god, seraphs for the white', WANDERERS
     && at.at(-1).join() === '1,2,3' && g.wanderers.list.length === 1);
 }
 
-ok('from the Sanctuary\'s pop-up, saying why not till it\'s open', /structure\.type === 'sanctuary_white' \|\| structure\.type === 'sanctuary_black' \? this\.cubeHtml\(\)/.test(ui) && /Step through to his cube/.test(ui));
-ok('the way out lets you go only once he\'s beaten, or his stash is yours', /if \(!d\.cube\.beaten && !d\.cube\.stash\)/.test(game) && /aimed\.block === WAY_OUT\) return void this\.leaveCube\(\)/.test(game));
+ok('from the Sanctuary\'s pop-up, saying why not till it\'s open', /structure\.type === 'sanctuary_white' \|\| structure\.type === 'sanctuary_black' \? this\.cubeHtml\(!!this\.buildingActionsCache\?\.onFloors\)/.test(ui) && /Step through to his cube/.test(ui));
+ok('the way out lets you go only once he\'s beaten, or his stash is yours', /if \(!d\.cube\.beaten && !d\.cube\.stash\)/.test(game) && /aimed\.block === WAY_OUT\) return void \(this\.floors \? this\.askLeaveFloor\(\) : this\.leaveCube\(\)\)/.test(game));
 ok('taking from the stash is noticed', /The god\\'s stash is yours/.test(game));
 ok('his fall is noticed, his creatures go with him', /god\.dead && !d\.cube\.beaten/.test(game));
 ok('the stash: the wand, diamonds, thousands of coins', LOOT.god_stash.items.some(([id]) => id === 'god_wand') && LOOT.god_stash.items.find(([id]) => id === 'coin')[2] >= 2000);
@@ -151,6 +151,6 @@ ok('the god goes by the name in the tales', game.includes('name: WANDERERS[kind]
 // A sealed hall counts as a cave, drawn from 80 blocks: there was blue sky behind the god, 90 off.
 ok('the whole cube is drawn before you see it', /this\.drawCube\(site\);\s*this\.tellMoment\(god/.test(game) && /drawCube\(site\) \{[\s\S]{0,700}this\.mesher\.rebuild\(this\.world, chunk\);/.test(game));
 
-ok('  walls and all, corner to corner', /const CUBE_RANGE = Math\.ceil\(CUBE_SIZE \* Math\.SQRT2\);/.test(game) && /get deepRange\(\) \{\s*if \(this\.cube\) return CUBE_RANGE;/.test(game) && !/DEEP_RANGE \* DEEP_RANGE/.test(game));
+ok('  walls and all, corner to corner', /const CUBE_RANGE = Math\.ceil\(CUBE_SIZE \* Math\.SQRT2\);/.test(game) && /get deepRange\(\) \{\s*if \(this\.cube \|\| this\.floors\) return CUBE_RANGE;/.test(game) && !/DEEP_RANGE \* DEEP_RANGE/.test(game));
 
 process.exit(f ? 1 : 0);
