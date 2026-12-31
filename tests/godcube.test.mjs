@@ -23,7 +23,7 @@ import { DuiltGame } from '../src/duilt/DuiltGame.js';
 let f = 0;
 const ok = (n, c) => { console.log((c ? 'PASS ' : 'FAIL ') + n); if (!c) f++; };
 const rng = (seed) => { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; };
-const game = (readFileSync(new URL('../src/Game.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/game/GameWar.js', import.meta.url), 'utf8')) + readFileSync(new URL('../src/game/GameInput.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/game/GameBuild.js', import.meta.url), 'utf8');
+const game = (readFileSync(new URL('../src/Game.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/game/GameWar.js', import.meta.url), 'utf8')) + readFileSync(new URL('../src/game/GameInput.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/game/GameBuild.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/game/GameGod.js', import.meta.url), 'utf8');
 const ui = readFileSync(new URL('../src/ui/DuiltUI.js', import.meta.url), 'utf8');
 
 // --- the cube ---------------------------------------------------------------------------------------
@@ -134,7 +134,7 @@ ok('their creatures: shades for the stone god, seraphs for the white', WANDERERS
 ok('from the Sanctuary\'s pop-up, saying why not till it\'s open', /structure\.type === 'sanctuary_white' \|\| structure\.type === 'sanctuary_black' \? this\.cubeHtml\(\)/.test(ui) && /Step through to his cube/.test(ui));
 ok('the way out lets you go only once he\'s beaten, or his stash is yours', /if \(!d\.cube\.beaten && !d\.cube\.stash\)/.test(game) && /aimed\.block === WAY_OUT\) return void this\.leaveCube\(\)/.test(game));
 ok('taking from the stash is noticed', /The god\\'s stash is yours/.test(game));
-ok('his fall is noticed, his creatures go with him', /c\.god\.dead && !d\.cube\.beaten/.test(game));
+ok('his fall is noticed, his creatures go with him', /god\.dead && !d\.cube\.beaten/.test(game));
 ok('the stash: the wand, diamonds, thousands of coins', LOOT.god_stash.items.some(([id]) => id === 'god_wand') && LOOT.god_stash.items.find(([id]) => id === 'coin')[2] >= 2000);
 ok('a moment going in and coming out the victor', ['cube_dark', 'cube_white', 'god_dark_beaten', 'god_white_beaten'].every((m) => MOMENTS[m]));
 

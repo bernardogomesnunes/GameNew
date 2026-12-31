@@ -85,7 +85,7 @@ import { LAVA_PER_SECOND, fallDamage } from './survival/Health.js';
 import { CrackView } from './render/CrackView.js';
 import { LEAVES, leafHeld, orphanLeaves } from './world/leafDecay.js';
 import { talkLine } from './config/talk.js';
-import { cubeSite, cubeDesign, WAY_OUT, CUBE_SIZE, CUBE_FLOOR } from './world/godCube.js';
+import { CUBE_SIZE, WAY_OUT } from './world/godCube.js';
 import { isFood, TOOL_FOR, ITEMS_BY_ID, itemName, BARE_HANDS, JAR_PORTIONS } from './config/items.js';
 import { MAX_HUNGER } from './survival/Hunger.js';
 
@@ -144,6 +144,7 @@ import { RODS } from './config/fish.js';
 import * as GameDeep from './game/GameDeep.js'; // UNDER-1
 import * as GameDive from './game/GameDive.js'; // FISH-3
 import * as GameLair from './game/GameLair.js'; // AGE-7
+import * as GameGod from './game/GameGod.js'; // END-1
 import * as GameBoard from './game/GameBoard.js'; // AGE-8
 import * as GamePractice from './game/GamePractice.js'; // AGE-9
 import * as GameTown from './game/GameTown.js';
@@ -1724,7 +1725,7 @@ export class Game {
     this.terrainWorker = null;
     if (!this.duilt) return;
     this.duilt.territory.dispose();
-    this.tug = null; this.led = null; this.tugBar?.hide(); this.ropeView?.hide(); this.fisher?.drop(); this.seaNear = null; this.seaSign = null; this.seaView?.clear(); this.breath = null; this.leaveLairs(); this.heardLairs = null; this.leaveBoard();
+    this.tug = null; this.led = null; this.tugBar?.hide(); this.ropeView?.hide(); this.fisher?.drop(); this.seaNear = null; this.seaSign = null; this.seaView?.clear(); this.breath = null; this.leaveLairs(); this.heardLairs = null; this.leaveBoard(); this.dropGod();
     this.duilt = null;
   }
 
@@ -2046,125 +2047,17 @@ export class Game {
     this.cartView.update(this.duilt?.mounts);
   }
 
-  // ---- the god's cube (world/godCube.js) ------------------------------------
-
-  /**
-   * Through your Sanctuary to the other god's cube, once the big wars are
-   * won: the cube laid out far over the world, the god before his altar and
-   * the first of his creatures with him, and you at its south wall.
-   */
-  enterCube() {
-    const d = this.duilt;
-    const refuse = d?.cubeRefuses();
-    if (!d || refuse) return void this.ui?.toast({ kind: 'xp', title: 'The way is shut', body: refuse ?? '' });
-    const home = { x: d.territory.centreX, z: d.territory.centreZ };
-    const site = cubeSite(this.world.gen, home);
-    const god = d.otherGod;
-    const plan = cubeDesign(god);
-    for (const [x, y, z, id] of plan.blocks) this.world.setBlock(site.x + x, site.y + y, site.z + z, id, { byHand: false });
-    const abs = (p) => ({ x: site.x + p.x, y: site.y + p.y, z: site.z + p.z });
-    // The stash, laid in once: the chest keeps what's left of it after.
-    const stash = abs(plan.stash);
-    if (!d.chestAt(stash.x, stash.y, stash.z, { create: false })) {
-      const chest = d.chestAt(stash.x, stash.y, stash.z);
-      chest.found = 'god_stash';
-      if (!d.cube.stash) for (const [id, , lo] of LOOT.god_stash.items) chest.inventory.add(id, lo);
-    }
-    const lm = { kind: 'cube', x: site.x + CUBE_SIZE / 2, z: site.z + CUBE_SIZE / 2, y: site.y + 1, half: CUBE_SIZE / 2, leave: 400, spawns: plan.spawns.map(abs) };
-    this.wanderers.list = this.wanderers.list.filter((p) => p.landmark?.kind !== 'cube');
-    const throne = abs(plan.throne);
-    const kind = `${god}_god`;
-    const godPerson = this.wanderers.person(kind, throne.x, throne.y, throne.z, { landmark: lm, home: { x: throne.x, z: throne.z }, angry: true, name: WANDERERS[kind].noun, facing: 0 });
-    this.wanderers.list.push(godPerson);
-    this.cube = { lm, god: godPerson, stash, exit: abs(plan.exit) };
-    const p = this.player.position;
-    d.cube.back = { x: p.x, y: p.y, z: p.z };
-    d.cube.inside = true;
-    d.cube.entered = true;
-    const at = abs(plan.entry);
-    p.set(at.x, at.y, at.z);
-    this.player.velocity?.set?.(0, 0, 0);
-    this.player.yaw = 0;
-    this.drawCube(site);
-    this.tellMoment(god === 'dark' ? 'cube_dark' : 'cube_white');
-    this.ui?.toast({ kind: 'story', title: god === 'dark' ? "The stone god's cube" : "The sky god's cube", body: 'Beat him — or take his stash from the altar and get back to the way out alive.', duration: 8000 });
-    this.editedAt = Date.now();
-  }
-
-  /**
-   * All of the cube drawn before you see it (its far walls too: see deepRange).
-   * The hall stood open to a blue sky until you had walked 20 blocks towards the
-   * god. Coming in is a cut, so a short wait is hidden there.
-   */
-  drawCube(site) {
-    const c0x = Math.floor(site.x / CHUNK_SIZE), c1x = Math.floor((site.x + CUBE_SIZE - 1) / CHUNK_SIZE);
-    const c0z = Math.floor(site.z / CHUNK_SIZE), c1z = Math.floor((site.z + CUBE_SIZE - 1) / CHUNK_SIZE);
-    for (let cx = c0x; cx <= c1x; cx++) {
-      for (let cz = c0z; cz <= c1z; cz++) {
-        const chunk = this.world.getChunk(cx, cz);
-        if (!chunk) continue;
-        this.remeshQueue.delete(chunk);
-        this.mesher.rebuild(this.world, chunk);
-      }
-    }
-  }
-
-  /** Out through the way out — only once the god's beaten, or his stash taken. */
-  leaveCube() {
-    const d = this.duilt;
-    if (!d) return;
-    if (!d.cube.beaten && !d.cube.stash) {
-      return void this.ui?.toast({ kind: 'xp', title: 'The cube holds you', body: 'Beat the god, or take his stash — then the way out lets you go' });
-    }
-    this.backFromCube();
-    this.ui?.toast({ kind: 'achievement', title: 'Out of the cube', body: d.cube.beaten ? 'The other god is beaten. The world is yours.' : 'With his stash. He\'ll be waiting, if you ever go back.' });
-  }
-
-  /** Home through the Sanctuary, and the cube's people gone with it. */
-  backFromCube() {
-    const d = this.duilt;
-    const back = d?.cube.back ?? this.respawnPoint?.();
-    if (back) { this.player.position.set(back.x, back.y, back.z); this.player.velocity?.set?.(0, 0, 0); }
-    if (this.wanderers) this.wanderers.list = this.wanderers.list.filter((p) => p.landmark?.kind !== 'cube');
-    if (d) { d.cube.inside = false; delete d.cube.back; }
-    this.cube = null;
-    this.editedAt = Date.now();
-  }
-
-  /**
-   * A world saved inside the cube opens where you went in. Nobody is in the cube after a
-   * load, its walls don't break and its way out asks for a beaten god: anyone left in there
-   * was shut in for good. A save from while that was so has no `back`: home, then.
-   */
-  outOfSavedCube() {
-    const d = this.duilt, p = this.player.position;
-    this.cube = null;
-    if (!d) return;
-    let back = d.cube.back;
-    if (!back && d.cube.entered && p.y >= CUBE_FLOOR) {
-      const s = cubeSite(this.world.gen, { x: d.territory.centreX, z: d.territory.centreZ });
-      if (p.x >= s.x && p.x <= s.x + CUBE_SIZE && p.z >= s.z && p.z <= s.z + CUBE_SIZE) back = this.respawnPoint();
-    }
-    if (!back) return;
-    p.set(back.x, back.y, back.z);
-    d.cube.inside = false;
-    delete d.cube.back;
-  }
-
-  /** Every frame: has the god fallen? */
-  cubeTick() {
-    const c = this.cube, d = this.duilt;
-    if (!c || !d) return;
-    if (c.god.dead && !d.cube.beaten) {
-      d.cube.beaten = true;
-      // His creatures go with him.
-      for (const q of this.wanderers.list) if (q.landmark === c.lm && !q.dead) q.done = true;
-      this.wanderers.list = this.wanderers.list.filter((q) => !(q.landmark === c.lm && q !== c.god));
-      this.tellMoment(c.god.kind === 'dark_god' ? 'god_dark_beaten' : 'god_white_beaten');
-      this.ui?.toast({ kind: 'achievement', title: `${c.god.kind === 'dark_god' ? 'The stone god' : 'The sky god'} is beaten`, body: 'His stash is on the altar, and the way out is open', duration: 9000 });
-      this.editedAt = Date.now();
-    }
-  }
+  // ---- the god's cube (game/GameGod.js) ---------------------------------------
+  enterCube(...args) { return GameGod.enterCube.apply(this, args); }
+  drawCube(...args) { return GameGod.drawCube.apply(this, args); }
+  leaveCube(...args) { return GameGod.leaveCube.apply(this, args); }
+  backFromCube(...args) { return GameGod.backFromCube.apply(this, args); }
+  outOfSavedCube(...args) { return GameGod.outOfSavedCube.apply(this, args); }
+  cubeTick(...args) { return GameGod.cubeTick.apply(this, args); }
+  godDid(...args) { return GameGod.godDid.apply(this, args); }
+  godHurts(...args) { return GameGod.godHurts.apply(this, args); }
+  strikeLight(...args) { return GameGod.strikeLight.apply(this, args); }
+  dropGod(...args) { return GameGod.dropGod.apply(this, args); }
 
   requestPointerLock(...args) { return GameInput.requestPointerLock.apply(this, args); }
 
@@ -4703,7 +4596,7 @@ export class Game {
       this.tickPilot();
       this.duilt?.trains.tick(dt, { endless: this.duilt.inventory.endless });
       this.tickDrive();
-      this.cubeTick();
+      this.cubeTick(dt);
       this.stepSounds(wasAt, wasSwimming);
       if (this.duilt) {
         if(this.peerSession?.role!=='guest')this.duilt.tick(dt, { resting: this.restingAtHome(wasAt), regen: this.selectedItemId === 'dragon_axe' || this.inWarm });

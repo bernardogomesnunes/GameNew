@@ -207,6 +207,8 @@ export class Wanderers {
       if (p.strike > 0) p.strike = Math.max(0, p.strike - dt);
       if (p.fear > 0) p.fear = Math.max(0, p.fear - dt);
       if (this.suffer(p, dt)) continue;
+      // END-1: the god in his cube has a mind of his own.
+      if (p.fight) { p.fight.tick(p, p.frozen > 0 ? dt * FREEZE_SLOW : dt, player); continue; }
       // POT-8: frozen solid, it does nothing at all.
       if (p.frozenSolid) { p.target = null; p.speed = 0; continue; }
       // The showcase's people (world/showcase.js) stand where they were put,
@@ -314,7 +316,7 @@ export class Wanderers {
     p.burnTick -= dt;
     if (p.burnTick > 0) return false;
     p.burnTick += 1;
-    p.hp -= BURN_DAMAGE;
+    p.hp -= p.fight ? p.fight.takes(p, BURN_DAMAGE) : BURN_DAMAGE;
     p.hurt = HURT_FLASH;
     if (p.hp > 0) return false;
     p.dead = true;
@@ -593,6 +595,7 @@ export class Wanderers {
     if (you && this.offBalance(p)) damage *= FOES.openDamage;
     // In the middle of a swing they lean into it: a light blow hardly moves them.
     if (you && !you.charged && p.winding) power *= FOES.braced;
+    if (p.fight && !(damage = p.fight.takes(p, damage))) return { killed: false, drops: {}, shrugged: true };
     p.hp -= damage;
     p.hurt = HURT_FLASH;
     p.angry = true;
@@ -673,6 +676,8 @@ export class Wanderers {
       const on = p.engaged && !p.dead && Math.abs(player.x - p.x) < ROUND_YOU && Math.abs(player.z - p.z) < ROUND_YOU;
       if (!on) { p.turn = 0; continue; }
       const spec = WANDERERS[p.kind];
+      // The god in his cube takes no turns, and his helpers wait for theirs.
+      if (p.fight) { this.near.push(p); boss = 1; p.around = Math.atan2(p.x - player.x, p.z - player.z); continue; }
       p.strong = !!spec.god || spec.hp >= BOSS_HP;
       if (p.turn > 0) {
         if (!p.winding) p.turn = Math.max(0, p.turn - dt);

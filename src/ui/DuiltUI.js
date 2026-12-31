@@ -685,7 +685,7 @@ export class DuiltUI {
     const refuse = d.cubeRefuses();
     return `<div class="building-sec">
       <p class="building-line"><strong>${d.otherGod === 'dark' ? 'The stone god' : 'The sky god'}</strong> — the god you didn't choose, in his cube beyond the world.</p>
-      ${refuse ? `<p class="dim">${escapeHtml(refuse)}</p>` : '<p class="dim">Beat him, or take his stash and get out alive.</p>'}
+      ${refuse ? `<p class="dim">${escapeHtml(refuse)}</p>` : `<p class="dim">${d.cube.stage ? 'He remembers you: the fight goes on from the stage you had reached.' : 'Beat him, or take his stash and get out alive.'}</p>`}
       <button class="${refuse ? 'secondary cannot' : 'primary'}" data-cube${refuse ? ' disabled' : ''}>Step through to his cube</button>
     </div>`;
   }

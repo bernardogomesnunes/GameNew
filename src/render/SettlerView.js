@@ -43,7 +43,7 @@ const TURN = Math.PI;
 const LIE_LIFT = 0.1;
 const SETTLER_LOOKS = 6, CITIZEN_LOOKS = 4, GOBLIN_LOOKS = 3;
 /** How high somebody stands: a person's height, or their kind's own (a goblin's, config/wanderers.js). */
-const tallOf = (p) => WANDERERS[p.kind]?.tall ?? SETTLERS.build.height;
+const tallOf = (p) => (WANDERERS[p.kind]?.tall ?? SETTLERS.build.height) * (p.size ?? 1);
 
 /**
  * Which model draws a person (render/Models.js, tools/mobs/people.py). Their
@@ -194,6 +194,7 @@ export class SettlerView {
     this.crowds = new Crowds(scene, MAX);
     this.makeBubbles(scene); // PLAY-13
     this._modelScale = new THREE.Vector3().setScalar(height / 2);
+    this._sizeScale = new THREE.Vector3();
     this._tint = new THREE.Color();
     // One pose and one state for the lot, refilled per person (render/personPose.js).
     this._pose = makePose();
@@ -308,7 +309,9 @@ export class SettlerView {
         this._e.set(lieA * Math.PI / 2, lieA > 0 ? blend((p.facing ?? 0) + TURN, bedYaw) : (p.facing ?? 0) + TURN, 0, 'YXZ');
         this._q.setFromEuler(this._e);
         // The hips sink as the legs swing out, so the feet stay on the ground.
-        base.compose(this._pos.set(p.x, p.y - pose.drop * legsOf(kit) * this._modelScale.y * (kit.bones[0]?.scale.y ?? 1), p.z), this._q, this._modelScale);
+        const size = p.size ?? 1; // the god in his cube is over twice as tall (END-1)
+        base.compose(this._pos.set(p.x, p.y - pose.drop * legsOf(kit) * this._modelScale.y * size * (kit.bones[0]?.scale.y ?? 1), p.z), this._q,
+          size === 1 ? this._modelScale : this._sizeScale.copy(this._modelScale).multiplyScalar(size));
         const crowd = this.crowds.get(kit);
         crowd.add(base, pose, this.modelTint(p));
         for (const mesh of [this.bodies, this.heads, this.hair]) mesh.setMatrixAt(i, NOTHING);
@@ -595,7 +598,7 @@ export class SettlerView {
       if (t < 0 || t > maxDistance) continue;
       // How far the settler sits off the line of sight at their closest point.
       const off = Math.hypot(dx - direction.x * t, dy - direction.y * t, dz - direction.z * t);
-      if (off < 1.1 && t < bestT) { bestT = t; best = p; }
+      if (off < 1.1 * (p.size ?? 1) && t < bestT) { bestT = t; best = p; }
     }
     return best ? { person: best, t: bestT } : null;
   }

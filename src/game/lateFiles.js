@@ -14,6 +14,7 @@ const FILES = {
   sparks: () => import('../render/HitFx.js'),
   fight: () => import('../render/FightView.js'),
   story: () => import('../ui/Story.js'),
+  god: () => import('./godFiles.js'), // END-1
   pad: () => import('./Gamepad.js'),
   battle: () => import('../ui/PeerBattlePanel.js'),
 };
