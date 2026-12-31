@@ -48,7 +48,7 @@ New world                          Our Town            Multiplayer
 | Way | Trade | Choice |
 |---|---|---|
 | The maker's device always runs the world | Least work, but nobody plays without them | dropped, the owner wants friends to |
-| The first one in runs it and hands it over when leaving | Works without the maker. The town rests while nobody is in, as a Duilt world does today | picked |
+| The first one in runs it and hands it over when leaving | Works without the maker. While nobody is in, buildings earn what a Duilt world earns today while it is closed | picked |
 | A server runs every world all the time | The town works day and night. Needs the whole game on a server and a monthly bill | dropped |
 
 How the devices reach each other:
