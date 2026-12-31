@@ -278,13 +278,32 @@ export function cubeTick(dt = 0) {
   if (god.dead) fight.floor.tick(dt);
   if (p.y < fight.y - FALL.at && p.x > site.x && p.x < site.x + CUBE_SIZE && p.z > site.z && p.z < site.z + CUBE_SIZE) caught(this);
   for (const q of this.wanderers.list) if (q.landmark === c.lm && q !== god && q.y < fight.y - 2) q.done = true;
-  if (c.dirty) { c.dirty = false; this.remeshDirty(); }
+  redraw(this, c);
   this.godView?.update(fight, god, dt);
   if (god.dead) return void this.godBar?.hide();
   const open = fight.mood === 'stun' && god.open > 1;
   c.tip += dt;
   const tip = c.tip < c.tipFor || (fight.stage === 0 && !c.tipDone && fight.mood === fight.own) ? TIPS[fight.kind][fight.stage] : '';
   this.godBar?.show(fight.kind === 'dark_god' ? 'The stone god' : 'The sky god', god.hp / fight.max, fight.mood === 'change' ? SAFE : open ? OPEN : tip, fight.safe ? 'safe' : open ? 'open' : '');
+}
+
+/**
+ * The parts of the hall that changed, drawn again one a frame, the nearest
+ * first. All at once (remeshDirty) was four of them in a frame, every time a
+ * part of the floor fell. The slab on its way down covers the wait.
+ */
+function redraw(game, c) {
+  if (c.dirty) {
+    c.dirty = false;
+    c.redraw ??= new Set();
+    for (const chunk of game.world.dirtyChunks()) if (chunk.mesh) c.redraw.add(chunk);
+  }
+  if (!c.redraw?.size) return;
+  let next = null, near = Infinity;
+  for (const chunk of c.redraw) { const d = game.chunkDistSq(chunk); if (d < near) { near = d; next = chunk; } }
+  c.redraw.delete(next);
+  game.remeshQueue.delete(next);
+  game.mesher.rebuild(game.world, next);
 }
 
 /** You went through a hole in the floor: thrown back up onto the nearest slab that holds. */
