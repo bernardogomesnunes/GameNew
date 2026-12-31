@@ -62,7 +62,7 @@ export const RUNES = [
   { id: 'step', name: 'Rune of the Road', most: 3, each: 0.04, text: 'You walk 4% faster', sign: ['#...#..', '.#...#.', '..#...#', '...#...', '..#...#', '.#...#.', '#...#..'] },
   { id: 'feather', name: 'Rune of the Feather', most: 3, each: 2, text: 'You fall 2 blocks further unhurt', sign: ['.....##', '...####', '..###.#', '.###.#.', '.##.#..', '.###...', '#......'] },
   { id: 'bread', name: 'Rune of Bread', most: 3, each: 0.1, text: 'You get hungry 10% slower', sign: ['..###..', '.#####.', '##.#.##', '#######', '##.#.##', '.#####.', '.......'] },
-  { id: 'mend', name: 'Rune of Mending', most: 3, each: 1, text: 'Foes you fell give back half a heart now and then', sign: ['..###..', '..###..', '#######', '#######', '#######', '..###..', '..###..'] },
+  { id: 'mend', name: 'Rune of Mending', most: 3, each: 1, text: 'Foes you beat give back half a heart now and then', sign: ['..###..', '..###..', '#######', '#######', '#######', '..###..', '..###..'] },
 ];
 export const RUNES_BY_ID = new Map(RUNES.map((r) => [r.id, r]));
 /** Foes to the half heart that one Rune of Mending gives. More of them take fewer. */

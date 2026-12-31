@@ -5187,7 +5187,7 @@ export class Game {
       : null;
     if (stranger) {
       // The god has a bar of his own at the top (END-1).
-      if (stranger.fight) { this.hoverBox.visible = false; this.ui?.setBuildingHint(null); return; }
+      if (stranger.fight || stranger === this.floors?.run.guard) { this.hoverBox.visible = false; this.ui?.setBuildingHint(null); return; }
       const spec = WANDERERS[stranger.kind];
       const fights = spec.hp && !spec.flees && this.wanderers.hostileOf(stranger);
       this.ui?.setPersonHint(stranger.name, spec.flees && stranger.fear > 0 ? `${spec.noun} — running from you`
@@ -5195,7 +5195,7 @@ export class Game {
         : (stranger.kind === 'merchant' || stranger.kind === 'goblin_keeper') && stranger.trader && !stranger.angry ? `${(TRADERS_BY_ID.get(stranger.trader)?.trade ?? 'goods').toLowerCase()} for coins — ${this.ui?.isTouch ? 'tap' : 'right click'} to trade`
         : !fights ? `${spec.about}${TALKERS.has(stranger.kind) && !stranger.freed ? ` · ${this.ui?.isTouch ? 'tap' : 'right click'} to ${stranger.kind === 'captive' ? 'free' : 'talk'}` : ''}`
         : stranger.hp <= spec.fleeBelow ? `${spec.noun} — running for it`
-          : stranger.hp < spec.hp ? `${spec.noun} — hurt, keep at it`
+          : stranger.hp < (stranger.most ?? spec.hp) ? `${spec.noun} — hurt, keep at it`
             // A Battle rival's army marches in no round, and none of it is the Stone Kingdom's.
             : stranger.rival != null ? `${spec.aboutRival ?? spec.about} — hit to fight`
             : stranger.practice ? spec.about
@@ -5262,6 +5262,7 @@ export class Game {
     if (mob) {
       const spec = MOBS_BY_ID.get(mob.type);
       this.hoverBox.visible = false;
+      if (mob === this.floors?.run.guard) { this.ui?.setBuildingHint(null); return; }
       this.ui?.setPersonHint(spec.name, mob.owned ? (mob.cart ? 'yours — Place to open the cart' : 'yours — Place to ride')
         : mob === this.led ? 'on your rope — lead it into the pen'
         : mob.penId && spec.rideable ? 'yours — it digs for amber'

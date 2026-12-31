@@ -354,7 +354,7 @@ export async function askLeaveFloor() {
     if (f.won && d.depths.offer) await this.chooseRune();
     const go = f.won
       ? await this.ui.confirm({ title: `Floor ${f.n} is behind you`, body: 'The stairs go on. You keep the health you have.', ok: 'Go up', alt: `Down to floor ${d.depths.next}` })
-      : await this.ui.confirm({ title: 'Go back up?', body: 'The next time you come down the rooms are others.', ok: 'Go up' });
+      : await this.ui.confirm({ title: 'Go back up?', body: 'The rooms will be new the next time you come down.', ok: 'Go up' });
     if (this.floors !== f || !go) return;
     if (go === 'alt') await this.enterFloor(); else this.leaveFloor();
   } finally { this.floorAsk = false; }
@@ -377,7 +377,7 @@ export function fellOnFloor() {
   this.duilt.health.restore();
   this.sound?.die?.();
   this.ui?.duiltUI?.flashHurt(true);
-  toast(this, 'xp', `Floor ${n} beat you`, 'You woke up where you went down. You have everything you had. The rooms are others next time.', 8000);
+  toast(this, 'xp', `Floor ${n} beat you`, 'You woke up where you went down. You have everything you had. The rooms will be new next time.', 8000);
 }
 
 /** What a floor showed and who was on it, put away. */

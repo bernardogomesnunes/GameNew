@@ -53,6 +53,8 @@ export class FloorRun {
     const q = this.roomAt(you.x, you.z);
     if (q !== this.room) { this.room = q; if (q?.trap === 'plates') q.on = -1; }
     if (q?.state === 'idle' && this.roomAt(you.x, you.z, 1.3) === q) this.enter(q, you);
+    // Fallen tiles come back wherever you wait for them.
+    for (const o of this.rooms) for (const t of o.tiles ?? []) if (t.back > 0) { t.back -= dt; if (t.back <= 0) { this.lay(o, t, true); this.on('tileBack', t); } }
     if (!q) return;
     if (q.spikes) this.spikes(q, you);
     if (q.tiles) this.tiles(q, dt, you);
@@ -172,8 +174,7 @@ export class FloorRun {
   tiles(q, dt, you) {
     const x = Math.floor(you.x), z = Math.floor(you.z);
     for (const t of q.tiles) {
-      if (t.back > 0) { t.back -= dt; if (t.back <= 0) { this.lay(q, t, true); this.on('tileBack', t); } continue; }
-      if (t.gone) continue;
+      if (t.back > 0 || t.gone) continue;
       if (t.crack > 0) {
         t.crack -= dt;
         if (t.crack <= 0) { this.lay(q, t, false); t.back = TILES.back; this.on('tile', { t, q }); }
