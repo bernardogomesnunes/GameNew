@@ -67,7 +67,6 @@ const GOAL_WORDS = {
   ring: { icon: '💍', description: 'Build your shrine up to its height and forge the Sky Ring or the Stone Ring. Which one is your choice.' },
   sanctuary: { icon: '🛕', description: 'The Sky Sanctuary or the Stone Sanctuary: the one for the ring you bear. Its guardian comes to you.' },
   practice: { icon: '📯', description: 'Sound the horn at your barracks. Seven men with wooden swords show you where a real attack would get in.' },
-  fifteen: { icon: '🌆', description: 'A settlement that would show up on a map.' },
   war: { icon: '⚔️', description: 'Beat the ten rounds of the Stone Kingdom — or, sworn to the stone god, bring down the Sky Kingdom.',
     sky: 'Beat the ten rounds of the Stone Kingdom. Or free three captives from one of its forts, then go to the Stone King with gold and make peace.' },
   renowned: { icon: '🌟', description: 'Take any building to the top of its ladder.' },

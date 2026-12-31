@@ -325,6 +325,7 @@ Current item reference, generated from the item registry by `node scripts/update
 | General Cluck, mounted | A wanted beast from the tavern board, brought down. Hang it on a wall | 100 | — |
 | Dartboard | Given for 5 jobs from the tavern board. Hang it on a wall | 100 | — |
 | Herd Horn | Given for 12 jobs from the tavern board | 1 | Break with it in hand and a herd comes to you. Once a game day |
+| Straw Captain | Given once, for all three marks of the practice raid | 100 | — |
 | Pavement | Paving slabs from the Future — cut at an engineering centre | 500 | — |
 | Asphalt | The Future's roads: gravel bound in coal tar | 500 | — |
 | Tinted Glass | The towers' blue glass, from the Future | 500 | — |

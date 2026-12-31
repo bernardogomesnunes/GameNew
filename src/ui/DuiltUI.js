@@ -1266,8 +1266,8 @@ export class DuiltUI {
     if (!practice || d.sandbox || d.battle || d.age < PRACTICE_AGE || d.war.stage === 'won' || d.war.stage === 'truce') return '';
     const r = practice.last, no = practice.refusal({ age: d.age, war: d.war.live, sandbox: d.sandbox, battle: !!d.battle });
     const row = (m) => {
-      const has = practice.marks.has(m.id), prize = Object.entries(m.prize).map(([id, n]) => `${n} ${itemName(id).toLowerCase()}`).join(', ');
-      return `<li class="${has ? 'has' : r && !r.marks[m.id] ? 'missed' : ''}"><i aria-hidden="true"></i><span><strong>${escapeHtml(m.name)}</strong><small>${escapeHtml(m.about)}</small></span><em>${has ? 'Done' : escapeHtml(prize)}</em></li>`;
+      const has = practice.marks.has(m.id);
+      return `<li class="${has ? 'has' : r && !r.marks[m.id] ? 'missed' : ''}"><i aria-hidden="true"></i><span><strong>${escapeHtml(m.name)}</strong><small>${escapeHtml(m.about)}</small></span><em>${has ? 'Done' : escapeHtml(m.says)}</em></li>`;
     };
     return `<div class="building-sec practice"><h4>Practice raid</h4>
       <p class="dim">${escapeHtml(`The Straw Company attacks with wooden swords: 4 fighters, 2 archers and a ram, from the ${this.game.practiceSide?.() ?? 'north'}. Nothing is taken, nobody dies, and they mend what they break.`)}</p>

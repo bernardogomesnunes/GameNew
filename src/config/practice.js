@@ -17,9 +17,9 @@ export const LEFT_STANDING = 2, BACK_UP = 8;
 
 /** The three marks the Company gives, each paid the first time it is earned. */
 export const MARKS = [
-  { id: 'walls', name: 'The walls held', about: 'The ram broke nothing', prize: { arrow: 12 } },
-  { id: 'stores', name: 'The stores held', about: 'Nobody reached a storehouse', prize: { coin: 10 } },
-  { id: 'stood', name: 'You held', about: 'You beat all 7 and never went down', prize: { cooked_meat: 4 } },
+  { id: 'walls', name: 'The walls held', about: 'The ram broke nothing', prize: { arrow: 12 }, says: '12 arrows' },
+  { id: 'stores', name: 'The stores held', about: 'Nobody reached a storehouse', prize: { coin: 10 }, says: '10 coins' },
+  { id: 'stood', name: 'You held', about: 'You beat all 7 and never went down', prize: { cooked_meat: 4 }, says: '4 cooked meat' },
 ];
 /** And for all three. */
 export const ALL_MARKS = 'straw_captain';

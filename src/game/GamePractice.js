@@ -97,7 +97,7 @@ export function practiceBlow(hits) {
 export function practiceReaches(p, structure) {
   const name = STRUCTURES_BY_ID.get(structure.type)?.name ?? 'Storehouse';
   this.duilt.practice.robs(name);
-  this.ui?.toast({ kind: 'xp', title: `${p.name} got to a store`, body: `${name}. In a real round it would be robbed.` });
+  if (this.duilt.practice.robbed.length === 1) this.ui?.toast({ kind: 'xp', title: `${p.name} got to a store`, body: `${name}. In a real round it would be robbed.` });
   return {};
 }
 
@@ -116,7 +116,6 @@ export function endPractice(left = 0) {
     kind: got === MARKS.length ? 'achievement' : 'challenge', title: `Practice over: ${got} of 3 marks`,
     body: [practiceAdvice(r)[0] ?? 'Everything held. The real ones will not be so polite.', prize].filter(Boolean).join(' '), duration: 10000,
   });
-  if (!r.marks.walls) this.ui?.toast({ kind: 'xp', title: 'The Company mended what it broke' });
   d.checkAgeAdvance();
 }
 

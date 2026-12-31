@@ -394,7 +394,6 @@ Open your bag and make a stone pickaxe — dig stone out of the ground, or knock
 Dig your mine out further and prop its roof until it reaches its third level, where gold ore shows.	Escava mais a tua mina e escora o teto até chegares ao terceiro nível, onde aparece o ouro.	Excava más tu mina y apuntala el techo hasta llegar al tercer nivel, donde asoma el oro.	config/achievements.js
 Build your shrine up to its height and forge the Sky Ring or the Stone Ring. Which one is your choice.	Constrói o teu santuário até à altura pedida e forja o Anel do Céu ou o Anel da Pedra. A escolha é tua.	Construye tu altar hasta su altura y forja el Anillo del Cielo o el Anillo de la Piedra. Tú eliges cuál.	config/achievements.js
 The Sky Sanctuary or the Stone Sanctuary: the one for the ring you bear. Its guardian comes to you.	O Santuário do Céu ou o Santuário da Pedra: o do anel que usas. O guardião vem ter contigo.	El Santuario del Cielo o el Santuario de la Piedra: el del anillo que llevas. Su guardián viene a ti.	config/achievements.js
-A settlement that would show up on a map.	Uma povoação que já apareceria num mapa.	Un poblado que ya saldría en un mapa.	config/achievements.js
 Beat the ten rounds of the Stone Kingdom — or, sworn to the stone god, bring down the Sky Kingdom.	Vence as dez rondas do Reino da Pedra. Ou, se juraste ao deus da pedra, derruba o Reino do Céu.	Supera las diez rondas del Reino de la Piedra. O, si juraste al dios de la piedra, derriba el Reino del Cielo.	config/achievements.js
 Beat the ten rounds of the Stone Kingdom. Or free three captives from one of its forts, then go to the Stone King with gold and make peace.	Vence as dez rondas do Reino da Pedra. Ou liberta três prisioneiros de um dos fortes dele, vai ter com o Rei da Pedra com ouro e faz a paz.	Supera las diez rondas del Reino de la Piedra. O libera a tres cautivos de uno de sus fuertes, ve al Rey de la Piedra con oro y haz la paz.	config/achievements.js
 Take any building to the top of its ladder.	Leva um edifício qualquer ao nível máximo.	Lleva cualquier edificio a su nivel máximo.	config/achievements.js
@@ -500,7 +499,6 @@ Soon the wall comes down, and they will come over it. Raise walls, a gate and a 
 Raise a stone wall	Ergue uma muralha de pedra	Levanta una muralla de piedra	config/ages.js
 Raise a gatehouse	Ergue uma casa do portão	Levanta una casa de guardia	config/ages.js
 Raise a watchtower	Ergue uma torre de vigia	Levanta una torre de vigilancia	config/ages.js
-Fifteen buildings standing	Quinze edifícios de pé	Quince edificios en pie	config/ages.js
 Reckoning	Ajuste de contas	Ajuste de cuentas	config/ages.js
 The wall is down, and the Stone Kingdom is coming. Hold your land through ten rounds, then raise a village and a monument.	A barreira caiu, e o Reino da Pedra vem aí. Defende o teu terreno durante dez rondas e depois ergue uma aldeia e um monumento.	La barrera ha caído, y el Reino de la Piedra viene. Defiende tu terreno durante diez rondas, y luego levanta una aldea y un monumento.	config/ages.js
 The wall is down. The Stone King calls you his own, and the Sky Kingdom doesn't know you're coming. Raise a village — and take back the sky.	A barreira caiu. O Rei da Pedra chama-te um dos seus, e o Reino do Céu não sabe que vais a caminho. Ergue uma aldeia e reconquista o céu.	La barrera ha caído. El Rey de la Piedra te llama uno de los suyos, y el Reino del Cielo no sabe que vas. Levanta una aldea, y recupera el cielo.	config/ages.js
@@ -6557,3 +6555,53 @@ Red Marta, mounted	Marta Vermelha, na parede	Marta la Roja, en la pared	config/i
 The Cabbage Thief, mounted	O Ladrão de Couves, na parede	El Ladrón de Coles, en la pared	config/items.js
 General Cluck, mounted	General Cocó, na parede	General Clocló, en la pared	config/items.js
 A ruin	Uma ruína	Una ruina	game/GameBoard.js
+Sound the horn at your barracks. Seven men with wooden swords show you where a real attack would get in.	Toca o corno no teu quartel. Sete homens com espadas de madeira mostram-te por onde entraria um ataque a sério.	Toca el cuerno en tu cuartel. Siete hombres con espadas de madera te enseñan por dónde entraría un ataque de verdad.	config/achievements.js
+Come through a practice raid	Passa por um ataque de treino	Supera un ataque de práctica	config/ages.js
+Straw Captain	Capitão de Palha	Capitán de Paja	config/items.js
+Given once, for all three marks of the practice raid	Dado uma vez, pelas três marcas do ataque de treino	Se da una vez, por las tres marcas del ataque de práctica	config/items.js
+The walls held	Os muros aguentaram	Los muros aguantaron	config/practice.js
+The ram broke nothing	O aríete não partiu nada	El ariete no rompió nada	config/practice.js
+12 arrows	12 flechas	12 flechas	config/practice.js
+The stores held	Os armazéns aguentaram	Los almacenes aguantaron	config/practice.js
+Nobody reached a storehouse	Ninguém chegou a um armazém	Nadie llegó a un almacén	config/practice.js
+10 coins	10 moedas	10 monedas	config/practice.js
+You held	Tu aguentaste	Tú aguantaste	config/practice.js
+You beat all 7 and never went down	Venceste os 7 e nunca caíste	Venciste a los 7 y nunca caíste	config/practice.js
+4 cooked meat	4 carnes cozinhadas	4 carnes cocinadas	config/practice.js
+a straw fighter	um lutador de palha	un luchador de paja	config/wanderers.js
+straw fighters	lutadores de palha	luchadores de paja	config/wanderers.js
+one of the Straw Company, with a wooden sword	um da Companhia da Palha, com uma espada de madeira	uno de la Compañía de la Paja, con una espada de madera	config/wanderers.js
+a straw archer	um arqueiro de palha	un arquero de paja	config/wanderers.js
+straw archers	arqueiros de palha	arqueros de paja	config/wanderers.js
+an archer of the Straw Company, with blunt arrows	um arqueiro da Companhia da Palha, com flechas sem ponta	un arquero de la Compañía de la Paja, con flechas sin punta	config/wanderers.js
+a practice ram	um aríete de treino	un ariete de práctica	config/wanderers.js
+practice rams	aríetes de treino	arietes de práctica	config/wanderers.js
+a practice ram, and it breaks walls like a real one	um aríete de treino, e parte muros como um a sério	un ariete de práctica, y rompe muros como uno de verdad	config/wanderers.js
+The Straw Company comes in Age 9.	A Companhia da Palha vem na Era 9.	La Compañía de la Paja viene en la Era 9.	duilt/Practice.js
+They are here already.	Já cá estão.	Ya están aquí.	duilt/Practice.js
+Not now. The real ones are coming.	Agora não. Vêm aí os verdadeiros.	Ahora no. Vienen los de verdad.	duilt/Practice.js
+Broken: {0}. The ram is slow. Meet it outside and break it first.	Partido: {0}. O aríete é lento. Vai ter com ele lá fora e parte-o primeiro.	Roto: {0}. El ariete es lento. Sal a su encuentro y rómpelo primero.	duilt/Practice.js
+The ram broke a wall. It is slow. Meet it outside and break it first.	O aríete partiu um muro. É lento. Vai ter com ele lá fora e parte-o primeiro.	El ariete rompió un muro. Es lento. Sal a su encuentro y rómpelo primero.	duilt/Practice.js
+Reached: {0}. Close that side with a wall, or post soldiers there.	Chegaram a: {0}. Fecha esse lado com um muro, ou põe lá soldados.	Llegaron a: {0}. Cierra ese lado con un muro, o pon soldados allí.	duilt/Practice.js
+You went down. Step back as they swing, and eat before a fight.	Caíste. Recua quando eles atacam, e come antes de uma luta.	Caíste. Da un paso atrás cuando ataquen, y come antes de una pelea.	duilt/Practice.js
+{0} of them still stood at the end. Train more soldiers at the barracks.	No fim ainda havia {0} de pé. Treina mais soldados no quartel.	Al final quedaban {0} en pie. Entrena más soldados en el cuartel.	duilt/Practice.js
+The practice horn sounds	Toca o corno de treino	Suena el cuerno de práctica	game/GamePractice.js
+4 fighters, 2 archers and a ram, from the {0} in {1} seconds. Your gates are shut.	4 lutadores, 2 arqueiros e um aríete, vindos de {0}, daqui a {1} segundos. Os teus portões estão fechados.	4 luchadores, 2 arqueros y un ariete, desde el {0}, en {1} segundos. Tus puertas están cerradas.	game/GamePractice.js
+The Straw Company lost its way	A Companhia da Palha perdeu-se	La Compañía de la Paja se perdió	game/GamePractice.js
+Sound the horn again from nearer the middle of your town.	Toca o corno outra vez, mais perto do centro da tua vila.	Toca el cuerno otra vez, más cerca del centro de tu pueblo.	game/GamePractice.js
+The Straw Company is here	A Companhia da Palha chegou	La Compañía de la Paja está aquí	game/GamePractice.js
+{0} of them, from the {1}. Stop the ram first.	São {0}, vindos de {1}. Trava primeiro o aríete.	Son {0}, desde el {1}. Detén primero el ariete.	game/GamePractice.js
+You are down	Caíste	Has caído	game/GamePractice.js
+In a real round this would be the end of it. Up you get, and finish the raid.	Numa ronda a sério acabava aqui. Levanta-te e termina o ataque.	En una ronda de verdad acabaría aquí. Levántate y termina el ataque.	game/GamePractice.js
+{0} got to a store	{0} chegou a um armazém	{0} llegó a un almacén	game/GamePractice.js
+{0}. In a real round it would be robbed.	{0}. Numa ronda a sério seria roubado.	{0}. En una ronda de verdad lo robarían.	game/GamePractice.js
+Practice over: {0} of 3 marks	Fim do treino: {0} de 3 marcas	Fin de la práctica: {0} de 3 marcas	game/GamePractice.js
+Everything held. The real ones will not be so polite.	Tudo aguentou. Os verdadeiros não serão tão educados.	Todo aguantó. Los de verdad no serán tan educados.	game/GamePractice.js
+{0} is out	{0} está fora	{0} está fuera	game/GameWar.js
+Practice raid	Ataque de treino	Ataque de práctica	ui/DuiltUI.js
+Sound the horn	Tocar o corno	Tocar el cuerno	ui/DuiltUI.js
+The Straw Company attacks with wooden swords: 4 fighters, 2 archers and a ram, from the {0}. Nothing is taken, nobody dies, and they mend what they break.	A Companhia da Palha ataca com espadas de madeira: 4 lutadores, 2 arqueiros e um aríete, vindos de {0}. Nada é roubado, ninguém morre, e eles arranjam o que partirem.	La Compañía de la Paja ataca con espadas de madera: 4 luchadores, 2 arqueros y un ariete, desde el {0}. No se llevan nada, nadie muere, y arreglan lo que rompen.	ui/DuiltUI.js
+All three marks win the {0}.	As três marcas dão: {0}.	Las tres marcas dan: {0}.	ui/DuiltUI.js
+Practice raid {0}	Ataque de treino {0}	Ataque de práctica {0}	ui/DuiltUI.js
+A practice raid	Um ataque de treino	Un ataque de práctica	ui/DuiltUI.js
+Practice · {0} of {1} left · {2} m	Treino · faltam {0} de {1} · {2} m	Práctica · quedan {0} de {1} · {2} m	ui/DuiltUI.js

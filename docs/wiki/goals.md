@@ -139,7 +139,7 @@ Land: **320 by 320 blocks**.
 | Raise a stone wall | A length of wall with a walk along the top and battlements to fight from. Claimed, it takes three blows a block to break. |
 | Raise a gatehouse | Two towers and a gate between them, with a walk across the top. It shuts its gate when a round of the war is coming. |
 | Raise a watchtower | A tall tower with a lookout on top. Two archers keep watch from it and shoot at anything of the Stone Kingdom's that comes in range. |
-| Fifteen buildings standing | A settlement that would show up on a map. |
+| Come through a practice raid | Sound the horn at your barracks. Seven men with wooden swords show you where a real attack would get in. |
 
 ### Age 10: Reckoning
 

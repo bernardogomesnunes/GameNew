@@ -73,8 +73,8 @@ export class Practice {
 export function practiceAdvice(r) {
   if (!r) return [];
   const out = [];
-  if (!r.marks.walls) out.push(r.of ? `The ram broke blocks out of this: ${r.of}. It is slow. Meet it outside and break it first.` : 'The ram broke a wall. It is slow. Meet it outside and break it first.');
-  if (!r.marks.stores) out.push(`They reached this: ${r.robbed}. Close that side with a wall, or post soldiers there.`);
+  if (!r.marks.walls) out.push(r.of ? `Broken: ${r.of}. The ram is slow. Meet it outside and break it first.` : 'The ram broke a wall. It is slow. Meet it outside and break it first.');
+  if (!r.marks.stores) out.push(`Reached: ${r.robbed}. Close that side with a wall, or post soldiers there.`);
   if (r.down) out.push('You went down. Step back as they swing, and eat before a fight.');
   else if (r.left) out.push(`${r.left} of them still stood at the end. Train more soldiers at the barracks.`);
   return out;

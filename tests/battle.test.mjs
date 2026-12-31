@@ -165,7 +165,7 @@ ok('no wall holds you in — you can march on them from the start — but the bo
 ok('your first barracks starts them coming', /!b\.armed && d\.structures\.countOf\('barracks'\) > 0 && b\.arm\(d\.days\)/.test(game));
 ok('their army comes the way the Stone Kingdom\'s does, from their side, in their colours', /this\.wanderers\.sendWarband\(home, site, this\.duilt\.territory\.size \/ 2, crowd\(this\.duilt\.battle\.company\(r\), this\.duilt\.hardness\.army\), 0\)/.test(game)
   && /q\.colour = rivalColour\(r\.id\)/.test(game));
-ok('  beaten or not, it\'s settled — and dying loses it', /b\.resolve\(r, won, d\.days\);/.test(game) && /for \(const party of \[this\.wanderers\?\.warParty, this\.wanderers\?\.rivalParty\]\)/.test(game));
+ok('  beaten or not, it\'s settled — and dying loses it', /b\.resolve\(r, won, d\.days\);/.test(game) && /for \(const party of \[this\.wanderers\?\.warParty, this\.wanderers\?\.rivalParty, this\.wanderers\?\.practiceParty\]\)/.test(game));
 ok('Place on a standard (a tap too): taken once the garrison\'s down', /if \(aimed && aimed\.block === WAR_STANDARD\) return void this\.takeStandard\(aimed\);/.test(game)
   && /aimed\.block === WAR_STANDARD \|\| isCatapult/.test(game) && /The garrison holds the standard/.test(game) && /b\.conquer\(r, d\.days\)/.test(game));
 ok('their cities on your map from the start, in their colours', /if \(d\.battle\) for \(const r of rivalSites\(gen\)\) out\.push\(\{ kind: 'rival'/.test(game)

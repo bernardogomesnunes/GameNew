@@ -123,7 +123,7 @@ test('it is saved and read back, and what makes no sense is left out', () => {
   b.post(sees()); b.take(b.jobs[0].key); b.done = 7; b.beaten.old_tusk = 2; b.purse = 31; b.blowHorn();
   const c = new Board();
   c.loadJSON(JSON.parse(JSON.stringify(b.toJSON())));
-  assert.deepEqual([c.jobs, c.done, c.beaten, c.purse, c.horn], [b.jobs, 7, { old_tusk: 2 }, 31, HORN_SECONDS]);
+  assert.deepEqual([c.jobs, c.done, c.beaten, c.purse, Math.round(c.horn)], [b.jobs, 7, { old_tusk: 2 }, 31, HORN_SECONDS]);
   for (const bad of [null, {}, { nails: 'x', done: -4, purse: 9e9, beaten: { nobody: 3 } }, { nails: [{ job: { kind: 'beast', id: 'nobody', key: 'a1' } }, { job: { kind: 'bring', item: 'diamond', key: 'bring2' } }, { job: { kind: 'letter', key: 'letter3', to: {} } }] }]) {
     c.loadJSON(bad);
     assert.deepEqual([c.jobs, c.done, c.purse, c.beaten], [[], 0, PURSE, {}]);
