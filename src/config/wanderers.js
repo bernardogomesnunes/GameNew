@@ -379,6 +379,43 @@ export const WANDERERS = {
     aggro: 40, run: 3.9, fleeBelow: -1, leash: 200,
     drops: { gold: [3, 5], diamond: [1, 1] },
   },
+  // END-3: who comes up out of the floors under the library (config/deepFloors.js, world/FloorRun.js).
+  hollow: {
+    noun: 'a hollow', called: 'Hollow', about: 'up out of the stone', aboutHostile: 'up out of the stone — hit to fight',
+    colours: [0x4a5a5c, 0x566366, 0x3f4d50], speed: 1.6, roam: 2,
+    hp: 20, hits: 3, reach: 1.8, every: 1.2, aggro: 40, run: 3.7, fleeBelow: -1, leash: 200, hollow: true,
+    drops: { coin: [0, 2] },
+  },
+  hollow_archer: {
+    noun: 'a hollow archer', called: 'Hollow Archer', about: 'up out of the stone', aboutHostile: 'keeps away and shoots — get close',
+    colours: [0x4a5a5c, 0x3f4d50], speed: 1.8, roam: 2,
+    hp: 14, hits: 3, reach: 1.8, every: 2.4, shoots: 22, standOff: 8, aggro: 40, run: 3.9, fleeBelow: -1, leash: 200, hollow: true,
+    drops: { arrow: [0, 2] },
+  },
+  hollow_shield: {
+    noun: 'a hollow with a shield', called: 'Hollow Guard', about: 'up out of the stone', aboutHostile: 'hold a blow to break the shield',
+    colours: [0x3f4d50], speed: 1.4, roam: 2,
+    hp: 26, hits: 3, reach: 1.8, every: 1.4, aggro: 40, run: 3.3, fleeBelow: -1, leash: 200, hollow: true,
+    drops: { coin: [1, 3] },
+  },
+  hollow_brute: {
+    noun: 'a hollow brute', called: 'Hollow Brute', about: 'up out of the stone', aboutHostile: 'slow — step aside and hit back',
+    colours: [0x39474a], speed: 1.2, roam: 2,
+    hp: 56, hits: 6, reach: 2.3, every: 1.9, windup: 0.95, aggro: 40, run: 2.7, fleeBelow: -1, leash: 200, hollow: true, tall: 2.3,
+    drops: { coin: [2, 4] },
+  },
+  hollow_captain: {
+    noun: 'the Hollow Captain', called: 'The Hollow Captain', about: 'guards this floor', aboutHostile: 'hold a blow to break his shield',
+    colours: [0x2f3b3e], speed: 1.8, roam: 2,
+    hp: 150, hits: 5, reach: 2.4, every: 1.5, windup: 0.9, aggro: 60, run: 3.8, fleeBelow: -1, leash: 200, hollow: true, tall: 2.2,
+    drops: {},
+  },
+  keeper: {
+    noun: 'the Keeper', called: 'The Keeper', about: 'guards this floor', aboutHostile: 'a post stops him when he charges',
+    colours: [0x57606a], speed: 2, roam: 2,
+    hp: 300, hits: 5, reach: 2.6, every: 1.6, windup: 0.8, aggro: 60, run: 3.4, fleeBelow: -1, leash: 200, hollow: true, tall: 3.2, noKnock: true,
+    drops: {},
+  },
   fort_watch: {
     noun: 'one of your watch',
     about: 'one of your watch — the fort is yours',

@@ -50,7 +50,7 @@ assert.ok(landmarkDesigns().some((d) => d.kind === 'dragon_nest' && d.blocks.som
 console.log('PASS scales and claws are blocks you break to pick up; the axe, the hoard and the relic');
 
 const game = (readFileSync(new URL('../src/Game.js', import.meta.url), 'utf8') + readFileSync(new URL('../src/game/GameWar.js', import.meta.url), 'utf8'));
-assert.ok(/tool\?\.id === 'dragon_axe' && target && !target\.god\) return DRAGON_AXE_BLOW/.test(game), 'one blow, but not a god');
+assert.ok(/tool\?\.id === 'dragon_axe' && target && !target\.god && !this\.floors\) return DRAGON_AXE_BLOW/.test(game), 'one blow, but not a god, nor down on the floors');
 assert.ok(/regen: this\.selectedItemId === 'dragon_axe'/.test(game), 'held, you heal without eating');
 console.log('PASS the Dragon Axe fells anything but a god, and heals you while held');
 

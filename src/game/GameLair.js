@@ -23,7 +23,7 @@ const TYPE = { sun: 'sunback', night: 'nightback' };
 /** Every frame of play. */
 export function tickLairs(dt, playing) {
   const d = this.duilt, p = this.player?.position, gen = this.world?.gen;
-  if (!d || !p || !this.mobs || !this.world.endless || !(gen?.depths > 0) || this.title || this.showcase) return void this.leaveLairs();
+  if (!d || !p || !this.mobs || !this.world.endless || !(gen?.depths > 0 || this.floors) || this.title || this.showcase) return void this.leaveLairs();
   this.player.canCling = () => holdsClaws(this);
   this.mobs.onBeast ??= (m, what) => this.beastDid(m, what);
   this.mobs.inAir ??= () => !this.player.grounded && !this.player.swimming;
@@ -47,7 +47,7 @@ export function leaveLairs() {
 /** Which nests are near, what is left in them, and a beast asleep in each that should have one. */
 export function lookForLairs(p, gen) {
   const d = this.duilt, nests = [], lights = this.world.lights, was = this.lairNests ?? [];
-  if (p.y < gen.height - 40) for (const lair of lairsNear(gen, p.x, p.z)) {
+  if (!this.floors && p.y < gen.height - 40) for (const lair of lairsNear(gen, p.x, p.z)) {
     if (p.y > lair.roof + 14) continue;
     const at = d.lairs.spot(this.world, lair);
     if (!at || !this.world.hasChunk(Math.floor(at.x) >> 4, Math.floor(at.z) >> 4)) continue;
@@ -160,14 +160,14 @@ export function beastDid(m, what) {
   if (what === 'roar') {
     this.sound?.roar?.(at); push(0.12);
     this.lairBar?.hide();
-    if (!this.toldBeast) { this.toldBeast = true; this.ui?.toast({ kind: 'challenge', title: `The ${MOBS_BY_ID.get(m.type).name} is awake`, body: 'Its hide stops most of a blow. Step aside when it charges, so it runs into the rock. Then hit it.', duration: 9000 }); }
+    if (!this.toldBeast && m.lair !== 'floor') { this.toldBeast = true; this.ui?.toast({ kind: 'challenge', title: `The ${MOBS_BY_ID.get(m.type).name} is awake`, body: 'Its hide stops most of a blow. Step aside when it charges, so it runs into the rock. Then hit it.', duration: 9000 }); }
   } else if (what === 'swipe' || what === 'miss') { this.lairView?.swiped(); this.sound?.swing?.(at); }
   else if (what === 'charge') this.sound?.gallop?.(at);
   else if (what === 'crash') { this.fightView?.slam({ x: ahead.x, y: ahead.y, z: ahead.z }, 2.6); this.sound?.slam?.(); this.sound?.rumble?.(); push(0.14); }
   else if (what === 'stomp') { this.fightView?.slam(m, BEAST.stomp.reach); this.sound?.slam?.(); push(0.12); }
   else if (what === 'hide') this.spark?.(m, 0xc8c0b0, 'chip');
   else if (what === 'asleep') { this.lairLook = 0; }
-  else if (what === 'fell') { this.duilt?.lairs.beat(m.lair, this.duilt.days); this.sound?.roar?.(at, 0.7); this.lairLook = 0; this.editedAt = Date.now(); }
+  else if (what === 'fell') { if (m.lair !== 'floor') this.duilt?.lairs.beat(m.lair, this.duilt.days); this.sound?.roar?.(at, 0.7); this.lairLook = 0; this.editedAt = Date.now(); }
 }
 
 /** Climbing Claws in your hand, or on your left one. */

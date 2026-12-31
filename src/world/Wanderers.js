@@ -73,6 +73,7 @@ const ARMY_SPREAD = 7;        // ...spread across this much of the road
 const STRANDED = 12;
 /** ...inside your land in this long: a stream bank two blocks high holds them there, and the round never ends... */
 const STRANDED_HOME = 60;
+const NOWHERE = [];
 /** ...and is only moved where you are at least this far off. */
 const UNSEEN = 24;
 const ARROW_SPEED = 22;
@@ -179,7 +180,7 @@ export class Wanderers {
       if (lm.kind !== 'hermit' && lm.kind !== 'camp' && lm.kind !== 'kingdom' && lm.kind !== 'tribe' && lm.kind !== 'city' && lm.kind !== 'outpost' && lm.kind !== 'rival' && lm.kind !== 'caravan' && lm.kind !== 'mossfolk') continue;
       if (!this.present.has(lm) && Math.hypot(lm.x - player.x, lm.z - player.z) < VISIT) this.populate(lm);
     }
-    for (const lm of this.towns?.() ?? []) if (!this.present.has(lm)) this.populate(lm);
+    if (!this.nobody?.()) for (const lm of this.towns?.() ?? []) if (!this.present.has(lm)) this.populate(lm);
     const sky = this.sky();
     if (sky && !this.present.has(sky) && Math.hypot(sky.x - player.x, sky.z - player.z) < (sky.visit ?? VISIT)) this.populate(sky);
     this.royalWatch(dt);
@@ -233,6 +234,7 @@ export class Wanderers {
 
   /** The places whose people may be about: the world's own list, and those that come of themselves near the player (wildPlaces.js). */
   placesBy(player) {
+    if (this.nobody?.()) return NOWHERE; // END-3: down on a floor under the library
     const gen = this.world.gen;
     if (!gen?.shaped?.natural) return this.landmarks;
     const i = Math.floor(player.x / 16), j = Math.floor(player.z / 16);
@@ -496,7 +498,7 @@ export class Wanderers {
           this.onFoe?.(a.from, f, WANDERERS[a.from.kind]?.hits ?? 2);
         } else if (Math.hypot(a.x - player.x, a.z - player.z) < 0.55 && a.y > player.y - 0.1 && a.y < player.y + 1.9) {
           a.done = true;
-          this.onAttack?.(a.from, WANDERERS[a.from.kind]?.hits ?? 2);
+          this.onAttack?.(a.from, Math.round((WANDERERS[a.from.kind]?.hits ?? 2) * (a.from.fierce ?? 1)));
         } else if (a.y < 0 || this.world.collisionBoxAt(Math.floor(a.x), Math.floor(a.y), Math.floor(a.z))) {
           a.stuck = true;
         }
@@ -735,6 +737,7 @@ export class Wanderers {
     // Fewer swing at once than there are round you, so those who do put more into it.
     const more = this.near.length - this.mostTurns;
     if (more > 0) b.hits = Math.floor(b.hits * Math.min(FOES.pressedMost, 1 + FOES.pressed * more) + this.rand());
+    if (p.fierce) b.hits = Math.round(b.hits * p.fierce); // END-3
     p.winding = b;
     p.windup = p.windFor = b.heavy ? spec.windup ?? FOES.heavy : FOES.light[0] + this.rand() * (FOES.light[1] - FOES.light[0]);
     this.onWindup?.(p, b);
@@ -1043,7 +1046,7 @@ export class Wanderers {
     }
     if (spec.siege === 'ram') return this.ram(p, dt, spec);
     if (spec.siege === 'catapult') return this.catapult(p, dt, spec);
-    const fights = p.besieged || p.kind === 'bandit' || p.kind === 'guard' || p.kind === 'tribe' || p.kind === 'city_guard' || p.kind === 'goblin_guard' || spec.garrison || spec.sky || p.war
+    const fights = p.besieged || spec.hollow || p.kind === 'bandit' || p.kind === 'guard' || p.kind === 'tribe' || p.kind === 'city_guard' || p.kind === 'goblin_guard' || spec.garrison || spec.sky || p.war
       || spec.god || p.kind === 'shade' || p.kind === 'seraph';
     if (fights) p.cooldown = Math.max(0, p.cooldown - (spec.god && p.hp < spec.hp / 2 ? dt * 1.6 : dt));
     if (spec.god && !p.dead) this.summon(p, dt, spec);
@@ -1070,7 +1073,7 @@ export class Wanderers {
     }
 
     if (p.kind === 'hermit' || p.kind === 'bandit' || p.kind === 'guard' || p.kind === 'sky_guard' || p.kind === 'royal_guard' || p.kind === 'tribe'
-      || p.kind === 'citizen' || p.kind === 'fort_watch' || p.kind === 'futurian' || p.kind === 'city_guard' || spec.goblin || spec.garrison || spec.god || p.kind === 'shade' || p.kind === 'seraph') {
+      || p.kind === 'citizen' || p.kind === 'fort_watch' || p.kind === 'futurian' || p.kind === 'city_guard' || spec.goblin || spec.garrison || spec.god || spec.hollow || p.kind === 'shade' || p.kind === 'seraph') {
       const dx = p.x - player.x, dz = p.z - player.z;
       const d = Math.hypot(dx, dz) || 1;
       // Bandits don't come to you — not yet. They back off and watch.
@@ -1348,7 +1351,7 @@ export class Wanderers {
       if (dist < 0.2) {
         if (p.detour <= 0 && !p.goal) { p.target = null; p.speed = 0; }
       } else {
-        const step = Math.min(dist, p.speed * dt);
+        const step = Math.min(dist, p.speed * (p.pace ?? 1) * dt);
         let nx = p.x + (dx / dist) * step, nz = p.z + (dz / dist) * step;
         let ground = this.footing(p, nx, nz);
         if (ground == null && Math.abs(dx) > step) {

@@ -131,10 +131,10 @@ ok('lava takes two hearts a second', LAVA_PER_SECOND === 4);
 
 // --- in the game ---------------------------------------------------------------------
 
-ok('falls and lava hurt as you play', /feelHurt\(\)[\s\S]{0,400}fallDamage\(this\.duilt\.cloudShod\(\) \? fall \* CLOUD_FALL : fall\)[\s\S]{0,400}LAVA_PER_SECOND/.test(game));
+ok('falls and lava hurt as you play', /feelHurt\(\)[\s\S]{0,400}fallDamage\(\(this\.duilt\.cloudShod\(\) \? fall \* CLOUD_FALL : fall\) - this\.duilt\.depths\.power\('feather'\)\)[\s\S]{0,400}LAVA_PER_SECOND/.test(game));
 ok('resting at home heals faster', /this\.duilt\.tick\(dt, \{ resting: this\.restingAtHome\(wasAt\)[^}]*\}\)/.test(game));
 ok('dying sends you home and leaves the chest', /this\.bus\.on\('health:died'/.test(game) && /leaveGrave\(x, y, z\)/.test(game) && /this\.player\.teleport\(home\.x, home\.y, home\.z\)/.test(game));
-ok('Place opens a chest', /isChest\(aimed\.block\)\) return void this\.openChest\(aimed\)/.test(game));
+ok('Place opens a chest', /isChest\(aimed\.block\)\) return void \(this\.openFloorChest\?\.\(aimed\) \|\| this\.openChest\(aimed\)\)/.test(game));
 ok('a chest with things in it can\'t be broken', /Empty the chest first/.test(game));
 ok('the chest you fell by goes once it\'s empty', /clearGrave\(\{ x, y, z \}\)/.test(game) && /this\.game\.clearGrave\?\.\(c\)/.test(ui));
 ok('ten hearts on the HUD, hidden in Creative', /renderHealth\(\)[\s\S]{0,300}box\.hidden = !!d\.sandbox/.test(ui) && /length: 10/.test(ui));

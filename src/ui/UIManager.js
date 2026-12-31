@@ -3714,7 +3714,7 @@ export class UIManager {
       return;
     }
     if (version !== this.mapLoadVersion || this.game.world !== world || !this.panels.isOpen('panel-map')) return;
-    const p = this.game.player.position;
+    const p = this.game.mapPlace();
     // Recentred every open, but the zoom level you left it at carries over —
     // picking "far out" once should not mean picking it again every time.
     const zoomIndex = this.mapView?.zoomIndex ?? 1;
@@ -3738,7 +3738,7 @@ export class UIManager {
         this.game.editedAt = Date.now();
         this.drawMap();
       };
-      this.q('#map-pin-here').addEventListener('click', () => mark(this.game.player.position.x, this.game.player.position.z));
+      this.q('#map-pin-here').addEventListener('click', () => mark(this.game.mapPlace().x, this.game.mapPlace().z));
       canvas.addEventListener('click', async (e) => {
         if (!this.mapView || !this.mapModule) return;
         const box = canvas.getBoundingClientRect(), radius = this.mapModule.MAP_ZOOMS[this.mapView.zoomIndex];
@@ -3783,7 +3783,7 @@ export class UIManager {
     drawWorldMap(canvas, gen, x, z, yaw, { radius: era ? Math.min(radius, ERA_MAP_RADIUS) : radius, home, territory, places, sites, pins: [...(duilt?.pins ?? []), ...(era || !duilt?.board?.hunt ? [] : [{ x: Math.round(duilt.board.hunt.from.x), z: Math.round(duilt.board.hunt.from.z), name: 'The trail begins' }])], world: era ? this.game.world : null });
     // Owner, 15 November: "Map should show coordinates where I'm standing".
     // Owner, 27 November: "the axes should be called x y z not east height south".
-    const at = this.game.player.position, coords = this.q('#map-coords');
+    const at = this.game.mapPlace(), coords = this.q('#map-coords');
     if (coords) coords.textContent = `You are at x ${Math.floor(at.x)}, y ${Math.floor(at.y)}, z ${Math.floor(at.z)}`;
     // In Creative, a button to go and look at each kingdom. On the dark
     // path, the expedition: send the army ahead, or join it at its camp.

@@ -151,6 +151,47 @@ A fort you take stays yours. It gives:
 
 After the war is over (Sky path) or the Sky Kingdom has fallen (Stone path), you can step through from your Sanctuary to fight the god you did not choose, or steal his stash. Full details are in [Lore and story](lore.md#the-gods-cube-the-last-fight).
 
+## The floors under the library
+
+Beat the god in his cube, or take his stash, and a well opens in the ballroom of [the old library](world.md#the-old-library). Tap it to go down. After the first visit your Sanctuary takes you there too. A world without the library uses the Sanctuary from the start.
+
+A floor has new rooms every time. Go through them to the last hall, where a guardian waits.
+
+| Room | What to do |
+|---|---|
+| Fight | The doors shut. Hollows come up out of the floor until none are left. |
+| Spikes | The holes glow red before the spikes come up. Cross while they are down. A sting costs 1.5 hearts. |
+| Falling tiles | A tile falls 0.75 seconds after you step on it and is back in 5. A fall costs 1.5 hearts and puts you back at the door. |
+| Stones | They light up one after another. Stand on them in the same order. |
+| Fire | You get your health back here, right before the guardian. |
+| Side room | Sometimes there is one, with a chest. |
+
+Four kinds of hollow come up: plain ones and archers from floor 1, ones with a shield from floor 2 and brutes from floor 4. Each floor makes them stronger. From floor 2 on, every floor also has one thing that is different, such as low light or a bigger crowd.
+
+| Guardian | Floors | How to beat it |
+|---|---|---|
+| The Hollow Captain | 1, 4, 7, 10 and so on | Hold a blow to break his shield, and hit him after he misses. |
+| A Sunback or a Nightback | 2, 5, 8, 11 and so on | Step aside when it charges, so it runs into a wall. |
+| The Keeper | 3, 6, 9, 12 and so on | Stand in front of a post when he charges, then step aside. |
+
+A beaten guardian leaves coins, a little gold and a choice of three runes. A rune stays with you everywhere.
+
+| Rune | What each one does | Most |
+|---|---|---|
+| Heart | One heart more | 5 |
+| Might | Your blows land 7% harder | 5 |
+| Wall | Blows on you hurt 5% less | 5 |
+| Bow | Your arrows hit 10% harder | 4 |
+| Pick | You dig 8% faster | 4 |
+| Road | You walk 4% faster | 3 |
+| Feather | You fall 2 blocks further unhurt | 3 |
+| Bread | You get hungry 10% slower | 3 |
+| Mending | Foes you beat give back half a heart now and then | 3 |
+
+The first time you clear floors 3, 6 and 10 you also get a Rune Lamp, a suit of Hollow Armour and a Keeper Statue for your house.
+
+If you fall, you wake where you went down with everything you had. Nothing down there can be dug or built on. Leave by the purple way out at the first door, or behind a beaten guardian.
+
 ## Guardians
 
 Raise a Sanctuary and your god's guardian comes to you. It fights bandits and follows your orders: tap it to cycle follow, stay, attack.

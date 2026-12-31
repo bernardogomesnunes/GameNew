@@ -1054,5 +1054,71 @@
   "kb": 15.0,
   "name": "Gate of a Stone fort",
   "group": "vehicles"
+ },
+ "keeper": {
+  "cubes": 68,
+  "triangles": 734,
+  "atlas": [
+   256,
+   256
+  ],
+  "kb": 48.2,
+  "name": "The Keeper",
+  "group": "people"
+ },
+ "hollow": {
+  "cubes": 49,
+  "triangles": 530,
+  "atlas": [
+   256,
+   64
+  ],
+  "kb": 33.9,
+  "name": "Hollow",
+  "group": "people"
+ },
+ "hollow_archer": {
+  "cubes": 59,
+  "triangles": 640,
+  "atlas": [
+   256,
+   128
+  ],
+  "kb": 39.2,
+  "name": "Hollow archer",
+  "group": "people"
+ },
+ "hollow_shield": {
+  "cubes": 50,
+  "triangles": 522,
+  "atlas": [
+   256,
+   128
+  ],
+  "kb": 34.1,
+  "name": "Hollow with a shield",
+  "group": "people"
+ },
+ "hollow_brute": {
+  "cubes": 70,
+  "triangles": 752,
+  "atlas": [
+   256,
+   128
+  ],
+  "kb": 44.6,
+  "name": "Hollow brute",
+  "group": "people"
+ },
+ "hollow_captain": {
+  "cubes": 73,
+  "triangles": 764,
+  "atlas": [
+   256,
+   128
+  ],
+  "kb": 45.6,
+  "name": "Hollow Captain",
+  "group": "people"
  }
 }

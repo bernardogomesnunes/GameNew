@@ -456,6 +456,169 @@ def sash(c):
     return f
 
 
+# --------------------------------------------------------------------------
+# END-3: the Keeper of the floors under the library. He was put together from
+# what was down there: old masonry, bookcases, a lantern and the door's key.
+
+BRICK, BRICK_L, BRICK_D = '#6b727c', '#8b929b', '#454b54'
+WOOD, WOOD_L, WOOD_D = '#5d4330', '#7d5d42', '#3d2b20'
+BRASS, BRASS_L, BRASS_D = '#b98a3c', '#e6c06a', '#7a5a26'
+FIRE, FIRE_D = G['teal'], '#2f9a86'
+SPINES = ('#8a3a34', '#33587a', '#4a6b3c', '#a8843c', '#5a3f6b', '#7a5236', '#2f6b68')
+
+
+def masonry(base=BRICK, rows=5):
+    """Courses of old stone brick, moss in some of the joints."""
+    def f(p, face):
+        b = shade(base, 1.14) if face == 'up' else shade(base, 0.68) if face == 'down' else base
+        for y in range(p.h):
+            for x in range(p.w):
+                r = _hash(x, y, p.seed)
+                p.set(x, y, shade(b, 0.92) if r < 0.25 else shade(b, 1.07) if r > 0.8 else b)
+        if face not in SIDES: return
+        for y in range(p.h):
+            k = y // rows
+            if y % rows == rows - 1:
+                for x in range(p.w): p.set(x, y, '#4f6b48' if _hash(x // 2, k, p.seed + 4) > 0.82 else BRICK_D)
+            else:
+                for x in range((3 if k % 2 else 7), p.w, 8): p.set(x, y, BRICK_D)
+                if y % rows == 0:
+                    for x in range(p.w): p.set(x, y, shade(BRICK_L, 0.94)) if p.px[y][x] != BRICK_D else None
+    return f
+
+
+def brass(p, face):
+    cloth(p, BRASS, face, 0.12)
+    if face in SIDES:
+        p.row(0, BRASS_L)
+        if p.h > 2: p.row(-1, BRASS_D)
+
+
+def timber(p, face):
+    for y in range(p.h):
+        for x in range(p.w):
+            r = _hash(x if face in SIDES else x // 5, y // 5 if face in SIDES else y, p.seed)
+            p.set(x, y, WOOD_D if r < 0.22 else WOOD_L if r > 0.82 else WOOD)
+    p.border(WOOD_D)
+
+
+def shelves(rows=2):
+    """A bookcase seen from the front: spines of every height, a gap here and there, one of them alight."""
+    def f(p, face):
+        if face not in ('north', 'south'): return timber(p, face)
+        p.fill('#1f1612')
+        tall = p.h // rows
+        for r in range(rows):
+            y0 = r * tall
+            p.rect(0, y0, p.w, 1, WOOD_L)
+            x = 1
+            while x < p.w - 1:
+                w = 2 if _hash(x, r, p.seed) > 0.35 else 1
+                h = tall - 2 - int(_hash(x, r, p.seed + 7) * 3)
+                k = _hash(x, r, p.seed + 3)
+                if k > 0.1:
+                    c = FIRE if k > 0.95 else SPINES[int(k * 97) % len(SPINES)]
+                    p.rect(x, y0 + tall - h, min(w, p.w - 1 - x), h, c)
+                    p.rect(x, y0 + tall - h + 1, min(w, p.w - 1 - x), 1, shade(c, 1.4) if k <= 0.95 else '#d8fff4')
+                x += w
+        p.border(WOOD_D)
+    return f
+
+
+def book(c):
+    def f(p, face):
+        if face in ('up', 'down'): cloth(p, c, face, 0.08); p.border(shade(c, 0.7))
+        elif face == 'south': cloth(p, c, face, 0.08); p.col(2, BRASS_L).col(-3, BRASS_L)
+        else:
+            p.grain(['#e6d9b8', '#d2c299'])
+            p.row(0, c).row(-1, shade(c, 0.7))
+    return f
+
+
+def keeper():
+    pel = 34
+    def lamp(p, face):
+        for y in range(p.h):
+            for x in range(p.w):
+                r = _hash(x, y, p.seed)
+                p.set(x, y, FIRE if r > 0.35 else '#b6ffe9' if r > 0.18 else FIRE_D)
+        if face == 'north':
+            w = p.w
+            # Two slits that lean down to the middle: he is cross with whoever came in.
+            for i in range(4):
+                for k in (0, 1): p.set(i, 3 + i // 2 + k, '#0e2a28').set(w - 1 - i, 3 + i // 2 + k, '#0e2a28')
+                p.set(i, 5 + i // 2, '#d8fff4' if i > 1 else '#0e2a28').set(w - 1 - i, 5 + i // 2, '#d8fff4' if i > 1 else '#0e2a28')
+            for x in range(2, w - 2, 2): p.rect(x, 9, 1, 2, FIRE_D)
+    q = []
+    q += both([
+        at('foot', 'leg_r', (8.5, 0, -1.5), (13, 6, 18), masonry(), skip=('down',)),
+        at('foot_band', 'leg_r', (8.5, 5, -1), (11, 2, 13), brass),
+        at('shin', 'leg_r', (8.2, 6.6, 0), (10.6, 12, 11.4), masonry()),
+        at('knee', 'leg_r', (8.4, 17, -4.6), (9, 7, 5), masonry(BRICK_L)),
+        at('knee_stud', 'leg_r', (8.4, 19, -7.4), (3, 3, 1.4), brass, skip=('south',)),
+        at('thigh', 'leg_r', (7.8, 19, 0), (11, 16, 12), masonry(), skip=('up',)),
+    ])
+    q += [
+        at('pelvis', 'body', (0, pel - 1, 0), (22, 8, 13), masonry()),
+        at('girdle', 'body', (0, pel + 5, 0), (24, 3, 15), brass),
+        at('lock', 'body', (0, pel + 2, -8), (7, 8, 2), brass, skip=('south',)),
+        at('keyhole', 'body', (0, pel + 3.4, -9.2), (2.4, 5, 0.8), {'all': '#0e2a28', 'north': FIRE}, skip=('south',)),
+        at('case', 'body', (0, pel + 8, 0), (29, 21, 15), shelves(2)),
+        at('case_foot', 'body', (0, pel + 7.4, 0), (31, 2.4, 17), timber),
+        at('case_top', 'body', (0, pel + 28, 0), (33, 3, 18), timber),
+        at('post_l', 'body', (-14.4, pel + 9, -7.4), (3, 19, 3), brass), at('post_r', 'body', (14.4, pel + 9, -7.4), (3, 19, 3), brass),
+        at('post_bl', 'body', (-14.4, pel + 9, 7.4), (3, 19, 3), brass), at('post_br', 'body', (14.4, pel + 9, 7.4), (3, 19, 3), brass),
+        at('book_out', 'body', (-5, pel + 20, -8.6), (3, 7, 4), book(SPINES[0]), turn=(0, 14)),
+        at('book_out_b', 'body', (7, pel + 10.6, -8.4), (3, 7, 3), book(SPINES[1]), turn=(0, 10)),
+        at('leaf_a', 'body', (4, pel + 4, -9), (5, 8, 0.6), leaf_, turn=(2, 10)), at('leaf_b', 'body', (-9, pel + 2, -8.6), (4.6, 7, 0.6), leaf_, turn=(2, -14)),
+    ]
+    # Shoulders of great books laid on each other, arms of masonry with brass round them.
+    q += both([
+        at('shoulder', 'arm_r', (22.4, pel + 19, 0), (13, 10, 15), masonry(BRICK_L)),
+        at('tome', 'arm_r', (22.6, pel + 29, 0), (15, 4, 13), book(SPINES[2]), turn=(1, 8)),
+        at('tome_b', 'arm_r', (22, pel + 33, 0), (12, 3.4, 11), book(SPINES[3]), turn=(1, -10)),
+        at('upper', 'arm_r', (22, pel + 8, 0), (9, 12, 9.4), masonry(), skip=('up',)),
+        at('elbow', 'arm_r', (22, pel + 6.4, 0), (10.4, 2.6, 10.8), brass),
+        at('forearm', 'arm_r', (22, pel - 8, 0), (12.4, 15, 13), masonry()),
+        at('cuff', 'arm_r', (22, pel - 6.6, 0), (13.8, 2.6, 14.4), brass),
+        at('fist', 'arm_r', (22, pel - 17, 0), (10.6, 8.6, 11.4), masonry(BRICK_L)),
+        at('thumb', 'arm_r', (15.8, pel - 15, -2), (3, 6, 4.6), masonry(BRICK_L)),
+    ])
+    q.append(at('tome_c', 'arm_l', (-22.4, pel + 36.6, 0), (10, 3, 9), book(SPINES[4]), turn=(1, 22)))
+    # The head: a brass lantern under a stone hood, with the fire for a face.
+    hy = pel + 31
+    q += [
+        at('neck', 'head', (0, hy - 1, -1), (8, 4, 8), brass),
+        at('base', 'head', (0, hy + 2, -2), (15, 2.6, 14), brass),
+        at('flame', 'head', (0, hy + 4.4, -2), (11.4, 12, 10.6), lamp, skip=('down',)),
+        at('hood', 'head', (0, hy + 16, -2), (16, 3, 15), brass),
+        at('hood_b', 'head', (0, hy + 19, -2), (12, 3, 11), masonry(BRICK_D)),
+        at('hood_c', 'head', (0, hy + 22, -2), (7, 3, 7), brass),
+        at('ring', 'head', (0, hy + 25, -2), (2, 4, 6), brass),
+        at('back', 'head', (0, hy + 4, 4.4), (13, 12.4, 2.4), masonry(BRICK_D)),
+    ]
+    for x, z in ((-6.4, -7.6), (6.4, -7.6), (-6.4, 3.4), (6.4, 3.4)):
+        q.append(at(f'bar{x}{z}', 'head', (x, hy + 4.4, z), (1.8, 12, 1.8), brass))
+    # The key to the door above, as long as he is to the chest.
+    hand = (22, pel - 13, 0)
+    q += [about(b, hand, 0, 34) for b in (
+        at('shaft', 'arm_r', (22, pel - 15, -19), (4, 4, 60), brass),
+        at('collar_a', 'arm_r', (22, pel - 16, -12), (6, 6, 3), brass), at('collar_b', 'arm_r', (22, pel - 16, -34), (6, 6, 3), brass),
+        at('bit', 'arm_r', (22, pel - 28, -44), (3.4, 14, 9), brass), at('bit_b', 'arm_r', (22, pel - 32, -41), (3.4, 5, 3.4), brass), at('bit_c', 'arm_r', (22, pel - 32, -47), (3.4, 5, 3.4), brass),
+        at('bow_a', 'arm_r', (22, pel - 7, 17), (4, 4, 14), brass), at('bow_b', 'arm_r', (22, pel - 23, 17), (4, 4, 14), brass), at('bow_c', 'arm_r', (22, pel - 20, 23), (4, 14, 4), brass),
+        at('bow_gem', 'arm_r', (22, pel - 16, 16), (3, 6, 6), {'all': FIRE}),
+    )]
+    return figure('keeper', 'The Keeper', q, hip=pel, hipx=8, neck=pel + 30, shoulder=(19, pel + 26))
+
+
+def leaf_(p, face):
+    p.grain(['#e6d9b8', '#d2c299'])
+    if face in ('north', 'south'):
+        for y in range(1, p.h - 1, 2):
+            for x in range(1, p.w - 1):
+                if _hash(x, y, p.seed) > 0.25: p.set(x, y, '#7d6f58')
+
+
 def figure(id, name, cubes, hip, hipx, neck, shoulder, wing=None):
     sx, sy = shoulder
     bones = [('body', None, (0, hip, 0)), ('head', 'body', (0, neck, 0)), ('arm_l', 'body', (-sx, sy, 0)), ('arm_r', 'body', (sx, sy, 0)),
@@ -467,4 +630,4 @@ def figure(id, name, cubes, hip, hipx, neck, shoulder, wing=None):
     return dict(id=id, name=name, bones=bones, cubes=cull(cubes), anim=anim, rest={}, scale=SCALE, join=True, show=still)
 
 
-GODS = [white_god(), dark_god()]
+GODS = [white_god(), dark_god(), keeper()]

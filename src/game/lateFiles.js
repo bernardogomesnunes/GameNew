@@ -16,6 +16,7 @@ const FILES = {
   story: () => import('../ui/Story.js'),
   god: () => import('./godFiles.js'), // END-1
   siege: () => import('./siegeFiles.js'), // END-2
+  floors: () => import('./floorFiles.js'), // END-3
   pad: () => import('./Gamepad.js'),
   battle: () => import('../ui/PeerBattlePanel.js'),
 };

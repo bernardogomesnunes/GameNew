@@ -343,7 +343,7 @@ ITEM_MODELS.sky_rocket = [
   ...stack([[0.05, 0.05, 0.22, 0.28, 0x3a2c2c], [0.13, 0.13, 0.28, 0.4, 0xf3e6c8], [0.13, 0.13, 0.4, 0.52, 0xc8443a], [0.13, 0.13, 0.52, 0.64, 0xf3e6c8], [0.13, 0.13, 0.64, 0.76, 0xc8443a], [0.17, 0.17, 0.76, 0.81, 0x3f78b8], [0.11, 0.11, 0.81, 0.9, 0x3f78b8], [0.05, 0.05, 0.9, 0.98, 0xeab83c]]),
 ];
 // Seen from in front, and the bowl by its rims and corners, so the fish shows.
-for (const id of ['windmill_toy', 'plush_bear', 'fair_cup', 'carousel_horse', 'bunting', 'fair_lamps']) ITEM_MODELS[id] = painted(boxesFor(id));
+for (const id of ['windmill_toy', 'plush_bear', 'fair_cup', 'carousel_horse', 'bunting', 'fair_lamps', 'rune_lamp', 'hollow_stand', 'keeper_statue']) ITEM_MODELS[id] = painted(boxesFor(id));
 // AGE-8: heads and the dartboard a little smaller than they hang, so antlers fit.
 for (const id of [...WANTED.map((w) => headOf(w.id)), 'dartboard']) ITEM_MODELS[id] = painted(boxesFor(id).map((o) => ({ ...o, minX: 0.5 + (o.minX - 0.5) * 0.8, maxX: 0.5 + (o.maxX - 0.5) * 0.8, minY: o.minY * 0.78 + 0.02, maxY: o.maxY * 0.78 + 0.02, minZ: 0.2 + o.minZ * 0.8, maxZ: 0.2 + o.maxZ * 0.8 })));
 ITEM_MODELS.straw_captain = painted(boxesFor('straw_captain').map((o) => ({ ...o, minX: 0.5 + (o.minX - 0.5) * 0.62, maxX: 0.5 + (o.maxX - 0.5) * 0.62, minY: o.minY * 0.6, maxY: o.maxY * 0.6, minZ: 0.5 + (o.minZ - 0.5) * 0.62, maxZ: 0.5 + (o.maxZ - 0.5) * 0.62 })));

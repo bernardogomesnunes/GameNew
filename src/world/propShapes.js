@@ -5,6 +5,7 @@ import { GOBLIN_SHAPES } from './goblinShapes.js';
 import { TROPHY_SHAPES } from './trophyShapes.js';
 import { FAIR_SHAPES } from './fairShapes.js';
 import { HEAD_SHAPES } from './headShapes.js';
+import { FLOOR_SHAPES } from './floorShapes.js'; // END-3
 import { STRAW_SHAPES } from './strawShapes.js';
 
 /**
@@ -111,7 +112,7 @@ export const PROP_SHAPES = {
 Object.assign(PROP_SHAPES, GOBLIN_SHAPES); // UNDER-6
 Object.assign(PROP_SHAPES, TROPHY_SHAPES); // FISH-2
 Object.assign(PROP_SHAPES, FAIR_SHAPES); // AGE-6
-Object.assign(PROP_SHAPES, HEAD_SHAPES, STRAW_SHAPES); // AGE-8, AGE-9
+Object.assign(PROP_SHAPES, FLOOR_SHAPES, HEAD_SHAPES, STRAW_SHAPES); // AGE-8, AGE-9
 
 /** Dark iron, for the metal of a lantern or a chandelier. */
 const IRON = 0x4a4340;

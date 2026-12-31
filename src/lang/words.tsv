@@ -3982,7 +3982,6 @@ Each kind of machine inside runs one recipe on its own. It takes the materials f
 Makes nothing.	Não faz nada.	No hace nada.	ui/DuiltUI.js
 Makes	Faz	Hace	ui/DuiltUI.js
 a day	por dia	al día	ui/DuiltUI.js
-Health: {0} of 10 hearts{1}	Vida: {0} de 10 corações{1}	Vida: {0} de 10 corazones{1}	ui/DuiltUI.js
 Magic level {0}, {1} points{2}	Nível {0} de Magia, {1} pontos{2}	Nivel {0} de Magia, {1} puntos{2}	ui/DuiltUI.js
 , {0} to the next level	, faltam {0} para o próximo nível	, faltan {0} para el siguiente nivel	ui/DuiltUI.js
 , the highest level	, o nível mais alto	, el nivel más alto	ui/DuiltUI.js
@@ -6694,3 +6693,114 @@ Gone from the barracks too.	Também saiu do quartel.	Tampoco está ya en el cuar
 a tower archer	um arqueiro da torre	un arquero de la torre	world/Siege.js
 with you at the fort — {0} of {1} strength	contigo no forte: força {0} de {1}	contigo en el fuerte: fuerza {0} de {1}	Game.js
 They cut the trees on the road.	Cortaram as árvores do caminho.	Han talado los árboles del camino.	game/GameSiege.js
+Go down	Descer	Bajar	Game.js
+Well under the library · {0} to go down	Poço debaixo da biblioteca · {0} para descer	Pozo bajo la biblioteca · {0} para bajar	Game.js
+Rune Lamp	Candeeiro de Runas	Lámpara de Runas	config/blocks.js
+Hollow Armour	Armadura Oca	Armadura Hueca	config/blocks.js
+Keeper Statue	Estátua do Bibliotecário	Estatua del Bibliotecario	config/blocks.js
+The lamps are nearly out: you see half as far.	Os candeeiros estão quase apagados: vês metade do que vias.	Las lámparas están casi apagadas: ves la mitad de lejos.	config/deepFloors.js
+A crowd is here: twice as many, and half as strong.	Está aqui uma multidão: são o dobro, com metade da força.	Hay una multitud: son el doble, con la mitad de fuerza.	config/deepFloors.js
+Bows in the dark: half of them shoot.	Arcos no escuro: metade deles dispara.	Arcos en la oscuridad: la mitad de ellos dispara.	config/deepFloors.js
+Thin armour: your blows and theirs do half as much again.	Armadura fina: os teus golpes e os deles fazem mais metade de dano.	Armadura fina: tus golpes y los suyos hacen la mitad más de daño.	config/deepFloors.js
+Light feet: they run faster, and so do you.	Pés leves: eles correm mais depressa, e tu também.	Pies ligeros: ellos corren más rápido, y tú también.	config/deepFloors.js
+The lower stacks	As estantes de baixo	Las estanterías de abajo	config/deepFloors.js
+The flooded rooms	As salas inundadas	Las salas inundadas	config/deepFloors.js
+The crystal rooms	As salas de cristal	Las salas de cristal	config/deepFloors.js
+The brick cellars	As caves de tijolo	Los sótanos de ladrillo	config/deepFloors.js
+The hot floor	O piso quente	El piso caliente	config/deepFloors.js
+Rune of the Heart	Runa do Coração	Runa del Corazón	config/deepFloors.js
+One heart more	Mais um coração	Un corazón más	config/deepFloors.js
+Rune of Might	Runa da Força	Runa de la Fuerza	config/deepFloors.js
+Your blows land 7% harder	Os teus golpes fazem mais 7% de dano	Tus golpes hacen un 7% más de daño	config/deepFloors.js
+Rune of the Wall	Runa da Muralha	Runa de la Muralla	config/deepFloors.js
+Blows on you hurt 5% less	Os golpes que levas magoam menos 5%	Los golpes que recibes duelen un 5% menos	config/deepFloors.js
+Rune of the Bow	Runa do Arco	Runa del Arco	config/deepFloors.js
+Your arrows hit 10% harder	As tuas flechas fazem mais 10% de dano	Tus flechas hacen un 10% más de daño	config/deepFloors.js
+Rune of the Pick	Runa da Picareta	Runa del Pico	config/deepFloors.js
+You dig 8% faster	Escavas 8% mais depressa	Cavas un 8% más rápido	config/deepFloors.js
+Rune of the Road	Runa da Estrada	Runa del Camino	config/deepFloors.js
+You walk 4% faster	Andas 4% mais depressa	Caminas un 4% más rápido	config/deepFloors.js
+Rune of the Feather	Runa da Pena	Runa de la Pluma	config/deepFloors.js
+You fall 2 blocks further unhurt	Podes cair mais 2 blocos sem te magoares	Puedes caer 2 bloques más sin hacerte daño	config/deepFloors.js
+Rune of Bread	Runa do Pão	Runa del Pan	config/deepFloors.js
+You get hungry 10% slower	Ficas com fome 10% mais devagar	Te entra hambre un 10% más despacio	config/deepFloors.js
+Rune of Mending	Runa da Cura	Runa de la Curación	config/deepFloors.js
+Foes you beat give back half a heart now and then	Os inimigos que vences devolvem-te meio coração de vez em quando	Los enemigos que vences te devuelven medio corazón de vez en cuando	config/deepFloors.js
+Left by the guardian of floor 3 under the library	Deixado pelo guardião do piso 3 debaixo da biblioteca	La deja el guardián del piso 3 bajo la biblioteca	config/items.js
+Left by the guardian of floor 6 under the library	Deixada pelo guardião do piso 6 debaixo da biblioteca	La deja el guardián del piso 6 bajo la biblioteca	config/items.js
+Left by the guardian of floor 10 under the library	Deixada pelo guardião do piso 10 debaixo da biblioteca	La deja el guardián del piso 10 bajo la biblioteca	config/items.js
+a hollow	um oco	un hueco	config/wanderers.js
+Hollow	Oco	Hueco	config/wanderers.js
+up out of the stone	saído da pedra	salido de la piedra	config/wanderers.js
+up out of the stone — hit to fight	saído da pedra: bate para lutar	salido de la piedra: golpea para luchar	config/wanderers.js
+a hollow archer	um arqueiro oco	un arquero hueco	config/wanderers.js
+Hollow Archer	Arqueiro Oco	Arquero Hueco	config/wanderers.js
+keeps away and shoots — get close	mantém-se longe e dispara: aproxima-te	se mantiene lejos y dispara: acércate	config/wanderers.js
+a hollow with a shield	um oco com escudo	un hueco con escudo	config/wanderers.js
+Hollow Guard	Guarda Oco	Guardia Hueco	config/wanderers.js
+hold a blow to break the shield	segura um golpe para partir o escudo	mantén un golpe para romper el escudo	config/wanderers.js
+a hollow brute	um bruto oco	un bruto hueco	config/wanderers.js
+Hollow Brute	Bruto Oco	Bruto Hueco	config/wanderers.js
+slow — step aside and hit back	lento: desvia-te e responde	lento: apártate y contraataca	config/wanderers.js
+the Hollow Captain	o Capitão Oco	el Capitán Hueco	config/wanderers.js
+The Hollow Captain	O Capitão Oco	El Capitán Hueco	config/wanderers.js
+guards this floor	guarda este piso	guarda este piso	config/wanderers.js
+hold a blow to break his shield	segura um golpe para partir o escudo dele	mantén un golpe para romper su escudo	config/wanderers.js
+the Keeper	o Bibliotecário	el Bibliotecario	config/wanderers.js
+The Keeper	O Bibliotecário	El Bibliotecario	config/wanderers.js
+a post stops him when he charges	um pilar para-o quando ele investe	un pilar lo detiene cuando embiste	config/wanderers.js
+Nothing down here breaks	Aqui em baixo nada se parte	Aquí abajo nada se rompe	game/GameBuild.js
+You cannot build or dig on these floors	Não podes construir nem escavar nestes pisos	No puedes construir ni cavar en estos pisos	game/GameBuild.js
+Spikes	Espigões	Pinchos	game/GameFloors.js
+The holes glow red before the spikes come up. Cross while they are down.	Os buracos brilham a vermelho antes de os espigões subirem. Atravessa enquanto estão em baixo.	Los agujeros brillan en rojo antes de que suban los pinchos. Cruza mientras están abajo.	game/GameFloors.js
+A floor over nothing	Um chão sobre o vazio	Un suelo sobre el vacío	game/GameFloors.js
+A tile cracks when you stand on it, and then it falls. Keep moving.	Uma laje racha quando a pisas, e depois cai. Não pares.	Una losa se agrieta cuando la pisas, y luego cae. No te pares.	game/GameFloors.js
+The stones light up	As pedras acendem-se	Las piedras se encienden	game/GameFloors.js
+Watch them, then stand on them in the same order. Stop on each one until it lights.	Observa-as e depois pisa-as pela mesma ordem. Para em cada uma até ela se acender.	Míralas y luego písalas en el mismo orden. Párate en cada una hasta que se encienda.	game/GameFloors.js
+A room beside the way	Uma sala ao lado do caminho	Una sala junto al camino	game/GameFloors.js
+Somebody left a chest here.	Alguém deixou aqui um baú.	Alguien dejó aquí un cofre.	game/GameFloors.js
+A fire	Uma fogueira	Una hoguera	game/GameFloors.js
+You get your health back here. The guardian is behind the next door.	Aqui recuperas a vida. O guardião está atrás da próxima porta.	Aquí recuperas la vida. El guardián está tras la próxima puerta.	game/GameFloors.js
+Hold a blow to break his shield, and hit him after he misses	Segura um golpe para partir o escudo dele, e bate-lhe depois de ele falhar	Mantén un golpe para romper su escudo, y golpéalo cuando falle	game/GameFloors.js
+Step aside when it charges, so it runs into a wall. Then hit it	Desvia-te quando ele investir, para bater numa parede. Depois ataca-o	Apártate cuando embista, para que choque con una pared. Luego golpéalo	game/GameFloors.js
+Stand in front of a post when he charges, then step aside	Põe-te à frente de um pilar quando ele investir, e depois desvia-te	Ponte delante de un pilar cuando embista, y luego apártate	game/GameFloors.js
+It is stunned. Hit it!	Está atordoado. Bate-lhe!	Está aturdido. ¡Golpéalo!	game/GameFloors.js
+The stone does not move	A pedra não se mexe	La piedra no se mueve	game/GameFloors.js
+Only the owner of this world can go down	Só o dono deste mundo pode descer	Solo el dueño de este mundo puede bajar	game/GameFloors.js
+A round of the war is on. You are needed at home.	Há uma ronda da guerra a decorrer. Fazes falta em casa.	Hay una ronda de la guerra en marcha. Haces falta en casa.	game/GameFloors.js
+Your soldiers are at the fort and wait for you	Os teus soldados estão no forte à tua espera	Tus soldados están en el fuerte y te esperan	game/GameFloors.js
+A stone has moved, deep down	Uma pedra mexeu-se, lá no fundo	Una piedra se ha movido, muy abajo	game/GameFloors.js
+There is a well open in the ballroom of the old library, under the place where you first woke up.	Há um poço aberto no salão de baile da velha biblioteca, debaixo do sítio onde acordaste pela primeira vez.	Hay un pozo abierto en el salón de baile de la vieja biblioteca, bajo el lugar donde despertaste por primera vez.	game/GameFloors.js
+Your Sanctuary leads to a door that was not there before.	O teu Santuário leva a uma porta que antes não estava lá.	Tu Santuario lleva a una puerta que antes no estaba.	game/GameFloors.js
+You cannot go down now	Agora não podes descer	Ahora no puedes bajar	game/GameFloors.js
+Going down…	A descer…	Bajando…	game/GameFloors.js
+Floor {0}	Piso {0}	Piso {0}	game/GameFloors.js
+Your turn	É a tua vez	Tu turno	game/GameFloors.js
+Stand on them in the same order.	Pisa-as pela mesma ordem.	Písalas en el mismo orden.	game/GameFloors.js
+He has something new	Ele tem algo de novo	Tiene algo nuevo	game/GameFloors.js
+Look at the floor for the marks.	Olha para o chão e procura as marcas.	Mira al suelo y busca las marcas.	game/GameFloors.js
+Floor {0} is behind you	O piso {0} ficou para trás	El piso {0} queda atrás	game/GameFloors.js
+For your house. There is only one of it.	Para a tua casa. Só há um.	Para tu casa. Solo hay uno.	game/GameFloors.js
+The stairs go on. You keep the health you have.	As escadas continuam. Ficas com a vida que tens.	Las escaleras siguen. Te quedas con la vida que tienes.	game/GameFloors.js
+Go up	Subir	Subir	game/GameFloors.js
+Down to floor {0}	Descer ao piso {0}	Bajar al piso {0}	game/GameFloors.js
+Go back up?	Voltar a subir?	¿Volver arriba?	game/GameFloors.js
+The rooms will be new the next time you come down.	As salas serão novas da próxima vez que desceres.	Las salas serán nuevas la próxima vez que bajes.	game/GameFloors.js
+Floor {0} beat you	O piso {0} venceu-te	El piso {0} te venció	game/GameFloors.js
+You woke up where you went down. You have everything you had. The rooms will be new next time.	Acordaste onde desceste. Tens tudo o que tinhas. As salas serão novas da próxima vez.	Despertaste donde bajaste. Tienes todo lo que tenías. Las salas serán nuevas la próxima vez.	game/GameFloors.js
+You are too deep for it. Leave by the way out first.	Estás fundo demais para isso. Sai primeiro pela saída.	Estás demasiado profundo para eso. Sal primero por la salida.	game/GameFuture.js
+The floors under the library	Os pisos debaixo da biblioteca	Los pisos bajo la biblioteca	ui/DuiltUI.js
+you have beaten {0}. The next one is harder.	já venceste {0}. O próximo é mais difícil.	ya has vencido {0}. El próximo es más difícil.	ui/DuiltUI.js
+rooms that change every time, and a guardian with a rune at the end.	salas que mudam sempre, e um guardião com uma runa no fim.	salas que cambian cada vez, y un guardián con una runa al final.	ui/DuiltUI.js
+Go down to floor {0}	Descer ao piso {0}	Bajar al piso {0}	ui/DuiltUI.js
+Health: {0} of {1} hearts{2}	Vida: {0} de {1} corações{2}	Vida: {0} de {1} corazones{2}	ui/DuiltUI.js
+The rooms are new every time. At the end a guardian holds a rune.	As salas são novas de cada vez. No fim, um guardião tem uma runa.	Las salas son nuevas cada vez. Al final, un guardián tiene una runa.	ui/FloorCards.js
+Rooms that change every time, and at the end a guardian that holds a rune. If you fall, you wake up here and lose nothing.	Salas que mudam sempre e, no fim, um guardião com uma runa. Se caíres, acordas aqui e não perdes nada.	Salas que cambian cada vez y, al final, un guardián con una runa. Si caes, despiertas aquí y no pierdes nada.	ui/FloorCards.js
+Choose a rune	Escolhe uma runa	Elige una runa	ui/FloorCards.js
+It stays with you, wherever you go.	Fica contigo, vás para onde fores.	Se queda contigo, vayas donde vayas.	ui/FloorCards.js
+Under the ballroom	Debaixo do salão de baile	Bajo el salón de baile	config/secrets.js
+Once a god has fallen, listen at the oldest floor.	Quando um deus tiver caído, escuta o chão mais antigo.	Cuando haya caído un dios, escucha el suelo más antiguo.	config/secrets.js
+Beat the guardians of 3 floors under the library.	Vence os guardiões de 3 pisos debaixo da biblioteca.	Vence a los guardianes de 3 pisos bajo la biblioteca.	config/secrets.js
+Still going down	Sempre a descer	Siempre hacia abajo	config/secrets.js
+The stairs do not end where you stopped.	As escadas não acabam onde paraste.	Las escaleras no acaban donde te paraste.	config/secrets.js
+Beat the guardians of 10 floors under the library.	Vence os guardiões de 10 pisos debaixo da biblioteca.	Vence a los guardianes de 10 pisos bajo la biblioteca.	config/secrets.js

@@ -93,7 +93,7 @@ export const FOES = {
   step: 0.8,            // how fast they come on while they swing, times their run
 };
 /** Who carries a shield up between swings: `blocks` light blows on it and it drops for `down` seconds. */
-export const SHIELD_FOES = new Set(['guard', 'city_guard', 'rival_guard', 'fort_captain']);
+export const SHIELD_FOES = new Set(['guard', 'city_guard', 'rival_guard', 'fort_captain', 'hollow_shield', 'hollow_captain']);
 export const FOE_SHIELD = { arc: 150, blocks: 2, down: 2.4 };
 /** An archer with you this near runs back, for so long at a time, then stands to get its breath. */
 export const ARCHER_BACK = { near: 4.5, run: 1.1, rest: 1.8 };

@@ -10,11 +10,11 @@
 
 const of = (...ids) => new Set(ids);
 /** What each model carries in its right hand (tools/mobs/folk.py, people.py). */
-const SWORD = of('soldier', 'footman', 'swordsman', 'bandit', 'straw_fighter', 'rival_soldier', 'warrior', 'king', 'warlord', 'fort_captain', 'sky_king', 'dark_god', 'shade', 'goblin_miner', 'goblin_miner_1', 'goblin_guard');
-const SPEAR = of('fort_watch', 'caravan_guard', 'moss_guard', 'shield_guard', 'city_guard', 'rival_guard', 'guard', 'sky_guard', 'royal_guard', 'seraph', 'sky_warrior');
+const SWORD = of('soldier', 'footman', 'swordsman', 'bandit', 'straw_fighter', 'rival_soldier', 'warrior', 'king', 'warlord', 'fort_captain', 'sky_king', 'dark_god', 'shade', 'goblin_miner', 'goblin_miner_1', 'goblin_guard', 'hollow', 'hollow_brute', 'hollow_captain', 'keeper');
+const SPEAR = of('fort_watch', 'hollow_shield', 'caravan_guard', 'moss_guard', 'shield_guard', 'city_guard', 'rival_guard', 'guard', 'sky_guard', 'royal_guard', 'seraph', 'sky_warrior');
 const STAFF = of('hermit', 'wizard', 'white_god', 'explorer', 'goblin_chief');
-const BOW = of('archer', 'bowman', 'tribe', 'stone_archer', 'straw_archer');
-const SHIELD = of('fort_captain', 'fort_watch', 'moss_guard', 'soldier', 'swordsman', 'shield_guard', 'city_guard', 'rival_guard', 'guard', 'sky_warrior', 'goblin_guard', 'goblin_keeper'); // the keeper holds up an abacus
+const BOW = of('archer', 'hollow_archer', 'bowman', 'tribe', 'stone_archer', 'straw_archer');
+const SHIELD = of('fort_captain', 'hollow_shield', 'hollow_captain', 'fort_watch', 'moss_guard', 'soldier', 'swordsman', 'shield_guard', 'city_guard', 'rival_guard', 'guard', 'sky_warrior', 'goblin_guard', 'goblin_keeper'); // the keeper holds up an abacus
 const ROBED = of('hermit', 'wizard', 'caravaner', 'sky_king', 'white_god', 'dark_god', 'shade', 'goblin_chief');
 const WINGED = of('seraph', 'sky_warrior', 'white_god');
 /** Work that is a swing of the tool; the rest is carried. */

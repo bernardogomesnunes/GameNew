@@ -127,7 +127,7 @@ function hunt(mobs, m, dt, player, spec, d, face) {
   const { swipe, charge, stomp } = BEAST;
   const wind = (mood, seconds, heavy) => { to(m, mood, seconds); m.biteWind = seconds; mobs.onRear?.(m, { heavy }); };
   m.biteWind = 0;
-  if (d <= stomp.reach - 1 && !m.stompIn && m.hp < spec.hp * stomp.below) return wind('stomp', stomp.wind, true);
+  if (d <= stomp.reach - 1 && !m.stompIn && m.hp < (m.most ?? spec.hp) * stomp.below) return wind('stomp', stomp.wind, true);
   if (d <= swipe.reach) { face(); m.target = null; m.speed = 0; m.pace = Math.min(m.pace ?? 0, 1); if (!m.swipeIn && face.off() < 0.7) wind('swipe', swipe.wind, false); return; }
   if (!m.chargeIn && d >= charge.from && d <= charge.to && mobs.reaches(m, player, spec)) { m.chargeIn = charge.every; return wind('charge', charge.wind, true); }
   // Round whatever stopped it before it comes on again (Mobs.move).
@@ -170,9 +170,10 @@ function run(mobs, m, dt, player, spec) {
 }
 
 function goHome(mobs, m, dt, spec) {
-  m.hp = Math.min(spec.hp, m.hp + BEAST.heals * dt);
+  const most = m.most ?? spec.hp; // END-3: a guardian has more
+  m.hp = Math.min(most, m.hp + BEAST.heals * dt);
   const d = Math.hypot(m.home.x - m.x, m.home.z - m.z);
-  if (d < 0.6 || !m.t) { bed(m, m.home); m.hp = spec.hp; return void mobs.onBeast?.(m, 'asleep'); }
+  if (d < 0.6 || !m.t) { bed(m, m.home); m.hp = most; return void mobs.onBeast?.(m, 'asleep'); }
   if (m.detour > 0 && m.target) m.detour -= dt; else m.target = { x: m.home.x, z: m.home.z };
   m.speed = spec.run * 0.8;
   m.follow = true; // round what is in its way, as one being led goes

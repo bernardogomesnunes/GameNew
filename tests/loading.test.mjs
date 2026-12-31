@@ -32,6 +32,7 @@ const chunks = new Map();
 // The title camera starts 32 east of the middle (titleScene's orbitPose).
 const fake = {
   drawnAround: Game.prototype.drawnAround,
+  floorChunk: Game.prototype.floorChunk,
   title: { site: { x: 0, y: 0, z: 0 }, t: 0, eyeY: 16 },
   world: { hasChunk: (cx, cz) => chunks.has(`${cx},${cz}`), getChunk: (cx, cz) => chunks.get(`${cx},${cz}`) },
 };

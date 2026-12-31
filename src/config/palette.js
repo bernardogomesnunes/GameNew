@@ -87,7 +87,7 @@ export const BLOCK_COLOURS = {
   'Amber Block': 0xe0a04c, Amethyst: 0xb48ae6, 'Way Out': 0xc4a8ff, 'Gold Block': 0xeac15c, 'Gold Trim': 0xeac15c, Chandelier: 0x5d5568, Chain: 0x5e5e74,
   // Cloth.
   'Red Chair': 0xc75a72, 'Red Rug': 0xc4566e, 'Blue Rug': 0x6c7fd0, 'Green Rug': 0x7fa894, Bed: 0xc4566e,
-  'White Banner': 0xf7f2f4, 'Black Banner': 0x2e2a3e, 'Fort Banner': 0x3f86c0, 'War Tent': 0x6e5c5a, 'War Standard': 0xd0a84a,
+  'White Banner': 0xf7f2f4, 'Black Banner': 0x2e2a3e, 'Fort Banner': 0x3f86c0, 'Rune Lamp': 0x5fe0c4, 'Hollow Armour': 0x6f8380, 'Keeper Statue': 0x747b85, 'War Tent': 0x6e5c5a, 'War Standard': 0xd0a84a,
   // Things.
   Vase: 0xd48a6c, Urn: 0xb8925e, Painting: 0x8a6448, Catapult: 0x8a6448, 'Weapon Rack': 0x7e5a48,
   'Training Dummy': 0xdcbc70, 'Archery Target': 0xece4d6, Campfire: 0x6e4a3a, 'Sky Lift': 0xead07a,

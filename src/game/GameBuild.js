@@ -644,7 +644,7 @@ export function chiselBlock() {
  */
 export function breakDelayFor(blockId) {
   const material = materialOf(blockId);
-  const bare = BARE_HAND_MS[material] ?? NORMAL_BREAK_MS;
+  const bare = (BARE_HAND_MS[material] ?? NORMAL_BREAK_MS) / (1 + (this.duilt?.depths?.power('dig') ?? 0)); // END-3
   if (!isTool(this.selectedItemId)) return { ms: bare, blocked: false, tier: 'hands' };
   const tier = toolEffectiveness(this.selectedItemId, material);
   if (tier === 'impossible') return { ms: 0, blocked: true, tier };
@@ -1131,6 +1131,7 @@ export function applyChanges(changes, { viaSymmetry = false, chargeResources = t
     catch{this.ui.toast({kind:'xp',title:'Wait for the host world to finish loading'});}
     return false;
   }
+  if (this.floors && this.duilt) { this.ui?.toast({ kind: 'xp', title: 'Nothing down here breaks', body: 'You cannot build or dig on these floors' }); return false; } // END-3
   changes = this.withUprooted(this.withBedHalves(this.withDoorHalves(this.withPlants(changes.filter((c) => !this.world.isIndestructible(c.x, c.y, c.z))))));
   if (!changes.length) return false;
 

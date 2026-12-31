@@ -135,17 +135,18 @@ export class Mobs {
       if (!m.dead && (m.penId || m.owned || m.still || m.led || Math.hypot(m.x - player.x, m.z - player.z) < DESPAWN)) list[kept++] = m;
     }
     list.length = kept;
+    const quiet = !!this.nobody?.(); // END-3: down on a floor nothing wild comes
     this.sinceNests += dt;
-    if (this.sinceNests >= NEST_EVERY) { this.sinceNests = 0; this.tendNests(player); }
+    if (this.sinceNests >= NEST_EVERY && !quiet) { this.sinceNests = 0; this.tendNests(player); }
     this.sinceSpawn += dt;
-    if (this.sinceSpawn >= SPAWN_EVERY && this.wild() < this.cap) {
+    if (this.sinceSpawn >= SPAWN_EVERY && !quiet && this.wild() < this.cap) {
       this.sinceSpawn = 0;
       this.trySpawn(player);
     }
     this.sinceSky += dt;
-    if (this.sinceSky >= SKY_EVERY) { this.tendSky(this.sinceSky, player, look); this.sinceSky = 0; }
+    if (this.sinceSky >= SKY_EVERY && !quiet) { this.tendSky(this.sinceSky, player, look); this.sinceSky = 0; }
     this.sinceTurnover += dt;
-    if (this.sinceTurnover >= TURNOVER) { this.sinceTurnover = 0; this.turnOver(player, look); }
+    if (this.sinceTurnover >= TURNOVER && !quiet) { this.sinceTurnover = 0; this.turnOver(player, look); }
     for (const m of this.list) {
       if (m.still) continue;
       // POT-7/8: a burn eats a hit point a second; ice holds it where it stands.
