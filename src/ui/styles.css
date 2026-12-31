@@ -2988,6 +2988,7 @@ body.touch #ctl-pad { display: flex; }
 .lair-squares i { flex: 1; height: 11px; background: #57483a; }
 .lair-squares i.on { background: #f0b83c; }
 .lair-squares i.on.high { background: #e0672c; }
+@media (max-height: 480px) { #ui-root:has(.lair-bar:not([hidden])) #hotbar-label { visibility: hidden; } }
 @media (max-height: 480px) { .lair-bar { bottom: calc(74px + var(--sab, 0px)); padding: 4px 8px; } .lair-bar p { margin-bottom: 3px; font-size: 14px; } }
 
 /* FISH-1: the bar while you fish. Its meters fill a square at a time. */

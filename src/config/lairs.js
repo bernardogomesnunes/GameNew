@@ -18,8 +18,8 @@ export const EAR = {
 };
 
 /**
- * The fight. `apart` is how near its middle
- * lets you, by stepping back. Half hearts for `hurts`, seconds for times, blocks for the rest.
+ * The fight. `apart` is how near you its middle may stand: closer, it steps back.
+ * Half hearts for `hurts`, seconds for times, blocks for the rest.
  * Its hide lets only `hide` of a blow through, until it has run into the rock
  * or missed you and stands `stun` seconds: then it is `open` times as much.
  */
@@ -27,7 +27,7 @@ export const BEAST = {
   hide: 0.35, open: 1.4, ambush: 3, rouse: 1.3, leash: 34, lost: 5, heals: 45,
   apart: 2.9,
   swipe: { reach: 3.6, wind: 0.65, hurts: 4, arc: 110, every: 1.5, slack: 0.5 },
-  charge: { from: 5.5, to: 17, wind: 0.95, speed: 12.5, most: 1.7, hurts: 7, wide: 1.7, every: 6 },
+  charge: { from: 5.5, to: 17, wind: 0.95, speed: 12.5, most: 1.7, hurts: 7, wide: 2.3, every: 6 },
   stomp: { reach: 5.4, wind: 0.8, hurts: 4, below: 0.6, every: 8 },
   stun: 2.8, tired: 1,
 };

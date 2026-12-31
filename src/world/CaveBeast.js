@@ -109,11 +109,18 @@ export function tickBeast(mobs, m, dt, player) {
     default: hunt(mobs, m, dt, player, spec, d, face);
   }
   mobs.move(m, dt);
-  // It is long: too near you and its head would be where you are, so it gives ground.
-  if (m.mood !== 'stun' && d < BEAST.apart) {
-    const s = Math.min(BEAST.apart - d, 4 * dt), x = m.x - (dx / d) * s, z = m.z - (dz / d) * s, y = mobs.groundAt(x, z, m.y, spec);
-    if (y != null && y - m.y < 1.05) { m.x = x; m.z = z; if (y > m.y) m.y = y; m.stride -= s; }
-  }
+  giveGround(mobs, m, dt, player, spec, 4);
+}
+
+/** It is long: nearer than `apart` its head would be where you are, so it steps back. */
+function giveGround(mobs, m, dt, player, spec, speed) {
+  const dx = player.x - m.x, dz = player.z - m.z, d = Math.hypot(dx, dz);
+  if (d >= BEAST.apart || Math.abs((player.y ?? m.y) - m.y) > 2.6) return;
+  const s = Math.min(BEAST.apart - d, speed * dt), ux = d > 0.05 ? dx / d : Math.sin(m.facing), uz = d > 0.05 ? dz / d : Math.cos(m.facing);
+  const x = m.x - ux * s, z = m.z - uz * s, y = mobs.groundAt(x, z, m.y, spec);
+  if (y == null || y - m.y > 1.05) return;
+  m.x = x; m.z = z; m.stride -= s;
+  if (y > m.y) m.y = y;
 }
 
 function hunt(mobs, m, dt, player, spec, d, face) {
@@ -152,11 +159,14 @@ function run(mobs, m, dt, player, spec) {
       m.struck = true;
       mobs.onBeast?.(m, 'ram');
       mobs.onBite?.(m, hurts);
-      if (m.biteIn > 0) return; // thrown back off a shield
+      // It stops against you, and stands a moment getting its breath.
+      m.pace = 0;
+      if (!(m.biteIn > 0)) { to(m, 'stun', BEAST.tired); mobs.onBeast?.(m, 'halt'); }
+      return;
     }
   }
   mobs.fall(m, dt, spec);
-  if (!m.t) { m.pace = 0; to(m, 'stun', m.struck ? BEAST.tired * 0.6 : BEAST.tired * 1.4); mobs.onBeast?.(m, 'halt'); }
+  if (!m.t) { m.pace = 0; to(m, 'stun', BEAST.tired * 1.4); mobs.onBeast?.(m, 'halt'); }
 }
 
 function goHome(mobs, m, dt, spec) {

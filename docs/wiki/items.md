@@ -77,8 +77,8 @@ Current item reference, generated from the item registry by `node scripts/update
 | Copper Ore | Mined from the Summit, or brought up by any mine | 100 | — |
 | Gold Ore | Mined from the Summit, or brought up by a mine from its third level | 100 | — |
 | Lichen Stone | Mined from the walls of the deep caves, where the lichen glows | 500 | — |
-| Sunstone | Very rare — deep in the caves, in a chest, or brought up by a mine at its fifth level. For the Sky Ring | 100 | — |
-| Nightstone | Very rare — deep in the caves, in a chest, or brought up by a mine at its fifth level. For the Stone Ring | 100 | — |
+| Sunstone | Under a sleeping Sunback in the great caves, in a rare chest, or brought up by a mine at its fifth level. For the Sky Ring | 100 | — |
+| Nightstone | Under a sleeping Nightback in the great caves, in a rare chest, or brought up by a mine at its fifth level. For the Stone Ring | 100 | — |
 | Devotion | Gathered at a temple — from worshippers and offerings | 100 | — |
 | Jungle Floor | Dug in the jungles of the Past | 500 | — |
 | Fern Turf | Dug in the fern plains of the Past | 500 | — |
@@ -90,6 +90,7 @@ Current item reference, generated from the item registry by `node scripts/update
 | Amber Log | A trunk in the Past's jungle with amber grown into it. An axe frees the amber | 100 | — |
 | Fish Bone | From every fish you land, more from a heavy one | 100 | — |
 | Fish Scale | From every fish you land, more from a heavy one | 100 | — |
+| Beast Claw | From a Sunback or a Nightback, the beasts that sleep on crystals in the great caves | 100 | — |
 | Fair Ticket | Won at the games of a Fairground | 500 | Swap them at its prize stall |
 | Cotton | Picked from ripe cotton. Spin it into string at a Spinning Wheel | 500 | — |
 | Red Mushroom | Picked in oak and dark forests, or grown on a Red Mushy Log. Not to be eaten: dry it for building | 100 | — |
@@ -589,6 +590,7 @@ Current item reference, generated from the item registry by `node scripts/update
 | Item | How to get it / use | Stack | Details |
 | --- | --- | --- | --- |
 | Plainer | Built at a workshop from planks and wool | 1 | Worn: body; Wear it to glide down from somewhere high |
+| Climbing Claws | Four beast claws bound in leather and iron at a Workbench | 1 | Worn: offhand; Hold them or wear them on your left hand, and walk into a wall to climb it. Sneak to hang still |
 | Leather Backpack | Leather and string, stitched at the bench — wear it for 10 more bag slots | 1 | Worn: back |
 | Reinforced Backpack | A leather backpack with iron at the seams — wear it for 20 more bag slots | 1 | Worn: back |
 

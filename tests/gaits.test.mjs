@@ -9,9 +9,10 @@ import { GAITS, gaitPose, beastPose, dinoPose, makePose, legWave, strideLength }
  * (tools/mobs/fauna.py, dinos.py); this checks how they move (render/mobGaits.js).
  */
 
-// Every animal that isn't a dinosaur or a dragon has a gait; so do the guardians and the war beast.
+// Every animal that isn't a dinosaur, a dragon or a cave beast has a gait; so do the guardians and the war beast.
+// A cave beast (`lair`) is built and moved by render/LairView.js.
 const chained = ['raptor', 'trike', 'longneck'];
-for (const m of MOBS) if (!m.flies && !chained.includes(m.id)) assert.ok(GAITS[m.id], `${m.id} has a gait`);
+for (const m of MOBS) if (!m.flies && !m.lair && !chained.includes(m.id)) assert.ok(GAITS[m.id], `${m.id} has a gait`);
 for (const id of ['sky_cow', 'aurelion', 'umbra', 'warbeast']) assert.ok(GAITS[id], `${id} has a gait`);
 console.log('PASS every animal, guardian and the war beast has a gait');
 
