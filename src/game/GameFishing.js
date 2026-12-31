@@ -157,6 +157,7 @@ export class Fisher {
   land({ fish, size, where }) {
     const g = this.game, d = g.duilt, gives = givesOf(fish, size.kg);
     const { first, best } = d.fish.note(fish.id, size.kg, where.water);
+    d.jobReady(d.board.landed()); // AGE-8
     let lost = 0;
     for (const [id, n] of gives) {
       const left = d.inventory.add(id, n);

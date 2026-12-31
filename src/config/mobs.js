@@ -17,6 +17,7 @@
  * `drops` are [min, max] of each item on a kill.
  */
 import { FRUITS } from './items.js';
+import { WANTED } from './board.js';
 
 export const MOBS = [
   {
@@ -228,6 +229,15 @@ MOBS.push(
   { ...CAVE_BEAST, id: 'sunback', name: 'Sunback', stone: 'sunstone', colour: 0x6b5a4a, headColour: 0x5c4c3e, legColour: 0x4a3d32 },
   { ...CAVE_BEAST, id: 'nightback', name: 'Nightback', stone: 'nightstone', colour: 0x4c4a5c, headColour: 0x403e50, legColour: 0x343242 },
 );
+
+// AGE-8: the beasts on the tavern's board (config/board.js), each a kind you
+// know (`like`), `size` times as big. None comes by itself: a job brings it.
+for (const { id, name, like, size, hp, run, hunts, charges, skittish = false, drops } of WANTED) {
+  const s = MOBS.find((m) => m.id === like), n = (v) => +(v * size).toFixed(3);
+  MOBS.push({ id, name, like, size, wanted: true, biomes: [], weight: 0, herd: [1, 1], hp, walk: s.walk * 1.2, run, skittish, ...(hunts ? { hunts } : {}), ...(charges ? { charges } : {}),
+    body: { w: n(s.body.w), h: n(s.body.h), l: n(s.body.l) }, head: n(s.head), leg: n(s.leg), ...(s.legs ? { legs: s.legs } : {}),
+    colour: s.colour, headColour: s.headColour, legColour: s.legColour, drops });
+}
 
 // How much room each takes and how hard it is to shift (world/bodies.js),
 // from its size: `mass` is in people (a person is 1 — a chicken 0.1, a cow

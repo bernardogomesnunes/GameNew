@@ -1,6 +1,6 @@
 import { LEAF_IDS, TRUNK_IDS } from '../config/wildLand.js';
 import { MOBS_BY_ID, mobsForBiome } from '../config/mobs.js';
-import { tickBeast, hideStops } from './CaveBeast.js';
+import { tickBeast, hideStops, giveGround } from './CaveBeast.js';
 import { BIOMES } from '../config/biomes.js';
 import { isFluid } from '../config/blocks.js';
 import { floatingAt, pasturesNear } from './skyPlains.js';
@@ -225,7 +225,7 @@ export class Mobs {
   /** How many wild animals are about. The cap doesn't count yours, nor the sky's. */
   wild() {
     let n = 0;
-    for (const m of this.list) if (!m.penId && !m.owned && m.skyTop == null && !m.lair) n++;
+    for (const m of this.list) if (!m.penId && !m.owned && m.skyTop == null && !m.lair && !m.wanted) n++;
     return n;
   }
 
@@ -265,7 +265,7 @@ export class Mobs {
     const about = this.kindsAbout();
     const free = this.list.filter((m) => {
       const spec = MOBS_BY_ID.get(m.type);
-      return spec && !spec.flies && !spec.sky && !m.nest && !m.lair && !m.penId && !m.owned && !m.still && !m.ridden && !m.follow && !m.led && !m.tugged && !m.chasing
+      return spec && !spec.flies && !spec.sky && !m.nest && !m.lair && !m.wanted && !m.penId && !m.owned && !m.still && !m.ridden && !m.follow && !m.led && !m.tugged && !m.chasing
         && !m.dead && !(m.dying > 0) && !(m.angryFor > 0) && !(m.burning > 0) && !(m.frozen > 0) && m.hp >= spec.hp
         && Math.hypot(m.x - player.x, m.z - player.z) > LEAVE_MIN && !(look && this.inView(m.x, m.z, player, look));
     });
@@ -488,7 +488,7 @@ export class Mobs {
       m.fleeFor = 0;
       // Round whatever stopped it (a trunk, a boulder) before coming on again.
       if (m.detour > 0 && d > attack.reach && m.target) { m.detour -= dt; m.speed = spec.run; return; }
-      if (d > attack.reach * 0.8) {
+      if (d > attack.reach * (m.wanted ? 0.92 : 0.8)) {
         // The same target each frame, moved: a chase makes no garbage.
         if (m.target) { m.target.x = player.x; m.target.z = player.z; } else m.target = { x: player.x, z: player.z };
         m.speed = spec.run;
@@ -505,6 +505,8 @@ export class Mobs {
         m.biteWind = BITE_WINDUP;
         this.onRear?.(m);
       }
+      // AGE-8: a wanted beast is big enough to fill your eyes, so it keeps its head out of them.
+      if (m.wanted) giveGround(this, m, dt, player, spec, 5, attack.reach - 0.5);
       m.timer = 0;
       return;
     }

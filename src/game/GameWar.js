@@ -231,13 +231,13 @@ export function mobFell(mob, drops) {
   }
   // Experience for a hunt — not for one of your own penned animals.
   if (!mob.penId) {
-    this.gamification.onKill({ kind: 'mob', hp: spec.hp, name: `a ${spec.name.toLowerCase()}` });
+    this.gamification.onKill({ kind: 'mob', hp: spec.hp, name: spec.wanted ? spec.name : `a ${spec.name.toLowerCase()}` });
     this.duilt?.note('hunt', mob.type);
     this.tellMoment('first_hunt');
   }
   const gained = this.duilt?.collect(drops) ?? {};
   const got = Object.entries(gained).map(([id, n]) => `+${n} ${itemName(id).toLowerCase()}`).join(', ');
-  this.ui.toast({ kind: 'xp', title: `Hunted a ${spec.name.toLowerCase()}`, body: got || undefined });
+  this.ui.toast({ kind: 'xp', title: spec.wanted ? spec.name : `Hunted a ${spec.name.toLowerCase()}`, body: got || undefined });
   if (mob.penId) this.duilt?.forgetAnimal(mob);
 }
 

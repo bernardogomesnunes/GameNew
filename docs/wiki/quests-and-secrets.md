@@ -97,6 +97,7 @@ Hidden achievements appear as hints until earned. None blocks an age.
 | Both ways | Backwards, and forwards. | Travelled to the Past, and to the Future. | 200 |
 | At the end of a rope | Three kinds, one fence. | Had a raptor, a triceratops and a long-neck in the pen at your camp in the Past. | 250 |
 | Tomorrow's scholar | Someone, someday, wrote it all down. | Read the Archive in the Future's university. | 200 |
+| Nobody left to post | The barkeep has run out of faces to draw. | Brought down all 6 wanted beasts from the tavern board. | 400 |
 | Quiet hands | It never knew you were there. | Took all 3 crystals of a cave beast, and left it sleeping. | 300 |
 
 ## Daily challenges

@@ -48,6 +48,7 @@ import { SeaFinds } from './SeaFinds.js';
 import { Lairs } from './Lairs.js';
 import { HandWork, isAxeItem, isPickaxeItem, QUARRY_ROUND, QUARRY_CRACKS, SWINGS, TREE_LOGS, prayerPays } from './HandWork.js'; // WORK-2
 import { Fair } from './Fair.js'; // AGE-6
+import { Board } from './Board.js'; // AGE-8
 import { FAIR_CUP, fairGame } from '../config/fair.js';
 import { TAVERN_MAX_GOLD, tavernUnlocked, lockedText } from '../config/tavern.js'; // MINI-16
 import { afterRound as dartsAfter } from '../games/dartsRules.js'; // MINI-16
@@ -335,6 +336,7 @@ export class DuiltGame {
       useTool: (id, n) => this.inventory.useTool(id, n),
     });
     this.fair = new Fair(); // AGE-6
+    this.board = new Board(); // AGE-8
     // CRAFT3D-1: each carpentry counter's furniture in progress.
     this.counters = new Counters({ bag: () => this.inventory, deliver: (payload) => this.structures.deliver(payload) });
     // CRAFT3D-3: each crucible's melt and pour, heated only inside a foundry.
@@ -2099,6 +2101,7 @@ export class DuiltGame {
     for (const done of this.stationWork.tick(dtSeconds)) if (done.recipe.station === 'magic_cauldron') this.magic.note('brew');
     this.handWork.tick(dtSeconds); // WORK-2
     this.fair.tick(dtSeconds); // AGE-6
+    this.board.tick(dtSeconds); // AGE-8
     this.crucibles.tick(dtSeconds);
     this.kilnOvens.tick(dtSeconds);
     this.dehydrators.tick(dtSeconds); // PLAY-16
@@ -2235,6 +2238,7 @@ export class DuiltGame {
     const r = this.handWork.finishMade(s, n ? { gold: n } : {}, { items: n });
     if (!r.ok) return r;
     if (n) this.bus?.emit('structure:produced', { gained: r.made });
+    this.jobReady(this.board.played(n)); // AGE-8
     if (game === 'darts') {
       const after = dartsAfter(s.darts, Number(info.points) || 0);
       s.darts = after.state;
@@ -2242,6 +2246,11 @@ export class DuiltGame {
       if (r.champion) this.bus?.emit('toast', { kind: 'challenge', title: 'Champion', body: '9 points at the fastest drift' });
     }
     return r;
+  }
+
+  /** AGE-8: a job off the board is done, all but the walk to the barkeep. */
+  jobReady(job) {
+    if (job) this.bus?.emit('toast', { kind: 'challenge', title: 'A job is done', body: `The barkeep owes you ${this.board.coinsFor(job)} coins.` });
   }
 
   /**
@@ -3798,6 +3807,7 @@ export class DuiltGame {
       stationWork: this.stationWork.toJSON(),
       handWork: this.handWork.toJSON(), // WORK-2
       fair: this.fair.toJSON(), // AGE-6
+      board: this.board.toJSON(), // AGE-8
       counters: this.counters.toJSON(),
       crucibles: this.crucibles.toJSON(),
       kilnOvens: this.kilnOvens.toJSON(),
@@ -3939,6 +3949,7 @@ export class DuiltGame {
     this.stationWork.loadJSON(data.stationWork);
     this.handWork.loadJSON(data.handWork); // WORK-2
     this.fair.loadJSON(data.fair); // AGE-6
+    this.board.loadJSON(data.board); // AGE-8
     this.counters.loadJSON(data.counters);
     this.crucibles.loadJSON(data.crucibles);
     this.kilnOvens.loadJSON(data.kilnOvens);

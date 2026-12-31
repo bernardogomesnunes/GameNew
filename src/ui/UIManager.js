@@ -2235,7 +2235,8 @@ export class UIManager {
       const art = itemIcon(spec, { size: 20 }) ?? glyphSvg(spec?.glyph, { size: 14, color: spec?.color });
       return `<span class="quest-chip" title="${escapeHtml(itemName(id))}">${art}<b>${n}</b></span>`;
     };
-    list.innerHTML = rows.length ? [...rows].sort((a, b) => order(a) - order(b)).map(({ quest: q, done, ready: can, progress }) => {
+    const jobs = this.duiltUI?.jobsHtml?.() ?? ''; // AGE-8: what you took off the tavern's board
+    list.innerHTML = jobs + (rows.length ? [...rows].sort((a, b) => order(a) - order(b)).map(({ quest: q, done, ready: can, progress }) => {
       const g = GIVERS[q.from] ?? { name: q.from, icon: '•' };
       const reward = Object.entries(q.reward.items ?? {}).map(([id, n]) => chip(id, n)).join('')
         + (q.reward.xp ? `<span class="quest-xp">+${q.reward.xp} XP</span>` : '');
@@ -2246,7 +2247,7 @@ export class UIManager {
           ${done ? '' : `<ul class="quest-needs">${progress.map((p) => `<li class="${p.have >= p.need ? 'met' : ''}">${escapeHtml(p.label)}${p.need > 1 || p.item ? ` <b>${p.have}/${p.need}</b>` : p.have >= p.need ? ' <b>✓</b>' : ''}</li>`).join('')}</ul>
           <div class="quest-foot"><span class="quest-reward">${reward}</span>${can ? `<button class="primary" data-quest="${q.id}">Hand in</button>` : ''}</div>`}
         </div>`;
-    }).join('') : '<div class="lore-count">No one has asked anything of you yet.</div>';
+    }).join('') : '<div class="lore-count">No one has asked anything of you yet.</div>');
     for (const b of list.querySelectorAll('[data-quest]')) {
       b.addEventListener('click', () => {
         const res = d.handInQuest(b.dataset.quest);
@@ -3779,7 +3780,7 @@ export class UIManager {
     const sites = era ? [] : this.game.kingdomSites?.() ?? [];
     const places = era ? (this.game.amberNear?.() ?? []) : [...(duilt?.sightedPlaces?.() ?? []), ...(duilt?.foundPlaces() ?? [])].filter((p) => !(p.kind === 'kingdom' && sites.some((s) => s.kind === 'kingdom')));
     for (const p of places) if (p.kind === 'sky_plains') Object.assign(p, { name: 'Sky Plains', rocks: skyGroupAt(gen, p.x, p.z)?.rocks ?? [] });
-    drawWorldMap(canvas, gen, x, z, yaw, { radius: era ? Math.min(radius, ERA_MAP_RADIUS) : radius, home, territory, places, sites, pins: duilt?.pins ?? [], world: era ? this.game.world : null });
+    drawWorldMap(canvas, gen, x, z, yaw, { radius: era ? Math.min(radius, ERA_MAP_RADIUS) : radius, home, territory, places, sites, pins: [...(duilt?.pins ?? []), ...(era || !duilt?.board?.hunt ? [] : [{ x: Math.round(duilt.board.hunt.from.x), z: Math.round(duilt.board.hunt.from.z), name: 'The trail begins' }])], world: era ? this.game.world : null });
     // Owner, 15 November: "Map should show coordinates where I'm standing".
     // Owner, 27 November: "the axes should be called x y z not east height south".
     const at = this.game.player.position, coords = this.q('#map-coords');
