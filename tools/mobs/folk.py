@@ -700,6 +700,27 @@ def iron(id, name, **kw):
     return folk(id, name, **{**dict(plate=IRON, void=True, glow=RED, hat='visor', hatColour=IRON, belt='#241c1c', boots='#1f1c22', skin='pale'), **kw})
 
 
+def hollow_(id, name, **kw):
+    """Nobody in the coat: a dark hood and two green lights."""
+    return folk(id, name, **{**dict(void=True, glow=G['teal'], hair=None, belt='#3a2c24', buckle='#6fae9a', boots='#232b2d'), **kw})
+
+
+def page_(p, face):
+    """A torn leaf of a book, with lines of writing."""
+    p.grain(['#e6d9b8', '#d8c9a2'])
+    if face in ('north', 'south'):
+        for y in range(1, p.h - 1, 2):
+            for x in range(1, p.w - 1):
+                if _hash(x, y, p.seed) > 0.25: p.set(x, y, '#7d6f58')
+        p.set(p.w - 1, p.h - 1, '#b8a67e')
+
+
+pages = [
+    at('page_a', 'body', (-3.6, 24, -5.2), (4.6, 7, 0.5), page_, turn=(2, 12)), at('page_b', 'body', (4, 15, -5), (4, 6.6, 0.5), page_, turn=(2, -9)),
+    at('page_c', 'body', (2.6, 27, 5), (5, 7, 0.5), page_, turn=(2, -14)), at('page_d', 'arm_l', (-10.4, 26, -3.8), (3.6, 5.6, 0.5), page_, turn=(2, 8)),
+]
+
+
 def white(id, name, **kw):
     return folk(id, name, **{**dict(plate=SKYW, trim=GOLD, hatColour=SKYW, hatTrim=GOLD, belt='#6b4a2e', boots='#4a4038', emblem=('sun', GOLD, G['teal'])), **kw})
 
@@ -745,6 +766,12 @@ FOLK = [
     folk('fort_captain', 'Fort captain', plate='#4a4653', void=True, glow='#ffb03a', hat='visor', hatColour='#4a4653', hatTrim='#c89a3e', plume='#b8362e', cape='#7a2028', capeTrim='#c89a3e', trim='#c89a3e', emblem=('tower', '#c89a3e', G['gold']),
          gear='sword', gearColour='#c4c4cf', shield=('#35313d', '#c89a3e', G['gold'], 'tower'), belt='#241c1c', boots='#17151b', scale=1.12),
     folk('fort_watch', 'Fort watch', hat='helm', hatColour=STEEL, hatTrim='#3f9ad0', coat='#2f5f92', tabard=('#3f86c0', GOLD), emblem=('tower', GOLD, G['gold']), gear='spear', shield=('#3f86c0', GOLD, G['gold'], 'kite', 'tower'), trousers='#3a3a48', cape='#2f5f92', capeTrim=GOLD),
+    # END-3: the hollows under the library, in what is left of its readers' coats and its watch's armour.
+    hollow_('hollow', 'Hollow', hat='hood', hatColour='#33484b', hatTrim='#5f8f86', coat='#4b6165', trousers='#2b3638', gear='sabre', gearColour='#93aca6', extra=pages),
+    hollow_('hollow_archer', 'Hollow archer', hat='hood', hatColour='#3c3a48', hatTrim='#8a7a9a', coat='#5a566a', trousers='#2b2a36', gear='bow', gearColour='#7a6248', quiver='#4a3a30', extra=pages),
+    hollow_('hollow_shield', 'Hollow with a shield', hat='helm', hatColour='#6a8a82', hatTrim='#a8743f', coat='#33484b', tabard=('#33484b', '#6fae9a'), emblem=('eye', '#6fae9a', G['teal']), trousers='#2b3638', gear='spear', gearColour='#93aca6', shield=('#40585a', '#a8743f', G['teal'], 'tower')),
+    hollow_('hollow_brute', 'Hollow brute', hat='visor', hatColour='#4d6864', hatTrim='#a8743f', plate='#4d6864', trim='#a8743f', horns='#c9bfa4', gear='axe', gearColour='#86a09a', gearGlow=G['teal'], emblem=None, scale=1.22, extra=spikes),
+    hollow_('hollow_captain', 'Hollow Captain', hat='visor', hatColour='#3d5a5a', hatTrim='#c89a3e', plate='#3d5a5a', trim='#c89a3e', plume='#5fe0c4', cape='#1f3a40', capeTrim='#c89a3e', emblem=('eye', '#c89a3e', G['teal']), gear='sword', gearColour='#b9d2cc', gearGlow=G['teal'], shield=('#24464a', '#c89a3e', G['teal'], 'kite', 'eye'), scale=1.16, extra=pages),
     # The Sky Kingdom.
     white('sky_guard', 'Sky guard', hat='helm', helm_wings=True, plume='#fffdf6', gear='spear', gearColour='#c9d2d6', gearGlow=G['teal'], cape='#4f86c0', capeTrim=GOLD),
     white('royal_guard', 'Royal guard', hat='helm', plume='#d0443a', gear='spear', gearColour='#e0b04a', gearGlow=G['gold'], cape='#c0392b', capeTrim=GOLD, emblem=('sun', C['red'], G['gold'])),

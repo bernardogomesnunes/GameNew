@@ -15,6 +15,8 @@ export const FOES = {
 /** How many a room holds on floor `n`, counted in `cost`, and how many of them at once. */
 export const crowd = (n) => Math.min(12, 3 + n * 0.6);
 export const AT_ONCE = 5;
+/** Out of the floor in so many seconds, and what the guardian calls: at these shares of its health, so many. */
+export const RISE = 0.9, CALLS = { at: [0.66, 0.33], come: [2, 2, 3, 3] };
 /** Health and blows of whoever is down there, times those of the first floor. */
 export const tough = (n) => Math.min(4, 1 + (n - 1) * 0.11);
 export const fierce = (n) => Math.min(2.6, 1 + (n - 1) * 0.06);
@@ -60,10 +62,10 @@ export const RUNES = [
   { id: 'step', name: 'Rune of the Road', most: 3, each: 0.04, text: 'You walk 4% faster', sign: ['#...#..', '.#...#.', '..#...#', '...#...', '..#...#', '.#...#.', '#...#..'] },
   { id: 'feather', name: 'Rune of the Feather', most: 3, each: 2, text: 'You fall 2 blocks further unhurt', sign: ['.....##', '...####', '..###.#', '.###.#.', '.##.#..', '.###...', '#......'] },
   { id: 'bread', name: 'Rune of Bread', most: 3, each: 0.1, text: 'You get hungry 10% slower', sign: ['..###..', '.#####.', '##.#.##', '#######', '##.#.##', '.#####.', '.......'] },
-  { id: 'mend', name: 'Rune of Mending', most: 3, each: 1, text: 'Every fifth foe you fell gives back half a heart', sign: ['..###..', '..###..', '#######', '#######', '#######', '..###..', '..###..'] },
+  { id: 'mend', name: 'Rune of Mending', most: 3, each: 1, text: 'Foes you fell give back half a heart now and then', sign: ['..###..', '..###..', '#######', '#######', '#######', '..###..', '..###..'] },
 ];
 export const RUNES_BY_ID = new Map(RUNES.map((r) => [r.id, r]));
-/** Foes to the half heart that the Rune of Mending gives. */
+/** Foes to the half heart that one Rune of Mending gives. More of them take fewer. */
 export const MEND_EVERY = 5;
 
 /** What lies in the guardian's hall besides the rune. */
@@ -74,6 +76,8 @@ export const SIDE_CHEST = [{ arrow: 12 }, { iron_ingot: 4 }, { coin: 30 }, { ame
 export const KEEPSAKES = { 3: 'rune_lamp', 6: 'hollow_stand', 10: 'keeper_statue' };
 
 /** The traps: seconds, blocks and half hearts. */
-export const SPIKES = { every: 2.6, warn: 0.7, up: 0.8, hurts: 3 };
+export const SPIKES = { every: 2.7, least: 2, warn: 0.6, up: 0.75, hurts: 3, again: 1.1 };
 export const TILES = { holds: 0.75, back: 5, fall: 3, hurts: 3 };
-export const PLATES = { show: 0.7, rest: 0.25, first: 4, most: 6, hurts: 2 };
+export const PLATES = { show: 0.75, rest: 0.25, stand: 0.3, again: 9, first: 4, most: 6, hurts: 2 };
+/** The chain of a twist: how much more there are, how much each has and hits, and how fast they go. */
+export const TWIST = { swarm: { more: 1.8, hp: 0.5, once: 7 }, glass: { hp: 0.66, hits: 1.5 }, quick: { pace: 1.25, you: 1.15 }, gloom: { sight: 0.45 } };

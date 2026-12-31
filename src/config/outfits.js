@@ -25,6 +25,13 @@ export const OUTFITS = {
   warlord: { hat: 'helm', visor: true, plume: 0x9a2c2c, cape: 0x1d1a22, gear: 'sword' },
   warrior: { hat: 'helm', visor: true, gear: 'sword' },
   fort_captain: { hat: 'helm', visor: true, plume: 0x9a2c2c, cape: 0x7a2028, gear: 'sword', shield: true }, // END-2
+  // END-3: the hollows under the library.
+  hollow: { hat: 'hood', hatColour: 0x2f3b3e, gear: 'sword', gearColour: 0x8fa3a0 },
+  hollow_archer: { hat: 'hood', hatColour: 0x2f3b3e, gear: 'bow', gearColour: 0x5a4a3a },
+  hollow_shield: { hat: 'helm', hatColour: 0x39474a, visor: true, gear: 'spear', shield: true },
+  hollow_brute: { hat: 'helm', hatColour: 0x2f3b3e, visor: true, gear: 'sword', gearColour: 0x6f8380 },
+  hollow_captain: { hat: 'helm', hatColour: 0x2a3436, visor: true, plume: 0x5fe0c4, cape: 0x24464a, gear: 'sword', shield: true },
+  keeper: { hat: 'crown', hatColour: 0x5fe0c4, gear: 'sword', gearColour: 0x5fe0c4 },
   // The Sky Kingdom: white and gold, with plumes.
   sky_guard: { hat: 'helm', plume: 0xfafafa, gear: 'spear' },
   royal_guard: { hat: 'helm', plume: 0xc0392b, gear: 'spear', gearColour: 0xe8c04f },
