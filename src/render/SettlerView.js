@@ -46,7 +46,7 @@ const SETTLER_LOOKS = 6, CITIZEN_LOOKS = 4, GOBLIN_LOOKS = 3;
 const tallOf = (p) => (WANDERERS[p.kind]?.tall ?? SETTLERS.build.height) * (p.size ?? 1);
 
 /**
- * Which model draws a person (render/Models.js, tools/mobs/people.py). Their
+ * Which model draws a person (render/Models.js, tools/mobs/folk.py and people.py). Their
  * kind, mostly; but among the strangers (`role` 'wanderers') a soldier or an
  * archer is the Stone Kingdom's, and settlers and citizens come in several
  * looks, one per person.

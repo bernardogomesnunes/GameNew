@@ -1641,5 +1641,6 @@ Owner: "Yes go", to three parts, the god fight first.
 | ID | Task | Size | Status |
 |---|---|---|---|
 | END-1 | **The god fight in three stages.** The god had 600 health and one kind of blow. Now he has 900 in three parts, seven moves with a mark or a wind-up before each, and a floor of slabs that falls away as he is hurt. The stone god is stunned by a pillar, the sky god by his own ball of light. Beaten, you start again from the stage you had reached. | Large | done: PR for `claude/god-fight` |
+| LOOK-1 | **The people drawn again** (owner, 31 December: the stone god "looks weird", "check for others"). The two gods are figures of their own (`tools/mobs/gods.py`). 34 other people share a finer figure (`tools/mobs/folk.py`): kings, guards, soldiers, archers, bandits, traders. The wizard, the caravan and the mossfolk had no model and showed as plain boxes. Settlers and citizens are as they were. `tools/mobs/pack.py` packs every model: 93 take 3.0 MB, where 88 took 3.7 MB. | Medium | done: PR for `claude/god-fight` |
 | END-2 | **Sieges in Age 11.** Stone forts fall to your own soldiers. A fort you take stays yours, with a teleport pad. | Large | next |
 | END-3 | **The door under the deep library.** After Age 12 it opens on a new floor each time, each harder, with rooms, a guardian and a prize. | Large | open |

@@ -3003,6 +3003,7 @@ body.touch #ctl-pad { display: flex; }
 .god-bar[data-state="open"] i { background: #f0b83c; }
 .god-bar p { display: inline-block; margin: 5px 0 0; padding: 3px 10px; font-size: 14px; font-weight: 700; background: rgba(34, 26, 20, 0.86); }
 .god-bar p[hidden] { display: none; }
+@media (max-width: 600px) and (min-height: 481px) { .god-bar { top: calc(126px + var(--sat, 0px)); } #ui-root:has(.god-bar:not([hidden])) #toast-stack { top: calc(236px + var(--sat, 0px)); } }
 @media (max-height: 480px) { #ui-root:has(.god-bar:not([hidden])) #vitals { max-width: calc(50vw - 134px); } .god-bar { top: calc(4px + var(--sat, 0px)); left: calc(50% + 78px); width: min(290px, calc(100vw - 440px)); } .god-bar b { font-size: 14px; } .god-parts span { height: 9px; } .god-bar p { font-size: 13px; padding: 2px 8px; } }
 
 /* FISH-1: the bar while you fish. Its meters fill a square at a time. */
