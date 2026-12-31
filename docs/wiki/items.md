@@ -220,6 +220,9 @@ Current item reference, generated from the item registry by `node scripts/update
 | Urn | Beaten from copper | 100 | — |
 | White Banner | Woven white, with the gold sun of the sky | 100 | — |
 | Fort Banner | Given when a Stone fort falls to you | 100 | — |
+| Rune Lamp | Left by the guardian of floor 3 under the library | 100 | — |
+| Hollow Armour | Left by the guardian of floor 6 under the library | 100 | — |
+| Keeper Statue | Left by the guardian of floor 10 under the library | 100 | — |
 | Black Banner | Woven black, with the red tower of the stone | 100 | — |
 | Firefly Lantern | Glass, with fireflies you caught in it | 100 | — |
 | Glass Jar | Blown from glass, at the bench | 100 | — |

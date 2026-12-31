@@ -99,6 +99,8 @@ Hidden achievements appear as hints until earned. None blocks an age.
 | Tomorrow's scholar | Someone, someday, wrote it all down. | Read the Archive in the Future's university. | 200 |
 | Nobody left to post | The barkeep has run out of faces to draw. | Brought down all 6 wanted beasts from the tavern board. | 400 |
 | Quiet hands | It never knew you were there. | Took all 3 crystals of a cave beast, and left it sleeping. | 300 |
+| Under the ballroom | Once a god has fallen, listen at the oldest floor. | Beat the guardians of 3 floors under the library. | 400 |
+| Still going down | The stairs do not end where you stopped. | Beat the guardians of 10 floors under the library. | 800 |
 
 ## Daily challenges
 

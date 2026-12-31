@@ -50,7 +50,7 @@ export function sayAll(thing, seen = new Set()) {
 wake();
 if (language !== 'en') {
   const seen = new Set();
-  for (const list of [blocks, crops, fruitPlants, items, armour, tiers, upgrades, potions, recipes, structures, skills, research, soldiers, drinks, tavern, fish, fair, board, practice, siege]) {
+  for (const list of [blocks, crops, fruitPlants, items, armour, tiers, upgrades, potions, recipes, structures, skills, research, soldiers, drinks, tavern, fish, fair, board, practice, siege, deepFloors]) {
     for (const thing of Object.values(list)) sayAll(thing, seen);
   }
 }

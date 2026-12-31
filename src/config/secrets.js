@@ -137,4 +137,18 @@ export const SECRETS = [
     description: 'Took all 3 crystals of a cave beast, and left it sleeping.',
     check: (c) => !!c.duilt?.quietHands,
   },
+  {
+    id: 's_floors', name: 'Under the ballroom', icon: '🕳️', xpReward: 400,
+    hint: 'Once a god has fallen, listen at the oldest floor.',
+    description: 'Beat the guardians of 3 floors under the library.',
+    check: (c) => (c.duilt?.depths?.cleared ?? 0) >= 3,
+    count: (c) => [Math.min(3, c.duilt?.depths?.cleared ?? 0), 3],
+  },
+  {
+    id: 's_floors_ten', name: 'Still going down', icon: '🪜', xpReward: 800,
+    hint: 'The stairs do not end where you stopped.',
+    description: 'Beat the guardians of 10 floors under the library.',
+    check: (c) => (c.duilt?.depths?.cleared ?? 0) >= 10,
+    count: (c) => [Math.min(10, c.duilt?.depths?.cleared ?? 0), 10],
+  },
 ].map((s) => ({ ...s, secret: true, age: null }));

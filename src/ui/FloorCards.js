@@ -56,7 +56,7 @@ export function askRune(root, { offer, runes }) {
       <strong class="confirm-title">Choose a rune</strong>
       <p class="confirm-body">It stays with you, wherever you go.</p>
       <div class="rune-choice">${list.map((r, i) => `
-        <button class="rune-pick" data-rune="${r.id}"${i ? '' : ' data-first'}>${signSvg(r)}<b>${escapeHtml(r.name)}</b><span>${escapeHtml(r.text)}</span><i aria-hidden="true">${'<em class="on"></em>'.repeat(runes[r.id] ?? 0)}${'<em></em>'.repeat(r.most - (runes[r.id] ?? 0))}</i></button>`).join('')}
+        <button class="rune-pick" data-rune="${r.id}" ${i ? '' : 'data-first'}>${signSvg(r)}<b>${escapeHtml(r.name)}</b><span>${escapeHtml(r.text)}</span><i aria-hidden="true">${'<em class="on"></em>'.repeat(runes[r.id] ?? 0)}${'<em></em>'.repeat(r.most - (runes[r.id] ?? 0))}</i></button>`).join('')}
       </div>
     </div>`, {
     onKey: (k) => (k === 'Escape' ? null : /^[123]$/.test(k) && list[k - 1] ? list[k - 1].id : undefined),

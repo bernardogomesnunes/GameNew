@@ -64,6 +64,7 @@ It stands in the first gallery, under the middle of your land, on an island in a
 - A small room in the rock over the cave's roof holds the top of a broken stair, 29 blocks south and 11 west of the middle. Bring blocks to fill the gaps.
 - One book in the library's east wall is red. Pull it and the shelves beside it sink into the floor. The room behind has four chests: 6 Old Seeds with 2 fruit, a Stone Hoe with 4 Cabbage Seeds and 8 Torches, a set of leather armour, and a Stone Sword with food, 4 Iron Ingots and 25 coins.
 - No mine can be placed over it.
+- Once the other god is beaten, a well opens in the ballroom. See [The floors under the library](combat-and-war.md#the-floors-under-the-library).
 
 ### Abandoned mines
 
