@@ -4,7 +4,7 @@ import { outpostDesign } from '../src/world/cities.js';
 import { bodyFits } from '../src/world/Mobs.js';
 import { Wanderers } from '../src/world/Wanderers.js';
 import { Defenders } from '../src/world/Defenders.js';
-import { Siege, muster, wayRound } from '../src/world/Siege.js';
+import { Siege, clearRoad, muster, wayRound } from '../src/world/Siege.js';
 import { Forts } from '../src/duilt/Forts.js';
 import { FORT, GATE, HAUL_DAYS, HAUL_MOST, MEN, garrisonOf } from '../src/config/siege.js';
 
@@ -109,6 +109,10 @@ const fighter = () => { let cool = 0; return (you, siege, w, dt) => {
   const left = f.siege.left; f.run(15);
   ok('and with nobody at it the ram stands', f.siege.left === left && f.siege.ram.z > f.fort.z + FORT.wall);
 }
+{ // Small change.
+  const f = field({ units: mixed }), p = f.w.list.find((q) => q.held), got = f.w.hit(p, 999, 0, 0);
+  ok('a guard of the garrison drops a coin or two and no gold', got.killed && Object.keys(got.drops).join() === 'coin' && got.drops.coin <= 2);
+}
 { // Over the wall.
   const f = field({ units: mixed });
   f.you.x = 32.5; f.you.z = 30.5; f.run(0.2);
@@ -117,6 +121,17 @@ const fighter = () => { let cool = 0; return (you, siege, w, dt) => {
 { // The gate.
   const f = field({ units: ['swordsman'] });
   ok('your blows break it too', f.siege.batter(GATE.hp, 'you') && f.siege.stage === 'yard' && f.told.includes('breach') && !f.siege.batter(5, 'you'));
+}
+{ // The road.
+  const world = new World({ sizeX: 64, sizeZ: 80, height: 48 }), fort = { x: 32, z: 24, y: 10 };
+  for (let x = 0; x < 64; x++) for (let z = 0; z < 80; z++) world.setBlock(x, 9, z, 3);
+  const tree = (x, z) => { for (let y = 10; y < 16; y++) world.setBlock(x, y, z, 4); for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) for (let y = 15; y < 18; y++) if (!world.getBlock(x + a, y, z + b)) world.setBlock(x + a, y, z + b, 5); };
+  const count = (id) => { let n = 0; for (let x = 0; x < 64; x++) for (let z = 0; z < 80; z++) for (let y = 10; y < 20; y++) if (world.getBlock(x, y, z) === id) n++; return n; };
+  tree(33, 45); tree(10, 45);
+  for (let y = 10; y < 13; y++) world.setBlock(30, y, 40, 4);
+  const [wood, leaves] = [count(4), count(5)];
+  ok('a tree on the road is felled whole, and only it', clearRoad(world, fort) === 1 && world.getBlock(33, 12, 45) === 0 && world.getBlock(10, 12, 45) === 4 && count(5) === leaves / 2 && count(4) === (wood - 3) / 2 + 3);
+  ok('a post without a crown stays', world.getBlock(30, 11, 40) === 4);
 }
 { // What you hold.
   const forts = new Forts(), at = { x: 700, z: -40, y: 90 };

@@ -6,7 +6,7 @@ import { nearestPlace, talkedOf, wildNear } from './wildPlaces.js';
 import { groundAt, surfaceAt, isLoaded, bodyFits } from './Mobs.js';
 import { knock, drift, freeFall } from './bodies.js';
 import { FOES, SHIELD_FOES, FOE_SHIELD, ARCHER_BACK, BOSS_HP, BOSS_STAGGER_EVERY } from '../config/fighting.js';
-import { WATCH } from '../config/siege.js'; // END-2
+import { GARRISON_DROPS, WATCH } from '../config/siege.js'; // END-2
 import { t } from '../lang.js';
 
 /**
@@ -325,7 +325,7 @@ export class Wanderers {
     p.hurt = HURT_FLASH;
     if (p.hp > 0) return false;
     p.dead = true;
-    const drops = this.rollDrops(WANDERERS[p.kind].drops);
+    const drops = this.rollDrops(this.dropsOf(p));
     for (const [id, n] of Object.entries(p.loot ?? {})) drops[id] = (drops[id] ?? 0) + n;
     this.fallen.push({ p, drops });
     return true;
@@ -616,7 +616,7 @@ export class Wanderers {
     if (p.hp <= 0) {
       p.dead = true;
       if (p.kind === 'sky_king') this.onSkyKing?.(p);
-      const drops = this.rollDrops(spec.drops);
+      const drops = this.rollDrops(this.dropsOf(p));
       for (const [id, n] of Object.entries(p.loot ?? {})) drops[id] = (drops[id] ?? 0) + n;
       return { killed: true, drops };
     }
@@ -817,6 +817,9 @@ export class Wanderers {
     if (!WANDERERS[p.kind]?.hp) return;
     p.fear = Math.max(p.fear ?? 0, seconds);
   }
+
+  /** What someone may drop. A fort's garrison carries small change: the prize is in the captain's chest (config/siege.js). */
+  dropsOf(p) { return p.besieged ? GARRISON_DROPS : WANDERERS[p.kind].drops; }
 
   rollDrops(drops = {}) {
     const out = {};

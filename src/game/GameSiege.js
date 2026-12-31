@@ -17,9 +17,9 @@ const REACH = 6000, LOOK_EVERY = 1.5;
 /** How near a fort of yours you wake there instead of at home, when that is further. */
 const WAKE_WITHIN = 260;
 const SAY = {
-  push: 'Walk with the ram. The more hands, the faster it rolls', alone: 'Nobody is at the ram. Go and push it',
-  archers: 'Archers on the towers. Shoot them down', gate: 'The ram is at the gate. Hit the gate too',
-  yard: 'Into the yard, with your men', captain: 'His shield stops light blows. Hold a blow to break it', last: 'The captain is down. Finish the rest',
+  push: 'Walk with the ram to push it', alone: 'Nobody is pushing the ram',
+  archers: 'Shoot the tower archers', gate: 'Hit the gate too',
+  yard: 'Into the yard with your men', captain: 'Hold a blow to break his shield', last: 'Finish the rest',
 };
 
 const words = (got) => Object.entries(got).map(([id, n]) => `+${n} ${itemName(id).toLowerCase()}`).join(', ');
@@ -80,14 +80,16 @@ export async function askSiege(fort, men) {
 }
 
 export function beginSiege(fort, men) {
-  const { Siege, GodBar } = lateNow('siege'), d = this.duilt;
+  const { Siege, GateView, GodBar, clearRoad } = lateNow('siege'), d = this.duilt;
+  const felled = clearRoad(this.world, fort);
   this.shutFort(fort);
   this.siege = new Siege({ world: this.world, fort, held: d.forts.count, men, defenders: d.defenders, wanderers: this.wanderers, on: (what, data) => this.siegeDid(what, data) });
   this.siegeBar ??= new GodBar({ root: this.uiRoot, stages: 1 });
+  this.gateView = new GateView(this.scene, fort);
   if (!this.fightLooks) this.loadFightLooks();
   this.sound?.horn?.();
   const from = this.siege.ram;
-  this.ui?.toast({ kind: 'challenge', title: 'Your soldiers are here', body: `${men.length} of them and a ram, to the ${compass(from.x - this.player.position.x, from.z - this.player.position.z)}. The gate is shut.`, duration: 6000 });
+  this.ui?.toast({ kind: 'challenge', title: 'Your soldiers are here', body: `${men.length} of them and a ram, to the ${compass(from.x - this.player.position.x, from.z - this.player.position.z)}. The gate is shut. ${felled ? 'They cut the trees on the road.' : ''}`.trim(), duration: 6000 });
 }
 
 /** The gate of a fort, shut with dark planks. What stood there is kept, so it can be opened again. */
@@ -135,6 +137,7 @@ export function siegeDid(what, data) {
   if (what === 'gate') {
     const at = data.at ?? { x: s?.x ?? you.x, y: (s?.y ?? you.y), z: (s?.z ?? you.z) + FORT.wall + 0.8 };
     this.sound?.dig?.('wood');
+    this.gateView?.hit(data.left, data.who === 'ram' || data.who === 'stone');
     if (data.who === 'ram' || data.who === 'stone') { this.sound?.boom?.({ x: at.x, z: at.z }); if (Math.hypot(at.x - you.x, at.z - you.z) < 20) this.pushCamera?.(0.07); }
     this.spark?.({ x: at.x, y: at.y, z: at.z, kind: 'ram' }, 0x8a6a4a, data.who === 'soldier' ? 'chip' : 'crack');
     return;
@@ -198,6 +201,8 @@ export function endSiege() {
   this.siege?.end();
   this.siege = null;
   this.siegeBar?.hide();
+  this.gateView?.dispose();
+  this.gateView = null;
   this.openFort();
 }
 
@@ -223,6 +228,7 @@ export function tickSiege(dt, playing) {
   }
   if (!playing) return;
   s.tick(dt, p);
+  this.gateView?.update(dt, s.stage === 'ram' || s.stage === 'gate');
   if (this.siege !== s) return; // won in this frame
   if (Math.hypot(p.x - s.x, p.z - s.z) > GIVE_UP_AT) return this.giveUpSiege('You left your men at the fort.');
   const push = s.stage === 'ram', gate = push || s.stage === 'gate', cap = s.captain;

@@ -46,7 +46,7 @@ export class Forts {
     const n = Math.floor((days - f.since) / HAUL_DAYS);
     if (n < 1) return out;
     // Where the round of things stood when they started: each fort keeps its place in it.
-    const from = Math.floor(f.since / HAUL_DAYS);
+    const from = Math.max(0, Math.floor(f.since / HAUL_DAYS));
     for (let i = 0; i < Math.min(HAUL_MOST, n); i++) { const [id, k] = HAUL[(from + i) % HAUL.length]; out[id] = (out[id] ?? 0) + k; }
     f.since = n > HAUL_MOST ? days : f.since + n * HAUL_DAYS;
     return out;

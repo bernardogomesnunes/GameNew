@@ -397,6 +397,44 @@ RAM = dict(
     anim={'log': [(1, (0, 0, 0)), (7, (0, 0, 0)), (13, (-6, 0, 0)), (19, (4, 0, 0)), (25, (0, 0, 0))]},
 )
 
+# END-2: the shut gate of a Stone fort, 3 blocks wide and 3 high, hung outside
+# its blocks. Two leaves on their hinges; the loose boards come off as it breaks.
+GATE_W, GATE_D = '#94683f', '#6b4628'
+def gate_boards(p, face):
+    planks(GATE_W, seam=GATE_D, every=6, vertical=True)(p, face)
+    for x in range(2, p.w, 6):
+        p.set(x, (x * 5) % p.h, GATE_D).set(x, (x * 5 + 1) % p.h, GATE_D)
+def gate_iron(p, face):
+    p.grain([C['iron3'], '#565360']).row(0, '#6b6876').row(-1, C['iron2'])
+    for x in range(2, p.w - 1, 5):
+        p.set(x, p.h // 2, '#9a97a6')
+def gate_loose(p, face):
+    planks('#a8794b', seam=GATE_D, every=6, vertical=True)(p, face)
+    p.row(0, GATE_D).row(-1, GATE_D)
+    p.set(p.w // 2, 2, C['iron']).set(p.w // 2, p.h - 3, C['iron'])
+
+def gate_leaf(side):
+    a, b = (-24, 0) if side == 'l' else (0, 24)
+    inner = -1 if side == 'l' else 0
+    ring = -6 if side == 'l' else 3
+    return [
+        box(f'leaf_{side}', side, (a, 0, -1.5), (b, 48, 1.5), {'all': gate_boards, 'up': GATE_D, 'down': GATE_D, 'east': GATE_D, 'west': GATE_D}),
+        box(f'band_{side}1', side, (a, 7, -2.5), (b, 12, 1.4), {'all': gate_iron}),
+        box(f'band_{side}2', side, (a, 36, -2.5), (b, 41, 1.4), {'all': gate_iron}),
+        box(f'edge_{side}', side, (inner, 0, -2.2), (inner + 1, 48, 1.4), {'all': C['iron2']}),
+        box(f'ring_{side}', side, (ring, 20, -3), (ring + 3, 24, -1.5), {'all': C['iron'], 'north': lambda p, f: p.fill('#8d8a98').rect(1, 1, p.w - 2, p.h - 2, C['iron2'])}),
+    ]
+
+FORT_GATE = dict(
+    id='fort_gate', name='Gate of a Stone fort',
+    bones=[('l', None, (-24, 0, 0)), ('r', None, (24, 0, 0)), ('b1', 'l', (-18, 34, -2)), ('b2', 'r', (15, 33, -2)), ('b3', 'l', (-9, 14, -2))],
+    cubes=gate_leaf('l') + gate_leaf('r') + [
+        box('board1', 'b1', (-21, 14, -2.4), (-15, 35, -1.4), {'all': gate_loose}),
+        box('board2', 'b2', (9, 13, -2.4), (15, 34, -1.4), {'all': gate_loose}),
+        box('board3', 'b3', (-14, 14, -2.4), (-8, 34, -1.4), {'all': gate_loose}),
+    ],
+)
+
 CATAPULT = dict(
     id='catapult', name='Siege catapult',
     bones=[('body', None, (0, 16, 0)), ('arm', 'body', (0, 22, 6))] +
@@ -417,7 +455,7 @@ CATAPULT = dict(
     anim={'arm': [(1, (0, 0, 0)), (6, (0, 0, 0)), (9, (70, 0, 0)), (20, (0, 0, 0)), (25, (0, 0, 0))]},
 )
 
-VEHICLES = [CART, GLIDER, HELIX, ENGINE, RAILCAR, FLYCAR, TRAM, RAM, CATAPULT]
+VEHICLES = [CART, GLIDER, HELIX, ENGINE, RAILCAR, FLYCAR, TRAM, RAM, CATAPULT, FORT_GATE]
 
 
 # The Future's traffic comes in the colours of its view (FutureView's CAR_COLOURS).

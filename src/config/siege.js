@@ -54,3 +54,6 @@ export const BANNERS_AT = [[-9, -9], [9, -9], [-9, 9], [9, 9]], BANNER_UP = 8;
 export const CAPTAINS = ['Captain Brann', 'Captain Odra', 'Captain Keld', 'Captain Maro', 'Captain Vesk', 'Captain Ilka'];
 /** Which captain has the fort at x, z: always the same one. */
 export const captainOf = (x, z) => CAPTAINS[(((x * 7 + z * 13) % CAPTAINS.length) + CAPTAINS.length) % CAPTAINS.length];
+
+/** What one of the garrison drops. */
+export const GARRISON_DROPS = { coin: [1, 2] };

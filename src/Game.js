@@ -1741,7 +1741,7 @@ export class Game {
     this.terrainWorker = null;
     if (!this.duilt) return;
     this.duilt.territory.dispose();
-    this.tug = null; this.led = null; this.tugBar?.hide(); this.ropeView?.hide(); this.fisher?.drop(); this.seaNear = null; this.seaSign = null; this.seaView?.clear(); this.breath = null; this.leaveLairs(); this.heardLairs = null; this.leaveBoard(); this.dropGod(); this.siege = null; this.siegeBar?.hide(); this.fortTold = null;
+    this.tug = null; this.led = null; this.tugBar?.hide(); this.ropeView?.hide(); this.fisher?.drop(); this.seaNear = null; this.seaSign = null; this.seaView?.clear(); this.breath = null; this.leaveLairs(); this.heardLairs = null; this.leaveBoard(); this.dropGod(); this.siege = null; this.siegeBar?.hide(); this.gateView?.dispose(); this.gateView = null; this.fortTold = null;
     this.duilt = null;
   }
 
@@ -5143,7 +5143,7 @@ export class Game {
     if (mine) {
       this.ui?.setPersonHint(mine.name, mine.kind === 'archer'
         ? 'keeping watch from the tower'
-        : mine.foe ? `fighting ${mine.foe.name}` : `on guard at the barracks — ${Math.ceil(mine.hp)} of ${SOLDIER.hp} strength`);
+        : mine.foe ? `fighting ${mine.foe.name}` : mine.sent ? `with you at the fort — ${Math.ceil(mine.hp)} of ${SOLDIER.hp} strength` : `on guard at the barracks — ${Math.ceil(mine.hp)} of ${SOLDIER.hp} strength`);
       return;
     }
     // Somebody from out in the world — the hermit, a bandit, a traveller.

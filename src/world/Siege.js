@@ -1,5 +1,6 @@
 import { groundAt } from './Mobs.js';
 import { soldierPower } from '../duilt/marchBattle.js';
+import { TRUNK_IDS, LEAF_IDS } from '../config/wildLand.js';
 import { CAPTAIN, FORT, GATE, MEN, MOST_OF, RAM, TOWER, captainOf, garrisonOf } from '../config/siege.js';
 
 /**
@@ -20,6 +21,51 @@ import { CAPTAIN, FORT, GATE, MEN, MOST_OF, RAM, TOWER, captainOf, garrisonOf } 
 const NONE = [];
 const TALL = 2, HALF = FORT.wall + 1;
 const within = (x, z, r) => Math.abs(x) < r && Math.abs(z) < r;
+
+const TRUNK = new Set(TRUNK_IDS), LEAF = new Set(LEAF_IDS);
+/** The road your men clear to the gate: half its width, how far it runs from the fort's middle, and how high they look for a trunk. */
+const ROAD = { half: 5, to: FORT.wall + RAM.from + 14, up: 8 };
+/** A tree's own blocks lie this near the trunk it was found by. */
+const TREE = { trunk: 3, crown: 6, most: 1800 };
+
+/**
+ * The trees on the road to a fort's gate, felled whole: a ram needs the way
+ * free, and so does whoever wants to see the fight. A trunk without a crown is
+ * somebody's post or wall and stays. Returns how many trees fell.
+ */
+export function clearRoad(world, fort) {
+  let felled = 0;
+  for (let dz = FORT.wall + 2; dz <= ROAD.to; dz++) for (let dx = -ROAD.half; dx <= ROAD.half; dx++) {
+    const x = fort.x + dx, z = fort.z + dz;
+    for (let y = fort.y - 10; y <= fort.y + ROAD.up; y++) if (TRUNK.has(world.getBlock(x, y, z)) && fell(world, x, y, z)) { felled++; break; }
+  }
+  return felled;
+}
+
+function fell(world, x0, y0, z0) {
+  const seen = new Set(), wood = [], crown = [];
+  const near = (x, y, z, r) => Math.abs(x - x0) <= r && Math.abs(z - z0) <= r && y >= y0 - 6 && y < y0 + 40;
+  let edge = [[x0, y0, z0]];
+  seen.add(`${x0},${y0},${z0}`);
+  while (edge.length && seen.size < TREE.most) {
+    const next = [];
+    for (const [x, y, z] of edge) {
+      const trunk = TRUNK.has(world.getBlock(x, y, z));
+      (trunk ? wood : crown).push([x, y, z]);
+      for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (let c = -1; c <= 1; c++) {
+        // Leaves lead on by their sides only, and never to another tree's trunk.
+        if (!trunk && Math.abs(a) + Math.abs(b) + Math.abs(c) !== 1) continue;
+        const x1 = x + a, y1 = y + b, z1 = z + c, k = `${x1},${y1},${z1}`, id = world.getBlock(x1, y1, z1);
+        if (seen.has(k) || !(LEAF.has(id) ? near(x1, y1, z1, TREE.crown) : trunk && TRUNK.has(id) && near(x1, y1, z1, TREE.trunk))) continue;
+        seen.add(k); next.push([x1, y1, z1]);
+      }
+    }
+    edge = next;
+  }
+  if (crown.length < 6) return false;
+  for (const [x, y, z] of [...wood, ...crown]) world.setBlock(x, y, z, 0);
+  return true;
+}
 
 /** Your best for a siege, from every barracks: [{ unit, of }], the strongest first. */
 export function muster(trained, research = null) {

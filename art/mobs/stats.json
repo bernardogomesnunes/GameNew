@@ -1043,5 +1043,16 @@
   "kb": 37.5,
   "name": "Fort watch",
   "group": "people"
+ },
+ "fort_gate": {
+  "cubes": 13,
+  "triangles": 156,
+  "atlas": [
+   128,
+   128
+  ],
+  "kb": 15.0,
+  "name": "Gate of a Stone fort",
+  "group": "vehicles"
  }
 }

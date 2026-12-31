@@ -6633,13 +6633,13 @@ the captain of a Stone fort	o capitão de um forte da Pedra	el capitán de un fu
 the captain of the fort — his shield stops light blows, hold one to break it	o capitão do forte: o escudo dele para golpes leves, segura um golpe para o partir	el capitán del fuerte: su escudo para golpes ligeros, mantén uno para romperlo	config/wanderers.js
 one of your watch	um dos teus guardas	uno de tus guardias	config/wanderers.js
 one of your watch — the fort is yours	um dos teus guardas: o forte é teu	uno de tus guardias: el fuerte es tuyo	config/wanderers.js
-Walk with the ram. The more hands, the faster it rolls	Anda com o aríete. Quantas mais mãos, mais depressa rola	Camina con el ariete. Cuantas más manos, más rápido rueda	game/GameSiege.js
-Nobody is at the ram. Go and push it	Ninguém está no aríete. Vai empurrá-lo	No hay nadie en el ariete. Ve a empujarlo	game/GameSiege.js
-Archers on the towers. Shoot them down	Arqueiros nas torres. Abate-os com o arco	Arqueros en las torres. Derríbalos con el arco	game/GameSiege.js
-The ram is at the gate. Hit the gate too	O aríete está no portão. Bate tu também	El ariete está en la puerta. Golpéala tú también	game/GameSiege.js
-Into the yard, with your men	Entra no pátio, com os teus homens	Entra en el patio, con tus hombres	game/GameSiege.js
-His shield stops light blows. Hold a blow to break it	O escudo dele para golpes leves. Segura um golpe para o partir	Su escudo para golpes ligeros. Mantén un golpe para romperlo	game/GameSiege.js
-The captain is down. Finish the rest	O capitão caiu. Acaba com o resto	El capitán ha caído. Acaba con el resto	game/GameSiege.js
+Walk with the ram to push it	Anda com o aríete para o empurrar	Camina con el ariete para empujarlo	game/GameSiege.js
+Nobody is pushing the ram	Ninguém empurra o aríete	Nadie empuja el ariete	game/GameSiege.js
+Shoot the tower archers	Abate os arqueiros	Derriba a los arqueros	game/GameSiege.js
+Hit the gate too	Bate tu também no portão	Golpea tú también la puerta	game/GameSiege.js
+Into the yard with your men	Entra no pátio com os teus homens	Entra en el patio con tus hombres	game/GameSiege.js
+Hold a blow to break his shield	Segura um golpe para partir o escudo	Mantén un golpe para romper su escudo	game/GameSiege.js
+Finish the rest	Acaba com o resto	Acaba con el resto	game/GameSiege.js
 Only the owner of this world can call the soldiers	Só o dono deste mundo pode chamar os soldados	Solo el dueño de este mundo puede llamar a los soldados	game/GameSiege.js
 Your soldiers are needed at home. A round of the war is on.	Os teus soldados fazem falta em casa. Há uma ronda da guerra a decorrer.	Tus soldados hacen falta en casa. Hay una ronda de la guerra en marcha.	game/GameSiege.js
 You are inside the walls	Estás dentro das muralhas	Estás dentro de las murallas	game/GameSiege.js
@@ -6692,3 +6692,5 @@ The fort's captain beat you	O capitão do forte venceu-te	El capitán del fuerte
 {0} has fallen	{0} caiu	{0} ha caído	game/GameWar.js
 Gone from the barracks too.	Também saiu do quartel.	Tampoco está ya en el cuartel.	game/GameWar.js
 a tower archer	um arqueiro da torre	un arquero de la torre	world/Siege.js
+with you at the fort — {0} of {1} strength	contigo no forte: força {0} de {1}	contigo en el fuerte: fuerza {0} de {1}	Game.js
+They cut the trees on the road.	Cortaram as árvores do caminho.	Han talado los árboles del camino.	game/GameSiege.js
