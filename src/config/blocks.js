@@ -28,6 +28,7 @@
 // the same pale middle.
 import { CROPS, RIPE, cropBaseOf } from './crops.js';
 import { GIANTS } from './fish.js';
+import { WANTED, headOf } from './board.js';
 import { blockColour } from './palette.js';
 import { WILD_BLOCKS, WILD_PLANTS, isWildPlant } from './wildLand.js';
 import { FRUIT_PLANTS_BY_KIND, PLANT_BLOCKS, LEGACY_PLANT_BLOCKS, POT_BLOCK } from './fruitPlants.js';
@@ -1168,6 +1169,10 @@ quad(831, { name: 'Paper Windmill', glyph: 'crystal', color: 0xeab83c, shape: 'w
 quad(835, { name: 'Toy Bear', glyph: 'wool', color: 0xa8713f, shape: 'plush_bear', material: 'plant', unlock: null });
 quad(839, { name: 'Carousel Horse', glyph: 'horse', color: 0xf6efe2, shape: 'carousel_horse', material: 'wood', unlock: null });
 quad(843, { name: "Fair Champion's Cup", glyph: 'vase', color: 0xeabf55, shape: 'fair_cup', material: 'stone', unlock: null });
+// AGE-8: the heads of the wanted beasts and the tavern's dartboard (world/headShapes.js), 847 to 874.
+export const HEAD = 847;
+WANTED.forEach((w, i) => quad(HEAD + i * 4, { name: `${w.name}, mounted`, glyph: 'horn', color: 0x8a6440, shape: headOf(w.id), material: 'wood', panel: true, unlock: null }));
+quad(871, { name: 'Dartboard', glyph: 'horn', color: 0xb8402f, shape: 'dartboard', material: 'wood', panel: true, unlock: null });
 quad(CURL, { name: 'Curled Trim', glyph: 'planks', color: 0xa0784e, shape: 'curl', material: 'wood', facesYou: true, unlock: null });
 
 // The compost bin is a small crafting station for turning spare leaves and

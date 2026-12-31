@@ -1,4 +1,5 @@
 import { GIANTS } from './fish.js';
+import { WANTED, headOf } from './board.js';
 import { ITEMS } from './items.js';
 import { CROPS } from './crops.js';
 import { ALL_POTIONS } from './potions.js';
@@ -343,6 +344,8 @@ ITEM_MODELS.sky_rocket = [
 ];
 // Seen from in front, and the bowl by its rims and corners, so the fish shows.
 for (const id of ['windmill_toy', 'plush_bear', 'fair_cup', 'carousel_horse', 'bunting', 'fair_lamps']) ITEM_MODELS[id] = painted(boxesFor(id));
+// AGE-8: heads and the dartboard a little smaller than they hang, so antlers fit.
+for (const id of [...WANTED.map((w) => headOf(w.id)), 'dartboard']) ITEM_MODELS[id] = painted(boxesFor(id).map((o) => ({ ...o, minX: 0.5 + (o.minX - 0.5) * 0.8, maxX: 0.5 + (o.maxX - 0.5) * 0.8, minY: o.minY * 0.78 + 0.02, maxY: o.maxY * 0.78 + 0.02, minZ: 0.2 + o.minZ * 0.8, maxZ: 0.2 + o.maxZ * 0.8 })));
 ITEM_MODELS.goldfish_bowl = painted(boxesFor('goldfish_bowl').filter((b) => !b.pane));
 
 // WIZ-10: spore packets, a mushroom cap on the front in the kind's colour.
@@ -732,6 +735,13 @@ ITEM_MODELS.devotion = [
     box(0.86, 0.22, 0.32, 0.92, 0.64, 0.68, BRASS),
   ];
 }
+
+// AGE-8: a cow's horn on a leather strap, bound in brass.
+ITEM_MODELS.herd_horn = [
+  box(0.08, 0.68, 0.45, 0.16, 0.76, 0.55, 0xd6a544), box(0.15, 0.6, 0.44, 0.3, 0.73, 0.56, 0x4a3828), box(0.28, 0.5, 0.42, 0.45, 0.67, 0.58, 0x6e5238), box(0.43, 0.4, 0.4, 0.6, 0.6, 0.6, 0x9a7248),
+  box(0.58, 0.32, 0.37, 0.74, 0.58, 0.63, 0xc49a68), box(0.72, 0.26, 0.34, 0.9, 0.62, 0.66, 0xe2c596), box(0.9, 0.24, 0.32, 0.95, 0.64, 0.68, 0xd6a544),
+  box(0.3, 0.42, 0.47, 0.34, 0.5, 0.53, 0x7a3a2a), box(0.34, 0.26, 0.47, 0.38, 0.42, 0.53, 0x7a3a2a), box(0.38, 0.18, 0.47, 0.62, 0.24, 0.53, 0x7a3a2a), box(0.6, 0.22, 0.47, 0.64, 0.34, 0.53, 0x7a3a2a),
+];
 
 // The flying machine: a wooden keel, ribbed canvas wings either side, a tail.
 ITEM_MODELS.flying_machine = [

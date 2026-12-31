@@ -33,6 +33,7 @@ import { maxLines } from '../structures/Factory.js';
 import { BLOCKS, stationOf } from '../config/blocks.js';
 import { STANDS_FOR, workerLine, goesToLine, counted } from '../config/buildingWords.js';
 import { describeMade, HAND_NONE } from '../duilt/HandWork.js'; // WORK-2
+import { BOARD_AGE, JOBS_UP } from '../config/board.js'; // AGE-8
 import { FAIR_GAMES, daysToFair, isFairDay } from '../config/fair.js'; // AGE-6
 import { TAVERN_GAMES, tavernUnlocked, lockedText } from '../config/tavern.js'; // MINI-16
 import { StationWork, usesSpots, batchSeconds } from '../duilt/StationWork.js';
@@ -975,6 +976,11 @@ export class DuiltUI {
   /** The small game at a forest, quarry, mine or farm: a bar, a lit window, a button. */
   handWorkHtml(structure) {
     if (structure?.type === 'fairground') return this.fairHtml(structure);
+    if (structure?.type === 'tavern') return this.boardHtml(structure) + this.workHtml(structure);
+    return this.workHtml(structure);
+  }
+
+  workHtml(structure) {
     const hw = this.duilt?.handWork;
     const st = hw?.status(structure);
     if (!st?.game) return HAND_NONE[structure?.type] ? `<div class="building-sec hand-work" data-hand-none><p class="dim">${escapeHtml(HAND_NONE[structure.type])}</p></div>` : '';
@@ -1000,6 +1006,44 @@ export class DuiltUI {
         ${g.closeUp && st.left ? `<button class="primary hand-go" data-hand-wait disabled>Start ${rest(st.left)}</button>`
           : structure.type === 'pen' && st.reason === 'No animals in the pen.' ? '<button class="primary hand-go" data-hand-wait disabled>Start</button>' : ''}`}
     </div>`;
+  }
+
+  /** AGE-8: the board on the tavern's wall: a paper for each job, and what the next prize is. */
+  boardHtml(structure) {
+    const d = this.duilt, board = d?.board;
+    if (!board || !structure.valid || d.sandbox || d.age < BOARD_AGE) return '';
+    const papers = board.jobs.map((j) => this.paperHtml(this.game.jobCard(j), true)).join('');
+    const next = board.nextPrize, out = JOBS_UP - board.jobs.length;
+    const left = next ? (next.left === 1 ? `1 more job wins the ${itemName(next.id)}.` : `${next.left} more jobs win the ${itemName(next.id)}.`) : '';
+    return `<div class="building-sec job-board" data-board><h4>The board</h4>
+      ${papers ? `<div class="job-papers">${papers}</div>` : ''}
+      <p class="dim">${escapeHtml(out ? (out === 1 ? 'The next job goes up tomorrow.' : `${out} more jobs go up tomorrow.`) : '')} ${escapeHtml(left)} ${escapeHtml(board.purse < 14 ? `The purse has ${board.purse} coins left. It fills through the day.` : '')}</p></div>`;
+  }
+
+  /** One paper: the face or the thing, what it says, how far along it is, and the button. */
+  paperHtml(c, buttons = false) {
+    const spec = ITEMS_BY_ID.get(c.icon), art = spec ? itemIcon(spec, { size: c.wanted ? 54 : 40 }) ?? glyphSvg(spec.glyph, { size: 28, color: spec.color }) : glyphSvg('ledger', { size: 30, color: 0x8a5a36 });
+    const go = !buttons ? '' : c.ready ? `<button class="primary" data-job-pay="${escapeAttr(c.key)}">Get paid</button>`
+      : c.takes && !c.taken ? `<button class="primary" data-job-take="${escapeAttr(c.key)}">Take it</button>`
+      : c.takes ? `<button class="secondary" data-job-drop="${escapeAttr(c.key)}">Give up</button>` : '';
+    return `<div class="job-paper ${c.wanted ? 'wanted' : ''} ${c.ready ? 'ready' : ''}"><div class="job-face">${art}</div>
+      <div class="job-say">${c.wanted ? '<em>Wanted</em>' : ''}<b>${escapeHtml(c.title)}</b><p>${escapeHtml(c.text)}</p>${c.state ? `<p class="job-state">${escapeHtml(c.state)}</p>` : ''}</div>
+      <div class="job-foot"><span>${escapeHtml(`${c.coins} coins`)}${c.prize ? `, ${escapeHtml('and its head for your wall')}` : ''}</span>${go}</div></div>`;
+  }
+
+  /** AGE-8: the jobs you are on, for the Quests list. */
+  jobsHtml() {
+    const d = this.duilt;
+    if (!d?.board || d.sandbox) return '';
+    const on = d.board.jobs.map((j) => this.game.jobCard(j)).filter((c) => c.taken || c.ready || c.begun);
+    return on.length ? `<div class="job-board in-list"><div class="job-papers">${on.map((c) => this.paperHtml(c)).join('')}</div><p class="dim">From the tavern board. The barkeep pays there.</p></div>` : '';
+  }
+
+  wireBoard(body, structure) {
+    const again = () => { if (this.building?.id === structure.id) this.showBuilding(structure, this.buildingActionsCache); };
+    for (const [attr, run] of [['job-take', (k) => { if (this.game.takeJob(k)) this.closePanel('panel-building'); }], ['job-drop', (k) => { if (this.game.dropJob(k)) again(); }], ['job-pay', (k) => { if (this.game.payJob(k)) again(); }]]) {
+      for (const b of body.querySelectorAll(`[data-${attr}]`)) b.addEventListener('click', () => run(b.getAttribute(`data-${attr}`)));
+    }
   }
 
   /** AGE-6: the Fairground: its three games with your best, and the prize stall. */
@@ -1098,6 +1142,7 @@ export class DuiltUI {
   wireHandWork(body, structure) {
     clearInterval(this.handTimer);
     if (structure?.type === 'fairground') return this.wireFair(body, structure);
+    if (structure?.type === 'tavern') this.wireBoard(body, structure);
     const root = body.querySelector('[data-hand]');
     const hw = this.duilt?.handWork;
     if (!root || !hw) return;

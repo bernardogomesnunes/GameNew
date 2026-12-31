@@ -18,6 +18,7 @@
  * Nothing here allocates: a pose's arrays are made once and written in place.
  */
 
+import { WANTED } from '../config/board.js';
 import { poseBone } from './Models.js';
 
 const TAU = Math.PI * 2;
@@ -74,6 +75,9 @@ export const GAITS = {
   umbra: { walk: 'walk', run: 'gallop', graze: [-0.4, -0.2], tail: 'lash', ears: 'up', jaw: 1 },
   warbeast: { walk: 'walk', run: 'trot', graze: [-1.7, 0.45], tail: 'swish', ears: 'up', heavy: 1 },
 };
+
+// AGE-8: a wanted beast walks as its kind does.
+for (const w of WANTED) GAITS[w.id] = GAITS[w.like];
 
 const BONES = ['body', 'neck', 'head', 'ears', 'jaw', 'tail', 'tail1', 'tail2', 'tail3', 'leg_fl', 'leg_fr', 'leg_bl', 'leg_br', 'leg_l', 'leg_r', 'wing_l', 'wing_r', 'crystal'];
 

@@ -1,4 +1,5 @@
 import { GIANTS } from './fish.js';
+import { WANTED, headOf } from './board.js';
 import { WILD_BLOCKS, WILD_PLANTS } from './wildLand.js';
 import { BLOCKS, BLOCKS_BY_ID, WOOD_FURNITURE } from './blocks.js';
 import { CROPS, cropBaseOf } from './crops.js';
@@ -582,6 +583,11 @@ export const ITEMS = [
   { id: 'fair_lamps', name: 'Paper Lamps', kind: 'refined', stackTo: STACK_GOODS, color: 0xffd76a, glyph: 'lantern', block: 823, madeBy: 'From the prize stall, on a fair day only' },
   { id: 'carousel_horse', name: 'Carousel Horse', kind: 'refined', stackTo: STACK_GOODS, color: 0xf6efe2, glyph: 'horse', block: 839, madeBy: 'From the prize stall, on a fair day only' },
   { id: 'fair_cup', name: "Fair Champion's Cup", kind: 'refined', stackTo: STACK_GOODS, color: 0xeabf55, glyph: 'vase', block: 843, noBook: true, madeBy: 'Given once, for a round of 3 tickets at each of the three fair games' },
+  // AGE-8: what the tavern's board gives (config/board.js).
+  ...WANTED.map((w, i) => ({ id: headOf(w.id), name: `${w.name}, mounted`, kind: 'refined', stackTo: STACK_GOODS, color: 0x8a6440, glyph: 'horn', block: 847 + i * 4, noBook: true,
+    madeBy: 'A wanted beast from the tavern board, brought down. Hang it on a wall' })),
+  { id: 'dartboard', name: 'Dartboard', kind: 'refined', stackTo: STACK_GOODS, color: 0xb8402f, glyph: 'horn', block: 871, noBook: true, madeBy: 'Given for 5 jobs from the tavern board. Hang it on a wall' },
+  { id: 'herd_horn', name: 'Herd Horn', kind: 'refined', stackTo: 1, color: 0x9a7248, glyph: 'horn', noBook: true, madeBy: 'Given for 12 jobs from the tavern board', unlocks: 'Break with it in hand and a herd comes to you. Once a game day' },
   // The whistle your tamed dinosaurs answer to (Game.blowWhistle): follow,
   // or stay.
   { id: 'dino_whistle', name: 'Dinosaur Whistle', kind: 'tool', stackTo: STACK_TOOL, color: 0xd8c39a, glyph: 'whistle', durability: null,

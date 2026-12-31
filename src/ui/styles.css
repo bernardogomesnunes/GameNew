@@ -3069,3 +3069,18 @@ body.spyglass #t-place { visibility: visible !important; }
   display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 44px; padding: 8px 4px; font-size: 12px; line-height: 1.25; text-align: center; }
 .fair-prize b { font-size: 11.5px; }
 .fair-prize:disabled { opacity: 0.55; }
+
+/* AGE-8: the tavern's board: papers pinned to cork, a wanted one bigger with a face on it. */
+.job-papers { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; padding: 12px; margin: 6px 0; background: #a87c4a; border: 4px solid var(--px-wood-dark, #4a2e19); box-shadow: inset 0 0 0 3px #8f6638; }
+.job-paper { position: relative; display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; align-content: start; padding: 14px 10px 10px; background: #f6ecd0; color: var(--px-text, #2b1d12); box-shadow: 3px 3px 0 rgba(50, 30, 12, 0.35); }
+.job-paper::before { content: ''; position: absolute; left: 50%; top: 3px; width: 8px; height: 8px; margin-left: -4px; background: #b8402f; box-shadow: 2px 2px 0 rgba(50, 30, 12, 0.35); }
+.job-paper.wanted { background: #ecd9a8; }
+.job-paper.ready { box-shadow: 0 0 0 3px #5f9a3c, 3px 3px 0 3px rgba(50, 30, 12, 0.35); }
+.job-face { display: grid; place-items: center; align-self: start; min-width: 48px; min-height: 48px; background: rgba(120, 82, 40, 0.14); }
+.job-say em { display: block; font-style: normal; font-weight: 700; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: #9a2e20; }
+.job-say b { font-size: 15px; line-height: 1.2; }
+.job-say p { margin: 4px 0 0; font-size: 13px; line-height: 1.4; }
+.job-say .job-state { font-weight: 700; }
+.job-foot { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 30px; font-size: 13px; font-weight: 700; }
+.job-foot button { min-height: 44px; flex: 0 0 auto; }
+.job-board.in-list { margin-bottom: 10px; }

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { MOBS_BY_ID } from '../config/mobs.js';
+import { wantedBeast } from '../config/board.js';
 import { modelKit, Crowds } from './Models.js';
 import { GAITS, beastPose, dinoPose, makePose, put } from './mobGaits.js';
 import { deathPose, hurtFlash } from '../world/mobDeath.js';
@@ -154,11 +155,12 @@ export function dragonPose(pose, m, now, phase, look, nod) {
  * its head. No cow on the ground is ever drawn as one (owner, 29 December).
  */
 export function mobModel(m) {
-  return m.type === 'sky_cow' ? 'moon_cow' : m.type;
+  return m.type === 'sky_cow' ? 'moon_cow' : MOBS_BY_ID.get(m.type)?.like ?? m.type;
 }
 
 /** A model faces -z; an animal here faces +z. */
 const TURN = new THREE.Matrix4().makeRotationY(Math.PI);
+const PLAIN = [1, 1, 1];
 const HURT_TINT = new THREE.Color(1, 0.22, 0.2);
 const ICE_TINT = new THREE.Color(0.55, 0.85, 1), EMBER_TINT = new THREE.Color(1, 0.5, 0.2);
 
@@ -271,7 +273,9 @@ export class MobView {
         // The bob of a trot, the leap of a gallop or a hop: the whole animal, off the ground.
         if (pose.lift && !(m.dying > 0)) this._base.elements[13] += pose.lift;
         this._turned.multiplyMatrices(this._base, TURN);
-        const base = flash ? this._tint.copy(HURT_TINT).lerp(this._c.set(1, 1, 1), 1 - flash) : (this._ice || this._burn ? this._tint.set(1, 1, 1) : null);
+        const wanted = spec.wanted ? wantedBeast(m.type) : null; // AGE-8
+        if (wanted) this._turned.scale(this._s.setScalar(wanted.size));
+        const base = flash ? this._tint.copy(HURT_TINT).lerp(this._c.set(1, 1, 1), 1 - flash) : (wanted || this._ice || this._burn ? this._tint.setRGB(...(wanted?.tint ?? PLAIN)) : null);
         if (base && this._ice) base.lerp(ICE_TINT, this._ice);
         if (base && this._burn) base.lerp(EMBER_TINT, this._burn);
         this.crowds.get(kit).add(this._turned, pose, base);

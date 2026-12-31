@@ -144,6 +144,7 @@ import { RODS } from './config/fish.js';
 import * as GameDeep from './game/GameDeep.js'; // UNDER-1
 import * as GameDive from './game/GameDive.js'; // FISH-3
 import * as GameLair from './game/GameLair.js'; // AGE-7
+import * as GameBoard from './game/GameBoard.js'; // AGE-8
 import * as GameTown from './game/GameTown.js';
 import * as GameVault from './game/GameVault.js';
 import * as GameGlass from './game/GameGlass.js';
@@ -1045,6 +1046,17 @@ export class Game {
   findTarget(...args) { return GameDive.findTarget.apply(this, args); }
   openFind(...args) { return GameDive.openFind.apply(this, args); }
   orbLight(...args) { return GameDive.orbLight.apply(this, args); }
+  // AGE-8
+  boardSees(...args) { return GameBoard.boardSees.apply(this, args); }
+  tickBoard(...args) { return GameBoard.tickBoard.apply(this, args); }
+  tickTrail(...args) { return GameBoard.tickTrail.apply(this, args); }
+  bringBeast(...args) { return GameBoard.bringBeast.apply(this, args); }
+  leaveBoard(...args) { return GameBoard.leaveBoard.apply(this, args); }
+  takeJob(...args) { return GameBoard.takeJob.apply(this, args); }
+  dropJob(...args) { return GameBoard.dropJob.apply(this, args); }
+  payJob(...args) { return GameBoard.payJob.apply(this, args); }
+  blowHerdHorn(...args) { return GameBoard.blowHerdHorn.apply(this, args); }
+  jobCard(...args) { return GameBoard.jobCard.apply(this, args); }
   // AGE-7
   tickLairs(...args) { return GameLair.tickLairs.apply(this, args); }
   leaveLairs(...args) { return GameLair.leaveLairs.apply(this, args); }
@@ -1701,7 +1713,7 @@ export class Game {
     this.terrainWorker = null;
     if (!this.duilt) return;
     this.duilt.territory.dispose();
-    this.tug = null; this.led = null; this.tugBar?.hide(); this.ropeView?.hide(); this.fisher?.drop(); this.seaNear = null; this.seaSign = null; this.seaView?.clear(); this.breath = null; this.leaveLairs(); this.heardLairs = null;
+    this.tug = null; this.led = null; this.tugBar?.hide(); this.ropeView?.hide(); this.fisher?.drop(); this.seaNear = null; this.seaSign = null; this.seaView?.clear(); this.breath = null; this.leaveLairs(); this.heardLairs = null; this.leaveBoard();
     this.duilt = null;
   }
 
@@ -4821,6 +4833,7 @@ export class Game {
     this.tickDeep(dt);
     this.tickDive(dt, playing);
     this.tickLairs(dt, playing);
+    this.tickBoard(dt, playing);
     this.tickTremor(dt);
     this.tickWonders(dt);
     this.tickGlass(dt);
@@ -5093,6 +5106,7 @@ export class Game {
     if (this.traderTarget(hit)) return { label: 'Trade', icon: 'bag', run: place };
     if (this.selectedItemId === 'rope' && !this.led && !(hit && swings(hit.block)) && this.ropeTarget()) return { label: 'Rope', icon: 'place', run: place };
     if (RODS[this.selectedItemId] && !this.fishing) return { label: 'Cast', icon: 'place', run: () => this.useRod() };
+    if (this.selectedItemId === 'herd_horn') return { label: 'Blow', icon: 'up', run: () => this.blowHerdHorn() }; // AGE-8
     if (this.findTarget()) return { label: 'Open', icon: 'place', run: () => this.openFind() }; // FISH-3
     if (this.crystalTarget()) return { label: 'Take', icon: 'place', run: () => this.takeCrystal() }; // AGE-7
     const horse = this.horseTarget(hit);

@@ -1,6 +1,7 @@
 import { QUESTS } from './quests.js';
 import { MOMENTS } from './moments.js';
 import { MOBS } from './mobs.js';
+import { WANTED } from './board.js';
 import { TRADERS } from './traders.js';
 import { TABLETS } from './tablets.js';
 
@@ -23,8 +24,8 @@ import { TABLETS } from './tablets.js';
 const PLACE_KINDS = ['ruin', 'ruined_temple', 'mine', 'monument', 'camp', 'hermit', 'kingdom'];
 const placesFound = (d) => new Set((d?.foundPlaces?.() ?? []).map((p) => p.kind));
 
-/** Every animal but the beasts of the caves, which a world without caves does not have. */
-const WALKERS = MOBS.filter((m) => !m.lair);
+/** Every animal but the beasts of the caves, which a world without caves does not have, and the wanted ones. */
+const WALKERS = MOBS.filter((m) => !m.lair && !m.wanted);
 const DINOSAURS = ['raptor', 'trike', 'longneck'];
 const pennedKinds = (d) => DINOSAURS.filter((k) => d?.herd?.some((m) => m.type === k && m.penId)).length;
 
@@ -122,6 +123,13 @@ export const SECRETS = [
     hint: 'Someone, someday, wrote it all down.',
     description: 'Read the Archive in the Future\'s university.',
     check: (c) => !!c.duilt?.time?.futureKnown,
+  },
+  {
+    id: 's_all_wanted', name: 'Nobody left to post', icon: '📌', xpReward: 400,
+    hint: 'The barkeep has run out of faces to draw.',
+    description: 'Brought down all 6 wanted beasts from the tavern board.',
+    check: (c) => !!c.duilt?.board?.all,
+    count: (c) => [WANTED.filter((w) => c.duilt?.board?.beaten[w.id]).length, WANTED.length],
   },
   {
     id: 's_quiet_hands', name: 'Quiet hands', icon: '💎', xpReward: 300,

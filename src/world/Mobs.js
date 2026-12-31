@@ -225,7 +225,7 @@ export class Mobs {
   /** How many wild animals are about. The cap doesn't count yours, nor the sky's. */
   wild() {
     let n = 0;
-    for (const m of this.list) if (!m.penId && !m.owned && m.skyTop == null && !m.lair) n++;
+    for (const m of this.list) if (!m.penId && !m.owned && m.skyTop == null && !m.lair && !m.wanted) n++;
     return n;
   }
 
@@ -265,7 +265,7 @@ export class Mobs {
     const about = this.kindsAbout();
     const free = this.list.filter((m) => {
       const spec = MOBS_BY_ID.get(m.type);
-      return spec && !spec.flies && !spec.sky && !m.nest && !m.lair && !m.penId && !m.owned && !m.still && !m.ridden && !m.follow && !m.led && !m.tugged && !m.chasing
+      return spec && !spec.flies && !spec.sky && !m.nest && !m.lair && !m.wanted && !m.penId && !m.owned && !m.still && !m.ridden && !m.follow && !m.led && !m.tugged && !m.chasing
         && !m.dead && !(m.dying > 0) && !(m.angryFor > 0) && !(m.burning > 0) && !(m.frozen > 0) && m.hp >= spec.hp
         && Math.hypot(m.x - player.x, m.z - player.z) > LEAVE_MIN && !(look && this.inView(m.x, m.z, player, look));
     });
