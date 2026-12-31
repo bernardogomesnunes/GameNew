@@ -399,8 +399,6 @@ Beat the ten rounds of the Stone Kingdom. Or free three captives from one of its
 Take any building to the top of its ladder.	Leva um edifício qualquer ao nível máximo.	Lleva cualquier edificio a su nivel máximo.	config/achievements.js
 Take anything from a chest in a city's houses. A living city's guards come for you; an abandoned one has nobody left to mind.	Tira qualquer coisa de um baú nas casas de uma cidade. Os guardas de uma cidade viva vêm atrás de ti; numa abandonada já não há quem se importe.	Coge algo de un cofre en las casas de una ciudad. Los guardias de una ciudad viva irán a por ti; en una abandonada no queda nadie a quien le importe.	config/achievements.js
 The last captive you free gives you a cup stolen from a city, and marks the city on your map. Talk to anyone in its streets.	O último prisioneiro que libertares dá-te uma taça roubada a uma cidade e marca a cidade no teu mapa. Fala com qualquer pessoa nas ruas dela.	El último cautivo que liberes te da una copa robada a una ciudad y marca la ciudad en tu mapa. Habla con cualquiera en sus calles.	config/achievements.js
-Take from a tree tribe's hut, high in the giant trees, or a Stone Kingdom fort's armoury.	Tira da cabana de uma tribo das árvores, no alto das árvores gigantes, ou da sala de armas de um forte do Reino da Pedra.	Coge de la cabaña de una tribu de los árboles, en lo alto de los árboles gigantes, o de la armería de un fuerte del Reino de la Piedra.	config/achievements.js
-Each fort holds three, behind a fence beside the gate. Tap them to free them. The guards will come for you.	Cada forte tem três, atrás de uma cerca ao lado do portão. Toca-lhes para os libertares. Os guardas vêm atrás de ti.	Cada fuerte tiene tres, tras una valla junto al portón. Tócalos para liberarlos. Los guardias irán a por ti.	config/achievements.js
 Diamond ore lies deep, below y 32. Diamond armour is made at the bench.	O minério de diamante está fundo, abaixo de y 32. A armadura de diamante faz-se na bancada.	El mineral de diamante está muy hondo, por debajo de y 32. La armadura de diamante se hace en el banco.	config/achievements.js
 Goals → Book. Every item you've ever held counts.	Objetivos → Livro. Conta cada item que já tiveste na mão.	Objetivos → Libro. Cuenta cada objeto que hayas tenido.	config/achievements.js
 Your Sanctuary's pop-up opens the way once the war is won, or the sky has fallen.	A janela do teu Santuário abre o caminho quando a guerra estiver ganha, ou o céu tiver caído.	La ventana de tu Santuario abre el camino cuando la guerra esté ganada, o el cielo haya caído.	config/achievements.js
@@ -509,10 +507,6 @@ Raise a monument	Ergue um monumento	Levanta un monumento	config/ages.js
 Take a building to Renowned	Leva um edifício a Afamado	Lleva un edificio a Renombrado	config/ages.js
 Conquest	Conquista	Conquista	config/ages.js
 Rescue	Resgate	Rescate	config/ages.js
-Past your border are peoples with treasure of their own: cities, tree tribes, the Kingdom's forts. Take what you can carry.	Para lá da tua fronteira há povos com tesouros: cidades, tribos das árvores, os fortes do Reino. Leva o que conseguires carregar.	Más allá de tu frontera hay pueblos con tesoros propios: ciudades, tribus de los árboles, los fuertes del Reino. Llévate lo que puedas cargar.	config/ages.js
-The Stone Kingdom took people and treasure from the cities past your border. Free them from its forts, and take home what was stolen.	O Reino da Pedra levou pessoas e tesouros das cidades para lá da tua fronteira. Liberta-as dos fortes e devolve o que foi roubado.	El Reino de la Piedra se llevó gente y tesoros de las ciudades de más allá de tu frontera. Libérala de sus fuertes y devuelve lo robado.	config/ages.js
-Raid a tree tribe or a Stone Kingdom fort	Assalta uma tribo das árvores ou um forte do Reino da Pedra	Asalta una tribu de los árboles o un fuerte del Reino de la Piedra	config/ages.js
-Free three captives from a Stone Kingdom fort	Liberta três prisioneiros de um forte do Reino da Pedra	Libera a tres cautivos de un fuerte del Reino de la Piedra	config/ages.js
 Take a city's treasure	Leva o tesouro de uma cidade	Llévate el tesoro de una ciudad	config/ages.js
 Take a stolen heirloom home to a city	Devolve a uma cidade uma relíquia roubada	Devuelve a una ciudad una reliquia robada	config/ages.js
 Wear a piece of diamond armour	Veste uma peça de armadura de diamante	Ponte una pieza de armadura de diamante	config/ages.js
@@ -6617,3 +6611,84 @@ If he beats you now, you start again from here.	Se ele te vencer agora, recomeç
 He remembers you: the fight goes on from the stage you had reached.	Ele lembra-se de ti: a luta continua a partir da fase a que chegaste.	Se acuerda de ti: la lucha sigue desde la fase a la que llegaste.	ui/DuiltUI.js
 What you were carrying is here	O que levavas está aqui	Lo que llevabas está aquí	game/GameGod.js
 The chest stands beside the way out.	O baú está ao lado da saída.	El cofre está junto a la salida.	game/GameGod.js
+You fell at the fort.	Caíste no forte.	Caíste en el fuerte.	Game.js
+in your fort	no teu forte	en tu fuerte	Game.js
+Train soldiers, walk to the fort marked on your map and sound your war horn. They come with a ram.	Treina soldados, vai ao forte marcado no mapa e toca o corno de guerra. Eles vêm com um aríete.	Entrena soldados, ve al fuerte marcado en tu mapa y toca el cuerno de guerra. Vienen con un ariete.	config/achievements.js
+Each fort holds three, behind a fence beside the gate. Sound your war horn there and take the fort, or slip in alone and tap them.	Cada forte tem três, atrás de uma cerca junto ao portão. Toca lá o corno de guerra e toma o forte, ou entra às escondidas e toca neles.	Cada fuerte tiene tres, tras una valla junto a la puerta. Toca allí el cuerno de guerra y toma el fuerte, o cuélate a solas y tócalos.	config/achievements.js
+Past your border stand the Stone forts, and cities with treasure of their own. Sound your war horn at a fort and your soldiers come.	Para lá da tua fronteira ficam os fortes da Pedra, e cidades com tesouros. Toca o corno de guerra junto a um forte e os teus soldados vêm.	Más allá de tu frontera están los fuertes de la Piedra, y ciudades con tesoros. Toca el cuerno de guerra junto a un fuerte y vendrán tus soldados.	config/ages.js
+The Stone Kingdom took people and treasure from the cities past your border. Free them from its forts, with your soldiers or alone, and take home what was stolen.	O Reino da Pedra levou pessoas e tesouros das cidades para lá da tua fronteira. Liberta-as dos fortes, com os teus soldados ou a solo, e devolve o que foi roubado.	El Reino de la Piedra se llevó gente y tesoros de las ciudades más allá de tu frontera. Libéralos de sus fuertes, con tus soldados o a solas, y devuelve lo robado.	config/ages.js
+Take 2 Stone forts with your soldiers	Toma 2 fortes da Pedra com os teus soldados	Toma 2 fuertes de la Piedra con tus soldados	config/ages.js
+Free the captives of 2 Stone forts	Liberta os prisioneiros de 2 fortes da Pedra	Libera a los cautivos de 2 fuertes de la Piedra	config/ages.js
+Fort Banner	Estandarte do Forte	Estandarte del Fuerte	config/blocks.js
+Given when a Stone fort falls to you	Recebes quando tomas um forte da Pedra	Se recibe al tomar un fuerte de la Piedra	config/items.js
+Made at the bench — Break with it in hand calls the Stone Kingdom's next round now, and rounds past the tenth once the war is won. At a Stone fort it brings your soldiers	Faz-se na bancada. Partir com ele na mão chama já a próxima ronda do Reino da Pedra, e rondas depois da décima com a guerra ganha. Junto a um forte da Pedra traz os teus soldados	Se hace en el banco. Romper con él en la mano llama ya a la próxima ronda del Reino de la Piedra, y rondas tras la décima con la guerra ganada. Junto a un fuerte de la Piedra trae a tus soldados	config/items.js
+Captain Brann	Capitão Brann	Capitán Brann	config/siege.js
+Captain Odra	Capitã Odra	Capitana Odra	config/siege.js
+Captain Keld	Capitão Keld	Capitán Keld	config/siege.js
+Captain Maro	Capitão Maro	Capitán Maro	config/siege.js
+Captain Vesk	Capitão Vesk	Capitán Vesk	config/siege.js
+Captain Ilka	Capitã Ilka	Capitana Ilka	config/siege.js
+the fort's captain	o capitão do forte	el capitán del fuerte	config/wanderers.js
+the captain of a Stone fort	o capitão de um forte da Pedra	el capitán de un fuerte de la Piedra	config/wanderers.js
+the captain of the fort — his shield stops light blows, hold one to break it	o capitão do forte: o escudo dele para golpes leves, segura um golpe para o partir	el capitán del fuerte: su escudo para golpes ligeros, mantén uno para romperlo	config/wanderers.js
+one of your watch	um dos teus guardas	uno de tus guardias	config/wanderers.js
+one of your watch — the fort is yours	um dos teus guardas: o forte é teu	uno de tus guardias: el fuerte es tuyo	config/wanderers.js
+Walk with the ram. The more hands, the faster it rolls	Anda com o aríete. Quantas mais mãos, mais depressa rola	Camina con el ariete. Cuantas más manos, más rápido rueda	game/GameSiege.js
+Nobody is at the ram. Go and push it	Ninguém está no aríete. Vai empurrá-lo	No hay nadie en el ariete. Ve a empujarlo	game/GameSiege.js
+Archers on the towers. Shoot them down	Arqueiros nas torres. Abate-os com o arco	Arqueros en las torres. Derríbalos con el arco	game/GameSiege.js
+The ram is at the gate. Hit the gate too	O aríete está no portão. Bate tu também	El ariete está en la puerta. Golpéala tú también	game/GameSiege.js
+Into the yard, with your men	Entra no pátio, com os teus homens	Entra en el patio, con tus hombres	game/GameSiege.js
+His shield stops light blows. Hold a blow to break it	O escudo dele para golpes leves. Segura um golpe para o partir	Su escudo para golpes ligeros. Mantén un golpe para romperlo	game/GameSiege.js
+The captain is down. Finish the rest	O capitão caiu. Acaba com o resto	El capitán ha caído. Acaba con el resto	game/GameSiege.js
+Only the owner of this world can call the soldiers	Só o dono deste mundo pode chamar os soldados	Solo el dueño de este mundo puede llamar a los soldados	game/GameSiege.js
+Your soldiers are needed at home. A round of the war is on.	Os teus soldados fazem falta em casa. Há uma ronda da guerra a decorrer.	Tus soldados hacen falta en casa. Hay una ronda de la guerra en marcha.	game/GameSiege.js
+You are inside the walls	Estás dentro das muralhas	Estás dentro de las murallas	game/GameSiege.js
+Step out of the fort first. Your men come from the south, where the gate is.	Sai primeiro do forte. Os teus homens vêm do sul, do lado do portão.	Sal primero del fuerte. Tus hombres vienen del sur, donde está la puerta.	game/GameSiege.js
+Nobody answers	Ninguém responde	Nadie responde	game/GameSiege.js
+You have no soldiers to call	Não tens soldados para chamar	No tienes soldados que llamar	game/GameSiege.js
+Train some at a barracks. They come here when you sound the horn.	Treina alguns num quartel. Eles vêm aqui quando tocares o corno.	Entrena algunos en un cuartel. Vendrán aquí cuando toques el cuerno.	game/GameSiege.js
+This captain stopped obeying the Stone King. He wants the fort back.	Este capitão deixou de obedecer ao Rei da Pedra. Ele quer o forte de volta.	Este capitán dejó de obedecer al Rey de la Piedra. Él quiere el fuerte de vuelta.	game/GameSiege.js
+This captain never accepted the peace.	Este capitão nunca aceitou a paz.	Este capitán nunca aceptó la paz.	game/GameSiege.js
+Lay siege to this fort?	Cercar este forte?	¿Asediar este fuerte?	game/GameSiege.js
+With you: {0}, and a ram.	Contigo: {0}, e um aríete.	Contigo: {0}, y un ariete.	game/GameSiege.js
+Inside: {0} guards, {1} archers and {2}.	Lá dentro: {0} guardas, {1} arqueiros e {2}.	Dentro: {0} guardias, {1} arqueros y {2}.	game/GameSiege.js
+A soldier who falls here is gone for good. Go too far away and the siege is over.	Um soldado que caia aqui não volta. Se te afastares demais, o cerco acaba.	Un soldado que caiga aquí no vuelve. Si te alejas demasiado, el asedio termina.	game/GameSiege.js
+Your soldiers are here	Os teus soldados chegaram	Tus soldados han llegado	game/GameSiege.js
+{0} of them and a ram, to the {1}. The gate is shut.	São {0} e um aríete, a {1}. O portão está fechado.	Son {0} y un ariete, al {1}. La puerta está cerrada.	game/GameSiege.js
+The gate is down	O portão caiu	La puerta ha caído	game/GameSiege.js
+{0} of them wait in the yard.	{0} deles esperam no pátio.	{0} de ellos esperan en el patio.	game/GameSiege.js
+They have seen you	Viram-te	Te han visto	game/GameSiege.js
+The garrison is coming at you. Your men are still outside.	A guarnição vem contra ti. Os teus homens ainda estão lá fora.	La guarnición viene a por ti. Tus hombres siguen fuera.	game/GameSiege.js
+{0} comes out of the keep	{0} sai da torre	{0} sale de la torre	game/GameSiege.js
+His shield stops light blows. Hold a blow to break it, or let your men get behind him.	O escudo dele para golpes leves. Segura um golpe para o partir, ou deixa os teus homens apanhá-lo por trás.	Su escudo para golpes ligeros. Mantén un golpe para romperlo, o deja que tus hombres lo rodeen.	game/GameSiege.js
+{0} calls for help	{0} pede ajuda	{0} pide ayuda	game/GameSiege.js
+3 more guards come out of the keep.	Mais 3 guardas saem da torre.	Salen 3 guardias más de la torre.	game/GameSiege.js
+The fort is yours	O forte é teu	El fuerte es tuyo	game/GameSiege.js
+The pad in its yard is joined to the one that was waiting.	A placa do pátio ficou ligada à que estava à espera.	La placa del patio queda unida a la que esperaba.	game/GameSiege.js
+A teleport pad lies in its yard. Put the one in your bag down at home and they join.	Há uma placa de teletransporte no pátio. Põe em casa a que tens no saco e ficam ligadas.	Hay una placa de teletransporte en el patio. Pon en casa la que llevas en la bolsa y se unen.	game/GameSiege.js
+{0} of your soldiers fell.	{0} dos teus soldados caíram.	Cayeron {0} de tus soldados.	game/GameSiege.js
+All your soldiers go home.	Todos os teus soldados voltam para casa.	Todos tus soldados vuelven a casa.	game/GameSiege.js
+The siege is over	O cerco acabou	El asedio ha terminado	game/GameSiege.js
+{0} of your soldiers go home.	{0} dos teus soldados voltam para casa.	{0} de tus soldados vuelven a casa.	game/GameSiege.js
+A Stone fort	Um forte da Pedra	Un fuerte de la Piedra	game/GameSiege.js
+Sound your war horn here and your soldiers come with a ram.	Toca aqui o corno de guerra e os teus soldados vêm com um aríete.	Toca aquí el cuerno de guerra y tus soldados vendrán con un ariete.	game/GameSiege.js
+Make a war horn and sound it here: your soldiers come with a ram.	Faz um corno de guerra e toca-o aqui: os teus soldados vêm com um aríete.	Haz un cuerno de guerra y tócalo aquí: tus soldados vendrán con un ariete.	game/GameSiege.js
+You left your men at the fort.	Deixaste os teus homens no forte.	Dejaste a tus hombres en el fuerte.	game/GameSiege.js
+The gate of the fort	O portão do forte	La puerta del fuerte	game/GameSiege.js
+The garrison: {0} left	A guarnição: restam {0}	La guarnición: quedan {0}	game/GameSiege.js
+{0} left	Restam {0}	Quedan {0}	game/GameSiege.js
+{0} · {1} of {2} men	{0} · {1} de {2} homens	{0} · {1} de {2} hombres	game/GameSiege.js
+Stone fort	Forte da Pedra	Fuerte de la Piedra	game/GameSiege.js
+The next Stone fort	O próximo forte da Pedra	El próximo fuerte de la Piedra	game/GameSiege.js
+A Stone fort to take	Um forte da Pedra para tomar	Un fuerte de la Piedra que tomar	game/GameSiege.js
+To the {0}, on your map. {1}	A {0}, no teu mapa. {1}	Al {0}, en tu mapa. {1}	game/GameSiege.js
+Its captain has heard of you, and has more men.	O capitão já ouviu falar de ti, e tem mais homens.	Su capitán ha oído hablar de ti, y tiene más hombres.	game/GameSiege.js
+Sound a war horn there and your soldiers come with a ram.	Toca lá um corno de guerra e os teus soldados vêm com um aríete.	Toca allí un cuerno de guerra y tus soldados vendrán con un ariete.	game/GameSiege.js
+“All quiet. We are still gathering.” ({0})	"Tudo calmo. Ainda estamos a juntar coisas." ({0})	«Todo tranquilo. Aún estamos reuniendo cosas». ({0})	game/GameSiege.js
+Something in an hour or less	Algo dentro de uma hora ou menos	Algo en una hora o menos	game/GameSiege.js
+Something in about two hours	Algo daqui a cerca de duas horas	Algo en unas dos horas	game/GameSiege.js
+“This is what came up the road since you were here.” ({0})	"Isto foi o que chegou pela estrada desde que cá estiveste." ({0})	«Esto es lo que llegó por el camino desde que estuviste aquí». ({0})	game/GameSiege.js
+The fort's captain beat you	O capitão do forte venceu-te	El capitán del fuerte te venció	game/GameWar.js
+{0} has fallen	{0} caiu	{0} ha caído	game/GameWar.js
+Gone from the barracks too.	Também saiu do quartel.	Tampoco está ya en el cuartel.	game/GameWar.js
+a tower archer	um arqueiro da torre	un arquero de la torre	world/Siege.js

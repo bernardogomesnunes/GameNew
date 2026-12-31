@@ -1021,5 +1021,27 @@
   "kb": 39.5,
   "name": "Caravan guard",
   "group": "people"
+ },
+ "fort_captain": {
+  "cubes": 68,
+  "triangles": 706,
+  "atlas": [
+   256,
+   128
+  ],
+  "kb": 42.8,
+  "name": "Fort captain",
+  "group": "people"
+ },
+ "fort_watch": {
+  "cubes": 57,
+  "triangles": 594,
+  "atlas": [
+   256,
+   128
+  ],
+  "kb": 37.5,
+  "name": "Fort watch",
+  "group": "people"
  }
 }

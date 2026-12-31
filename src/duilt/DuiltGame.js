@@ -3957,7 +3957,7 @@ export class DuiltGame {
     this.fair.loadJSON(data.fair); // AGE-6
     this.board.loadJSON(data.board); // AGE-8
     this.practice.loadJSON(data.practice); // AGE-9
-    this.forts.loadJSON(data.forts, this.age >= 11 && ['tribe', 'outpost'].some((k) => this.raidedKinds().has(k))); // END-2
+    this.forts.loadJSON(data.forts, this.age >= 11 && (this.skyPath.enough || ['tribe', 'outpost'].some((k) => this.raidedKinds().has(k)))); // END-2
     this.counters.loadJSON(data.counters);
     this.crucibles.loadJSON(data.crucibles);
     this.kilnOvens.loadJSON(data.kilnOvens);

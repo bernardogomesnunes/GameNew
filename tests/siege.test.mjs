@@ -106,7 +106,8 @@ const fighter = () => { let cool = 0; return (you, siege, w, dt) => {
   const f = field({ units: Array(4).fill('warrior'), held: 4 });
   f.run(120);
   ok('four warriors alone do not take the fifth fort', f.siege.stage !== 'won' && f.siege.alive === 0);
-  ok('and with nobody at it the ram stands', !f.siege.hands);
+  const left = f.siege.left; f.run(15);
+  ok('and with nobody at it the ram stands', f.siege.left === left && f.siege.ram.z > f.fort.z + FORT.wall);
 }
 { // Over the wall.
   const f = field({ units: mixed });

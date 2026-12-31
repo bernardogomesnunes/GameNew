@@ -74,21 +74,26 @@ const fort = { kind: 'outpost', x: 700, z: -40 };
   const { g } = mk(11);
   const goal = (id) => g.ageGoals().find((x) => x.id === id);
   ok('Age 11 reads as a rescue on the Sky path', ageName(11, 'white') === 'Rescue' && ageName(11, 'black') === 'Conquest' && /Free them/.test(ageIntro(11, 'white')) && !/Free them/.test(ageIntro(11, 'black')));
-  ok('  its goals too', /Free three captives/.test(goal('second_people').label) && /heirloom home/.test(goal('city_treasure').label) && goal('second_people').progress === '0/3');
+  ok('  its goals too', /Free the captives of 2 Stone forts/.test(goal('second_people').label) && /heirloom home/.test(goal('city_treasure').label) && goal('second_people').progress === '0/2');
   ok('  and on their cards', achievementsForAge(11).filter((a) => a.nameFor(g) !== a.nameFor({ ring: 'black' })).length === 2
     && achievementsForAge(11).filter((a) => a.descriptionFor(g) !== a.descriptionFor({ ring: 'black' })).length === 2);
   ok('  the Stone path still raids', ageOf(11).goals.every((x) => goalLabel(x, 'black') === x.label));
-  ok('a fort is due on the map', g.fortDue());
+  ok('in Age 11 the next fort is marked by the sieges, not by the war', !g.fortDue());
   ok('freed once each', g.skyPath.free(fort, 0) && !g.skyPath.free(fort, 0) && g.skyPath.free(fort, 1));
   ok('two are not enough', !goal('second_people').done && !g.skyPath.carrying && g.returnHeirloom() === null);
   g.skyPath.free(fort, 2);
-  ok('three are, and they send an heirloom', goal('second_people').done && g.skyPath.carrying === 1 && !goal('city_treasure').done && !g.fortDue());
+  ok('three are one fort, and they send an heirloom', goal('second_people').progress === '1/2' && !goal('second_people').done && g.skyPath.carrying === 1 && !goal('city_treasure').done && !g.fortDue());
   const got = g.returnHeirloom();
   ok('home again: paid once', JSON.stringify(got) === JSON.stringify(HEIRLOOM_REWARD) && goal('city_treasure').done && g.returnHeirloom() === null);
+  for (const i of [0, 1, 2]) g.skyPath.free({ ...fort, x: fort.x + 900 }, i);
+  ok('three more at the next fort finish the goal', goal('second_people').done && g.skyPath.carrying === 1);
   const b = again(g);
-  ok('saved', b.skyPath.freed.size === 3 && b.skyPath.returned === 1 && b.skyPath.isFree(fort, 2));
+  ok('saved', b.skyPath.freed.size === 6 && b.skyPath.returned === 1 && b.skyPath.isFree(fort, 2));
   const raider = mk(11).g; raider.raid({ kind: 'city', x: 1, z: 2 }); raider.raid({ kind: 'tribe', x: 3, z: 4 });
-  ok('a world that raided before keeps its goals', raider.ageGoals().slice(0, 2).every((x) => x.done) && !raider.fortDue());
+  const older = (w) => { const j = JSON.parse(JSON.stringify(w.toJSON())); delete j.forts; const n = mk(11).g; n.loadJSON(j); return n; };
+  const freer = mk(11).g; for (const i of [0, 1, 2]) freer.skyPath.free(fort, i);
+  ok('a save from before the sieges with a fort\'s captives free has the goal', older(freer).ageGoals().find((x) => x.id === 'second_people').done);
+  ok('a world that raided before keeps its goals', older(raider).ageGoals().slice(0, 2).every((x) => x.done) && !raider.fortDue());
   ok('the Stone path is never sent to a fort', !mk(11, 'black').g.fortDue());
 }
 
