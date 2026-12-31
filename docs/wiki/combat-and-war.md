@@ -117,6 +117,36 @@ The war can end without the ten rounds, on the Sky path.
 
 Peace counts as winning: it meets the Age 10 goal, opens the god's cube, and brings the Sky King's gifts and visit. No more rounds come, and a War Horn calls nobody.
 
+## Sieges
+
+From Age 11 you can take a Stone Kingdom fort with your own soldiers. The nearest fort is marked on your map.
+
+1. Train soldiers at a barracks. The 12 strongest come, with at most 5 archers and 2 catapult crews.
+2. Stand within 70 blocks of the fort, outside its walls, and press Break with a war horn in hand.
+3. Your soldiers arrive on the south side with a ram. They fell the trees on the road.
+4. Walk with the ram. Every pair of hands makes it roll faster.
+5. Hit the gate while the ram beats on it. Shoot the archers on the towers.
+6. Fight the garrison in the yard. The captain comes out when 3 of them are left.
+7. The captain's shield stops light blows. Hold a blow to break it. He calls 3 more guards, twice.
+
+| Forts you hold | Guards | Tower archers | Captain's health |
+|---|---|---|---|
+| 0 | 9 | 2 | 170 |
+| 1 | 12 | 3 | 220 |
+| 2 | 15 | 4 | 270 |
+| 3 | 18 | 4 | 320 |
+| 4 or more | 21 | 4 | 370 |
+
+A soldier who falls is gone for good. The siege ends if you go more than 110 blocks away, or if you fall.
+
+A fort you take stays yours. It gives:
+
+- the captain's chest: 60 coins and 20 more for each fort you hold already, 5 gold, 6 iron ingots and a Fort Banner
+- a teleport pad in the yard, and one for your bag if no pad was waiting for a partner
+- its three captives, free
+- a watch of four. Talk to one every 2 hours or so for iron, arrows, gold or coins
+- a place to wake when you fall within 260 blocks of it, if home is further
+
 ## The god's cube
 
 After the war is over (Sky path) or the Sky Kingdom has fallen (Stone path), you can step through from your Sanctuary to fight the god you did not choose, or steal his stash. Full details are in [Lore and story](lore.md#the-gods-cube-the-last-fight).

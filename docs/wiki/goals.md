@@ -158,18 +158,18 @@ On the Stone path this age reads: *The wall is down. The Stone King calls you hi
 
 ### Age 11: Conquest
 
-*Past your border are peoples with treasure of their own: cities, tree tribes, the Kingdom's forts. Take what you can carry.*
+*Past your border stand the Stone forts, and cities with treasure of their own. Sound your war horn at a fort and your soldiers come.*
 
-On the Sky path the age is called **Rescue**: *The Stone Kingdom took people and treasure from the cities past your border. Free them from its forts, and take home what was stolen.*
+On the Sky path the age is called **Rescue**: *The Stone Kingdom took people and treasure from the cities past your border. Free them from its forts, with your soldiers or alone, and take home what was stolen.*
 
 Land: **448 by 448 blocks** (open: the border no longer stops you walking).
 
 | Goal | How |
 |---|---|
-| Raid a tree tribe or a Stone Kingdom fort | Take from a tree tribe's hut or a fort's armoury. |
-| Sky path: free three captives | Each fort holds three behind a fence beside the gate. Tap them. The guards come for you. |
+| Take 2 Stone forts with your soldiers | Train soldiers, walk to the fort marked on your map and sound your war horn. See [Combat and war](combat-and-war.md#sieges). |
+| Sky path: free the captives of 2 Stone forts | Each fort holds three behind a fence beside the gate. Take the fort, or slip in alone and tap them. |
 | Take a city's treasure | Take anything from a chest in a living city's houses (the guards come for you) or an abandoned city's (nobody's left to mind). |
-| Sky path: take a stolen heirloom home | The third captive gives you a silver cup and marks their city on your map. Talk to anyone in its streets: 60 coins and 4 gold. |
+| Sky path: take a stolen heirloom home | The third captive of a fort gives you a silver cup and marks their city on your map. Talk to anyone in its streets: 60 coins and 4 gold. |
 | Wear a piece of diamond armour | Diamond ore is deep, below y 32. Diamond armour is made from Age 10. |
 | Fill half the collection book | Goals → Book. Every item you've ever held counts. |
 

@@ -31,6 +31,7 @@
  *           on the Sky side, where a goal is met another way
  */
 
+import { FORTS_WANTED } from './siege.js';
 import { STRUCTURES_BY_ID } from './structures.js';
 import { CAPTIVES_WANTED } from '../duilt/SkyPath.js';
 
@@ -55,6 +56,9 @@ const foundKind = (kind) => (d) => !!d.foundPlaces?.().some((p) => p.kind === ki
  * stories of backlog batch 4 (docs/history/backlog-batch-4.md) will take their
  * places as they land.
  */
+/** Forts taken, or on the Sky side forts whose three captives are free, whichever is more. */
+const fortsDone = (d) => Math.max(d.forts?.count ?? 0, d.ring === 'black' ? 0 : Math.floor((d.skyPath?.freed.size ?? 0) / CAPTIVES_WANTED));
+
 export const AGES = [
   {
     age: 1,
@@ -196,14 +200,15 @@ export const AGES = [
     skyName: 'Rescue',
     size: 448,
     open: true,
-    intro: 'Past your border are peoples with treasure of their own: cities, tree tribes, the Kingdom\'s forts. Take what you can carry.',
+    intro: 'Past your border stand the Stone forts, and cities with treasure of their own. Sound your war horn at a fort and your soldiers come.',
     // Owner, 26 December (LAUNCH-30): the Sky side rescues where the Stone side raids.
-    introSky: 'The Stone Kingdom took people and treasure from the cities past your border. Free them from its forts, and take home what was stolen.',
+    introSky: 'The Stone Kingdom took people and treasure from the cities past your border. Free them from its forts, with your soldiers or alone, and take home what was stolen.',
     goals: [
       {
-        id: 'second_people', label: 'Raid a tree tribe or a Stone Kingdom fort', sky: 'Free three captives from a Stone Kingdom fort',
-        test: (d) => ['tribe', 'outpost'].some((k) => d.raidedKinds?.().has(k)) || (d.skyPath?.freed.size ?? 0) >= CAPTIVES_WANTED,
-        progress: (d) => (d.ring === 'white' ? `${Math.min(d.skyPath?.freed.size ?? 0, CAPTIVES_WANTED)}/${CAPTIVES_WANTED}` : null),
+        // END-2: a fort is taken with your own soldiers (config/siege.js); that frees its captives too.
+        id: 'second_people', label: 'Take 2 Stone forts with your soldiers', sky: 'Free the captives of 2 Stone forts',
+        test: (d) => fortsDone(d) >= FORTS_WANTED || !!d.forts?.before,
+        progress: (d) => (d.forts?.before ? null : `${Math.min(fortsDone(d), FORTS_WANTED)}/${FORTS_WANTED}`),
       },
       {
         id: 'city_treasure', label: 'Take a city\'s treasure', sky: 'Take a stolen heirloom home to a city',

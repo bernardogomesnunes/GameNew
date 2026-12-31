@@ -24,6 +24,7 @@ export const OUTFITS = {
   king: { hat: 'crown', hatColour: 0xb08a3a, cape: 0x6b1f24, beard: 0x2a2228, gear: 'sword' },
   warlord: { hat: 'helm', visor: true, plume: 0x9a2c2c, cape: 0x1d1a22, gear: 'sword' },
   warrior: { hat: 'helm', visor: true, gear: 'sword' },
+  fort_captain: { hat: 'helm', visor: true, plume: 0x9a2c2c, cape: 0x7a2028, gear: 'sword', shield: true }, // END-2
   // The Sky Kingdom: white and gold, with plumes.
   sky_guard: { hat: 'helm', plume: 0xfafafa, gear: 'spear' },
   royal_guard: { hat: 'helm', plume: 0xc0392b, gear: 'spear', gearColour: 0xe8c04f },
@@ -65,6 +66,7 @@ export const OUTFITS = {
   goblin_guard: { hat: 'helm', hatColour: 0x83888c, ears: true, nose: true, gear: 'spear', shield: true },
   goblin_chief: { hat: 'cap', hatColour: 0x5a4030, ears: true, nose: true, cape: 0x4b2f4a, gear: 'staff' },
   // Yours.
+  fort_watch: { hat: 'helm', gear: 'spear', shield: true }, // END-2: in a fort you took
   soldier: { hat: 'helm', gear: 'sword' },
   archer: { hat: 'hood', gear: 'bow' },
   // What a barracks trains (config/soldiers.js).

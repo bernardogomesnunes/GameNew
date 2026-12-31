@@ -126,7 +126,7 @@ const struck = (type, power = 1) => {
   w.hit(ram, 1, 60.5, 59.5);
   ok('a siege engine is not knocked anywhere', !ram.kx && !ram.kz);
   ok('your soldiers, warriors and villagers are knocked back by the raider that hits them',
-    /soldierHit\(p, soldier, hits\) \{[\s\S]{0,200}knock\(soldier, p\.x, p\.z, 1, 1, /.test(game));
+    /soldierHit\(p, soldier, hits, all = true\) \{[\s\S]{0,200}knock\(soldier, p\.x, p\.z, 1, 1, /.test(game));
   ok('and you by any blow, not only a heavy one', /this\.player\.nudge\(this\.player\.position\.x - p\.x, this\.player\.position\.z - p\.z\)/.test(game)
     && /this\.player\.nudge\(this\.player\.position\.x - m\.x/.test(game));
   // A soldier: knocked, carried, landed.

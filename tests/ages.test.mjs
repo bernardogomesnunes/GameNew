@@ -162,7 +162,7 @@ function satisfy(g, goal, give) {
     armoured: () => { for (const k of ['head', 'body', 'legs', 'feet']) g.worn[k] = { id: `armour_leather_${k}`, wear: 0 }; },
     // Ages 11 and 12 (Conquest, The God).
     city_treasure: () => g.raided.add('city@1,1'),
-    second_people: () => g.raided.add('tribe@2,2'),
+    second_people: () => { g.forts.take({ x: 2, z: 2, y: 9 }, 0); g.forts.take({ x: 900, z: 2, y: 9 }, 0); },
     gem_armour: () => { g.worn.body = { id: 'armour_diamond_body', wear: 0 }; },
     book_half: () => g.collection.note(BOOK.slice(0, Math.ceil(BOOK.length / 2)).map((i) => i.id)),
     cube_open: () => { g.cube.entered = true; },

@@ -51,7 +51,7 @@ export function drawWorldMap(canvas, gen, x, z, yaw, { radius = MAP_ZOOMS[1], st
     if (Math.abs(p.x - x) >= radius || Math.abs(p.z - z) >= radius) continue;
     const [px, py] = worldToCanvas(p.x, p.z, x, z, radius, width, height);
     if (p.rocks) drawRocks(ctx, p, x, z, radius, width, height);
-    ctx.fillStyle = PLACE_COLOURS[p.kind] ?? '#ffffff';
+    ctx.fillStyle = p.mine ? '#3f86c0' : PLACE_COLOURS[p.kind] ?? '#ffffff'; // END-2: a fort of yours in your banner's blue
     ctx.strokeStyle = p.raided ? '#ffd66e' : 'rgba(0, 0, 0, 0.75)';
     ctx.lineWidth = p.raided ? 3 : 2;
     ctx.beginPath();

@@ -1174,6 +1174,8 @@ export const HEAD = 847;
 WANTED.forEach((w, i) => quad(HEAD + i * 4, { name: `${w.name}, mounted`, glyph: 'horn', color: 0x8a6440, shape: headOf(w.id), material: 'wood', panel: true, unlock: null }));
 quad(871, { name: 'Dartboard', glyph: 'horn', color: 0xb8402f, shape: 'dartboard', material: 'wood', panel: true, unlock: null });
 quad(875, { name: 'Straw Captain', glyph: 'helm', color: 0xe2c777, shape: 'straw_captain', material: 'plant', unlock: null }); // AGE-9, 875 to 878
+export const FORT_BANNER = 879; // END-2: yours, over a fort you took. 879 to 882
+quad(FORT_BANNER, { name: 'Fort Banner', glyph: 'banner', color: 0x3f86c0, shape: 'banner_fort', material: 'plant', unlock: null });
 quad(CURL, { name: 'Curled Trim', glyph: 'planks', color: 0xa0784e, shape: 'curl', material: 'wood', facesYou: true, unlock: null });
 
 // The compost bin is a small crafting station for turning spare leaves and

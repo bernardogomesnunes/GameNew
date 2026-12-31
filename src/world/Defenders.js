@@ -145,6 +145,8 @@ export class Defenders {
     this.research = {};
     // PLAY-12: companies on the march (see march()).
     this.marches = [];
+    // END-2: those with you at a fort (world/Siege.js). They are on their barracks's roster all along.
+    this.sent = [];
     // VIL-1: set each frame by the game: night, and nothing fighting.
     this.dark = false;
     this.regions = new Map(); // barracks id -> region, from sync
@@ -177,7 +179,7 @@ export class Defenders {
 
   /** Everyone of yours, to draw. */
   get people() {
-    return [...this.soldiers, ...this.archers];
+    return this.sent.length ? [...this.soldiers, ...this.archers, ...this.sent] : [...this.soldiers, ...this.archers];
   }
 
   /** How many soldiers your barracks have trained between them — who live in the town. */
@@ -206,7 +208,7 @@ export class Defenders {
 
   /** The catapults your crews have set up, to draw: { x, y, z, facing, swing }. */
   get engines() {
-    return this.soldiers.filter((s) => s.engine).map((s) => s.engine);
+    return [...this.soldiers, ...this.sent].filter((s) => s.engine).map((s) => s.engine);
   }
 
   /** What a barracks has: { roster, queue, since } — trained, waiting, and since when. */
@@ -485,17 +487,23 @@ export class Defenders {
         if (!s.bunk.asleep) settle(this.world, s, dt);
         continue;
       }
-      const u = this.stats(s.unit);
-      if (u?.ranged) this.bowman(s, u, dt, enemies);
-      else if (u?.siege) this.crew(s, u, dt, enemies, on);
-      else this.soldier(s, dt, enemies, on);
-      settle(this.world, s, dt);
+      this.act(s, dt, enemies, on);
     }
     this.soldiers = this.soldiers.filter((s) => s.hp > 0);
+    for (const s of this.sent) if (s.hp > 0) this.act(s, dt, enemies, on);
+    if (this.sent.some((s) => !(s.hp > 0))) this.sent = this.sent.filter((s) => s.hp > 0);
     for (const a of this.archers) this.archer(a, dt, enemies);
     this.flyArrows(dt, on);
   }
 
+  /** One of them awake, for a frame: as what they were trained for. */
+  act(s, dt, enemies, on) {
+    const u = this.stats(s.unit);
+    if (u?.ranged) this.bowman(s, u, dt, enemies);
+    else if (u?.siege) this.crew(s, u, dt, enemies, on);
+    else this.soldier(s, dt, enemies, on);
+    settle(this.world, s, dt);
+  }
 
   /**
    * VIL-1: a soldier's night. They walk to a bunk (a bed in their barracks,
@@ -568,7 +576,7 @@ export class Defenders {
     const m = u?.melee ?? SOLDIER, speed = u?.speed ?? SOLDIER.speed;
     s.cooldown = Math.max(0, s.cooldown - dt);
     s.hurt = Math.max(0, s.hurt - dt);
-    const target = this.nearestTo(s.patrol ? s : s.post, enemies, SOLDIER.range);
+    const target = this.nearestTo(s.patrol ? s : s.post, enemies, SOLDIER.range, false);
     s.target = target ? { x: target.x, z: target.z } : null;
     s.foe = target;
     const away = s.patrol ? 0 : Math.hypot(s.x - s.post.x, s.z - s.post.z);
@@ -660,11 +668,11 @@ export class Defenders {
     return true;
   }
 
-  /** The enemy nearest `at`, within `range` of it, or null. */
-  nearestTo(at, enemies, range) {
+  /** The enemy nearest `at`, within `range` of it, or null. A sword (`high` false) leaves those up on a tower alone. */
+  nearestTo(at, enemies, range, high = true) {
     let target = null, best = range;
     for (const e of enemies) {
-      if (e.dead) continue;
+      if (e.dead || (e.aloft && !high)) continue;
       const d = Math.hypot(e.x - at.x, e.z - at.z);
       if (d < best) { best = d; target = e; }
     }
@@ -751,6 +759,7 @@ export class Defenders {
 
   /** One step for a soldier, round what's in the way rather than through it. */
   step(s, tx, tz, dt, speed) {
+    if (s.way) { const to = s.way(s, tx, tz); tx = to.x; tz = to.z; } // END-2: round a fort's walls
     stepAround(this.world, s, tx, tz, dt, speed);
   }
 
@@ -792,6 +801,11 @@ export class Defenders {
     s.hp -= damage;
     s.hurt = 0.3;
     if (s.hp > 0) return false;
+    // END-2: one with you at a fort is off the roster, and off the parade ground at home.
+    if (s.sent) {
+      const home = this.soldiers.filter((o) => o.post.of === s.post.of && o.unit === s.unit).at(-1);
+      if (home) { this.hurt(home, Infinity); this.soldiers = this.soldiers.filter((o) => o !== home); return true; }
+    }
     const t = this.trained[s.post.of];
     if (t) {
       const i = t.roster[s.slot] === s.unit ? s.slot : t.roster.indexOf(s.unit);
@@ -894,6 +908,7 @@ export class Defenders {
     this.marches = this.marches.slice(0, 1);
     this.repost = new Set();
     this.soldiers = [];
+    this.sent = [];
     this.archers = [];
   }
 }

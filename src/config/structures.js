@@ -49,7 +49,7 @@ export function forestYield(produces, wood) {
   const swap = FOREST_WOODS[wood]?.swap ?? {};
   return Object.fromEntries(Object.entries(produces).map(([id, n]) => [swap[id] ?? id, n]));
 }
-const BANNERS = [182, 183, 184, 185, 186, 187, 188, 189];
+const BANNERS = [182, 183, 184, 185, 186, 187, 188, 189, 879, 880, 881, 882];
 // The Sanctuaries' (Phase 7d).
 const WHITE_STONE = [MARBLE, 158, 159, 166];
 const BLACK_STONE = [14, 156, 157, 167];

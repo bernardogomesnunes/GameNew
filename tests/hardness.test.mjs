@@ -61,7 +61,7 @@ const game = readFileSync(new URL('../src/Game.js', import.meta.url), 'utf8') + 
 ok('breakDelayFor reads the tool actually selected against what the block is made of',
   /breakDelayFor\(blockId\) \{\s*const material = materialOf\(blockId\);[\s\S]{0,250}toolEffectiveness\(this\.selectedItemId, material\)/.test(game));
 ok('an impossible pairing never costs time — it just refuses', /if \(tier === 'impossible'\) return \{ ms: 0, blocked: true, tier \};/.test(game));
-ok('this only applies in Duilt — Creative keeps breaking instantly', /breakBlock\(\) \{[\s\S]{0,330}if \(this\.duilt\) \{/.test(game));
+ok('this only applies in Duilt — Creative keeps breaking instantly', /breakBlock\(\) \{[\s\S]{0,370}if \(this\.duilt\) \{/.test(game));
 ok('digging progress is tracked by the block, not the click, so taps and holds both count',
   /isNewTarget = !this\.digTarget \|\| this\.digTarget\.key !== key/.test(game));
 ok('a blocked attempt says why, once per new target rather than spamming while held',
