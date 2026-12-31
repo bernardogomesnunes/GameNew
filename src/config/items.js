@@ -489,8 +489,8 @@ export const ITEMS = [
   { id: 'goblin_ledger', name: 'Lost Ledger', kind: 'refined', stackTo: STACK_TOOL, color: 0x7a4a34, glyph: 'ledger', noBook: true,
     madeBy: 'In the last chest of the old mine nearest your land, down in the great caves. A goblin family\'s name is on the cover, with 212 years of sums inside' },
   { id: 'lichen_stone', name: 'Lichen Stone', kind: 'raw', stackTo: STACK_BULK, color: 0x6fd6bf, glyph: 'moss', block: 668, madeBy: 'Mined from the walls of the deep caves, where the lichen glows' },
-  { id: 'sunstone', name: 'Sunstone', kind: 'raw', stackTo: STACK_GOODS, color: 0xffd76a, glyph: 'crystal', block: 191, madeBy: 'Very rare — deep in the caves, in a chest, or brought up by a mine at its fifth level. For the Sky Ring' },
-  { id: 'nightstone', name: 'Nightstone', kind: 'raw', stackTo: STACK_GOODS, color: 0x5a4a7a, glyph: 'crystal', block: 192, madeBy: 'Very rare — deep in the caves, in a chest, or brought up by a mine at its fifth level. For the Stone Ring' },
+  { id: 'sunstone', name: 'Sunstone', kind: 'raw', stackTo: STACK_GOODS, color: 0xffd76a, glyph: 'crystal', block: 191, madeBy: 'Under a sleeping Sunback in the great caves, in a rare chest, or brought up by a mine at its fifth level. For the Sky Ring' },
+  { id: 'nightstone', name: 'Nightstone', kind: 'raw', stackTo: STACK_GOODS, color: 0x5a4a7a, glyph: 'crystal', block: 192, madeBy: 'Under a sleeping Nightback in the great caves, in a rare chest, or brought up by a mine at its fifth level. For the Stone Ring' },
   { id: 'iron_ingot', name: 'Iron Ingot', kind: 'refined', stackTo: STACK_GOODS, color: 0xc7c7cd, glyph: 'gold', madeBy: 'Smelted at a foundry' },
   { id: 'copper_ingot', name: 'Copper Ingot', kind: 'refined', stackTo: STACK_GOODS, color: 0xd69264, glyph: 'gold', madeBy: 'Smelted at a foundry' },
   // Coins (batch: "coins as an item, that can be found in chests randomly or
@@ -556,6 +556,10 @@ export const ITEMS = [
   { id: 'pearl', name: 'Pearl', kind: 'refined', stackTo: STACK_GOODS, color: 0xf2ecff, glyph: 'crystal', madeBy: 'In clams on the bed of deep water. One that has a pearl lets bubbles up' },
   { id: 'deepwater_orb', name: 'Deepwater Orb', kind: 'tool', stackTo: STACK_TOOL, color: 0x5fd0e0, glyph: 'crystal', durability: null,
     madeBy: 'Pearls, scales and glass set in fish glue, in a Cauldron. With it in your bag you breathe under water' },
+  // AGE-7: from the beasts of the great caves.
+  { id: 'beast_claw', name: 'Beast Claw', kind: 'raw', stackTo: STACK_GOODS, color: 0xe8dcc0, glyph: 'claw', madeBy: 'From a Sunback or a Nightback, the beasts that sleep on crystals in the great caves' },
+  { id: 'climbing_claws', name: 'Climbing Claws', kind: 'gear', stackTo: 1, color: 0x8a5a36, glyph: 'claw', wears: 'offhand',
+    madeBy: 'Four beast claws bound in leather and iron at a Workbench', unlocks: 'Hold them or wear them on your left hand, and walk into a wall to climb it. Sneak to hang still' },
   { id: 'bone_hook', name: 'Bone Hook', kind: 'tool', stackTo: STACK_TOOL, color: 0xf0ead8, glyph: 'fishingRod', durability: null,
     madeBy: 'Fish bones and string, carved at a Workbench', unlocks: 'Keep it in your bag: fish bite sooner, and a giant takes nothing else' },
   { id: 'long_rod', name: 'Long Rod', kind: 'tool', stackTo: STACK_TOOL, color: 0x5c4870, glyph: 'fishingRod', durability: null,

@@ -243,6 +243,14 @@ export class MobView {
       this._ice = m.frozen > 0 ? 0.6 : 0;
       this._burn = m.burning > 0 ? 0.3 + 0.25 * Math.abs(Math.sin(now * 11)) : 0;
 
+      // A beast of the caves is drawn by LairView (AGE-7).
+      if (spec.lair) {
+        this.bodies.setMatrixAt(i, NO_LEG);
+        this.heads.setMatrixAt(i, NO_LEG);
+        for (let k = 0; k < 4; k++) this.legs.setMatrixAt(i * 4 + k, NO_LEG);
+        continue;
+      }
+
       // Its model, if that has loaded: the boxes for this one are put away.
       const kit = modelKit(mobModel(m)) ?? modelKit(m.type);
       if (kit) {

@@ -216,6 +216,19 @@ MOBS.push(
     sheds: { dragon_scale: [1, 3], dragon_claw: [0, 1] },
   },
 );
+// AGE-7: the beasts of the great caves. One sleeps on each lair's crystals
+// (world/lairs.js); no country has them. Their minds are world/CaveBeast.js,
+// their looks render/LairView.js, their numbers config/lairs.js.
+const CAVE_BEAST = {
+  biomes: [], weight: 0, herd: [1, 1], hp: 160, walk: 1.4, run: 4.6, skittish: false, lair: true,
+  body: { w: 1.7, h: 1.45, l: 2.6 }, head: 1, leg: 0.85,
+  drops: { beast_claw: [2, 2], hide: [2, 3], raw_meat: [3, 5] },
+};
+MOBS.push(
+  { ...CAVE_BEAST, id: 'sunback', name: 'Sunback', stone: 'sunstone', colour: 0x6b5a4a, headColour: 0x5c4c3e, legColour: 0x4a3d32 },
+  { ...CAVE_BEAST, id: 'nightback', name: 'Nightback', stone: 'nightstone', colour: 0x4c4a5c, headColour: 0x403e50, legColour: 0x343242 },
+);
+
 // How much room each takes and how hard it is to shift (world/bodies.js),
 // from its size: `mass` is in people (a person is 1 — a chicken 0.1, a cow
 // 2.6, a triceratops 16), `radius` the circle it keeps clear round itself.

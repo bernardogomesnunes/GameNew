@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { CLAWS } from '../config/lairs.js';
 import { VIEW_DISTANCE } from '../config/avatar.js';
 import { isTyping } from '../ui/Panels.js';
 import { AIR, CAP_RED, isClear, isFluid } from '../config/blocks.js';
@@ -129,6 +130,9 @@ const LOOK_ACCEL_GATE = 0.7;  // deflection above which the ramp charges
 /** Forward pressed twice within this many ms (and held) runs. */
 const DOUBLE_TAP_MS = 300;
 
+/** A wall is felt for this far ahead of you, for Climbing Claws. */
+const CLING_REACH = 0.12;
+
 export class PlayerController {
   constructor(world, camera, spawn) {
     this.world = world;
@@ -251,6 +255,43 @@ export class PlayerController {
 
   /** Whether the wings will hold a fall — see GLIDE_FALL_SPEED. */
   canGlide() { return false; }
+
+  /** Whether Climbing Claws are on your hands (AGE-7). Game says. */
+  canCling() { return false; }
+
+  /**
+   * AGE-7: up a wall with Climbing Claws. Walk into one and you climb it;
+   * hold Sneak and you hang where you are, and pull back to let yourself
+   * down. Returns whether you are on the wall this frame.
+   */
+  climb(dt, wish, moveZ) {
+    const pushed = this.pushed ?? 0;
+    this.pushed = 0;
+    if (!this.canCling()) return false;
+    const p = this.position, w = wish.lengthSq() > 0.02 ? wish : null, was = this.clingTo;
+    // The wall you walk into, or, hanging by Sneak, the one you were on.
+    const way = w && moveZ >= 0 ? { x: w.x, z: w.z } : this.sneaking ? was : null;
+    if (!way) return false;
+    const n = Math.hypot(way.x, way.z) || 1, ux = way.x / n, uz = way.z / n;
+    // Only one you walk at: brushing along a wall is not climbing it.
+    const wall = (Math.abs(ux) > 0.55 && this.collidesAt(p.x + Math.sign(ux) * CLING_REACH, p.y, p.z))
+      || (Math.abs(uz) > 0.55 && this.collidesAt(p.x, p.y, p.z + Math.sign(uz) * CLING_REACH));
+    if (!wall) return false;
+    if (this.sneaking) {
+      // From the ground, Sneak is a sneak: you hang only once you are up.
+      if (this.grounded && !this.climbing) return false;
+      this.velocity.y = moveZ < -0.2 ? -CLAWS.down : 0;
+      this.velocity.x = this.velocity.z = 0;
+    } else {
+      this.pushed = pushed + dt;
+      if (this.pushed < CLAWS.after && !this.climbing) return false;
+      this.velocity.y = Math.max(this.velocity.y > CLAWS.up ? this.velocity.y : 0, CLAWS.up);
+    }
+    this.clingTo = { x: ux, z: uz };
+    this.grounded = false;
+    this.fallPeak = null;
+    return true;
+  }
 
   look(deltaX, deltaY) {
     // Through a spyglass a small turn is a long way off, so you turn slower (LAUNCH-40).
@@ -397,7 +438,9 @@ export class PlayerController {
         this.jumpWait = 0;
         this.airTime = Infinity; // one jump per landing, not a second from the coyote time
       }
+      this.climbing = this.climb(dt, wish, moveZ);
     }
+    if (this.flying || this.swimming) this.climbing = false;
     this.jumpQueued = false;
     this.jumpWait = Math.max(0, this.jumpWait - dt);
     this.dodgeTime = Math.max(0, this.dodgeTime - dt);

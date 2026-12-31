@@ -143,6 +143,7 @@ import { miniGames } from './game/miniGames.js';
 import { RODS } from './config/fish.js';
 import * as GameDeep from './game/GameDeep.js'; // UNDER-1
 import * as GameDive from './game/GameDive.js'; // FISH-3
+import * as GameLair from './game/GameLair.js'; // AGE-7
 import * as GameTown from './game/GameTown.js';
 import * as GameVault from './game/GameVault.js';
 import * as GameGlass from './game/GameGlass.js';
@@ -1044,6 +1045,16 @@ export class Game {
   findTarget(...args) { return GameDive.findTarget.apply(this, args); }
   openFind(...args) { return GameDive.openFind.apply(this, args); }
   orbLight(...args) { return GameDive.orbLight.apply(this, args); }
+  // AGE-7
+  tickLairs(...args) { return GameLair.tickLairs.apply(this, args); }
+  leaveLairs(...args) { return GameLair.leaveLairs.apply(this, args); }
+  lookForLairs(...args) { return GameLair.lookForLairs.apply(this, args); }
+  listenedTo(...args) { return GameLair.listenedTo.apply(this, args); }
+  wakeBeast(...args) { return GameLair.wakeBeast.apply(this, args); }
+  lairNoise(...args) { return GameLair.lairNoise.apply(this, args); }
+  crystalTarget(...args) { return GameLair.crystalTarget.apply(this, args); }
+  takeCrystal(...args) { return GameLair.takeCrystal.apply(this, args); }
+  beastDid(...args) { return GameLair.beastDid.apply(this, args); }
   hollowBelow(...args) { return GameDeep.hollowBelow.apply(this, args); }
   canOpenDeep(...args) { return GameDeep.canOpenDeep.apply(this, args); }
   updateDeep(...args) { return GameDeep.updateDeep.apply(this, args); }
@@ -1690,7 +1701,7 @@ export class Game {
     this.terrainWorker = null;
     if (!this.duilt) return;
     this.duilt.territory.dispose();
-    this.tug = null; this.led = null; this.tugBar?.hide(); this.ropeView?.hide(); this.fisher?.drop(); this.seaNear = null; this.seaSign = null; this.seaView?.clear(); this.breath = null;
+    this.tug = null; this.led = null; this.tugBar?.hide(); this.ropeView?.hide(); this.fisher?.drop(); this.seaNear = null; this.seaSign = null; this.seaView?.clear(); this.breath = null; this.leaveLairs(); this.heardLairs = null;
     this.duilt = null;
   }
 
@@ -3814,7 +3825,7 @@ export class Game {
     const guard = this.guardBlow(m, damage);
     damage = guard.hits;
     if (!(damage > 0)) return;
-    const taken = this.duilt.hurt(damage, 'dinosaur');
+    const taken = this.duilt.hurt(damage, m.lair ? 'beast' : 'dinosaur');
     if (!taken) return;
     this.hatThorns(m, false); // WAND-3
     if (this.player.grounded) this.player.velocity.y = 4.5;
@@ -4024,7 +4035,7 @@ export class Game {
     this.duilt.health.restore();
     this.sound?.die?.();
     this.ui?.duiltUI?.flashHurt(true);
-    const how = { fall: 'You fell too far', lava: 'The lava took you', catapult: 'Your own stone came down on you', army: this.foe?.rival ? 'The rival city beat you' : 'The Stone Kingdom\'s army beat you', sky: 'The Sky Kingdom\'s guards beat you', dinosaur: 'A dinosaur beat you', dragon: 'A dragon beat you', breath: 'You ran out of breath' }[cause]
+    const how = { fall: 'You fell too far', lava: 'The lava took you', catapult: 'Your own stone came down on you', army: this.foe?.rival ? 'The rival city beat you' : 'The Stone Kingdom\'s army beat you', sky: 'The Sky Kingdom\'s guards beat you', dinosaur: 'A dinosaur beat you', beast: 'A cave beast beat you', dragon: 'A dragon beat you', breath: 'You ran out of breath' }[cause]
       ?? (cause === 'bandit' ? GameWar.beatenBy(this.foe) : 'You died');
     this.ui?.toast({
       kind: 'xp',
@@ -4809,6 +4820,7 @@ export class Game {
     this.tickSkyPath(dt, playing);
     this.tickDeep(dt);
     this.tickDive(dt, playing);
+    this.tickLairs(dt, playing);
     this.tickTremor(dt);
     this.tickWonders(dt);
     this.tickGlass(dt);
@@ -4920,7 +4932,7 @@ export class Game {
         world: this.world,
         avoid: (x, z) => !!(this.duilt && !this.duilt.sandbox && this.duilt.nearBuildings(x, z)),
         onBite: (m, damage) => this.dinoBites(m, damage),
-        onRear: (m) => this.foeWindsUp(m, {}),
+        onRear: (m, blow = {}) => this.foeWindsUp(m, blow),
         onBreath: (m, damage) => this.dragonFire(m, damage),
         onPetBreath: (m, foe, damage) => this.petDragonFire(m, foe, damage),
       });
@@ -5082,6 +5094,7 @@ export class Game {
     if (this.selectedItemId === 'rope' && !this.led && !(hit && swings(hit.block)) && this.ropeTarget()) return { label: 'Rope', icon: 'place', run: place };
     if (RODS[this.selectedItemId] && !this.fishing) return { label: 'Cast', icon: 'place', run: () => this.useRod() };
     if (this.findTarget()) return { label: 'Open', icon: 'place', run: () => this.openFind() }; // FISH-3
+    if (this.crystalTarget()) return { label: 'Take', icon: 'place', run: () => this.takeCrystal() }; // AGE-7
     const horse = this.horseTarget(hit);
     if (horse?.owned) return { label: horse.cart ? 'Open' : 'Ride', icon: 'up', run: place };
     if (this.carting) return { label: 'Get out', icon: 'up', run: () => this.leaveCart() }; // AGE-6
@@ -5274,6 +5287,7 @@ export class Game {
         : mob === this.led ? 'on your rope — lead it into the pen'
         : mob.penId && spec.rideable ? 'yours — it digs for amber'
         : this.selectedItemId === 'rope' && DINOSAURS.includes(mob.type) ? 'Place to rope it'
+        : spec.lair ? (mob.mood === 'sleep' ? 'asleep, walk softly' : mob.mood === 'stun' ? 'hit it now' : 'its hide is hard')
         : mob.hp < spec.hp ? 'hurt — keep at it'
         : spec.rideable && this.duilt ? (spec.tameWith?.includes('raw_meat') ? 'hold raw meat, Place to tame' : 'hold fruit or carrots, Place to tame')
         : mob.penId ? 'yours — kept in the pen'

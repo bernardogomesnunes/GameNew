@@ -45,6 +45,7 @@ import { WINCHES_MAX, WINCH_PLANKS, WINCH_RAILS, Winches } from './Winch.js'; //
 import { CARTS_MAX, CART_SLOTS as TUB_SLOTS, Carts } from '../world/Carts.js';
 import { FishBook } from './Fishing.js';
 import { SeaFinds } from './SeaFinds.js';
+import { Lairs } from './Lairs.js';
 import { HandWork, isAxeItem, isPickaxeItem, QUARRY_ROUND, QUARRY_CRACKS, SWINGS, TREE_LOGS, prayerPays } from './HandWork.js'; // WORK-2
 import { Fair } from './Fair.js'; // AGE-6
 import { FAIR_CUP, fairGame } from '../config/fair.js';
@@ -206,6 +207,8 @@ export class DuiltGame {
     this.drills = new Drills({ bus: this.bus }); // UNDER-7: Mining Drills set down in the world
     this.winches = new Winches(); // AGE-6: what digs a way down, and the carts that run on it
     this.carts = new Carts({ world, makeLoad: (saved) => { const load = new Inventory({ slots: TUB_SLOTS, bus: this.bus }); if (saved) load.loadJSON(saved); return load; } });
+    this.lairs = new Lairs(); // AGE-7: the cave beasts' nests, and what is left in them
+    this.quietHands = false; // AGE-7: every crystal taken from under one that slept on
     this.sea = new SeaFinds(); // FISH-3: the clams and sunken chests you have opened
     this.fish = new FishBook(); // FISH-1: the kinds you have caught
     this.jars = new Jars(); // FOOD-5: placed Glass Jars, "x,y,z" -> { food, portions, used }
@@ -3807,6 +3810,8 @@ export class DuiltGame {
       carts: this.carts.toJSON(),
       fish: this.fish.toJSON(), // FISH-1
       sea: this.sea.toJSON(),
+      lairs: this.lairs.toJSON(), // AGE-7
+      ...(this.quietHands ? { quietHands: true } : {}),
       jars: this.jars.toJSON(), // FOOD-5
       shelves: this.shelves.toJSON(), // FOOD-6
       herd: herdToJSON(this.herd),
@@ -3946,6 +3951,8 @@ export class DuiltGame {
     this.carts.loadJSON(data.carts);
     this.fish.loadJSON(data.fish);
     this.sea.loadJSON(data.sea, this.days);
+    this.lairs.loadJSON(data.lairs);
+    this.quietHands = data.quietHands === true;
     this.jars.loadJSON(data.jars); // FOOD-5
     this.shelves.loadJSON(data.shelves); // FOOD-6
     // Plain records until Game's Mobs takes them in (Mobs.adopt) and gives

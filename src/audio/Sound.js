@@ -298,6 +298,12 @@ export class Sound {
   parry() { this.play(ACTION_SOUNDS.parry, { gain: 0.9 }); }
   guardBreak() { this.play(ACTION_SOUNDS.guardBreak, { gain: 0.95 }); }
   whirl() { this.play(ACTION_SOUNDS.whirl, { gain: 0.8 }); }
+  /** AGE-7: a cave beast asleep, with its nose up, awake, and coming. */
+  snore(at = null) { this.play(ACTION_SOUNDS.snore, { gain: 1, at, jitter: 0.04 }); }
+  sniff(at = null) { this.play(ACTION_SOUNDS.sniff, { gain: 0.9, at }); }
+  roar(at = null, rate = 1) { this.play(ACTION_SOUNDS.roar, { gain: 1, at, rate, jitter: 0.03 }); }
+  gallop(at = null) { this.play(ACTION_SOUNDS.gallop, { gain: 0.9, at }); }
+  crystal() { this.play(ACTION_SOUNDS.crystal, { gain: 0.7 }); }
   slam() { this.play(ACTION_SOUNDS.slam, { gain: 0.95 }); }
   dash() { this.play(ACTION_SOUNDS.dash, { gain: 0.8 }); }
   windup(at = null) { this.play(ACTION_SOUNDS.windup, { gain: 0.55, at, gap: 0.06 }); }

@@ -61,6 +61,7 @@ export const ACTION_SOUNDS = {
   trapdoor: 'trapdoor', chest: 'chest',
   stoneSlide: 'stoneSlide', stoneStuck: 'stoneStuck', vaultDoor: 'vaultDoor', lever: 'lever',
   cartClack: 'cartClack', cartStop: 'cartStop', // AGE-6
+  snore: 'snore', sniff: 'sniff', roar: 'roar', gallop: 'gallop', crystal: 'crystal', // AGE-7
   drillEngine: 'drillEngine', drillCut: 'drillCut', drillOre: 'drillOre', drillStart: 'drillStart', drillStop: 'drillStop',
   splash: 'splash', bucketFill: 'bucketFill', bucketPour: 'bucketPour', sizzle: 'sizzle',
   eat: 'eat', drink: 'drink', click: 'click', chime: 'chime',

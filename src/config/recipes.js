@@ -317,6 +317,9 @@ export const RECIPES = [
     blurb: 'Casts 19 blocks, and its line takes a third more pull before it snaps.' },
   { id: 'deepwater_orb', name: 'Deepwater Orb', station: 'cauldron', age: 6, inputs: { pearl: 3, fish_scale: 8, fish_glue: 3, glass: 4, amethyst: 1 }, output: { id: 'deepwater_orb', count: 1 }, seconds: 120,
     blurb: 'Keep it in your bag. Under water you never run out of breath, and it lights the dark. Something lies drowned under the old library.' },
+  // AGE-7
+  { id: 'climbing_claws', name: 'Climbing Claws', station: 'workbench', age: 7, inputs: { beast_claw: 4, leather: 2, iron_ingot: 2 }, output: { id: 'climbing_claws', count: 1 },
+    blurb: 'Hold them or wear them on your left hand. Walk into a wall and you climb it. Hold Sneak to hang still, and pull back to let yourself down.' },
   // PAST-1
   {
     id: 'rope',

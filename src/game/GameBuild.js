@@ -1240,6 +1240,7 @@ export function applyChanges(changes, { viaSymmetry = false, chargeResources = t
   }
   this.remeshDirty();
   if (gather && !this.duilt?.sandbox) this.hollowBelow?.(first);
+  if (!quiet) this.lairNoise?.(first.x, first.z); // AGE-7
 
   if (this.duilt) {
     const gained = gather ? this.duilt.onBlocksBroken(changes) : {};
