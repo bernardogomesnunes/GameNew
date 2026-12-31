@@ -1,5 +1,7 @@
 # Multiplayer worlds (MP-1 to MP-5)
 
+Parked on 31 December until the game is finished. Not approved yet.
+
 Up to 4 friends build one town, and any of them can open it without the others.
 
 Owner, 31 December: "Multiplayer can be creating a multiplayer world that allows to add friends to it." On friends playing without the person who made the world: "Yes friends should be able to do that."
