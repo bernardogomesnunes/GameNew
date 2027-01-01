@@ -725,12 +725,14 @@ export class DuiltUI {
       const d = this.duilt;
       const want = (typeof structure === 'function' ? structure(btn) : d?.evolvePlan(structure, { dry: true })?.bill) ?? {};
       if (!d || !Object.keys(d.inventory.missing(want)).length) return redraw();
-      const { made, still } = d.craftMissing(want, { position: this.game?.player?.position ?? null });
+      const { made, still, full = {} } = d.craftMissing(want, { position: this.game?.player?.position ?? null });
       const list = (o) => Object.entries(o).map(([id, n]) => `${n} ${itemName(id).toLowerCase()}`).join(', ');
       const anything = Object.keys(made).length;
       // A bed is never short of wood in the bag: it is made at a Carpenter's Table, and the toast names the table.
       const { bag, bench } = splitByStation(still, d.stationsOwned(this.game?.player?.position ?? null));
+      for (const id of Object.keys(full)) delete bag[id];
       const short = Object.keys(bag).length, body = [];
+      if (Object.keys(full).length) body.push(`No room in your bag for ${list(full)}: empty a slot, or put things in a chest`);
       if (short) body.push(anything ? `Couldn't make ${list(bag)} — not enough in your bag` : `Not enough in your bag for ${list(bag)}`);
       for (const [station, items] of Object.entries(bench)) body.push(`Make ${list(items)} at this station: ${stationTitle(station)}`);
       this.bus.emit('toast', anything

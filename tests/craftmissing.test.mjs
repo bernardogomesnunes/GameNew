@@ -80,7 +80,7 @@ ok('the button sits by Evolve, when the next level is short of something with a 
 ok('on a building\'s pop-up, a storehouse\'s — and a ready-made building\'s card (asked for directly: "the option to craft from the building is not showing")',
   (ui.match(/this\.wireCraftMissing\(/g) ?? []).length === 3 && /data-craft-for="\$\{spec\.id\}">Craft what's missing<\/button>/.test(ui));
 ok('  the whole bill goes in, so what it takes as it is is held back', /\?\.evolvePlan\(structure, \{ dry: true \}\)\?\.bill\)/.test(ui) && /selectedDesign\(btn\.dataset\.craftFor\)\?\.cost/.test(ui));
-ok('and it says what it made, and what it couldn\'t', /Couldn't make \$\{list\(still\)\}/.test(ui) && /Nothing could be made/.test(ui));
+ok('and it says what it made, and what it couldn\'t', /Couldn't make \$\{list\(bag\)\}/.test(ui) && /Nothing could be made/.test(ui));
 
 {
   // More than a batch: a house's twenty-five planks used to stop at the
@@ -109,6 +109,21 @@ ok('and it says what it made, and what it couldn\'t', /Couldn't make \$\{list\(s
   const { RECIPES } = await import('../src/config/recipes.js');
   const r = RECIPES.find((x) => x.station === 'joinery_bench' && RECIPES.every((y) => y.output.id !== x.output.id || y.station === 'joinery_bench'));
   if (r) ok(`${r.output.id} names its bench until you have it`, splitByStation({ [r.output.id]: 1 }, []).bench.joinery_bench && splitByStation({ [r.output.id]: 1 }, ['joinery_bench']).bag[r.output.id]);
+}
+
+{
+  // PLAY-FULL-3: 40 kinds of things in the bag and wood for the door; the card said "not enough in your bag".
+  const { ITEMS } = await import('../src/config/items.js');
+  const g = make({ age: 2 }), n = g.inventory.slots.length;
+  g.inventory.add('wood', 40);
+  const fill = ITEMS.filter((i) => !['wood', 'planks', 'door'].includes(i.id) && (i.stackTo ?? 1) > 1).slice(0, n - 1);
+  for (const i of fill) g.inventory.add(i.id, 1);
+  const { still, full } = g.craftMissing({ door: 1 });
+  ok('with every slot taken a door is refused for room, and said so', still.door === 1 && full.door === 1);
+  g.inventory.slots[n - 1] = null; g.inventory.slots[n - 2] = null;
+  const b = g.craftMissing({ door: 1 });
+  ok('  and made once two slots are free', b.made.door === 1 && !Object.keys(b.full).length);
+  ok('short of wood is not called a full bag', !make({ age: 2 }).craftMissing({ door: 1 }).full.door);
 }
 
 process.exit(f ? 1 : 0);

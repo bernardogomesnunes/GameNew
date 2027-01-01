@@ -1412,12 +1412,15 @@ export class DuiltGame {
    * comes out: nothing is half-made, and nothing is made by eating something
    * else on the same list. What can't be made is left, and said.
    *
-   * Returns { made: { item: n }, still: { item: n } }.
+   * Returns { made: { item: n }, still: { item: n }, full: { item: n } }: `full` is the part of
+   * `still` that had its materials and no slot to go in.
    */
   craftMissing(want, { position = null } = {}) {
     const atStations = this.stationsOwned(position);
     const made = {};
     const still = {};
+    const full = {};
+    let crowded = false; // a craft in this try found no slot
     const recipesFor = (id) => RECIPES
       .filter((r) => r.output.id === id && !r.study && !r.ring && !r.needs && (this.sandbox || r.age <= this.age)
         && this.crafting.atStation(r, atStations) && !this.crafting.hidden?.(r) && !this.crafting.locked?.(r))
@@ -1445,6 +1448,7 @@ export class DuiltGame {
         let left = parts ? runs : 0;
         while (left > 0) {
           const res = craft.craft(r.id, left, { atStations });
+          if (res.full) crowded = true;
           const did = res.ok ? Math.round((res.made ?? 0) / r.output.count) : 0;
           if (did <= 0) break;
           left -= did;
@@ -1462,14 +1466,19 @@ export class DuiltGame {
       copy.loadJSON(this.inventory.toJSON());
       const dry = new Crafting({ inventory: copy, world: this.world, hidden: this.crafting.hidden, locked: this.crafting.locked });
       const held = Object.fromEntries(Object.entries(want).filter(([other]) => other !== id && this.inventory.countOf(other) >= want[other]));
+      crowded = false;
       const ok = make(dry, copy, id, n, 0, new Set(), held)
         && Object.entries(want).every(([other, k]) => other === id || this.inventory.countOf(other) < k || copy.countOf(other) >= k);
-      if (!ok) { still[id] = n - this.inventory.countOf(id); continue; }
+      if (!ok) {
+        still[id] = n - this.inventory.countOf(id);
+        if (crowded) full[id] = still[id];
+        continue;
+      }
       const had = this.inventory.countOf(id);
       make(this.crafting, this.inventory, id, n, 0, new Set(), held);
       made[id] = this.inventory.countOf(id) - had;
     }
-    return { made, still };
+    return { made, still, full };
   }
 
   /** "Needs 4 more planks and 2 more lanterns in your bag." */
