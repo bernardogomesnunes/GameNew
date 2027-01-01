@@ -490,18 +490,20 @@ Fill a granary	Enche um celeiro	Llena un granero	config/ages.js
 Forge a ring — choose your god	Forja um anel: escolhe o teu deus	Forja un anillo: elige a tu dios	config/ages.js
 Bastion	Bastião	Bastión	config/ages.js
 The Stone Kingdom has heard of you. Dig your mine down to gold, raise a garrison and a barracks, and your god's Sanctuary.	O Reino da Pedra já ouviu falar de ti. Escava a mina até ao ouro, ergue uma guarnição, um quartel e o Santuário do teu deus.	El Reino de la Piedra ha oído hablar de ti. Excava la mina hasta el oro, levanta una guarnición, un cuartel y el Santuario de tu dios.	config/ages.js
+The Stone King has heard whose ring you wear. Dig your mine down to gold, raise a garrison and a barracks, and your god's Sanctuary.	O Rei da Pedra já sabe de quem é o anel que usas. Escava a mina até ao ouro, ergue uma guarnição, um quartel e o Santuário do teu deus.	El Rey de la Piedra ya sabe de quién es el anillo que llevas. Excava la mina hasta el oro, levanta una guarnición, un cuartel y el Santuario de tu dios.	config/ages.js
 Dig your mine down to gold	Escava a mina até ao ouro	Excava tu mina hasta el oro	config/ages.js
 Raise a garrison	Ergue uma guarnição	Levanta una guarnición	config/ages.js
 Raise a barracks	Ergue um quartel	Levanta un cuartel	config/ages.js
 Build your Sanctuary	Constrói o teu Santuário	Construye tu Santuario	config/ages.js
 Walls	Muralhas	Murallas	config/ages.js
 Soon the wall comes down, and they will come over it. Raise walls, a gate and a watchtower while there is time.	Em breve a barreira cai, e eles passam por cima dela. Ergue muralhas, um portão e uma torre de vigia enquanto há tempo.	Pronto caerá la barrera, y vendrán por encima de ella. Levanta murallas, una puerta y una torre de vigilancia mientras hay tiempo.	config/ages.js
+Soon the wall comes down, and the road to the Stone King opens. Leave no town open behind you: raise walls, a gate and a watchtower.	Em breve a barreira cai e abre-se o caminho até ao Rei da Pedra. Não deixes a vila desprotegida: ergue muralhas, um portão e uma torre de vigia.	Pronto caerá la barrera y se abrirá el camino hacia el Rey de la Piedra. No dejes el pueblo desprotegido: levanta murallas, una puerta y una torre de vigilancia.	config/ages.js
 Raise a stone wall	Ergue uma muralha de pedra	Levanta una muralla de piedra	config/ages.js
 Raise a gatehouse	Ergue uma casa do portão	Levanta una casa de guardia	config/ages.js
 Raise a watchtower	Ergue uma torre de vigia	Levanta una torre de vigilancia	config/ages.js
 Reckoning	Ajuste de contas	Ajuste de cuentas	config/ages.js
 The wall is down, and the Stone Kingdom is coming. Hold your land through ten rounds, then raise a village and a monument.	A barreira caiu, e o Reino da Pedra vem aí. Defende o teu terreno durante dez rondas e depois ergue uma aldeia e um monumento.	La barrera ha caído, y el Reino de la Piedra viene. Defiende tu terreno durante diez rondas, y luego levanta una aldea y un monumento.	config/ages.js
-The wall is down. The Stone King calls you his own, and the Sky Kingdom doesn't know you're coming. Raise a village — and take back the sky.	A barreira caiu. O Rei da Pedra chama-te um dos seus, e o Reino do Céu não sabe que vais a caminho. Ergue uma aldeia e reconquista o céu.	La barrera ha caído. El Rey de la Piedra te llama uno de los suyos, y el Reino del Cielo no sabe que vas. Levanta una aldea, y recupera el cielo.	config/ages.js
+The wall is down. Swear at the altar in the Stone King's city, and take back the sky with his thousand warriors. Raise a village and a monument.	A barreira caiu. Jura no altar da cidade do Rei da Pedra e reconquista o céu com os mil guerreiros dele. Ergue uma aldeia e um monumento.	La barrera ha caído. Jura en el altar de la ciudad del Rey de la Piedra y recupera el cielo con sus mil guerreros. Levanta una aldea y un monumento.	config/ages.js
 End the war — win it, make peace, or bring down the Sky Kingdom	Acaba a guerra: vence-a, faz a paz ou derruba o Reino do Céu	Acaba la guerra: gánala, haz la paz o derriba el Reino del Cielo	config/ages.js
 End the war — beat ten rounds, or make peace	Acaba a guerra: vence dez rondas ou faz a paz	Acaba la guerra: supera diez rondas o haz la paz	config/ages.js
 Raise a village	Ergue uma aldeia	Levanta una aldea	config/ages.js
@@ -2755,6 +2757,7 @@ It's at its top level.	Está no nível máximo.	Está en su nivel máximo.	duilt
 Needs {0} in your bag.	Precisas de ter na mochila: {0}.	Necesitas llevar en la mochila: {0}.	duilt/DuiltGame.js
 Not in Creative.	No Criativo não.	En Creativo no.	duilt/DuiltGame.js
 Forge a ring first.	Primeiro forja um anel.	Primero forja un anillo.	duilt/DuiltGame.js
+Bring down the Sky Kingdom	Derruba o Reino do Céu	Derriba el Reino del Cielo	config/ages.js
 Bring down the Sky Kingdom first.	Primeiro derruba o Reino do Céu.	Primero derriba el Reino del Cielo.	duilt/DuiltGame.js
 Win the war against the Stone Kingdom first.	Primeiro ganha a guerra contra o Reino da Pedra.	Primero gana la guerra contra el Reino de la Piedra.	duilt/DuiltGame.js
 The {0} god is beaten. His cube is empty.	Este deus ({0}) foi vencido. O cubo dele está vazio.	Este dios ({0}) ha sido vencido. Su cubo está vacío.	duilt/DuiltGame.js
