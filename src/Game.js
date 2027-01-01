@@ -951,6 +951,7 @@ export class Game {
   warTracking(...args) { return GameWar.warTracking.apply(this, args); }
   sendRound(...args) { return GameWar.sendRound.apply(this, args); }
   watchRound(...args) { return GameWar.watchRound.apply(this, args); }
+  secondChance(...args) { return GameWar.secondChance.apply(this, args); }
   syncRivals(...args) { return GameWar.syncRivals.apply(this, args); }
   battleWelcome(...args) { return GameWar.battleWelcome.apply(this, args); }
   tickRivals(...args) { return GameWar.tickRivals.apply(this, args); }
@@ -3984,8 +3985,9 @@ export class Game {
     if (this.floors) return void this.fellOnFloor(); // END-3: nothing is lost down there
     this.dying = true;
     // Beaten in a round of the war: it's lost, and they go home with it.
+    const again = this.secondChance?.(cause); // PLAY-43
     for (const party of [this.wanderers?.warParty, this.wanderers?.rivalParty, this.wanderers?.practiceParty]) {
-      if (!party) continue;
+      if (!party || (again && party === this.wanderers.warParty)) continue;
       party.died = true;
       for (const q of party.band) q.retreat = true;
     }
@@ -4026,6 +4028,7 @@ export class Game {
         : 'You had nothing with you to leave behind',
     });
     if (routed) this.skyAttackLost('fell');
+    if (again) this.ui?.toast(again);
     this.dying = false;
     this.tellMoment('first_fall');
   }

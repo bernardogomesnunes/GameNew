@@ -3340,6 +3340,9 @@ Your gatehouse has	A tua casa do portão	Tu casa de guardia	game/GameWar.js
 War horns to the {0}	Cornos de guerra a {0}	Cuernos de guerra al {0}	game/GameWar.js
 {0}: {1}. They'll be at your border in about a minute.	{0}: {1}. Chegam à tua fronteira daqui a cerca de um minuto.	{0}: {1}. Llegarán a tu frontera en un minuto, más o menos.	game/GameWar.js
 {0}: they're here	{0}: já chegaram	{0}: ya están aquí	game/GameWar.js
+{0} goes on	{0} continua	{0} continúa	game/GameWar.js
+{0} of them are still here. If they beat you again, the round is lost.	Ainda cá estão {0}. Se te vencerem outra vez, a ronda está perdida.	Quedan {0} aquí. Si te vencen otra vez, la ronda está perdida.	game/GameWar.js
+{0} of them are still here. Go back and finish it.	Ainda cá estão {0}. Volta lá e acaba com isto.	Quedan {0} aquí. Vuelve y acaba con esto.	game/GameWar.js
 {0}, coming in from the {1}. Beat them back.	{0}, vindos de {1}. Repele-os.	{0}, desde el {1}. Recházalos.	game/GameWar.js
 Round {0} lost	Ronda {0} perdida	Ronda {0} perdida	game/GameWar.js
 They went home with what they came for. Sound a war horn to call the same round again.	Foram para casa com o que queriam. Toca um corno de guerra para chamares a mesma ronda.	Se fueron a casa con lo que querían. Toca un cuerno de guerra para llamar a la misma ronda.	game/GameWar.js

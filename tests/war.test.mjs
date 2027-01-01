@@ -314,6 +314,15 @@ ok('only while you\'re near home', /> WAR_HOME_RANGE\) return;/.test(game));
 ok('a round is announced, then sent from the Stone Kingdom\'s side', /War horns to the/.test(game) && /sendWarband\(home, towards, this\.duilt\.territory\.size \/ 2/.test(game));
 ok('won when they\'re all down, lost if you fell or any got away', /const won = !party\.died && !party\.band\.some\(\(p\) => p\.escaped\)/.test(game));
 ok('falling in a round sends them home', /party\.died = true;\s*for \(const q of party\.band\) q\.retreat = true;/.test(game));
+{ // PLAY-43: one defeat, or any fall of your own, no longer ends the round
+  const { secondChance } = await import('../src/game/GameWar.js');
+  const party = { round: 10, band: [{}, { dead: true }, {}] }, g = { wanderers: { warParty: party } };
+  ok('a fall of your own never loses the round', !!secondChance.call(g, 'fall') && !!secondChance.call(g, 'lava') && !party.beaten);
+  const first = secondChance.call(g, 'army');
+  ok('their first win over you does not either, and it says how many are left', /^2 of them/.test(first?.body) && /again, the round is lost/.test(first.body));
+  ok('the second one does', secondChance.call(g, 'bandit') === null);
+  ok('and with no round on there is nothing to go on with', secondChance.call({ wanderers: {} }, 'army') === null);
+}
 ok('rams and siege stones break your buildings', /onBatter: \(p, cells\) => this\.siegeBreak\(/.test(game) && /if \(stone\.enemy\) \{\s*this\.siegeBreak\(craterCells/.test(game));
 ok('  and a building they break stops working until you mend it', /siegeBreak[\s\S]{0,1800}this\.duilt\.structures\.revalidateAround\(changes\)/.test(game));
 ok('the siege engines and the beast are drawn', /this\.armyView\.update\(this\.siege \? \[\.\.\.strangers, this\.siege\.ram\] : strangers, \[\.\.\.\(this\.wanderers\?\.arrows/.test(game));

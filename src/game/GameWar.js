@@ -761,6 +761,24 @@ export function sendRound() {
   });
 }
 
+/**
+ * PLAY-43: a round goes on past your first defeat in it, and past any fall,
+ * lava or hunger of your own. Found playing: one slip from your own wall lost
+ * the whole round, and the tenth was fought four times. Returns the notice to
+ * show once you wake, or null when the round is lost (the second defeat).
+ */
+export function secondChance(cause) {
+  const party = this.wanderers?.warParty;
+  if (!party) return null;
+  const theirs = cause === 'army' || cause === 'bandit';
+  if (theirs && (party.beaten = (party.beaten ?? 0) + 1) > 1) return null;
+  const left = party.band.filter((q) => !q.dead && !q.done).length;
+  return {
+    kind: 'challenge', title: `${roundName(party.round)} goes on`, duration: 8000,
+    body: theirs ? `${left} of them are still here. If they beat you again, the round is lost.` : `${left} of them are still here. Go back and finish it.`,
+  };
+}
+
 /** PLAY-30: once an attack is over, the buildings that lost blocks to it, by name. */
 export function sayDamage() {
   const names = this.duilt.structures.list().filter((s) => lostChanges(s, this.world).length)
