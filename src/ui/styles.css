@@ -1437,6 +1437,24 @@ body.at-home #blocker { align-items: stretch; padding: 0; }
   .home:has(.kind-list) .home-logo { display: none; }
   .home:has(.kind-list) .home-card { margin-top: 0; }
 }
+/* A phone held sideways: the language row and Create world used to lie below the edge. */
+@media (max-height: 480px) and (min-width: 560px) {
+  .home { padding: calc(14px + env(safe-area-inset-top)) 14px calc(10px + env(safe-area-inset-bottom)); }
+  #blocker .px-logo { font-size: 44px; }
+  #blocker .home-tag { margin-top: 12px; font-size: 14px; }
+  .home-card { width: min(680px, 100%); padding: 12px; }
+  .home-body { gap: 8px; }
+  .home-menu { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
+  .home:has(#home-world-name) { justify-content: center; }
+  .home:has(#home-world-name) .home-logo { display: none; }
+  .home:has(#home-world-name) .home-card { margin-top: 0; }
+}
+@media (max-height: 360px) {
+  .home:has(#home-world-name) .home-steps + .home-note { display: none; }
+  .home:has(#home-world-name) { padding: 4px 14px; }
+  .home:has(#home-world-name) .home-card { padding: 6px 10px; }
+  .home:has(#home-world-name) .home-body { gap: 5px; }
+}
 @media (max-height: 500px) and (min-width: 480px) {
   .home:has(.kind-list) .home-card { width: min(800px, 100%); }
   .home:has(.kind-list) .home-body { display: grid; grid-template-columns: 1fr auto; gap: 12px; }
@@ -1656,7 +1674,7 @@ body.at-home #blocker { align-items: stretch; padding: 0; }
   body.touch .touch-tray .touch-btn { width: 100%; height: 48px; }
   /* The toast band comes down with everything else, and stays narrow: it is
      across the top of a picture that is now mostly sky. */
-  body.touch #toast-stack { top: 40px; max-height: 48px; }
+  body.touch #toast-stack { top: 40px; max-height: 78px; }
   body.touch.has-goal-line #toast-stack { top: 84px; }
   body.touch #toast-stack:has(.toast.story), body.touch #toast-stack:has(.toast-action) { max-height: 150px; }
 }
