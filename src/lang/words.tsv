@@ -1568,6 +1568,10 @@ Turn soil	Lavrar terra	Labrar tierra	config/recipes.js
 Breaks dirt into soil a crop will actually grow in.	Desfaz terra em solo onde as culturas crescem mesmo.	Convierte la tierra en suelo donde los cultivos crecen de verdad.	config/recipes.js
 Plant these to grow the forest you will claim.	Planta-os para crescer a floresta que vais registar.	Plántalos para que crezca el bosque que vas a registrar.	config/recipes.js
 Planks	Tábuas	Tablones	config/recipes.js
+Oak planks from white wood	Tábuas de carvalho de madeira branca	Tablones de roble de madera blanca	config/recipes.js
+White wood sawn and stained with sap, as brown as oak.	Madeira branca serrada e tingida com seiva, castanha como o carvalho.	Madera blanca serrada y teñida con savia, marrón como el roble.	config/recipes.js
+Oak planks from dark wood	Tábuas de carvalho de madeira escura	Tablones de roble de madera oscura	config/recipes.js
+Dark wood sawn and scrubbed, as pale as oak.	Madeira escura serrada e esfregada, clara como o carvalho.	Madera oscura serrada y fregada, clara como el roble.	config/recipes.js
 Two planks from one log — more wall for the same tree.	Duas tábuas de um tronco: mais parede com a mesma árvore.	Dos tablones de un tronco: más pared con el mismo árbol.	config/recipes.js
 Two rough blocks from one cut one. Cheaper walls, uglier walls.	Dois blocos toscos de um talhado. Paredes mais baratas e mais feias.	Dos bloques toscos de uno tallado. Paredes más baratas y más feas.	config/recipes.js
 Clay, shaped and fired. Holds a wall up far better than it has any right to.	Barro, moldado e cozido. Segura uma parede muito melhor do que se esperava.	Arcilla, moldeada y cocida. Sostiene una pared mucho mejor de lo que cabría esperar.	config/recipes.js
