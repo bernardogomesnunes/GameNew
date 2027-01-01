@@ -100,6 +100,17 @@ export const RECIPES = [
     batch: 8,
     blurb: 'Rough marble out of the ground, broken down for plain stone.',
   },
+  // Turf came off the ground all the time and made nothing: a player with 37 of it was told there was no dirt for a field.
+  {
+    id: 'dirt_from_turf',
+    name: 'Dirt from turf',
+    station: 'hand',
+    age: 1,
+    inputs: { grass: 1 },
+    output: { id: 'dirt', count: 1 },
+    batch: 16,
+    blurb: 'The grass shaken off it. Dirt is what fields and forests are laid on.',
+  },
   {
     id: 'bucket',
     name: 'Bucket',

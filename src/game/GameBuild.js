@@ -569,6 +569,17 @@ export function raycast(reach = REACH) {
 }
 
 /**
+ * What Break works on. Still water is not broken, so through it goes the hand,
+ * to the bed: in a new land all the sand near by can lie under a block of
+ * water, and standing in it nothing could be dug. Placing still fills the water.
+ */
+export function digRay(hit = this.raycast()) {
+  if (hit?.block !== WATER) return hit;
+  const bed = castVoxelRay(this.world, this.player.eyePosition(), this.player.lookDirection(), REACH, { wet: true });
+  return bed && bed.block !== WATER ? bed : hit;
+}
+
+/**
  * What a tool is pointing at, which is further than what your arm reaches.
  *
  * Seven blocks is right for breaking one: it is roughly arm's length, and it
@@ -661,8 +672,9 @@ export function breakDelayFor(blockId) {
 // bucket and for building against it, but Break does nothing there.
 export function breakBlock() {
   if (this.manning || this.glass) return;
-  const hit = this.raycast();
-  if (this.hitBandit(hit)) return;
+  const aimed = this.raycast();
+  if (this.hitBandit(aimed)) return;
+  const hit = this.digRay?.(aimed) ?? aimed;
   if (this.hitGate(hit)) return;
   if (this.catchFireflies(hit)) return;
   if (this.hitMob(hit)) return;

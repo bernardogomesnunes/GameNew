@@ -212,6 +212,7 @@ Generated from the current recipe registry by `node scripts/update-wiki.mjs`. Co
 | Stone from cobblestone → 1 Stone | 2 Cobblestone | — | 1 | — |
 | Stone from white stone → 1 Stone | 1 White Stone | — | 1 | — |
 | Stone from marble → 1 Stone | 1 Marble | — | 1 | — |
+| Dirt from turf → 1 Dirt | 1 Turf | — | 1 | — |
 | Bucket → 1 Bucket | 4 Oak Log | — | 1 | — |
 | Fill the bucket → 1 Bucket of Water | 1 Bucket | — | 1 | Near water |
 | Empty the bucket → 1 Bucket | 1 Bucket of Water | — | 1 | — |

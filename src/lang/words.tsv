@@ -1557,6 +1557,8 @@ Stone from white stone	Pedra de pedra branca	Piedra de piedra blanca	config/reci
 The pale layers under the soil, trimmed square.	As camadas claras debaixo da terra, aparadas a direito.	Las capas claras bajo la tierra, cortadas a escuadra.	config/recipes.js
 Stone from marble	Pedra de mármore	Piedra de mármol	config/recipes.js
 Rough marble out of the ground, broken down for plain stone.	Mármore tosco tirado do chão, partido para dar pedra simples.	Mármol tosco sacado del suelo, partido para dar piedra corriente.	config/recipes.js
+Dirt from turf	Terra de relva	Tierra de césped	config/recipes.js
+The grass shaken off it. Dirt is what fields and forests are laid on.	Sacode-se a relva. Sobre a terra fazem-se campos e florestas.	Se le sacude la hierba. Sobre la tierra se hacen campos y bosques.	config/recipes.js
 Carries water to wherever you need it.	Leva água para onde precisares.	Lleva agua adonde la necesites.	config/recipes.js
 Fill the bucket	Encher o balde	Llenar el cubo	config/recipes.js
 Stand by the river and scoop.	Vai para junto do rio e enche-o.	Ponte junto al río y llénalo.	config/recipes.js
