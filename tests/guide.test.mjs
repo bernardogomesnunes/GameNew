@@ -51,6 +51,9 @@ const night = settlement({ age: 2, dayTime: 0.95, structures: { countOf: (id) =>
 ok('at night, with a house, it says how to sleep', guideStep(night, { touch: true })?.id === 'sleep');
 night.firsts.add('slept');
 ok('  until you have slept once', guideStep(night, { touch: true })?.id !== 'sleep');
+const third = (over = {}) => settlement({ age: 3, ageGoals: () => [{ id: 'b', label: 'Open a quarry', done: false }], ...over });
+ok('PLAY-35: in Age 3 with no sword, the afternoon asks for one', guideStep(third({ dayTime: 0.6 })).id === 'sword' && guideStep(third({ dayTime: 0.4 })).id === 'goal:3:b');
+{ const armed = third({ dayTime: 0.6 }); armed.give('sword_stone', 1); ok('  until you have made one', guideStep(armed).id === 'goal:3:b'); }
 const idle = (built, builds = []) => settlement({ age: 3, settlers: { people: [{}] }, jobs: { builds }, structures: { countOf: (id) => (id === 'work_hall' ? built : 0) }, ageGoals: () => [{ id: 'b', label: 'Open a quarry', done: false }] });
 ok('villagers and no Work Hall: it asks for one, because nobody works without it', guideStep(idle(0)).id === 'work_hall');
 ok('  until it stands or is going up', guideStep(idle(1)).id === 'goal:3:b' && guideStep(idle(0, [{ type: 'work_hall' }])).id === 'goal:3:b');

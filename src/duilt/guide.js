@@ -11,6 +11,9 @@
 import { RECIPES_BY_ID } from '../config/recipes.js';
 import { isBedtime } from './sleepSpots.js';
 
+/** Any of these in your bag once, and the first bandits are no longer news. */
+const SWORDS = ['sword_stone', 'sword_wood', 'sword_iron', 'sword_gold', 'sword_diamond'];
+
 /** Blocks walked before the first prompt goes. */
 export const WALKED = 4;
 
@@ -49,6 +52,11 @@ export function guideStep(d, { touch = false, selected = null } = {}) {
   }
   if (d.age <= 4 && !d.firsts.has('slept') && isBedtime(d.dayTime) && d.structures.countOf('house') > 0) {
     return { id: 'sleep', age: d.age, text: touch ? 'It is night: tap a bed to sleep' : 'It is night: right click a bed to sleep' };
+  }
+  // PLAY-35: bandits first come the night after Age 3 begins, two or three at a time, and
+  // empty hands lose to them (found playing: beaten three times in two minutes).
+  if (d.age === 3 && !d.firsts.has('slept') && !SWORDS.some((id) => d.noted(id)) && (d.dayTime > 0.55 || isBedtime(d.dayTime))) {
+    return { id: 'sword', age: 3, text: 'Bandits come at night: make a Stone Sword' };
   }
   // No Age asks for a Work Hall, and without one nobody works: farms store nothing, and
   // hungry villagers leave (found playing the whole game by its goals alone).

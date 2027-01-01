@@ -2996,6 +2996,7 @@ Pick the bucket in your bar, then find water	Escolhe o balde na barra e procura 
 Aim at water and tap to fill the bucket	Aponta à água e toca para encheres o balde	Apunta al agua y toca para llenar el cubo	duilt/guide.js
 Aim at water and click to fill the bucket	Aponta à água e clica para encheres o balde	Apunta al agua y haz clic para llenar el cubo	duilt/guide.js
 It is night: tap a bed to sleep	É de noite: toca numa cama para dormires	Es de noche: toca una cama para dormir	duilt/guide.js
+Bandits come at night: make a Stone Sword	Há bandidos à noite: faz uma Espada de Pedra	Hay bandidos de noche: haz una Espada de Piedra	duilt/guide.js
 It is night: right click a bed to sleep	É de noite: clica com o botão direito numa cama para dormires	Es de noche: haz clic derecho en una cama para dormir	duilt/guide.js
 Loss	Derrota	Derrota	duilt/marchBattle.js
 about {0} {1}	cerca de {0} {1}	unos {0} {1}	duilt/marchBattle.js
