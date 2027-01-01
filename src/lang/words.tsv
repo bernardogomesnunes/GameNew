@@ -5783,6 +5783,8 @@ Your special move is ready	O teu golpe especial está pronto	Tu golpe especial e
 Tap the gold button. It empties if you change weapon.	Toca no botão dourado. Esvazia se mudares de arma.	Toca el botón dorado. Se vacía si cambias de arma.	game/GameFight.js
 Press your Special move key. It empties if you change weapon.	Carrega na tua tecla de Golpe especial. Esvazia se mudares de arma.	Pulsa tu tecla de Golpe especial. Se vacía si cambias de arma.	game/GameFight.js
 Watch for the orange sign	Atenção ao sinal laranja	Atento a la señal naranja	game/GameFight.js
+You are climbing out	Estás a trepar para fora	Estás trepando para salir	game/GameFight.js
+Keep swimming at the rock and you go up it with your hands. Stop, and you slide back into the water.	Continua a nadar contra a rocha e sobes com as mãos. Se parares, escorregas de volta para a água.	Sigue nadando contra la roca y subes con las manos. Si paras, resbalas de vuelta al agua.	game/GameFight.js
 It means a heavy blow. Step back or dodge it, and hit them while they catch their breath.	Quer dizer golpe pesado. Recua ou desvia-te e bate enquanto recuperam o fôlego.	Significa golpe pesado. Retrocede o esquívalo y golpea mientras recuperan el aliento.	game/GameFight.js
 Break, hit, shoot, eat. In a fight, hold it and let go to hit hard	Partir, bater, disparar, comer. Numa luta, mantém e larga para bater com força	Romper, golpear, disparar, comer. En una pelea, mantén y suelta para golpear fuerte	game/Gamepad.js
 Place, open, talk. In a fight, hold it to guard with your shield	Colocar, abrir, falar. Numa luta, mantém para te defenderes com o escudo	Colocar, abrir, hablar. En una pelea, mantén para cubrirte con el escudo	game/Gamepad.js

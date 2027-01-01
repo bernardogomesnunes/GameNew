@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { CLAWS } from '../config/lairs.js';
+import { CLAWS, SCRAMBLE } from '../config/lairs.js';
 import { VIEW_DISTANCE } from '../config/avatar.js';
 import { isTyping } from '../ui/Panels.js';
 import { AIR, CAP_RED, isClear, isFluid } from '../config/blocks.js';
@@ -263,11 +263,15 @@ export class PlayerController {
    * AGE-7: up a wall with Climbing Claws. Walk into one and you climb it;
    * hold Sneak and you hang where you are, and pull back to let yourself
    * down. Returns whether you are on the wall this frame.
+   *
+   * PLAY-37: without claws a swimmer can do it too, slower and with no
+   * hanging, until their feet are on the ground again.
    */
   climb(dt, wish, moveZ) {
     const pushed = this.pushed ?? 0;
     this.pushed = 0;
-    if (!this.canCling()) return false;
+    const claws = this.canCling(), how = claws ? CLAWS : SCRAMBLE;
+    if (!claws && (!this.fromWater || this.sneaking)) return false;
     const p = this.position, w = wish.lengthSq() > 0.02 ? wish : null, was = this.clingTo;
     // The wall you walk into, or, hanging by Sneak, the one you were on.
     const way = w && moveZ >= 0 ? { x: w.x, z: w.z } : this.sneaking ? was : null;
@@ -284,8 +288,9 @@ export class PlayerController {
       this.velocity.x = this.velocity.z = 0;
     } else {
       this.pushed = pushed + dt;
-      if (this.pushed < CLAWS.after && !this.climbing) return false;
-      this.velocity.y = Math.max(this.velocity.y > CLAWS.up ? this.velocity.y : 0, CLAWS.up);
+      if (this.pushed < how.after && !this.climbing) return false;
+      this.velocity.y = Math.max(this.velocity.y > how.up ? this.velocity.y : 0, how.up);
+      if (!claws) this.onScramble?.();
     }
     this.clingTo = { x: ux, z: uz };
     this.grounded = false;
@@ -441,6 +446,7 @@ export class PlayerController {
       this.climbing = this.climb(dt, wish, moveZ);
     }
     if (this.flying || this.swimming) this.climbing = false;
+    if (this.swimming) this.fromWater = true;
     this.jumpQueued = false;
     this.jumpWait = Math.max(0, this.jumpWait - dt);
     this.dodgeTime = Math.max(0, this.dodgeTime - dt);
@@ -448,6 +454,7 @@ export class PlayerController {
 
     this.moveAndCollide(this.velocity.x * dt, this.velocity.y * dt, this.velocity.z * dt);
     this.airTime = this.grounded ? 0 : this.airTime + dt;
+    if (this.grounded || this.flying) this.fromWater = false;
     this.trackFall();
     this.sneakLag += ((this.sneaking ? SNEAK_DROP : 0) - this.sneakLag) * (1 - Math.exp(-SNEAK_EASE * dt));
     this.stepLag *= Math.exp(-STEP_EASE * dt);

@@ -425,6 +425,7 @@ export function fightTip(id, { shield = false } = {}) {
     parry: ['Guard at the last moment', 'Raise your shield just as the blow comes and you throw it back. They are off balance for a second.'],
     broken: ['Your guard broke', 'With no stamina left you are open for a second. Lower the shield between blows to get it back.'],
     special: ['Your special move is ready', touch ? 'Tap the gold button. It empties if you change weapon.' : 'Press your Special move key. It empties if you change weapon.'],
+    scramble: ['You are climbing out', 'Keep swimming at the rock and you go up it with your hands. Stop, and you slide back into the water.'],
     heavy: ['Watch for the orange sign', 'It means a heavy blow. Step back or dodge it, and hit them while they catch their breath.'],
   }[id];
   if (!tip || (id === 'special' && !s)) return;
