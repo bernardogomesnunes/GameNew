@@ -142,6 +142,7 @@ import * as GameCamp from './game/GameCamp.js';
 import { miniGames } from './game/miniGames.js';
 import { RODS } from './config/fish.js';
 import * as GameDeep from './game/GameDeep.js'; // UNDER-1
+import * as GameStuck from './game/GameStuck.js'; // PLAY-38
 import * as GameDive from './game/GameDive.js'; // FISH-3
 import * as GameLair from './game/GameLair.js'; // AGE-7
 import * as GameGod from './game/GameGod.js'; // END-1
@@ -1125,6 +1126,9 @@ export class Game {
   takeCrystal(...args) { return GameLair.takeCrystal.apply(this, args); }
   beastDid(...args) { return GameLair.beastDid.apply(this, args); }
   hollowBelow(...args) { return GameDeep.hollowBelow.apply(this, args); }
+  canBeStuck(...args) { return GameStuck.canBeStuck.apply(this, args); }
+  trapped(...args) { return GameStuck.trapped.apply(this, args); }
+  climbOut(...args) { return GameStuck.climbOut.apply(this, args); }
   canOpenDeep(...args) { return GameDeep.canOpenDeep.apply(this, args); }
   updateDeep(...args) { return GameDeep.updateDeep.apply(this, args); }
   openDeep(...args) { return GameDeep.openDeep.apply(this, args); }
@@ -1478,6 +1482,8 @@ export class Game {
         this.duilt.difficulty = hardnessOf(id).id;
         this.editedAt = Date.now();
       },
+      canBeStuck: () => this.canBeStuck(),
+      onStuck: () => { this.ui.closePanel('panel-menu'); return this.climbOut(); },
       canOpenDeep: () => this.canOpenDeep(),
       onOpenDeep: () => { this.ui.closePanel('panel-menu'); return this.openDeep(); },
       onInviteBattle: () => this.openPeerBattle(),

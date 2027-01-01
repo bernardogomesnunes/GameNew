@@ -6820,3 +6820,11 @@ Beat the guardians of 3 floors under the library.	Vence os guardiões de 3 pisos
 Still going down	Sempre a descer	Siempre hacia abajo	config/secrets.js
 The stairs do not end where you stopped.	As escadas não acabam onde paraste.	Las escaleras no acaban donde te paraste.	config/secrets.js
 Beat the guardians of 10 floors under the library.	Vence os guardiões de 10 pisos debaixo da biblioteca.	Vence a los guardianes de 10 pisos bajo la biblioteca.	config/secrets.js
+I am stuck	Estou preso	No puedo salir	ui/UIManager.js
+There is a way out	Há uma saída	Hay una salida	game/GameStuck.js
+Start to the {0}.	Começa por ir para {0}.	Empieza hacia el {0}.	game/GameStuck.js
+No open ground near here	Não há terreno aberto aqui perto	No hay terreno abierto cerca	game/GameStuck.js
+Move a little way and try again.	Anda um pouco e tenta outra vez.	Muévete un poco y prueba otra vez.	game/GameStuck.js
+You climbed out	Conseguiste sair	Has salido	game/GameStuck.js
+There was no way on from down there.	Dali de baixo não havia saída.	Desde ahí abajo no había salida.	game/GameStuck.js
+No way out of this hole? Open the menu, World details, and choose I am stuck.	Não consegues sair deste buraco? Abre o menu, Detalhes do mundo, e escolhe Estou preso.	¿No puedes salir de este hoyo? Abre el menú, Detalles del mundo, y elige No puedo salir.	game/GameBuild.js

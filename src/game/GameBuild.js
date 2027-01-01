@@ -672,9 +672,8 @@ export function breakDelayFor(blockId) {
 // bucket and for building against it, but Break does nothing there.
 export function breakBlock() {
   if (this.manning || this.glass) return;
-  const aimed = this.raycast();
-  if (this.hitBandit(aimed)) return;
-  const hit = this.digRay?.(aimed) ?? aimed;
+  const hit = this.digRay?.() ?? this.raycast();
+  if (this.hitBandit(hit)) return;
   if (this.hitGate(hit)) return;
   if (this.catchFireflies(hit)) return;
   if (this.hitMob(hit)) return;
@@ -1161,7 +1160,8 @@ export function applyChanges(changes, { viaSymmetry = false, chargeResources = t
       this.ui?.toast({
         kind: 'xp',
         title: 'Outside your land',
-        body: this.duilt.age >= FINAL_AGE ? 'You can build and dig inside your border' : 'Finish this age to push the border out',
+        body: this.trapped?.() ? 'No way out of this hole? Open the menu, World details, and choose I am stuck.'
+          : this.duilt.age >= FINAL_AGE ? 'You can build and dig inside your border' : 'Finish this age to push the border out',
       });
       return false;
     }
