@@ -3838,6 +3838,7 @@ Couldn't make {0} — not enough in your bag	Não foi possível fazer {0}: falta
 Everything it needs is in your bag	Tudo o que precisa está na tua mochila	Todo lo que necesita está en tu mochila	ui/DuiltUI.js
 Nothing could be made	Não foi possível fazer nada	No se pudo hacer nada	ui/DuiltUI.js
 Not enough in your bag for {0}	Falta material na mochila para {0}	Falta material en tu mochila para {0}	ui/DuiltUI.js
+Make {0} at this station: {1}	Faz {0} nesta bancada: {1}	Haz {0} en esta mesa: {1}	ui/DuiltUI.js
 Or build it yourself	Ou constrói tu	O constrúyelo tú	ui/DuiltUI.js
 Press Change and build these in — it levels up by itself, and only the level's own cost is taken.	Prime Alterar e constrói isto nele: sobe de nível sozinho, e só gasta o custo do próprio nível.	Pulsa Cambiar y construye esto en él: sube de nivel solo, y solo gasta el coste del propio nivel.	ui/DuiltUI.js
 Building panel	Painel do edifício	Panel del edificio	ui/DuiltUI.js

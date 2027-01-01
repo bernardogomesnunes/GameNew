@@ -99,4 +99,16 @@ ok('and it says what it made, and what it couldn\'t', /Couldn't make \$\{list\(s
   ok('  and what can\'t be made without it is said', still.planks > 0 || made.planks >= 25);
 }
 
+{
+  // PLAY-FULL-3: with planks in the bag, "not enough in your bag for 1 bed" sent the player for more wood.
+  const { splitByStation } = await import('../src/ui/DuiltUI.js');
+  const a = splitByStation({ bed: 1, painting: 1, planks: 4 }, []);
+  ok("a bed and a painting are put down to the Carpenter's Table, planks to the bag", a.bench.counter?.bed === 1 && a.bench.counter?.painting === 1 && a.bag.planks === 4 && !a.bag.bed);
+  const b = splitByStation({ glass_bulb: 1, no_such_item: 2 }, []);
+  ok('a thing with no recipe is only short', b.bag.no_such_item === 2);
+  const { RECIPES } = await import('../src/config/recipes.js');
+  const r = RECIPES.find((x) => x.station === 'joinery_bench' && RECIPES.every((y) => y.output.id !== x.output.id || y.station === 'joinery_bench'));
+  if (r) ok(`${r.output.id} names its bench until you have it`, splitByStation({ [r.output.id]: 1 }, []).bench.joinery_bench && splitByStation({ [r.output.id]: 1 }, ['joinery_bench']).bag[r.output.id]);
+}
+
 process.exit(f ? 1 : 0);

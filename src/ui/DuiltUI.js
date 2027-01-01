@@ -39,7 +39,7 @@ import { practiceAdvice } from '../duilt/Practice.js';
 import { FAIR_GAMES, daysToFair, isFairDay } from '../config/fair.js'; // AGE-6
 import { TAVERN_GAMES, tavernUnlocked, lockedText } from '../config/tavern.js'; // MINI-16
 import { StationWork, usesSpots, batchSeconds } from '../duilt/StationWork.js';
-import { howToGet, RECIPES, RECIPES_BY_ID } from '../config/recipes.js';
+import { FURNITURE_COST, howToGet, RECIPES, RECIPES_BY_ID } from '../config/recipes.js';
 import { fillPictures, pictureHtml } from './buildingArt.js';
 import { designsForStructure, starterDesign } from '../prefabs/HouseDesigns.js';
 import { repairPlan } from '../duilt/repairs.js';
@@ -122,6 +122,21 @@ function stationTitle(station) {
   const block = BLOCKS.find((b) => b.station === station);
   const words = stationName(station);
   return block?.name ?? words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+/**
+ * What "Craft what's missing" left, in two: things short of material, and
+ * things whose every recipe is at a station you don't have (`bench`, by station).
+ */
+export function splitByStation(still, owned = []) {
+  const bag = {}, bench = {};
+  for (const [id, n] of Object.entries(still)) {
+    const at = FURNITURE_COST.has(id) ? ['counter'] : RECIPES.filter((r) => r.output.id === id && !r.study && !r.ring).map((r) => r.station);
+    const away = at.length && (FURNITURE_COST.has(id) || at.every((s) => s !== 'hand' && !owned.includes(s)));
+    if (away) (bench[at[0]] ??= {})[id] = n;
+    else bag[id] = n;
+  }
+  return { bag, bench };
 }
 
 function itemChip(id, n, { have = null, short = false } = {}) {
@@ -713,9 +728,14 @@ export class DuiltUI {
       const { made, still } = d.craftMissing(want, { position: this.game?.player?.position ?? null });
       const list = (o) => Object.entries(o).map(([id, n]) => `${n} ${itemName(id).toLowerCase()}`).join(', ');
       const anything = Object.keys(made).length;
+      // A bed is never short of wood in the bag: it is made at a Carpenter's Table, and the toast names the table.
+      const { bag, bench } = splitByStation(still, d.stationsOwned(this.game?.player?.position ?? null));
+      const short = Object.keys(bag).length, body = [];
+      if (short) body.push(anything ? `Couldn't make ${list(bag)} — not enough in your bag` : `Not enough in your bag for ${list(bag)}`);
+      for (const [station, items] of Object.entries(bench)) body.push(`Make ${list(items)} at this station: ${stationTitle(station)}`);
       this.bus.emit('toast', anything
-        ? { kind: 'challenge', title: `Made ${list(made)}`, body: Object.keys(still).length ? `Couldn't make ${list(still)} — not enough in your bag` : 'Everything it needs is in your bag' }
-        : { kind: 'xp', title: 'Nothing could be made', body: `Not enough in your bag for ${list(still)}` });
+        ? { kind: 'challenge', title: `Made ${list(made)}`, body: body.join('. ') || 'Everything it needs is in your bag' }
+        : { kind: 'xp', title: 'Nothing could be made', body: body.join('. ') });
       redraw();
     }));
   }
