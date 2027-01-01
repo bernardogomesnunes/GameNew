@@ -1218,7 +1218,7 @@ export function swearOath() {
   this.ui?.toast({
     kind: 'achievement',
     title: 'You swore to the stone god',
-    body: `The Stone King keeps his word: ${d.army.total} warriors march with you. Order them from the ⚔ banner — follow, hold, attack, or form a line.`,
+    body: `The Stone King keeps his word: ${d.army.total} warriors march with you. Order them from the ⚔ banner. To send them to the Sky Kingdom, open the map.`,
   });
   this.ui?.duiltUI?.renderArmy?.();
   this.editedAt = Date.now();
