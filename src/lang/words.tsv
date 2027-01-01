@@ -4643,7 +4643,7 @@ No one has asked anything of you yet.	Ainda ninguém te pediu nada.	Aún nadie t
 Quest done: {0}	Missão feita: {0}	Misión hecha: {0}	ui/UIManager.js
 Can't hand that in yet	Ainda não podes entregar isso	Aún no puedes entregar eso	ui/UIManager.js
 {0} of {1} items · {2}%	{0} de {1} itens · {2}%	{0} de {1} objetos · {2} %	ui/UIManager.js
-{0} Everything you hold, in your bag or on you, is ticked off.	{0} Tudo o que tens, na mochila ou vestido, fica marcado.	{0} Todo lo que tienes, en la mochila o puesto, queda marcado.	ui/UIManager.js
+{0} Everything you make, carry or keep in a storehouse is ticked off.	{0} Tudo o que fazes, levas contigo ou guardas num armazém fica marcado.	{0} Todo lo que haces, llevas encima o guardas en un almacén queda marcado.	ui/UIManager.js
 At {0}%: +{1} coins{2}.	Aos {0}%: +{1} moedas{2}.	Al {0} %: +{1} monedas{2}.	ui/UIManager.js
 and the Collector's Crown	e a Coroa do Colecionador	y la Corona del Coleccionista	ui/UIManager.js
 Every item there is. The crown is yours.	Todos os itens que existem. A coroa é tua.	Todos los objetos que existen. La corona es tuya.	ui/UIManager.js

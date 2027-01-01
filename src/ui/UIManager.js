@@ -2282,7 +2282,7 @@ export class UIManager {
         <strong>${c.have.size} of ${BOOK.length} items · ${pct}%</strong>
         <div class="book-bar"><span style="width:${pct}%"></span></div>
         <p class="dim">${next ? `At ${Math.round(next.at * 100)}%: +${next.coins} coins${next.item ? ' and the Collector\'s Crown' : ''}.` : 'Every item there is. The crown is yours.'}
-          Everything you hold, in your bag or on you, is ticked off.</p>
+          Everything you make, carry or keep in a storehouse is ticked off.</p>
       </div>
       <div class="book-detail" id="book-detail" hidden></div>
       ${BOOK_GROUPS.map((g) => {

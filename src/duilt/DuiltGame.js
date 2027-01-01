@@ -247,6 +247,7 @@ export class DuiltGame {
     // wants it to be sure.
     this.rand = Math.random;
     this.inventory = new Inventory({ bus, endless: sandbox });
+    this.inventory.had = new Set(); // PLAY-36: everything that came into the bag since the book last looked
     this.territory = new Territory({ world, scene, bus, age, sandbox });
     // A building's day is a game day (see StructureRegistry's dayLengthSeconds).
     // At PRODUCTION_PACE: a building's day is five game days, so what it makes
@@ -1707,7 +1708,9 @@ export class DuiltGame {
   }
 
   /**
-   * Ticks off the book whatever's in your bag or on you, and pays any
+   * Ticks off the book whatever's in your bag, on you or on your shelves, and
+   * whatever passed through the bag since the last look (PLAY-36: a bench made
+   * and set down in the same second used to be missed). Pays any
    * milestone that's been reached — coins into the bag (a storehouse if
    * it's full), the crown for the last. Not in a sandbox: its bag holds
    * everything already.
@@ -1716,6 +1719,8 @@ export class DuiltGame {
     if (this.sandbox) return null;
     const ids = this.inventory.slots.filter(Boolean).map((s) => s.id);
     for (const w of Object.values(this.worn)) if (w) ids.push(w.id);
+    for (const { store } of this.structures.stores()) ids.push(...store.heldIds());
+    if (this.inventory.had?.size) { ids.push(...this.inventory.had); this.inventory.had.clear(); }
     const fresh = this.collection.note(ids);
     const paid = this.collection.due();
     for (const m of paid) {

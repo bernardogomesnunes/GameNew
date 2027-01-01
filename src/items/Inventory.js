@@ -285,6 +285,7 @@ export class Inventory {
     }
 
     if (left !== count) this.changed();
+    if (left < count) this.had?.add(id);
     return left;
   }
 

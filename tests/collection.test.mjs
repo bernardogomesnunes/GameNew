@@ -77,6 +77,15 @@ ok('in groups, every item in one', BOOK_GROUPS.reduce((n, g) => n + bookGroup(g.
   ok('and the Collector\'s Crown, worn on the head, as good as a diamond helm, never wearing out', g.inventory.countOf('collector_crown') === 1
     && ITEMS_BY_ID.get('collector_crown').wears === 'head' && ITEMS_BY_ID.get('collector_crown').armour >= 4 && ITEMS_BY_ID.get('collector_crown').durability === Infinity);
   ok('paid once, not again', g.noteCollection().paid.length === 0);
+  {
+    // PLAY-36: made and used up in the same second, and things on a shelf, are in the book too.
+    const q = new DuiltGame({ world: new World({ sizeX: 16, sizeZ: 16, height: 16 }), scene: new THREE.Scene(), bus: null });
+    q.inventory.slots.fill(null); q.noteCollection();
+    q.inventory.add('stone_mill', 1); q.inventory.remove('stone_mill', 1);
+    q.structures.stores = () => [{ store: { heldIds: () => ['coal'] } }];
+    q.noteCollection();
+    ok('a bench set down as soon as it is made, and coal in a storehouse, are ticked off', q.collection.have.has('stone_mill') && q.collection.have.has('coal'));
+  }
   const sand = new DuiltGame({ world: new World({ sizeX: 16, sizeZ: 16, height: 16 }), scene: new THREE.Scene(), bus: null, sandbox: true });
   ok('not in Creative, whose bag holds everything already', sand.noteCollection() === null);
 }
