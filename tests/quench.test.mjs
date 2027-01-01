@@ -20,6 +20,9 @@ ok('on stone it cools nothing, and the water is poured as before', quenched(worl
 ok('aimed at the bank beside a pool, it runs onto the lava', quenched(world, { x: 9, y: 2, z: 15, placeX: 10, placeY: 2, placeZ: 15 }).length === QUENCH);
 world.setBlock(15, 2, 16, STONE);
 ok('lava under a block stays', !quenched(world, on(15, 1, 15)).some((c) => c.x === 15 && c.z === 16));
+const dug = new World({ sizeX: 32, sizeZ: 32, height: 24 });
+for (let x = 8; x < 24; x++) for (let z = 8; z < 24; z++) { dug.setBlock(x, 1, z, LAVA); dug.setBlock(x, 2, z, x === 15 && z === 15 ? 0 : LAVA); }
+ok('in a pool already dug into, the next bucket still cools nine', quenched(dug, on(15, 1, 15)).length === QUENCH);
 const small = new World({ sizeX: 16, sizeZ: 16, height: 24 });
 small.setBlock(8, 1, 8, LAVA);
 ok('a pool of one gives one', quenched(small, on(8, 1, 8)).length === 1);
