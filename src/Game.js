@@ -2866,6 +2866,20 @@ export class Game {
   }
 
   /**
+   * What the land maker has to know of this world before it makes a chunk: the
+   * Sky Kingdom, a Battle world's rival cities, and the chains you've cut. Told
+   * every frame, and on loading before the first chunk is made: a world opened
+   * at the Sky Kingdom had neither its island nor its towers (PLAY-46).
+   */
+  tellGen() {
+    const gen = this.world?.gen;
+    if (!gen) return;
+    gen.sky = this.skyOpen();
+    gen.battle = !!this.duilt?.battle;
+    gen.skyCut = this.duilt && !this.duilt.sandbox ? this.duilt.skyWar.cut : null;
+  }
+
+  /**
    * The two kingdoms, for the map: the Stone Kingdom once you've found it
    * (from the start in Creative), the Sky Kingdom once the Stone King has
    * told you of it (sworn to him — from the start in Creative).
@@ -4706,13 +4720,7 @@ export class Game {
       this.tickCamp(dt); // PAST-1: before the animals move, so the roped one goes where the rope says
       this.mobs.tick(dt * this.worldPace(), this.player.position, { lure: isLuring(this.selectedItemId, this.selectedBlockId), look: { x: -Math.sin(this.player.yaw), z: -Math.cos(this.player.yaw) } });
       this.tamePens();
-      if (this.world.gen) {
-        this.world.gen.sky = this.skyOpen();
-        // A Battle world's rival cities are laid only while this is set (world/rivals.js).
-        this.world.gen.battle = !!this.duilt?.battle;
-        // The chains you've cut stay cut, chunk by chunk as they're made.
-        this.world.gen.skyCut = this.duilt && !this.duilt.sandbox ? this.duilt.skyWar.cut : null;
-      }
+      this.tellGen();
       // Its light, low in the sky that way, from anywhere you can't see the island itself.
       this.skyBeacon.update(this.skyOpen() ? skyAt(this.world.gen) : null, this.player.position, 1 - daylightAt(this.dayCycle.time).day, this.dayCycle.cloudColor);
       this.tickPotions(dt);

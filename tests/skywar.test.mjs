@@ -172,7 +172,12 @@ ok('Break on a link cuts its whole chain — outside your land too — on the St
   && /for \(const \[x, y, z\] of skyFor\(gen\)\.towers\[i\]\.chain\)/.test(game));
 ok('a cut chain\'s lift goes nowhere, and says so', /this\.duilt\.skyWar\.chains\[i\]\) \{\s*this\.ui\?\.toast\(\{ kind: 'xp', title: 'Its chain is cut'/.test(game) && /its chain is cut, it goes nowhere now/.test(game));
 ok('a chain under the crosshair says what Break does to it', /Anchor chain — break it to cut it/.test(game));
-ok('cut chains stay cut as chunks are made again', /this\.world\.gen\.skyCut = this\.duilt && !this\.duilt\.sandbox \? this\.duilt\.skyWar\.cut : null;/.test(game));
+ok('cut chains stay cut as chunks are made again', /gen\.skyCut = this\.duilt && !this\.duilt\.sandbox \? this\.duilt\.skyWar\.cut : null;/.test(game));
+{ // PLAY-46: a world opened at the Sky Kingdom had no island and no towers, until you had walked away and back
+  const load = readFileSync(new URL('../src/game/GameLoad.js', import.meta.url), 'utf8');
+  const from = load.indexOf('export function loadFromData');
+  ok('on loading, the land maker is told of the Sky Kingdom before the first chunk is made', load.indexOf('this.tellGen?.()', from) > load.indexOf('this.duilt.loadJSON(', from) && load.indexOf('this.tellGen?.()', from) < load.indexOf('this.rebuildAllChunks()', from));
+}
 ok('sinking: a word each day, then it yields — the Sky Kingdom falls', /this\.tickSinking\(\);/.test(game) && /if \(s\.left <= 0\) return void this\.skyFalls\(true\);/.test(game) && /The Sky Kingdom yields/.test(game));
 ok('and the ending tells how it fell', /The Sky Kingdom has yielded\./.test(ui));
 

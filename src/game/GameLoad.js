@@ -210,6 +210,7 @@ export function loadFromData(data, { silent } = {}) {
       }), 600);
     }
   }
+  this.tellGen?.();
   this.outOfSavedCube();
   this.outOfSavedFloor(); // END-3
   if (sandbox) this.duilt.grantCreativeKit();
