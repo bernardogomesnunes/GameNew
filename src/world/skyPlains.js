@@ -5,7 +5,7 @@ import { landmarksFor } from './landmarks.js';
 import { landmarksNear } from './wildPlaces.js';
 import { rivalSites, RIVAL_AWAY } from './rivals.js';
 import { roadAt } from './roads.js';
-import { skyAt, skyColumn, FLOOR, ISLAND_R, SKY_REACH } from './skyKingdom.js';
+import { skyAt, skyColumn, towerNear, FLOOR, ISLAND_R, SKY_REACH } from './skyKingdom.js';
 import { PAST_AWAY, PAST_EDGE } from './past.js';
 
 /**
@@ -44,6 +44,8 @@ const CLEAR_UNDER = 26;
 const FROM_SKY = 260, FROM_STONE = 260, FROM_RIVAL = 200, FROM_PLACE = 10;
 /** No tree stands this near the lift's foot. */
 const FOOT_CLEAR = 3;
+/** Nor this near the middle of a Sky Kingdom anchor tower. */
+const TOWER_CLEAR = 12;
 
 const AIR = 0, GRASS = 1, DIRT = 2, STONE = 3, LEAVES = 5, WATER = 11, MOSS = 22, DARK_MOSS = 46, COBBLE = 8,
       FIREFLY = 190, GREY_STONE = 238, MARBLE = 17, SKY_MARBLE = 158;
@@ -292,6 +294,8 @@ export function floatingOver(gen, ox, oz, size) {
 
 /** Whether a tree may not stand here: at the foot of the lift, or (`giant`) a giant that would grow into a rock. */
 export function skyKeepsClear(gen, x, z, giant = false) {
+  // A tree grew through an anchor tower and shut its stair and its lift for good: nothing breaks out there.
+  if (gen.sky && towerNear(gen, x, z, giant ? TOWER_CLEAR + 6 : TOWER_CLEAR)) return true;
   const g = skyGroupAt(gen, x, z);
   if (!g || Math.abs(x - g.x) > g.half + 14 || Math.abs(z - g.z) > g.half + 14) return false;
   if (giant) return g.rocks.some((r) => Math.hypot(x - r.x, z - r.z) < r.r + 14);

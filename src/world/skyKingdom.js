@@ -96,6 +96,12 @@ export function skyAt(gen) {
   return { x: Math.round(home.x + Math.cos(a) * SKY_AT), y: FLOOR, z: Math.round(home.z + Math.sin(a) * SKY_AT) };
 }
 
+/** Whether (x, z) is within `by` of an anchor tower. Cheap: asked of every tree, and plans nothing (PLAY-45). */
+export function towerNear(gen, x, z, by) {
+  const at = gen.skyMid ??= skyAt(gen), dx = Math.abs(x - at.x), dz = Math.abs(z - at.z);
+  return (dx <= by && Math.abs(dz - TOWER_OUT) <= by) || (dz <= by && Math.abs(dx - TOWER_OUT) <= by);
+}
+
 /** The island's rim radius at an angle — gently lobed, the same for a world every time. */
 export function rimAt(seed, theta) {
   const p1 = hash01(seed, 92, 0x5c02) * 6.28, p2 = hash01(seed, 93, 0x5c03) * 6.28;
