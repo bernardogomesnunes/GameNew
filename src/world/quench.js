@@ -23,7 +23,10 @@ const top = (world, x, y, z) => {
 
 /** The lava one bucket reaches: the block aimed at, and the pool's top nearest to it. */
 export function quenched(world, hit, most = QUENCH) {
-  const start = [[hit.x, hit.y, hit.z], [hit.placeX, hit.placeY - 1, hit.placeZ]].find((p) => world.getBlock(...p) === LAVA);
+  // What you aim at, or any lava the water would land on or beside.
+  const { placeX: px, placeY: py, placeZ: pz } = hit;
+  const start = [[hit.x, hit.y, hit.z], [px, py - 1, pz], ...NEAR.filter((n) => n[1] < 1).map(([dx, dy, dz]) => [px + dx, py + dy, pz + dz])]
+    .find((p) => world.getBlock(...p) === LAVA);
   if (!start) return [];
   const out = [], seen = new Set([start.join()]), queue = [start];
   while (queue.length && out.length < most) {

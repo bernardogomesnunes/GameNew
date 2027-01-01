@@ -18,6 +18,7 @@ ok('the one you aim at is the first', one[0].x === 15 && one[0].z === 15);
 ok('no block twice', new Set(one.map((c) => `${c.x},${c.z}`)).size === one.length);
 ok('on stone it cools nothing, and the water is poured as before', quenched(world, on(2, 1, 2)).length === 0);
 ok('aimed at the bank beside a pool, it runs onto the lava', quenched(world, { x: 9, y: 2, z: 15, placeX: 10, placeY: 2, placeZ: 15 }).length === QUENCH);
+ok('poured on the ground beside a pool, it still runs in', quenched(world, on(9, 1, 15)).length === QUENCH);
 world.setBlock(15, 2, 16, STONE);
 ok('lava under a block stays', !quenched(world, on(15, 1, 15)).some((c) => c.x === 15 && c.z === 16));
 const dug = new World({ sizeX: 32, sizeZ: 32, height: 24 });
