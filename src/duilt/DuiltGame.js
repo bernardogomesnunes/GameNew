@@ -3609,6 +3609,11 @@ export class DuiltGame {
     this.eggs.push({ x, y, z, type, laid: this.days });
   }
 
+  /** Game days until the next egg hatches, or null with none set down. */
+  hatchIn() {
+    return this.eggs.length ? Math.max(0, HATCH_DAYS - (this.days - Math.min(...this.eggs.map((e) => e.laid)))) : null;
+  }
+
   /** The eggs due to hatch now — taken off the list; Game brings them out. */
   hatchDue() {
     const due = this.eggs.filter((e) => this.days - e.laid >= HATCH_DAYS);

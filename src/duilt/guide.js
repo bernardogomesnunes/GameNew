@@ -10,9 +10,12 @@
  */
 import { RECIPES_BY_ID } from '../config/recipes.js';
 import { isBedtime } from './sleepSpots.js';
+import { GAME_DAY_SECONDS } from '../render/DayCycle.js';
 
 /** Any of these in your bag once, and the first bandits are no longer news. */
 const SWORDS = ['sword_stone', 'sword_wood', 'sword_iron', 'sword_gold', 'sword_diamond'];
+
+const EGGS = ['egg_trike', 'egg_raptor', 'egg_longneck', 'egg_dragon'];
 
 /** Blocks walked before the first prompt goes. */
 export const WALKED = 4;
@@ -66,6 +69,12 @@ export function guideStep(d, { touch = false, selected = null } = {}) {
   const goals = d.ageGoals();
   const next = goals.find((g) => !g.done);
   if (!next) return null;
+  // PLAY-39: the last goal of the game is a wait of half an hour, and nothing said how long was left.
+  if (next.id === 'hatch') {
+    const left = d.hatchIn?.();
+    if (left != null) return { id: 'hatching', age: d.age, text: `Your egg hatches in about ${Math.max(1, Math.ceil(left * GAME_DAY_SECONDS / 60))} min` };
+    if (EGGS.some((id) => d.inventory?.countOf(id))) return { id: 'lay', age: d.age, text: 'Set the egg down at home' };
+  }
   const [have, need] = (next.progress ?? '').split('/').map(Number);
   return { id: `goal:${d.age}:${next.id}`, age: d.age, text: short(next.label), ...(need > 0 ? { have, need } : {}) };
 }

@@ -9,6 +9,7 @@ import { pickBuild } from '../tools/PointerPick.js';
 import { facingLabel } from '../config/roofs.js';
 import { clearPlan, clearCells, cellBounds } from '../tools/ClearTool.js';
 import { HATCH_DAYS } from '../duilt/DuiltGame.js';
+import { gameDaysText } from '../render/DayCycle.js';
 import { soundOf } from '../audio/Sound.js';
 import { STRUCTURES_BY_ID } from '../config/structures.js';
 import { GOLDEN_TURF, RED_EARTH } from '../config/wildLand.js';
@@ -884,7 +885,7 @@ export function placeBlock() {
   for (const c of changes) {
     if (!EGG_TYPE[c.next] || !this.duilt) continue;
     this.duilt.layEgg(c.x, c.y, c.z, EGG_TYPE[c.next]);
-    this.ui.toast({ kind: 'challenge', title: 'An egg, set down', body: `It hatches in ${HATCH_DAYS} days — tame, and yours.` });
+    this.ui.toast({ kind: 'challenge', title: 'An egg, set down', body: `It hatches in ${gameDaysText(HATCH_DAYS)}, tame, and yours.` });
   }
 }
 

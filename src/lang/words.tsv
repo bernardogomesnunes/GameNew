@@ -2281,7 +2281,7 @@ Raise a temple, and wear no ring yet.	Ergue um templo, sem teres ainda nenhum an
 Word is you've raised a shrine. The faithful will come — and when it stands high enough, a god will answer.	Consta que ergueste um altar. Os fiéis virão, e quando for alto o bastante, um deus responderá.	Se dice que levantaste un altar. Los fieles vendrán, y cuando sea lo bastante alto, un dios responderá.	config/tales.js
 From Age 5.	A partir da Era 5.	Desde la Era 5.	config/tales.js
 At every tavern it's the same tale: a Stone King who wants the sky, and a Sky King who won't let go of it.	Em todas as tabernas é a mesma história: um Rei da Pedra que quer o céu, e um Rei do Céu que não o larga.	En todas las tabernas es la misma historia: un Rey de la Piedra que quiere el cielo, y un Rey del Cielo que no lo suelta.	config/tales.js
-For whoever wears the Sky Ring.	Para quem usa o Anel do Céu.	Para quien lleva el Anillo del Cielo.	config/tales.js
+For whoever wears the Sky Ring, before the war is won.	Para quem usa o Anel do Céu, antes de a guerra estar ganha.	Para quien lleva el Anillo del Cielo, antes de ganar la guerra.	config/tales.js
 The Stone Kingdom knows you wear the Sky Ring. Their forges are burning day and night.	O Reino da Pedra sabe que usas o Anel do Céu. As forjas dele ardem dia e noite.	El Reino de la Piedra sabe que llevas el Anillo del Cielo. Sus forjas arden día y noche.	config/tales.js
 While the Stone army is on its way.	Enquanto o exército da Pedra está a caminho.	Mientras el ejército de la Piedra está en camino.	config/tales.js
 The Stone army is on the road with rams and catapults. Keep your walls whole and your archers fed.	O exército da Pedra vem na estrada com aríetes e catapultas. Mantém as muralhas inteiras e os arqueiros bem comidos.	El ejército de la Piedra viene por el camino con arietes y catapultas. Mantén tus murallas enteras y a tus arqueros bien comidos.	config/tales.js
@@ -3051,7 +3051,9 @@ Put down a Plant Pot and plant on top of it	Coloca um Vaso de Planta e planta em
 Seeds go in farmland	As sementes vão em terra de cultivo	Las semillas van en tierra de cultivo	game/GameBuild.js
 Put down farmland and plant on top of it	Coloca terra de cultivo e planta em cima dela	Coloca tierra de cultivo y planta encima	game/GameBuild.js
 An egg, set down	Um ovo, pousado	Un huevo, colocado	game/GameBuild.js
-It hatches in {0} days — tame, and yours.	Choca em {0} dias: manso, e teu.	Eclosiona en {0} días: manso, y tuyo.	game/GameBuild.js
+It hatches in {0}, tame, and yours.	Choca em {0}, manso e teu.	Eclosiona en {0}, manso y tuyo.	game/GameBuild.js
+Your egg hatches in about {0} min	O teu ovo choca em cerca de {0} min	Tu huevo eclosiona en unos {0} min	duilt/guide.js
+Set the egg down at home	Pousa o ovo em casa	Deja el huevo en casa	duilt/guide.js
 Mushy Log	Tronco Húmido	Tronco Húmedo	game/GameBuild.js
 {0} · ready: break it to pick them	{0} · pronto: parte-o para os apanhares	{0} · listo: rómpelo para recogerlas	game/GameBuild.js
 {0} · break it to take it back	{0} · parte-o para o levares de volta	{0} · rómpelo para llevártelo	game/GameBuild.js
@@ -4079,7 +4081,25 @@ Six ages, from thirty-two blocks to the whole map.	Seis eras, de trinta e dois b
 You arrived on thirty-two blocks of land with an axe and a bucket. What is standing now:	Chegaste a trinta e dois blocos de terra com um machado e um balde. O que está de pé agora:	Llegaste a treinta y dos bloques de tierra con un hacha y un cubo. Lo que está en pie ahora:	ui/DuiltUI.js
 Keep building	Continuar a construir	Seguir construyendo	ui/DuiltUI.js
 Nothing, somehow.	Nada, vá-se lá saber como.	Nada, quién sabe cómo.	ui/DuiltUI.js
-The world stays as it is. You can keep building in it — nothing is taken away, there is just nothing further to unlock.	O mundo fica como está. Podes continuar a construir nele: nada se perde, só não há mais nada para abrir.	El mundo queda como está. Puedes seguir construyendo en él: no se pierde nada, solo que no queda nada más que abrir.	ui/DuiltUI.js
+The world stays as it is, and you can keep building in it.	O mundo fica como está, e podes continuar a construir nele.	El mundo queda como está, y puedes seguir construyendo en él.	ui/DuiltUI.js
+The last Age is done.	A última era está feita.	La última era está hecha.	ui/DuiltUI.js
+Still to do, if you like:	Ainda por fazer, se quiseres:	Todavía por hacer, si quieres:	ui/DuiltUI.js
+The stone god fell in his own cube, in front of his own altar.	O deus da pedra caiu no seu próprio cubo, em frente ao seu altar.	El dios de la piedra cayó en su propio cubo, ante su propio altar.	duilt/finale.js
+The sky god fell in his own cube, in front of his own altar.	O deus do céu caiu no seu próprio cubo, em frente ao seu altar.	El dios del cielo cayó en su propio cubo, ante su propio altar.	duilt/finale.js
+You carried off the stone god's stash under his eyes.	Levaste o tesouro do deus da pedra mesmo à frente dele.	Te llevaste el tesoro del dios de la piedra ante sus ojos.	duilt/finale.js
+You carried off the sky god's stash under his eyes.	Levaste o tesouro do deus do céu mesmo à frente dele.	Te llevaste el tesoro del dios del cielo ante sus ojos.	duilt/finale.js
+A dinosaur lives at your home, hatched from an egg you brought out of the Past.	Vive um dinossauro em tua casa, nascido de um ovo que trouxeste do Passado.	Un dinosaurio vive en tu casa, nacido de un huevo que trajiste del Pasado.	duilt/finale.js
+You fell with nothing. It took you {0} game days to get here.	Caíste sem nada. Levaste {0} dias de jogo a chegar aqui.	Caíste sin nada. Tardaste {0} días de juego en llegar aquí.	duilt/finale.js
+The stone god, in his cube	O deus da pedra, no seu cubo	El dios de la piedra, en su cubo	duilt/finale.js
+The sky god, in his cube	O deus do céu, no seu cubo	El dios del cielo, en su cubo	duilt/finale.js
+Not beaten	Por vencer	Sin vencer	duilt/finale.js
+Floors under the old library	Pisos debaixo da velha biblioteca	Pisos bajo la vieja biblioteca	duilt/finale.js
+{0} cleared	{0} limpos	{0} limpios	duilt/finale.js
+None cleared	Nenhum limpo	Ninguno limpio	duilt/finale.js
+The Future, with the time machine	O Futuro, com a máquina do tempo	El Futuro, con la máquina del tiempo	duilt/finale.js
+Collection book	Livro de coleção	Libro de colección	duilt/finale.js
+Not seen	Por ver	Sin ver	duilt/finale.js
+War horn, highest round beaten	Corno de guerra, ronda mais alta vencida	Cuerno de guerra, ronda más alta vencida	duilt/finale.js
 The world stays as it is. You can keep building in it, and the ages you haven't finished are still there to finish.	O mundo fica como está. Podes continuar a construir nele, e as eras que não acabaste continuam lá para as acabares.	El mundo queda como está. Puedes seguir construyendo en él, y las eras que no terminaste siguen ahí para terminarlas.	ui/DuiltUI.js
 This is part of a Duilt world. Open Menu → New world → Duilt to begin one.	Isto faz parte de um mundo Duilt. Abre Menu → Novo mundo → Duilt para começares um.	Esto forma parte de un mundo Duilt. Abre Menú → Nuevo mundo → Duilt para empezar uno.	ui/DuiltUI.js
 Empty slot	Espaço vazio	Hueco vacío	ui/DuiltUI.js

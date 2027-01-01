@@ -60,6 +60,7 @@ import { isDesktop } from './desktop.js';
 import { progress as levelProgress, attackOf } from '../duilt/Levels.js'; // VIL-4, VIL-6
 import { LEVELS } from '../config/levels.js';
 import { guideStep, WALKED } from '../duilt/guide.js';
+import { finale } from '../duilt/finale.js';
 
 /**
  * The Duilt interface: the bag, the stomach, the claim menu and the goal list.
@@ -2355,16 +2356,18 @@ export class DuiltUI {
       .filter((r) => r.spec)
       .sort((a, b) => (a.spec.age - b.spec.age) || a.spec.name.localeCompare(b.spec.name));
 
+    const end = allAges ? finale(d, { floors: !!this.game.floorsOpen?.() }) : null; // PLAY-40
     body.innerHTML = `
-      ${this.endingStory(d)}
+      ${end ? `<div class="finish-story"><p class="finish-line"><strong>The last Age is done.</strong></p>${end.lines.map((l) => `<p class="finish-line">${l}</p>`).join('')}</div>
+      ${end.left.length ? `<p class="finish-line">Still to do, if you like:</p>
+      <ul class="finish-list" data-still>${end.left.map(([k, v]) => `<li>${k}<span class="finish-n">${v}</span></li>`).join('')}</ul>` : ''}` : this.endingStory(d)}
       <p class="finish-line">You arrived on thirty-two blocks of land with an axe and a bucket.
          What is standing now:</p>
       <ul class="finish-list">
         ${rows.map((r) => `<li>${r.spec.name}<span class="finish-n">${r.n}</span></li>`).join('')
           || '<li>Nothing, somehow.</li>'}
       </ul>
-      <p class="finish-line dim">${allAges ? `The world stays as it is. You can keep building in it — nothing
-         is taken away, there is just nothing further to unlock.` : `The world stays as it is. You can keep building in it, and the
+      <p class="finish-line dim">${allAges ? 'The world stays as it is, and you can keep building in it.' : `The world stays as it is. You can keep building in it, and the
          ages you haven't finished are still there to finish.`}</p>
       <div class="building-actions">
         <button class="primary" data-keep>Keep building</button>
