@@ -252,6 +252,9 @@ export class Sound {
 
   splash() { this.play(ACTION_SOUNDS.splash, { gain: 0.7 }); }
 
+  /** Water on lava: a splash and a long hiss. */
+  quench() { this.splash(); this.play(ACTION_SOUNDS.sizzle, { gain: 0.8 }); }
+
   /** A door, a gate or a trapdoor swinging. `kind`: 'door', 'gate' or 'trapdoor'. */
   creak(open, kind = 'door') { this.play(swingSound(kind, open), { gain: 0.75 }); }
   /** UNDER-4: a Mover sliding its blocks, one that cannot, and a lever thrown. */

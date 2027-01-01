@@ -150,6 +150,8 @@ Nowhere to pour it	Não há onde deitar	No hay dónde verterlo	Game.js
 Point at the ground and press Place	Aponta para o chão e carrega em Colocar	Apunta al suelo y pulsa Colocar	Game.js
 Bucket emptied	Balde vazio	Cubo vacío	Game.js
 Poured out — watch where it runs	Despejado. Vê por onde corre	Vertido. Mira por dónde corre	Game.js
+The lava sets hard	A lava endurece	La lava se endurece	Game.js
+It is Obsidian now, ready for your pick	Agora é Obsidiana, pronta para a tua picareta	Ahora es Obsidiana, lista para tu pico	Game.js
 Point at a growing crop	Aponta para uma cultura a crescer	Apunta a un cultivo que esté creciendo	Game.js
 Compost moves an unripe crop ahead by one stage	O composto faz avançar uma fase a uma cultura verde	El compost adelanta una fase un cultivo verde	Game.js
 Compost added	Composto adicionado	Compost añadido	Game.js
@@ -1003,7 +1005,7 @@ Crafted from wood	Faz-se com madeira	Se hace con madera	config/items.js
 Carrying water	Levar água	Llevar agua	config/items.js
 Bucket of Water	Balde de Água	Cubo de Agua	config/items.js
 Filled at a river	Enche-se num rio	Se llena en un río	config/items.js
-Pouring water where you need it	Deitar água onde precisas dela	Verter agua donde la necesites	config/items.js
+Pouring water where you need it. On lava it makes Obsidian	Deitar água onde precisas dela. Sobre lava faz Obsidiana	Verter agua donde la necesites. Sobre lava hace Obsidiana	config/items.js
 Wooden Sword	Espada de Madeira	Espada de Madera	config/items.js
 Crafted at the bench	Faz-se na bancada	Se hace en el banco	config/items.js
 Fighting bandits	Lutar contra bandidos	Luchar contra bandidos	config/items.js
@@ -1159,7 +1161,7 @@ Woven at the workshop, dyed with glass	Tecido na oficina, tingido com vidro	Teji
 Woven at the workshop, left undyed	Tecido na oficina, sem tinta	Tejida en el taller, sin teñir	config/items.js
 Scooped from a river	Apanha-se num rio	Se recoge de un río	config/items.js
 Found on the highest peaks	Encontra-se nos picos mais altos	Se encuentra en las cumbres más altas	config/items.js
-Found deep underground	Encontra-se bem no fundo da terra	Se encuentra muy bajo tierra	config/items.js
+Pour a bucket of water on lava, deep in the caves, and dig what sets. Some traders sell it	Deita um balde de água sobre lava, no fundo das grutas, e escava o que endurecer. Alguns comerciantes vendem-na	Vierte un cubo de agua sobre la lava, en lo hondo de las cuevas, y cava lo que se endurezca. Algunos comerciantes la venden	config/items.js
 Fired from sand, tinted red	Cozido de areia, tingido de vermelho	Cocido de arena, teñido de rojo	config/items.js
 Fired from sand, tinted blue	Cozido de areia, tingido de azul	Cocido de arena, teñido de azul	config/items.js
 Mined from small clusters in deep rock, 32 to 59 blocks up from the bottom of the world. Also traded, and in ruined city chests	Tira-se de pequenos grupos em rocha funda, 32 a 59 blocos acima do fundo do mundo. Também se compra, e aparece em baús de cidades em ruínas	Se saca de pequeños grupos en roca honda, de 32 a 59 bloques por encima del fondo del mundo. También se compra, y aparece en cofres de ciudades en ruinas	config/items.js

@@ -167,6 +167,7 @@ import { MoverView } from './render/MoverView.js';
 import { DODGE_CAUSES, CLOUD_JUMP, CLOUD_FALL } from './config/armour.js';
 import { difficulty as hardnessOf } from './config/difficulty.js';
 import { WaterFlow, LavaFlow } from './world/WaterFlow.js';
+import { quenched } from './world/quench.js';
 import { WANDERERS, NEWS } from './config/wanderers.js';
 import { TRADERS_BY_ID } from './config/traders.js';
 import { momentForPlace } from './config/moments.js';
@@ -2386,6 +2387,15 @@ export class Game {
     const hit = this.raycast();
     if (!hit) {
       this.ui.toast({ kind: 'xp', title: 'Nowhere to pour it', body: 'Point at the ground and press Place' });
+      return;
+    }
+    const cooled = quenched(this.world, hit); // PLAY-41: on lava it makes Obsidian
+    if (cooled.length) {
+      if (!this.applyChanges(cooled, { chargeResources: false, gather: false })) return;
+      if (!this.duilt.inventory.remove('bucket_water', 1)) return;
+      this.duilt.inventory.add('bucket', 1);
+      this.sound?.quench?.();
+      this.ui.toast({ kind: 'challenge', title: 'The lava sets hard', body: 'It is Obsidian now, ready for your pick' });
       return;
     }
     const at = { x: hit.placeX, y: hit.placeY, z: hit.placeZ };
