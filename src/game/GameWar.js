@@ -834,7 +834,7 @@ export function watchRound() {
   this.ui?.toast({
     kind: 'achievement',
     title: `Round ${n} of ${LAST_ROUND} won`,
-    body: `+${gold} gold. Round ${war.round} comes in a day or so — or sound a war horn when you're ready.`,
+    body: `+${gold} gold. Round ${war.round} comes in about 2 minutes, or at once with a war horn.`,
   });
   this.editedAt = Date.now();
 }
