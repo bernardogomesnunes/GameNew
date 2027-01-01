@@ -112,4 +112,25 @@ ok('a Quests tab, handed in from there', /data-tab="tab-quests"/.test(ui) && /d\
 const dg = readFileSync(new URL('../src/duilt/DuiltGame.js', import.meta.url), 'utf8');
 ok('kept with the world', /quests: this\.quests,\s*tally: this\.tally,/.test(dg));
 
+// --- PLAY-34: a finished quest says so, once ------------------------------------------------------
+{
+  const noop = () => {};
+  globalThis.document ??= { createElement: () => ({ getContext: () => null, style: {}, classList: { add: noop, remove: noop, toggle: noop } }), body: { classList: { toggle: noop } } };
+  globalThis.window ??= { addEventListener: noop, matchMedia: () => ({ matches: false }) };
+  const { DuiltUI, withArticle } = await import('../src/ui/DuiltUI.js');
+  const said = [];
+  const w = world();
+  const view = Object.assign(Object.create(DuiltUI.prototype), { game: { duilt: w }, bus: { emit: (k, t) => said.push(t) } });
+  view.renderQuestReady(5000);
+  ok('nothing said while no quest is ready', said.length === 0);
+  w.inventory.add('apple', 6);
+  view.renderQuestReady(6000);
+  ok('looked at every 3 seconds, not every frame', said.length === 0);
+  view.renderQuestReady(9000); view.renderQuestReady(13000);
+  ok('a quest that comes ready is said once, with a button', said.length === 1 && /^Quest ready: /.test(said[0].title) && said[0].action?.label === 'Show');
+  ok('"now the high temple", "now deep workings", "now an open pit", "now a loft"',
+    withArticle('The High Temple') === 'the high temple' && withArticle('Deep Workings') === 'deep workings' && withArticle('An Open Pit') === 'an open pit'
+    && withArticle('Loft') === 'a loft' && withArticle('Armoury') === 'an armoury' && withArticle('University') === 'a university');
+}
+
 process.exit(f ? 1 : 0);

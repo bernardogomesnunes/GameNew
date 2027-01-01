@@ -3695,6 +3695,7 @@ The market's {0} standing order{1} cancelled.	{0:Encomenda fixa/Encomendas fixas
 A {0} needs at least a {1}×{2} area	{0}: precisa de uma área de pelo menos {1}×{2}	{0}: necesita una zona de al menos {1}×{2}	structures/validate.js
 A {0} can't be larger than {1}×{2}	{0}: não pode ser maior do que {1}×{2}	{0}: no puede ser mayor de {1}×{2}	structures/validate.js
 That's a {0}.	Isso é: {0}.	Eso es: {0}.	structures/validate.js
+That's an {0}.	Isso é: {0}.	Eso es: {0}.	structures/validate.js
 You can't eat {0}.	Não podes comer isto: {0}.	No puedes comer esto: {0}.	survival/Hunger.js
 You are not hungry.	Não tens fome.	No tienes hambre.	survival/Hunger.js
 Tap one corner	Toca num canto	Toca una esquina	tools/ClaimArea.js
@@ -3813,6 +3814,10 @@ Buy	Comprar	Comprar	ui/DuiltUI.js
 Sell	Vender	Vender	ui/DuiltUI.js
 Shop	Loja	Tienda	ui/DuiltUI.js
 Quests	Missões	Misiones	ui/DuiltUI.js
+Quest ready: {0}	Missão pronta: {0}	Misión lista: {0}	ui/DuiltUI.js
+{0} quests are ready	{0} missões prontas	{0} misiones listas	ui/DuiltUI.js
+Hand it in for your reward.	Entrega-a e recebe a recompensa.	Entrégala y recibe tu recompensa.	ui/DuiltUI.js
+Hand them in for your rewards.	Entrega-as e recebe as recompensas.	Entrégalas y recibe tus recompensas.	ui/DuiltUI.js
 Recipes	Receitas	Recetas	ui/DuiltUI.js
 A wizard has moved in	Chegou um feiticeiro	Ha llegado un mago	ui/DuiltUI.js
 Talk to him at the hut. Magic has begun.	Fala com ele na cabana. A magia começou.	Habla con él en la cabaña. La magia ha empezado.	ui/DuiltUI.js

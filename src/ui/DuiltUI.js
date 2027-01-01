@@ -85,11 +85,13 @@ const SLOT_SEL = '[data-slot], [data-bag-slot], [data-store-slot]';
  * carries. A quarry's tier names spell out their own article ("A Working
  * Face") so "Next level: A Working Face" reads as a phrase; a storehouse's
  * don't ("Loft"), so the same sentence needs one supplied. Lowercased first
- * since every place this is used is mid-sentence.
+ * since every place this is used is mid-sentence. "The High Temple" keeps its
+ * own "the", and a name of several things ("Deep Workings") takes none.
  */
-function withArticle(name) {
+export function withArticle(name) {
   const lower = name.toLowerCase();
-  return language !== 'en' || /^an? /.test(lower) ? lower : `a ${lower}`;
+  if (language !== 'en' || /^(an?|the) /.test(lower) || /[^s]s$/.test(lower)) return lower;
+  return `${/^([aeio]|u(?!ni))/.test(lower) ? 'an' : 'a'} ${lower}`;
 }
 
 /**
@@ -2087,6 +2089,33 @@ export class DuiltUI {
       box.dataset.wired = '1';
       box.addEventListener('click', () => this.game.ui.openPanel('panel-stats'));
     }
+  }
+
+  /**
+   * PLAY-34: a quest that comes ready is said once, with a button to it. They
+   * used to wait in Goals, finished and unclaimed, with nothing on the screen.
+   */
+  renderQuestReady(now = performance.now()) {
+    const d = this.duilt;
+    if (!d || d.sandbox || now < (this.questsAt ?? 0)) return;
+    this.questsAt = now + 3000;
+    if (this.questSaid?.d !== d) this.questSaid = { d, ids: new Set() };
+    const fresh = d.questBoard().filter((r) => r.ready && !this.questSaid.ids.has(r.quest.id));
+    if (!fresh.length) return;
+    for (const r of fresh) this.questSaid.ids.add(r.quest.id);
+    const one = fresh.length === 1;
+    this.bus.emit('toast', {
+      kind: 'challenge',
+      title: one ? `Quest ready: ${fresh[0].quest.title}` : `${fresh.length} quests are ready`,
+      body: one ? 'Hand it in for your reward.' : 'Hand them in for your rewards.',
+      action: { label: 'Show', onClick: () => this.openQuests() },
+      duration: 9000,
+    });
+  }
+
+  openQuests() {
+    this.game.ui.openPanel('panel-stats');
+    this.q('#quests-tab')?.click();
   }
 
   /**

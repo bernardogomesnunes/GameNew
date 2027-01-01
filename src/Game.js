@@ -4662,6 +4662,7 @@ export class Game {
         this.ui?.duiltUI?.renderMagic();
         this.ui?.duiltUI?.renderTraining();
         this.ui?.duiltUI?.renderGoalLine();
+        this.ui?.duiltUI?.renderQuestReady();
         this.ui?.setFightNear?.(this.nearFoe = this.fightNear());
         this.ui?.duiltUI?.renderWar(this.practiceTracking() ?? this.warTracking(), this.duilt.practice.on ? 'practice' : this.duilt.war.live.round, this.warComing());
         this.ui?.duiltUI?.renderArmy();

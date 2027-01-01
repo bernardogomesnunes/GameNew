@@ -255,7 +255,8 @@ export function validateStructure(world, region, structureId) {
       return { ok: false, reason: rule.say(ctx), failed: rule.id };
     }
   }
-  return { ok: true, reason: `That's a ${spec.name.toLowerCase()}.`, failed: null };
+  const name = spec.name.toLowerCase();
+  return { ok: true, reason: /^([aeio]|u(?!ni))/.test(name) ? `That's an ${name}.` : `That's a ${name}.`, failed: null };
 }
 
 /**
