@@ -10,6 +10,12 @@
  */
 import { RECIPES_BY_ID } from '../config/recipes.js';
 import { isBedtime } from './sleepSpots.js';
+import { GAME_DAY_SECONDS } from '../render/DayCycle.js';
+
+/** Any of these in your bag once, and the first bandits are no longer news. */
+const SWORDS = ['sword_stone', 'sword_wood', 'sword_iron', 'sword_gold', 'sword_diamond'];
+
+const EGGS = ['egg_trike', 'egg_raptor', 'egg_longneck', 'egg_dragon'];
 
 /** Blocks walked before the first prompt goes. */
 export const WALKED = 4;
@@ -50,6 +56,11 @@ export function guideStep(d, { touch = false, selected = null } = {}) {
   if (d.age <= 4 && !d.firsts.has('slept') && isBedtime(d.dayTime) && d.structures.countOf('house') > 0) {
     return { id: 'sleep', age: d.age, text: touch ? 'It is night: tap a bed to sleep' : 'It is night: right click a bed to sleep' };
   }
+  // PLAY-35: bandits first come the night after Age 3 begins, two or three at a time, and
+  // empty hands lose to them (found playing: beaten three times in two minutes).
+  if (d.age === 3 && !d.firsts.has('slept') && !SWORDS.some((id) => d.noted(id)) && (d.dayTime > 0.55 || isBedtime(d.dayTime))) {
+    return { id: 'sword', age: 3, text: 'Bandits come at night: make a Stone Sword' };
+  }
   // No Age asks for a Work Hall, and without one nobody works: farms store nothing, and
   // hungry villagers leave (found playing the whole game by its goals alone).
   if (d.settlers?.people.length && !d.structures.countOf('work_hall') && !d.jobs?.builds.some((b) => b.type === 'work_hall')) {
@@ -58,6 +69,12 @@ export function guideStep(d, { touch = false, selected = null } = {}) {
   const goals = d.ageGoals();
   const next = goals.find((g) => !g.done);
   if (!next) return null;
+  // PLAY-39: the last goal of the game is a wait of half an hour, and nothing said how long was left.
+  if (next.id === 'hatch') {
+    const left = d.hatchIn?.();
+    if (left != null) return { id: 'hatching', age: d.age, text: `Your egg hatches in about ${Math.max(1, Math.ceil(left * GAME_DAY_SECONDS / 60))} min` };
+    if (EGGS.some((id) => d.inventory?.countOf(id))) return { id: 'lay', age: d.age, text: 'Set the egg down at home' };
+  }
   const [have, need] = (next.progress ?? '').split('/').map(Number);
   return { id: `goal:${d.age}:${next.id}`, age: d.age, text: short(next.label), ...(need > 0 ? { have, need } : {}) };
 }

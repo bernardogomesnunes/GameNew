@@ -1557,6 +1557,8 @@ Stone from white stone	Pedra de pedra branca	Piedra de piedra blanca	config/reci
 The pale layers under the soil, trimmed square.	As camadas claras debaixo da terra, aparadas a direito.	Las capas claras bajo la tierra, cortadas a escuadra.	config/recipes.js
 Stone from marble	Pedra de mármore	Piedra de mármol	config/recipes.js
 Rough marble out of the ground, broken down for plain stone.	Mármore tosco tirado do chão, partido para dar pedra simples.	Mármol tosco sacado del suelo, partido para dar piedra corriente.	config/recipes.js
+Dirt from turf	Terra de relva	Tierra de césped	config/recipes.js
+The grass shaken off it. Dirt is what fields and forests are laid on.	Sacode-se a relva. Sobre a terra fazem-se campos e florestas.	Se le sacude la hierba. Sobre la tierra se hacen campos y bosques.	config/recipes.js
 Carries water to wherever you need it.	Leva água para onde precisares.	Lleva agua adonde la necesites.	config/recipes.js
 Fill the bucket	Encher o balde	Llenar el cubo	config/recipes.js
 Stand by the river and scoop.	Vai para junto do rio e enche-o.	Ponte junto al río y llénalo.	config/recipes.js
@@ -1566,6 +1568,10 @@ Turn soil	Lavrar terra	Labrar tierra	config/recipes.js
 Breaks dirt into soil a crop will actually grow in.	Desfaz terra em solo onde as culturas crescem mesmo.	Convierte la tierra en suelo donde los cultivos crecen de verdad.	config/recipes.js
 Plant these to grow the forest you will claim.	Planta-os para crescer a floresta que vais registar.	Plántalos para que crezca el bosque que vas a registrar.	config/recipes.js
 Planks	Tábuas	Tablones	config/recipes.js
+Oak planks from white wood	Tábuas de carvalho de madeira branca	Tablones de roble de madera blanca	config/recipes.js
+White wood sawn and stained with sap, as brown as oak.	Madeira branca serrada e tingida com seiva, castanha como o carvalho.	Madera blanca serrada y teñida con savia, marrón como el roble.	config/recipes.js
+Oak planks from dark wood	Tábuas de carvalho de madeira escura	Tablones de roble de madera oscura	config/recipes.js
+Dark wood sawn and scrubbed, as pale as oak.	Madeira escura serrada e esfregada, clara como o carvalho.	Madera oscura serrada y fregada, clara como el roble.	config/recipes.js
 Two planks from one log — more wall for the same tree.	Duas tábuas de um tronco: mais parede com a mesma árvore.	Dos tablones de un tronco: más pared con el mismo árbol.	config/recipes.js
 Two rough blocks from one cut one. Cheaper walls, uglier walls.	Dois blocos toscos de um talhado. Paredes mais baratas e mais feias.	Dos bloques toscos de uno tallado. Paredes más baratas y más feas.	config/recipes.js
 Clay, shaped and fired. Holds a wall up far better than it has any right to.	Barro, moldado e cozido. Segura uma parede muito melhor do que se esperava.	Arcilla, moldeada y cocida. Sostiene una pared mucho mejor de lo que cabría esperar.	config/recipes.js
@@ -2275,7 +2281,7 @@ Raise a temple, and wear no ring yet.	Ergue um templo, sem teres ainda nenhum an
 Word is you've raised a shrine. The faithful will come — and when it stands high enough, a god will answer.	Consta que ergueste um altar. Os fiéis virão, e quando for alto o bastante, um deus responderá.	Se dice que levantaste un altar. Los fieles vendrán, y cuando sea lo bastante alto, un dios responderá.	config/tales.js
 From Age 5.	A partir da Era 5.	Desde la Era 5.	config/tales.js
 At every tavern it's the same tale: a Stone King who wants the sky, and a Sky King who won't let go of it.	Em todas as tabernas é a mesma história: um Rei da Pedra que quer o céu, e um Rei do Céu que não o larga.	En todas las tabernas es la misma historia: un Rey de la Piedra que quiere el cielo, y un Rey del Cielo que no lo suelta.	config/tales.js
-For whoever wears the Sky Ring.	Para quem usa o Anel do Céu.	Para quien lleva el Anillo del Cielo.	config/tales.js
+For whoever wears the Sky Ring, before the war is won.	Para quem usa o Anel do Céu, antes de a guerra estar ganha.	Para quien lleva el Anillo del Cielo, antes de ganar la guerra.	config/tales.js
 The Stone Kingdom knows you wear the Sky Ring. Their forges are burning day and night.	O Reino da Pedra sabe que usas o Anel do Céu. As forjas dele ardem dia e noite.	El Reino de la Piedra sabe que llevas el Anillo del Cielo. Sus forjas arden día y noche.	config/tales.js
 While the Stone army is on its way.	Enquanto o exército da Pedra está a caminho.	Mientras el ejército de la Piedra está en camino.	config/tales.js
 The Stone army is on the road with rams and catapults. Keep your walls whole and your archers fed.	O exército da Pedra vem na estrada com aríetes e catapultas. Mantém as muralhas inteiras e os arqueiros bem comidos.	El ejército de la Piedra viene por el camino con arietes y catapultas. Mantén tus murallas enteras y a tus arqueros bien comidos.	config/tales.js
@@ -2990,6 +2996,7 @@ Pick the bucket in your bar, then find water	Escolhe o balde na barra e procura 
 Aim at water and tap to fill the bucket	Aponta à água e toca para encheres o balde	Apunta al agua y toca para llenar el cubo	duilt/guide.js
 Aim at water and click to fill the bucket	Aponta à água e clica para encheres o balde	Apunta al agua y haz clic para llenar el cubo	duilt/guide.js
 It is night: tap a bed to sleep	É de noite: toca numa cama para dormires	Es de noche: toca una cama para dormir	duilt/guide.js
+Bandits come at night: make a Stone Sword	Há bandidos à noite: faz uma Espada de Pedra	Hay bandidos de noche: haz una Espada de Piedra	duilt/guide.js
 It is night: right click a bed to sleep	É de noite: clica com o botão direito numa cama para dormires	Es de noche: haz clic derecho en una cama para dormir	duilt/guide.js
 Loss	Derrota	Derrota	duilt/marchBattle.js
 about {0} {1}	cerca de {0} {1}	unos {0} {1}	duilt/marchBattle.js
@@ -3044,7 +3051,9 @@ Put down a Plant Pot and plant on top of it	Coloca um Vaso de Planta e planta em
 Seeds go in farmland	As sementes vão em terra de cultivo	Las semillas van en tierra de cultivo	game/GameBuild.js
 Put down farmland and plant on top of it	Coloca terra de cultivo e planta em cima dela	Coloca tierra de cultivo y planta encima	game/GameBuild.js
 An egg, set down	Um ovo, pousado	Un huevo, colocado	game/GameBuild.js
-It hatches in {0} days — tame, and yours.	Choca em {0} dias: manso, e teu.	Eclosiona en {0} días: manso, y tuyo.	game/GameBuild.js
+It hatches in {0}, tame, and yours.	Choca em {0}, manso e teu.	Eclosiona en {0}, manso y tuyo.	game/GameBuild.js
+Your egg hatches in about {0} min	O teu ovo choca em cerca de {0} min	Tu huevo eclosiona en unos {0} min	duilt/guide.js
+Set the egg down at home	Pousa o ovo em casa	Deja el huevo en casa	duilt/guide.js
 Mushy Log	Tronco Húmido	Tronco Húmedo	game/GameBuild.js
 {0} · ready: break it to pick them	{0} · pronto: parte-o para os apanhares	{0} · listo: rómpelo para recogerlas	game/GameBuild.js
 {0} · break it to take it back	{0} · parte-o para o levares de volta	{0} · rómpelo para llevártelo	game/GameBuild.js
@@ -3689,6 +3698,7 @@ The market's {0} standing order{1} cancelled.	{0:Encomenda fixa/Encomendas fixas
 A {0} needs at least a {1}×{2} area	{0}: precisa de uma área de pelo menos {1}×{2}	{0}: necesita una zona de al menos {1}×{2}	structures/validate.js
 A {0} can't be larger than {1}×{2}	{0}: não pode ser maior do que {1}×{2}	{0}: no puede ser mayor de {1}×{2}	structures/validate.js
 That's a {0}.	Isso é: {0}.	Eso es: {0}.	structures/validate.js
+That's an {0}.	Isso é: {0}.	Eso es: {0}.	structures/validate.js
 You can't eat {0}.	Não podes comer isto: {0}.	No puedes comer esto: {0}.	survival/Hunger.js
 You are not hungry.	Não tens fome.	No tienes hambre.	survival/Hunger.js
 Tap one corner	Toca num canto	Toca una esquina	tools/ClaimArea.js
@@ -3807,6 +3817,10 @@ Buy	Comprar	Comprar	ui/DuiltUI.js
 Sell	Vender	Vender	ui/DuiltUI.js
 Shop	Loja	Tienda	ui/DuiltUI.js
 Quests	Missões	Misiones	ui/DuiltUI.js
+Quest ready: {0}	Missão pronta: {0}	Misión lista: {0}	ui/DuiltUI.js
+{0} quests are ready	{0} missões prontas	{0} misiones listas	ui/DuiltUI.js
+Hand it in for your reward.	Entrega-a e recebe a recompensa.	Entrégala y recibe tu recompensa.	ui/DuiltUI.js
+Hand them in for your rewards.	Entrega-as e recebe as recompensas.	Entrégalas y recibe tus recompensas.	ui/DuiltUI.js
 Recipes	Receitas	Recetas	ui/DuiltUI.js
 A wizard has moved in	Chegou um feiticeiro	Ha llegado un mago	ui/DuiltUI.js
 Talk to him at the hut. Magic has begun.	Fala com ele na cabana. A magia começou.	Habla con él en la cabaña. La magia ha empezado.	ui/DuiltUI.js
@@ -3836,6 +3850,8 @@ Couldn't make {0} — not enough in your bag	Não foi possível fazer {0}: falta
 Everything it needs is in your bag	Tudo o que precisa está na tua mochila	Todo lo que necesita está en tu mochila	ui/DuiltUI.js
 Nothing could be made	Não foi possível fazer nada	No se pudo hacer nada	ui/DuiltUI.js
 Not enough in your bag for {0}	Falta material na mochila para {0}	Falta material en tu mochila para {0}	ui/DuiltUI.js
+No room in your bag for {0}: empty a slot, or put things in a chest	A mochila não tem espaço para {0}: esvazia um espaço, ou põe coisas num baú	Tu mochila no tiene sitio para {0}: vacía un hueco, o pon cosas en un cofre	ui/DuiltUI.js
+Make {0} at this station: {1}	Faz {0} nesta bancada: {1}	Haz {0} en esta mesa: {1}	ui/DuiltUI.js
 Or build it yourself	Ou constrói tu	O constrúyelo tú	ui/DuiltUI.js
 Press Change and build these in — it levels up by itself, and only the level's own cost is taken.	Prime Alterar e constrói isto nele: sobe de nível sozinho, e só gasta o custo do próprio nível.	Pulsa Cambiar y construye esto en él: sube de nivel solo, y solo gasta el coste del propio nivel.	ui/DuiltUI.js
 Building panel	Painel do edifício	Panel del edificio	ui/DuiltUI.js
@@ -4065,7 +4081,25 @@ Six ages, from thirty-two blocks to the whole map.	Seis eras, de trinta e dois b
 You arrived on thirty-two blocks of land with an axe and a bucket. What is standing now:	Chegaste a trinta e dois blocos de terra com um machado e um balde. O que está de pé agora:	Llegaste a treinta y dos bloques de tierra con un hacha y un cubo. Lo que está en pie ahora:	ui/DuiltUI.js
 Keep building	Continuar a construir	Seguir construyendo	ui/DuiltUI.js
 Nothing, somehow.	Nada, vá-se lá saber como.	Nada, quién sabe cómo.	ui/DuiltUI.js
-The world stays as it is. You can keep building in it — nothing is taken away, there is just nothing further to unlock.	O mundo fica como está. Podes continuar a construir nele: nada se perde, só não há mais nada para abrir.	El mundo queda como está. Puedes seguir construyendo en él: no se pierde nada, solo que no queda nada más que abrir.	ui/DuiltUI.js
+The world stays as it is, and you can keep building in it.	O mundo fica como está, e podes continuar a construir nele.	El mundo queda como está, y puedes seguir construyendo en él.	ui/DuiltUI.js
+The last Age is done.	A última era está feita.	La última era está hecha.	ui/DuiltUI.js
+Still to do, if you like:	Ainda por fazer, se quiseres:	Todavía por hacer, si quieres:	ui/DuiltUI.js
+The stone god fell in his own cube, in front of his own altar.	O deus da pedra caiu no seu próprio cubo, em frente ao seu altar.	El dios de la piedra cayó en su propio cubo, ante su propio altar.	duilt/finale.js
+The sky god fell in his own cube, in front of his own altar.	O deus do céu caiu no seu próprio cubo, em frente ao seu altar.	El dios del cielo cayó en su propio cubo, ante su propio altar.	duilt/finale.js
+You carried off the stone god's stash under his eyes.	Levaste o tesouro do deus da pedra mesmo à frente dele.	Te llevaste el tesoro del dios de la piedra ante sus ojos.	duilt/finale.js
+You carried off the sky god's stash under his eyes.	Levaste o tesouro do deus do céu mesmo à frente dele.	Te llevaste el tesoro del dios del cielo ante sus ojos.	duilt/finale.js
+A dinosaur lives at your home, hatched from an egg you brought out of the Past.	Vive um dinossauro em tua casa, nascido de um ovo que trouxeste do Passado.	Un dinosaurio vive en tu casa, nacido de un huevo que trajiste del Pasado.	duilt/finale.js
+You fell with nothing. It took you {0} game days to get here.	Caíste sem nada. Levaste {0} dias de jogo a chegar aqui.	Caíste sin nada. Tardaste {0} días de juego en llegar aquí.	duilt/finale.js
+The stone god, in his cube	O deus da pedra, no seu cubo	El dios de la piedra, en su cubo	duilt/finale.js
+The sky god, in his cube	O deus do céu, no seu cubo	El dios del cielo, en su cubo	duilt/finale.js
+Not beaten	Por vencer	Sin vencer	duilt/finale.js
+Floors under the old library	Pisos debaixo da velha biblioteca	Pisos bajo la vieja biblioteca	duilt/finale.js
+{0} cleared	{0} limpos	{0} limpios	duilt/finale.js
+None cleared	Nenhum limpo	Ninguno limpio	duilt/finale.js
+The Future, with the time machine	O Futuro, com a máquina do tempo	El Futuro, con la máquina del tiempo	duilt/finale.js
+Collection book	Livro de coleção	Libro de colección	duilt/finale.js
+Not seen	Por ver	Sin ver	duilt/finale.js
+War horn, highest round beaten	Corno de guerra, ronda mais alta vencida	Cuerno de guerra, ronda más alta vencida	duilt/finale.js
 The world stays as it is. You can keep building in it, and the ages you haven't finished are still there to finish.	O mundo fica como está. Podes continuar a construir nele, e as eras que não acabaste continuam lá para as acabares.	El mundo queda como está. Puedes seguir construyendo en él, y las eras que no terminaste siguen ahí para terminarlas.	ui/DuiltUI.js
 This is part of a Duilt world. Open Menu → New world → Duilt to begin one.	Isto faz parte de um mundo Duilt. Abre Menu → Novo mundo → Duilt para começares um.	Esto forma parte de un mundo Duilt. Abre Menú → Nuevo mundo → Duilt para empezar uno.	ui/DuiltUI.js
 Empty slot	Espaço vazio	Hueco vacío	ui/DuiltUI.js
@@ -4629,7 +4663,7 @@ No one has asked anything of you yet.	Ainda ninguém te pediu nada.	Aún nadie t
 Quest done: {0}	Missão feita: {0}	Misión hecha: {0}	ui/UIManager.js
 Can't hand that in yet	Ainda não podes entregar isso	Aún no puedes entregar eso	ui/UIManager.js
 {0} of {1} items · {2}%	{0} de {1} itens · {2}%	{0} de {1} objetos · {2} %	ui/UIManager.js
-{0} Everything you hold, in your bag or on you, is ticked off.	{0} Tudo o que tens, na mochila ou vestido, fica marcado.	{0} Todo lo que tienes, en la mochila o puesto, queda marcado.	ui/UIManager.js
+{0} Everything you make, carry or keep in a storehouse is ticked off.	{0} Tudo o que fazes, levas contigo ou guardas num armazém fica marcado.	{0} Todo lo que haces, llevas encima o guardas en un almacén queda marcado.	ui/UIManager.js
 At {0}%: +{1} coins{2}.	Aos {0}%: +{1} moedas{2}.	Al {0} %: +{1} monedas{2}.	ui/UIManager.js
 and the Collector's Crown	e a Coroa do Colecionador	y la Corona del Coleccionista	ui/UIManager.js
 Every item there is. The crown is yours.	Todos os itens que existem. A coroa é tua.	Todos los objetos que existen. La corona es tuya.	ui/UIManager.js
@@ -5769,6 +5803,8 @@ Your special move is ready	O teu golpe especial está pronto	Tu golpe especial e
 Tap the gold button. It empties if you change weapon.	Toca no botão dourado. Esvazia se mudares de arma.	Toca el botón dorado. Se vacía si cambias de arma.	game/GameFight.js
 Press your Special move key. It empties if you change weapon.	Carrega na tua tecla de Golpe especial. Esvazia se mudares de arma.	Pulsa tu tecla de Golpe especial. Se vacía si cambias de arma.	game/GameFight.js
 Watch for the orange sign	Atenção ao sinal laranja	Atento a la señal naranja	game/GameFight.js
+You are climbing out	Estás a trepar para fora	Estás trepando para salir	game/GameFight.js
+Keep swimming at the rock and you go up it with your hands. Stop, and you slide back into the water.	Continua a nadar contra a rocha e sobes com as mãos. Se parares, escorregas de volta para a água.	Sigue nadando contra la roca y subes con las manos. Si paras, resbalas de vuelta al agua.	game/GameFight.js
 It means a heavy blow. Step back or dodge it, and hit them while they catch their breath.	Quer dizer golpe pesado. Recua ou desvia-te e bate enquanto recuperam o fôlego.	Significa golpe pesado. Retrocede o esquívalo y golpea mientras recuperan el aliento.	game/GameFight.js
 Break, hit, shoot, eat. In a fight, hold it and let go to hit hard	Partir, bater, disparar, comer. Numa luta, mantém e larga para bater com força	Romper, golpear, disparar, comer. En una pelea, mantén y suelta para golpear fuerte	game/Gamepad.js
 Place, open, talk. In a fight, hold it to guard with your shield	Colocar, abrir, falar. Numa luta, mantém para te defenderes com o escudo	Colocar, abrir, hablar. En una pelea, mantén para cubrirte con el escudo	game/Gamepad.js
@@ -6804,3 +6840,11 @@ Beat the guardians of 3 floors under the library.	Vence os guardiões de 3 pisos
 Still going down	Sempre a descer	Siempre hacia abajo	config/secrets.js
 The stairs do not end where you stopped.	As escadas não acabam onde paraste.	Las escaleras no acaban donde te paraste.	config/secrets.js
 Beat the guardians of 10 floors under the library.	Vence os guardiões de 10 pisos debaixo da biblioteca.	Vence a los guardianes de 10 pisos bajo la biblioteca.	config/secrets.js
+I am stuck	Estou preso	No puedo salir	ui/UIManager.js
+There is a way out	Há uma saída	Hay una salida	game/GameStuck.js
+Start to the {0}.	Começa por ir para {0}.	Empieza hacia el {0}.	game/GameStuck.js
+No open ground near here	Não há terreno aberto aqui perto	No hay terreno abierto cerca	game/GameStuck.js
+Move a little way and try again.	Anda um pouco e tenta outra vez.	Muévete un poco y prueba otra vez.	game/GameStuck.js
+You climbed out	Conseguiste sair	Has salido	game/GameStuck.js
+There was no way on from down there.	Dali de baixo não havia saída.	Desde ahí abajo no había salida.	game/GameStuck.js
+No way out of this hole? Open the menu, World details, and choose I am stuck.	Não consegues sair deste buraco? Abre o menu, Detalhes do mundo, e escolhe Estou preso.	¿No puedes salir de este hoyo? Abre el menú, Detalles del mundo, y elige No puedo salir.	game/GameBuild.js

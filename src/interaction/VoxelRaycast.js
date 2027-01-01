@@ -16,9 +16,10 @@ function meets(plant, x, y, z, o, d) {
  *
  * A wild plant (LAND-2) is met only where it is drawn, so a field of them does
  * not hide the ground, and what is placed on it goes into its own cell. With
- * `plants` false it is looked through: sight and arrows.
+ * `plants` false it is looked through: sight and arrows. With `wet` still water
+ * is looked through from above too: Break reaches the bed of a stream.
  */
-export function castVoxelRay(world, origin, direction, maxDistance = 7, { plants = true } = {}) {
+export function castVoxelRay(world, origin, direction, maxDistance = 7, { plants = true, wet = false } = {}) {
   let x = Math.floor(origin.x), y = Math.floor(origin.y), z = Math.floor(origin.z);
   const stepX = Math.sign(direction.x) || 0;
   const stepY = Math.sign(direction.y) || 0;
@@ -67,7 +68,7 @@ export function castVoxelRay(world, origin, direction, maxDistance = 7, { plants
         // bottom half by this (blocks.js slabOnFace).
         point: { x: origin.x + direction.x * traveled, y: origin.y + direction.y * traveled, z: origin.z + direction.z * traveled },
       };
-      if (!diving) return hit;
+      if (!diving && !(wet && block === WATER)) return hit;
       water ??= hit;
     }
     if (tMaxX < tMaxY && tMaxX < tMaxZ) {

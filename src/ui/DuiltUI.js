@@ -39,7 +39,7 @@ import { practiceAdvice } from '../duilt/Practice.js';
 import { FAIR_GAMES, daysToFair, isFairDay } from '../config/fair.js'; // AGE-6
 import { TAVERN_GAMES, tavernUnlocked, lockedText } from '../config/tavern.js'; // MINI-16
 import { StationWork, usesSpots, batchSeconds } from '../duilt/StationWork.js';
-import { howToGet, RECIPES, RECIPES_BY_ID } from '../config/recipes.js';
+import { FURNITURE_COST, howToGet, RECIPES, RECIPES_BY_ID } from '../config/recipes.js';
 import { fillPictures, pictureHtml } from './buildingArt.js';
 import { designsForStructure, starterDesign } from '../prefabs/HouseDesigns.js';
 import { repairPlan } from '../duilt/repairs.js';
@@ -60,6 +60,7 @@ import { isDesktop } from './desktop.js';
 import { progress as levelProgress, attackOf } from '../duilt/Levels.js'; // VIL-4, VIL-6
 import { LEVELS } from '../config/levels.js';
 import { guideStep, WALKED } from '../duilt/guide.js';
+import { finale } from '../duilt/finale.js';
 
 /**
  * The Duilt interface: the bag, the stomach, the claim menu and the goal list.
@@ -85,11 +86,13 @@ const SLOT_SEL = '[data-slot], [data-bag-slot], [data-store-slot]';
  * carries. A quarry's tier names spell out their own article ("A Working
  * Face") so "Next level: A Working Face" reads as a phrase; a storehouse's
  * don't ("Loft"), so the same sentence needs one supplied. Lowercased first
- * since every place this is used is mid-sentence.
+ * since every place this is used is mid-sentence. "The High Temple" keeps its
+ * own "the", and a name of several things ("Deep Workings") takes none.
  */
-function withArticle(name) {
+export function withArticle(name) {
   const lower = name.toLowerCase();
-  return language !== 'en' || /^an? /.test(lower) ? lower : `a ${lower}`;
+  if (language !== 'en' || /^(an?|the) /.test(lower) || /[^s]s$/.test(lower)) return lower;
+  return `${/^([aeio]|u(?!ni))/.test(lower) ? 'an' : 'a'} ${lower}`;
 }
 
 /**
@@ -122,6 +125,21 @@ function stationTitle(station) {
   const block = BLOCKS.find((b) => b.station === station);
   const words = stationName(station);
   return block?.name ?? words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+/**
+ * What "Craft what's missing" left, in two: things short of material, and
+ * things whose every recipe is at a station you don't have (`bench`, by station).
+ */
+export function splitByStation(still, owned = []) {
+  const bag = {}, bench = {};
+  for (const [id, n] of Object.entries(still)) {
+    const at = FURNITURE_COST.has(id) ? ['counter'] : RECIPES.filter((r) => r.output.id === id && !r.study && !r.ring).map((r) => r.station);
+    const away = at.length && (FURNITURE_COST.has(id) || at.every((s) => s !== 'hand' && !owned.includes(s)));
+    if (away) (bench[at[0]] ??= {})[id] = n;
+    else bag[id] = n;
+  }
+  return { bag, bench };
 }
 
 function itemChip(id, n, { have = null, short = false } = {}) {
@@ -710,12 +728,19 @@ export class DuiltUI {
       const d = this.duilt;
       const want = (typeof structure === 'function' ? structure(btn) : d?.evolvePlan(structure, { dry: true })?.bill) ?? {};
       if (!d || !Object.keys(d.inventory.missing(want)).length) return redraw();
-      const { made, still } = d.craftMissing(want, { position: this.game?.player?.position ?? null });
+      const { made, still, full = {} } = d.craftMissing(want, { position: this.game?.player?.position ?? null });
       const list = (o) => Object.entries(o).map(([id, n]) => `${n} ${itemName(id).toLowerCase()}`).join(', ');
       const anything = Object.keys(made).length;
+      // A bed is never short of wood in the bag: it is made at a Carpenter's Table, and the toast names the table.
+      const { bag, bench } = splitByStation(still, d.stationsOwned(this.game?.player?.position ?? null));
+      for (const id of Object.keys(full)) delete bag[id];
+      const short = Object.keys(bag).length, body = [];
+      if (Object.keys(full).length) body.push(`No room in your bag for ${list(full)}: empty a slot, or put things in a chest`);
+      if (short) body.push(anything ? `Couldn't make ${list(bag)} — not enough in your bag` : `Not enough in your bag for ${list(bag)}`);
+      for (const [station, items] of Object.entries(bench)) body.push(`Make ${list(items)} at this station: ${stationTitle(station)}`);
       this.bus.emit('toast', anything
-        ? { kind: 'challenge', title: `Made ${list(made)}`, body: Object.keys(still).length ? `Couldn't make ${list(still)} — not enough in your bag` : 'Everything it needs is in your bag' }
-        : { kind: 'xp', title: 'Nothing could be made', body: `Not enough in your bag for ${list(still)}` });
+        ? { kind: 'challenge', title: `Made ${list(made)}`, body: body.join('. ') || 'Everything it needs is in your bag' }
+        : { kind: 'xp', title: 'Nothing could be made', body: body.join('. ') });
       redraw();
     }));
   }
@@ -2068,6 +2093,33 @@ export class DuiltUI {
   }
 
   /**
+   * PLAY-34: a quest that comes ready is said once, with a button to it. They
+   * used to wait in Goals, finished and unclaimed, with nothing on the screen.
+   */
+  renderQuestReady(now = performance.now()) {
+    const d = this.duilt;
+    if (!d || d.sandbox || now < (this.questsAt ?? 0)) return;
+    this.questsAt = now + 3000;
+    if (this.questSaid?.d !== d) this.questSaid = { d, ids: new Set() };
+    const fresh = d.questBoard().filter((r) => r.ready && !this.questSaid.ids.has(r.quest.id));
+    if (!fresh.length) return;
+    for (const r of fresh) this.questSaid.ids.add(r.quest.id);
+    const one = fresh.length === 1;
+    this.bus.emit('toast', {
+      kind: 'challenge',
+      title: one ? `Quest ready: ${fresh[0].quest.title}` : `${fresh.length} quests are ready`,
+      body: one ? 'Hand it in for your reward.' : 'Hand them in for your rewards.',
+      action: { label: 'Show', onClick: () => this.openQuests() },
+      duration: 9000,
+    });
+  }
+
+  openQuests() {
+    this.game.ui.openPanel('panel-stats');
+    this.q('#quests-tab')?.click();
+  }
+
+  /**
    * IMP-22: the round being fought. `track` is duilt/warTracker.js's (null
    * hides it). Text is rewritten only when it changes; the arrow turns in
    * 10 degree steps.
@@ -2304,16 +2356,18 @@ export class DuiltUI {
       .filter((r) => r.spec)
       .sort((a, b) => (a.spec.age - b.spec.age) || a.spec.name.localeCompare(b.spec.name));
 
+    const end = allAges ? finale(d, { floors: !!this.game.floorsOpen?.() }) : null; // PLAY-40
     body.innerHTML = `
-      ${this.endingStory(d)}
+      ${end ? `<div class="finish-story"><p class="finish-line"><strong>The last Age is done.</strong></p>${end.lines.map((l) => `<p class="finish-line">${l}</p>`).join('')}</div>
+      ${end.left.length ? `<p class="finish-line">Still to do, if you like:</p>
+      <ul class="finish-list" data-still>${end.left.map(([k, v]) => `<li>${k}<span class="finish-n">${v}</span></li>`).join('')}</ul>` : ''}` : this.endingStory(d)}
       <p class="finish-line">You arrived on thirty-two blocks of land with an axe and a bucket.
          What is standing now:</p>
       <ul class="finish-list">
         ${rows.map((r) => `<li>${r.spec.name}<span class="finish-n">${r.n}</span></li>`).join('')
           || '<li>Nothing, somehow.</li>'}
       </ul>
-      <p class="finish-line dim">${allAges ? `The world stays as it is. You can keep building in it — nothing
-         is taken away, there is just nothing further to unlock.` : `The world stays as it is. You can keep building in it, and the
+      <p class="finish-line dim">${allAges ? 'The world stays as it is, and you can keep building in it.' : `The world stays as it is. You can keep building in it, and the
          ages you haven't finished are still there to finish.`}</p>
       <div class="building-actions">
         <button class="primary" data-keep>Keep building</button>

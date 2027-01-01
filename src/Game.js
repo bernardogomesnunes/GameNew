@@ -86,7 +86,7 @@ import { CrackView } from './render/CrackView.js';
 import { LEAVES, leafHeld, orphanLeaves } from './world/leafDecay.js';
 import { talkLine } from './config/talk.js';
 import { CUBE_SIZE, WAY_OUT } from './world/godCube.js';
-import { isFood, TOOL_FOR, ITEMS_BY_ID, itemName, BARE_HANDS, JAR_PORTIONS } from './config/items.js';
+import { isFood, TOOL_FOR, ITEMS_BY_ID, itemName, BARE_HANDS, JAR_PORTIONS, isTool } from './config/items.js';
 import { MAX_HUNGER } from './survival/Hunger.js';
 
 import { Jars, isJarItem, fillsJar } from './duilt/Jars.js';
@@ -142,6 +142,7 @@ import * as GameCamp from './game/GameCamp.js';
 import { miniGames } from './game/miniGames.js';
 import { RODS } from './config/fish.js';
 import * as GameDeep from './game/GameDeep.js'; // UNDER-1
+import * as GameStuck from './game/GameStuck.js'; // PLAY-38
 import * as GameDive from './game/GameDive.js'; // FISH-3
 import * as GameLair from './game/GameLair.js'; // AGE-7
 import * as GameGod from './game/GameGod.js'; // END-1
@@ -882,6 +883,7 @@ export class Game {
   clearOfPlayer(...args) { return GameBuild.clearOfPlayer.apply(this, args); }
   fitInsideLand(...args) { return GameBuild.fitInsideLand.apply(this, args); }
   raycast(...args) { return GameBuild.raycast.apply(this, args); }
+  digRay(...args) { return GameBuild.digRay.apply(this, args); }
 
   sayTooFar(...args) { return GameBuild.sayTooFar.apply(this, args); }
   toolAim(...args) { return GameBuild.toolAim.apply(this, args); }
@@ -1124,6 +1126,9 @@ export class Game {
   takeCrystal(...args) { return GameLair.takeCrystal.apply(this, args); }
   beastDid(...args) { return GameLair.beastDid.apply(this, args); }
   hollowBelow(...args) { return GameDeep.hollowBelow.apply(this, args); }
+  canBeStuck(...args) { return GameStuck.canBeStuck.apply(this, args); }
+  trapped(...args) { return GameStuck.trapped.apply(this, args); }
+  climbOut(...args) { return GameStuck.climbOut.apply(this, args); }
   canOpenDeep(...args) { return GameDeep.canOpenDeep.apply(this, args); }
   updateDeep(...args) { return GameDeep.updateDeep.apply(this, args); }
   openDeep(...args) { return GameDeep.openDeep.apply(this, args); }
@@ -1477,6 +1482,8 @@ export class Game {
         this.duilt.difficulty = hardnessOf(id).id;
         this.editedAt = Date.now();
       },
+      canBeStuck: () => this.canBeStuck(),
+      onStuck: () => { this.ui.closePanel('panel-menu'); return this.climbOut(); },
       canOpenDeep: () => this.canOpenDeep(),
       onOpenDeep: () => { this.ui.closePanel('panel-menu'); return this.openDeep(); },
       onInviteBattle: () => this.openPeerBattle(),
@@ -4661,6 +4668,7 @@ export class Game {
         this.ui?.duiltUI?.renderMagic();
         this.ui?.duiltUI?.renderTraining();
         this.ui?.duiltUI?.renderGoalLine();
+        this.ui?.duiltUI?.renderQuestReady();
         this.ui?.setFightNear?.(this.nearFoe = this.fightNear());
         this.ui?.duiltUI?.renderWar(this.practiceTracking() ?? this.warTracking(), this.duilt.practice.on ? 'practice' : this.duilt.war.live.round, this.warComing());
         this.ui?.duiltUI?.renderArmy();
@@ -5348,8 +5356,10 @@ export class Game {
     // there the whole building is highlighted and one more box on top of it is
     // just noise.
     if (hit && !this.pendingRoof && !this.pendingClear && !this.sleeping) {
+      // With a tool or bare hands the box lies on the bed Break would dig, under the water.
+      const box = isTool(this.selectedItemId) || this.selectedItemId === BARE_HANDS ? this.digRay(hit) : hit;
       this.hoverBox.visible = true;
-      this.hoverBox.position.set(hit.x + 0.5, hit.y + 0.5, hit.z + 0.5);
+      this.hoverBox.position.set(box.x + 0.5, box.y + 0.5, box.z + 0.5);
     } else {
       this.hoverBox.visible = false;
     }

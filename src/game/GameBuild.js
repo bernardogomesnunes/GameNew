@@ -9,6 +9,7 @@ import { pickBuild } from '../tools/PointerPick.js';
 import { facingLabel } from '../config/roofs.js';
 import { clearPlan, clearCells, cellBounds } from '../tools/ClearTool.js';
 import { HATCH_DAYS } from '../duilt/DuiltGame.js';
+import { gameDaysText } from '../render/DayCycle.js';
 import { soundOf } from '../audio/Sound.js';
 import { STRUCTURES_BY_ID } from '../config/structures.js';
 import { GOLDEN_TURF, RED_EARTH } from '../config/wildLand.js';
@@ -569,6 +570,17 @@ export function raycast(reach = REACH) {
 }
 
 /**
+ * What Break works on. Still water is not broken, so through it goes the hand,
+ * to the bed: in a new land all the sand near by can lie under a block of
+ * water, and standing in it nothing could be dug. Placing still fills the water.
+ */
+export function digRay(hit = this.raycast()) {
+  if (hit?.block !== WATER) return hit;
+  const bed = castVoxelRay(this.world, this.player.eyePosition(), this.player.lookDirection(), REACH, { wet: true });
+  return bed && bed.block !== WATER ? bed : hit;
+}
+
+/**
  * What a tool is pointing at, which is further than what your arm reaches.
  *
  * Seven blocks is right for breaking one: it is roughly arm's length, and it
@@ -661,7 +673,7 @@ export function breakDelayFor(blockId) {
 // bucket and for building against it, but Break does nothing there.
 export function breakBlock() {
   if (this.manning || this.glass) return;
-  const hit = this.raycast();
+  const hit = this.digRay?.() ?? this.raycast();
   if (this.hitBandit(hit)) return;
   if (this.hitGate(hit)) return;
   if (this.catchFireflies(hit)) return;
@@ -873,7 +885,7 @@ export function placeBlock() {
   for (const c of changes) {
     if (!EGG_TYPE[c.next] || !this.duilt) continue;
     this.duilt.layEgg(c.x, c.y, c.z, EGG_TYPE[c.next]);
-    this.ui.toast({ kind: 'challenge', title: 'An egg, set down', body: `It hatches in ${HATCH_DAYS} days — tame, and yours.` });
+    this.ui.toast({ kind: 'challenge', title: 'An egg, set down', body: `It hatches in ${gameDaysText(HATCH_DAYS)}, tame, and yours.` });
   }
 }
 
@@ -1149,7 +1161,8 @@ export function applyChanges(changes, { viaSymmetry = false, chargeResources = t
       this.ui?.toast({
         kind: 'xp',
         title: 'Outside your land',
-        body: this.duilt.age >= FINAL_AGE ? 'You can build and dig inside your border' : 'Finish this age to push the border out',
+        body: this.trapped?.() ? 'No way out of this hole? Open the menu, World details, and choose I am stuck.'
+          : this.duilt.age >= FINAL_AGE ? 'You can build and dig inside your border' : 'Finish this age to push the border out',
       });
       return false;
     }

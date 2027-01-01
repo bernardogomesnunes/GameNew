@@ -34,3 +34,8 @@ export const BEAST = {
 
 /** Climbing Claws: how fast up a wall and down it, and how long you push against it first. */
 export const CLAWS = { up: 3.1, down: 2.8, after: 0.18 };
+/**
+ * PLAY-37: out of the water with bare hands. Slower, and only from the water: outside your land
+ * nothing can be dug or placed, and a cliff coast can run for 700 blocks without a beach.
+ */
+export const SCRAMBLE = { up: 1.6, after: 0.35 };

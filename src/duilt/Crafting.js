@@ -183,7 +183,7 @@ export class Crafting {
     // works, but it turns "your bag is full" into a thing you only find out by
     // pressing a button that looked perfectly happy.
     const runs = this.batchThatFits(recipe, wanted);
-    if (runs <= 0) return { ok: false, reason: 'Your bag is full — empty a slot first.' };
+    if (runs <= 0) return { ok: false, full: true, reason: 'Your bag is full — empty a slot first.' };
 
     const bill = {};
     for (const [id, n] of Object.entries(recipe.inputs)) bill[id] = n * runs;
@@ -205,7 +205,7 @@ export class Crafting {
       // wouldn't fit anywhere.
       this.inventory.remove(recipe.output.id, made - leftover);
       this.inventory.refund(bill);
-      return { ok: false, reason: 'Your bag is full.' };
+      return { ok: false, full: true, reason: 'Your bag is full.' };
     }
 
     this.skills?.record('building', runs);

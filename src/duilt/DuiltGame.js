@@ -247,6 +247,7 @@ export class DuiltGame {
     // wants it to be sure.
     this.rand = Math.random;
     this.inventory = new Inventory({ bus, endless: sandbox });
+    this.inventory.had = new Set(); // PLAY-36: everything that came into the bag since the book last looked
     this.territory = new Territory({ world, scene, bus, age, sandbox });
     // A building's day is a game day (see StructureRegistry's dayLengthSeconds).
     // At PRODUCTION_PACE: a building's day is five game days, so what it makes
@@ -1412,12 +1413,15 @@ export class DuiltGame {
    * comes out: nothing is half-made, and nothing is made by eating something
    * else on the same list. What can't be made is left, and said.
    *
-   * Returns { made: { item: n }, still: { item: n } }.
+   * Returns { made: { item: n }, still: { item: n }, full: { item: n } }: `full` is the part of
+   * `still` that had its materials and no slot to go in.
    */
   craftMissing(want, { position = null } = {}) {
     const atStations = this.stationsOwned(position);
     const made = {};
     const still = {};
+    const full = {};
+    let crowded = false; // a craft in this try found no slot
     const recipesFor = (id) => RECIPES
       .filter((r) => r.output.id === id && !r.study && !r.ring && !r.needs && (this.sandbox || r.age <= this.age)
         && this.crafting.atStation(r, atStations) && !this.crafting.hidden?.(r) && !this.crafting.locked?.(r))
@@ -1445,6 +1449,7 @@ export class DuiltGame {
         let left = parts ? runs : 0;
         while (left > 0) {
           const res = craft.craft(r.id, left, { atStations });
+          if (res.full) crowded = true;
           const did = res.ok ? Math.round((res.made ?? 0) / r.output.count) : 0;
           if (did <= 0) break;
           left -= did;
@@ -1462,14 +1467,19 @@ export class DuiltGame {
       copy.loadJSON(this.inventory.toJSON());
       const dry = new Crafting({ inventory: copy, world: this.world, hidden: this.crafting.hidden, locked: this.crafting.locked });
       const held = Object.fromEntries(Object.entries(want).filter(([other]) => other !== id && this.inventory.countOf(other) >= want[other]));
+      crowded = false;
       const ok = make(dry, copy, id, n, 0, new Set(), held)
         && Object.entries(want).every(([other, k]) => other === id || this.inventory.countOf(other) < k || copy.countOf(other) >= k);
-      if (!ok) { still[id] = n - this.inventory.countOf(id); continue; }
+      if (!ok) {
+        still[id] = n - this.inventory.countOf(id);
+        if (crowded) full[id] = still[id];
+        continue;
+      }
       const had = this.inventory.countOf(id);
       make(this.crafting, this.inventory, id, n, 0, new Set(), held);
       made[id] = this.inventory.countOf(id) - had;
     }
-    return { made, still };
+    return { made, still, full };
   }
 
   /** "Needs 4 more planks and 2 more lanterns in your bag." */
@@ -1698,7 +1708,9 @@ export class DuiltGame {
   }
 
   /**
-   * Ticks off the book whatever's in your bag or on you, and pays any
+   * Ticks off the book whatever's in your bag, on you or on your shelves, and
+   * whatever passed through the bag since the last look (PLAY-36: a bench made
+   * and set down in the same second used to be missed). Pays any
    * milestone that's been reached — coins into the bag (a storehouse if
    * it's full), the crown for the last. Not in a sandbox: its bag holds
    * everything already.
@@ -1707,6 +1719,8 @@ export class DuiltGame {
     if (this.sandbox) return null;
     const ids = this.inventory.slots.filter(Boolean).map((s) => s.id);
     for (const w of Object.values(this.worn)) if (w) ids.push(w.id);
+    for (const { store } of this.structures.stores()) ids.push(...store.heldIds());
+    if (this.inventory.had?.size) { ids.push(...this.inventory.had); this.inventory.had.clear(); }
     const fresh = this.collection.note(ids);
     const paid = this.collection.due();
     for (const m of paid) {
@@ -3593,6 +3607,11 @@ export class DuiltGame {
   layEgg(x, y, z, type) {
     this.eggs = this.eggs.filter((e) => !(e.x === x && e.y === y && e.z === z));
     this.eggs.push({ x, y, z, type, laid: this.days });
+  }
+
+  /** Game days until the next egg hatches, or null with none set down. */
+  hatchIn() {
+    return this.eggs.length ? Math.max(0, HATCH_DAYS - (this.days - Math.min(...this.eggs.map((e) => e.laid)))) : null;
   }
 
   /** The eggs due to hatch now — taken off the list; Game brings them out. */

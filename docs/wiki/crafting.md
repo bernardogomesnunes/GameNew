@@ -212,12 +212,15 @@ Generated from the current recipe registry by `node scripts/update-wiki.mjs`. Co
 | Stone from cobblestone → 1 Stone | 2 Cobblestone | — | 1 | — |
 | Stone from white stone → 1 Stone | 1 White Stone | — | 1 | — |
 | Stone from marble → 1 Stone | 1 Marble | — | 1 | — |
+| Dirt from turf → 1 Dirt | 1 Turf | — | 1 | — |
 | Bucket → 1 Bucket | 4 Oak Log | — | 1 | — |
 | Fill the bucket → 1 Bucket of Water | 1 Bucket | — | 1 | Near water |
 | Empty the bucket → 1 Bucket | 1 Bucket of Water | — | 1 | — |
 | Turn soil → 1 Turned Soil | 1 Dirt | — | 1 | — |
 | Sapling → 1 Sapling | 4 Leaves | — | 1 | — |
 | Planks → 2 Oak Planks | 1 Oak Log | — | 1 | — |
+| Oak planks from white wood → 2 Oak Planks | 1 White Log | — | 1 | — |
+| Oak planks from dark wood → 2 Oak Planks | 1 Dark Log | — | 1 | — |
 | Stone Hoe → 1 Stone Hoe | 2 Oak Log, 2 Stone | — | 1 | — |
 | Plank Slab → 2 Plank Slab | 1 Oak Planks | — | 1 | — |
 | Plank Stairs → 1 Plank Stairs | 1 Oak Planks | — | 1 | — |

@@ -100,6 +100,17 @@ export const RECIPES = [
     batch: 8,
     blurb: 'Rough marble out of the ground, broken down for plain stone.',
   },
+  // Turf came off the ground all the time and made nothing: a player with 37 of it was told there was no dirt for a field.
+  {
+    id: 'dirt_from_turf',
+    name: 'Dirt from turf',
+    station: 'hand',
+    age: 1,
+    inputs: { grass: 1 },
+    output: { id: 'dirt', count: 1 },
+    batch: 16,
+    blurb: 'The grass shaken off it. Dirt is what fields and forests are laid on.',
+  },
   {
     id: 'bucket',
     name: 'Bucket',
@@ -161,6 +172,10 @@ export const RECIPES = [
     batch: 8,
     blurb: 'Two planks from one log — more wall for the same tree.',
   },
+  // White and dark trees grow as thick as oak, and no ready-made building takes their wood: a player with
+  // 111 white logs was told there were no planks for a workshop. A wipe of sap makes them oak planks.
+  { id: 'planks_from_white', name: 'Oak planks from white wood', station: 'hand', age: 1, inputs: { white_wood: 1 }, output: { id: 'planks', count: 2 }, batch: 8, blurb: 'White wood sawn and stained with sap, as brown as oak.' },
+  { id: 'planks_from_dark', name: 'Oak planks from dark wood', station: 'hand', age: 1, inputs: { dark_wood: 1 }, output: { id: 'planks', count: 2 }, batch: 8, blurb: 'Dark wood sawn and scrubbed, as pale as oak.' },
 
   // --- Age 2: what stone is good for --------------------------------------
   {

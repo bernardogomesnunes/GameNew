@@ -1437,6 +1437,24 @@ body.at-home #blocker { align-items: stretch; padding: 0; }
   .home:has(.kind-list) .home-logo { display: none; }
   .home:has(.kind-list) .home-card { margin-top: 0; }
 }
+/* A phone held sideways: the language row and Create world used to lie below the edge. */
+@media (max-height: 480px) and (min-width: 560px) {
+  .home { padding: calc(14px + env(safe-area-inset-top)) 14px calc(10px + env(safe-area-inset-bottom)); }
+  #blocker .px-logo { font-size: 44px; }
+  #blocker .home-tag { margin-top: 12px; font-size: 14px; }
+  .home-card { width: min(680px, 100%); padding: 12px; }
+  .home-body { gap: 8px; }
+  .home-menu { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
+  .home:has(#home-world-name) { justify-content: center; }
+  .home:has(#home-world-name) .home-logo { display: none; }
+  .home:has(#home-world-name) .home-card { margin-top: 0; }
+}
+@media (max-height: 360px) {
+  .home:has(#home-world-name) .home-steps + .home-note { display: none; }
+  .home:has(#home-world-name) { padding: 4px 14px; }
+  .home:has(#home-world-name) .home-card { padding: 6px 10px; }
+  .home:has(#home-world-name) .home-body { gap: 5px; }
+}
 @media (max-height: 500px) and (min-width: 480px) {
   .home:has(.kind-list) .home-card { width: min(800px, 100%); }
   .home:has(.kind-list) .home-body { display: grid; grid-template-columns: 1fr auto; gap: 12px; }
@@ -1656,7 +1674,7 @@ body.at-home #blocker { align-items: stretch; padding: 0; }
   body.touch .touch-tray .touch-btn { width: 100%; height: 48px; }
   /* The toast band comes down with everything else, and stays narrow: it is
      across the top of a picture that is now mostly sky. */
-  body.touch #toast-stack { top: 40px; max-height: 48px; }
+  body.touch #toast-stack { top: 40px; max-height: 78px; }
   body.touch.has-goal-line #toast-stack { top: 84px; }
   body.touch #toast-stack:has(.toast.story), body.touch #toast-stack:has(.toast-action) { max-height: 150px; }
 }
@@ -2161,6 +2179,13 @@ button.primary:disabled, button.secondary:disabled { filter: grayscale(0.6) brig
 .story-foot { padding: 0 12px; }
 .story-foot .secondary { color: var(--px-text); border-color: var(--px-wood-dark); background: var(--px-paper-2); }
 .story-dots i { background: rgba(43, 29, 18, 0.25); }
+/* A phone held sideways: the picture beside the words, so Next is on the screen. */
+@media (max-height: 480px) and (min-width: 560px) {
+  .story-card { max-width: min(760px, calc(100vw - 32px)); max-height: calc(100vh - 20px); display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); grid-template-rows: 1fr auto; column-gap: 0; padding-bottom: 0; }
+  .story-art { grid-row: 1 / 3; border-radius: 0; box-shadow: none; max-height: calc(100vh - 28px); object-fit: cover; height: 100%; }
+  .story-text { padding: 14px 16px 0; font-size: 16px; overflow-y: auto; }
+  .story-foot { padding: 0 12px 12px; }
+}
 #minimap { border: 3px solid var(--px-ink); box-shadow: inset 0 0 0 2px var(--px-paper-2); }
 /* The account form: full-width fields at a size a thumb can hit and iOS
    won't zoom into (16px), and the button across under them. */

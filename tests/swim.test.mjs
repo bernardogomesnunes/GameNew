@@ -96,4 +96,30 @@ const camera = new THREE.Object3D();
   ok('flying takes priority over swimming — Creative flight is not slowed by water', !p.swimming);
 }
 
+// --- PLAY-37: a cliff that stands in the water can be climbed out of, slowly -------------------------
+
+{
+  const sea = new World({ sizeX: 32, sizeZ: 32, height: 48 });
+  for (let x = 0; x < 32; x++) for (let z = 0; z < 32; z++) {
+    sea.setBlock(x, 0, z, STONE);
+    for (let y = 1; y <= 10; y++) sea.setBlock(x, y, z, x >= 20 ? STONE : WATER);
+    if (x >= 20) for (let y = 11; y <= 23; y++) sea.setBlock(x, y, z, STONE); // 13 blocks over the water, as by the fort
+  }
+  const out = (at, seconds, stop = Infinity) => {
+    const p = new PlayerController(sea, new THREE.Object3D(), at);
+    p.velocity.set(0, 0, 0); p.yaw = -Math.PI / 2;
+    let told = 0, top = 0, t = 0; p.onScramble = () => told++;
+    for (; t < seconds; t += 1 / 60) { p.externalMove = { x: 0, z: t < stop ? 1 : 0 }; p.update(1 / 60); top = Math.max(top, p.position.y); if (p.grounded && p.position.y > 20) break; }
+    return { p, told, top, t };
+  };
+  const up = out({ x: 17, y: 9, z: 16 }, 25);
+  ok(`swimming at a cliff of 13 takes you up it (${up.t.toFixed(1)} s)`, up.p.position.y >= 23.9 && up.p.position.x > 19.6 && up.told > 0 && up.t > 7);
+  const half = out({ x: 17, y: 9, z: 16 }, 12, 5);
+  ok('let go and you are back in the water', half.top > 12 && half.p.position.y < 11);
+  // From dry ground a wall is a wall: that is what the claws are for.
+  for (let y = 1; y <= 10; y++) for (let z = 0; z < 32; z++) for (let x = 14; x < 20; x++) sea.setBlock(x, y, z, STONE);
+  const dry = out({ x: 17, y: 11.01, z: 16 }, 6);
+  ok('from dry ground, bare hands do not climb', dry.top < 13);
+}
+
 process.exit(f ? 1 : 0);
