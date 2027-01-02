@@ -1568,7 +1568,10 @@ export class UIManager {
       const which = told ? null : endingFor(this.game.duilt);
       this.duiltUI.battleResult = false;
       if (!which) return void this.openPanel('panel-finish');
-      this.story.play(ENDINGS[which], { last: 'Continue', onDone: () => this.openPanel('panel-finish') });
+      const d = this.game.duilt, tell = () => { if (this.game.duilt === d) this.story.play(ENDINGS[which], { last: 'Continue', onDone: () => this.openPanel('panel-finish') }); };
+      // PLAY-47: the Sky King falls first, and the doors open. The ending used to hide it.
+      if (this.game.king) return void setTimeout(tell, 3200);
+      tell();
     });
 
     // LAUNCH-38: a Battle world's last battle won.
@@ -3794,15 +3797,17 @@ export class UIManager {
     const travel = this.q('#map-travel');
     if (travel) {
       const go = duilt?.sandbox && !era ? sites : [];
-      const ex = this.game.expeditionState?.();
+      const ex = this.game.expeditionState?.(), road = era ? null : this.game.skyRoad?.(); // PLAY-48
       travel.innerHTML = go.map((s) => `<button class="primary" data-travel="${s.kind}">Travel to the ${s.name}</button>`).join('')
         + (ex?.ready ? `<button class="primary" data-expedition="send">Send the army to the Sky Kingdom</button>` : '')
         + (ex?.marching ? `<button class="secondary" disabled>Your army is on the march — at the Sky Kingdom in ${ex.left < 1 ? 'less than a day' : `${Math.ceil(ex.left)} days`}</button>` : '')
-        + (ex?.camped ? `<button class="primary" data-expedition="join">Join your army at its camp</button>` : '');
+        + (ex?.camped ? `<button class="primary" data-expedition="join">Join your army at its camp</button>` : '')
+        + (road ? `<button class="secondary" data-road>${road === 'home' ? 'Go home' : 'Go to the Sky Kingdom'}</button>` : '');
       travel.hidden = !travel.innerHTML;
       for (const b of travel.querySelectorAll('[data-travel]')) {
         b.addEventListener('click', () => { if (this.game.travelTo(b.dataset.travel)) this.closePanel('panel-map'); });
       }
+      travel.querySelector('[data-road]')?.addEventListener('click', () => { if (this.game.takeSkyRoad()) this.closePanel('panel-map'); });
       for (const b of travel.querySelectorAll('[data-expedition]')) {
         b.addEventListener('click', () => {
           const done = b.dataset.expedition === 'send' ? this.game.sendExpedition() : this.game.joinExpedition();

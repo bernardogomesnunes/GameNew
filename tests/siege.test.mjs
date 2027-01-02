@@ -5,6 +5,7 @@ import { bodyFits } from '../src/world/Mobs.js';
 import { Wanderers } from '../src/world/Wanderers.js';
 import { Defenders } from '../src/world/Defenders.js';
 import { Siege, clearRoad, muster, wayRound } from '../src/world/Siege.js';
+import { Pads } from '../src/duilt/Pads.js';
 import { Forts } from '../src/duilt/Forts.js';
 import { FORT, GATE, HAUL_DAYS, HAUL_MOST, MEN, garrisonOf } from '../src/config/siege.js';
 
@@ -45,6 +46,19 @@ function field({ units, held = 0, seed = 5, player = null }) {
 const mixed = [...Array(6).fill('swordsman'), ...Array(4).fill('archer'), 'crew', 'shield_guard'];
 
 { // Who comes.
+  { // PLAY-50: two forts, and a pad for home from each
+    const pads = new Pads(), yard = (p) => [[106, 206], [906, 206]].some(([x, z]) => p.x === x && p.z === z);
+    pads.add(106, 90, 206, yard);
+    const second = pads.add(906, 90, 206, yard), home = pads.add(1, 90, 1), home2 = pads.add(3, 90, 1);
+    ok('a second fort does not take the pad that waits for your home', !second && home?.x === 106 && home2?.x === 906);
+    const late = new Pads(); late.add(1, 90, 1);
+    ok('a pad already waiting at home is joined by the fort', late.add(106, 90, 206, yard)?.x === 1);
+  }
+  { // PLAY-49: on the Stone path the King's thousand fill the ranks, and go in alone if you never built a barracks
+    const mixed = muster({ a: { roster: Array(4).fill('swordsman') } }, null, 900), alone = muster({}, null, 900);
+    ok('the Stone King\'s warriors make up the rest of the twelve', mixed.length === MEN && mixed.filter((x) => x.of === 'army').length === MEN - 4 && mixed[0].unit === 'swordsman');
+    ok('and come alone to somebody without a barracks', alone.length === MEN && alone.every((x) => x.unit === 'warrior' && x.of === 'army') && muster({}, null, 3).length === 3 && !muster({}).length);
+  }
   const m = muster({ a: { roster: [...Array(9).fill('archer'), 'crew', 'crew', 'crew'] }, b: { roster: Array(9).fill('swordsman') } });
   const n = (u) => m.filter((x) => x.unit === u).length;
   ok(`the best ${MEN}, with no more than 5 archers and 2 crews`, m.length === MEN && n('archer') <= 5 && n('crew') === 2 && n('swordsman') >= 5);

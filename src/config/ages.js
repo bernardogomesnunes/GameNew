@@ -149,6 +149,7 @@ export const AGES = [
     name: 'Bastion',
     size: 256,
     intro: 'The Stone Kingdom has heard of you. Dig your mine down to gold, raise a garrison and a barracks, and your god\'s Sanctuary.',
+    introDark: 'The Stone King has heard whose ring you wear. Dig your mine down to gold, raise a garrison and a barracks, and your god\'s Sanctuary.', // PLAY-42
     goals: [
       // The mine opens at Age 5 now; here it's dug down to its third level, where the gold is.
       { id: 'mine_gold', label: 'Dig your mine down to gold', test: (d) => mineDownTo(d, 2) },
@@ -163,6 +164,7 @@ export const AGES = [
     name: 'Walls',
     size: 320,
     intro: 'Soon the wall comes down, and they will come over it. Raise walls, a gate and a watchtower while there is time.',
+    introDark: 'Soon the wall comes down, and the road to the Stone King opens. Leave no town open behind you: raise walls, a gate and a watchtower.',
     goals: [
       { ...built('wall'), label: 'Raise a stone wall' },
       { ...built('gatehouse'), label: 'Raise a gatehouse' },
@@ -177,12 +179,13 @@ export const AGES = [
     open: true,
     intro: 'The wall is down, and the Stone Kingdom is coming. Hold your land through ten rounds, then raise a village and a monument.',
     // Sworn to the stone god, there's no war coming: the reckoning is the Sky Kingdom's.
-    introDark: 'The wall is down. The Stone King calls you his own, and the Sky Kingdom doesn\'t know you\'re coming. Raise a village — and take back the sky.',
+    introDark: 'The wall is down. Swear at the altar in the Stone King\'s city, and take back the sky with his thousand warriors. Raise a village and a monument.',
     goals: [
       {
         id: 'war',
         label: 'End the war — win it, make peace, or bring down the Sky Kingdom',
         sky: 'End the war — beat ten rounds, or make peace',
+        dark: 'Bring down the Sky Kingdom',
         test: (d) => (d.ring === 'black' ? !!d.skyFallen : d.war?.stage === 'won' || d.war?.stage === 'truce'),
       },
       { ...built('village'), label: 'Raise a village' },
@@ -203,10 +206,11 @@ export const AGES = [
     intro: 'Past your border stand the Stone forts, and cities with treasure of their own. Sound your war horn at a fort and your soldiers come.',
     // Owner, 26 December (LAUNCH-30): the Sky side rescues where the Stone side raids.
     introSky: 'The Stone Kingdom took people and treasure from the cities past your border. Free them from its forts, with your soldiers or alone, and take home what was stolen.',
+    introDark: 'Some captains stopped obeying the Stone King and kept his forts. Sound a war horn at one and your soldiers come. Cities out there have treasure.',
     goals: [
       {
         // END-2: a fort is taken with your own soldiers (config/siege.js); that frees its captives too.
-        id: 'second_people', label: 'Take 2 Stone forts with your soldiers', sky: 'Free the captives of 2 Stone forts',
+        id: 'second_people', label: 'Take 2 Stone forts with your soldiers', sky: 'Free the captives of 2 Stone forts', dark: 'Win back 2 forts for the Stone King',
         test: (d) => fortsDone(d) >= FORTS_WANTED || !!d.forts?.before,
         progress: (d) => (d.forts?.before ? null : `${Math.min(fortsDone(d), FORTS_WANTED)}/${FORTS_WANTED}`),
       },
@@ -269,7 +273,7 @@ export function ageName(n, ring = null) {
 
 /** A goal's label, for the ring you bear. */
 export function goalLabel(g, ring = null) {
-  return (ring === 'white' && g.sky) || g.label;
+  return (ring === 'white' && g.sky) || (ring === 'black' && g.dark) || g.label;
 }
 
 /** The land each age holds — what Territory draws and enforces. */

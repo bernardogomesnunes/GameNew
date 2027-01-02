@@ -207,7 +207,7 @@ ok('a lift anywhere else goes nowhere', liftAt(gen, at.x, 0, at.z) === null);
   stampSky(far, new Chunk(0, 0, 200), 16);
   ok(`and a chunk at home doesn't even plan it (reach ${SKY_REACH})`, far.skyCache === undefined);
   ok('ChunkGen lays it after the Stone Kingdom', /stampKingdom\([\s\S]{0,300}stampSky\(this, chunk, CHUNK_SIZE\)/.test(chunkGen));
-  ok('Game lays it in every Duilt world, sky ring too', /this\.world\.gen\.sky = this\.skyOpen\(\)/.test(game) && /skyOpen\(\) \{\s*return !!\(this\.duilt && this\.world\?\.gen\);/.test(game));
+  ok('Game lays it in every Duilt world, sky ring too', /gen\.sky = this\.skyOpen\(\)/.test(game) && /skyOpen\(\) \{\s*return !!\(this\.duilt && this\.world\?\.gen\);/.test(game));
   ok('only the Stone Ring fights it', /skyHostile: \(\) => !!\(this\.duilt && !this\.duilt\.sandbox && this\.duilt\.ring === 'black'/.test(game));
 }
 

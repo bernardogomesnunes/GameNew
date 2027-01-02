@@ -495,7 +495,7 @@ export function hitBandit(hit) {
 /** Combatants on the opposing side, never farm animals or fleeing travellers. */
 export function guardianEnemy(p, includeDead = false) {
   const spec = WANDERERS[p?.kind];
-  return !!(spec?.hp && (spec.hits || spec.siege) && !spec.flees
+  return !!(spec?.hp && p.kind !== 'sky_king' && (spec.hits || spec.siege) && !spec.flees
     && (includeDead || !p.dead) && (p.raider || this.wanderers?.hostileOf(p)));
 }
 
@@ -556,7 +556,7 @@ export function commandGuardian() {
 /** What the guardian does this frame, and what that does to the world. */
 export function tickGuardian(dt) {
   const g = this.duilt?.guardian;
-  if (!g) return;
+  if (!g || this.king) return; // PLAY-47: outside the Sky King's doors
   const enemies = (this.wanderers?.list ?? []).filter((p) => this.guardianEnemy(p));
   g.tick(dt, this.player.position, enemies, {
     strike: (e, damage) => {
@@ -761,6 +761,24 @@ export function sendRound() {
   });
 }
 
+/**
+ * PLAY-43: a round goes on past your first defeat in it, and past any fall,
+ * lava or hunger of your own. Found playing: one slip from your own wall lost
+ * the whole round, and the tenth was fought four times. Returns the notice to
+ * show once you wake, or null when the round is lost (the second defeat).
+ */
+export function secondChance(cause) {
+  const party = this.wanderers?.warParty;
+  if (!party) return null;
+  const theirs = cause === 'army' || cause === 'bandit';
+  if (theirs && (party.beaten = (party.beaten ?? 0) + 1) > 1) return null;
+  const left = party.band.filter((q) => !q.dead && !q.done).length;
+  return {
+    kind: 'challenge', title: `${roundName(party.round)} goes on`, duration: 8000,
+    body: theirs ? `${left} of them are still here. If they beat you again, the round is lost.` : `${left} of them are still here. Go back and finish it.`,
+  };
+}
+
 /** PLAY-30: once an attack is over, the buildings that lost blocks to it, by name. */
 export function sayDamage() {
   const names = this.duilt.structures.list().filter((s) => lostChanges(s, this.world).length)
@@ -816,7 +834,7 @@ export function watchRound() {
   this.ui?.toast({
     kind: 'achievement',
     title: `Round ${n} of ${LAST_ROUND} won`,
-    body: `+${gold} gold. Round ${war.round} comes in a day or so — or sound a war horn when you're ready.`,
+    body: `+${gold} gold. Round ${war.round} comes in about 2 minutes, or at once with a war horn.`,
   });
   this.editedAt = Date.now();
 }
@@ -1073,7 +1091,7 @@ export function tickDefence(dt) {
   const d = this.duilt;
   if (!d || d.sandbox || !this.wanderers) return;
   this.syncDefence();
-  const enemies = this.wanderers.list.filter((p) => WANDERERS[p.kind].hp && !p.dead && !p.done && !p.held && (p.war || p.raider || p.angry || p.aloft));
+  const enemies = this.wanderers.list.filter((p) => WANDERERS[p.kind].hp && !p.dead && !p.done && !p.held && p.kind !== 'sky_king' && (p.war || p.raider || p.angry || p.aloft));
   if (this.siege) enemies.push(...this.siege.targets); // END-2: the gate itself
   // Soldiers who went without their meal fight weaker (Defenders.tick).
   d.defenders.hungry = Math.min(d.settlers.soldiersHungry ?? 0, d.settlers.soldiers ?? 0);
@@ -1174,6 +1192,12 @@ export function soldierHit(p, soldier, hits, all = true) {
     return;
   }
   if (!this.duilt.defenders.hurt(soldier, hits)) return;
+  if (soldier.sent && soldier.post.of === 'army') { // PLAY-49
+    const a = this.duilt.army;
+    a.total = Math.max(0, a.total - 1); a.lost++;
+    this.ui?.toast({ kind: 'xp', title: `${soldier.name ?? 'Your soldier'} has fallen`, duration: 2500 });
+    return void this.ui?.duiltUI?.renderArmy?.();
+  }
   if (soldier.sent) return void this.ui?.toast({ kind: 'xp', title: `${soldier.name ?? 'Your soldier'} has fallen`, body: 'Gone from the barracks too.', duration: 2500 });
   this.ui?.toast({ kind: 'xp', title: 'One of your soldiers has fallen', body: `${soldier.name ?? 'Your soldier'} is gone — train another at the barracks` });
 }
@@ -1200,7 +1224,7 @@ export function swearOath() {
   this.ui?.toast({
     kind: 'achievement',
     title: 'You swore to the stone god',
-    body: `The Stone King keeps his word: ${d.army.total} warriors march with you. Order them from the ⚔ banner — follow, hold, attack, or form a line.`,
+    body: `The Stone King keeps his word: ${d.army.total} warriors march with you. Order them from the ⚔ banner. To send them to the Sky Kingdom, open the map.`,
   });
   this.ui?.duiltUI?.renderArmy?.();
   this.editedAt = Date.now();
@@ -1456,6 +1480,46 @@ export function joinExpedition() {
   return true;
 }
 
+/**
+ * PLAY-48: the road between home and the Sky Kingdom, from the map. It is 4800
+ * blocks: whoever had brought the kingdom down stood at the end of an 18 minute
+ * walk. Open both ways once the island is yours, and home from your camp while
+ * the army waits in it. Returns 'home', 'sky' or null.
+ */
+export function skyRoad() {
+  const d = this.duilt, gen = this.world?.gen;
+  if (!d || d.sandbox || !gen || this.king || this.cube || this.floors || this.siege) return null;
+  const yours = d.skyFallen || d.skyPath.answer === 'returned';
+  if (!yours && !d.army.camp) return null;
+  const p = this.player.position, at = skyAt(gen);
+  if (Math.hypot(at.x - p.x, at.z - p.z) < SKY_ATTACK_OUT) return 'home';
+  return yours && d.territory.contains(p.x, p.z) ? 'sky' : null;
+}
+
+/** There, by that road. Whether you went. */
+export function takeSkyRoad() {
+  const to = this.skyRoad(), d = this.duilt;
+  if (!to) return false;
+  this.stopRide?.();
+  this.player.flying = false;
+  if (to === 'home') {
+    // You woke at the war tent below the island while the war was on. Now you wake at home.
+    const s = d.spawn;
+    if (s && !d.army.camp && Math.hypot(s.x - this.player.position.x, s.z - this.player.position.z) < SKY_ATTACK_OUT * 2) d.spawn = null;
+    const home = this.homeSpawn();
+    this.player.teleport(home.x, home.y, home.z);
+    this.ui?.toast({ kind: 'challenge', title: 'Home again', body: d.army.camp ? 'Your army waits at its camp. Join it from the map.' : 'The road to the Sky Kingdom stays open on your map.' });
+  } else {
+    const s = skyFor(this.world.gen), l = s.landings.reduce((a, b) => (Math.hypot(a.x - d.territory.centreX, a.z - d.territory.centreZ) < Math.hypot(b.x - d.territory.centreX, b.z - d.territory.centreZ) ? a : b));
+    this.player.teleport(l.arrive.x, l.arrive.y, l.arrive.z);
+    const p = this.player.position;
+    this.player.yaw = Math.atan2(-(s.x - p.x), -(s.z - p.z));
+    this.ui?.toast({ kind: 'challenge', title: 'The Sky Kingdom', body: 'At its gate. The road home is on your map.' });
+  }
+  this.editedAt = Date.now();
+  return true;
+}
+
 /** An order from the command wheel. */
 export function commandArmy(mode) {
   const army = this.duilt?.army;
@@ -1473,7 +1537,7 @@ export function tickArmy(dt) {
   if (!d || d.sandbox || !d.army.active || !this.wanderers) { if (d?.army) d.army.field = d.army.active ? d.army.field : []; return; }
   const p = this.player.position;
   const hostile = this.wanderers.hostile();
-  const enemies = this.wanderers.list.filter((e) => WANDERERS[e.kind].hp && !e.dead && !e.done
+  const enemies = this.wanderers.list.filter((e) => WANDERERS[e.kind].hp && !e.dead && !e.done && e.kind !== 'sky_king' && !e.besieged // PLAY-47: he is yours to beat; PLAY-49: and a fort is for those who go in
     && (e.war || e.raider || e.angry || (hostile && e.kind === 'bandit') || (WANDERERS[e.kind].sky && this.wanderers.skyHostile()))
     && Math.hypot(e.x - p.x, e.z - p.z) < 60);
   const before = d.army.total;

@@ -58,6 +58,11 @@ export class KeeperFight extends GodFight {
   tick(p, dt, player) {
     super.tick(p, dt, player);
     p.size = SIZE;
+    this.anger(p);
+  }
+
+  /** At half his health he gets one more move. */
+  anger(p) {
     if (this.angry || p.dead || this.safe || this.mood === 'air' || p.hp > this.max / 2) return;
     this.angry = true;
     this.stage = Math.min(2, this.stage + 1);

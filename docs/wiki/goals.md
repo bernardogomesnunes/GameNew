@@ -119,6 +119,8 @@ Land: **224 by 224 blocks**.
 
 *The Stone Kingdom has heard of you. Dig your mine down to gold, raise a garrison and a barracks, and your god's Sanctuary.*
 
+On the Stone path this age reads: *The Stone King has heard whose ring you wear. Dig your mine down to gold, raise a garrison and a barracks, and your god's Sanctuary.*
+
 Land: **256 by 256 blocks**.
 
 | Goal | How |
@@ -131,6 +133,8 @@ Land: **256 by 256 blocks**.
 ### Age 9: Walls
 
 *Soon the wall comes down, and they will come over it. Raise walls, a gate and a watchtower while there is time.*
+
+On the Stone path this age reads: *Soon the wall comes down, and the road to the Stone King opens. Leave no town open behind you: raise walls, a gate and a watchtower.*
 
 Land: **320 by 320 blocks**.
 
@@ -154,13 +158,15 @@ Land: **384 by 384 blocks** (open: the border no longer stops you walking).
 | Raise a monument | Nothing useful. That is the point of it. |
 | Take a building to Renowned | Take any building to the top of its ladder. |
 
-On the Stone path this age reads: *The wall is down. The Stone King calls you his own, and the Sky Kingdom doesn't know you're coming. Raise a village, and take back the sky.*
+On the Stone path this age reads: *The wall is down. Swear at the altar in the Stone King's city, and take back the sky with his thousand warriors. Raise a village and a monument.*
 
 ### Age 11: Conquest
 
 *Past your border stand the Stone forts, and cities with treasure of their own. Sound your war horn at a fort and your soldiers come.*
 
 On the Sky path the age is called **Rescue**: *The Stone Kingdom took people and treasure from the cities past your border. Free them from its forts, with your soldiers or alone, and take home what was stolen.*
+
+On the Stone path it reads: *Some captains stopped obeying the Stone King and kept his forts. Sound a war horn at one and your soldiers come. Cities out there have treasure.* The first goal is then "Win back 2 forts for the Stone King".
 
 Land: **448 by 448 blocks** (open: the border no longer stops you walking).
 

@@ -13,6 +13,7 @@ const FLAT = 1500, SOLID = 640, BITS = 260;
 const LOOKS = {
   dark_god: { mark: 0xff7a1e, lit: 0xffc04a, rock: [0x3a3444, 0x2a2533, 0x4a4258], hot: 0xb06cff, slab: [0x39343f, 0x1f1b27], light: 0xb06cff },
   keeper: { mark: 0xff7a1e, lit: 0xffc04a, rock: [0x747b85, 0x565c66, 0x8f96a0], hot: 0x5fe0c4, slab: [0x747b85, 0x565c66], light: 0x5fe0c4 }, // END-3
+  sky_king: { mark: 0xff7a1e, lit: 0xffc04a, rock: [0xe9e3d3, 0xd8cfb8, 0xf6f1e4], hot: 0xffe08a, slab: [0xe6e0d2, 0xcfd9e6], light: 0xfff0b8 }, // PLAY-47
   white_god: { mark: 0xff7a1e, lit: 0xffc04a, rock: [0xe9e3d3, 0xd8cfb8, 0xf6f1e4], hot: 0xffe08a, slab: [0xe6e0d2, 0xcfd9e6], light: 0xfff0b8 },
 };
 
@@ -108,7 +109,7 @@ export class GodView {
     flat.count = 0; solid.count = 0;
     this.now += dt;
     this.look = LOOKS[fight.kind];
-    const L = this.look, y = fight.y, dark = fight.kind !== 'white_god', now = this.now, blink = 0.75 + 0.25 * Math.sin(now * 16);
+    const L = this.look, y = fight.y, dark = fight.kind !== 'white_god' && fight.kind !== 'sky_king', now = this.now, blink = 0.75 + 0.25 * Math.sin(now * 16);
 
     for (const c of fight.floor.cracking) {
       if (c.t > c.of) continue;

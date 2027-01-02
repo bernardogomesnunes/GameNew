@@ -39,6 +39,8 @@ export class SkyWar {
     this.sinkingSince = null;                    // the day the last chain was cut
     this.toldDay = 0;                            // the last sinking day you were told of
     this.yielded = false;                        // it fell to the chains, not to a blow
+    this.kingStage = 0;                          // PLAY-47: how far you have got the Sky King down, 0 to 2
+    this.spared = false;                         // and whether a fall to him was let pass since the last lost attack
   }
 
   /** How many chains are cut. */
@@ -79,6 +81,17 @@ export class SkyWar {
     return true;
   }
 
+  /**
+   * PLAY-47: the first time the Sky King beats you, the attack goes on: your
+   * army still holds his doors. The next time it is lost. Returns whether it
+   * goes on.
+   */
+  spare() {
+    if (!this.attack || this.spared) return false;
+    this.spared = true;
+    return true;
+  }
+
   /** You've left the island alive: the attack is over, nothing lost. */
   withdraw() {
     this.attack = null;
@@ -93,6 +106,7 @@ export class SkyWar {
     if (!this.attack) return null;
     const lost = Math.max(0, this.attack.army - armyNow);
     this.failures++;
+    this.spared = false;
     const share = REPLACED[Math.min(this.failures - 1, REPLACED.length - 1)];
     this.attack = null;
     return { failures: this.failures, rate: this.taxRate(), lost, replaced: Math.round(lost * share) };
@@ -102,6 +116,7 @@ export class SkyWar {
     return {
       failures: this.failures, attack: this.attack, taxed: this.taxed,
       chains: this.chains, sinkingSince: this.sinkingSince, toldDay: this.toldDay, yielded: this.yielded || undefined,
+      kingStage: this.kingStage || undefined, spared: this.spared || undefined,
     };
   }
 
@@ -115,5 +130,7 @@ export class SkyWar {
     this.sinkingSince = Number.isFinite(data?.sinkingSince) ? data.sinkingSince : null;
     this.toldDay = Number.isInteger(data?.toldDay) ? data.toldDay : 0;
     this.yielded = data?.yielded === true;
+    this.kingStage = [1, 2].includes(data?.kingStage) ? data.kingStage : 0;
+    this.spared = data?.spared === true;
   }
 }

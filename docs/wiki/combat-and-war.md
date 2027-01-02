@@ -89,7 +89,8 @@ The war begins the moment you reach **Age 10** with the **Sky Ring**. The wall c
 - You can sound your own **War Horn** (2 Hide, 1 Gold, 1 Planks; Age 10) to call the next round early.
 - Each round marches into your village. The attackers rob a storehouse, then turn on whoever is left: your soldiers, your villagers and you. They fight to the end: a round is won only when every one of them is dead.
 - Villagers have 10 health and heal once a fight has passed them by. A villager who is killed is gone, and their bed waits for the next to come.
-- A round you lose (you fall) comes again about 5 minutes later. There is no game over. Raiders loot a share of your storehouses.
+- A round goes on past the first time its attackers beat you. The second time, it is lost. A fall, lava or hunger of your own never loses it.
+- A lost round comes again about 5 minutes later. There is no game over. Raiders loot a share of your storehouses.
 - A round you win pays gold: 6 for round 1, up to 24 for round 10.
 
 | Round | Who comes |
@@ -142,7 +143,7 @@ A soldier who falls is gone for good. The siege ends if you go more than 110 blo
 A fort you take stays yours. It gives:
 
 - the captain's chest: 60 coins and 20 more for each fort you hold already, 5 gold, 6 iron ingots and a Fort Banner
-- a teleport pad in the yard, and one for your bag if no pad was waiting for a partner
+- a teleport pad in the yard, and one for your bag to set down at home. If a pad of yours was already waiting for a partner, the yard's pad joins it
 - its three captives, free
 - a watch of four. Talk to one every 2 hours or so for iron, arrows, gold or coins
 - a place to wake when you fall within 260 blocks of it, if home is further
@@ -213,6 +214,17 @@ After you swear the oath, the Stone King gives you **1,000 warriors**. About 30 
 - **War Tent** (4 Wool, 2 Planks): wake there, and the army holds round it.
 - **Campfire** (2 Planks, 2 Stone): burns with a light of its own.
 - **Expedition:** from the map, send the army to the Sky Kingdom. It marches on its own for 2 days and makes camp beyond the nearest anchor tower: a cleared patch, three war tents, a campfire and two black banners. Use "Join your army at its camp" to go there. Your first order breaks camp. While it is away nobody is with you on the ground.
+- **The road home:** the walk from the Sky Kingdom is 4,800 blocks. While the army waits at its camp the map has "Go home", and "Join your army at its camp" brings you back. Once the island is yours the map takes you both ways.
+- **Forts:** up to 12 of the King's warriors answer your War Horn at a fort. The rest hold back until the siege is over.
+
+### The Sky King
+
+He sits on the throne at the top of the palace. Come within 4 blocks, or strike him, and the doors shut with your army outside. He has 420 health in three parts.
+
+- First part: he swings, leaps and charges. Stand in front of a pillar when he charges, then step aside.
+- Second part: light falls on marks on the floor. Leave the marks, and jump over the waves when he lands.
+- Third part: lines of light run over the floor. Stand between them. He rests after them, and that is when to strike.
+- The first time he beats you, you wake by your army at its camp and he keeps his wounds. The second time the attack is lost.
 
 ## After the tenth round
 

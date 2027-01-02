@@ -70,7 +70,7 @@ Current item reference, generated from the item registry by `node scripts/update
 | Sandstone | Dug from under the desert sand, or pressed from sand | 500 | — |
 | Water | Scooped from a river | 500 | — |
 | Snow | Found on the highest peaks | 500 | — |
-| Obsidian | Found deep underground | 500 | — |
+| Obsidian | Pour a bucket of water on lava, deep in the caves, and dig what sets. Some traders sell it | 500 | — |
 | Amethyst | Mined from small clusters in deep rock, 32 to 59 blocks up from the bottom of the world. Also traded, and in ruined city chests | 100 | — |
 | Silt | Dug from the ocean floor | 500 | — |
 | Iron Ore | Mined from the Summit, or brought up by a mine from its second level | 100 | — |
@@ -489,7 +489,7 @@ Current item reference, generated from the item registry by `node scripts/update
 | Stone Hammer | Crafted from wood and stone | 1 | 120 durability; Working at the forge and the joinery bench |
 | Iron Hammer | Crafted at the bench from iron | 1 | 300 durability; Working the forge and the joinery bench faster |
 | Bucket | Crafted from wood | 1 | Carrying water |
-| Bucket of Water | Filled at a river | 1 | Pouring water where you need it |
+| Bucket of Water | Filled at a river | 1 | Pouring water where you need it. On lava it makes Obsidian |
 | Wooden Sword | Crafted at the bench — keep a Carpentry Chisel in your bag | 1 | 100 durability; Fighting bandits |
 | Stone Sword | Crafted at the bench — keep a Carpentry Chisel in your bag | 1 | 160 durability; Fighting bandits |
 | Iron Sword | Forge from its listed materials at a Forge or Foundry — keep a Weapon Mold in your bag | 1 | 300 durability; Fighting bandits |

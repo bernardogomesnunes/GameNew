@@ -150,6 +150,8 @@ Nowhere to pour it	Não há onde deitar	No hay dónde verterlo	Game.js
 Point at the ground and press Place	Aponta para o chão e carrega em Colocar	Apunta al suelo y pulsa Colocar	Game.js
 Bucket emptied	Balde vazio	Cubo vacío	Game.js
 Poured out — watch where it runs	Despejado. Vê por onde corre	Vertido. Mira por dónde corre	Game.js
+The lava sets hard	A lava endurece	La lava se endurece	Game.js
+It is Obsidian now, ready for your pick	Agora é Obsidiana, pronta para a tua picareta	Ahora es Obsidiana, lista para tu pico	Game.js
 Point at a growing crop	Aponta para uma cultura a crescer	Apunta a un cultivo que esté creciendo	Game.js
 Compost moves an unripe crop ahead by one stage	O composto faz avançar uma fase a uma cultura verde	El compost adelanta una fase un cultivo verde	Game.js
 Compost added	Composto adicionado	Compost añadido	Game.js
@@ -286,9 +288,11 @@ The Stone Kingdom's army beat you	O exército do Reino da Pedra venceu-te	El ej�
 The Sky Kingdom's guards beat you	Os guardas do Reino do Céu venceram-te	Los guardias del Reino del Cielo te han vencido	Game.js
 You died	Morreste	Has muerto	Game.js
 {0} — you woke {1}	{0}. Acordaste {1}	{0}. Has despertado {1}	Game.js
+by your army	junto ao teu exército	junto a tu ejército	Game.js
 by your painting	junto ao teu quadro	junto a tu cuadro	Game.js
 at home	em casa	en casa	Game.js
 What you were carrying is in a chest where you fell, at {0}, {1}	O que trazias está num baú onde caíste, em {0}, {1}	Lo que llevabas está en un cofre donde caíste, en {0}, {1}	Game.js
+What you were carrying is in a chest in his cube. It waits beside the way in.	O que trazias está num baú no cubo dele. Espera por ti ao lado da entrada.	Lo que llevabas está en un cofre en su cubo. Te espera junto a la entrada.	Game.js
 You had nothing with you to leave behind	Não trazias nada contigo	No llevabas nada encima	Game.js
 Got everything back	Recuperaste tudo	Lo has recuperado todo	Game.js
 The chest is gone	O baú desapareceu	El cofre ha desaparecido	Game.js
@@ -314,7 +318,7 @@ RT breaks, LT places, A jumps, Y opens your bag. The rest is in Settings, Contro
 Bandits on the road	Bandidos na estrada	Bandidos en el camino	Game.js
 {0} of them, coming in from the {1}. Guard your storehouses.	{0}, a chegar de {1}. Guarda os teus armazéns.	{0}, llegan desde el {1}. Protege tus almacenes.	Game.js
 A royal guard runs to the King's side	Um guarda real corre para junto do Rei	Un guardia real corre junto al Rey	Game.js
-There are always two beside him while he lives — be quick, or bring your army.	Há sempre dois ao lado dele enquanto for vivo. Sê rápido, ou traz o teu exército.	Siempre hay dos a su lado mientras viva. Sé rápido, o trae a tu ejército.	Game.js
+There are always two beside him while he lives.	Enquanto ele viver, há sempre dois ao lado dele.	Mientras viva, siempre hay dos a su lado.	Game.js
 The {0} is yours now	Agora é teu: {0}	Ahora es tuyo: {0}	Game.js
 {0} animals are yours now	{0} animais agora são teus	{0} animales ahora son tuyos	Game.js
 Kept in the pen — it makes something for every one of them	Ficam no curral, que produz qualquer coisa por cada um	Se quedan en el corral, que produce algo por cada uno	Game.js
@@ -488,18 +492,20 @@ Fill a granary	Enche um celeiro	Llena un granero	config/ages.js
 Forge a ring — choose your god	Forja um anel: escolhe o teu deus	Forja un anillo: elige a tu dios	config/ages.js
 Bastion	Bastião	Bastión	config/ages.js
 The Stone Kingdom has heard of you. Dig your mine down to gold, raise a garrison and a barracks, and your god's Sanctuary.	O Reino da Pedra já ouviu falar de ti. Escava a mina até ao ouro, ergue uma guarnição, um quartel e o Santuário do teu deus.	El Reino de la Piedra ha oído hablar de ti. Excava la mina hasta el oro, levanta una guarnición, un cuartel y el Santuario de tu dios.	config/ages.js
+The Stone King has heard whose ring you wear. Dig your mine down to gold, raise a garrison and a barracks, and your god's Sanctuary.	O Rei da Pedra já sabe de quem é o anel que usas. Escava a mina até ao ouro, ergue uma guarnição, um quartel e o Santuário do teu deus.	El Rey de la Piedra ya sabe de quién es el anillo que llevas. Excava la mina hasta el oro, levanta una guarnición, un cuartel y el Santuario de tu dios.	config/ages.js
 Dig your mine down to gold	Escava a mina até ao ouro	Excava tu mina hasta el oro	config/ages.js
 Raise a garrison	Ergue uma guarnição	Levanta una guarnición	config/ages.js
 Raise a barracks	Ergue um quartel	Levanta un cuartel	config/ages.js
 Build your Sanctuary	Constrói o teu Santuário	Construye tu Santuario	config/ages.js
 Walls	Muralhas	Murallas	config/ages.js
 Soon the wall comes down, and they will come over it. Raise walls, a gate and a watchtower while there is time.	Em breve a barreira cai, e eles passam por cima dela. Ergue muralhas, um portão e uma torre de vigia enquanto há tempo.	Pronto caerá la barrera, y vendrán por encima de ella. Levanta murallas, una puerta y una torre de vigilancia mientras hay tiempo.	config/ages.js
+Soon the wall comes down, and the road to the Stone King opens. Leave no town open behind you: raise walls, a gate and a watchtower.	Em breve a barreira cai e abre-se o caminho até ao Rei da Pedra. Não deixes a vila desprotegida: ergue muralhas, um portão e uma torre de vigia.	Pronto caerá la barrera y se abrirá el camino hacia el Rey de la Piedra. No dejes el pueblo desprotegido: levanta murallas, una puerta y una torre de vigilancia.	config/ages.js
 Raise a stone wall	Ergue uma muralha de pedra	Levanta una muralla de piedra	config/ages.js
 Raise a gatehouse	Ergue uma casa do portão	Levanta una casa de guardia	config/ages.js
 Raise a watchtower	Ergue uma torre de vigia	Levanta una torre de vigilancia	config/ages.js
 Reckoning	Ajuste de contas	Ajuste de cuentas	config/ages.js
 The wall is down, and the Stone Kingdom is coming. Hold your land through ten rounds, then raise a village and a monument.	A barreira caiu, e o Reino da Pedra vem aí. Defende o teu terreno durante dez rondas e depois ergue uma aldeia e um monumento.	La barrera ha caído, y el Reino de la Piedra viene. Defiende tu terreno durante diez rondas, y luego levanta una aldea y un monumento.	config/ages.js
-The wall is down. The Stone King calls you his own, and the Sky Kingdom doesn't know you're coming. Raise a village — and take back the sky.	A barreira caiu. O Rei da Pedra chama-te um dos seus, e o Reino do Céu não sabe que vais a caminho. Ergue uma aldeia e reconquista o céu.	La barrera ha caído. El Rey de la Piedra te llama uno de los suyos, y el Reino del Cielo no sabe que vas. Levanta una aldea, y recupera el cielo.	config/ages.js
+The wall is down. Swear at the altar in the Stone King's city, and take back the sky with his thousand warriors. Raise a village and a monument.	A barreira caiu. Jura no altar da cidade do Rei da Pedra e reconquista o céu com os mil guerreiros dele. Ergue uma aldeia e um monumento.	La barrera ha caído. Jura en el altar de la ciudad del Rey de la Piedra y recupera el cielo con sus mil guerreros. Levanta una aldea y un monumento.	config/ages.js
 End the war — win it, make peace, or bring down the Sky Kingdom	Acaba a guerra: vence-a, faz a paz ou derruba o Reino do Céu	Acaba la guerra: gánala, haz la paz o derriba el Reino del Cielo	config/ages.js
 End the war — beat ten rounds, or make peace	Acaba a guerra: vence dez rondas ou faz a paz	Acaba la guerra: supera diez rondas o haz la paz	config/ages.js
 Raise a village	Ergue uma aldeia	Levanta una aldea	config/ages.js
@@ -1003,7 +1009,7 @@ Crafted from wood	Faz-se com madeira	Se hace con madera	config/items.js
 Carrying water	Levar água	Llevar agua	config/items.js
 Bucket of Water	Balde de Água	Cubo de Agua	config/items.js
 Filled at a river	Enche-se num rio	Se llena en un río	config/items.js
-Pouring water where you need it	Deitar água onde precisas dela	Verter agua donde la necesites	config/items.js
+Pouring water where you need it. On lava it makes Obsidian	Deitar água onde precisas dela. Sobre lava faz Obsidiana	Verter agua donde la necesites. Sobre lava hace Obsidiana	config/items.js
 Wooden Sword	Espada de Madeira	Espada de Madera	config/items.js
 Crafted at the bench	Faz-se na bancada	Se hace en el banco	config/items.js
 Fighting bandits	Lutar contra bandidos	Luchar contra bandidos	config/items.js
@@ -1159,7 +1165,7 @@ Woven at the workshop, dyed with glass	Tecido na oficina, tingido com vidro	Teji
 Woven at the workshop, left undyed	Tecido na oficina, sem tinta	Tejida en el taller, sin teñir	config/items.js
 Scooped from a river	Apanha-se num rio	Se recoge de un río	config/items.js
 Found on the highest peaks	Encontra-se nos picos mais altos	Se encuentra en las cumbres más altas	config/items.js
-Found deep underground	Encontra-se bem no fundo da terra	Se encuentra muy bajo tierra	config/items.js
+Pour a bucket of water on lava, deep in the caves, and dig what sets. Some traders sell it	Deita um balde de água sobre lava, no fundo das grutas, e escava o que endurecer. Alguns comerciantes vendem-na	Vierte un cubo de agua sobre la lava, en lo hondo de las cuevas, y cava lo que se endurezca. Algunos comerciantes la venden	config/items.js
 Fired from sand, tinted red	Cozido de areia, tingido de vermelho	Cocido de arena, teñido de rojo	config/items.js
 Fired from sand, tinted blue	Cozido de areia, tingido de azul	Cocido de arena, teñido de azul	config/items.js
 Mined from small clusters in deep rock, 32 to 59 blocks up from the bottom of the world. Also traded, and in ruined city chests	Tira-se de pequenos grupos em rocha funda, 32 a 59 blocos acima do fundo do mundo. Também se compra, e aparece em baús de cidades em ruínas	Se saca de pequeños grupos en roca honda, de 32 a 59 bloques por encima del fondo del mundo. También se compra, y aparece en cofres de ciudades en ruinas	config/items.js
@@ -2753,6 +2759,7 @@ It's at its top level.	Está no nível máximo.	Está en su nivel máximo.	duilt
 Needs {0} in your bag.	Precisas de ter na mochila: {0}.	Necesitas llevar en la mochila: {0}.	duilt/DuiltGame.js
 Not in Creative.	No Criativo não.	En Creativo no.	duilt/DuiltGame.js
 Forge a ring first.	Primeiro forja um anel.	Primero forja un anillo.	duilt/DuiltGame.js
+Bring down the Sky Kingdom	Derruba o Reino do Céu	Derriba el Reino del Cielo	config/ages.js
 Bring down the Sky Kingdom first.	Primeiro derruba o Reino do Céu.	Primero derriba el Reino del Cielo.	duilt/DuiltGame.js
 Win the war against the Stone Kingdom first.	Primeiro ganha a guerra contra o Reino da Pedra.	Primero gana la guerra contra el Reino de la Piedra.	duilt/DuiltGame.js
 The {0} god is beaten. His cube is empty.	Este deus ({0}) foi vencido. O cubo dele está vazio.	Este dios ({0}) ha sido vencido. Su cubo está vacío.	duilt/DuiltGame.js
@@ -3335,6 +3342,9 @@ Your gatehouse has	A tua casa do portão	Tu casa de guardia	game/GameWar.js
 War horns to the {0}	Cornos de guerra a {0}	Cuernos de guerra al {0}	game/GameWar.js
 {0}: {1}. They'll be at your border in about a minute.	{0}: {1}. Chegam à tua fronteira daqui a cerca de um minuto.	{0}: {1}. Llegarán a tu frontera en un minuto, más o menos.	game/GameWar.js
 {0}: they're here	{0}: já chegaram	{0}: ya están aquí	game/GameWar.js
+{0} goes on	{0} continua	{0} continúa	game/GameWar.js
+{0} of them are still here. If they beat you again, the round is lost.	Ainda cá estão {0}. Se te vencerem outra vez, a ronda está perdida.	Quedan {0} aquí. Si te vencen otra vez, la ronda está perdida.	game/GameWar.js
+{0} of them are still here. Go back and finish it.	Ainda cá estão {0}. Volta lá e acaba com isto.	Quedan {0} aquí. Vuelve y acaba con esto.	game/GameWar.js
 {0}, coming in from the {1}. Beat them back.	{0}, vindos de {1}. Repele-os.	{0}, desde el {1}. Recházalos.	game/GameWar.js
 Round {0} lost	Ronda {0} perdida	Ronda {0} perdida	game/GameWar.js
 They went home with what they came for. Sound a war horn to call the same round again.	Foram para casa com o que queriam. Toca um corno de guerra para chamares a mesma ronda.	Se fueron a casa con lo que querían. Toca un cuerno de guerra para llamar a la misma ronda.	game/GameWar.js
@@ -3345,7 +3355,7 @@ All ten rounds beaten, the Warlord with them. The raids are over for good, and t
 Round {0} won, your best yet	Ronda {0} ganha, a tua melhor até agora	Ronda {0} ganada, la mejor hasta ahora	game/GameWar.js
 +{0} gold. Round {1} brings {2}. Sound a war horn when you're ready.	+{0} de ouro. A ronda {1} traz {2}. Toca um corno de guerra quando quiseres.	+{0} de oro. La ronda {1} trae {2}. Toca un cuerno de guerra cuando quieras.	game/GameWar.js
 Round {0} of {1} won	Ronda {0} de {1} ganha	Ronda {0} de {1} ganada	game/GameWar.js
-+{0} gold. Round {1} comes in a day or so — or sound a war horn when you're ready.	+{0} de ouro. A ronda {1} vem daqui a cerca de um dia, ou toca um corno de guerra quando quiseres.	+{0} de oro. La ronda {1} viene en un día, más o menos, o toca un cuerno de guerra cuando quieras.	game/GameWar.js
++{0} gold. Round {1} comes in about 2 minutes, or at once with a war horn.	+{0} de ouro. A ronda {1} vem daqui a uns 2 minutos, ou já, com um corno de guerra.	+{0} de oro. La ronda {1} llega en unos 2 minutos, o ahora mismo con un cuerno de guerra.	game/GameWar.js
 {0} to the {1}	{0} a {1}	{0} al {1}	game/GameWar.js
 Battle: three rivals	Batalha: três rivais	Batalla: tres rivales	game/GameWar.js
 {0} — about 5,000 blocks out, on your map. Build up: once you've a barracks, their armies come. Take a city's standard to break its strength. Take all three and the last battle comes.	{0}, a cerca de 5000 blocos, no teu mapa. Constrói: quando tiveres um quartel, os exércitos deles vêm. Toma o estandarte de uma cidade para lhe quebrares a força. Toma os três e vem a última batalha.	{0}, a unos 5000 bloques, en tu mapa. Construye: cuando tengas un cuartel, vendrán sus ejércitos. Toma el estandarte de una ciudad para quebrar su fuerza. Toma los tres y vendrá la última batalla.	game/GameWar.js
@@ -3395,7 +3405,7 @@ The stone god turns from the Sky Ring	O deus da pedra vira a cara ao Anel do Cé
 Put the Stone Ring on, and kneel again	Põe o Anel da Pedra, e ajoelha-te outra vez	Ponte el Anillo de la Piedra, y arrodíllate otra vez	game/GameWar.js
 Only the bearer of the Stone Ring can swear here	Só quem tem o Anel da Pedra pode jurar aqui	Solo quien lleva el Anillo de la Piedra puede jurar aquí	game/GameWar.js
 You swore to the stone god	Juraste ao deus da pedra	Juraste al dios de la piedra	game/GameWar.js
-The Stone King keeps his word: {0} warriors march with you. Order them from the ⚔ banner — follow, hold, attack, or form a line.	O Rei da Pedra cumpre a palavra: {0} guerreiros marcham contigo. Dá-lhes ordens no estandarte ⚔: seguir, manter, atacar ou formar uma linha.	El Rey de la Piedra cumple su palabra: {0} guerreros marchan contigo. Dales órdenes desde el estandarte ⚔: seguir, mantener, atacar o formar una línea.	game/GameWar.js
+The Stone King keeps his word: {0} warriors march with you. Order them from the ⚔ banner. To send them to the Sky Kingdom, open the map.	O Rei da Pedra cumpre a palavra: {0} guerreiros marcham contigo. Dá-lhes ordens no estandarte ⚔. Para os enviares ao Reino do Céu, abre o mapa.	El Rey de la Piedra cumple su palabra: {0} guerreros marchan contigo. Dales órdenes en el estandarte ⚔. Para enviarlos al Reino del Cielo, abre el mapa.	game/GameWar.js
 You made camp	Acampaste	Acampaste	game/GameWar.js
 You'll wake here, and the army holds round it. Order them on from the ⚔ banner.	Acordas aqui, e o exército fica à volta. Dá-lhe ordens no estandarte ⚔.	Despertarás aquí, y el ejército se queda alrededor. Dale órdenes desde el estandarte ⚔.	game/GameWar.js
 You'll wake here when you fall.	Acordas aqui quando caíres.	Despertarás aquí cuando caigas.	game/GameWar.js
@@ -6848,3 +6858,19 @@ Move a little way and try again.	Anda um pouco e tenta outra vez.	Muévete un po
 You climbed out	Conseguiste sair	Has salido	game/GameStuck.js
 There was no way on from down there.	Dali de baixo não havia saída.	Desde ahí abajo no había salida.	game/GameStuck.js
 No way out of this hole? Open the menu, World details, and choose I am stuck.	Não consegues sair deste buraco? Abre o menu, Detalhes do mundo, e escolhe Estou preso.	¿No puedes salir de este hoyo? Abre el menú, Detalles del mundo, y elige No puedo salir.	game/GameBuild.js
+The doors shut behind you	As portas fecham-se atrás de ti	Las puertas se cierran detrás de ti	game/GameKing.js
+Your warriors hold them from outside. The Sky King is yours to beat.	Os teus guerreiros seguram-nas do lado de fora. O Rei do Céu é teu para vencer.	Tus guerreros las sujetan desde fuera. Te toca a ti vencer al Rey del Cielo.	game/GameKing.js
+The Sky King rises from his throne.	O Rei do Céu levanta-se do trono.	El Rey del Cielo se levanta de su trono.	game/GameKing.js
+He calls the light down	Ele chama a luz	Llama a la luz	game/GameKing.js
+He strikes the floor	Ele bate no chão	Golpea el suelo	game/GameKing.js
+Stand between the lines. He rests after them	Fica entre as linhas. Depois delas ele descansa	Quédate entre las líneas. Después de ellas descansa	config/kingFight.js
+The attack goes on	O ataque continua	El ataque continúa	Game.js
+Your army is with you, and the Sky King is hurt. If he beats you again, the attack is lost.	O teu exército está contigo e o Rei do Céu está ferido. Se ele te vencer outra vez, o ataque está perdido.	Tu ejército está contigo y el Rey del Cielo está herido. Si te vence otra vez, el ataque está perdido.	Game.js
+Some captains stopped obeying the Stone King and kept his forts. Sound a war horn at one and your soldiers come. Cities out there have treasure.	Alguns capitães deixaram de obedecer ao Rei da Pedra e ficaram com os fortes dele. Toca a trompa de guerra junto de um e os teus soldados vêm. As cidades lá fora têm tesouros.	Algunos capitanes dejaron de obedecer al Rey de la Piedra y se quedaron con sus fuertes. Toca el cuerno de guerra junto a uno y vendrán tus soldados. Las ciudades de ahí fuera tienen tesoros.	config/ages.js
+Win back 2 forts for the Stone King	Reconquista 2 fortes para o Rei da Pedra	Recupera 2 fuertes para el Rey de la Piedra	config/ages.js
+Go home	Ir para casa	Ir a casa	ui/UIManager.js
+Go to the Sky Kingdom	Ir para o Reino do Céu	Ir al Reino del Cielo	ui/UIManager.js
+Your army waits at its camp. Join it from the map.	O teu exército espera no acampamento. Junta-te a ele a partir do mapa.	Tu ejército espera en su campamento. Únete a él desde el mapa.	game/GameWar.js
+The road to the Sky Kingdom stays open on your map.	O caminho para o Reino do Céu continua aberto no teu mapa.	El camino al Reino del Cielo sigue abierto en tu mapa.	game/GameWar.js
+At its gate. The road home is on your map.	Ao portão. O caminho para casa está no teu mapa.	En su puerta. El camino a casa está en tu mapa.	game/GameWar.js
+It is not yours. Take from it and they come after you.	Não é teu. Se tirares alguma coisa, vêm atrás de ti.	No es tuyo. Si coges algo, vendrán a por ti.	Game.js

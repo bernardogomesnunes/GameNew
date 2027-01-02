@@ -67,8 +67,11 @@ function fell(world, x0, y0, z0) {
   return true;
 }
 
-/** Your best for a siege, from every barracks: [{ unit, of }], the strongest first. */
-export function muster(trained, research = null) {
+/**
+ * Your best for a siege, from every barracks: [{ unit, of }], the strongest
+ * first. PLAY-49: `king` warriors of the Stone King's thousand make up the rest.
+ */
+export function muster(trained, research = null, king = 0) {
   const all = Object.entries(trained).flatMap(([of, t]) => t.roster.map((unit) => ({ unit, of, power: soldierPower(unit, research) })))
     .sort((a, b) => b.power - a.power);
   const had = {}, out = [];
@@ -78,6 +81,7 @@ export function muster(trained, research = null) {
     had[m.unit] = (had[m.unit] ?? 0) + 1;
     out.push({ unit: m.unit, of: m.of });
   }
+  for (let i = 0; i < king && out.length < MEN; i++) out.push({ unit: 'warrior', of: 'army' });
   return out;
 }
 

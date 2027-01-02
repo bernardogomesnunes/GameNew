@@ -225,7 +225,7 @@ export const ITEMS = [
   },
   {
     id: 'bucket_water', name: 'Bucket of Water', kind: 'tool', stackTo: STACK_TOOL, color: 0x7fa5d5, glyph: 'bucketFull',
-    durability: null, madeBy: 'Filled at a river', unlocks: 'Pouring water where you need it',
+    durability: null, madeBy: 'Filled at a river', unlocks: 'Pouring water where you need it. On lava it makes Obsidian',
   },
 
   // --- swords (Phase 6b) -----------------------------------------------------
@@ -472,7 +472,7 @@ export const ITEMS = [
   // only the level unlock does, so the flavour text no longer claims a place
   // to find it that doesn't exist.
   { id: 'snow', name: 'Snow', kind: 'raw', stackTo: STACK_BULK, color: 0xf5f7f8, glyph: 'snow', block: 12, madeBy: 'Found on the highest peaks' },
-  { id: 'obsidian', name: 'Obsidian', kind: 'raw', stackTo: STACK_BULK, color: 0x372648, glyph: 'obsidian', block: 14, madeBy: 'Found deep underground' },
+  { id: 'obsidian', name: 'Obsidian', kind: 'raw', stackTo: STACK_BULK, color: 0x372648, glyph: 'obsidian', block: 14, madeBy: 'Pour a bucket of water on lava, deep in the caves, and dig what sets. Some traders sell it' },
   { id: 'glass_red', name: 'Red Glass', kind: 'refined', stackTo: STACK_BULK, color: 0xde9390, glyph: 'pane', block: 15, madeBy: 'Fired from sand, tinted red' },
   { id: 'glass_blue', name: 'Blue Glass', kind: 'refined', stackTo: STACK_BULK, color: 0x90aade, glyph: 'pane', block: 16, madeBy: 'Fired from sand, tinted blue' },
   { id: 'amethyst', name: 'Amethyst', kind: 'raw', stackTo: STACK_GOODS, color: 0xb895dc, glyph: 'crystal', block: 18, madeBy: 'Mined from small clusters in deep rock, 32 to 59 blocks up from the bottom of the world. Also traded, and in ruined city chests' },

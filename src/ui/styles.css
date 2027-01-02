@@ -847,7 +847,7 @@ body.touch-act-look.touch-walk-right #touch-buttons-left { right: auto; left: 12
 #vital-army { gap: 6px; font: inherit; color: var(--text); cursor: pointer; min-height: 30px; }
 #vital-army[hidden], #army-wheel[hidden] { display: none; }
 #vital-army .vital-count { font-weight: 700; font-variant-numeric: tabular-nums; }
-.army-mode { font-size: 11px; color: #5a6168; }
+.army-mode { font-size: 12px; font-weight: 600; color: var(--px-text-dim); }
 #army-wheel { display: flex; flex-wrap: wrap; gap: 6px; flex-basis: 100%; }
 /* The suspicion meter (in disguise on the Sky Kingdom): white, amber, red. */
 #vital-suspicion { gap: 7px; min-height: 30px; }
@@ -2130,7 +2130,7 @@ button.primary:disabled, button.secondary:disabled { filter: grayscale(0.6) brig
 .research-bar > *, .skill-fill, .sus-fill { background: var(--px-grass); }
 
 /* --- tabs, chips, inputs -------------------------------------------------- */
-.tab-btn, .mode-btn, .ctl-seg button, .routing-chip, .army-mode {
+.tab-btn, .mode-btn, .ctl-seg button, .routing-chip {
   font-family: var(--px-font); background: var(--px-paper-2); color: var(--px-text);
   border: 3px solid var(--px-wood-dark); box-shadow: inset 0 -3px 0 var(--px-paper-3);
 }

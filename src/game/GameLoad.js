@@ -180,6 +180,11 @@ export function loadFromData(data, { silent } = {}) {
   // `=== CAMPAIGN ? CAMPAIGN : CREATIVE`, every saved Duilt world came back
   // as a sandbox and its bag, land, buildings and skills went with it.
   this.mode = data.mode === DUILT ? DUILT : CREATIVE;
+  // PLAY-46: the player's own chunk is made with the player, before there is a
+  // DuiltGame to ask (tellGen). It was made without the Sky Kingdom: whoever
+  // saved up there fell through a hole of sixteen blocks.
+  const gen = this.world.gen;
+  if (gen) Object.assign(gen, { sky: true, battle: !!data.duilt?.battle, skyCut: new Set((data.duilt?.skyWar?.chains ?? []).flatMap((c, i) => (c ? [i] : []))) });
   if (this.player) this.player.dispose();
   this.player = new PlayerController(this.world, this.camera, data.player);
   this.wireFlight();
@@ -210,6 +215,7 @@ export function loadFromData(data, { silent } = {}) {
       }), 600);
     }
   }
+  this.tellGen?.();
   this.outOfSavedCube();
   this.outOfSavedFloor(); // END-3
   if (sandbox) this.duilt.grantCreativeKit();

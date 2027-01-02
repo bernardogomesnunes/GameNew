@@ -97,7 +97,7 @@ const ui = readFileSync(new URL('../src/ui/DuiltUI.js', import.meta.url), 'utf8'
 ok('an attack begins when you reach the island or its towers with the Stone Ring', /this\.tickSkyAttack\(\);/.test(game) && /war\.begin\(d\.days, d\.army\.active \? d\.army\.total : 0\)/.test(game) && /if \(!d \|\| d\.sandbox \|\| d\.ring !== 'black' \|\| d\.skyFallen \|\| !gen\) return;/.test(game));
 ok('it\'s over if you leave alive', /if \(far > SKY_ATTACK_OUT\) \{ war\.withdraw\(\); return; \}/.test(game));
 ok('lost if your army is wiped out there — and you\'re driven home', /if \(war\.attack\.army > 0 && d\.army\.total === 0\) this\.skyAttackLost\('army'\)/.test(game) && /if \(how === 'army'\) \{\s*const home = this\.homeSpawn\(\);/.test(game));
-ok('lost if you fall there: you wake at home, not at your camp', /const routed = !!this\.duilt\.skyWar\.attack && !this\.duilt\.sandbox;\s*(this\.giveUpSiege\([^)]*\);[^\n]*\s*)?const own = routed \? this\.homeSpawn\(\) : this\.respawnPoint\(\), fort = routed \? null : this\.wakeAtFort\(own\), home = fort \?\? own;/.test(game) && /if \(routed\) this\.skyAttackLost\('fell'\);/.test(game));
+ok('lost if you fall there: you wake at home, not at your camp', /const routed = !!this\.duilt\.skyWar\.attack && !this\.duilt\.sandbox && !heldOn;\s*(this\.giveUpSiege\([^)]*\);[^\n]*\s*)?const own = routed \? this\.homeSpawn\(\) : this\.respawnPoint\(\), fort = routed \? null : this\.wakeAtFort\(own\), home = fort \?\? own;/.test(game) && /if \(routed\) this\.skyAttackLost\('fell'\);/.test(game));
 ok('its guards\' blows are armoured against, and named when they beat you', HIT_CAUSES.has('sky') && /WANDERERS\[p\.kind\]\?\.sky \? 'sky' : 'bandit'/.test(game) && /sky: 'The Sky Kingdom\\'s guards beat you'/.test(game));
 ok('a Taxes line on every building that makes something', /if \(tax > 0 && this\.makesOf\(structure, spec, level\)\) out\.push\(`Taxes: the Sky Kingdom takes \$\{Math\.round\(tax \* 100\)\}% of what it makes, until it falls\.`\)/.test(ui));
 ok('and when it falls, its taxes end', /Its taxes end\./.test(game));
@@ -172,7 +172,23 @@ ok('Break on a link cuts its whole chain — outside your land too — on the St
   && /for \(const \[x, y, z\] of skyFor\(gen\)\.towers\[i\]\.chain\)/.test(game));
 ok('a cut chain\'s lift goes nowhere, and says so', /this\.duilt\.skyWar\.chains\[i\]\) \{\s*this\.ui\?\.toast\(\{ kind: 'xp', title: 'Its chain is cut'/.test(game) && /its chain is cut, it goes nowhere now/.test(game));
 ok('a chain under the crosshair says what Break does to it', /Anchor chain — break it to cut it/.test(game));
-ok('cut chains stay cut as chunks are made again', /this\.world\.gen\.skyCut = this\.duilt && !this\.duilt\.sandbox \? this\.duilt\.skyWar\.cut : null;/.test(game));
+ok('cut chains stay cut as chunks are made again', /gen\.skyCut = this\.duilt && !this\.duilt\.sandbox \? this\.duilt\.skyWar\.cut : null;/.test(game));
+{ // PLAY-46: a world opened at the Sky Kingdom had no island and no towers, until you had walked away and back
+  const load = readFileSync(new URL('../src/game/GameLoad.js', import.meta.url), 'utf8');
+  const from = load.indexOf('export function loadFromData');
+  ok('on loading, the land maker is told of the Sky Kingdom before the first chunk is made', load.indexOf('this.tellGen?.()', from) > load.indexOf('this.duilt.loadJSON(', from) && load.indexOf('this.tellGen?.()', from) < load.indexOf('this.rebuildAllChunks()', from));
+  ok('and before the player, who makes the chunk they stand in', load.indexOf('sky: true, battle:', from) > from && load.indexOf('sky: true, battle:', from) < load.indexOf('new PlayerController(', from));
+}
+{ // PLAY-47: one fall to the Sky King does not lose the attack
+  const w = new SkyWar();
+  ok('with no attack on there is nothing to spare', !w.spare());
+  w.begin(3, 1000); w.kingStage = 2;
+  ok('the first fall to the Sky King lets the attack go on, the second does not', w.spare() && !w.spare() && !!w.attack);
+  const back = new SkyWar(); back.loadJSON(JSON.parse(JSON.stringify(w.toJSON())));
+  ok('a save keeps that, and how far down he is', back.spared && back.kingStage === 2 && !back.spare());
+  w.lose(900); w.begin(5, 900);
+  ok('the next attack has its own', w.spare() && w.kingStage === 2);
+}
 ok('sinking: a word each day, then it yields — the Sky Kingdom falls', /this\.tickSinking\(\);/.test(game) && /if \(s\.left <= 0\) return void this\.skyFalls\(true\);/.test(game) && /The Sky Kingdom yields/.test(game));
 ok('and the ending tells how it fell', /The Sky Kingdom has yielded\./.test(ui));
 
