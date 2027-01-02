@@ -3576,7 +3576,7 @@ export class Game {
     this.ui?.toast({
       kind: rare ? 'achievement' : 'challenge',
       title: rare ? `${LOOT[kind].name} — with ${rare} in it!` : LOOT[kind].name,
-      body: rare ? `${rare} is what a ${rare === 'Sunstone' ? 'Sky' : 'Stone'} Ring is forged from` : 'Somebody left this here',
+      body: rare ? `${rare} is what a ${rare === 'Sunstone' ? 'Sky' : 'Stone'} Ring is forged from` : ['city', 'tribe', 'caravan', 'mossfolk'].includes(kind) ? 'It is not yours. Take from it and they come after you.' : 'Somebody left this here',
     });
     return loot;
   }

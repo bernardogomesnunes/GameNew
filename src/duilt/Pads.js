@@ -7,10 +7,10 @@
 export class Pads {
   constructor() { this.list = []; }
 
-  /** A pad set down: joined to the one that waits longest, or waiting itself. Returns the pad it joined, or null. */
-  add(x, y, z) {
+  /** A pad set down: joined to the one that waits longest, or waiting itself. `pass(pad)` leaves one that waits for another. Returns the pad it joined, or null. */
+  add(x, y, z, pass = null) {
     if (this.find(x, y, z)) return this.other(this.find(x, y, z));
-    const waits = this.list.find((p) => !this.other(p));
+    const waits = this.list.find((p) => !this.other(p) && !pass?.(p));
     const pair = waits?.pair ?? this.list.reduce((n, p) => Math.max(n, p.pair), 0) + 1;
     this.list.push({ x, y, z, pair });
     return waits ?? null;

@@ -6872,3 +6872,4 @@ Go to the Sky Kingdom	Ir para o Reino do Céu	Ir al Reino del Cielo	ui/UIManager
 Your army waits at its camp. Join it from the map.	O teu exército espera no acampamento. Junta-te a ele a partir do mapa.	Tu ejército espera en su campamento. Únete a él desde el mapa.	game/GameWar.js
 The road to the Sky Kingdom stays open on your map.	O caminho para o Reino do Céu continua aberto no teu mapa.	El camino al Reino del Cielo sigue abierto en tu mapa.	game/GameWar.js
 At its gate. The road home is on your map.	Ao portão. O caminho para casa está no teu mapa.	En su puerta. El camino a casa está en tu mapa.	game/GameWar.js
+It is not yours. Take from it and they come after you.	Não é teu. Se tirares alguma coisa, vêm atrás de ti.	No es tuyo. Si coges algo, vendrán a por ti.	Game.js
