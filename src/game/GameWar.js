@@ -1192,6 +1192,12 @@ export function soldierHit(p, soldier, hits, all = true) {
     return;
   }
   if (!this.duilt.defenders.hurt(soldier, hits)) return;
+  if (soldier.sent && soldier.post.of === 'army') { // PLAY-49
+    const a = this.duilt.army;
+    a.total = Math.max(0, a.total - 1); a.lost++;
+    this.ui?.toast({ kind: 'xp', title: `${soldier.name ?? 'Your soldier'} has fallen`, duration: 2500 });
+    return void this.ui?.duiltUI?.renderArmy?.();
+  }
   if (soldier.sent) return void this.ui?.toast({ kind: 'xp', title: `${soldier.name ?? 'Your soldier'} has fallen`, body: 'Gone from the barracks too.', duration: 2500 });
   this.ui?.toast({ kind: 'xp', title: 'One of your soldiers has fallen', body: `${soldier.name ?? 'Your soldier'} is gone — train another at the barracks` });
 }
@@ -1531,7 +1537,7 @@ export function tickArmy(dt) {
   if (!d || d.sandbox || !d.army.active || !this.wanderers) { if (d?.army) d.army.field = d.army.active ? d.army.field : []; return; }
   const p = this.player.position;
   const hostile = this.wanderers.hostile();
-  const enemies = this.wanderers.list.filter((e) => WANDERERS[e.kind].hp && !e.dead && !e.done && e.kind !== 'sky_king' // PLAY-47: he is yours to beat
+  const enemies = this.wanderers.list.filter((e) => WANDERERS[e.kind].hp && !e.dead && !e.done && e.kind !== 'sky_king' && !e.besieged // PLAY-47: he is yours to beat; PLAY-49: and a fort is for those who go in
     && (e.war || e.raider || e.angry || (hostile && e.kind === 'bandit') || (WANDERERS[e.kind].sky && this.wanderers.skyHostile()))
     && Math.hypot(e.x - p.x, e.z - p.z) < 60);
   const before = d.army.total;

@@ -45,6 +45,11 @@ function field({ units, held = 0, seed = 5, player = null }) {
 const mixed = [...Array(6).fill('swordsman'), ...Array(4).fill('archer'), 'crew', 'shield_guard'];
 
 { // Who comes.
+  { // PLAY-49: on the Stone path the King's thousand fill the ranks, and go in alone if you never built a barracks
+    const mixed = muster({ a: { roster: Array(4).fill('swordsman') } }, null, 900), alone = muster({}, null, 900);
+    ok('the Stone King\'s warriors make up the rest of the twelve', mixed.length === MEN && mixed.filter((x) => x.of === 'army').length === MEN - 4 && mixed[0].unit === 'swordsman');
+    ok('and come alone to somebody without a barracks', alone.length === MEN && alone.every((x) => x.unit === 'warrior' && x.of === 'army') && muster({}, null, 3).length === 3 && !muster({}).length);
+  }
   const m = muster({ a: { roster: [...Array(9).fill('archer'), 'crew', 'crew', 'crew'] }, b: { roster: Array(9).fill('swordsman') } });
   const n = (u) => m.filter((x) => x.unit === u).length;
   ok(`the best ${MEN}, with no more than 5 archers and 2 crews`, m.length === MEN && n('archer') <= 5 && n('crew') === 2 && n('swordsman') >= 5);

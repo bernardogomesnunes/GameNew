@@ -1,7 +1,7 @@
 import { AIR, TELEPORT_PAD, FORT_BANNER } from '../config/blocks.js';
 import { ITEMS_BY_ID, itemName } from '../config/items.js';
 import { UNITS_BY_ID } from '../config/soldiers.js';
-import { BANNERS_AT, BANNER_UP, CALL_WITHIN, FORT, GIVE_UP_AT, HAUL_DAYS, PAD_AT, SIEGE_AGE, captainOf, garrisonOf, spoils } from '../config/siege.js';
+import { BANNERS_AT, BANNER_UP, CALL_WITHIN, FORT, GIVE_UP_AT, HAUL_DAYS, PAD_AT, RAM, SIEGE_AGE, captainOf, garrisonOf, spoils } from '../config/siege.js';
 import { compass } from '../world/Wanderers.js';
 import { isLoaded } from '../world/Mobs.js';
 import { landmarksNear, nearestPlace, placesOf } from '../world/wildPlaces.js';
@@ -53,7 +53,9 @@ export function hornAtFort() {
     lateFile('siege').then(() => this.hornAtFort(), async () => { if (!await offerReload(this)) no('Nobody answers', 'Check your connection and try again.'); });
     return true;
   }
-  const men = files.muster(d.defenders.trained, d.research);
+  // PLAY-49: with the King's thousand behind you, you had "no soldiers to call".
+  const army = d.army?.active && !d.army.marching && !d.army.away(p) ? d.army.total : 0;
+  const men = files.muster(d.defenders.trained, d.research, army);
   if (!men.length) return no('You have no soldiers to call', 'Train some at a barracks. They come here when you sound the horn.');
   void this.askSiege(fort, men);
   return true;
@@ -84,6 +86,8 @@ export function beginSiege(fort, men) {
   const felled = clearRoad(this.world, fort);
   this.shutFort(fort);
   this.siege = new Siege({ world: this.world, fort, held: d.forts.count, men, defenders: d.defenders, wanderers: this.wanderers, on: (what, data) => this.siegeDid(what, data) });
+  // The rest of the thousand stand back on the road: twelve go in with the ram.
+  if (d.army?.active && !d.army.away(this.player.position)) { this.siege.army = d.army.mode; d.army.command('hold', { x: fort.x + 0.5, z: fort.z + FORT.wall + RAM.from + 16 }, 0); }
   this.siegeBar ??= new GodBar({ root: this.uiRoot, stages: 1 });
   this.gateView = new GateView(this.scene, fort);
   if (!this.fightLooks) this.loadFightLooks();
@@ -198,6 +202,8 @@ export function giveUpSiege(why) {
 }
 
 export function endSiege() {
+  const army = this.duilt?.army, mode = this.siege?.army;
+  if (mode && army?.active && army.mode === 'hold') army.command(mode === 'attack' ? mode : 'follow', this.player.position);
   this.siege?.end();
   this.siege = null;
   this.siegeBar?.hide();
