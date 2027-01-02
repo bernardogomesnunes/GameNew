@@ -6,6 +6,7 @@
  */
 export const KING = {
   hp: 420,
+  fierce: 0.8,   // times what the god's blows take (config/godFight.js): losing here costs you taxes too
   size: 1.5,     // the light fills him: taller than a man by half
   body: 0.85,    // half his width, against pillars and walls
   inside: 4,     // you are this far in, and the doors shut behind you

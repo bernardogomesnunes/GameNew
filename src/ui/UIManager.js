@@ -1568,7 +1568,10 @@ export class UIManager {
       const which = told ? null : endingFor(this.game.duilt);
       this.duiltUI.battleResult = false;
       if (!which) return void this.openPanel('panel-finish');
-      this.story.play(ENDINGS[which], { last: 'Continue', onDone: () => this.openPanel('panel-finish') });
+      const d = this.game.duilt, tell = () => { if (this.game.duilt === d) this.story.play(ENDINGS[which], { last: 'Continue', onDone: () => this.openPanel('panel-finish') }); };
+      // PLAY-47: the Sky King falls first, and the doors open. The ending used to hide it.
+      if (this.game.king) return void setTimeout(tell, 3200);
+      tell();
     });
 
     // LAUNCH-38: a Battle world's last battle won.

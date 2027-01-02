@@ -288,6 +288,7 @@ The Stone Kingdom's army beat you	O exército do Reino da Pedra venceu-te	El ej�
 The Sky Kingdom's guards beat you	Os guardas do Reino do Céu venceram-te	Los guardias del Reino del Cielo te han vencido	Game.js
 You died	Morreste	Has muerto	Game.js
 {0} — you woke {1}	{0}. Acordaste {1}	{0}. Has despertado {1}	Game.js
+by your army	junto ao teu exército	junto a tu ejército	Game.js
 by your painting	junto ao teu quadro	junto a tu cuadro	Game.js
 at home	em casa	en casa	Game.js
 What you were carrying is in a chest where you fell, at {0}, {1}	O que trazias está num baú onde caíste, em {0}, {1}	Lo que llevabas está en un cofre donde caíste, en {0}, {1}	Game.js
@@ -6862,3 +6863,5 @@ The Sky King rises from his throne.	O Rei do Céu levanta-se do trono.	El Rey de
 He calls the light down	Ele chama a luz	Llama a la luz	game/GameKing.js
 He strikes the floor	Ele bate no chão	Golpea el suelo	game/GameKing.js
 Stand between the lines. He rests after them	Fica entre as linhas. Depois delas ele descansa	Quédate entre las líneas. Después de ellas descansa	config/kingFight.js
+The attack goes on	O ataque continua	El ataque continúa	Game.js
+Your army is with you, and the Sky King is hurt. If he beats you again, the attack is lost.	O teu exército está contigo e o Rei do Céu está ferido. Se ele te vencer outra vez, o ataque está perdido.	Tu ejército está contigo y el Rey del Cielo está herido. Si te vence otra vez, el ataque está perdido.	Game.js

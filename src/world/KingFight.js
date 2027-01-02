@@ -12,7 +12,7 @@ import { KING, HALL } from '../config/kingFight.js';
  */
 export class KingFight extends KeeperFight {
   constructor(opts) {
-    super({ ...opts, wide: HALL.wide, posts: HALL.posts, hp: opts.hp ?? KING.hp, stage: 0 });
+    super({ ...opts, wide: HALL.wide, posts: HALL.posts, hp: opts.hp ?? KING.hp });
     this.kind = 'sky_king';
     const { dais, wide, long } = HALL;
     // Where a mark on the floor can be seen: not under the step.

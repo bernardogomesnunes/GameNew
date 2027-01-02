@@ -65,13 +65,13 @@ export function kingRises(king, at, files) {
   const send = (q, i) => { q.x = out.x + (i % 2 ? 4 : -4); q.z = out.z - 2 - i; q.y = s.y; q.target = null; q.speed = 0; };
   [...(d.mounts ?? []), d.guardian].filter((q) => q && !q.dead && within(site, q)).forEach(send);
   for (const q of this.wanderers.list) if (q.kind === 'sky_guard' && !q.dead && within(site, q)) { q.x = q.home.x; q.z = q.home.z; q.target = null; }
-  const began = Math.max(0, king.full - king.hp);
+  const began = Math.max(0, king.full - king.hp), stage = d.skyWar.kingStage; // beaten by him before, you find him as far down as you had got him
   const fight = new files.KingFight({
-    site, rand: this.wanderers.rand,
-    hurt: (hits, how, from) => this.godHurts(hits, how, from),
+    site, stage, rand: this.wanderers.rand,
+    hurt: (hits, how, from) => this.godHurts(Math.round(hits * KING.fierce), how, from),
     on: (what, data) => (what === 'angry' ? kingAngry(this, data) : this.godDid(what, data)),
   });
-  Object.assign(king, { fight, spare: false, hp: fight.max - began, most: fight.max, angry: true, size: fight.size, windup: 0, winding: null });
+  Object.assign(king, { fight, spare: false, hp: Math.round((fight.max * (STAGES - stage)) / STAGES) - began, most: fight.max, angry: true, size: fight.size, windup: 0, winding: null });
   this.king = {
     god: king, fight, site, at, mode, tip: 0, out: 0,
     /** A pillar he ran into, as cells of the hall: from the floor to the roof. */
@@ -91,6 +91,7 @@ export function kingRises(king, at, files) {
 function kingAngry(game, { stage }) {
   const { god } = game.king, here = { x: god.x, z: god.z };
   game.king.tip = 0;
+  game.duilt.skyWar.kingStage = stage;
   game.sound?.roar?.(here, 0.8); game.hitStop?.(0.08); game.pushCamera?.(0.16);
   game.ui?.toast({ kind: 'challenge', title: stage === 1 ? 'He calls the light down' : 'He strikes the floor', body: KING_TIPS[stage], duration: 5000 });
 }

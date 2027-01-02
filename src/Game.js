@@ -4027,7 +4027,8 @@ export class Game {
     }
     // Fallen in an attack on the Sky Kingdom: driven back home, whatever
     // painting or camp you'd have woken by.
-    const routed = !!this.duilt.skyWar.attack && !this.duilt.sandbox;
+    const heldOn = !!this.king && this.duilt.skyWar.spare(); // PLAY-47
+    const routed = !!this.duilt.skyWar.attack && !this.duilt.sandbox && !heldOn;
     this.giveUpSiege('You fell at the fort.'); // END-2
     const own = routed ? this.homeSpawn() : this.respawnPoint(), fort = routed ? null : this.wakeAtFort(own), home = fort ?? own;
     // Beaten in the god's cube you are out of it: it stayed "inside", and the next time
@@ -4041,13 +4042,14 @@ export class Game {
       ?? (cause === 'bandit' ? GameWar.beatenBy(this.foe) : 'You died');
     this.ui?.toast({
       kind: 'xp',
-      title: `${how} — you woke ${inPast(home.x, this.world.centreX) ? 'in your camp hut' : fort ? 'in your fort' : this.duilt.spawn && !routed ? 'by your painting' : 'at home'}`,
+      title: `${how} — you woke ${inPast(home.x, this.world.centreX) ? 'in your camp hut' : fort ? 'in your fort' : heldOn && this.duilt.army.active ? 'by your army' : this.duilt.spawn && !routed ? 'by your painting' : 'at home'}`,
       body: left
         ? `What you were carrying is in a chest where you fell, at ${x}, ${z}`
         : 'You had nothing with you to leave behind',
     });
     if (routed) this.skyAttackLost('fell');
     if (again) this.ui?.toast(again);
+    if (heldOn) this.ui?.toast({ kind: 'challenge', title: 'The attack goes on', body: 'Your army is with you, and the Sky King is hurt. If he beats you again, the attack is lost.', duration: 9000 });
     this.dying = false;
     this.tellMoment('first_fall');
   }
