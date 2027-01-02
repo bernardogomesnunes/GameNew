@@ -77,7 +77,8 @@ const fort = { kind: 'outpost', x: 700, z: -40 };
   ok('  its goals too', /Free the captives of 2 Stone forts/.test(goal('second_people').label) && /heirloom home/.test(goal('city_treasure').label) && goal('second_people').progress === '0/2');
   ok('  and on their cards', achievementsForAge(11).filter((a) => a.nameFor(g) !== a.nameFor({ ring: 'black' })).length === 2
     && achievementsForAge(11).filter((a) => a.descriptionFor(g) !== a.descriptionFor({ ring: 'black' })).length === 2);
-  ok('  the Stone path still raids', ageOf(11).goals.every((x) => goalLabel(x, 'black') === x.label));
+  ok('  the Stone path still raids', ageOf(11).goals.every((x) => goalLabel(x, 'black') === (x.dark ?? x.label) && goalLabel(x, 'black') !== x.sky)
+    && goalLabel(ageOf(11).goals[0], 'black') === 'Win back 2 forts for the Stone King');
   ok('in Age 11 the next fort is marked by the sieges, not by the war', !g.fortDue());
   ok('freed once each', g.skyPath.free(fort, 0) && !g.skyPath.free(fort, 0) && g.skyPath.free(fort, 1));
   ok('two are not enough', !goal('second_people').done && !g.skyPath.carrying && g.returnHeirloom() === null);

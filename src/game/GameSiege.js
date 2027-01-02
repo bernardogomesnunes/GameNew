@@ -181,7 +181,8 @@ export function takeFort() {
   const x = fort.x + PAD_AT[0], y = fort.y, z = fort.z + PAD_AT[1];
   let joined = null;
   const pad = this.world.getBlock(x, y, z) === AIR;
-  if (pad) { this.world.setBlock(x, y, z, TELEPORT_PAD); 
+  if (pad) {
+    this.world.setBlock(x, y, z, TELEPORT_PAD);
     // PLAY-50: a pad that waits in another fort's yard waits for your home. The second fort's pad joined it, and the one in your bag joined nothing.
     joined = d.pads.add(x, y, z, (p) => d.forts.taken.some((f) => p.x === f.x + PAD_AT[0] && p.z === f.z + PAD_AT[1]));
   }
