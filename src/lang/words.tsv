@@ -292,6 +292,7 @@ by your army	junto ao teu exército	junto a tu ejército	Game.js
 by your painting	junto ao teu quadro	junto a tu cuadro	Game.js
 at home	em casa	en casa	Game.js
 What you were carrying is in a chest where you fell, at {0}, {1}	O que trazias está num baú onde caíste, em {0}, {1}	Lo que llevabas está en un cofre donde caíste, en {0}, {1}	Game.js
+What you were carrying is in a chest in his cube. It waits beside the way in.	O que trazias está num baú no cubo dele. Espera por ti ao lado da entrada.	Lo que llevabas está en un cofre en su cubo. Te espera junto a la entrada.	Game.js
 You had nothing with you to leave behind	Não trazias nada contigo	No llevabas nada encima	Game.js
 Got everything back	Recuperaste tudo	Lo has recuperado todo	Game.js
 The chest is gone	O baú desapareceu	El cofre ha desaparecido	Game.js

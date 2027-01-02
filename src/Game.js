@@ -4035,7 +4035,8 @@ export class Game {
     const own = routed ? this.homeSpawn() : this.respawnPoint(), fort = routed ? null : this.wakeAtFort(own), home = fort ?? own;
     // Beaten in the god's cube you are out of it: it stayed "inside", and the next time
     // the world was opened it put you where you had gone in.
-    if (this.duilt.cube?.inside) this.backFromCube();
+    const inCube = !!this.duilt.cube?.inside;
+    if (inCube) this.backFromCube();
     this.player.teleport(home.x, home.y, home.z);
     this.duilt.health.restore();
     this.sound?.die?.();
@@ -4046,7 +4047,8 @@ export class Game {
       kind: 'xp',
       title: `${how} — you woke ${inPast(home.x, this.world.centreX) ? 'in your camp hut' : fort ? 'in your fort' : heldOn && this.duilt.army.active ? 'by your army' : this.duilt.spawn && !routed ? 'by your painting' : 'at home'}`,
       body: left
-        ? `What you were carrying is in a chest where you fell, at ${x}, ${z}`
+        ? inCube ? 'What you were carrying is in a chest in his cube. It waits beside the way in.' // PLAY-51: the numbers of a place beyond the world told nobody where to go
+        : `What you were carrying is in a chest where you fell, at ${x}, ${z}`
         : 'You had nothing with you to leave behind',
     });
     if (routed) this.skyAttackLost('fell');
