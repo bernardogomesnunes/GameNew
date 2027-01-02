@@ -316,7 +316,7 @@ RT breaks, LT places, A jumps, Y opens your bag. The rest is in Settings, Contro
 Bandits on the road	Bandidos na estrada	Bandidos en el camino	Game.js
 {0} of them, coming in from the {1}. Guard your storehouses.	{0}, a chegar de {1}. Guarda os teus armazéns.	{0}, llegan desde el {1}. Protege tus almacenes.	Game.js
 A royal guard runs to the King's side	Um guarda real corre para junto do Rei	Un guardia real corre junto al Rey	Game.js
-There are always two beside him while he lives — be quick, or bring your army.	Há sempre dois ao lado dele enquanto for vivo. Sê rápido, ou traz o teu exército.	Siempre hay dos a su lado mientras viva. Sé rápido, o trae a tu ejército.	Game.js
+There are always two beside him while he lives.	Enquanto ele viver, há sempre dois ao lado dele.	Mientras viva, siempre hay dos a su lado.	Game.js
 The {0} is yours now	Agora é teu: {0}	Ahora es tuyo: {0}	Game.js
 {0} animals are yours now	{0} animais agora são teus	{0} animales ahora son tuyos	Game.js
 Kept in the pen — it makes something for every one of them	Ficam no curral, que produz qualquer coisa por cada um	Se quedan en el corral, que produce algo por cada uno	Game.js
@@ -6856,3 +6856,9 @@ Move a little way and try again.	Anda um pouco e tenta outra vez.	Muévete un po
 You climbed out	Conseguiste sair	Has salido	game/GameStuck.js
 There was no way on from down there.	Dali de baixo não havia saída.	Desde ahí abajo no había salida.	game/GameStuck.js
 No way out of this hole? Open the menu, World details, and choose I am stuck.	Não consegues sair deste buraco? Abre o menu, Detalhes do mundo, e escolhe Estou preso.	¿No puedes salir de este hoyo? Abre el menú, Detalles del mundo, y elige No puedo salir.	game/GameBuild.js
+The doors shut behind you	As portas fecham-se atrás de ti	Las puertas se cierran detrás de ti	game/GameKing.js
+Your warriors hold them from outside. The Sky King is yours to beat.	Os teus guerreiros seguram-nas do lado de fora. O Rei do Céu é teu para vencer.	Tus guerreros las sujetan desde fuera. Te toca a ti vencer al Rey del Cielo.	game/GameKing.js
+The Sky King rises from his throne.	O Rei do Céu levanta-se do trono.	El Rey del Cielo se levanta de su trono.	game/GameKing.js
+He calls the light down	Ele chama a luz	Llama a la luz	game/GameKing.js
+He strikes the floor	Ele bate no chão	Golpea el suelo	game/GameKing.js
+Stand between the lines. He rests after them	Fica entre as linhas. Depois delas ele descansa	Quédate entre las líneas. Después de ellas descansa	config/kingFight.js

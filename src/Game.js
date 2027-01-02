@@ -146,6 +146,7 @@ import * as GameStuck from './game/GameStuck.js'; // PLAY-38
 import * as GameDive from './game/GameDive.js'; // FISH-3
 import * as GameLair from './game/GameLair.js'; // AGE-7
 import * as GameGod from './game/GameGod.js'; // END-1
+import * as GameKing from './game/GameKing.js'; // PLAY-47
 import * as GameBoard from './game/GameBoard.js'; // AGE-8
 import * as GamePractice from './game/GamePractice.js'; // AGE-9
 import * as GameSiege from './game/GameSiege.js'; // END-2
@@ -1778,7 +1779,7 @@ export class Game {
     this.terrainWorker = null;
     if (!this.duilt) return;
     this.duilt.territory.dispose();
-    this.tug = null; this.led = null; this.tugBar?.hide(); this.ropeView?.hide(); this.fisher?.drop(); this.seaNear = null; this.seaSign = null; this.seaView?.clear(); this.breath = null; this.leaveLairs(); this.heardLairs = null; this.leaveBoard(); this.dropGod(); this.dropFloor(); this.dropWell(); this.floorTold = null; this.siege = null; this.siegeBar?.hide(); this.gateView?.dispose(); this.gateView = null; this.fortTold = null;
+    this.tug = null; this.led = null; this.tugBar?.hide(); this.ropeView?.hide(); this.fisher?.drop(); this.seaNear = null; this.seaSign = null; this.seaView?.clear(); this.breath = null; this.leaveLairs(); this.heardLairs = null; this.leaveBoard(); this.dropGod(); this.dropKing?.(); this.dropFloor(); this.dropWell(); this.floorTold = null; this.siege = null; this.siegeBar?.hide(); this.gateView?.dispose(); this.gateView = null; this.fortTold = null;
     this.duilt = null;
   }
 
@@ -2101,6 +2102,10 @@ export class Game {
   }
 
   // ---- the god's cube (game/GameGod.js) ---------------------------------------
+  tickKing(...args) { return GameKing.tickKing.apply(this, args); } // PLAY-47: the Sky King's fight
+  kingRises(...args) { return GameKing.kingRises.apply(this, args); }
+  kingDust(...args) { return GameKing.kingDust.apply(this, args); }
+  dropKing(...args) { return GameKing.dropKing.apply(this, args); }
   enterCube(...args) { return GameGod.enterCube.apply(this, args); }
   drawCube(...args) { return GameGod.drawCube.apply(this, args); }
   leaveCube(...args) { return GameGod.leaveCube.apply(this, args); }
@@ -3746,10 +3751,10 @@ export class Game {
    */
   tickPack(dt) {
     const pack = this.pack().filter((m) => m.follow && !m.ridden);
-    if (!pack.length) return;
+    if (!pack.length || this.king) return; // PLAY-47: they wait outside the Sky King's doors
     const p = this.player.position;
     const hostile = this.wanderers?.hostile();
-    const people = (this.wanderers?.list ?? []).filter((e) => WANDERERS[e.kind].hp && !e.dead && (hostile || e.angry || e.raider || e.war || this.wanderers.hostileOf(e)));
+    const people = (this.wanderers?.list ?? []).filter((e) => WANDERERS[e.kind].hp && !e.dead && e.kind !== 'sky_king' && (hostile || e.angry || e.raider || e.war || this.wanderers.hostileOf(e)));
     const beasts = (this.mobs?.list ?? []).filter((e) => !e.owned && !e.dead && !(e.dying > 0) && (e.chasing || e.angryFor > 0));
     for (const m of pack) {
       const spec = MOBS_BY_ID.get(m.type);
@@ -3845,7 +3850,7 @@ export class Game {
     const pets = (this.duilt?.mounts ?? []).filter((m) => !m.dead && m.owned && MOBS_BY_ID.get(m.type)?.flies);
     if (!pets.length) return;
     const p = this.player.position, hostile = this.wanderers?.hostile();
-    const people = (this.wanderers?.list ?? []).filter((e) => WANDERERS[e.kind].hp && !e.dead && !WANDERERS[e.kind].god && (hostile || e.angry || e.raider || e.war || this.wanderers.hostileOf(e)));
+    const people = (this.wanderers?.list ?? []).filter((e) => WANDERERS[e.kind].hp && !e.dead && !WANDERERS[e.kind].god && e.kind !== 'sky_king' && (hostile || e.angry || e.raider || e.war || this.wanderers.hostileOf(e)));
     const beasts = (this.mobs?.list ?? []).filter((e) => !e.owned && !e.dead && !(e.dying > 0) && (e.chasing || e.angryFor > 0 || (MOBS_BY_ID.get(e.type)?.flies && e.breathAt)));
     for (const m of pets) {
       let foe = null, best = PET_FIGHT;
@@ -4730,6 +4735,7 @@ export class Game {
       this.tickRivals();
       this.tickDefence(dt);
       this.tickArmy(dt);
+      this.tickKing(dt); this.kingDust(dt);
       this.tickSkyAttack();
       this.tickSinking();
       this.checkSkyGift();
@@ -5004,7 +5010,7 @@ export class Game {
         // In the Sky armour they take you for one of their own — until they see through it.
         skyHostile: () => !!(this.duilt && !this.duilt.sandbox && this.duilt.ring === 'black' && !this.duilt.skyFallen && !this.unseen()),
         onSkyKing: () => this.skyKingDown(),
-        onRoyal: () => this.ui?.toast({ kind: 'challenge', title: 'A royal guard runs to the King\'s side', body: 'There are always two beside him while he lives — be quick, or bring your army.' }),
+        onRoyal: () => this.ui?.toast({ kind: 'challenge', title: 'A royal guard runs to the King\'s side', body: 'There are always two beside him while he lives.' }),
       });
       this.backInTheFuture(); // PAST-2
     }

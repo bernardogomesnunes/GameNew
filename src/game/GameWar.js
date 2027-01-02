@@ -495,7 +495,7 @@ export function hitBandit(hit) {
 /** Combatants on the opposing side, never farm animals or fleeing travellers. */
 export function guardianEnemy(p, includeDead = false) {
   const spec = WANDERERS[p?.kind];
-  return !!(spec?.hp && (spec.hits || spec.siege) && !spec.flees
+  return !!(spec?.hp && p.kind !== 'sky_king' && (spec.hits || spec.siege) && !spec.flees
     && (includeDead || !p.dead) && (p.raider || this.wanderers?.hostileOf(p)));
 }
 
@@ -556,7 +556,7 @@ export function commandGuardian() {
 /** What the guardian does this frame, and what that does to the world. */
 export function tickGuardian(dt) {
   const g = this.duilt?.guardian;
-  if (!g) return;
+  if (!g || this.king) return; // PLAY-47: outside the Sky King's doors
   const enemies = (this.wanderers?.list ?? []).filter((p) => this.guardianEnemy(p));
   g.tick(dt, this.player.position, enemies, {
     strike: (e, damage) => {
@@ -1091,7 +1091,7 @@ export function tickDefence(dt) {
   const d = this.duilt;
   if (!d || d.sandbox || !this.wanderers) return;
   this.syncDefence();
-  const enemies = this.wanderers.list.filter((p) => WANDERERS[p.kind].hp && !p.dead && !p.done && !p.held && (p.war || p.raider || p.angry || p.aloft));
+  const enemies = this.wanderers.list.filter((p) => WANDERERS[p.kind].hp && !p.dead && !p.done && !p.held && p.kind !== 'sky_king' && (p.war || p.raider || p.angry || p.aloft));
   if (this.siege) enemies.push(...this.siege.targets); // END-2: the gate itself
   // Soldiers who went without their meal fight weaker (Defenders.tick).
   d.defenders.hungry = Math.min(d.settlers.soldiersHungry ?? 0, d.settlers.soldiers ?? 0);
@@ -1491,7 +1491,7 @@ export function tickArmy(dt) {
   if (!d || d.sandbox || !d.army.active || !this.wanderers) { if (d?.army) d.army.field = d.army.active ? d.army.field : []; return; }
   const p = this.player.position;
   const hostile = this.wanderers.hostile();
-  const enemies = this.wanderers.list.filter((e) => WANDERERS[e.kind].hp && !e.dead && !e.done
+  const enemies = this.wanderers.list.filter((e) => WANDERERS[e.kind].hp && !e.dead && !e.done && e.kind !== 'sky_king' // PLAY-47: he is yours to beat
     && (e.war || e.raider || e.angry || (hostile && e.kind === 'bandit') || (WANDERERS[e.kind].sky && this.wanderers.skyHostile()))
     && Math.hypot(e.x - p.x, e.z - p.z) < 60);
   const before = d.army.total;

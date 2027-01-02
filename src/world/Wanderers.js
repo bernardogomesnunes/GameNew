@@ -327,6 +327,7 @@ export class Wanderers {
     p.hurt = HURT_FLASH;
     if (p.hp > 0) return false;
     p.dead = true;
+    if (p.kind === 'sky_king') this.onSkyKing?.(p); // PLAY-47: burnt down, he fell and his kingdom did not
     const drops = this.rollDrops(this.dropsOf(p));
     for (const [id, n] of Object.entries(p.loot ?? {})) drops[id] = (drops[id] ?? 0) + n;
     this.fallen.push({ p, drops });
@@ -607,6 +608,7 @@ export class Wanderers {
     // In the middle of a swing they lean into it: a light blow hardly moves them.
     if (you && !you.charged && p.winding) power *= FOES.braced;
     if (p.fight && !(damage = p.fight.takes(p, damage))) return { killed: false, drops: {}, shrugged: true };
+    if (p.spare) damage = Math.min(damage, p.hp - 1); // PLAY-47: his fight has not begun
     p.hp -= damage;
     p.hurt = HURT_FLASH;
     p.angry = true;

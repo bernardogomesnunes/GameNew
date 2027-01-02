@@ -2,3 +2,4 @@
 export { GodFight } from '../world/GodFight.js';
 export { GodView } from '../render/GodView.js';
 export { GodBar } from '../ui/GodBar.js';
+export { KingFight } from '../world/KingFight.js'; // PLAY-47

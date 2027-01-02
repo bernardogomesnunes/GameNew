@@ -177,6 +177,7 @@ ok('cut chains stay cut as chunks are made again', /gen\.skyCut = this\.duilt &&
   const load = readFileSync(new URL('../src/game/GameLoad.js', import.meta.url), 'utf8');
   const from = load.indexOf('export function loadFromData');
   ok('on loading, the land maker is told of the Sky Kingdom before the first chunk is made', load.indexOf('this.tellGen?.()', from) > load.indexOf('this.duilt.loadJSON(', from) && load.indexOf('this.tellGen?.()', from) < load.indexOf('this.rebuildAllChunks()', from));
+  ok('and before the player, who makes the chunk they stand in', load.indexOf('sky: true, battle:', from) > from && load.indexOf('sky: true, battle:', from) < load.indexOf('new PlayerController(', from));
 }
 ok('sinking: a word each day, then it yields — the Sky Kingdom falls', /this\.tickSinking\(\);/.test(game) && /if \(s\.left <= 0\) return void this\.skyFalls\(true\);/.test(game) && /The Sky Kingdom yields/.test(game));
 ok('and the ending tells how it fell', /The Sky Kingdom has yielded\./.test(ui));
