@@ -1223,6 +1223,8 @@ export class Game {
   expeditionCampSpot(...args) { return GameWar.expeditionCampSpot.apply(this, args); }
   sendExpedition(...args) { return GameWar.sendExpedition.apply(this, args); }
   makeExpeditionCamp(...args) { return GameWar.makeExpeditionCamp.apply(this, args); }
+  skyRoad(...args) { return GameWar.skyRoad.apply(this, args); } // PLAY-48
+  takeSkyRoad(...args) { return GameWar.takeSkyRoad.apply(this, args); }
   joinExpedition(...args) { return GameWar.joinExpedition.apply(this, args); }
   commandArmy(...args) { return GameWar.commandArmy.apply(this, args); }
   tickArmy(...args) { return GameWar.tickArmy.apply(this, args); }

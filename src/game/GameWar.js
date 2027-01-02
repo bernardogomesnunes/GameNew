@@ -1474,6 +1474,46 @@ export function joinExpedition() {
   return true;
 }
 
+/**
+ * PLAY-48: the road between home and the Sky Kingdom, from the map. It is 4800
+ * blocks: whoever had brought the kingdom down stood at the end of an 18 minute
+ * walk. Open both ways once the island is yours, and home from your camp while
+ * the army waits in it. Returns 'home', 'sky' or null.
+ */
+export function skyRoad() {
+  const d = this.duilt, gen = this.world?.gen;
+  if (!d || d.sandbox || !gen || this.king || this.cube || this.floors || this.siege) return null;
+  const yours = d.skyFallen || d.skyPath.answer === 'returned';
+  if (!yours && !d.army.camp) return null;
+  const p = this.player.position, at = skyAt(gen);
+  if (Math.hypot(at.x - p.x, at.z - p.z) < SKY_ATTACK_OUT) return 'home';
+  return yours && d.territory.contains(p.x, p.z) ? 'sky' : null;
+}
+
+/** There, by that road. Whether you went. */
+export function takeSkyRoad() {
+  const to = this.skyRoad(), d = this.duilt;
+  if (!to) return false;
+  this.stopRide?.();
+  this.player.flying = false;
+  if (to === 'home') {
+    // You woke at the war tent below the island while the war was on. Now you wake at home.
+    const s = d.spawn;
+    if (s && !d.army.camp && Math.hypot(s.x - this.player.position.x, s.z - this.player.position.z) < SKY_ATTACK_OUT * 2) d.spawn = null;
+    const home = this.homeSpawn();
+    this.player.teleport(home.x, home.y, home.z);
+    this.ui?.toast({ kind: 'challenge', title: 'Home again', body: d.army.camp ? 'Your army waits at its camp. Join it from the map.' : 'The road to the Sky Kingdom stays open on your map.' });
+  } else {
+    const s = skyFor(this.world.gen), l = s.landings.reduce((a, b) => (Math.hypot(a.x - d.territory.centreX, a.z - d.territory.centreZ) < Math.hypot(b.x - d.territory.centreX, b.z - d.territory.centreZ) ? a : b));
+    this.player.teleport(l.arrive.x, l.arrive.y, l.arrive.z);
+    const p = this.player.position;
+    this.player.yaw = Math.atan2(-(s.x - p.x), -(s.z - p.z));
+    this.ui?.toast({ kind: 'challenge', title: 'The Sky Kingdom', body: 'At its gate. The road home is on your map.' });
+  }
+  this.editedAt = Date.now();
+  return true;
+}
+
 /** An order from the command wheel. */
 export function commandArmy(mode) {
   const army = this.duilt?.army;

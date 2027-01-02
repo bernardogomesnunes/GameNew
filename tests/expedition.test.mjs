@@ -91,4 +91,22 @@ ok('pitched on dry, level ground: never in a lake', /if \(gen\.waterLevelAt\?\.\
 ok('no orders reach it on the march, nor at a camp you\'re far from', /if \(army\.marching\) return void this\.ui\?\.toast/.test(game) && /if \(army\.camp && army\.away\(this\.player\.position\)\) return void/.test(game));
 ok('the army banner says it\'s on the march', /army\.marching \? 'on the march'/.test(hud));
 
+{ // PLAY-48: the road between home and the island
+  const { skyRoad, takeSkyRoad } = await import('../src/game/GameWar.js');
+  const { ChunkGen } = await import('../src/world/ChunkGen.js');
+  const { skyAt } = await import('../src/world/skyKingdom.js');
+  const gen = new ChunkGen({ seed: 7 }), at = skyAt(gen), home = { x: 0, y: 100, z: 0 };
+  const g = {
+    duilt: { skyFallen: false, skyPath: {}, army: { camp: { x: at.x, y: 99, z: at.z + 200 } }, spawn: { x: at.x, y: 99, z: at.z + 200 }, territory: { centreX: 0, centreZ: 0, contains: (x, z) => Math.hypot(x, z) < 200 } },
+    world: { gen }, player: { position: { x: at.x, y: 172, z: at.z }, teleport(x, y, z) { this.position = { x, y, z }; } }, homeSpawn: () => home, skyRoad, takeSkyRoad,
+  };
+  ok('from your camp the map takes you home, and back to the army', g.skyRoad() === 'home' && g.takeSkyRoad() && g.player.position.x === 0 && !!g.duilt.spawn);
+  ok('not to the island before it is yours', g.skyRoad() === null);
+  Object.assign(g.duilt, { skyFallen: true }); g.duilt.army.camp = null;
+  ok('fallen, the road is open from home too', g.skyRoad() === 'sky' && g.takeSkyRoad() && Math.hypot(g.player.position.x - at.x, g.player.position.z - at.z) < 130);
+  ok('and once home you wake at home again', g.takeSkyRoad() && g.duilt.spawn === null);
+  g.player.position = { x: 900, y: 100, z: 0 };
+  ok('not from anywhere else, nor from the middle of his fight', g.skyRoad() === null && (g.player.position = { x: at.x, y: 172, z: at.z }, g.king = {}, g.skyRoad() === null));
+}
+
 process.exit(f ? 1 : 0);

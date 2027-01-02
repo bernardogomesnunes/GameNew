@@ -206,10 +206,11 @@ export const AGES = [
     intro: 'Past your border stand the Stone forts, and cities with treasure of their own. Sound your war horn at a fort and your soldiers come.',
     // Owner, 26 December (LAUNCH-30): the Sky side rescues where the Stone side raids.
     introSky: 'The Stone Kingdom took people and treasure from the cities past your border. Free them from its forts, with your soldiers or alone, and take home what was stolen.',
+    introDark: 'Some captains stopped obeying the Stone King and kept his forts. Sound a war horn at one and your soldiers come. Cities out there have treasure.',
     goals: [
       {
         // END-2: a fort is taken with your own soldiers (config/siege.js); that frees its captives too.
-        id: 'second_people', label: 'Take 2 Stone forts with your soldiers', sky: 'Free the captives of 2 Stone forts',
+        id: 'second_people', label: 'Take 2 Stone forts with your soldiers', sky: 'Free the captives of 2 Stone forts', dark: 'Win back 2 forts for the Stone King',
         test: (d) => fortsDone(d) >= FORTS_WANTED || !!d.forts?.before,
         progress: (d) => (d.forts?.before ? null : `${Math.min(fortsDone(d), FORTS_WANTED)}/${FORTS_WANTED}`),
       },

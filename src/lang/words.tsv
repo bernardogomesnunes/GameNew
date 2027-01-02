@@ -6865,3 +6865,10 @@ He strikes the floor	Ele bate no chão	Golpea el suelo	game/GameKing.js
 Stand between the lines. He rests after them	Fica entre as linhas. Depois delas ele descansa	Quédate entre las líneas. Después de ellas descansa	config/kingFight.js
 The attack goes on	O ataque continua	El ataque continúa	Game.js
 Your army is with you, and the Sky King is hurt. If he beats you again, the attack is lost.	O teu exército está contigo e o Rei do Céu está ferido. Se ele te vencer outra vez, o ataque está perdido.	Tu ejército está contigo y el Rey del Cielo está herido. Si te vence otra vez, el ataque está perdido.	Game.js
+Some captains stopped obeying the Stone King and kept his forts. Sound a war horn at one and your soldiers come. Cities out there have treasure.	Alguns capitães deixaram de obedecer ao Rei da Pedra e ficaram com os fortes dele. Toca a trompa de guerra junto de um e os teus soldados vêm. As cidades lá fora têm tesouros.	Algunos capitanes dejaron de obedecer al Rey de la Piedra y se quedaron con sus fuertes. Toca el cuerno de guerra junto a uno y vendrán tus soldados. Las ciudades de ahí fuera tienen tesoros.	config/ages.js
+Win back 2 forts for the Stone King	Reconquista 2 fortes para o Rei da Pedra	Recupera 2 fuertes para el Rey de la Piedra	config/ages.js
+Go home	Ir para casa	Ir a casa	ui/UIManager.js
+Go to the Sky Kingdom	Ir para o Reino do Céu	Ir al Reino del Cielo	ui/UIManager.js
+Your army waits at its camp. Join it from the map.	O teu exército espera no acampamento. Junta-te a ele a partir do mapa.	Tu ejército espera en su campamento. Únete a él desde el mapa.	game/GameWar.js
+The road to the Sky Kingdom stays open on your map.	O caminho para o Reino do Céu continua aberto no teu mapa.	El camino al Reino del Cielo sigue abierto en tu mapa.	game/GameWar.js
+At its gate. The road home is on your map.	Ao portão. O caminho para casa está no teu mapa.	En su puerta. El camino a casa está en tu mapa.	game/GameWar.js
